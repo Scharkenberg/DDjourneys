@@ -1,4 +1,5 @@
-﻿using DDjourneys.Core.Diagnostics;
+﻿using System.Collections.ObjectModel;
+using DDjourneys.Core.Diagnostics;
 using System.Globalization;
 using System.Windows.Input;
 using DDjourneys.Core.Models;
@@ -69,7 +70,13 @@ public sealed class CourseRow
 public sealed record HistoryRow(string Time, string Text, bool IsProblem);
 
 /// <summary>One group of the overview: all followed journeys with the same status.</summary>
-public sealed record TrackedSection(string Title, IReadOnlyList<TrackedRow> Items);
+public sealed class TrackedSection(string title)
+{
+	public string Title { get; } = title;
+
+	/// <summary>The journeys of the section; changed in place, so only a card that reads differently is built again.</summary>
+	public ObservableCollection<TrackedRow> Items { get; } = [];
+}
 
 /// <summary>Display model of one followed journey. Immutable; the list is rebuilt on every change.</summary>
 /// <summary>One chip of the lines of a followed journey.</summary>
@@ -148,6 +155,25 @@ public sealed class TrackedRow
 	public bool HasCourse => Course.Count > 0;
 	public bool HasCourseHint => IsCourseVisible && Course.Count == 0;
 
+	/// <summary>
+	/// Everything the card shows, as one text: two rows with the same signature look the same, and the one
+	/// on screen stays. The page is rebuilt every ten seconds and on every tap that opens or closes a card;
+	/// without this every card, course row and history row of every journey was built again each time.
+	/// </summary>
+	public string Signature =>
+		field ??= string.Join(
+			'\u001f',
+			PlanId, Title, Subtitle, DepartureTime, ArrivalTime, DayText, FromName, FromPlace, ToName, ToPlace,
+			HasMap, StatusText, IsProblem, ShowReplan, IsCancelled, IsNormalStatus,
+			Math.Round(Progress, 2).ToString(System.Globalization.CultureInfo.InvariantCulture), HasProgress,
+			NextText, NoticeText, IsExpanded, CanPause, PauseText, StartAlertText, StartAlertOn, LeadText,
+			ChangeAlertText, ChangeAlertOn, ProblemAlertText, ProblemAlertOn, StopText, AccessibilityText,
+			IsLive, LiveBadgeText, IsFocused, IsCourseVisible, CourseToggleText, CourseHint,
+			DismissNoticeText, HistoryTitle,
+			string.Join('\u001e', LineParts.Select(part => $"{part.Text}|{part.IsMark}|{part.IsCurrent}")),
+			string.Join('\u001e', Course.Select(row => $"{row.IsHeader}|{row.Text}|{row.Time}|{row.LiveTime}|{row.IsLate}|{row.IsPassed}|{row.IsCurrent}|{row.IsNext}|{row.IsWalk}|{row.IsHint}|{row.Detail}|{row.Eta}")),
+			string.Join('\u001e', History.Select(entry => $"{entry.Time}|{entry.Text}|{entry.IsProblem}")));
+
 	public required ICommand ToggleExpandedCommand { get; init; }
 
 	/// <summary>Find alternatives for the broken connection (the same path as the notification button).</summary>
@@ -223,11 +249,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 	public AsyncCommand DeleteAllCommand { get; }
 
-	public IReadOnlyList<TrackedSection> Sections
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	} = [];
+	public ObservableCollection<TrackedSection> Sections { get; } = [];
 
 	public bool HasItems
 	{
@@ -638,7 +660,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 			TrackingStrings strings = _localization.CurrentStrings.Tracking;
 
-			var sections = new List<TrackedSection>();
+			var sections = new List<(string Title, List<TrackedRow> Rows)>();
 
 			foreach ((WatchStatus status, string title) in new[]
 			{
@@ -665,11 +687,25 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 				if (rows.Count > 0)
 				{
-					sections.Add(new TrackedSection(title, rows));
+					sections.Add((title, rows));
 				}
 			}
 
-			Sections = sections;
+			// In place: a section that is still there keeps its object, and inside it a card stays while it
+			// reads the same (TrackedRow.Signature).
+			CollectionSync.Merge(
+				Sections,
+				(List<TrackedSection>)[.. sections.Select(next => Sections.FirstOrDefault(shown => shown.Title == next.Title) ?? new TrackedSection(next.Title))],
+				static (shown, next) => ReferenceEquals(shown, next));
+
+			for (int i = 0; i < sections.Count; i++)
+			{
+				CollectionSync.Merge(
+					Sections[i].Items,
+					sections[i].Rows,
+					static (shown, next) => shown.Signature == next.Signature);
+			}
+
 			HasItems = sections.Count > 0;
 
 			DiagnosticLog.Write($"[Followed] {journeys.Count} journey(s) from the tracker, {sections.Count} section(s) shown");

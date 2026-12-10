@@ -175,6 +175,7 @@
 
 				<!--  Actions, vertically centered with the legs: notices (a badge, not a line), PDF, hand-over, follow, pause, map  -->
 				<HorizontalStackLayout
+					x:Name="ActionRow"
 					Grid.Column="1"
 					HorizontalOptions="End"
 					Spacing="0"
@@ -208,33 +209,9 @@
 						</Border.GestureRecognizers>
 					</Border>
 
-					<controls:IconButton
-						Command="{Binding Actions.PdfCommand}"
-						Glyph="Document"
-						IsVisible="{Binding Actions.HasPdf}"
-						SemanticProperties.Description="{Binding Actions.PdfDescription}"
-						TargetSize="{StaticResource HitIconTight}" />
-
-					<controls:IconButton
-						Command="{Binding Actions.HandOffCommand}"
-						Glyph="External"
-						IsVisible="{Binding Actions.HasHandOff}"
-						SemanticProperties.Description="{Binding Actions.HandOffDescription}"
-						TargetSize="{StaticResource HitIconTight}" />
-
-					<controls:IconButton
-						Command="{Binding Actions.PauseCommand}"
-						Glyph="{Binding Actions.PauseGlyph}"
-						IsVisible="{Binding Actions.ShowPause}"
-						SemanticProperties.Description="{Binding Actions.PauseDescription}"
-						TargetSize="{StaticResource HitIconTight}" />
-
-					<controls:IconButton
-						Command="{Binding Actions.FollowCommand}"
-						Glyph="{Binding Actions.FollowGlyph}"
-						IsVisible="{Binding Actions.CanFollow}"
-						SemanticProperties.Description="{Binding Actions.FollowDescription}"
-						TargetSize="{StaticResource HitIconTight}" />
+					<!--  PDF, hand-over, pause and follow are made in the code-behind, and only for a card that HAS
+					      actions (the journey page): the cards of a results list never show them, and four icon
+					      buttons a card were built there for nothing.  -->
 
 					<controls:IconButton
 						Command="{Binding MapCommand}"

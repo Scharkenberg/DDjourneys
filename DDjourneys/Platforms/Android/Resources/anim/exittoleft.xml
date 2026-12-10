@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Replaces the transition of the same name that MAUI Shell plays when a page is pushed or popped: the whole
+     page INCLUDING its title bar slid across the screen for 250 ms (with the old page sliding and fading under
+     it). The page change is instant now; the app fades the new content in itself (Support/Motion.cs). An app
+     resource wins over a library resource of the same name. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android" android:shareInterpolator="false">
+	<alpha android:duration="1" android:fromAlpha="1" android:toAlpha="1" />
+</set>

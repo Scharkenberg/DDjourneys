@@ -125,8 +125,14 @@
 				IsVisible="{Binding HasRows}"
 				StyleClass="Card">
 
-				<VerticalStackLayout BindableLayout.ItemsSource="{Binding Rows}">
-					<BindableLayout.ItemTemplate>
+				<!--  A list that builds only the rows on screen: every vehicle of the city can be here (up to 300
+				      rows of a dozen views each), and all of them used to be built and kept. It grows with its
+				      rows up to a height and scrolls inside from there.  -->
+				<CollectionView
+					ItemsSource="{Binding Rows}"
+					MaximumHeightRequest="520"
+					SelectionMode="None">
+					<CollectionView.ItemTemplate>
 						<DataTemplate x:DataType="local:VehicleRow">
 							<Grid RowDefinitions="Auto,Auto" RowSpacing="0">
 								<Grid
@@ -167,8 +173,8 @@
 								<BoxView Grid.Row="1" StyleClass="Divider" />
 							</Grid>
 						</DataTemplate>
-					</BindableLayout.ItemTemplate>
-				</VerticalStackLayout>
+					</CollectionView.ItemTemplate>
+				</CollectionView>
 			</Border>
 
 			<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceS}">

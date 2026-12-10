@@ -823,10 +823,9 @@ public static class Motion
 
 		try
 		{
-			// Fade and move only: scaling a whole page redraws all of it at a new size on every frame.
-			await Task.WhenAll(
-				content.FadeToAsync(0, 110, Curves.Accelerate),
-				content.TranslateToAsync(back ? 32 : -24, 0, 120, Curves.Accelerate));
+			// A fade, nothing that moves: a page (and the header at its top) that slides or changes size while
+			// it leaves reads as a jolt, and scaling a whole page redraws all of it on every frame.
+			await content.FadeToAsync(0, 90, Curves.Accelerate);
 		}
 		catch (Exception ex)
 		{
@@ -884,9 +883,9 @@ public static class Motion
 		bool initial = !_anyPageShown;
 		_anyPageShown = true;
 
-		double from = initial ? 0 : NavigatingBack ? -24 : 32;
-
-		_ = SlideInAsync(content, from, first ? 260u : 220u);
+		// In place: the page fades in where it belongs. Nothing slides, so no header or title shifts before it
+		// settles (the system's own sliding transition is switched off too, Platforms/Android/Resources/anim).
+		_ = SlideInAsync(content, 0, first ? 200u : 160u);
 
 		// The sections follow one another only on the very first page of a start (nothing moves in then);
 		// a page that slides in is one movement, not one per section on top of it.
@@ -909,9 +908,16 @@ public static class Motion
 			}
 
 			// No scale (see ExitPageAsync), and short: the page is readable after a fifth of a second.
-			await Task.WhenAll(
-				content.FadeToAsync(1, (uint)(duration * 0.65), Easing.CubicOut),
-				content.TranslateToAsync(0, 0, duration, Curves.Decelerate));
+			if (from == 0)
+			{
+				await content.FadeToAsync(1, duration, Easing.CubicOut);
+			}
+			else
+			{
+				await Task.WhenAll(
+					content.FadeToAsync(1, (uint)(duration * 0.65), Easing.CubicOut),
+					content.TranslateToAsync(0, 0, duration, Curves.Decelerate));
+			}
 		}
 		catch (Exception ex)
 		{
