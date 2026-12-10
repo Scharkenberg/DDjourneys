@@ -603,7 +603,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		Rebuild();
 	}
 
-	private void ShowError(Exception ex) => ErrorText = ex.Message;
+	private void ShowError(Exception ex) => ErrorText = UserError.Text(ex, _settings.ShowTechnicalDetails);
 
 	// ----- Display -----
 

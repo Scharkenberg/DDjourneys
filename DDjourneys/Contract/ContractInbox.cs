@@ -128,7 +128,7 @@ public sealed class ContractInbox
 			DiagnosticLog.Write($"[Contract v{ContractVersion.Current}] refused: {failure.Code.Name()}: {failure.Message}");
 
 			await _responder
-				.SendAsync(ContractReply.Failure(failure), failure.Callbacks ?? ContractCallbacks.None)
+				.SendAutomaticAsync(ContractReply.Failure(failure), failure.Callbacks ?? ContractCallbacks.None)
 				.ConfigureAwait(false);
 
 			return;
@@ -151,7 +151,7 @@ public sealed class ContractInbox
 			{
 				case ContractCommand.Capabilities:
 					await _responder
-						.SendAsync(
+						.SendAutomaticAsync(
 							ContractReply.Success(request, ContractCapabilities.Values(AppInfo.Current.VersionString)),
 							request.Callbacks)
 						.ConfigureAwait(false);
@@ -214,13 +214,13 @@ public sealed class ContractInbox
 		catch (ContractRefusal refusal)
 		{
 			await _responder
-				.SendAsync(ContractReply.Failure(request, refusal.Code, refusal.Message), request.Callbacks)
+				.SendAutomaticAsync(ContractReply.Failure(request, refusal.Code, refusal.Message), request.Callbacks)
 				.ConfigureAwait(false);
 		}
 		catch (OperationCanceledException)
 		{
 			await _responder
-				.SendAsync(
+				.SendAutomaticAsync(
 					ContractReply.Failure(request, ContractErrorCode.Internal, "The request took too long."),
 					request.Callbacks)
 				.ConfigureAwait(false);
@@ -230,7 +230,7 @@ public sealed class ContractInbox
 			DiagnosticLog.Write($"Contract request failed: {ex}");
 
 			await _responder
-				.SendAsync(
+				.SendAutomaticAsync(
 					ContractReply.Failure(request, ContractErrorCode.Internal, "The request could not be carried out."),
 					request.Callbacks)
 				.ConfigureAwait(false);

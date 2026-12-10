@@ -672,9 +672,7 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 
 			// The rows from the last good load stay; only the note changes.
 			Message =
-				string.IsNullOrWhiteSpace(ex.Message)
-					? _localization.CurrentStrings.Common.SomethingWentWrong
-					: ex.Message;
+				UserError.Text(ex, _settings.ShowTechnicalDetails);
 		}
 		finally
 		{

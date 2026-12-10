@@ -423,6 +423,22 @@ public sealed class WidgetConfigActivity : Activity
 		_form.AddView(row);
 	}
 
+	/// <summary>The answer to the location request: the form is drawn again, so the buttons that asked for it go once it is granted.</summary>
+	public override void OnRequestPermissionsResult(int requestCode, string[] permissions, Permission[] grantResults)
+	{
+		base.OnRequestPermissionsResult(requestCode, permissions, grantResults);
+
+		if (requestCode != LocationRequest)
+		{
+			return;
+		}
+
+		// What was typed so far is kept across the rebuild, as the provider choice does it.
+		_config = _config with { Lines = _lines?.Text?.Trim() ?? _config.Lines, Title = _title?.Text?.Trim() ?? _config.Title };
+
+		BuildForm(IPlatformApplication.Current?.Services.GetService<ProviderRegistry>());
+	}
+
 	// ---------- Save ----------
 
 	private void Save()

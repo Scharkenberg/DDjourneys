@@ -308,6 +308,9 @@ public sealed class CzechUiStrings : IUiStrings
 
 		// B7 — offline comfort
 		MapOfflineTiles = "Offline: městská mapa z tohoto zařízení",
+		ContractReplyTitle = "Odpovědět jiné aplikaci?",
+		ContractReplyText = "Jiná aplikace nebo odkaz požádal DDjourneys o odpověď. Odesláním se otevře „{0}“.",
+		ContractReplyOpen = "Otevřít",
 
 		// B8 — share a stop
 		ShareStop = "Sdílet tuto zastávku",

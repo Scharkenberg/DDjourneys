@@ -34,19 +34,20 @@ public sealed class NetworkMapStore(ApiClient api)
 	private static string PdfPath(VvoNetworkMapKind kind) => Path.Combine(Directory, VvoNetworkMap.FileName(kind) + ".pdf");
 
 	public Task<NetworkMapFile> GetPdfAsync(VvoNetworkMapKind kind, CancellationToken cancellationToken = default) =>
-			GetAsync(kind, pdf: true, force: false, cancellationToken);
+			GetAsync(kind, pdf: true, force: false, known: null, cancellationToken);
 
 	/// <summary>Fetches the current PDF whatever the cache says (the viewer's refresh button).</summary>
 	/// <remarks>The saved plan is kept until the new one is in: offline, a refresh shows the old plan as stale instead of nothing.</remarks>
 	public Task<NetworkMapFile> RefreshPdfAsync(VvoNetworkMapKind kind, CancellationToken cancellationToken = default) =>
-			GetAsync(kind, pdf: true, force: true, cancellationToken);
+			GetAsync(kind, pdf: true, force: true, known: null, cancellationToken);
 
 	/// <summary>The JPG, for when the PDF cannot be shown. The barrier-free line network plan publishes none;
 	/// that ask is the friendly no-plan error, like a plan the page does not name.</summary>
 	public Task<NetworkMapFile> GetJpgAsync(VvoNetworkMapKind kind, bool force = false, CancellationToken cancellationToken = default) =>
-			GetAsync(kind, pdf: false, force, cancellationToken);
+			GetAsync(kind, pdf: false, force, known: null, cancellationToken);
 
-	private async Task<NetworkMapFile> GetAsync(VvoNetworkMapKind kind, bool pdf, bool force, CancellationToken cancellationToken)
+	// "known": the catalog a caller has just read (the weekly check reads the page once for all plans).
+	private async Task<NetworkMapFile> GetAsync(VvoNetworkMapKind kind, bool pdf, bool force, VvoNetworkMapCatalog? known, CancellationToken cancellationToken)
 	{
 		string name = VvoNetworkMap.FileName(kind);
 		string path = pdf ? PdfPath(kind) : JpgPath(kind);
@@ -63,7 +64,7 @@ public sealed class NetworkMapStore(ApiClient api)
 
 			try
 			{
-				VvoNetworkMapCatalog catalog = await FindCatalogAsync(cancellationToken).ConfigureAwait(false);
+				VvoNetworkMapCatalog catalog = known ?? await FindCatalogAsync(cancellationToken).ConfigureAwait(false);
 				VvoNetworkMapPlan? plan = catalog.Of(kind);
 
 				Uri? link = (pdf ? plan?.Pdf : plan?.Jpg)
@@ -88,6 +89,13 @@ public sealed class NetworkMapStore(ApiClient api)
 
 				await File.WriteAllBytesAsync(part, content, cancellationToken).ConfigureAwait(false);
 				File.Move(part, path, overwrite: true);
+
+				// The edition on the device, by the name of its file on the page: the weekly check compares with
+				// it, so a plan a page fetched is not downloaded a second time by the first check after it.
+				if (pdf)
+				{
+					Preferences.Default.Set("networkMapLink." + kind, link.ToString());
+				}
 
 				return new NetworkMapFile(path, Fresh: true);
 			}
@@ -183,7 +191,7 @@ public sealed class NetworkMapStore(ApiClient api)
 					continue;
 				}
 
-				NetworkMapFile file = await GetAsync(kind, pdf: true, force: true, cancellationToken).ConfigureAwait(false);
+				NetworkMapFile file = await GetAsync(kind, pdf: true, force: true, catalog, cancellationToken).ConfigureAwait(false);
 
 				if (file.Fresh)
 				{

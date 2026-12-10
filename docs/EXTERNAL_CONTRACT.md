@@ -27,7 +27,7 @@ A reply goes to the caller's own link, given in `x-success` and `x-error`. This 
 | `plan` | Fills the planner. With `search=1` it also searches and shows the results. | only an error, to `x-error` |
 | `pick` | Like `plan` with a search. The user chooses a journey, and the button *Use this journey* hands it back. | the journey to `x-success` after the user taps; errors to `x-error` |
 | `tracked` | Opens the followed journeys, optionally scrolled to one plan. | only an error |
-| `capabilities` | Asks what this build supports. Needs no interaction. | at once, to `x-success` |
+| `capabilities` | Asks what this build supports. Needs no interaction. | to `x-success`; at once for a companion app, after a confirmation for anyone else |
 | `go` | The short form of `plan`. Only `to` is needed. It starts where the user starts, uses the time now, and searches immediately. | only an error |
 | `departures` | Shows the departures, or the arrivals, at a place. Without a place it uses the stop nearest to the device. | only an error |
 | `home` | "Take me home": from the device position to the user's home stop, now, searched at once. | only an error |
@@ -35,7 +35,7 @@ A reply goes to the caller's own link, given in `x-success` and `x-error`. This 
 | `disruptions` | Opens the disruptions, limited to a line if one is given. | only an error |
 | `live` | Opens the live vehicles of one or more line numbers. | only an error |
 
-Every command except `capabilities` brings the app to the front, because the user is meant to see the result. Nothing is sent back unless an error occurred or the user pressed the button in the app. A caller is therefore never thrown out of DDjourneys by surprise.
+Every command except `capabilities` brings the app to the front, because the user is meant to see the result. Nothing is sent back unless an error occurred or the user pressed the button in the app. A caller is therefore never thrown out of DDjourneys by surprise. The replies nobody pressed a button for (the answer to `capabilities` and every error) open the caller's link by themselves, so DDjourneys asks the user first, naming what would be opened; only the project's own companion apps are answered without the question. A caller should not rely on such a reply arriving: the user may decline it.
 
 ## 3. Parameters
 

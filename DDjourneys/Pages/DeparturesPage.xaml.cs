@@ -226,7 +226,7 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 
 			await DisplayAlertAsync(
 				_localization.CurrentStrings.Common.NavigationError,
-				ex.Message,
+				UserError.Text(ex),
 				_localization.CurrentStrings.Common.Ok);
 		}
 	}

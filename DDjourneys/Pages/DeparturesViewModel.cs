@@ -1182,9 +1182,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 			else if (!silent || Rows.Count == 0)
 			{
 				Message =
-					string.IsNullOrWhiteSpace(ex.Message)
-						? _localization.CurrentStrings.Common.SomethingWentWrong
-						: ex.Message;
+					UserError.Text(ex, _settings.ShowTechnicalDetails);
 			}
 		}
 		finally
@@ -1212,10 +1210,19 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 
 		IsLocating = true;
 
+		// The stops found belong to the provider that was selected when the search began: an answer that
+		// arrives after a switch would put the old provider's stops into the list the switch just cleared.
+		string provider = _providers.SelectedId;
+
 		try
 		{
 			(double Latitude, double Longitude)? position =
 				await _locator.LocateAsync();
+
+			if (IsDisposed || provider != _providers.SelectedId)
+			{
+				return;
+			}
 
 			if (position is not { } here)
 			{
@@ -1261,6 +1268,11 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 								})];
 			}
 
+			if (IsDisposed || provider != _providers.SelectedId)
+			{
+				return;
+			}
+
 			Nearby.Clear();
 
 			// Nearest first (the same order the "next departures around" widget uses): the preview cap
@@ -1296,9 +1308,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 			DiagnosticLog.Write($"Locating failed: {ex}");
 
 			Message =
-				string.IsNullOrWhiteSpace(ex.Message)
-					? _localization.CurrentStrings.Common.SomethingWentWrong
-					: ex.Message;
+				UserError.Text(ex, _settings.ShowTechnicalDetails);
 		}
 		finally
 		{
@@ -1350,6 +1360,12 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"Accessibility failed: {ex.Message}");
+
+			// A late failure for a stop that is no longer shown says nothing about the one that is.
+			if (IsDisposed || !ReferenceEquals(Stop, stop))
+			{
+				return;
+			}
 
 			AccessibilityMessage = _localization.CurrentStrings.Common.SomethingWentWrong;
 		}
@@ -1417,6 +1433,11 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"Service points failed: {ex.Message}");
+
+			if (IsDisposed || !ReferenceEquals(Stop, forStop))
+			{
+				return;
+			}
 
 			ServicePointsMessage = _localization.CurrentStrings.Common.SomethingWentWrong;
 		}

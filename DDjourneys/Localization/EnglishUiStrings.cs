@@ -309,6 +309,9 @@ public sealed class EnglishUiStrings : IUiStrings
 
 		// B7 — offline comfort
 		MapOfflineTiles = "Offline: city map from this device",
+		ContractReplyTitle = "Answer another app?",
+		ContractReplyText = "Another app or a link asked DDjourneys for an answer. Sending it opens \"{0}\".",
+		ContractReplyOpen = "Open",
 
 		// B8 — share a stop
 		ShareStop = "Share this stop",

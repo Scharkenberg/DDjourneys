@@ -27,6 +27,18 @@ public static partial class ContractCallbackPolicy
 			"itms", "itms-apps", "itms-services", "zoommtg", "zoomus", "msteams", "vscode", "x-apple"
 		}.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
+	/// <summary>The link schemes of the project's own companion apps: they are answered without asking.</summary>
+	private static readonly FrozenSet<string> Companions =
+		new[] { "dddepartures" }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
+
+	/// <summary>Whether the callback belongs to a companion app of the project (see <see cref="Companions"/>).</summary>
+	public static bool IsCompanion(Uri uri)
+	{
+		ArgumentNullException.ThrowIfNull(uri);
+
+		return Companions.Contains(uri.Scheme);
+	}
+
 	[GeneratedRegex("^[a-z][a-z0-9+.-]{1,31}$")]
 	private static partial Regex CustomScheme();
 

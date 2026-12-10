@@ -595,7 +595,7 @@ public sealed partial class JourneyViewModel :
 			string.Format(
 				CultureInfo.CurrentCulture,
 				_localization.CurrentStrings.Tracking.FollowFailed,
-				ex.Message);
+				UserError.Text(ex, _settings.ShowTechnicalDetails));
 
 
 
@@ -1041,7 +1041,7 @@ public sealed partial class JourneyViewModel :
 		{
 			DiagnosticLog.Write($"Leg alternative failed: {ex}");
 
-			AlternativeStatus = ex.Message;
+			AlternativeStatus = UserError.Text(ex, _settings.ShowTechnicalDetails);
 		}
 		finally
 		{
@@ -1218,7 +1218,7 @@ public sealed partial class JourneyViewModel :
 		{
 			DiagnosticLog.Write($"Opening the map failed: {ex.Message}");
 
-			AlternativeStatus = ex.Message;
+			AlternativeStatus = UserError.Text(ex, _settings.ShowTechnicalDetails);
 		}
 	}
 
@@ -1261,7 +1261,7 @@ public sealed partial class JourneyViewModel :
 		{
 			DiagnosticLog.Write($"Opening the journey document failed: {ex.Message}");
 
-			AlternativeStatus = ex.Message;
+			AlternativeStatus = UserError.Text(ex, _settings.ShowTechnicalDetails);
 		}
 	}
 

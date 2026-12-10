@@ -425,9 +425,7 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 			DiagnosticLog.Write($"Disruptions failed: {ex}");
 
 			Message =
-				string.IsNullOrWhiteSpace(ex.Message)
-					? _localization.CurrentStrings.Common.SomethingWentWrong
-					: ex.Message;
+				UserError.Text(ex);
 		}
 		finally
 		{

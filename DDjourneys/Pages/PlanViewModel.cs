@@ -1618,7 +1618,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		try
 		{
 			ShowError?.Invoke(
-				ex.Message);
+				UserError.Text(ex, _settings.ShowTechnicalDetails));
 		}
 		catch (Exception inner)
 		{

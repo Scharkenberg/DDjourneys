@@ -313,6 +313,9 @@ public sealed class GermanUiStrings : IUiStrings
 
 		// B7 — offline comfort
 		MapOfflineTiles = "Offline: Stadtkarte von diesem Gerät",
+		ContractReplyTitle = "Einer anderen App antworten?",
+		ContractReplyText = "Eine andere App oder ein Link hat DDjourneys um eine Antwort gebeten. Zum Senden wird „{0}“ geöffnet.",
+		ContractReplyOpen = "Öffnen",
 
 		// B8 — share a stop
 		ShareStop = "Haltestelle teilen",

@@ -835,6 +835,9 @@ public sealed class ExtrasStrings
 
 	// B7 — offline comfort
 	public required string MapOfflineTiles { get; init; }
+	public required string ContractReplyTitle { get; init; }
+	public required string ContractReplyText { get; init; }
+	public required string ContractReplyOpen { get; init; }
 
 	// B8 — share a stop
 	public required string ShareStop { get; init; }
