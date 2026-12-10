@@ -157,7 +157,7 @@ public sealed partial class RemotePlanTiles : IPlanTiles
 			try
 			{
 				(byte[] content, _) = await _api
-					.GetBytesAsync(_url(level, x, y), "image/png", Timeout, cancellationToken)
+					.GetBytesAsync(_url(level, x, y), "image/png", Timeout, cancellationToken: cancellationToken)
 					.ConfigureAwait(false);
 
 				// The magic bytes decide: an error page with status 200 is not a tile.

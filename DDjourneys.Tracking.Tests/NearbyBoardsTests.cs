@@ -66,6 +66,18 @@ public class NearbyBoardsTests
 	}
 
 	[Fact]
+	public void A_line_filter_matches_like_the_board_filter()
+	{
+		// "S 1" and "s1" are the same line; a part of a name is not.
+		IReadOnlyList<Departure> kept = NearbyBoards.Keep(
+			[Dep("S 1", 0), Dep("1", 5), Dep("S1", 9)],
+			keep: 5,
+			lines: ["s1"]);
+
+		Assert.Equal(["S 1-0", "S1-9"], [.. kept.Select(departure => departure.Id)]);
+	}
+
+	[Fact]
 	public async Task A_line_filter_is_asked_for_three_times_as_many_rows()
 	{
 		FakeBoards provider = new((_, _) => Task.FromResult<IReadOnlyList<Departure>>([Dep("11", 0), Dep("66", 5)]));

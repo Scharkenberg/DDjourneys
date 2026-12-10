@@ -70,7 +70,7 @@ public sealed class NetworkMapStore(ApiClient api)
 						?? throw new ApiException("The DVB page names no network map.", (int)System.Net.HttpStatusCode.NotFound);
 
 				(byte[] content, _) = await api
-						.GetBytesAsync(link.ToString(), pdf ? "application/pdf" : "image/jpeg", DownloadTimeout, cancellationToken)
+						.GetBytesAsync(link.ToString(), pdf ? "application/pdf" : "image/jpeg", DownloadTimeout, cancellationToken: cancellationToken)
 						.ConfigureAwait(false);
 
 				// The magic bytes decide, not the server's word.

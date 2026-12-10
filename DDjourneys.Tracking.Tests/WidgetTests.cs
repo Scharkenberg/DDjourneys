@@ -60,6 +60,16 @@ public sealed class WidgetTests
 		Assert.True(WidgetLayout.For(300, 480, maxRows: 0).Rows > 2);
 	}
 
+	[Theory]
+	[InlineData("3, 11", new[] { "3", "11" })]
+	[InlineData("3 7 11", new[] { "3", "7", "11" })]
+	[InlineData("S 1", new[] { "S 1" })]
+	[InlineData("S 1, 3;RE 50 8", new[] { "S 1", "3", "RE 50", "8" })]
+	[InlineData("E 3 e3", new[] { "E 3", "e3" })]
+	[InlineData("", new string[0])]
+	public void A_line_filter_keeps_names_written_with_a_space_whole(string lines, string[] expected) =>
+		Assert.Equal(expected, new WidgetConfig { Lines = lines }.LineFilter);
+
 	[Fact]
 	public void A_configuration_survives_the_json_round_trip()
 	{

@@ -607,7 +607,7 @@ public sealed class VvoApiClient
 							attempt.Uri.AbsoluteUri,
 							"application/pdf, */*",
 							timeout,
-							cancellationToken)
+							cancellationToken: cancellationToken)
 						.ConfigureAwait(false);
 
 				bool isPdf =

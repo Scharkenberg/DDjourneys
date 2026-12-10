@@ -654,7 +654,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		}
 		catch (Exception ex)
 		{
-			DiagnosticLog.Write($"[Map] park &amp; ride failed: {ex.Message}");
+			DiagnosticLog.Write($"[Map] park & ride failed: {ex.Message}");
 		}
 	}
 

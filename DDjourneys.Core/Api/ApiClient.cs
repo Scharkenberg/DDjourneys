@@ -163,6 +163,7 @@ public sealed class ApiClient : IDisposable
 		string requestUri,
 		string accept,
 		TimeSpan? timeout = null,
+		string? userAgent = null,
 		CancellationToken cancellationToken = default)
 	{
 		try
@@ -185,6 +186,13 @@ public sealed class ApiClient : IDisposable
 					requestUri);
 
 			request.Headers.Accept.ParseAdd(accept);
+
+			// A service that asks its clients to say who they are (tile servers) gets the app's own name
+			// instead of the client's default.
+			if (userAgent is { Length: > 0 })
+			{
+				request.Headers.UserAgent.ParseAdd(userAgent);
+			}
 
 			using HttpResponseMessage response =
 				await _httpClient

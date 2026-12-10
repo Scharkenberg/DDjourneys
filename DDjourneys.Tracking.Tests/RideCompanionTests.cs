@@ -353,6 +353,27 @@ public sealed class RideCompanionTests
 	}
 
 	[Fact]
+	public void The_nearest_segment_is_judged_in_metres_not_in_degrees()
+	{
+		// A north-south leg and an east-west leg. The fix lies 0.004 degrees of longitude (about 280 m at
+		// this latitude) beside the first and 0.003 degrees of latitude (about 330 m) from the second: in
+		// raw degrees the second looks nearer, on the ground the first is.
+		List<(double Latitude, double Longitude)> path =
+		[
+			(51.000, 13.000),
+			(51.010, 13.000),
+			(51.010, 13.020)
+		];
+
+		(double Latitude, double Longitude)? snapped =
+			PositionSnapping.Snap(51.007, 13.004, path);
+
+		Assert.NotNull(snapped);
+		Assert.Equal(51.007, snapped!.Value.Latitude, 6);
+		Assert.Equal(13.000, snapped.Value.Longitude, 6);
+	}
+
+	[Fact]
 	public void A_path_without_a_segment_has_nothing_to_snap_to() =>
 		Assert.Null(PositionSnapping.Snap(51.0, 13.0, [(51.0, 13.0)]));
 

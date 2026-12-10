@@ -39,6 +39,10 @@ public sealed class CityTilesStore(ApiClient api)
 
 	private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(20);
 
+	// The tile usage policy of OpenStreetMap asks for a client that names itself (a library's default
+	// name may be refused): the app's name and where to find it.
+	private const string UserAgent = "DDjourneys (+https://github.com/Scharkenberg/DDjourneys)";
+
 	private static string Root => Path.Combine(FileSystem.CacheDirectory, "city-tiles");
 
 	/// <summary>The bytes of a tile, or null when the cache holds none. Only tiles of the Dresden set are kept.</summary>
@@ -67,6 +71,12 @@ public sealed class CityTilesStore(ApiClient api)
 
 		try
 		{
+			// Nothing downloaded yet is an empty cache, not a failure worth a log line.
+			if (!Directory.Exists(Root))
+			{
+				return (0, 0);
+			}
+
 			foreach (string file in Directory.EnumerateFiles(Root, "*.png", SearchOption.AllDirectories))
 			{
 				cancellationToken.ThrowIfCancellationRequested();
@@ -260,7 +270,7 @@ public sealed class CityTilesStore(ApiClient api)
 		try
 		{
 			(byte[] content, _) = await api
-				.GetBytesAsync(url, "image/png", Timeout, cancellationToken)
+				.GetBytesAsync(url, "image/png", Timeout, UserAgent, cancellationToken)
 				.ConfigureAwait(false);
 
 			// The magic bytes decide, not the server's word (an error page with status 200 is not a tile).

@@ -65,7 +65,7 @@ public sealed class ZonePlanStore(ApiClient api)
 		CancellationToken cancellationToken)
 	{
 		(byte[] pinsJson, _) = await api
-			.GetBytesAsync(VvoZonePlans.PinsAddress(kind), "application/json", Timeout, cancellationToken)
+			.GetBytesAsync(VvoZonePlans.PinsAddress(kind), "application/json", Timeout, cancellationToken: cancellationToken)
 			.ConfigureAwait(false);
 
 		IReadOnlyList<VvoPlanPin> pins = VvoZonePlans.ParsePins(pinsJson);
@@ -84,7 +84,7 @@ public sealed class ZonePlanStore(ApiClient api)
 		foreach ((int level, int x, int y) in VvoZonePlans.EditionTiles(kind))
 		{
 			(byte[] png, _) = await api
-				.GetBytesAsync(VvoZonePlans.TileUrl(kind, level, x, y), "image/png", Timeout, cancellationToken)
+				.GetBytesAsync(VvoZonePlans.TileUrl(kind, level, x, y), "image/png", Timeout, cancellationToken: cancellationToken)
 				.ConfigureAwait(false);
 
 			hash.AppendData(png);
