@@ -15,6 +15,29 @@ public static class CollectionSync
 		ArgumentNullException.ThrowIfNull(source);
 		ArgumentNullException.ThrowIfNull(same);
 
+		// Rows that left the front (departures that are gone) are taken out first. Compared position by position
+		// they would shift every row behind them onto a different neighbour, and the whole list would be built
+		// again - on a departure board that is every row, about once a minute.
+		if (source.Count > 0)
+		{
+			int lead = -1;
+
+			for (int i = 0; i < target.Count; i++)
+			{
+				if (same(target[i], source[0]))
+				{
+					lead = i;
+
+					break;
+				}
+			}
+
+			for (; lead > 0; lead--)
+			{
+				target.RemoveAt(0);
+			}
+		}
+
 		for (int i = 0; i < source.Count; i++)
 		{
 			if (i >= target.Count)

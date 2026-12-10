@@ -107,12 +107,43 @@ public sealed partial class VehicleRow : ObservableObject
 	/// <summary>Re-reads every text (a new position, or just time passing).</summary>
 	public void Refresh()
 	{
-		OnPropertyChanged(nameof(DelayText));
-		OnPropertyChanged(nameof(HasDelay));
-		OnPropertyChanged(nameof(SourceText));
-		OnPropertyChanged(nameof(AgeText));
+		// Only what reads differently is told to the view: this runs for every row every two seconds, and five
+		// notifications a row meant five bindings read and five texts set again whether or not anything changed.
+		(string? Delay, bool HasDelay, string? Source, string? Age) now = (DelayText, HasDelay, SourceText, AgeText);
+
+		if (now == _shown)
+		{
+			return;
+		}
+
+		(string? Delay, bool HasDelay, string? Source, string? Age) before = _shown;
+
+		_shown = now;
+
+		if (now.Delay != before.Delay)
+		{
+			OnPropertyChanged(nameof(DelayText));
+		}
+
+		if (now.HasDelay != before.HasDelay)
+		{
+			OnPropertyChanged(nameof(HasDelay));
+		}
+
+		if (now.Source != before.Source)
+		{
+			OnPropertyChanged(nameof(SourceText));
+		}
+
+		if (now.Age != before.Age)
+		{
+			OnPropertyChanged(nameof(AgeText));
+		}
+
 		OnPropertyChanged(nameof(Description));
 	}
+
+	private (string? Delay, bool HasDelay, string? Source, string? Age) _shown;
 }
 
 

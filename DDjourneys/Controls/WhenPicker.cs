@@ -123,8 +123,13 @@ public sealed partial class WhenPicker : ContentView
 		Unloaded += (_, _) => LocalizationService.Current.PropertyChanged -= OnLanguageChanged;
 	}
 
-	private void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) =>
+	private void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+	{
+		// The chips carry words: another language is another strip.
+		_built = null;
+
 		BuildStrip();
+	}
 
 	public DateTime Date
 	{
@@ -172,6 +177,8 @@ public sealed partial class WhenPicker : ContentView
 	}
 
 	/// <summary>Rectangular chips (they are tappable, so never pills): today, tomorrow, then weekday and day.</summary>
+	private (DateTime Start, DateTime Minimum, DateTime Maximum)? _built;
+
 	private void BuildStrip()
 	{
 		if (_strip is null)
@@ -179,10 +186,25 @@ public sealed partial class WhenPicker : ContentView
 			return;
 		}
 
+		// The network's day, not the device's (see Format): abroad the two differ around midnight.
+		DateTime start = Support.Format.NowLocal().Date;
+
+		// The same strip again (the minimum and the maximum each ask for it while the picker is set up, and a
+		// page that returns asks once more): the seven chips are not torn down and built for nothing.
+		(DateTime, DateTime, DateTime) wanted = (start, MinimumDate.Date, MaximumDate.Date);
+
+		if (_built is { } built && built == wanted && _chips.Count > 0)
+		{
+			MarkSelection();
+
+			return;
+		}
+
+		_built = wanted;
+
 		_strip.Clear();
 		_chips.Clear();
-		// The network's day, not the device's (see Format): abroad the two differ around midnight.
-		_stripStart = Support.Format.NowLocal().Date;
+		_stripStart = start;
 
 		CommonStrings strings = LocalizationService.Current.CurrentStrings.Common;
 

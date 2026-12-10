@@ -14,8 +14,9 @@ namespace DDjourneys.Pages;
 
 /// <summary>One departure as the monitor lists it.</summary>
 public sealed record DepartureRow(
-	Departure Departure)
+	Departure Departure) : System.ComponentModel.INotifyPropertyChanged
 {
+	public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
 	public string LineText =>
 		string.IsNullOrWhiteSpace(Departure.Line.Name)
 			? Format.TransportMode(Departure.Line.Mode)
@@ -24,8 +25,31 @@ public sealed record DepartureRow(
 	// Once per row: the chip look is bound several times, and the line never changes for a departure.
 	public ChipLook Look { get; } = ModeChips.For(Departure.Line.Mode);
 
-	// What the "in 5 min" text said when the row was made: a kept row is only kept while it would still say the same.
-	private readonly string? _shownIn = InTextOf(Departure);
+	// The "in 5 min" text counts down by itself (Tick): a row whose departure is the same stays the same row.
+	// It used to be part of what makes a row "the same", so every row within the hour was built again each minute.
+	private string? _in = InTextOf(Departure);
+
+	/// <summary>Brings the countdown up to the clock; only a text that changed is told to the view.</summary>
+	public void Tick()
+	{
+		string? now = InTextOf(Departure);
+
+		if (now == _in)
+		{
+			return;
+		}
+
+		bool had = _in is not null;
+
+		_in = now;
+
+		PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(InText)));
+
+		if (had != (now is not null))
+		{
+			PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(HasIn)));
+		}
+	}
 
 	/// <summary>True when <paramref name="other"/> would look exactly like this row (the row can stay as it is).</summary>
 	public bool Shows(DepartureRow other)
@@ -46,8 +70,7 @@ public sealed record DepartureRow(
 				&& a.Line.Name == b.Line.Name
 				&& a.Line.Mode == b.Line.Mode
 				&& a.Line.Destination == b.Line.Destination
-				&& a.RouteChangeIds.SequenceEqual(b.RouteChangeIds)
-				&& _shownIn == other._shownIn);
+				&& a.RouteChangeIds.SequenceEqual(b.RouteChangeIds));
 	}
 
 	public string Direction =>
@@ -68,7 +91,7 @@ public sealed record DepartureRow(
 		Departure.Delay is { } delay && delay < TimeSpan.Zero;
 
 	/// <summary>"in 5 min" / "now" for what leaves within the hour.</summary>
-	public string? InText => InTextOf(Departure);
+	public string? InText => _in;
 
 	private static string? InTextOf(Departure departure)
 	{
@@ -97,7 +120,7 @@ public sealed record DepartureRow(
 	}
 
 	public bool HasIn =>
-		InText is not null;
+		_in is not null;
 
 	public string? PlatformText
 	{
@@ -1641,6 +1664,12 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 			Rows,
 			board,
 			static (shown, next) => shown.Shows(next));
+
+		// The rows that stayed count down in place.
+		foreach (DepartureRow row in Rows)
+		{
+			row.Tick();
+		}
 	}
 
 	// ---------- The line filter and the cancelled toggle ----------

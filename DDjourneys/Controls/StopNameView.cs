@@ -226,8 +226,24 @@ public sealed partial class StopNameView : ContentView
 	private static void OnLookChanged(BindableObject bindable, object? oldValue, object? newValue) =>
 		((StopNameView)bindable).ApplyLook();
 
+	// What the labels were last set up for. Every property of the view calls in here while a row is built
+	// (constructor, then Compact, Alignment, Stop, Place ...): the same look and the same text are not applied
+	// four to six times over - each pass re-merged a style and built the text again.
+	private (bool Compact, bool Muted, double Size, TextAlignment Alignment)? _look;
+	private (string? Stop, string? Place, string? Prefix)? _text;
+
 	private void ApplyLook()
 	{
+		(bool, bool, double, TextAlignment) look = (Compact, Muted, NameFontSize, Alignment);
+
+		if (_look is { } lastLook && lastLook == look)
+		{
+			return;
+		}
+
+		_look = look;
+		_text = null;
+
 		_name.HorizontalTextAlignment = Alignment;
 		_place.HorizontalTextAlignment = Alignment;
 
@@ -267,6 +283,15 @@ public sealed partial class StopNameView : ContentView
 
 	private void Refresh()
 	{
+		(string?, string?, string?) shown = (Stop, Place, Prefix);
+
+		if (_text is { } lastText && lastText == shown)
+		{
+			return;
+		}
+
+		_text = shown;
+
 		// One presentation everywhere: the name without its city, the city below it.
 		(string name, string? city) = StopLabel.Split(Stop, Place);
 

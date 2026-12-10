@@ -153,8 +153,10 @@ public sealed partial class Icon : ContentView
 
 		if (Color is { } color)
 		{
-			_path.Stroke = new SolidColorBrush(color);
-			_path.Fill = def.Filled ? new SolidColorBrush(color) : Brush.Transparent;
+			var brush = new SolidColorBrush(color);
+
+			_path.Stroke = brush;
+			_path.Fill = def.Filled ? brush : Brush.Transparent;
 		}
 		else
 		{

@@ -373,12 +373,16 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 				return;
 			}
 
-			Results.Clear();
-
-			foreach (Location place in found)
-			{
-				Results.Add(new PlaceRow(place));
-			}
+			// Typing on mostly returns the same places: the rows that stay are kept instead of every row being
+			// taken down and built again on each answer.
+			CollectionSync.Merge(
+				Results,
+				(List<PlaceRow>)[.. found.Select(place => new PlaceRow(place))],
+				static (shown, next) =>
+					shown.Place.Id == next.Place.Id
+					&& shown.Place.Name == next.Place.Name
+					&& shown.Place.Place == next.Place.Place
+					&& shown.Place.Kind == next.Place.Kind);
 
 			SetMessage(
 				Results.Count == 0
