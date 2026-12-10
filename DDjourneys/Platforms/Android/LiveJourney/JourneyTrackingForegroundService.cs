@@ -64,19 +64,32 @@ public sealed class JourneyTrackingForegroundService : Service
 
 	public override StartCommandResult OnStartCommand(Intent? intent, StartCommandFlags flags, int startId)
 	{
-		Notification notification =
-			LiveJourneyNotification.Last ?? LiveJourneyNotification.BuildFallback();
+		try
+		{
+			Notification notification =
+				LiveJourneyNotification.Last ?? LiveJourneyNotification.BuildFallback();
 
-		if (OperatingSystem.IsAndroidVersionAtLeast(29))
-		{
-			StartForeground(
-				LiveJourneyNotification.LiveNotificationId,
-				notification,
-				global::Android.Content.PM.ForegroundService.TypeDataSync);
+			if (OperatingSystem.IsAndroidVersionAtLeast(29))
+			{
+				StartForeground(
+					LiveJourneyNotification.LiveNotificationId,
+					notification,
+					global::Android.Content.PM.ForegroundService.TypeDataSync);
+			}
+			else
+			{
+				StartForeground(LiveJourneyNotification.LiveNotificationId, notification);
+			}
 		}
-		else
+		catch (Exception ex)
 		{
-			StartForeground(LiveJourneyNotification.LiveNotificationId, notification);
+			// The system may refuse (Android 12+: not allowed from the background; Android 15: the day's
+			// data-sync time is used up). An exception here would end the whole app: the service steps back
+			// instead and the tracker is told, exactly as when the system ends the service itself.
+			DiagnosticLog.Write($"[SCHUTZENGEL] Foreground service not started: {ex.GetType().Name}: {ex.Message}");
+
+			Bridge()?.ServiceStopped();
+			StopSelf();
 		}
 
 		// The tracker restarts the service when the app is opened again.

@@ -140,7 +140,7 @@ public static class WatchedLineStatus
 
 		try
 		{
-			await WatchedLines.CheckAsync(network, providerId, [], cancellationToken).ConfigureAwait(false);
+			await WatchedLines.CheckAsync(network, providerId, cancellationToken).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException)
 		{

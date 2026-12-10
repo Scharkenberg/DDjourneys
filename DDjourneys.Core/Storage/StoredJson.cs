@@ -50,7 +50,7 @@ public static class StoredJson
 				&& items.ValueKind == JsonValueKind.Array)
 			{
 				version =
-					root.TryGetProperty("v", out JsonElement v) && v.TryGetInt32(out int number)
+					root.TryGetProperty("v", out JsonElement v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out int number)
 						? number
 						: CurrentVersion;
 			}

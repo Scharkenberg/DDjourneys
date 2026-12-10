@@ -23,6 +23,7 @@ public static class BoardCache
 
 	private static readonly Dictionary<string, DateTimeOffset> Kept = [];
 	private static readonly Lock Gate = new();
+	private static readonly Lock FileGate = new();
 
 	/// <summary>Keeps this stop's board as the newest of the cache (LRU bound, see <see cref="BoardCacheList.Capacity"/>).</summary>
 	public static void Store(
@@ -51,24 +52,32 @@ public static class BoardCache
 			Kept[slot] = DateTimeOffset.UtcNow;
 		}
 
-		try
-		{
-			string json =
-				BoardCacheList.Write(
-					BoardCacheList.Touch(
-						Load(),
-						new CachedBoard(providerId, stop.Id, isArrival, DateTimeOffset.UtcNow, departures)));
+		var board = new CachedBoard(providerId, stop.Id, isArrival, DateTimeOffset.UtcNow, departures);
 
-			// Written aside and moved over, so a cut-off write never replaces a good file.
-			string part = FilePath + ".part";
+		// Off the caller's thread (the departures page calls from the UI thread, and the list is read, parsed
+		// and written whole), and one writer at a time: the page and a widget pass may keep boards together,
+		// and read-change-write side by side would lose one of them.
+		_ = Task.Run(
+			() =>
+			{
+				lock (FileGate)
+				{
+					try
+					{
+						string json = BoardCacheList.Write(BoardCacheList.Touch(Load(), board));
 
-			File.WriteAllText(part, json);
-			File.Move(part, FilePath, overwrite: true);
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Keeping the board of {stop.Name} failed: {ex.Message}");
-		}
+						// Written aside and moved over, so a cut-off write never replaces a good file.
+						string part = FilePath + ".part";
+
+						File.WriteAllText(part, json);
+						File.Move(part, FilePath, overwrite: true);
+					}
+					catch (Exception ex)
+					{
+						DiagnosticLog.Write($"Keeping the board of {stop.Name} failed: {ex.Message}");
+					}
+				}
+			});
 	}
 
 	public static CachedBoard? Find(string providerId, string stopId, bool isArrival) =>

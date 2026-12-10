@@ -508,6 +508,13 @@ public sealed class VvoNetworkProvider :
 					.Select(ZonePolygon.Parse)
 					.OfType<ZonePolygon>()];
 
+			// An answer without zones is a bad answer, not a network without zones: it is not kept, so the next
+			// ask tries again (the rule of every cache here - empty answers and failures are never cached).
+			if (zones.Count == 0)
+			{
+				return zones;
+			}
+
 			DateTimeOffset now = DateTimeOffset.UtcNow;
 			DateTimeOffset expires = response?.ExpirationTime ?? now + MaxZoneAge;
 

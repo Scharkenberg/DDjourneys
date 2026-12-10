@@ -13,6 +13,8 @@ namespace DDjourneys.Platforms.Android.LiveJourney;
 [BroadcastReceiver(Enabled = true, Exported = false)]
 internal sealed class JourneyNotificationActionReceiver : BroadcastReceiver
 {
+	private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(8);
+
 	public override void OnReceive(Context? context, Intent? intent)
 	{
 		string? action = intent?.Action;
@@ -37,8 +39,14 @@ internal sealed class JourneyNotificationActionReceiver : BroadcastReceiver
 
 					if (services?.GetService<TrackingCallbackBridge>() is { } bridge)
 					{
-						await bridge.HandleActionAsync(action, planId).ConfigureAwait(false);
+						// A broadcast has about ten seconds: the answer to the system is given in time, the work
+						// itself (several calls on a slow network) goes on in the app process.
+						await bridge.HandleActionAsync(action, planId).WaitAsync(Deadline).ConfigureAwait(false);
 					}
+				}
+				catch (TimeoutException)
+				{
+					DiagnosticLog.Write($"[SCHUTZENGEL] Notification action '{action}' still running after {Deadline.TotalSeconds:F0} s; the broadcast is finished.");
 				}
 				catch (Exception ex)
 				{

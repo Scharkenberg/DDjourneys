@@ -25,10 +25,6 @@ jobs:
           cache-dependency-path: |
             **/*.csproj
       - name: Test
-        run: dotnet test DDjourneys.Tracking.Tests/DDjourneys.Tracking.Tests.csproj -c Release --logger "trx;LogFileName=tests.trx" --results-directory TestResults
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: DDjourneys-tests
-          path: TestResults
-          if-no-files-found: warn
+        # The tests run on Microsoft.Testing.Platform (global.json): from the .NET 10 SDK on, "dotnet test" refuses
+        # the old VSTest way for these packages. The run's own output is the report.
+        run: dotnet test --project DDjourneys.Tracking.Tests/DDjourneys.Tracking.Tests.csproj -c Release

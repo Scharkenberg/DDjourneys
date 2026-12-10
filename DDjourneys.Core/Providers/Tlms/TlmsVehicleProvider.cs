@@ -326,13 +326,16 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 		TryNumber(item, "region", out double region);
 		TryNumber(item, "source", out double source);
 
+		// Values far outside what a vehicle can report (a delay of days, a time stamp in another unit) are
+		// dropped, not converted: the conversions throw on them, and one odd message must not end the stream.
 		TimeSpan? delay =
 			TryNumber(item, "delayed", out double seconds)
+			&& Math.Abs(seconds) <= 86_400
 				? TimeSpan.FromSeconds(seconds)
 				: null;
 
 		DateTimeOffset time =
-			milliseconds > 0
+			milliseconds is > 0 and < 253_402_300_799_000d
 				? DateTimeOffset.FromUnixTimeMilliseconds((long)milliseconds)
 				: DateTimeOffset.UtcNow;
 

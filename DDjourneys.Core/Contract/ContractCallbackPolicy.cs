@@ -16,7 +16,15 @@ public static partial class ContractCallbackPolicy
 		{
 			"http", "file", "content", "javascript", "intent", "data", "about", "vbscript", "blob",
 			"ftp", "ws", "wss", "tel", "sms", "smsto", "mms", "mmsto", "mailto", "sip", "market",
-			"android-app", "ssh", "telnet", "view-source", ContractVersion.Scheme
+			"android-app", "ssh", "telnet", "view-source", ContractVersion.Scheme,
+
+			// Other ways to dial, message, pay, browse or open a place or a stream without the caller's own
+			// app: a callback is an answer to an app, never a hand-over to a browser, a dialler or a wallet.
+			"callto", "skype", "facetime", "facetime-audio", "im", "xmpp", "irc", "ircs", "whatsapp", "tg",
+			"viber", "signal", "sgnl", "geo", "maps", "comgooglemaps", "google.navigation", "googlechrome",
+			"googlechromes", "chrome", "firefox", "edge", "opera", "brave", "upi", "bitcoin", "ethereum",
+			"paypal", "rtsp", "rtmp", "magnet", "smb", "nfs", "ldap", "ldaps", "dav", "davs", "sftp",
+			"itms", "itms-apps", "itms-services", "zoommtg", "zoomus", "msteams", "vscode", "x-apple"
 		}.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
 	[GeneratedRegex("^[a-z][a-z0-9+.-]{1,31}$")]

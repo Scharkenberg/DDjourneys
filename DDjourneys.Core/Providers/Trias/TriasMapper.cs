@@ -94,7 +94,7 @@ internal static partial class TriasMapper
 	/// ("de:14612:28"). Journey stops are identified by the place, so two legs at different platforms of one
 	/// station are one stop (the platform is a detail), and the place id is what the requests take.
 	/// </summary>
-	private static string StationId(string? reference)
+	internal static string StationId(string? reference)
 	{
 		if (string.IsNullOrWhiteSpace(reference))
 		{
@@ -670,19 +670,26 @@ internal static partial class TriasMapper
 			(previous is { } before ? legs[before].To : null)
 			?? (next is { } after ? legs[after].From : null);
 
-		Station Point(string name) =>
-			new()
+		// LegStart/LegEnd ARE the location reference in the schema (LocationRefStructure: StopPointRef,
+		// LocationName, GeoPosition as direct children); a server that wraps them in a LocationRef is read too.
+		Station Point(string name)
+		{
+			XElement? end = walk.Child(name);
+			XElement? reference = end.Child("LocationRef") ?? end;
+
+			return new()
 			{
 				Id = StationId(
-					walk.Child(name).Child("LocationRef").ChildText("StopPointRef")
-					?? walk.Child(name).Child("LocationRef").ChildText("StopPlaceRef")),
+					reference.ChildText("StopPointRef")
+					?? reference.ChildText("StopPlaceRef")),
 				ProviderId = TriasProviderInfo.Id,
-				Name = walk.Child(name).Child("LocationRef").ChildLabel("LocationName")
+				Name = reference.ChildLabel("LocationName")
 					?? location?.Name
 					?? string.Empty,
-				Latitude = walk.Child(name).Child("LocationRef").Child("GeoPosition").Child("Latitude").Number(),
-				Longitude = walk.Child(name).Child("LocationRef").Child("GeoPosition").Child("Longitude").Number()
+				Latitude = reference.Child("GeoPosition").Child("Latitude").Number(),
+				Longitude = reference.Child("GeoPosition").Child("Longitude").Number()
 			};
+		}
 
 		// TRIAS 1.4: InterchangeMode is walk | protectedConnection | guaranteedConnection | remainInVehicle | ...
 		// (ContinuousMode for a continuous leg). Only the last three are promises of the operator.

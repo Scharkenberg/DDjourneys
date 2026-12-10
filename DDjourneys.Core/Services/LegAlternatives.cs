@@ -118,6 +118,15 @@ public static class LegAlternatives
 
 		// What the swapped ride needs to reach the leg after it (a later ride) or to be reached from the leg before it
 		// (an earlier ride): the walk the provider planned between them plus a minute.
+		// An earlier ride that is so much slower (another line) that it misses the leg after it is no
+		// alternative: the journey would be impossible, and "earlier" has nothing later to re-plan into.
+		if (previous
+			&& index + 1 < journey.Legs.Count
+			&& !Reaches(newArrival, journey, index, index + 1, journey.Legs[index + 1].EffectiveDeparture))
+		{
+			return null;
+		}
+
 		if (!previous
 			&& index + 1 < journey.Legs.Count
 			&& !Reaches(newArrival, journey, index, index + 1, journey.Legs[index + 1].EffectiveDeparture))

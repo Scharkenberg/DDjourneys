@@ -1,6 +1,5 @@
 using DDjourneys.Core.Api;
 using DDjourneys.Core.Diagnostics;
-using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Text.Json;
@@ -99,6 +98,11 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	private volatile IReadOnlyList<WatchedJourney> _watched = [];
 
 	private TimeSpan _serverOffset = TimeSpan.Zero;
+
+	private static readonly TimeSpan MaxClockOffset = TimeSpan.FromDays(1);
+
+	/// <summary>How long a journey that looks over is still asked about when no answer has confirmed its end.</summary>
+	private static readonly TimeSpan UnconfirmedEndPolling = TimeSpan.FromHours(2);
 	private DateTimeOffset _clockSyncedAt = DateTimeOffset.MinValue;
 	private DateTimeOffset _planListSyncedAt = DateTimeOffset.MinValue;
 	private string? _liveKey;
@@ -737,7 +741,16 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 		if (force || localNow - _planListSyncedAt >= PlanListInterval || _entries.Count == 0)
 		{
-			await SyncPlanListAsync(localNow, cancellationToken).ConfigureAwait(false);
+			try
+			{
+				await SyncPlanListAsync(localNow, cancellationToken).ConfigureAwait(false);
+			}
+			catch (Exception ex) when (!force && _entries.Count > 0 && ex is not OperationCanceledException)
+			{
+				// The list is down, the known plans are not: their trips are still polled. A forced refresh
+				// (a person's pull) keeps reporting the failure.
+				Log($"Plan list unavailable, polling the known plans: {ex.Message}");
+			}
 		}
 
 		if (_entries.Count > 0)
@@ -831,9 +844,16 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	{
 		try
 		{
+			DateTimeOffset asked = DateTimeOffset.UtcNow;
+
 			using JsonDocument time = await _api.GetServerTimeAsync(cancellationToken).ConfigureAwait(false);
 
-			if (SchutzengelTime.ReadServerOffset(time.RootElement, localNow) is { } offset)
+			// The answer belongs to the middle of the exchange, not to its start (a slow answer would shift the
+			// clock by its latency); an offset of more than a day is an unreadable answer, not a wrong device clock.
+			DateTimeOffset middle = asked + ((DateTimeOffset.UtcNow - asked) / 2);
+
+			if (SchutzengelTime.ReadServerOffset(time.RootElement, middle) is { } offset
+				&& offset.Duration() <= MaxClockOffset)
 			{
 				_serverOffset = offset;
 				_clockSyncedAt = localNow;
@@ -965,8 +985,17 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		SchutzengelPlanInfo info = entry.Info;
 
 		if (info.Deactivated
-			|| entry.Status is WatchStatus.Recent
 			|| info.ActiveTripId is not { Length: > 0 } tripId)
+		{
+			return;
+		}
+
+		// A journey that is over needs no more answers - once an answer has said so. An end that only the clock
+		// reached (offline across the planned arrival) is asked about a while longer: a late delay may still show.
+		if (entry.Status is WatchStatus.Recent
+			&& (entry.EndConfirmed
+				|| entry.Timeline?.End is not { } lastEnd
+				|| Now - lastEnd > UnconfirmedEndPolling))
 		{
 			return;
 		}
@@ -981,11 +1010,15 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 			entry.NoticesLoaded = false;
 			entry.NoticesSeeded = false;
 			entry.AlertedNotices = 0;
+			entry.LastEpisode = -1;
+			entry.GetOffAlertedEpisode = -1;
+			entry.EndConfirmed = false;
 		}
 
-		// Like the reference client: only plans of today, once their start is known.
+		// Like the reference client: no plans of a later day, once their start is known. A journey that began
+		// yesterday and runs past midnight is still under way and keeps being asked about.
 		if (entry.Timeline?.Start is { } start
-			&& Support.Format.ToWall(start).Date != Support.Format.ToWall(Now).Date)
+			&& Support.Format.ToWall(start).Date > Support.Format.ToWall(Now).Date)
 		{
 			return;
 		}
@@ -1005,6 +1038,9 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 					entry.Timeline = timeline;
 				}
 			}
+
+			// This answer is as fresh as it gets: an end in the past is now the service's word, not a guess.
+			entry.EndConfirmed = entry.Timeline?.End is { } confirmed && confirmed < Now;
 
 			version = entry.Timeline?.DataVersion?.ToString(CultureInfo.InvariantCulture);
 			count = version is null ? null : entry.NoticeCount;
@@ -1539,7 +1575,8 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		// B5: the get-off alarm. Once per ride, at the lead time the settings say - it rides the render
 		// pass like every other presentation decision, so it never adds a fetch of its own.
 		if (alertable
-			&& phase == TrackingPhase.InProgress
+			&& status == WatchStatus.Active
+			&& snapshot.Stage == TripStage.Riding
 			&& snapshot.EpisodeEnd is { Name.Length: > 0 } end
 			&& GetOffAlarm.Due(
 				end.Effective,
@@ -1961,7 +1998,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 					CancellationToken token = cancellation.Token;
 
 					_loopCancellation = cancellation;
-					_loop = Task.Run(() => LoopAsync(token));
+					_loop = Task.Run(() => LoopAsync(cancellation, token));
 				}
 
 				return;
@@ -1975,7 +2012,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		}
 	}
 
-	private async Task LoopAsync(CancellationToken cancellationToken)
+	private async Task LoopAsync(CancellationTokenSource own, CancellationToken cancellationToken)
 	{
 		DateTimeOffset nextSync = DateTimeOffset.MinValue;
 
@@ -1999,9 +2036,10 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 						{
 							effects = await SyncAsync(force: false, cancellationToken).ConfigureAwait(false);
 						}
-						catch (Exception ex) when (ex is not OperationCanceledException)
+						catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
 						{
-							// Offline or service trouble: keep counting on the local clock.
+							// Offline, service trouble or a request that ran into its time limit (a cancellation
+							// that is not the loop's own): keep counting on the local clock.
 							Log($"Sync failed: {ex.Message}");
 
 							effects = Recompute();
@@ -2023,6 +2061,10 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 				{
 					if (!_runWanted)
 					{
+						// Given up under the same lock that decides to start a loop: a start asked for from now
+						// on finds no loop and makes a new one.
+						Leave(own);
+
 						return;
 					}
 				}
@@ -2041,10 +2083,20 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		{
 			lock (_runtimeGate)
 			{
-				_loop = null;
-				_loopCancellation?.Dispose();
-				_loopCancellation = null;
+				Leave(own);
 			}
+
+			own.Dispose();
+		}
+	}
+
+	/// <summary>Frees the loop slot if this loop still holds it (call under <see cref="_runtimeGate"/>).</summary>
+	private void Leave(CancellationTokenSource own)
+	{
+		if (ReferenceEquals(_loopCancellation, own))
+		{
+			_loop = null;
+			_loopCancellation = null;
 		}
 	}
 
@@ -2093,7 +2145,6 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		_ownedHttp?.Dispose();
 	}
 
-	[Conditional("DEBUG")]
 	private static void Log(string message) =>
 		DiagnosticLog.Write($"[SCHUTZENGEL] {message}");
 
@@ -2143,6 +2194,9 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 		/// <summary>B5: the ride the get-off alarm has already rung for (once per ride).</summary>
 		public int GetOffAlertedEpisode { get; set; } = -1;
+
+		/// <summary>An answer fetched after the journey's end has confirmed that it is over.</summary>
+		public bool EndConfirmed { get; set; }
 	}
 
 	private sealed class PendingEffects

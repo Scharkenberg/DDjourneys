@@ -11,6 +11,9 @@ namespace DDjourneys.Tracking;
 public sealed class TrackedJourneyNavigator
 {
 	private static readonly TimeSpan RetryDelay = TimeSpan.FromMilliseconds(250);
+
+	/// <summary>Two minutes of tries; a request that is still pending is delivered by the next call.</summary>
+	private const int MaxAttempts = 480;
 	private const int MaxAttempts = 40;
 
 	private readonly Lock _gate = new();
@@ -42,7 +45,8 @@ public sealed class TrackedJourneyNavigator
 
 		try
 		{
-			while (true)
+			// Bounded: a start that never gets a window (a headless start) must not wait for ever.
+			for (int attempt = 0; attempt < MaxAttempts; attempt++)
 			{
 				string? planId;
 
@@ -56,8 +60,19 @@ public sealed class TrackedJourneyNavigator
 					return;
 				}
 
-				bool delivered =
-					await MainThread.InvokeOnMainThreadAsync(() => TryNavigateAsync(planId));
+				bool delivered;
+
+				try
+				{
+					delivered = await MainThread.InvokeOnMainThreadAsync(() => TryNavigateAsync(planId));
+				}
+				catch (Exception ex)
+				{
+					// The shell was busy with another navigation: tried again like a shell that is not there yet.
+					DDjourneys.Core.Diagnostics.DiagnosticLog.Write($"Opening the followed journeys failed, trying again: {ex.Message}");
+
+					delivered = false;
+				}
 
 				if (delivered)
 				{

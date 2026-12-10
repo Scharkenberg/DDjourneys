@@ -34,17 +34,22 @@ internal static class WidgetUpdater
 
 	public static async Task UpdateAsync(Context context, IReadOnlyCollection<int> ids, WidgetUpdateReason reason)
 	{
-		foreach (int id in ids)
-		{
-			try
-			{
-				await UpdateOneAsync(context, id, reason).ConfigureAwait(false);
-			}
-			catch (Exception ex)
-			{
-				DiagnosticLog.Write($"Widget {id} update failed: {ex}");
-			}
-		}
+		// Side by side: every widget has its own fetch limit, and one after the other several widgets of a
+		// kind would add up to more time than the broadcast that asks for them may take.
+		await Task.WhenAll(
+				ids.Select(
+					async id =>
+					{
+						try
+						{
+							await UpdateOneAsync(context, id, reason).ConfigureAwait(false);
+						}
+						catch (Exception ex)
+						{
+							DiagnosticLog.Write($"Widget {id} update failed: {ex}");
+						}
+					}))
+			.ConfigureAwait(false);
 	}
 
 	private static async Task UpdateOneAsync(Context context, int id, WidgetUpdateReason reason)

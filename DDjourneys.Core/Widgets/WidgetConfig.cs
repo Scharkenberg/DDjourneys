@@ -92,11 +92,41 @@ public sealed record WidgetConfig
 			_ => true
 		};
 
-	/// <summary>The line names of <see cref="Lines"/>, trimmed and without repeats.</summary>
-	public IReadOnlyList<string> LineFilter =>
-		[.. Lines
-			.Split([',', ';', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-			.Distinct(StringComparer.OrdinalIgnoreCase)];
+	/// <summary>
+	/// The line names of <see cref="Lines"/>, trimmed and without repeats. Commas, semicolons and spaces
+	/// separate the names, but a name written with a space stays one: letters followed by a number
+	/// ("S 1", "RE 50") are that line, not a line "S" and a line "1".
+	/// </summary>
+	public IReadOnlyList<string> LineFilter
+	{
+		get
+		{
+			List<string> names = [];
+
+			foreach (string part in Lines.Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+			{
+				string[] words = part.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+				for (int i = 0; i < words.Length; i++)
+				{
+					if (i + 1 < words.Length
+						&& words[i].Length <= 3
+						&& words[i].All(char.IsLetter)
+						&& char.IsDigit(words[i + 1][0]))
+					{
+						names.Add($"{words[i]} {words[i + 1]}");
+						i++;
+					}
+					else
+					{
+						names.Add(words[i]);
+					}
+				}
+			}
+
+			return [.. names.Distinct(StringComparer.OrdinalIgnoreCase)];
+		}
+	}
 
 	public string ToJson() =>
 		new JsonObject

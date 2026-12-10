@@ -1151,6 +1151,13 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 		{
 			DiagnosticLog.Write($"Departures failed: {ex}");
 
+			// A request that another one has replaced (another stop, another time) has nothing to say
+			// anymore, whatever it failed with: its error or its stop's kept board would land on the new one.
+			if (cts.IsCancellationRequested || IsDisposed)
+			{
+				return;
+			}
+
 			// Offline, or the provider is down: the last board of this stop still answers, stamped with
 			// when it was fetched (B7). Only when nothing is on screen — a silent pass keeps the rows it
 			// has, and those are at least as fresh as the cache. A cache miss is today's error path.

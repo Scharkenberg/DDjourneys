@@ -1,5 +1,4 @@
 using DDjourneys.Core.Diagnostics;
-using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Text;
@@ -286,17 +285,28 @@ internal sealed class SchutzengelApi
 
 		using CancellationTokenSource timeout = CreateTimeout(cancellationToken);
 
-		using HttpResponseMessage response =
-			await _http.SendAsync(request, timeout.Token).ConfigureAwait(false);
+		string body;
+		HttpStatusCode status;
 
-		string body = await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false);
+		try
+		{
+			using HttpResponseMessage response =
+				await _http.SendAsync(request, timeout.Token).ConfigureAwait(false);
 
-		if (!response.IsSuccessStatusCode)
+			body = await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false);
+			status = response.StatusCode;
+		}
+		catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+		{
+			throw TimedOut("api/create-account");
+		}
+
+		if ((int)status is < 200 or > 299)
 		{
 			throw new HttpRequestException(
-				$"Schutzengel account creation HTTP {(int)response.StatusCode}: {body}",
+				$"Schutzengel account creation HTTP {(int)status}: {body}",
 				null,
-				response.StatusCode);
+				status);
 		}
 
 		string token = body.Trim().Trim('"').Trim();
@@ -498,13 +508,27 @@ internal sealed class SchutzengelApi
 		// One deadline covers sending and reading the body.
 		using CancellationTokenSource timeout = CreateTimeout(cancellationToken);
 
-		using HttpResponseMessage response =
-			await _http.SendAsync(request, timeout.Token).ConfigureAwait(false);
+		try
+		{
+			using HttpResponseMessage response =
+				await _http.SendAsync(request, timeout.Token).ConfigureAwait(false);
 
-		string text = await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false);
+			string text = await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false);
 
-		return (response.StatusCode, text);
+			return (response.StatusCode, text);
+		}
+		catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+		{
+			throw TimedOut(path);
+		}
 	}
+
+	/// <summary>
+	/// A request that ran into its own time limit is a failure of the service, not a cancellation: callers
+	/// treat a cancellation as "stop", and a slow answer must never stop the polling loop.
+	/// </summary>
+	private static TimeoutException TimedOut(string path) =>
+		new($"Schutzengel {path}: no answer within {RequestTimeout.TotalSeconds:F0} s.");
 
 	private static CancellationTokenSource CreateTimeout(CancellationToken cancellationToken)
 	{
@@ -513,7 +537,6 @@ internal sealed class SchutzengelApi
 		return source;
 	}
 
-	[Conditional("DEBUG")]
 	private static void LogRequest(HttpMethod method, string path, string? body)
 	{
 		const int Limit = 1500;
@@ -528,7 +551,6 @@ internal sealed class SchutzengelApi
 		DiagnosticLog.Write($"[SCHUTZENGEL] {method.Method} {path} {preview}");
 	}
 
-	[Conditional("DEBUG")]
 	private static void Log(string message) =>
 		DiagnosticLog.Write($"[SCHUTZENGEL] {message}");
 

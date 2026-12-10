@@ -41,7 +41,22 @@ public static class VvoJourneyMapper
 
 		foreach (VvoRoute route in response.Routes)
 		{
-			if (MapJourney(route, response.SessionId, originStation, destinationStation, requested, arrival) is { } journey)
+			Journey? mapped;
+
+			try
+			{
+				mapped = MapJourney(route, response.SessionId, originStation, destinationStation, requested, arrival);
+			}
+			catch (InvalidOperationException ex)
+			{
+				// One route the mapper cannot read (a ride without stops and without neighbours) is dropped;
+				// the other journeys of the answer are still good.
+				DDjourneys.Core.Diagnostics.DiagnosticLog.Write($"[VVO] a route of the answer was skipped: {ex.Message}");
+
+				continue;
+			}
+
+			if (mapped is { } journey)
 			{
 				journeys.Add(journey);
 

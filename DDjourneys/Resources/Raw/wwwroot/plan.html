@@ -167,7 +167,8 @@ html.dark .leaflet-tile-pane, html.dark .leaflet-paper-pane, html.dark .leaflet-
 			m.stopId = p[0];
 			m.stopLabel = p[3];
 			if (hover) {
-				m.bindTooltip(p[3], { direction: 'top', offset: [0, -10], className: 'stop-tip' });
+				// The name is data: as a text node, never as markup (a string would be set as HTML).
+				m.bindTooltip(function () { return document.createTextNode(m.stopLabel); }, { direction: 'top', offset: [0, -10], className: 'stop-tip' });
 				m.on('mouseover', function () { m.setStyle({ stroke: true, fillOpacity: 0.12 }); });
 				m.on('mouseout', function () { m.setStyle({ stroke: false, fillOpacity: 0 }); });
 			}

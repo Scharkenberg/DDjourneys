@@ -28,16 +28,22 @@ public static class NoticeLinks
 
 	private static readonly HttpClient Http = CreateClient();
 
+	// The app's one handler (compressed answers, pooled connections), with this client's own limits.
+	private static SocketsHttpHandler CreateHandler()
+	{
+		SocketsHttpHandler handler = DDjourneys.Core.Api.ApiClient.CreateHandler();
+
+		handler.AllowAutoRedirect = true;
+		handler.MaxAutomaticRedirections = 6;
+		handler.ConnectTimeout = TimeSpan.FromSeconds(10);
+
+		return handler;
+	}
+
 	private static HttpClient CreateClient()
 	{
 		var client =
-			new HttpClient(
-				new SocketsHttpHandler
-				{
-					AllowAutoRedirect = true,
-					MaxAutomaticRedirections = 6,
-					ConnectTimeout = TimeSpan.FromSeconds(10)
-				})
+			new HttpClient(CreateHandler())
 			{
 				Timeout = TimeSpan.FromSeconds(60)
 			};

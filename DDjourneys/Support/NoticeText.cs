@@ -18,22 +18,24 @@ public enum NoticeSeverity
 /// Structures the provider's plain-text notices (already cleaned by VvoNoticeParser) for display:
 /// paragraphs, "• " bullets, "label (url)" links and bare URLs. Pure and total: never throws.
 /// </summary>
-public static class NoticeText
+public static partial class NoticeText
 {
 	private const string Schemes = @"(?:https?://|mailto:|tel:)";
 
 	// 1) "Some label (https://…)"  – the label is at most 5 words after the last punctuation
 	// 2) a bare URL
-	private static readonly Regex LinkRegex = new(
+	[GeneratedRegex(
 		@"(?<label>(?:[^\s.:;!?()]+\s+){0,4}[^\s.:;!?()]+)\s+\((?<url>" + Schemes + @"[^\s()]+)\)"
 		+ @"|(?<bare>" + Schemes + @"[^\s<>()]+)",
-		RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled,
-		TimeSpan.FromMilliseconds(250));
+		RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
+		250)]
+	private static partial Regex LinkPattern();
 
-	private static readonly Regex WarningRegex = new(
+	[GeneratedRegex(
 		@"ausfall|f[aä]llt aus|entf[aä]llt|st[oö]rung|sperr|umleit|ersatzverkehr|versp[aä]t|unterbrech|not served|cancel|disrupt|replacement|detour|delay|closed|closure",
-		RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled,
-		TimeSpan.FromMilliseconds(250));
+		RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
+		250)]
+	private static partial Regex WarningPattern();
 
 	private static readonly string[] BulletMarkers = ["\u2022 ", "- ", "* ", "\u2013 "];
 
@@ -85,7 +87,7 @@ public static class NoticeText
 
 		try
 		{
-			return WarningRegex.IsMatch(text) ? NoticeSeverity.Warning : NoticeSeverity.Info;
+			return WarningPattern().IsMatch(text) ? NoticeSeverity.Warning : NoticeSeverity.Info;
 		}
 		catch (RegexMatchTimeoutException)
 		{
@@ -105,7 +107,7 @@ public static class NoticeText
 		{
 			int position = 0;
 
-			foreach (Match match in LinkRegex.Matches(line))
+			foreach (Match match in LinkPattern().Matches(line))
 			{
 				bool labelled = match.Groups["url"].Success;
 				string rawUrl = labelled ? match.Groups["url"].Value : match.Groups["bare"].Value;

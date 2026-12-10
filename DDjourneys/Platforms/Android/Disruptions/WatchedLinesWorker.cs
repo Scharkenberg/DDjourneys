@@ -83,7 +83,7 @@ internal sealed class WatchedLinesWorker(
 			using (providers.Override(providerId))
 			{
 				WatchedLineCheckResult result =
-					await WatchedLines.CheckAsync(network, providerId, []).ConfigureAwait(false);
+					await WatchedLines.CheckAsync(network, providerId).ConfigureAwait(false);
 
 				changedLines.AddRange(
 					result.Changed

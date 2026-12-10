@@ -590,7 +590,7 @@ public sealed class TriasProvider :
 						Timeout(timeoutSeconds))
 					.ConfigureAwait(false);
 
-			RunDetail detail = TriasMapper.MapRun(response, departure.StopId);
+			RunDetail detail = TriasMapper.MapRun(response, TriasMapper.StationId(departure.StopId));
 
 			if (detail.Stops.Count > 0)
 			{

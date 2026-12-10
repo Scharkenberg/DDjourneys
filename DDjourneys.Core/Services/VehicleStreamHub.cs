@@ -286,7 +286,16 @@ public sealed class VehicleStreamHub : IDisposable
 			fire = StateChanged;
 		}
 
-		fire?.Invoke(next);
+		try
+		{
+			fire?.Invoke(next);
+		}
+		catch (Exception ex)
+		{
+			// A subscriber's trouble (a handler of a page that is gone) must not end the session loop this
+			// runs in: the hub would stay marked as running with nothing behind it.
+			DiagnosticLog.Write($"Live vehicles: a state subscriber failed: {ex.Message}");
+		}
 	}
 
 	public void Dispose()

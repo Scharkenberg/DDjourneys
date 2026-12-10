@@ -184,7 +184,7 @@ public sealed class ContractInbox
 
 					await ShowAsync(
 						Routes.Map,
-						await _resolver.ResolveAtAsync(request, CancellationToken.None).ConfigureAwait(false) is { } centre
+						await WithinAsync(token => _resolver.ResolveAtAsync(request, token)).ConfigureAwait(false) is { } centre
 							? new ShellNavigationQueryParameters { [Routes.MapAt] = centre }
 							: null)
 						.ConfigureAwait(false);
@@ -237,12 +237,23 @@ public sealed class ContractInbox
 		}
 	}
 
-	private async Task OpenPlannerAsync(ContractRequest request)
+	/// <summary>
+	/// Resolving places asks the network and, for the keywords, the device's position: all of it within
+	/// <see cref="ResolveTimeout"/>. Past it the request fails as "took too long" (an
+	/// <see cref="OperationCanceledException"/>), also for a step that takes no token (locating) - a hanging
+	/// one would otherwise block every later request.
+	/// </summary>
+	private static async Task<T> WithinAsync<T>(Func<CancellationToken, Task<T>> resolve)
 	{
 		using var timeout = new CancellationTokenSource(ResolveTimeout);
 
+		return await resolve(timeout.Token).WaitAsync(timeout.Token).ConfigureAwait(false);
+	}
+
+	private async Task OpenPlannerAsync(ContractRequest request)
+	{
 		ResolvedPlan plan =
-		await _resolver.ResolveAsync(request, CancellationToken.None).ConfigureAwait(false);
+			await WithinAsync(token => _resolver.ResolveAsync(request, token)).ConfigureAwait(false);
 
 		if (request.Command == ContractCommand.Pick)
 		{
@@ -262,7 +273,7 @@ public sealed class ContractInbox
 		_session.End();
 
 		Location? stop =
-			await _resolver.ResolveAtAsync(request, CancellationToken.None).ConfigureAwait(false);
+			await WithinAsync(token => _resolver.ResolveAtAsync(request, token)).ConfigureAwait(false);
 
 		// A place that is not a stop has no departures; the nearest stop of the device is the next best thing.
 		if (stop is null || !stop.IsStation)

@@ -32,28 +32,33 @@ public static class PositionSnapping
 		(double Latitude, double Longitude)? best = null;
 		double bestDistance = double.MaxValue;
 
+		// A degree of longitude is shorter than a degree of latitude (about 0.63 of it in Dresden): the
+		// projection works on a plane whose east-west axis is scaled accordingly, or the nearest segment and
+		// the foot of the perpendicular come out wrong.
+		double east = Math.Cos(latitude * Math.PI / 180);
+
 		for (int i = 1; i < path.Count; i++)
 		{
 			(double aLat, double aLon) = path[i - 1];
 			(double bLat, double bLon) = path[i];
 
 			double dx = bLat - aLat;
-			double dy = bLon - aLon;
+			double dy = (bLon - aLon) * east;
 			double squared = dx * dx + dy * dy;
 
 			double t =
 				squared <= double.Epsilon
 					? 0
 					: Math.Clamp(
-						((latitude - aLat) * dx + (longitude - aLon) * dy) / squared,
+						((latitude - aLat) * dx + (longitude - aLon) * east * dy) / squared,
 						0,
 						1);
 
 			double pLat = aLat + t * dx;
-			double pLon = aLon + t * dy;
+			double pLon = aLon + t * (bLon - aLon);
 
 			double distance =
-				Math.Pow(latitude - pLat, 2) + Math.Pow(longitude - pLon, 2);
+				Math.Pow(latitude - pLat, 2) + Math.Pow((longitude - pLon) * east, 2);
 
 			if (distance < bestDistance)
 			{

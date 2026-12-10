@@ -81,23 +81,23 @@ public static class WatchedLines
 	}
 
 	/// <summary>
-	/// The one check: the union of the stored watched lines of <paramref name="providerId"/> and the ephemeral
-	/// lines (the rides of a followed journey under way — watched for this check only, never stored). Nothing
-	/// is fetched when the union is empty. Failures propagate to the caller (the worker retries, pages keep
-	/// what they show).
+	/// Checks the stored watched lines of <paramref name="providerId"/> against the provider's current route
+	/// changes and remembers their state. Answers the lines that have an active disruption and the lines whose
+	/// state changed since the last check (<see cref="LineDisruptionChangeKind.FirstSeen"/> for a baseline).
+	/// Nothing is fetched for an empty watch set, and a check that finds another one running answers empty.
+	/// Failures propagate (callers keep what they show). The ride lines of a followed journey are NOT part of
+	/// this: they have their own check and their own, unstored state (<see cref="CheckTrackedAsync"/>), so
+	/// neither check can use up the other's news.
 	/// </summary>
 	public static async Task<WatchedLineCheckResult> CheckAsync(
 		NetworkService network,
 		string providerId,
-		IReadOnlyList<string> ephemeralLines,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(network);
 		ArgumentException.ThrowIfNullOrWhiteSpace(providerId);
 
-		IReadOnlyList<WatchedLine> watched = Load();
-		IReadOnlyList<string> watchSet =
-			LineDisruptions.WatchSet(watched, providerId, ephemeralLines);
+		IReadOnlyList<string> watchSet = LineDisruptions.WatchSet(Load(), providerId, []);
 
 		if (watchSet.Count == 0
 			|| !await CheckGate.WaitAsync(0, cancellationToken).ConfigureAwait(false))
@@ -118,10 +118,15 @@ public static class WatchedLines
 		}
 	}
 
+	// The state of the ride lines of followed journeys: kept for the life of the process only (the auto-watch
+	// is ephemeral by design) and apart from the stored lines' state.
+	private static readonly List<WatchedLineState> TrackedStates = [];
+	private static readonly Lock TrackedGate = new();
+
 	/// <summary>
-	/// The tracker's share of the check: the changed lines among the ephemeral (ride) lines it asked about.
-	/// The stored watched lines are part of the same check, so a followed journey keeps the watched set
-	/// current as a side effect.
+	/// The auto-watch of a journey under way: the lines of <paramref name="rideLines"/> whose disruptions CHANGED
+	/// since the last tracked check (the first sight of a line is its baseline, never news). The stored watched
+	/// lines and their state are left alone - their news belongs to <see cref="CheckAsync"/> and its callers.
 	/// </summary>
 	public static async Task<IReadOnlyList<string>> CheckTrackedAsync(
 		NetworkService network,
@@ -129,14 +134,59 @@ public static class WatchedLines
 		IReadOnlyList<string> rideLines,
 		CancellationToken cancellationToken = default)
 	{
-		WatchedLineCheckResult result =
-			await CheckAsync(network, providerId, rideLines, cancellationToken).ConfigureAwait(false);
+		ArgumentNullException.ThrowIfNull(network);
+		ArgumentNullException.ThrowIfNull(rideLines);
+		ArgumentException.ThrowIfNullOrWhiteSpace(providerId);
+
+		IReadOnlyList<string> watchSet = LineDisruptions.WatchSet([], providerId, rideLines);
+
+		if (watchSet.Count == 0
+			|| !await CheckGate.WaitAsync(0, cancellationToken).ConfigureAwait(false))
+		{
+			return [];
+		}
+
+		DisruptionReport report;
+
+		try
+		{
+			report = await network.GetDisruptionsAsync(false, cancellationToken).ConfigureAwait(false);
+		}
+		finally
+		{
+			CheckGate.Release();
+		}
+
+		IReadOnlyList<LineDisruptionReport> lines =
+			LineDisruptions.Report(watchSet, report.Changes, DateTimeOffset.UtcNow);
+
+		IReadOnlyList<LineDisruptionChange> changes;
+
+		lock (TrackedGate)
+		{
+			changes = LineDisruptions.Diff((WatchedLineState[])[.. TrackedStates], providerId, lines);
+
+			// Lines of rides that are over keep their state: a journey followed again later in the same
+			// process is compared with what was last seen, not treated as new.
+			foreach (LineDisruptionReport line in lines)
+			{
+				string key = BoardFilter.LineKey(line.LineName);
+
+				TrackedStates.RemoveAll(
+					state => string.Equals(state.ProviderId, providerId, StringComparison.OrdinalIgnoreCase)
+						&& string.Equals(state.Line, key, StringComparison.Ordinal));
+
+				TrackedStates.Add(new WatchedLineState(providerId, key, line.Fingerprint));
+			}
+		}
+
+		// The answer is as good for the session view as any other.
+		WatchedLineStatus.Adopt(providerId, report);
 
 		return
-			(List<string>)[.. result.Changed
+			(List<string>)[.. changes
 				.Where(change => change.Kind == LineDisruptionChangeKind.Changed)
-				.Select(change => change.LineName)
-				.Where(name => rideLines.Any(line => LineCourseService.SameLine(line, name)))];
+				.Select(change => change.LineName)];
 	}
 
 	private static WatchedLineCheckResult Evaluate(

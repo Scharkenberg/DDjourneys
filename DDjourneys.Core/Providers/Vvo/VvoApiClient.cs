@@ -368,7 +368,7 @@ public sealed class VvoApiClient
 			{
 				throw;
 			}
-			catch (Exception ex) when (ex is ApiException or InvalidOperationException)
+			catch (Exception ex) when (ex is ApiException or InvalidOperationException or System.Text.Json.JsonException)
 			{
 				string body =
 					ex is ApiException api

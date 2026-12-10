@@ -13,6 +13,10 @@ namespace DDjourneys.Support.Sharing;
 /// </summary>
 public static class StopShareText
 {
+	// One line break everywhere: the text is the same on every platform (and every app that takes a share
+	// reads a plain line feed).
+	private const char NewLine = '\n';
+
 	public static string Build(StopSharePayload share, IUiStrings strings)
 	{
 		ArgumentNullException.ThrowIfNull(share);
@@ -21,16 +25,16 @@ public static class StopShareText
 		ExtrasStrings text = strings.Extras;
 		var builder = new StringBuilder();
 
-		builder.AppendLine(string.Format(CultureInfo.CurrentCulture, text.ShareStopMeetAt, share.Name));
+		builder.Append(string.Format(CultureInfo.CurrentCulture, text.ShareStopMeetAt, share.Name)).Append(NewLine);
 
 		// The geo link only when the stop has coordinates; the board link always - the share stays useful
 		// without a position. OriginalString keeps the encoded form, so a pasted link stays one link.
 		if (share.GeoLink is { } geo)
 		{
-			builder.AppendLine(geo);
+			builder.Append(geo).Append(NewLine);
 		}
 
-		builder.AppendLine(share.AppLink.OriginalString);
+		builder.Append(share.AppLink.OriginalString).Append(NewLine);
 		builder.Append("— DDjourneys");
 
 		return builder.ToString();

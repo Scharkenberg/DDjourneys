@@ -505,7 +505,8 @@ internal static class LiveJourneyNotification
 			hash = (hash ^ c) * 16777619;
 		}
 
-		return 20000 + (int)((hash & 0xFFFFu) * 4u + (uint)kind);
+		// Eight ids per plan: one per alert kind (there are five), with room for more.
+		return 20000 + (int)((hash & 0xFFFFu) * 8u + (uint)kind);
 	}
 
 	// ----- Plumbing -----

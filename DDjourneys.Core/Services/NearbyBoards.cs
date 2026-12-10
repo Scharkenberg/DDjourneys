@@ -69,9 +69,12 @@ public static class NearbyBoards
 			return [.. board.Take(keep)];
 		}
 
+		// The board filter's rule: "S 1" and "s1" are the same line.
+		HashSet<string> keys = [.. lines.Select(BoardFilter.LineKey)];
+
 		return
 			[.. board
-				.Where(departure => lines.Contains(departure.Line.Name, StringComparer.OrdinalIgnoreCase))
+				.Where(departure => keys.Contains(BoardFilter.LineKey(departure.Line.Name)))
 				.Take(keep)];
 	}
 

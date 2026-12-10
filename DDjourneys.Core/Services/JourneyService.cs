@@ -477,18 +477,10 @@ public sealed class JourneyService
 
 		if (feeder.Journeys.Count > 0)
 		{
-			// Exactly the requested number when the timetable allows: top up or cut (the window searches run
-			// through this same method, so the feeder applies to every step of them).
-			IReadOnlyList<Journey> window =
-				await JourneyWindow.FillAsync(
-					(next, token) => SearchWithFeederAsync(provider, next, token),
-					query,
-					feeder.Journeys,
-					query.MaxResults,
-					cancellationToken)
-				.ConfigureAwait(false);
-
-			return JourneyResult.Success(window);
+			// Not topped up here: the caller fills the window, and its steps run through this same method (so
+			// the feeder applies to every one of them). Filling here as well made every step fill itself
+			// through further steps - a recursion without a bottom whenever a step found fewer than asked for.
+			return JourneyResult.Success(feeder.Journeys);
 		}
 
 		JourneyResult ordinary = await SearchAsync(provider, query, cancellationToken).ConfigureAwait(false);
