@@ -67,6 +67,36 @@ internal static class NativeStyling
 
 	private static bool _themeHooked;
 
+	// The native views of the app's inputs (Entry, Editor, the pickers), registered by the handler mappers.
+	private static readonly List<WeakReference<global::Android.Views.View>> Inputs = [];
+
+	private static void SweepInputs()
+	{
+		for (int i = Inputs.Count - 1; i >= 0; i--)
+		{
+			if (!Inputs[i].TryGetTarget(out global::Android.Views.View? view)
+				|| view.Handle == IntPtr.Zero)
+			{
+				Inputs.RemoveAt(i);
+
+				continue;
+			}
+
+			// Off the window (a page under another one): nothing to see, nothing to do.
+			if (!view.IsAttachedToWindow)
+			{
+				continue;
+			}
+
+			StripBox(view);
+
+			if ((view as global::Android.Widget.EditText ?? (view as TextInputLayout)?.EditText) is { } edit)
+			{
+				Tint(edit);
+			}
+		}
+	}
+
 	private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<global::Android.Widget.EditText, object> Carets = [];
 
 	/// <summary>
@@ -120,13 +150,13 @@ internal static class NativeStyling
 	{
 		public global::Android.Views.View? Root { get; set; }
 
-		public void OnGlobalLayout()
-		{
-			if (Root is { } root)
-			{
-				Sweep(root);
-			}
-		}
+		// A layout pass happens all the time (every scroll that changes a size, every list update, every text
+		// that changes its width): only the few input views the handlers registered are looked at then. Walking
+		// the whole window here meant one JNI call and one managed wrapper per native view, per layout pass -
+		// thousands on a full page, and the garbage of it; the whole-window sweep is kept for the moments that
+		// can bring in something new (resume, theme change).
+		public void OnGlobalLayout() =>
+			SweepInputs();
 
 		public static void Sweep(global::Android.Views.View? view)
 		{
@@ -180,6 +210,7 @@ internal static class NativeStyling
 		if (!Hooked.TryGetValue(view, out _))
 		{
 			Hooked.Add(view, new object());
+			Inputs.Add(new WeakReference<global::Android.Views.View>(view));
 			view.ViewAttachedToWindow += (_, _) => StripBox(view);
 			view.LayoutChange += (_, _) => StripBox(view);
 		}

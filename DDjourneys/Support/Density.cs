@@ -64,6 +64,17 @@ public static class Density
 		Changed?.Invoke(null, EventArgs.Empty);
 	}
 
+	/// <summary>A page that was just built stands on the tokens of this moment (see <c>Theme.Born</c>).</summary>
+	public static void Born(Page page)
+	{
+		ArgumentNullException.ThrowIfNull(page);
+
+		if (!Stamps.TryGetValue(page, out _))
+		{
+			Stamps.Add(page, new StampBox(_version));
+		}
+	}
+
 	/// <summary>
 	/// Makes sure a page that is about to be shown carries the current spacing resources, even if it was not
 	/// reached when the density changed (same reason and trick as <see cref="Theme.Revalidate"/>).

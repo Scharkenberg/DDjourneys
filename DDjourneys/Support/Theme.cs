@@ -254,6 +254,22 @@ public static class Theme
 	/// Makes sure a tree that is about to be shown reflects the current theme, even if it was not reached when the theme
 	/// changed. Call from OnAppearing (pages) or when a lent slot is built. Cheap when it is up to date.
 	/// </summary>
+	/// <summary>
+	/// A root that was just built stands on the resources of this moment: it is marked as up to date, so its
+	/// first appearance does not announce every theme key through its whole tree (once per key, down every
+	/// element, on every page that is opened - while the page is being laid out and animated in). A theme that
+	/// changes before it appears still reaches it: the mark is the version it was built under.
+	/// </summary>
+	public static void Born(VisualElement root)
+	{
+		ArgumentNullException.ThrowIfNull(root);
+
+		if (!Stamps.TryGetValue(root, out _))
+		{
+			Stamps.Add(root, new StampBox(_version));
+		}
+	}
+
 	public static void Revalidate(VisualElement root)
 	{
 		ArgumentNullException.ThrowIfNull(root);

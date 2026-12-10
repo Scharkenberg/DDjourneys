@@ -36,7 +36,7 @@ public enum EntranceStyle
 /// </summary>
 public static class Motion
 {
-	private const int CascadeCap = 8;
+	private const int CascadeCap = 5;
 
 	private static readonly object Marker = new();
 	private static readonly ConditionalWeakTable<Page, object> Entered = [];
@@ -210,11 +210,16 @@ public static class Motion
 		tap.Tapped += (_, _) => _ = TapAsync(view);
 		view.GestureRecognizers.Add(tap);
 
-		var pointer = new PointerGestureRecognizer();
+		// Hover exists where a mouse does: on a phone the recognizer would only be one more native listener
+		// on every tappable element.
+		if (DeviceInfo.Idiom == DeviceIdiom.Desktop)
+		{
+			var pointer = new PointerGestureRecognizer();
 
-		pointer.PointerEntered += (_, _) => _ = HoverAsync(view, true);
-		pointer.PointerExited += (_, _) => _ = HoverAsync(view, false);
-		view.GestureRecognizers.Add(pointer);
+			pointer.PointerEntered += (_, _) => _ = HoverAsync(view, true);
+			pointer.PointerExited += (_, _) => _ = HoverAsync(view, false);
+			view.GestureRecognizers.Add(pointer);
+		}
 
 		// The mouse also shines a soft light on what can be pressed (desktop only).
 		PointerLight.SetEnabled(view, true);
@@ -243,7 +248,7 @@ public static class Motion
 		}
 
 		// Siblings come one after another; the base delay lets the page's own transition get going first.
-		int delay = 50 + (Math.Min(VisibleIndex(view), CascadeCap + 1) * 45);
+		int delay = 20 + (Math.Min(VisibleIndex(view), CascadeCap + 1) * 30);
 
 		switch (GetEnter(view))
 		{
@@ -252,7 +257,7 @@ public static class Motion
 				break;
 
 			case EntranceStyle.Rise:
-				_ = PlayAsync(view, 0, 22, 0.97, delay, 420, Curves.Decelerate);
+				_ = PlayAsync(view, 0, 14, 0.97, delay, 260, Curves.Decelerate);
 				break;
 
 			case EntranceStyle.Zoom:
@@ -460,10 +465,23 @@ public static class Motion
 				return; // left the screen meanwhile; the finally block restores it
 			}
 
-			await Task.WhenAll(
-				view.FadeToAsync(rest, (uint)(duration * 0.7), Easing.CubicOut),
-				view.TranslateToAsync(0, 0, duration, curve),
-				view.ScaleToAsync(1, duration, curve));
+			// A scale that is barely one (the 2-3 % of a rise) is not seen but costs a third animation and a
+			// redraw at a new size per frame: only a real zoom is animated.
+			if (fromScale >= 0.95)
+			{
+				view.Scale = 1;
+
+				await Task.WhenAll(
+					view.FadeToAsync(rest, (uint)(duration * 0.7), Easing.CubicOut),
+					view.TranslateToAsync(0, 0, duration, curve));
+			}
+			else
+			{
+				await Task.WhenAll(
+					view.FadeToAsync(rest, (uint)(duration * 0.7), Easing.CubicOut),
+					view.TranslateToAsync(0, 0, duration, curve),
+					view.ScaleToAsync(1, duration, curve));
+			}
 		}
 		catch (Exception ex)
 		{
@@ -760,6 +778,10 @@ public static class Motion
 	{
 		ArgumentNullException.ThrowIfNull(page);
 
+		// Built this moment, on the theme and density of this moment: nothing to bring up to date when it appears.
+		Theme.Born(page);
+		Density.Born(page);
+
 		if (!Enabled || page.Content is not VisualElement content)
 		{
 			return;
@@ -777,6 +799,12 @@ public static class Motion
 	{
 		NavigatingBack = back;
 		_navigating = true;
+
+		// The page that comes moves in as ONE piece. Its cards do not each rise on top of that: a dozen
+		// fades and moves running beside the page's own, in the very moment the page is built, laid out and
+		// filled, is what made every navigation stutter. Cards still rise when they appear later (a list
+		// that arrives, a section that opens).
+		QuietEntrances(700);
 	}
 
 	/// <summary>
@@ -795,10 +823,10 @@ public static class Motion
 
 		try
 		{
+			// Fade and move only: scaling a whole page redraws all of it at a new size on every frame.
 			await Task.WhenAll(
-				content.FadeToAsync(0, 140, Curves.Accelerate),
-				content.TranslateToAsync(back ? 48 : -36, 0, 150, Curves.Accelerate),
-				content.ScaleToAsync(0.95, 150, Curves.Accelerate));
+				content.FadeToAsync(0, 110, Curves.Accelerate),
+				content.TranslateToAsync(back ? 32 : -24, 0, 120, Curves.Accelerate));
 		}
 		catch (Exception ex)
 		{
@@ -856,13 +884,15 @@ public static class Motion
 		bool initial = !_anyPageShown;
 		_anyPageShown = true;
 
-		double from = initial ? 0 : NavigatingBack ? -44 : 64;
+		double from = initial ? 0 : NavigatingBack ? -24 : 32;
 
-		_ = SlideInAsync(content, from, first ? 420u : 340u);
+		_ = SlideInAsync(content, from, first ? 260u : 220u);
 
-		if (cascade && first)
+		// The sections follow one another only on the very first page of a start (nothing moves in then);
+		// a page that slides in is one movement, not one per section on top of it.
+		if (cascade && first && initial)
 		{
-			Cascade(SectionsOf(content), 48, 400, 24);
+			Cascade(SectionsOf(content), 40, 280, 16);
 		}
 	}
 
@@ -872,17 +902,16 @@ public static class Motion
 		{
 			content.Opacity = 0;
 			content.TranslationX = from;
-			content.Scale = 0.94;
 
 			if (content.Handler is null)
 			{
 				return;
 			}
 
+			// No scale (see ExitPageAsync), and short: the page is readable after a fifth of a second.
 			await Task.WhenAll(
 				content.FadeToAsync(1, (uint)(duration * 0.65), Easing.CubicOut),
-				content.TranslateToAsync(0, 0, duration, Curves.Decelerate),
-				content.ScaleToAsync(1, duration, Curves.Decelerate));
+				content.TranslateToAsync(0, 0, duration, Curves.Decelerate));
 		}
 		catch (Exception ex)
 		{
