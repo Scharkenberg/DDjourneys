@@ -63,11 +63,11 @@ jobs:
           -p:GenerateAppxPackageOnBuild=true
           -p:AppxPackageSigningEnabled=false
 
-      # An MSIX is written to <project>\bin\...\AppPackages, not to the publish folder.
+      # The MSIX bundle is written to <project>\AppPackages (seen in the log), not to the publish folder.
       - name: Collect package
         run: |
           New-Item -ItemType Directory -Force artifacts | Out-Null
-          $packages = Get-ChildItem DDjourneys\bin -Recurse -Directory -Filter AppPackages
+          $packages = Get-ChildItem DDjourneys -Recurse -Directory -Filter AppPackages
           if (-not $packages) { throw "No AppPackages folder: the MSIX was not produced." }
           $packages | ForEach-Object { Copy-Item $_.FullName -Destination artifacts -Recurse -Force }
           Get-ChildItem artifacts -Recurse -File | Select-Object -First 40 FullName
