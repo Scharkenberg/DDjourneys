@@ -77,6 +77,9 @@ public sealed partial class ChipLook : System.ComponentModel.INotifyPropertyChan
 
 	public Color Fill { get; }
 
+	/// <summary>The theme key the text follows, if any (a marked copy keeps it).</summary>
+	internal string? ThemeKey => _themeKey;
+
 	/// <summary>Text colour; follows the theme for looks created with a theme key.</summary>
 	public Color Text => _themeKey is null ? _text : ThemeColor(_themeKey, _text);
 
@@ -183,7 +186,7 @@ public static class ModeChips
 			Math.Max(2.5, look.StrokeThickness),
 			look.Corners,
 			false,
-			themeKey: look._themeKey,
+			themeKey: look.ThemeKey,
 			strokeKey: "Accent");
 	}
 
