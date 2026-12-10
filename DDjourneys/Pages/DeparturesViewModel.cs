@@ -509,6 +509,10 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 			() => providers.SelectionChanged += OnProviderChanged,
 			() => providers.SelectionChanged -= OnProviderChanged);
 
+		Subscribe(
+			() => ModeColorSet.Changed += OnModeColorSetChanged,
+			() => ModeColorSet.Changed -= OnModeColorSetChanged);
+
 		PickStopCommand =
 			new AsyncCommand(
 				() => OpenPlaceSearch is { } open
@@ -1863,8 +1867,14 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 				OnPropertyChanged(nameof(StopName));
 				OnPropertyChanged(nameof(LinesSummary));
 				OnPropertyChanged(nameof(ServicePointsSummary));
+
+				// Kept rows hold words and colours of when they were built: rebuild them all.
+				Rows.Clear();
 				RebuildRows();
 			});
+
+	private void OnModeColorSetChanged(object? sender, EventArgs e) =>
+		OnLocalizationChanged(sender, new System.ComponentModel.PropertyChangedEventArgs(null));
 
 	protected override void OnDisposing()
 	{

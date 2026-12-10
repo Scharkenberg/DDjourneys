@@ -241,6 +241,7 @@ public sealed class TriasProvider :
 		if (DateTime.UtcNow.Ticks >= Interlocked.Read(ref _circleUselessUntil))
 		{
 			asked = true;
+			bool answered = false;
 
 			try
 			{
@@ -256,13 +257,15 @@ public sealed class TriasProvider :
 				Add(TriasMapper.MapLocations(response));
 
 				circle = found.Count;
+				answered = true;
 			}
 			catch (Exception ex) when (ex is not OperationCanceledException)
 			{
 				DiagnosticLog.Write($"[Stops] TRIAS area request failed: {ex.Message}");
 			}
 
-			if (circle == 0)
+			// Only an empty ANSWER marks the restriction as useless; a failed request is not the server's verdict.
+			if (answered && circle == 0)
 			{
 				Interlocked.Exchange(ref _circleUselessUntil, DateTime.UtcNow.Add(CircleRetry).Ticks);
 
@@ -577,7 +580,7 @@ public sealed class TriasProvider :
 		// TripInfo has the current estimates and, when the server knows it, where the vehicle is.
 		string day =
 			run.OperatingDayRef
-			?? departure.Scheduled.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+			?? ProviderTime.Local(departure.Scheduled).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
 		try
 		{

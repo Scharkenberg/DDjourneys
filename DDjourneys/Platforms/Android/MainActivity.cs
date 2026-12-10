@@ -45,9 +45,6 @@ public class MainActivity : MauiAppCompatActivity
 		// The tab bar's pill follows the palette; every other colour of the bar rides on the shell appearance.
 		TabBars.Watch(this);
 
-		// Whatever handler builds the text fields, none keeps a frame of its own.
-		NativeStyling.Watch(this);
-
 		// A cold start from a notification: the request waits until the shell is ready.
 		// Not when the activity is recreated (rotation, theme): that intent was handled already.
 		if (savedInstanceState is null)
@@ -137,6 +134,9 @@ public class MainActivity : MauiAppCompatActivity
 
 		SystemBars.Apply(this, Support.Theme.IsDark);
 		TabBars.Apply(this);
+
+		// The whole-window sweep runs on every resume (frames Material put back while away), not per layout pass.
+		NativeStyling.Watch(this);
 
 		if (!StartupGuard.IsSafeStart)
 		{

@@ -62,6 +62,33 @@ public static class SunTimes
 	}
 
 	/// <summary>
+	/// The next moment <see cref="IsDaylight"/> flips: sunrise minus <paramref name="margin"/> or sunset plus it,
+	/// whichever comes first after <paramref name="after"/>; null in the polar belt.
+	/// </summary>
+	public static DateTimeOffset? NextSwitch(double latitude, double longitude, DateTimeOffset after, TimeSpan margin)
+	{
+		DateTimeOffset utc = after.ToUniversalTime();
+		DateOnly day = DateOnly.FromDateTime(utc.UtcDateTime);
+
+		for (int i = -1; i < 3; i++)
+		{
+			(DateTimeOffset? sunrise, DateTimeOffset? sunset) = For(latitude, longitude, day.AddDays(i));
+
+			if (sunrise - margin is { } up && up > utc)
+			{
+				return sunset + margin is { } down && down > utc && down < up ? down : up;
+			}
+
+			if (sunset + margin is { } dusk && dusk > utc)
+			{
+				return dusk;
+			}
+		}
+
+		return null;
+	}
+
+	/// <summary>
 	/// True while the day is lit: from the given margin before sunrise until the same margin after sunset
 	/// (the sky is lit first and last). Polar days are lit, polar nights are not (the declination decides).
 	/// </summary>

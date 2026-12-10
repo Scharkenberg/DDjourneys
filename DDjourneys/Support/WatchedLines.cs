@@ -127,8 +127,9 @@ public static class WatchedLines
 	/// The auto-watch of a journey under way: the lines of <paramref name="rideLines"/> whose disruptions CHANGED
 	/// since the last tracked check (the first sight of a line is its baseline, never news). The stored watched
 	/// lines and their state are left alone - their news belongs to <see cref="CheckAsync"/> and its callers.
+	/// Null when no check ran (nothing to check, or another check holds the gate).
 	/// </summary>
-	public static async Task<IReadOnlyList<string>> CheckTrackedAsync(
+	public static async Task<IReadOnlyList<LineDisruptionChange>?> CheckTrackedAsync(
 		NetworkService network,
 		string providerId,
 		IReadOnlyList<string> rideLines,
@@ -143,7 +144,7 @@ public static class WatchedLines
 		if (watchSet.Count == 0
 			|| !await CheckGate.WaitAsync(0, cancellationToken).ConfigureAwait(false))
 		{
-			return [];
+			return null;
 		}
 
 		DisruptionReport report;
@@ -183,10 +184,7 @@ public static class WatchedLines
 		// The answer is as good for the session view as any other.
 		WatchedLineStatus.Adopt(providerId, report);
 
-		return
-			(List<string>)[.. changes
-				.Where(change => change.Kind == LineDisruptionChangeKind.Changed)
-				.Select(change => change.LineName)];
+		return (List<LineDisruptionChange>)[.. changes.Where(change => change.Kind == LineDisruptionChangeKind.Changed)];
 	}
 
 	private static WatchedLineCheckResult Evaluate(

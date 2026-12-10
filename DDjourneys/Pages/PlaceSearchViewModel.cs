@@ -157,18 +157,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 
 		SelectLineCommand = new AsyncCommand<LineRow>(SelectLineAsync);
 
-		try
-		{
-			foreach (Location place in _store.Recents)
-			{
-				Recents.Add(new PlaceRow(place));
-			}
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write(
-				$"Recents unavailable: {ex.Message}");
-		}
+		LoadRecents();
 
 		SetMessage(
 			Recents.Count == 0
@@ -263,6 +252,24 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 		}
 	}
 
+	private void LoadRecents()
+	{
+		Recents.Clear();
+
+		try
+		{
+			foreach (Location place in _store.Recents)
+			{
+				Recents.Add(new PlaceRow(place));
+			}
+		}
+		catch (Exception ex)
+		{
+			DiagnosticLog.Write(
+				$"Recents unavailable: {ex.Message}");
+		}
+	}
+
 	private void OnProviderChanged(object? sender, string providerId)
 	{
 		MainThread.BeginInvokeOnMainThread(() =>
@@ -279,6 +286,10 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 
 			CancelCurrent();
 			Results.Clear();
+
+			// The recents are the new provider's (PlaceStore has switched already): a foreign id must not go back.
+			LoadRecents();
+			OnPropertyChanged(nameof(ShowRecents));
 			UpdateLines(Query.Trim());
 
 			if (Query.Trim().Length >= MinQueryLength)

@@ -1065,6 +1065,14 @@ public partial class MapPage : PanePage, IQueryAttributable
 		UpdateVehicleStream();
 	}
 
+	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
+	{
+		base.OnNavigatedFrom(args);
+
+		// A pushed map that is popped is gone for good (a tab switch is not: PageTeardown tells them apart).
+		LeaveIfGone(args);
+	}
+
 	protected override void OnRetired()
 	{
 		_vehicleLayer.Dispose();

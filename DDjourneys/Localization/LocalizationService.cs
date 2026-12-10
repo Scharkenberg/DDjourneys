@@ -162,13 +162,15 @@ public sealed partial class LocalizationService : INotifyPropertyChanged
 			return neutralPack;
 		}
 
+		// An unsupported language falls back to English (by name, "Čeština" would sort first).
+		if (_packs.TryGetValue("en", out LocalizationPack? english))
+		{
+			return english;
+		}
+
 		if (_packs.Count > 0)
 		{
-			return _packs.Values
-				.OrderBy(
-					pack => pack.DisplayName,
-					StringComparer.CurrentCultureIgnoreCase)
-				.First();
+			return _packs.Values.First();
 		}
 
 		throw new InvalidOperationException(

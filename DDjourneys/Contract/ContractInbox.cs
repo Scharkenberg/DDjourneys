@@ -99,6 +99,9 @@ public sealed class ContractInbox
 				{
 					if (!_queue.TryDequeue(out ContractParseResult? item))
 					{
+						// Cleared under the same lock as the empty check: a request queued right now is not stranded.
+						_delivering = false;
+
 						return;
 					}
 

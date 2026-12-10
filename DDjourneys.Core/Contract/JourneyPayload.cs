@@ -150,8 +150,9 @@ public static class JourneyPayload
 		return builder.ToString();
 	}
 
+	/// <summary>ISO 8601 with the provider's offset (the contract's promise; VVO times are parsed as UTC).</summary>
 	public static string Time(DateTimeOffset value) =>
-		value.ToString(TimeFormat, CultureInfo.InvariantCulture);
+		ProviderTime.Local(value).ToString(TimeFormat, CultureInfo.InvariantCulture);
 
 	private static void AddStop(List<KeyValuePair<string, string>> values, string prefix, Station station)
 	{

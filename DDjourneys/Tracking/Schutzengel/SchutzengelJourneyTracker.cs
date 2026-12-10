@@ -86,7 +86,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 	// B4: the disruption line of the live journey's ride lines (the auto-watch of W1-B4b) - one line of
 	// the live notification, from the change until the journey is forgotten.
-	private readonly Dictionary<string, string> _trackedDisruptions = new(StringComparer.Ordinal);
+	private readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _trackedDisruptions = new(StringComparer.Ordinal);
 
 	private DateTimeOffset _watchedLinesCheckedAt;
 	private readonly TrackingEventBroadcaster<JourneyTrackingEvent> _events = new();
@@ -137,6 +137,10 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	private Task? _loop;
 	private bool _runWanted;
 	private bool _serviceRunning;
+
+	// The system ended the keep-alive (a dataSync time-out, a refused start): no new start from the render
+	// passes, which would fail again every 10 s in the background; the next resume tries once more.
+	private bool _serviceStoppedBySystem;
 	private bool _disposed;
 
 	public SchutzengelJourneyTracker(
@@ -230,7 +234,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
-			Log($"Notification state unreadable: {ex.Message}");
+			DiagnosticLog.Write($"[SCHUTZENGEL] Notification state unreadable: {ex.Message}");
 
 			return false;
 		}
@@ -500,13 +504,18 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	/// <summary>Called when the app comes to the foreground: refreshes and resumes monitoring.</summary>
 	public async Task ResumeAsync(CancellationToken cancellationToken = default)
 	{
+		lock (_runtimeGate)
+		{
+			_serviceStoppedBySystem = false;
+		}
+
 		try
 		{
 			await RefreshAsync(cancellationToken).ConfigureAwait(false);
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
-			Log($"Resume refresh failed: {ex.Message}");
+			DiagnosticLog.Write($"[SCHUTZENGEL] Resume refresh failed: {ex.Message}");
 
 			// Offline is not fatal: the cached watchlist keeps counting on the local clock.
 			await RunAsync(() => Task.FromResult(Recompute()), CancellationToken.None).ConfigureAwait(false);
@@ -518,6 +527,8 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	{
 		lock (_runtimeGate)
 		{
+			// Only a stop the tracker did not ask for (its own Release clears _serviceRunning first).
+			_serviceStoppedBySystem |= _serviceRunning;
 			_serviceRunning = false;
 		}
 	}
@@ -566,7 +577,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 			if (to is null || _planner is null)
 			{
-				Log($"Recovery of plan {planId} without a destination: opening the overview instead");
+				DiagnosticLog.Write($"[SCHUTZENGEL] Recovery of plan {planId} without a destination: opening the overview instead");
 
 				_navigator?.Request(planId);
 
@@ -580,11 +591,11 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 			await PlannerLauncher.RecoverAsync(from, to, endpoints?.Via).ConfigureAwait(false);
 
-			Log($"Recovery of plan {planId} started at {from?.Name ?? "?"}");
+			DiagnosticLog.Write($"[SCHUTZENGEL] Recovery of plan {planId} started at {from?.Name ?? "?"}");
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
-			Log($"Recovery search failed: {ex.Message}");
+			DiagnosticLog.Write($"[SCHUTZENGEL] Recovery search failed: {ex.Message}");
 		}
 	}
 
@@ -606,7 +617,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
-			Log($"Looking up '{name}' for the recovery failed: {ex.Message}");
+			DiagnosticLog.Write($"[SCHUTZENGEL] Looking up '{name}' for the recovery failed: {ex.Message}");
 
 			return null;
 		}
@@ -659,7 +670,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		catch (Exception ex)
 		{
 			// Tracking works without notifications; the overview page still shows everything.
-			Log($"Notification permission request failed: {ex.Message}");
+			DiagnosticLog.Write($"[SCHUTZENGEL] Notification permission request failed: {ex.Message}");
 		}
 	}
 
@@ -677,7 +688,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		}
 		catch (Exception ex)
 		{
-			Log($"Live preference unreadable: {ex.Message}");
+			DiagnosticLog.Write($"[SCHUTZENGEL] Live preference unreadable: {ex.Message}");
 
 			return null;
 		}
@@ -698,7 +709,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		}
 		catch (Exception ex)
 		{
-			Log($"Live preference not saved: {ex.Message}");
+			DiagnosticLog.Write($"[SCHUTZENGEL] Live preference not saved: {ex.Message}");
 		}
 	}
 
@@ -749,7 +760,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 			{
 				// The list is down, the known plans are not: their trips are still polled. A forced refresh
 				// (a person's pull) keeps reporting the failure.
-				Log($"Plan list unavailable, polling the known plans: {ex.Message}");
+				DiagnosticLog.Write($"[SCHUTZENGEL] Plan list unavailable, polling the known plans: {ex.Message}");
 			}
 		}
 
@@ -801,8 +812,6 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 			return;
 		}
 
-		_watchedLinesCheckedAt = now;
-
 		string? planId = _livePlanId;
 
 		if (planId is not { Length: > 0 }
@@ -817,16 +826,34 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 			// Schutzengel is the DVB/VVO service, so the check belongs to the VVO whichever provider is selected.
 			using (_providers.Override(VvoProviderInfo.Id))
 			{
-				IReadOnlyList<string> changed =
+				IReadOnlyList<LineDisruptionChange>? changed =
 					await WatchedLines.CheckTrackedAsync(_network, VvoProviderInfo.Id, lines, cancellationToken)
 						.ConfigureAwait(false);
 
+				if (changed is null)
+				{
+					// Another check held the gate: try again on the next pass, not in five minutes.
+					return;
+				}
+
+				_watchedLinesCheckedAt = now;
+
 				if (changed.Count > 0)
 				{
-					_trackedDisruptions[planId] = string.Format(
-						CultureInfo.CurrentCulture,
-						LocalizationService.Current.CurrentStrings.WatchedLines.TrackedDisruption,
-						string.Join(", ", changed));
+					// Only a disruption that is active is news; a change that only ended disruptions clears the line.
+					string[] disrupted = [.. changed.Where(change => change.Active.Count > 0).Select(change => change.LineName)];
+
+					if (disrupted.Length > 0)
+					{
+						_trackedDisruptions[planId] = string.Format(
+							CultureInfo.CurrentCulture,
+							LocalizationService.Current.CurrentStrings.WatchedLines.TrackedDisruption,
+							string.Join(", ", disrupted));
+					}
+					else
+					{
+						_trackedDisruptions.TryRemove(planId, out _);
+					}
 				}
 			}
 		}
@@ -836,7 +863,8 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		}
 		catch (Exception ex)
 		{
-			Log($"Watched lines check failed: {ex.Message}");
+			_watchedLinesCheckedAt = now;
+			DiagnosticLog.Write($"[SCHUTZENGEL] Watched lines check failed: {ex.Message}");
 		}
 	}
 
@@ -862,7 +890,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
 			// The device clock is usually right; keep the last known offset.
-			Log($"Server time unavailable: {ex.Message}");
+			DiagnosticLog.Write($"[SCHUTZENGEL] Server time unavailable: {ex.Message}");
 		}
 	}
 
@@ -887,7 +915,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 				// The service still answers for it (or cannot be asked): the list was incomplete, the plan stays.
 				_missingPlanCounts.Remove(vanished);
 
-				Log($"Plan {vanished} is missing from the list but still known; kept.");
+				DiagnosticLog.Write($"[SCHUTZENGEL] Plan {vanished} is missing from the list but still known; kept.");
 
 				continue;
 			}
@@ -945,13 +973,13 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		catch (HttpRequestException ex)
 			when (ex.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Gone or HttpStatusCode.BadRequest or HttpStatusCode.Forbidden)
 		{
-			Log($"Plan {planId}: the service says it does not exist ({(int)ex.StatusCode.Value}).");
+			DiagnosticLog.Write($"[SCHUTZENGEL] Plan {planId}: the service says it does not exist ({(int)ex.StatusCode.Value}).");
 
 			return true;
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
-			Log($"Plan {planId}: could not be asked about ({ex.Message}).");
+			DiagnosticLog.Write($"[SCHUTZENGEL] Plan {planId}: could not be asked about ({ex.Message}).");
 
 			return false;
 		}
@@ -975,7 +1003,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
-			Log($"Plan {entry.Info.PlanId}: raw data unavailable: {ex.Message}");
+			DiagnosticLog.Write($"[SCHUTZENGEL] Plan {entry.Info.PlanId}: raw data unavailable: {ex.Message}");
 		}
 	}
 
@@ -1013,6 +1041,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 			entry.LastEpisode = -1;
 			entry.GetOffAlertedEpisode = -1;
 			entry.EndConfirmed = false;
+			_trackedDisruptions.TryRemove(info.PlanId, out _);
 		}
 
 		// Like the reference client: no plans of a later day, once their start is known. A journey that began
@@ -1063,7 +1092,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
 			// One broken trip must not stall the others; its cached data keeps being displayed.
-			Log($"Plan {info.PlanId}: trip update failed: {ex.Message}");
+			DiagnosticLog.Write($"[SCHUTZENGEL] Plan {info.PlanId}: trip update failed: {ex.Message}");
 		}
 	}
 
@@ -1079,7 +1108,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		FollowedWalks.Forget(planId);
 		_dismissed.Remove(planId);
 		_dismissedNotices.Remove(planId);
-		_trackedDisruptions.Remove(planId);
+		_trackedDisruptions.TryRemove(planId, out _);
 
 		try
 		{
@@ -1087,7 +1116,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		}
 		catch (Exception ex)
 		{
-			Log($"Dismissed notice not cleared: {ex.Message}");
+			DiagnosticLog.Write($"[SCHUTZENGEL] Dismissed notice not cleared: {ex.Message}");
 		}
 
 		if (_preferredLive == planId)
@@ -1287,7 +1316,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		}
 		catch (Exception ex)
 		{
-			Log($"Dismissed notice unreadable: {ex.Message}");
+			DiagnosticLog.Write($"[SCHUTZENGEL] Dismissed notice unreadable: {ex.Message}");
 		}
 
 		return null;
@@ -1313,7 +1342,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 					}
 					catch (Exception ex)
 					{
-						Log($"Dismissed notice not saved: {ex.Message}");
+						DiagnosticLog.Write($"[SCHUTZENGEL] Dismissed notice not saved: {ex.Message}");
 					}
 				}
 
@@ -1972,7 +2001,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		}
 		catch (Exception ex)
 		{
-			Log($"Effect failed: {ex}");
+			DiagnosticLog.Write($"[SCHUTZENGEL] Effect failed: {ex}");
 		}
 	}
 
@@ -1991,7 +2020,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 			if (run)
 			{
-				if (!_serviceRunning)
+				if (!_serviceRunning && !_serviceStoppedBySystem)
 				{
 					_serviceRunning = _runtime.TryKeepAlive();
 				}
@@ -2007,6 +2036,8 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 				return;
 			}
+
+			_serviceStoppedBySystem = false;
 
 			if (_serviceRunning)
 			{
@@ -2044,7 +2075,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 						{
 							// Offline, service trouble or a request that ran into its time limit (a cancellation
 							// that is not the loop's own): keep counting on the local clock.
-							Log($"Sync failed: {ex.Message}");
+							DiagnosticLog.Write($"[SCHUTZENGEL] Sync failed: {ex.Message}");
 
 							effects = Recompute();
 						}
@@ -2081,7 +2112,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		}
 		catch (Exception ex)
 		{
-			Log($"Polling loop ended: {ex}");
+			DiagnosticLog.Write($"[SCHUTZENGEL] Polling loop ended: {ex}");
 		}
 		finally
 		{
@@ -2148,9 +2179,6 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		_events.Dispose();
 		_ownedHttp?.Dispose();
 	}
-
-	private static void Log(string message) =>
-		DiagnosticLog.Write($"[SCHUTZENGEL] {message}");
 
 	// ----- Types -----
 

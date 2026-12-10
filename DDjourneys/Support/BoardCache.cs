@@ -64,13 +64,7 @@ public static class BoardCache
 				{
 					try
 					{
-						string json = BoardCacheList.Write(BoardCacheList.Touch(Load(), board));
-
-						// Written aside and moved over, so a cut-off write never replaces a good file.
-						string part = FilePath + ".part";
-
-						File.WriteAllText(part, json);
-						File.Move(part, FilePath, overwrite: true);
+						Save(BoardCacheList.Write(BoardCacheList.Touch(Load(), board)));
 					}
 					catch (Exception ex)
 					{
@@ -80,9 +74,25 @@ public static class BoardCache
 			});
 	}
 
-	public static CachedBoard? Find(string providerId, string stopId, bool isArrival) =>
-		BoardCacheList.Find(Load(), providerId, stopId, isArrival);
+	public static CachedBoard? Find(string providerId, string stopId, bool isArrival)
+	{
+		// Under the writer's lock: a read held open while Windows moves the new file over would fail the move.
+		lock (FileGate)
+		{
+			return BoardCacheList.Find(Load(), providerId, stopId, isArrival);
+		}
+	}
 
+	/// <summary>Written aside and moved over, so a cut-off write never replaces a good file. Call under <see cref="FileGate"/>.</summary>
+	private static void Save(string json)
+	{
+		string part = FilePath + ".part";
+
+		File.WriteAllText(part, json);
+		File.Move(part, FilePath, overwrite: true);
+	}
+
+	/// <summary>Call under <see cref="FileGate"/>.</summary>
 	private static IReadOnlyList<CachedBoard> Load()
 	{
 		try
@@ -95,12 +105,17 @@ public static class BoardCache
 			// Older builds kept the list in the preferences, which Windows limits to a few KB: it moves to the file.
 			string old = Preferences.Default.Get(Key, string.Empty);
 
-			if (old.Length > 0)
+			if (old.Length == 0)
 			{
-				Preferences.Default.Remove(Key);
+				return [];
 			}
 
-			return BoardCacheList.Parse(old);
+			IReadOnlyList<CachedBoard> migrated = BoardCacheList.Parse(old);
+
+			Save(BoardCacheList.Write(migrated));
+			Preferences.Default.Remove(Key);
+
+			return migrated;
 		}
 		catch (Exception ex)
 		{

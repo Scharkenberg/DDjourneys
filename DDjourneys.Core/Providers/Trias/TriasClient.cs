@@ -128,7 +128,14 @@ public sealed class TriasClient
 			return;
 		}
 
-		_working[kind] = (dialect.Minor, DateTimeOffset.UtcNow);
+		// Keep the moment of the downgrade: a success on the same version must not push the re-probe of 1.4 out
+		// (after a re-probe failed again, the clock starts anew).
+		_working.AddOrUpdate(
+			kind,
+			(dialect.Minor, DateTimeOffset.UtcNow),
+			(_, known) => known.Minor == dialect.Minor && DateTimeOffset.UtcNow - known.Since < Reprobe
+				? known
+				: (dialect.Minor, DateTimeOffset.UtcNow));
 	}
 
 	/// <summary>

@@ -32,7 +32,11 @@ public abstract class DdWidgetProvider : AppWidgetProvider
 		{
 			int id = intent.GetIntExtra(AppWidgetManager.ExtraAppwidgetId, AppWidgetManager.InvalidAppwidgetId);
 
-			if (id != AppWidgetManager.InvalidAppwidgetId)
+			// The receiver is exported (APPWIDGET_UPDATE needs it): only ids of this app's own widgets count.
+			if (id != AppWidgetManager.InvalidAppwidgetId
+				&& context is not null
+				&& AppWidgetManager.GetInstance(context)?.GetAppWidgetIds(new ComponentName(context, Class)) is { } own
+				&& own.Contains(id))
 			{
 				Run(context, [id], WidgetUpdateReason.Manual);
 			}

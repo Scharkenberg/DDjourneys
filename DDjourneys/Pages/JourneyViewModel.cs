@@ -1173,6 +1173,12 @@ public sealed partial class JourneyViewModel :
 						Routing = query.Routing
 					});
 
+			// The page was left, or Earlier/Later replaced the journey meanwhile: this answer is stale.
+			if (IsDisposed || !ReferenceEquals(_journey, current))
+			{
+				return;
+			}
+
 			Journey? fresh =
 				result.Journeys.FirstOrDefault(item => JourneyWindow.IdentityOf(item) == key)
 				?? result.Journeys.FirstOrDefault(item => JourneyWindow.PlannedStart(item) == JourneyWindow.PlannedStart(current) && JourneyWindow.PlannedEnd(item) == end);

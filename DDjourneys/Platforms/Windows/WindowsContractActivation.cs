@@ -17,6 +17,8 @@ internal static class WindowsContractActivation
 {
 	private const string InstanceKey = "dev.Scharkenberg.DDjourneys.main";
 
+	private static int _activations;
+
 	/// <returns>True when the activation was fully handled here (a redirected instance must not open a window).</returns>
 	public static bool Handle(Microsoft.UI.Xaml.Application application, AppActivationArguments args)
 	{
@@ -35,6 +37,8 @@ internal static class WindowsContractActivation
 				return true;
 			}
 
+			bool firstActivation = Interlocked.Exchange(ref _activations, 1) == 0;
+
 			if (args.Kind == ExtendedActivationKind.Launch)
 			{
 				// A cold start from a notification can arrive as a plain launch (the log showed it);
@@ -51,7 +55,10 @@ internal static class WindowsContractActivation
 
 				WindowsTrace.Write($"Own activation kind: {own.Kind}, data: {own.Data?.GetType().Name ?? "none"}");
 
-				if (own.Kind == ExtendedActivationKind.AppNotification
+				// The process's own arguments belong to its first activation only; a redirected launch must not
+				// replay the notification that started the process.
+				if (firstActivation
+					&& own.Kind == ExtendedActivationKind.AppNotification
 					&& own.Data is AppNotificationActivatedEventArgs fromLaunch)
 				{
 					WindowsNotificationHost.Handle(fromLaunch);
@@ -76,7 +83,9 @@ internal static class WindowsContractActivation
 
 			// A link or a second start of the app: the user wants to see the window (it may be hidden
 			// because the app keeps monitoring in the background).
-			if (!(WindowsNotificationHost.Embedded && args.Kind == ExtendedActivationKind.Launch))
+			// Only the process's OWN first activation of a headless (-Embedding) start stays hidden; a later,
+			// redirected launch (the user opens the app from Start) must show the window.
+			if (!(firstActivation && WindowsNotificationHost.Embedded && args.Kind == ExtendedActivationKind.Launch))
 			{
 				_ = WindowsBackground.RevealAsync();
 			}

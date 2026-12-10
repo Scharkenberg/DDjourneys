@@ -128,54 +128,40 @@ public static class ModeColorSets
 }
 
 /// <summary>
-/// Colour-vision simulation and the checks the remaps are held to. The simulation follows Viénot, Brettel and
-/// Mollon (1999): the dichromat's collapsed LMS plane is projected so the surviving axes (lightness, and the axis
-/// the deficiency spares) stay. It is the standard quick model used for palette checks; the exact numbers are not
-/// clinical, the margins are chosen wide enough that the verdict is robust.
+/// Colour-vision simulation and the checks the remaps are held to. Protanopia and deuteranopia follow Viénot,
+/// Brettel and Mollon (1999), tritanopia Machado, Oliveira and Fernandes (2009, severity 1; Viénot's single plane
+/// does not model it): each is one matrix on linear sRGB that keeps white white. The standard quick models for
+/// palette checks; the numbers are not clinical, the margins are chosen wide enough that the verdict is robust.
 /// </summary>
 public static class ColourVisionMath
 {
+	private static readonly double[] ProtanMatrix = [0.11238, 0.88762, 0.0, 0.11238, 0.88762, 0.0, 0.00401, -0.00401, 1.0];
+	private static readonly double[] DeutanMatrix = [0.29275, 0.70725, 0.0, 0.29275, 0.70725, 0.0, -0.02234, 0.02234, 1.0];
+	private static readonly double[] TritanMatrix = [1.255528, -0.076749, -0.178779, -0.078411, 0.930809, 0.147602, 0.004733, 0.691367, 0.303900];
+
 	/// <summary>Simulates one deficiency for an sRGB colour; the result is the colour as that viewer most likely sees it.</summary>
 	public static (double R, double G, double B) Simulate(Rgb color, ColourVisionSet deficiency)
 	{
-		// sRGB -> linear -> XYZ -> LMS (Smith-Pokorny fundamentals)
-		double r = Linear(color.R / 255.0), g = Linear(color.G / 255.0), b = Linear(color.B / 255.0);
+		double[]? m =
+			deficiency switch
+			{
+				ColourVisionSet.Protanopia => ProtanMatrix,
+				ColourVisionSet.Deuteranopia => DeutanMatrix,
+				ColourVisionSet.Tritanopia => TritanMatrix,
+				_ => null
+			};
 
-		double xr = 0.4124 * r + 0.3576 * g + 0.1805 * b;
-		double yr = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-		double zr = 0.0193 * r + 0.1192 * g + 0.9505 * b;
-
-		double l = 0.15514 * xr + 0.54312 * yr - 0.03286 * zr;
-		double m = -0.15544 * xr + 0.28348 * yr + 0.02279 * zr;
-		double s = 0.00808 * xr - 0.01377 * yr + 0.86052 * zr;
-
-		switch (deficiency)
+		if (m is null)
 		{
-			case ColourVisionSet.Deuteranopia:
-				l = m;
-				break;
-
-			case ColourVisionSet.Protanopia:
-				m = l;
-				break;
-
-			case ColourVisionSet.Tritanopia:
-				s = 0;
-				break;
-			default:
-				return (color.R / 255.0, color.G / 255.0, color.B / 255.0);
+			return (color.R / 255.0, color.G / 255.0, color.B / 255.0);
 		}
 
-		// back: LMS -> XYZ (the inverse of the matrix above, five places) -> linear RGB -> sRGB
-		double x = 2.20753 * l - 4.21989 * m + 0.19606 * s;
-		double y = 1.21056 * l + 1.20896 * m + 0.01421 * s;
-		double z = -0.00136 * l + 0.05897 * m + 1.16047 * s;
+		double r = Linear(color.R / 255.0), g = Linear(color.G / 255.0), b = Linear(color.B / 255.0);
 
-		r = 3.2406 * x - 1.5372 * y - 0.4986 * z;
-		g = -0.9689 * x + 1.8758 * y + 0.0415 * z;
-		b = 0.0557 * x - 0.2040 * y + 1.0570 * z;
-
-		return (Gamma(Clip(r)), Gamma(Clip(g)), Gamma(Clip(b)));
+		return (
+			Gamma(Clip(m[0] * r + m[1] * g + m[2] * b)),
+			Gamma(Clip(m[3] * r + m[4] * g + m[5] * b)),
+			Gamma(Clip(m[6] * r + m[7] * g + m[8] * b)));
 	}
 
 	/// <summary>CIE-Lab of the simulated colour (the difference space of the distinctness check).</summary>

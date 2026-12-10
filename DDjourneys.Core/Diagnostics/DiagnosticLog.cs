@@ -179,7 +179,7 @@ public static class DiagnosticLog
 				if (File.Exists(path)
 					&& new FileInfo(path).Length > MaxBytes)
 				{
-					File.Delete(path);
+					Trim(path);
 				}
 
 				File.AppendAllText(path, line + Environment.NewLine);
@@ -190,6 +190,20 @@ public static class DiagnosticLog
 			// Logging must never disturb the app; the reason is kept for the settings page.
 			LastError = $"{ex.GetType().Name}: {ex.Message}";
 		}
+	}
+
+	/// <summary>
+	/// Keeps the newer half of the file (from a line start) behind the start information, so a long session
+	/// still shows the interface versions and what led up to the moment the log was read.
+	/// </summary>
+	private static void Trim(string path)
+	{
+		string text = File.ReadAllText(path);
+		int from = text.IndexOf('\n', text.Length / 2);
+		string tail = from < 0 ? string.Empty : text[(from + 1)..];
+		string head = StartInfo?.Invoke() is { Length: > 0 } info ? info.TrimEnd() + Environment.NewLine : string.Empty;
+
+		File.WriteAllText(path, head + "[Log] older lines trimmed" + Environment.NewLine + tail);
 	}
 
 	/// <summary>Writes an interpolated log line; when logging is off, the string is never built.</summary>

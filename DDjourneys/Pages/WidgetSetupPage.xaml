@@ -237,7 +237,7 @@
 										ClearButtonVisibility="WhileEditing"
 										FontFamily="{DynamicResource FontSemibold}"
 										MaxLength="40"
-										SemanticProperties.Description="{localization:Tr Widgets.SetupTitleLabel}"
+										SemanticProperties.Hint="{localization:Tr Widgets.SetupTitleLabel}"
 										TextChanged="OnTitleChanged" />
 								</VerticalStackLayout>
 							</Grid>
@@ -260,7 +260,7 @@
 							ClearButtonVisibility="WhileEditing"
 							Placeholder="{localization:Tr Widgets.SetupSearch}"
 							ReturnType="Search"
-							SemanticProperties.Description="{localization:Tr Widgets.SetupSearch}"
+							SemanticProperties.Hint="{localization:Tr Widgets.SetupSearch}"
 							TextChanged="OnSearchChanged" />
 
 						<ActivityIndicator

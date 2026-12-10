@@ -251,10 +251,6 @@ public static class Theme
 	}
 
 	/// <summary>
-	/// Makes sure a tree that is about to be shown reflects the current theme, even if it was not reached when the theme
-	/// changed. Call from OnAppearing (pages) or when a lent slot is built. Cheap when it is up to date.
-	/// </summary>
-	/// <summary>
 	/// A root that was just built stands on the resources of this moment: it is marked as up to date, so its
 	/// first appearance does not announce every theme key through its whole tree (once per key, down every
 	/// element, on every page that is opened - while the page is being laid out and animated in). A theme that
@@ -270,6 +266,10 @@ public static class Theme
 		}
 	}
 
+	/// <summary>
+	/// Makes sure a tree that is about to be shown reflects the current theme, even if it was not reached when the theme
+	/// changed. Call from OnAppearing (pages) or when a lent slot is built. Cheap when it is up to date.
+	/// </summary>
 	public static void Revalidate(VisualElement root)
 	{
 		ArgumentNullException.ThrowIfNull(root);
@@ -529,7 +529,7 @@ public static class Theme
 	}
 
 	/// <summary>
-	/// One timer for the next sun boundary (sunrise or sunset, minus the twilight margin): its callback
+	/// One timer for the next sun switch (sunrise minus, sunset plus the twilight margin): its callback
 	/// re-applies the theme and arms the next one. Resume re-applies too (Theme.Refresh), so sleep and
 	/// clock drift need no polling. Anything but the sun mode disposes the timer.
 	/// </summary>
@@ -542,12 +542,13 @@ public static class Theme
 
 			if (Mode != ModeSun
 				|| SunCenter?.Invoke() is not { } center
-				|| SunTimes.NextBoundary(center.Latitude, center.Longitude, DateTimeOffset.Now) is not { } boundary)
+				|| SunTimes.NextSwitch(center.Latitude, center.Longitude, DateTimeOffset.Now, TwilightOffset) is not { } boundary)
 			{
 				return;
 			}
 
-			TimeSpan due = boundary - TwilightOffset - DateTimeOffset.Now;
+			// Strictly after now, so a switch that just happened never re-arms a zero timer.
+			TimeSpan due = boundary - DateTimeOffset.Now + TimeSpan.FromSeconds(1);
 
 			if (due < TimeSpan.Zero)
 			{

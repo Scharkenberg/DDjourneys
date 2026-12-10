@@ -541,6 +541,12 @@ internal sealed class SchutzengelApi
 	{
 		const int Limit = 1500;
 
+		// Built only while logging is on (a body copy per request otherwise).
+		if (!DiagnosticLog.Enabled)
+		{
+			return;
+		}
+
 		string preview =
 			body is null
 				? "-"

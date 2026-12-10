@@ -89,6 +89,7 @@ public sealed class ApiClient : IDisposable
 				await DelayRetryAsync(
 					ex.RetryAfter,
 					attempt,
+					cancellationToken,
 					requestToken)
 					.ConfigureAwait(false);
 			}
@@ -100,6 +101,7 @@ public sealed class ApiClient : IDisposable
 				await DelayRetryAsync(
 					null,
 					attempt,
+					cancellationToken,
 					requestToken)
 					.ConfigureAwait(false);
 			}
@@ -340,6 +342,7 @@ public sealed class ApiClient : IDisposable
 	private static async Task DelayRetryAsync(
 		TimeSpan? retryAfter,
 		int attempt,
+		CancellationToken callerToken,
 		CancellationToken cancellationToken)
 	{
 		TimeSpan delay =
@@ -361,10 +364,20 @@ public sealed class ApiClient : IDisposable
 			delay = TimeSpan.FromSeconds(30);
 		}
 
-		await Task.Delay(
-			delay,
-			cancellationToken)
-			.ConfigureAwait(false);
+		try
+		{
+			await Task.Delay(
+				delay,
+				cancellationToken)
+				.ConfigureAwait(false);
+		}
+		catch (OperationCanceledException ex)
+			when (!callerToken.IsCancellationRequested)
+		{
+			// The time budget ran out during the back-off: a failure, not the caller's cancellation
+			// (thrown from a catch clause, so GetAsync's own conversion would not see it).
+			throw new ApiException(string.Empty, null, true, null, ex);
+		}
 	}
 
 	private static void EnsureSuccess(

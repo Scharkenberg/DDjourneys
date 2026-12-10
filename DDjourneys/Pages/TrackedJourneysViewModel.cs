@@ -170,7 +170,7 @@ public sealed class TrackedRow
 			ChangeAlertText, ChangeAlertOn, ProblemAlertText, ProblemAlertOn, StopText, AccessibilityText,
 			IsLive, LiveBadgeText, IsFocused, IsCourseVisible, CourseToggleText, CourseHint,
 			DismissNoticeText, HistoryTitle,
-			string.Join('\u001e', LineParts.Select(part => $"{part.Text}|{part.IsMark}|{part.IsCurrent}")),
+			string.Join('\u001e', LineParts.Select(part => $"{part.Text}|{part.IsMark}|{part.IsCurrent}|{part.Look?.Fill.ToArgbHex()}")),
 			string.Join('\u001e', Course.Select(row => $"{row.IsHeader}|{row.Text}|{row.Time}|{row.LiveTime}|{row.IsLate}|{row.IsPassed}|{row.IsCurrent}|{row.IsNext}|{row.IsWalk}|{row.IsHint}|{row.Detail}|{row.Eta}")),
 			string.Join('\u001e', History.Select(entry => $"{entry.Time}|{entry.Text}|{entry.IsProblem}")));
 
@@ -235,6 +235,9 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		_localization = LocalizationService.Current;
 
 		ListenToLocalization(_localization, OnLocalizationChanged);
+		Subscribe(
+			() => ModeColorSet.Changed += OnModeColorSetChanged,
+			() => ModeColorSet.Changed -= OnModeColorSetChanged);
 
 		RefreshCommand = new AsyncCommand(RefreshAsync, null, ShowError);
 		DeleteAllCommand = new AsyncCommand(DeleteAllAsync, () => HasItems, ShowError);
@@ -638,6 +641,9 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			});
 
 	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) =>
+		MainThread.BeginInvokeOnMainThread(RebuildIfAlive);
+
+	private void OnModeColorSetChanged(object? sender, EventArgs e) =>
 		MainThread.BeginInvokeOnMainThread(RebuildIfAlive);
 
 	private void RebuildIfAlive()

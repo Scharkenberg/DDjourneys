@@ -63,8 +63,18 @@ public static class RideCountdowns
 			return new RideCountdown(stops.Count, null);
 		}
 
-		int remaining =
-			stops.Count(stop => stop.At is { } at && at > now);
+		// Everything after the last stop already passed is ahead, timed or not (an untimed stop is not behind).
+		int passed = -1;
+
+		for (int i = 0; i < stops.Count; i++)
+		{
+			if (stops[i].At is { } at && at <= now)
+			{
+				passed = i;
+			}
+		}
+
+		int remaining = stops.Count - (passed + 1);
 
 		// The get-off stop always counts, also when its time has just passed (the ride is still the current one).
 		int ahead = Math.Max(1, remaining);

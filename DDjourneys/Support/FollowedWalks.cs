@@ -80,39 +80,45 @@ public sealed record FollowedWalk(
 /// <summary>Storage of <see cref="FollowedWalk"/> per followed journey (preferences, one JSON object).</summary>
 public static class FollowedWalks
 {
+	// One read-change-write at a time: the planner saves on the UI thread, the tracker forgets on its own.
+	private static readonly Lock StoreGate = new();
+
 	private const string Key = "tracking.walks";
 
 	public static void Save(string planId, Journey journey)
 	{
-		try
+		lock (StoreGate)
 		{
-			JsonObject all = Read();
-
-			if (FollowedWalk.Of(journey) is { IsEmpty: false } walk)
+			try
 			{
-				all[planId] =
-					new JsonObject
-					{
-						["Lead"] = walk.LeadSeconds,
-						["From"] = walk.From,
-						["FromLat"] = walk.FromLatitude,
-						["FromLon"] = walk.FromLongitude,
-						["Trail"] = walk.TrailSeconds,
-						["To"] = walk.To,
-						["ToLat"] = walk.ToLatitude,
-						["ToLon"] = walk.ToLongitude
-					};
-			}
-			else
-			{
-				all.Remove(planId);
-			}
+				JsonObject all = Read();
 
-			Preferences.Default.Set(Key, all.ToJsonString());
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Remembering the walks of a followed journey failed: {ex.Message}");
+				if (FollowedWalk.Of(journey) is { IsEmpty: false } walk)
+				{
+					all[planId] =
+						new JsonObject
+						{
+							["Lead"] = walk.LeadSeconds,
+							["From"] = walk.From,
+							["FromLat"] = walk.FromLatitude,
+							["FromLon"] = walk.FromLongitude,
+							["Trail"] = walk.TrailSeconds,
+							["To"] = walk.To,
+							["ToLat"] = walk.ToLatitude,
+							["ToLon"] = walk.ToLongitude
+						};
+				}
+				else
+				{
+					all.Remove(planId);
+				}
+
+				Preferences.Default.Set(Key, all.ToJsonString());
+			}
+			catch (Exception ex)
+			{
+				DiagnosticLog.Write($"Remembering the walks of a followed journey failed: {ex.Message}");
+			}
 		}
 	}
 
@@ -146,48 +152,54 @@ public static class FollowedWalks
 	/// <summary>Drops the walks of one journey that is no longer followed (the list would only ever grow).</summary>
 	public static void Forget(string planId)
 	{
-		try
+		lock (StoreGate)
 		{
-			JsonObject all = Read();
-
-			if (!all.Remove(planId))
+			try
 			{
-				return;
-			}
+				JsonObject all = Read();
 
-			Preferences.Default.Set(Key, all.ToJsonString());
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Dropping the walks of a followed journey failed: {ex.Message}");
+				if (!all.Remove(planId))
+				{
+					return;
+				}
+
+				Preferences.Default.Set(Key, all.ToJsonString());
+			}
+			catch (Exception ex)
+			{
+				DiagnosticLog.Write($"Dropping the walks of a followed journey failed: {ex.Message}");
+			}
 		}
 	}
 
 	/// <summary>Drops the walks of journeys that are no longer followed.</summary>
 	public static void Keep(IEnumerable<string> planIds)
 	{
-		try
+		lock (StoreGate)
 		{
-			HashSet<string> keep = [.. planIds];
-			JsonObject all = Read();
-
-			string[] stale = [.. all.Select(pair => pair.Key).Where(id => !keep.Contains(id))];
-
-			if (stale.Length == 0)
+			try
 			{
-				return;
-			}
+				HashSet<string> keep = [.. planIds];
+				JsonObject all = Read();
 
-			foreach (string id in stale)
+				string[] stale = [.. all.Select(pair => pair.Key).Where(id => !keep.Contains(id))];
+
+				if (stale.Length == 0)
+				{
+					return;
+				}
+
+				foreach (string id in stale)
+				{
+					all.Remove(id);
+				}
+
+				Preferences.Default.Set(Key, all.ToJsonString());
+			}
+			catch (Exception ex)
 			{
-				all.Remove(id);
+				DiagnosticLog.Write($"Cleaning the walks of followed journeys failed: {ex.Message}");
 			}
-
-			Preferences.Default.Set(Key, all.ToJsonString());
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Cleaning the walks of followed journeys failed: {ex.Message}");
 		}
 	}
 

@@ -41,6 +41,9 @@ public sealed record FollowedRide(
 /// </summary>
 public static class FollowedRides
 {
+	// One read-change-write at a time: the planner saves on the UI thread, the tracker forgets on its own.
+	private static readonly Lock StoreGate = new();
+
 	private const string Key = "tracking.rides";
 
 	// Parsed once per plan (the overview page asks every few seconds while a journey is under way).
@@ -51,43 +54,46 @@ public static class FollowedRides
 	{
 		ArgumentNullException.ThrowIfNull(journey);
 
-		try
+		lock (StoreGate)
 		{
-			JsonObject all = Read();
-
-			var rides = new JsonArray();
-
-			foreach (JourneyLeg leg in journey.Legs.Where(leg => leg.IsRide && leg.Line is not null))
+			try
 			{
-				rides.Add(
-					new JsonObject
-					{
-						["Line"] = leg.Line!.Name,
-						["Mode"] = (int)leg.Mode,
-						["Destination"] = leg.Line.Destination,
-						["Departure"] = Stamp(leg.ScheduledDeparture),
-						["Arrival"] = Stamp(leg.ScheduledArrival),
-						["StopId"] = leg.From.Id,
-						["ProviderId"] = leg.From.ProviderId,
-						["StopName"] = leg.From.Name,
-						["StopPlace"] = leg.From.Place,
-						["Latitude"] = leg.From.Latitude,
-						["Longitude"] = leg.From.Longitude
-					});
+				JsonObject all = Read();
+
+				var rides = new JsonArray();
+
+				foreach (JourneyLeg leg in journey.Legs.Where(leg => leg.IsRide && leg.Line is not null))
+				{
+					rides.Add(
+						new JsonObject
+						{
+							["Line"] = leg.Line!.Name,
+							["Mode"] = (int)leg.Mode,
+							["Destination"] = leg.Line.Destination,
+							["Departure"] = Stamp(leg.ScheduledDeparture),
+							["Arrival"] = Stamp(leg.ScheduledArrival),
+							["StopId"] = leg.From.Id,
+							["ProviderId"] = leg.From.ProviderId,
+							["StopName"] = leg.From.Name,
+							["StopPlace"] = leg.From.Place,
+							["Latitude"] = leg.From.Latitude,
+							["Longitude"] = leg.From.Longitude
+						});
+				}
+
+				all[planId] = rides;
+
+				Preferences.Default.Set(Key, all.ToJsonString());
+
+				lock (CacheGate)
+				{
+					RidesByPlan.Remove(planId);
+				}
 			}
-
-			all[planId] = rides;
-
-			Preferences.Default.Set(Key, all.ToJsonString());
-
-			lock (CacheGate)
+			catch (Exception ex)
 			{
-				RidesByPlan.Remove(planId);
+				DiagnosticLog.Write($"Remembering the rides of a followed journey failed: {ex.Message}");
 			}
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Remembering the rides of a followed journey failed: {ex.Message}");
 		}
 	}
 
@@ -165,61 +171,67 @@ public static class FollowedRides
 	/// <summary>Drops the rides of one journey that is no longer followed (the list would only ever grow).</summary>
 	public static void Forget(string planId)
 	{
-		try
+		lock (StoreGate)
 		{
-			JsonObject all = Read();
-
-			if (!all.Remove(planId))
+			try
 			{
-				return;
+				JsonObject all = Read();
+
+				if (!all.Remove(planId))
+				{
+					return;
+				}
+
+				Preferences.Default.Set(Key, all.ToJsonString());
+
+				lock (CacheGate)
+				{
+					RidesByPlan.Remove(planId);
+				}
 			}
-
-			Preferences.Default.Set(Key, all.ToJsonString());
-
-			lock (CacheGate)
+			catch (Exception ex)
 			{
-				RidesByPlan.Remove(planId);
+				DiagnosticLog.Write($"Dropping the rides of a followed journey failed: {ex.Message}");
 			}
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Dropping the rides of a followed journey failed: {ex.Message}");
 		}
 	}
 
 	/// <summary>Drops the rides of journeys that are no longer followed.</summary>
 	public static void Keep(IEnumerable<string> planIds)
 	{
-		try
+		lock (StoreGate)
 		{
-			HashSet<string> keep = [.. planIds];
-			JsonObject all = Read();
-
-			string[] stale = [.. all.Select(pair => pair.Key).Where(id => !keep.Contains(id))];
-
-			if (stale.Length == 0)
+			try
 			{
-				return;
-			}
+				HashSet<string> keep = [.. planIds];
+				JsonObject all = Read();
 
-			foreach (string id in stale)
-			{
-				all.Remove(id);
-			}
+				string[] stale = [.. all.Select(pair => pair.Key).Where(id => !keep.Contains(id))];
 
-			Preferences.Default.Set(Key, all.ToJsonString());
+				if (stale.Length == 0)
+				{
+					return;
+				}
 
-			lock (CacheGate)
-			{
 				foreach (string id in stale)
 				{
-					RidesByPlan.Remove(id);
+					all.Remove(id);
+				}
+
+				Preferences.Default.Set(Key, all.ToJsonString());
+
+				lock (CacheGate)
+				{
+					foreach (string id in stale)
+					{
+						RidesByPlan.Remove(id);
+					}
 				}
 			}
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Cleaning the rides of followed journeys failed: {ex.Message}");
+			catch (Exception ex)
+			{
+				DiagnosticLog.Write($"Cleaning the rides of followed journeys failed: {ex.Message}");
+			}
 		}
 	}
 

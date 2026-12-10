@@ -125,6 +125,9 @@ public static class AppShortcuts
 				{
 					if (_pending is not { } pending)
 					{
+						// Cleared under the same lock as the empty check: an action submitted right now is not stranded.
+						_delivering = false;
+
 						return;
 					}
 

@@ -237,24 +237,6 @@ public sealed class VvoApiClient
 	// The attempt that worked last time goes first next time.
 	private string? _runLabel;
 
-	private static readonly Lazy<TimeZoneInfo> VvoZone =
-		new(
-			() =>
-			{
-				foreach (string id in new[] { "Europe/Berlin", "W. Europe Standard Time" })
-				{
-					try
-					{
-						return TimeZoneInfo.FindSystemTimeZoneById(id);
-					}
-					catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException)
-					{
-					}
-				}
-
-				return TimeZoneInfo.Local;
-			});
-
 	/// <summary>"/Date(ms+0200)/" with the offset of the provider zone.</summary>
 	public static string ToVvoDate(
 		DateTimeOffset value,
@@ -262,7 +244,7 @@ public sealed class VvoApiClient
 	{
 		TimeSpan offset =
 			providerOffset
-				? VvoZone.Value.GetUtcOffset(value)
+				? DDjourneys.Core.Models.ProviderTime.Zone.GetUtcOffset(value)
 				: TimeSpan.Zero;
 
 		return string.Create(

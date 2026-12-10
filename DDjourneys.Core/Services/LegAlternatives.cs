@@ -97,8 +97,13 @@ public static class LegAlternatives
 
 		JourneyLeg ride = journey.Legs[index];
 
+		// Candidates are compared by their PLANNED times, so the original is anchored on its planned times too
+		// (a late ride's real-time departure would make "earlier" find the same ride and "later" skip rides).
+		DateTimeOffset plannedDeparture = PlannedDeparture(ride) ?? departure;
+		DateTimeOffset plannedArrival = PlannedArrival(ride) ?? arrival;
+
 		JourneyLeg? swapped =
-			await FindRideAsync(search, query, ride, departure, arrival, previous, cancellationToken).ConfigureAwait(false);
+			await FindRideAsync(search, query, ride, plannedDeparture, plannedArrival, previous, cancellationToken).ConfigureAwait(false);
 
 		if (swapped is null
 			|| swapped.EffectiveDeparture is not { } newDeparture
@@ -374,6 +379,11 @@ public static class LegAlternatives
 		leg.ScheduledDeparture is { } planned && planned != default
 			? planned
 			: leg.EffectiveDeparture;
+
+	private static DateTimeOffset? PlannedArrival(JourneyLeg leg) =>
+		leg.ScheduledArrival is { } planned && planned != default
+			? planned
+			: leg.EffectiveArrival;
 
 	/// <summary>The same line: name and kind of vehicle; the direction too when both ride names say one.</summary>
 	public static bool SameService(JourneyLeg a, JourneyLeg b) =>

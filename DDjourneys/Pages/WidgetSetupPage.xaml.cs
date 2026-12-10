@@ -465,8 +465,21 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 			Searching.IsVisible = true;
 			Searching.IsRunning = true;
 
-			IReadOnlyList<Location> found =
-				await _locations.SearchAsync(query, kinds: PlaceKinds.Stops, cancellationToken: cancel.Token);
+			// A route's two places must belong to one provider: the second is searched where the first one is.
+			string? owner =
+				_field switch
+				{
+					Field.From => _to?.ProviderId,
+					Field.To => _from?.ProviderId,
+					_ => null
+				};
+
+			IReadOnlyList<Location> found;
+
+			using (_providers.Override(owner))
+			{
+				found = await _locations.SearchAsync(query, kinds: PlaceKinds.Stops, cancellationToken: cancel.Token);
+			}
 
 			if (cancel.IsCancellationRequested)
 			{

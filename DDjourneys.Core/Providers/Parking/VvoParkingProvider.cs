@@ -144,7 +144,7 @@ public sealed partial class VvoParkingProvider(ApiClient apiClient) : IParkingPr
 				DateTimeStyles.None,
 				out DateTime local))
 		{
-			TimeZoneInfo zone = DresdenZone.Value;
+			TimeZoneInfo zone = ProviderTime.Zone;
 
 			return new DateTimeOffset(local, zone.GetUtcOffset(local));
 		}
@@ -167,24 +167,6 @@ public sealed partial class VvoParkingProvider(ApiClient apiClient) : IParkingPr
 	}
 
 	private static readonly string[] GermanFormats = ["dd.MM.yyyy-HH:mm:ss", "dd.MM.yyyy HH:mm:ss", "dd.MM.yyyy-HH:mm", "dd.MM.yyyy HH:mm"];
-
-	private static readonly Lazy<TimeZoneInfo> DresdenZone =
-		new(
-			() =>
-			{
-				foreach (string zoneId in new[] { "Europe/Berlin", "W. Europe Standard Time" })
-				{
-					try
-					{
-						return TimeZoneInfo.FindSystemTimeZoneById(zoneId);
-					}
-					catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException)
-					{
-					}
-				}
-
-				return TimeZoneInfo.Local;
-			});
 
 	private static string? First(params string?[] values)
 	{
