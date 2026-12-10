@@ -17,6 +17,12 @@ public partial class JourneyCard : ContentView
 	{
 		base.OnBindingContextChanged();
 
+		// The simple block exists only on a card that shows it (the flag is fixed per model).
+		if (BindingContext is Support.JourneyCardModel { Simple: true } && SimpleSlot.Content is null)
+		{
+			SimpleSlot.Content = (View)((DataTemplate)Resources["SimpleBlock"]).CreateContent();
+		}
+
 		if (BindingContext is not Support.JourneyCardModel { Actions: { } actions })
 		{
 			// A card without actions (results list): none are built; a reused card hides the ones it has.

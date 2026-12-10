@@ -1,3 +1,4 @@
+using System.Numerics;
 using DDjourneys.Core.Diagnostics;
 using Shapes = Microsoft.Maui.Controls.Shapes;
 
@@ -6,9 +7,10 @@ namespace DDjourneys.Controls;
 /// <summary>
 /// A vector icon from the app's own set. The geometry is drawn on a 24x24 grid and scaled from its
 /// top-left corner, so an icon is identical at every size (stroke included) on every platform, and
-/// its colour is an ordinary bindable value that follows the theme.
+/// its colour is an ordinary bindable value that follows the theme. The icon IS the shape: one
+/// native view (before, a ContentView and a Grid wrapped the path only to scale it).
 /// </summary>
-public sealed partial class Icon : ContentView
+public sealed partial class Icon : Shapes.Shape
 {
 	private const double GridSize = 24;
 	private const double Thickness = 2;
@@ -37,32 +39,13 @@ public sealed partial class Icon : ContentView
 			22d,
 			propertyChanged: OnSizeChanged);
 
-	private readonly Shapes.Path _path =
-		new()
-		{
-			Aspect = Stretch.None,
-			StrokeThickness = Thickness,
-			StrokeLineCap = Shapes.PenLineCap.Round,
-			StrokeLineJoin = Shapes.PenLineJoin.Round,
-			HorizontalOptions = LayoutOptions.Start,
-			VerticalOptions = LayoutOptions.Start,
-			WidthRequest = GridSize,
-			HeightRequest = GridSize,
-
-			// Scaling happens from the top-left corner, so the 24x24 grid maps exactly onto the
-			// requested size - no centring maths, and the stroke scales with the drawing.
-			AnchorX = 0,
-			AnchorY = 0
-		};
+	private Shapes.Geometry? _geometry;
+	private float _scale = 1;
 
 	public Icon()
 	{
-		Content =
-			new Microsoft.Maui.Controls.Grid
-			{
-				Children = { _path }
-			};
-
+		StrokeLineCap = Shapes.PenLineCap.Round;
+		StrokeLineJoin = Shapes.PenLineJoin.Round;
 		HorizontalOptions = LayoutOptions.Center;
 		VerticalOptions = LayoutOptions.Center;
 
@@ -111,7 +94,24 @@ public sealed partial class Icon : ContentView
 		WidthRequest = size;
 		HeightRequest = size;
 
-		_path.Scale = size / GridSize;
+		// The geometry and its stroke scale together, as the old render transform did.
+		_scale = (float)(size / GridSize);
+		StrokeThickness = Thickness * _scale;
+		Handler?.UpdateValue(nameof(IShapeView.Shape));
+	}
+
+	/// <summary>The glyph's 24-unit path, scaled to the icon's size (a new path per call: the platform moves it into the bounds).</summary>
+	public override PathF GetPath()
+	{
+		var path = new PathF();
+
+		if (_geometry is { } geometry)
+		{
+			geometry.AppendPath(path);
+			path.Transform(Matrix3x2.CreateScale(_scale));
+		}
+
+		return path;
 	}
 
 	private void ApplyGlyph()
@@ -121,23 +121,26 @@ public sealed partial class Icon : ContentView
 		if (def is null)
 		{
 			// Nothing to draw; the control keeps its box so layouts do not jump.
-			_path.Data = null;
+			_geometry = null;
+			Handler?.UpdateValue(nameof(IShapeView.Shape));
 			return;
 		}
 
 		try
 		{
-			_path.Data = Parse(def.Data);
+			_geometry = Parse(def.Data);
 		}
 		catch (Exception ex)
 		{
 			// A broken path must never take the page down with it.
 			DiagnosticLog.Write($"Icon '{Glyph}' failed to parse: {ex.Message}");
 
-			_path.Data = null;
+			_geometry = null;
+			Handler?.UpdateValue(nameof(IShapeView.Shape));
 			return;
 		}
 
+		Handler?.UpdateValue(nameof(IShapeView.Shape));
 		ApplyPaint();
 	}
 
@@ -148,24 +151,24 @@ public sealed partial class Icon : ContentView
 			return;
 		}
 
-		_path.RemoveDynamicResource(Shapes.Shape.StrokeProperty);
-		_path.RemoveDynamicResource(Shapes.Shape.FillProperty);
+		RemoveDynamicResource(Shapes.Shape.StrokeProperty);
+		RemoveDynamicResource(Shapes.Shape.FillProperty);
 
 		if (Color is { } color)
 		{
 			var brush = new SolidColorBrush(color);
 
-			_path.Stroke = brush;
-			_path.Fill = def.Filled ? brush : Brush.Transparent;
+			Stroke = brush;
+			Fill = def.Filled ? brush : Brush.Transparent;
 		}
 		else
 		{
-			_path.Fill = Brush.Transparent;
-			_path.SetDynamicResource(Shapes.Shape.StrokeProperty, "InkBrush");
+			Fill = Brush.Transparent;
+			SetDynamicResource(Shapes.Shape.StrokeProperty, "InkBrush");
 
 			if (def.Filled)
 			{
-				_path.SetDynamicResource(Shapes.Shape.FillProperty, "InkBrush");
+				SetDynamicResource(Shapes.Shape.FillProperty, "InkBrush");
 			}
 		}
 	}
