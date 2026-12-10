@@ -29,10 +29,10 @@ public sealed class NetworkService
 			: _providers.FirstOrDefault(_registry.IsSelected);
 
 	public Task<DisruptionReport> GetDisruptionsAsync(
-		bool shortTermOnly = false,
+		bool exactShortTerm = false,
 		CancellationToken cancellationToken = default) =>
 		Provider is { } provider
-			? provider.GetDisruptionsAsync(shortTermOnly, cancellationToken)
+			? provider.GetDisruptionsAsync(exactShortTerm, cancellationToken)
 			: Task.FromResult(DisruptionReport.Empty);
 
 	public Task<IReadOnlyList<DisruptionLine>> GetDisruptedLinesAsync(

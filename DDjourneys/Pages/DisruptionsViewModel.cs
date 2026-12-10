@@ -282,10 +282,10 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 
 		set
 		{
-			// The provider's own flag is ignored by the service, so the list is cut here, without a new request.
+			// Only the provider can tell short-term changes exactly (it compares two lists), so the switch asks again.
 			if (SetProperty(ref field, value) && _loaded)
 			{
-				_ = RebuildAsync(true);
+				_ = LoadAsync();
 			}
 		}
 	}

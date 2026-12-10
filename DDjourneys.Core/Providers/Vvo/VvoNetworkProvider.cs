@@ -236,22 +236,52 @@ public sealed class VvoNetworkProvider :
 
 	/// <inheritdoc />
 	public async Task<DisruptionReport> GetDisruptionsAsync(
-		bool shortTermOnly = false,
+		bool exactShortTerm = false,
 		CancellationToken cancellationToken = default)
 	{
-		VvoRouteChangesResponse? response =
-			await _apiClient.GetRouteChangesAsync(
-				new VvoRouteChangesRequest
-				{
-					ShortTerm = shortTermOnly
-				},
-				cancellationToken: cancellationToken)
-				.ConfigureAwait(false);
+		// "shortterm" means "include short-term changes" (kiliankoe/vvo docs), so the full list always asks for them.
+		Task<VvoRouteChangesResponse?> full = AskRouteChangesAsync(true, cancellationToken);
 
-		return response is null
-			? DisruptionReport.Empty
-			: VvoNetworkMapper.MapDisruptions(response);
+		if (!exactShortTerm)
+		{
+			VvoRouteChangesResponse? response = await full.ConfigureAwait(false);
+
+			return response is null
+				? DisruptionReport.Empty
+				: VvoNetworkMapper.MapDisruptions(response);
+		}
+
+		// Short-term = what the full list has beyond the list without short-term changes; the Type field cannot be relied on for it
+		// (the page's short-term switch kept nothing).
+		Task<VvoRouteChangesResponse?> plannedOnly = AskRouteChangesAsync(false, cancellationToken);
+		await Task.WhenAll(full, plannedOnly).ConfigureAwait(false);
+
+		if (full.Result is not { } all)
+		{
+			return DisruptionReport.Empty;
+		}
+
+		if (plannedOnly.Result is not { } withoutShortTerm)
+		{
+			// No list to compare with: the Type field is all there is.
+			return VvoNetworkMapper.MapDisruptions(all);
+		}
+
+		HashSet<string> planned = [.. withoutShortTerm.Changes.Select(change => change.Id).OfType<string>()];
+		DisruptionReport report = VvoNetworkMapper.MapDisruptions(all, planned);
+
+		DiagnosticLog.Write($"[Disruptions] rc: {all.Changes.Count} with short-term changes, {planned.Count} without, {report.Changes.Count(change => !change.IsPlanned)} short-term; types {string.Join(", ", all.Changes.GroupBy(change => change.Type ?? "-").Select(group => $"{group.Key} {group.Count()}"))}");
+
+		return report;
 	}
+
+	private Task<VvoRouteChangesResponse?> AskRouteChangesAsync(bool shortTerm, CancellationToken cancellationToken) =>
+		_apiClient.GetRouteChangesAsync(
+			new VvoRouteChangesRequest
+			{
+				ShortTerm = shortTerm
+			},
+			cancellationToken: cancellationToken);
 
 	/// <inheritdoc />
 	public async Task<IReadOnlyList<DisruptionLine>> GetDisruptedLinesAsync(

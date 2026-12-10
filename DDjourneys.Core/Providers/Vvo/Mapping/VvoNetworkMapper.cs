@@ -99,8 +99,10 @@ public static partial class VvoNetworkMapper
 					};
 				})];
 
+	/// <param name="planned">When given: the ids of the changes that are not short-term (else the Type field decides).</param>
 	public static DisruptionReport MapDisruptions(
-		VvoRouteChangesResponse response)
+		VvoRouteChangesResponse response,
+		IReadOnlySet<string>? planned = null)
 	{
 		Dictionary<string, DisruptionLine> lines =
 			response.Lines
@@ -122,7 +124,7 @@ public static partial class VvoNetworkMapper
 								Title = PlainText(change.Title),
 								Description = PlainText(change.Description),
 								DescriptionHtml = change.Description ?? string.Empty,
-								IsPlanned = string.Equals(change.Type, "Scheduled", StringComparison.OrdinalIgnoreCase),
+								IsPlanned = planned?.Contains(change.Id!) ?? string.Equals(change.Type, "Scheduled", StringComparison.OrdinalIgnoreCase),
 								AffectsRouting = change.TripRequestInclude,
 								Published = change.PublishDate,
 								Lines =

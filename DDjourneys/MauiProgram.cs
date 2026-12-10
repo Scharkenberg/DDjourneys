@@ -33,7 +33,13 @@ public static class MauiProgram
 			.UseMauiCommunityToolkit()
 			.UseFoldable()
 			// Icon is a Shape of its own: MAUI registers handlers per shape type (Path, Rectangle ...), not for Shape.
-			.ConfigureMauiHandlers(handlers => handlers.AddHandler<DDjourneys.Controls.Icon, Microsoft.Maui.Handlers.ShapeViewHandler>())
+			.ConfigureMauiHandlers(handlers =>
+			{
+				handlers.AddHandler<DDjourneys.Controls.Icon, Microsoft.Maui.Handlers.ShapeViewHandler>();
+#if WINDOWS
+				handlers.AddHandler<ShellSection, Platforms.Windows.QuietShellSectionHandler>();
+#endif
+			})
 			.ConfigureFonts(fonts =>
 			{
 				fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");

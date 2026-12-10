@@ -5,9 +5,9 @@ namespace DDjourneys.Core.Providers.Abstractions;
 /// <summary>What a transport authority publishes about its network besides timetables.</summary>
 public interface INetworkInfoProvider
 {
-	/// <summary>Route changes and notices; <paramref name="shortTermOnly"/> limits them to short-term disruptions.</summary>
+	/// <summary>Route changes (short-term ones included) and notices; <paramref name="exactShortTerm"/> tells short-term changes apart exactly, at the cost of a second request.</summary>
 	Task<DisruptionReport> GetDisruptionsAsync(
-		bool shortTermOnly = false,
+		bool exactShortTerm = false,
 		CancellationToken cancellationToken = default);
 
 	/// <summary>Lines that currently have a route change.</summary>
