@@ -43,12 +43,12 @@
 													support:Dense.Padding="12,8"
 													support:Motion.Feedback="True"
 													ColumnDefinitions="*,Auto,Auto"
-													ColumnSpacing="10"
+													ColumnSpacing="{DynamicResource SpaceM}"
 													SemanticProperties.Description="{Binding Description}">
 
 													<VerticalStackLayout Spacing="2" VerticalOptions="Center">
 
-														<Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8">
+														<Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="{DynamicResource SpaceS}">
 															<Label
 																FontFamily="{DynamicResource FontSemibold}"
 																FontSize="{DynamicResource FontSubtitle}"
@@ -75,7 +75,7 @@
 														Grid.Column="1"
 														Glyph="Check"
 														IsVisible="{Binding IsSelected}"
-														Size="20"
+														Size="{StaticResource IconRow}"
 														VerticalOptions="Center"
 														Color="{DynamicResource Accent}" />
 
@@ -83,7 +83,7 @@
 														Grid.Column="2"
 														support:Motion.Turn="{Binding ChevronRotation}"
 														Glyph="ChevronDown"
-														Size="20"
+														Size="{StaticResource IconRow}"
 														VerticalOptions="Center"
 														Color="{DynamicResource InkMuted}" />
 
@@ -95,7 +95,7 @@
 												<VerticalStackLayout
 													support:Dense.Padding="12,0,12,12"
 													IsVisible="{Binding IsExpanded}"
-													Spacing="8">
+													Spacing="{DynamicResource SpaceS}">
 
 													<Label StyleClass="Faint" Text="{Binding Coverage}" />
 

@@ -41,7 +41,7 @@
 									<Grid support:Motion.Feedback="True"
 										support:Dense.Padding="12,8"
 										ColumnDefinitions="*,Auto"
-										ColumnSpacing="10"
+										ColumnSpacing="{DynamicResource SpaceM}"
 										support:Dense.MinHeight="{StaticResource HitRow}"
 										SemanticProperties.Description="{Binding Title}">
 
@@ -60,7 +60,7 @@
 											Grid.Column="1"
 											Glyph="Check"
 											IsVisible="{Binding IsSelected}"
-											Size="20"
+											Size="{StaticResource IconRow}"
 											VerticalOptions="Center"
 											Color="{DynamicResource Accent}" />
 
@@ -317,17 +317,17 @@
 															StrokeShape="RoundRectangle 6"
 															StrokeThickness="0">
 															<!--  The box is as tall as its text: the close button is a small target here, not a 40 dp row  -->
-															<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" VerticalOptions="Center">
+															<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource SpaceS}" VerticalOptions="Center">
 																<controls:Icon
 																	Glyph="Info"
 																	IsVisible="{Binding NoticeIsInfo}"
-																	Size="16"
+																	Size="{StaticResource IconInline}"
 																	VerticalOptions="Start"
 																	Color="{DynamicResource Accent}" />
 																<controls:Icon
 																	Glyph="Warning"
 																	IsVisible="{Binding NoticeIsAlert}"
-																	Size="16"
+																	Size="{StaticResource IconInline}"
 																	VerticalOptions="Start"
 																	Color="{DynamicResource Delay}" />
 																<Label
@@ -341,7 +341,7 @@
 																	Command="{Binding DismissNoticeCommand}"
 																	Glyph="Close"
 																	SemanticProperties.Description="{Binding DismissNoticeText}"
-																	Size="14"
+																	Size="{StaticResource IconInline}"
 																	TargetSize="24"
 																	VerticalOptions="Start"
 																	Color="{DynamicResource InkMuted}" />
@@ -458,7 +458,7 @@
 																		<HorizontalStackLayout Spacing="6">
 																			<controls:Icon
 																				Glyph="Walk"
-																				Size="14"
+																				Size="{StaticResource IconInline}"
 																				VerticalOptions="Center"
 																				Color="{DynamicResource InkMuted}" />
 																			<Label
@@ -543,7 +543,7 @@
 																	<Grid
 																		Grid.Column="2"
 																		ColumnDefinitions="*,Auto"
-																		ColumnSpacing="8"
+																		ColumnSpacing="{DynamicResource SpaceS}"
 																		IsVisible="{Binding IsStop}"
 																		VerticalOptions="Center">
 																		<VerticalStackLayout Spacing="0" VerticalOptions="Center">
@@ -573,7 +573,7 @@
 														</BindableLayout.ItemTemplate>
 													</VerticalStackLayout>
 
-													<VerticalStackLayout IsVisible="{Binding IsExpanded}" Spacing="8">
+													<VerticalStackLayout IsVisible="{Binding IsExpanded}" Spacing="{DynamicResource SpaceS}">
 
 														<BoxView StyleClass="Divider" />
 
@@ -582,7 +582,7 @@
 															<VerticalStackLayout BindableLayout.ItemsSource="{Binding History}" Spacing="6">
 																<BindableLayout.ItemTemplate>
 																	<DataTemplate x:DataType="local:HistoryRow">
-																		<Grid ColumnDefinitions="48,*" ColumnSpacing="8">
+																		<Grid ColumnDefinitions="48,*" ColumnSpacing="{DynamicResource SpaceS}">
 																			<Label
 																				FontFamily="{DynamicResource FontSemibold}"
 																				StyleClass="Caption"
@@ -608,7 +608,7 @@
 																	<controls:Icon
 																		Glyph="Check"
 																		IsVisible="{Binding StartAlertOn}"
-																		Size="15"
+																		Size="{StaticResource IconInline}"
 																		VerticalOptions="Center"
 																		Color="{DynamicResource Accent}" />
 
@@ -634,7 +634,7 @@
 																	<controls:Icon
 																		Glyph="Check"
 																		IsVisible="{Binding ChangeAlertOn}"
-																		Size="15"
+																		Size="{StaticResource IconInline}"
 																		VerticalOptions="Center"
 																		Color="{DynamicResource Accent}" />
 
@@ -653,7 +653,7 @@
 																	<controls:Icon
 																		Glyph="Check"
 																		IsVisible="{Binding ProblemAlertOn}"
-																		Size="15"
+																		Size="{StaticResource IconInline}"
 																		VerticalOptions="Center"
 																		Color="{DynamicResource Accent}" />
 
@@ -668,7 +668,7 @@
 															</Border>
 														</FlexLayout>
 
-														<Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+														<Grid ColumnDefinitions="*,*" ColumnSpacing="{DynamicResource SpaceS}">
 
 															<Button
 																Command="{Binding PauseResumeCommand}"

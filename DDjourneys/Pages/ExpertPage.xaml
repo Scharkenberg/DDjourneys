@@ -25,7 +25,7 @@
 
 						<Border StyleClass="Card">
 
-							<VerticalStackLayout Spacing="8">
+							<VerticalStackLayout Spacing="{DynamicResource SpaceS}">
 
 								<Label
 									SemanticProperties.HeadingLevel="Level2"
@@ -39,7 +39,7 @@
 
 											<Grid
 												ColumnDefinitions="*,2*"
-												ColumnSpacing="10">
+												ColumnSpacing="{DynamicResource SpaceM}">
 
 												<Label
 													FontSize="{DynamicResource FontCaption}"

@@ -210,7 +210,7 @@
 										support:Dense.MinHeight="{StaticResource HitRow}"
 										support:Motion.Feedback="True"
 										ColumnDefinitions="68,*,Auto"
-										ColumnSpacing="10"
+										ColumnSpacing="{DynamicResource SpaceM}"
 										SemanticProperties.Description="{Binding Description}">
 
 										<Border
@@ -241,7 +241,7 @@
 												LineBreakMode="TailTruncation"
 												Text="{Binding Direction}"
 												TextDecorations="{Binding TextDecorations}" />
-											<HorizontalStackLayout Spacing="8">
+											<HorizontalStackLayout Spacing="{DynamicResource SpaceS}">
 												<Label
 													IsVisible="{Binding HasPlatform}"
 													StyleClass="Caption"
@@ -316,7 +316,7 @@
 											support:Dense.MinHeight="{StaticResource HitRow}"
 											support:Motion.Feedback="True"
 											ColumnDefinitions="*,Auto"
-											ColumnSpacing="10">
+											ColumnSpacing="{DynamicResource SpaceM}">
 											<controls:StopNameView
 												Place="{Binding Place}"
 												Stop="{Binding Name}"
@@ -422,7 +422,7 @@
 												Grid.Row="1"
 												support:Dense.Padding="12,8"
 												ColumnDefinitions="68,*,Auto,Auto"
-												ColumnSpacing="10">
+												ColumnSpacing="{DynamicResource SpaceM}">
 												<Border
 													BackgroundColor="{Binding Look.Fill}"
 													StrokeDashArray="{Binding Look.Dashes}"
@@ -525,7 +525,7 @@
 													support:Dense.Padding="12,8"
 													support:Motion.Feedback="True"
 													ColumnDefinitions="*,Auto"
-													ColumnSpacing="10">
+													ColumnSpacing="{DynamicResource SpaceM}">
 													<VerticalStackLayout Spacing="2">
 														<Label FontFamily="{DynamicResource FontSemibold}" Text="{Binding Name}" />
 														<Label

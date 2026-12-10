@@ -38,7 +38,7 @@
 							Grid.Column="1"
 							Glyph="Check"
 							IsVisible="{Binding StartOnPlanner}"
-							Size="20"
+							Size="{StaticResource IconRow}"
 							VerticalOptions="Center"
 							Color="{DynamicResource Accent}" />
 						<Grid.GestureRecognizers>
@@ -62,7 +62,7 @@
 							Grid.Column="1"
 							Glyph="Check"
 							IsVisible="{Binding StartOnMap}"
-							Size="20"
+							Size="{StaticResource IconRow}"
 							VerticalOptions="Center"
 							Color="{DynamicResource Accent}" />
 						<Grid.GestureRecognizers>
@@ -76,7 +76,7 @@
 				<Grid
 					support:Dense.Padding="12,8"
 					ColumnDefinitions="*,Auto"
-					ColumnSpacing="12"
+					ColumnSpacing="{DynamicResource SpaceM}"
 					support:Dense.MinHeight="{StaticResource HitRow}">
 
 					<VerticalStackLayout Spacing="1" VerticalOptions="Center">
@@ -117,7 +117,7 @@
 							Grid.Column="1"
 							Glyph="Check"
 							IsVisible="{Binding UseLocation}"
-							Size="20"
+							Size="{StaticResource IconRow}"
 							VerticalOptions="Center"
 							Color="{DynamicResource Accent}" />
 						<Grid.GestureRecognizers>
@@ -141,7 +141,7 @@
 							Grid.Column="1"
 							Glyph="Check"
 							IsVisible="{Binding UsePlace}"
-							Size="20"
+							Size="{StaticResource IconRow}"
 							VerticalOptions="Center"
 							Color="{DynamicResource Accent}" />
 						<Grid.GestureRecognizers>
@@ -154,7 +154,7 @@
 					<Grid
 						support:Dense.Padding="12,8"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="10"
+						ColumnSpacing="{DynamicResource SpaceM}"
 						IsVisible="{Binding UsePlace}"
 						support:Dense.MinHeight="{StaticResource HitRow}"
 						support:Motion.Feedback="True"
@@ -173,7 +173,7 @@
 						<controls:Icon
 							Grid.Column="1"
 							Glyph="ChevronRight"
-							Size="20"
+							Size="{StaticResource IconRow}"
 							VerticalOptions="Center"
 							Color="{DynamicResource InkMuted}" />
 						<Grid.GestureRecognizers>

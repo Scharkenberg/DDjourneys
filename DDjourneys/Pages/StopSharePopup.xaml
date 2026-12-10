@@ -60,7 +60,7 @@
 							<controls:Icon
 								Glyph="Share"
 								HorizontalOptions="Center"
-								Size="22"
+								Size="{StaticResource IconAction}"
 								VerticalOptions="Center"
 								Color="{DynamicResource Accent}" />
 						</Border>
@@ -152,7 +152,7 @@
 							<controls:Icon
 								Glyph="Document"
 								HorizontalOptions="Center"
-								Size="20"
+								Size="{StaticResource IconRow}"
 								VerticalOptions="Center"
 								Color="{DynamicResource Accent}" />
 						</Border>
@@ -175,7 +175,7 @@
 						<controls:Icon
 							Grid.Column="2"
 							Glyph="ChevronRight"
-							Size="20"
+							Size="{StaticResource IconRow}"
 							VerticalOptions="Center"
 							Color="{DynamicResource InkMuted}" />
 

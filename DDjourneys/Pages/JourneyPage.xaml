@@ -16,7 +16,7 @@
 
 			<Grid
 				ColumnDefinitions="60,18,*"
-				ColumnSpacing="12"
+				ColumnSpacing="{DynamicResource SpaceM}"
 				Loaded="RowLoaded"
 				SemanticProperties.Description="{Binding Description}">
 
@@ -105,7 +105,7 @@
 
 			<Grid
 				ColumnDefinitions="60,18,*"
-				ColumnSpacing="12"
+				ColumnSpacing="{DynamicResource SpaceM}"
 				Loaded="RowLoaded"
 				SemanticProperties.Description="{Binding Description}">
 
@@ -146,7 +146,7 @@
 						Place="{Binding Place}"
 						Stop="{Binding Name}" />
 
-					<HorizontalStackLayout Spacing="8">
+					<HorizontalStackLayout Spacing="{DynamicResource SpaceS}">
 
 						<Label
 							support:Themed.IsOn="{Binding IsEarly}"
@@ -171,7 +171,7 @@
 
 			<Grid
 				ColumnDefinitions="60,18,*"
-				ColumnSpacing="12"
+				ColumnSpacing="{DynamicResource SpaceM}"
 				Loaded="RowLoaded"
 				SemanticProperties.Description="{Binding Description}">
 
@@ -188,7 +188,7 @@
 					Padding="0,2,0,12"
 					Spacing="6">
 
-					<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+					<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
 
 						<Border
 							BackgroundColor="{Binding Look.Fill}"
@@ -244,7 +244,7 @@
 						StyleClass="Caption"
 						Text="{Binding OperatingText}" />
 
-					<HorizontalStackLayout IsVisible="{Binding HasOccupancy}" Spacing="8">
+					<HorizontalStackLayout IsVisible="{Binding HasOccupancy}" Spacing="{DynamicResource SpaceS}">
 
 						<controls:OccupancyIndicator Level="{Binding Occupancy}" />
 
@@ -283,7 +283,7 @@
 								CommandParameter="{Binding .}"
 								Glyph="MapPin"
 								SemanticProperties.Description="{localization:Tr Extras.LiveShow}"
-								Size="20"
+								Size="{StaticResource IconRow}"
 								TargetSize="{StaticResource HitButton}" />
 						</Border>
 
@@ -328,7 +328,7 @@
 						<controls:Icon
 							support:Motion.Turn="{Binding ChevronRotation}"
 							Glyph="ChevronDown"
-							Size="18"
+							Size="{StaticResource IconRow}"
 							VerticalOptions="Center"
 							Color="{DynamicResource Accent}" />
 
@@ -347,7 +347,7 @@
 
 			<Grid
 				ColumnDefinitions="60,18,*"
-				ColumnSpacing="12"
+				ColumnSpacing="{DynamicResource SpaceM}"
 				Loaded="RowLoaded"
 				SemanticProperties.Description="{Binding Description}">
 
@@ -375,7 +375,7 @@
 						<HorizontalStackLayout Spacing="6">
 							<controls:Icon
 								Glyph="Walk"
-								Size="14"
+								Size="{StaticResource IconInline}"
 								VerticalOptions="Center"
 								Color="{DynamicResource InkMuted}" />
 							<Label
@@ -403,7 +403,7 @@
 
 			<Grid
 				ColumnDefinitions="60,18,*"
-				ColumnSpacing="12"
+				ColumnSpacing="{DynamicResource SpaceM}"
 				Loaded="RowLoaded"
 				SemanticProperties.Description="{Binding Description}">
 
@@ -435,7 +435,7 @@
 						<HorizontalStackLayout Spacing="6">
 							<controls:Icon
 								Glyph="External"
-								Size="16"
+								Size="{StaticResource IconInline}"
 								VerticalOptions="Center"
 								Color="{DynamicResource Accent}" />
 							<Label Text="{Binding Label}" VerticalOptions="Center" />
@@ -462,7 +462,7 @@
 
 			<Grid
 				ColumnDefinitions="60,18,*"
-				ColumnSpacing="12"
+				ColumnSpacing="{DynamicResource SpaceM}"
 				Loaded="RowLoaded"
 				SemanticProperties.Description="{Binding Description}">
 
@@ -579,7 +579,7 @@
 						<HorizontalStackLayout Spacing="6">
 							<controls:Icon
 								Glyph="Walk"
-								Size="14"
+								Size="{StaticResource IconInline}"
 								VerticalOptions="Center"
 								Color="{DynamicResource InkMuted}" />
 							<Label
@@ -646,7 +646,7 @@
 
 			<Grid
 				ColumnDefinitions="60,18,*"
-				ColumnSpacing="12"
+				ColumnSpacing="{DynamicResource SpaceM}"
 				Loaded="RowLoaded"
 				SemanticProperties.Description="{Binding Description}">
 
@@ -734,10 +734,10 @@
 					SemanticProperties.Description="{localization:Tr Tracking.FollowedJourneys}"
 					StrokeShape="RoundRectangle 8"
 					StrokeThickness="0">
-					<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+					<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
 						<controls:Icon
 							Glyph="BellFilled"
-							Size="16"
+							Size="{StaticResource IconInline}"
 							VerticalOptions="Center"
 							Color="{DynamicResource Accent}" />
 						<Label
@@ -751,7 +751,7 @@
 						<controls:Icon
 							Grid.Column="2"
 							Glyph="ChevronRight"
-							Size="16"
+							Size="{StaticResource IconInline}"
 							VerticalOptions="Center"
 							Color="{DynamicResource Accent}" />
 					</Grid>
@@ -793,10 +793,10 @@
 
 				<VerticalStackLayout Spacing="{DynamicResource SpaceS}">
 
-					<HorizontalStackLayout Spacing="10">
+					<HorizontalStackLayout Spacing="{DynamicResource SpaceM}">
 						<controls:Icon
 							Glyph="Ticket"
-							Size="20"
+							Size="{StaticResource IconRow}"
 							VerticalOptions="Center"
 							Color="{DynamicResource Accent}" />
 
@@ -838,14 +838,14 @@
 						support:Dense.MinHeight="{StaticResource HitButton}"
 						support:Motion.Feedback="True"
 						ColumnDefinitions="Auto,*,Auto,Auto"
-						ColumnSpacing="10"
+						ColumnSpacing="{DynamicResource SpaceM}"
 						RowDefinitions="Auto,Auto"
 						RowSpacing="0"
 						SemanticProperties.Description="{Binding FaresToggleDescription}">
 
 						<controls:Icon
 							Glyph="Ticket"
-							Size="20"
+							Size="{StaticResource IconRow}"
 							VerticalOptions="Center"
 							Color="{DynamicResource Accent}" />
 
@@ -872,7 +872,7 @@
 							Grid.Column="3"
 							support:Motion.Turn="{Binding FaresChevronRotation}"
 							Glyph="ChevronDown"
-							Size="20"
+							Size="{StaticResource IconRow}"
 							VerticalOptions="Center"
 							Color="{DynamicResource Accent}" />
 
@@ -903,7 +903,7 @@
 										SemanticProperties.Description="{Binding AccessibilityText}"
 										StrokeShape="RoundRectangle 8"
 										StrokeThickness="0">
-										<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+										<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceM}">
 											<VerticalStackLayout Spacing="0" VerticalOptions="Center">
 												<Label LineBreakMode="WordWrap" Text="{Binding Name}" TextDecorations="{Binding TextDecorations}" />
 												<Label
@@ -927,7 +927,7 @@
 												Glyph="External"
 												IsVisible="{Binding HasLink}"
 												SemanticProperties.Description="{localization:Tr Extras.FareBuy}"
-												Size="18"
+												Size="{StaticResource IconRow}"
 												TargetSize="{StaticResource HitButton}" />
 										</Grid>
 									</Border>
@@ -945,7 +945,7 @@
 							<HorizontalStackLayout Spacing="6">
 								<controls:Icon
 									Glyph="Map"
-									Size="16"
+									Size="{StaticResource IconInline}"
 									VerticalOptions="Center"
 									Color="{DynamicResource Accent}" />
 								<Label Text="{localization:Tr Extras.ZonePlanShow}" VerticalOptions="Center" />

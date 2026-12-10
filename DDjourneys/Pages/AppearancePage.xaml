@@ -16,7 +16,7 @@
 				<Grid support:Motion.Feedback="True"
 					support:Dense.Padding="12,8"
 					ColumnDefinitions="*,Auto"
-					ColumnSpacing="12"
+					ColumnSpacing="{DynamicResource SpaceM}"
 					support:Dense.MinHeight="{StaticResource HitRow}"
 					SemanticProperties.Description="{Binding Title}">
 
@@ -29,7 +29,7 @@
 						Grid.Column="1"
 						Glyph="Check"
 						IsVisible="{Binding IsSelected}"
-						Size="20"
+						Size="{StaticResource IconRow}"
 						VerticalOptions="Center"
 						Color="{DynamicResource Accent}" />
 
@@ -47,7 +47,7 @@
 				<Grid support:Motion.Feedback="True"
 					support:Dense.Padding="12,8"
 					ColumnDefinitions="Auto,*,Auto"
-					ColumnSpacing="12"
+					ColumnSpacing="{DynamicResource SpaceM}"
 					support:Dense.MinHeight="{StaticResource HitRow}"
 					SemanticProperties.Description="{Binding Title}">
 
@@ -91,7 +91,7 @@
 						Grid.Column="2"
 						Glyph="Check"
 						IsVisible="{Binding IsSelected}"
-						Size="20"
+						Size="{StaticResource IconRow}"
 						VerticalOptions="Center"
 						Color="{DynamicResource Accent}" />
 
@@ -118,7 +118,7 @@
 				<Grid
 					support:Dense.Padding="12,8"
 					ColumnDefinitions="*,Auto"
-					ColumnSpacing="12"
+					ColumnSpacing="{DynamicResource SpaceM}"
 					support:Dense.MinHeight="{StaticResource HitRow}">
 
 					<VerticalStackLayout Spacing="1" VerticalOptions="Center">
@@ -186,7 +186,7 @@
 					<Grid
 						support:Dense.Padding="12,8"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="12"
+						ColumnSpacing="{DynamicResource SpaceM}"
 						support:Dense.MinHeight="{StaticResource HitRow}">
 
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
@@ -206,7 +206,7 @@
 					<Grid
 						support:Dense.Padding="12,8"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="12"
+						ColumnSpacing="{DynamicResource SpaceM}"
 						support:Dense.MinHeight="{StaticResource HitRow}">
 
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">

@@ -24,7 +24,7 @@
 								<Grid
 									support:Dense.Padding="12,8"
 									ColumnDefinitions="*,Auto"
-									ColumnSpacing="12"
+									ColumnSpacing="{DynamicResource SpaceM}"
 									support:Dense.MinHeight="{StaticResource HitRow}">
 
 									<VerticalStackLayout Spacing="1" VerticalOptions="Center">
@@ -68,7 +68,7 @@
 										Grid.Column="1"
 										Glyph="Check"
 										IsVisible="{Binding IsSelected}"
-										Size="20"
+										Size="{StaticResource IconRow}"
 										VerticalOptions="Center"
 										Color="{DynamicResource Accent}" />
 
@@ -132,7 +132,7 @@
 										Grid.Column="1"
 										Glyph="Check"
 										IsVisible="{Binding IsSelected}"
-										Size="20"
+										Size="{StaticResource IconRow}"
 										VerticalOptions="Center"
 										Color="{DynamicResource Accent}" />
 
@@ -163,7 +163,7 @@
 									<Grid
 										support:Dense.Padding="12,8"
 										ColumnDefinitions="*,Auto"
-										ColumnSpacing="12"
+										ColumnSpacing="{DynamicResource SpaceM}"
 										support:Dense.MinHeight="{StaticResource HitRow}">
 
 										<VerticalStackLayout Spacing="1" VerticalOptions="Center">
@@ -194,7 +194,7 @@
 				<VerticalStackLayout>
 					<Grid
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="12"
+						ColumnSpacing="{DynamicResource SpaceM}"
 						support:Dense.MinHeight="{StaticResource HitRow}"
 						support:Dense.Padding="12,8">
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
@@ -244,7 +244,7 @@
 										Grid.Column="1"
 										Glyph="Check"
 										IsVisible="{Binding IsSelected}"
-										Size="20"
+										Size="{StaticResource IconRow}"
 										VerticalOptions="Center"
 										Color="{DynamicResource Accent}" />
 
@@ -279,7 +279,7 @@
 										Grid.Column="1"
 										Glyph="Check"
 										IsVisible="{Binding IsSelected}"
-										Size="20"
+										Size="{StaticResource IconRow}"
 										VerticalOptions="Center"
 										Color="{DynamicResource Accent}" />
 
@@ -315,7 +315,7 @@
 											Grid.Column="1"
 											Glyph="Check"
 											IsVisible="{Binding IsSelected}"
-											Size="20"
+											Size="{StaticResource IconRow}"
 											VerticalOptions="Center"
 											Color="{DynamicResource Accent}" />
 
@@ -333,7 +333,7 @@
 				<Border Padding="12" StyleClass="Card">
 					<Grid
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="12"
+						ColumnSpacing="{DynamicResource SpaceM}"
 						support:Dense.MinHeight="{StaticResource HitRow}">
 
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
@@ -372,7 +372,7 @@
 											Grid.Column="1"
 											Glyph="Check"
 											IsVisible="{Binding IsSelected}"
-											Size="20"
+											Size="{StaticResource IconRow}"
 											VerticalOptions="Center"
 											Color="{DynamicResource Accent}" />
 
@@ -410,7 +410,7 @@
 											Grid.Column="1"
 											Glyph="Check"
 											IsVisible="{Binding IsSelected}"
-											Size="20"
+											Size="{StaticResource IconRow}"
 											VerticalOptions="Center"
 											Color="{DynamicResource Accent}" />
 
@@ -435,7 +435,7 @@
 								<Grid
 									support:Dense.Padding="12,8"
 									ColumnDefinitions="*,Auto"
-									ColumnSpacing="12"
+									ColumnSpacing="{DynamicResource SpaceM}"
 									support:Dense.MinHeight="{StaticResource HitRow}">
 
 									<VerticalStackLayout Spacing="1" VerticalOptions="Center">

@@ -54,11 +54,11 @@
 										<Border.GestureRecognizers>
 											<TapGestureRecognizer Tapped="OnKindDepartures" />
 										</Border.GestureRecognizers>
-										<HorizontalStackLayout HorizontalOptions="Center" Spacing="8">
+										<HorizontalStackLayout HorizontalOptions="Center" Spacing="{DynamicResource SpaceS}">
 											<controls:Icon
 												x:Name="SegDeparturesIcon"
 												Glyph="Clock"
-												Size="18"
+												Size="{StaticResource IconRow}"
 												VerticalOptions="Center" />
 											<Label
 												x:Name="SegDeparturesLabel"
@@ -82,11 +82,11 @@
 										<Border.GestureRecognizers>
 											<TapGestureRecognizer Tapped="OnKindRoute" />
 										</Border.GestureRecognizers>
-										<HorizontalStackLayout HorizontalOptions="Center" Spacing="8">
+										<HorizontalStackLayout HorizontalOptions="Center" Spacing="{DynamicResource SpaceS}">
 											<controls:Icon
 												x:Name="SegRouteIcon"
 												Glyph="Route"
-												Size="18"
+												Size="{StaticResource IconRow}"
 												VerticalOptions="Center" />
 											<Label
 												x:Name="SegRouteLabel"
@@ -117,10 +117,10 @@
 								<Border.GestureRecognizers>
 									<TapGestureRecognizer Tapped="OnStopField" />
 								</Border.GestureRecognizers>
-								<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+								<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource SpaceM}">
 									<controls:Icon
 										Glyph="MapPin"
-										Size="22"
+										Size="{StaticResource IconAction}"
 										VerticalOptions="Center"
 										Color="{DynamicResource Accent}" />
 									<VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
@@ -134,7 +134,7 @@
 									<controls:Icon
 										Grid.Column="2"
 										Glyph="Edit"
-										Size="18"
+										Size="{StaticResource IconRow}"
 										VerticalOptions="Center"
 										Color="{DynamicResource InkMuted}" />
 								</Grid>
@@ -154,10 +154,10 @@
 								<Border.GestureRecognizers>
 									<TapGestureRecognizer Tapped="OnFromField" />
 								</Border.GestureRecognizers>
-								<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+								<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource SpaceM}">
 									<controls:Icon
 										Glyph="Flag"
-										Size="22"
+										Size="{StaticResource IconAction}"
 										VerticalOptions="Center"
 										Color="{DynamicResource Accent}" />
 									<VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
@@ -171,7 +171,7 @@
 									<controls:Icon
 										Grid.Column="2"
 										Glyph="Edit"
-										Size="18"
+										Size="{StaticResource IconRow}"
 										VerticalOptions="Center"
 										Color="{DynamicResource InkMuted}" />
 								</Grid>
@@ -191,10 +191,10 @@
 								<Border.GestureRecognizers>
 									<TapGestureRecognizer Tapped="OnToField" />
 								</Border.GestureRecognizers>
-								<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+								<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource SpaceM}">
 									<controls:Icon
 										Glyph="MapPin"
-										Size="22"
+										Size="{StaticResource IconAction}"
 										VerticalOptions="Center"
 										Color="{DynamicResource Accent}" />
 									<VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
@@ -208,7 +208,7 @@
 									<controls:Icon
 										Grid.Column="2"
 										Glyph="Edit"
-										Size="18"
+										Size="{StaticResource IconRow}"
 										VerticalOptions="Center"
 										Color="{DynamicResource InkMuted}" />
 								</Grid>
@@ -224,10 +224,10 @@
 							<Border.StrokeShape>
 								<RoundRectangle CornerRadius="4" />
 							</Border.StrokeShape>
-							<Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+							<Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceM}">
 								<controls:Icon
 									Glyph="Edit"
-									Size="22"
+									Size="{StaticResource IconAction}"
 									VerticalOptions="Center"
 									Color="{DynamicResource Accent}" />
 								<VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
@@ -250,7 +250,7 @@
 					<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
 						<controls:Icon
 							Glyph="Search"
-							Size="19"
+							Size="{StaticResource IconRow}"
 							VerticalOptions="Center"
 							Color="{DynamicResource InkMuted}" />
 
@@ -282,11 +282,11 @@
 					<VerticalStackLayout x:Name="Results" />
 				</Border>
 
-				<HorizontalStackLayout Margin="4,0" Spacing="8">
+				<HorizontalStackLayout Margin="4,0" Spacing="{DynamicResource SpaceS}">
 					<controls:Icon
 						x:Name="StatusIcon"
 						Glyph="Info"
-						Size="18"
+						Size="{StaticResource IconRow}"
 						VerticalOptions="Center"
 						Color="{DynamicResource InkMuted}" />
 					<Label
@@ -304,7 +304,7 @@
 					<Grid
 						Padding="12,10"
 						ColumnDefinitions="Auto,*"
-						ColumnSpacing="12">
+						ColumnSpacing="{DynamicResource SpaceM}">
 						<Border
 							BackgroundColor="{DynamicResource AccentSoft}"
 							HeightRequest="28"
@@ -329,7 +329,7 @@
 					<Grid
 						Padding="12,10"
 						ColumnDefinitions="Auto,*"
-						ColumnSpacing="12">
+						ColumnSpacing="{DynamicResource SpaceM}">
 						<Border
 							BackgroundColor="{DynamicResource AccentSoft}"
 							HeightRequest="28"
@@ -354,7 +354,7 @@
 					<Grid
 						Padding="12,10"
 						ColumnDefinitions="Auto,*"
-						ColumnSpacing="12">
+						ColumnSpacing="{DynamicResource SpaceM}">
 						<Border
 							BackgroundColor="{DynamicResource AccentSoft}"
 							HeightRequest="28"
@@ -386,10 +386,10 @@
 						support:Dense.Padding="12,8"
 						support:Motion.Feedback="True"
 						ColumnDefinitions="Auto,*,Auto"
-						ColumnSpacing="12">
+						ColumnSpacing="{DynamicResource SpaceM}">
 						<controls:Icon
 							Glyph="Info"
-							Size="20"
+							Size="{StaticResource IconRow}"
 							VerticalOptions="Center"
 							Color="{DynamicResource InkMuted}" />
 						<Label
@@ -401,7 +401,7 @@
 							x:Name="DiagChevron"
 							Grid.Column="2"
 							Glyph="ChevronDown"
-							Size="20"
+							Size="{StaticResource IconRow}"
 							VerticalOptions="Center"
 							Color="{DynamicResource InkMuted}" />
 						<Grid.GestureRecognizers>
@@ -413,7 +413,7 @@
 						x:Name="DiagBody"
 						Padding="12,0,12,12"
 						IsVisible="false"
-						Spacing="8">
+						Spacing="{DynamicResource SpaceS}">
 						<Label StyleClass="Caption" Text="{localization:Tr Widgets.DiagHint}" />
 						<Button
 							x:Name="DiagButton"

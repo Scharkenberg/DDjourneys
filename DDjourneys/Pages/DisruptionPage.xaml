@@ -50,7 +50,7 @@
 				<HorizontalStackLayout IsVisible="{Binding AffectsRouting}" Spacing="4">
 					<controls:Icon
 						Glyph="Warning"
-						Size="16"
+						Size="{StaticResource IconInline}"
 						VerticalOptions="Center"
 						Color="{DynamicResource Delay}" />
 					<Label

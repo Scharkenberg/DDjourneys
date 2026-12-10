@@ -20,7 +20,7 @@
 					support:Dense.Padding="12,8"
 					support:Motion.Feedback="True"
 					ColumnDefinitions="*,Auto"
-					ColumnSpacing="10">
+					ColumnSpacing="{DynamicResource SpaceM}">
 					<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 						<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.AppearanceTitle}" />
 						<Label
@@ -32,7 +32,7 @@
 					<controls:Icon
 						Grid.Column="1"
 						Glyph="ChevronRight"
-						Size="20"
+						Size="{StaticResource IconRow}"
 						VerticalOptions="Center"
 						Color="{DynamicResource InkMuted}" />
 
@@ -64,7 +64,7 @@
 									Grid.Column="1"
 									Glyph="Check"
 									IsVisible="{Binding IsSelected}"
-									Size="20"
+									Size="{StaticResource IconRow}"
 									VerticalOptions="Center"
 									Color="{DynamicResource Accent}" />
 
@@ -87,7 +87,7 @@
 						support:Dense.MinHeight="{StaticResource HitRow}"
 						support:Dense.Padding="12,8"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="12">
+						ColumnSpacing="{DynamicResource SpaceM}">
 
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.Animations}" />
@@ -107,7 +107,7 @@
 						support:Dense.MinHeight="{StaticResource HitRow}"
 						support:Dense.Padding="12,8"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="12">
+						ColumnSpacing="{DynamicResource SpaceM}">
 
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.TechnicalDetails}" />
@@ -134,7 +134,7 @@
 						support:Dense.Padding="12,8"
 						support:Motion.Feedback="True"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="10">
+						ColumnSpacing="{DynamicResource SpaceM}">
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Extras.MapTitle}" />
 							<Label StyleClass="Caption" Text="{localization:Tr Extras.MapOpenSummary}" />
@@ -143,7 +143,7 @@
 						<controls:Icon
 							Grid.Column="1"
 							Glyph="ChevronRight"
-							Size="20"
+							Size="{StaticResource IconRow}"
 							VerticalOptions="Center"
 							Color="{DynamicResource InkMuted}" />
 
@@ -159,7 +159,7 @@
 						support:Dense.Padding="12,8"
 						support:Motion.Feedback="True"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="10">
+						ColumnSpacing="{DynamicResource SpaceM}">
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Extras.NetworkMap}" />
 							<Label StyleClass="Caption" Text="{localization:Tr Extras.NetworkMapSummary}" />
@@ -168,7 +168,7 @@
 						<controls:Icon
 							Grid.Column="1"
 							Glyph="ChevronRight"
-							Size="20"
+							Size="{StaticResource IconRow}"
 							VerticalOptions="Center"
 							Color="{DynamicResource InkMuted}" />
 
@@ -186,7 +186,7 @@
 							support:Dense.Padding="12,8"
 							support:Motion.Feedback="True"
 							ColumnDefinitions="*,Auto"
-							ColumnSpacing="10">
+							ColumnSpacing="{DynamicResource SpaceM}">
 							<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 								<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Disruptions.Title}" />
 								<Label
@@ -198,7 +198,7 @@
 							<controls:Icon
 								Grid.Column="1"
 								Glyph="ChevronRight"
-								Size="20"
+								Size="{StaticResource IconRow}"
 								VerticalOptions="Center"
 								Color="{DynamicResource InkMuted}" />
 
@@ -225,7 +225,7 @@
 						support:Dense.Padding="12,8"
 						support:Motion.Feedback="True"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="12">
+						ColumnSpacing="{DynamicResource SpaceM}">
 
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.MapEngineCarto}" />
@@ -236,7 +236,7 @@
 							Grid.Column="1"
 							Glyph="Check"
 							IsVisible="{Binding MapEngineIsCarto}"
-							Size="20"
+							Size="{StaticResource IconRow}"
 							VerticalOptions="Center"
 							Color="{DynamicResource Accent}" />
 
@@ -252,7 +252,7 @@
 						support:Dense.Padding="12,8"
 						support:Motion.Feedback="True"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="12">
+						ColumnSpacing="{DynamicResource SpaceM}">
 
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.MapEngineLeaflet}" />
@@ -263,7 +263,7 @@
 							Grid.Column="1"
 							Glyph="Check"
 							IsVisible="{Binding MapEngineIsLeaflet}"
-							Size="20"
+							Size="{StaticResource IconRow}"
 							VerticalOptions="Center"
 							Color="{DynamicResource Accent}" />
 
@@ -284,7 +284,7 @@
 					<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.MapKeyTitle}" />
 					<Label StyleClass="Caption" Text="{localization:Tr Settings.MapKeyDescription}" />
 
-					<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+					<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
 						<Entry
 							ClearButtonVisibility="WhileEditing"
 							Placeholder="{localization:Tr Settings.MapKeyPlaceholder}"
@@ -338,7 +338,7 @@
 						support:Dense.MinHeight="{StaticResource HitRow}"
 						support:Dense.Padding="12,8"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="12">
+						ColumnSpacing="{DynamicResource SpaceM}">
 
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.OfflineWifiOnly}" />
@@ -358,7 +358,7 @@
 						support:Dense.MinHeight="{StaticResource HitRow}"
 						support:Dense.Padding="12,8"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="12">
+						ColumnSpacing="{DynamicResource SpaceM}">
 
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.OfflineOnDevice}" />
@@ -394,7 +394,7 @@
 						support:Dense.Padding="12,8"
 						support:Motion.Feedback="True"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="10">
+						ColumnSpacing="{DynamicResource SpaceM}">
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Provider.Title}" />
 							<Label
@@ -406,7 +406,7 @@
 						<controls:Icon
 							Grid.Column="1"
 							Glyph="ChevronRight"
-							Size="20"
+							Size="{StaticResource IconRow}"
 							VerticalOptions="Center"
 							Color="{DynamicResource InkMuted}" />
 
@@ -424,7 +424,7 @@
 						support:Motion.Feedback="True"
 						IsVisible="{Binding ShowWindowsWidgets}"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="10">
+						ColumnSpacing="{DynamicResource SpaceM}">
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Widgets.SetupTitle}" />
 							<Label
@@ -436,7 +436,7 @@
 						<controls:Icon
 							Grid.Column="1"
 							Glyph="ChevronRight"
-							Size="20"
+							Size="{StaticResource IconRow}"
 							VerticalOptions="Center"
 							Color="{DynamicResource InkMuted}" />
 
@@ -496,7 +496,7 @@
 						support:Dense.MinHeight="{StaticResource HitRow}"
 						support:Dense.Padding="12,8"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="12">
+						ColumnSpacing="{DynamicResource SpaceM}">
 
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.GetOffAlarmSound}" />
@@ -530,7 +530,7 @@
 						support:Dense.MinHeight="{StaticResource HitRow}"
 						support:Dense.Padding="12,8"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="12">
+						ColumnSpacing="{DynamicResource SpaceM}">
 
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.ArriveBy}" />
@@ -550,7 +550,7 @@
 						support:Dense.MinHeight="{StaticResource HitRow}"
 						support:Dense.Padding="12,8"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="12">
+						ColumnSpacing="{DynamicResource SpaceM}">
 
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.WalkingLegs}" />
@@ -570,7 +570,7 @@
 						support:Dense.MinHeight="{StaticResource HitRow}"
 						support:Dense.Padding="12,8"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="12">
+						ColumnSpacing="{DynamicResource SpaceM}">
 
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.ExpandNotices}" />
@@ -591,7 +591,7 @@
 						support:Dense.Padding="12,8"
 						support:Motion.Feedback="True"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="10">
+						ColumnSpacing="{DynamicResource SpaceM}">
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.RoutingEntry}" />
 							<Label StyleClass="Caption" Text="{localization:Tr Settings.RoutingEntryDescription}" />
@@ -600,7 +600,7 @@
 						<controls:Icon
 							Grid.Column="1"
 							Glyph="ChevronRight"
-							Size="20"
+							Size="{StaticResource IconRow}"
 							VerticalOptions="Center"
 							Color="{DynamicResource InkMuted}" />
 
@@ -616,7 +616,7 @@
 						support:Dense.Padding="12,8"
 						support:Motion.Feedback="True"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="10">
+						ColumnSpacing="{DynamicResource SpaceM}">
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.StartEntry}" />
 							<Label StyleClass="Caption" Text="{localization:Tr Settings.StartEntryDescription}" />
@@ -625,7 +625,7 @@
 						<controls:Icon
 							Grid.Column="1"
 							Glyph="ChevronRight"
-							Size="20"
+							Size="{StaticResource IconRow}"
 							VerticalOptions="Center"
 							Color="{DynamicResource InkMuted}" />
 
@@ -646,7 +646,7 @@
 						support:Dense.MinHeight="{StaticResource HitRow}"
 						support:Dense.Padding="12,8"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="12">
+						ColumnSpacing="{DynamicResource SpaceM}">
 
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Extras.SearchAddresses}" />
@@ -666,7 +666,7 @@
 						support:Dense.MinHeight="{StaticResource HitRow}"
 						support:Dense.Padding="12,8"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="12">
+						ColumnSpacing="{DynamicResource SpaceM}">
 
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Extras.SearchPois}" />
@@ -686,7 +686,7 @@
 						support:Dense.MinHeight="{StaticResource HitRow}"
 						support:Dense.Padding="12,8"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="12">
+						ColumnSpacing="{DynamicResource SpaceM}">
 
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Extras.ExactPosition}" />
@@ -713,7 +713,7 @@
 						support:Dense.MinHeight="{StaticResource HitRow}"
 						support:Dense.Padding="12,8"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="12">
+						ColumnSpacing="{DynamicResource SpaceM}">
 
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.Occupancy}" />
@@ -733,7 +733,7 @@
 						support:Dense.MinHeight="{StaticResource HitRow}"
 						support:Dense.Padding="12,8"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="12">
+						ColumnSpacing="{DynamicResource SpaceM}">
 
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.Platforms}" />
@@ -753,7 +753,7 @@
 						support:Dense.MinHeight="{StaticResource HitRow}"
 						support:Dense.Padding="12,8"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="12">
+						ColumnSpacing="{DynamicResource SpaceM}">
 
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.ExpandStops}" />
@@ -817,7 +817,7 @@
 						support:Dense.MinHeight="{StaticResource HitRow}"
 						support:Dense.Padding="12,8"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="12">
+						ColumnSpacing="{DynamicResource SpaceM}">
 
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.DeveloperOptions}" />
@@ -839,7 +839,7 @@
 							support:Dense.MinHeight="{StaticResource HitRow}"
 							support:Dense.Padding="12,8"
 							ColumnDefinitions="*,Auto"
-							ColumnSpacing="12">
+							ColumnSpacing="{DynamicResource SpaceM}">
 
 							<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 								<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.ExpertView}" />
@@ -859,7 +859,7 @@
 							support:Dense.MinHeight="{StaticResource HitRow}"
 							support:Dense.Padding="12,8"
 							ColumnDefinitions="*,Auto"
-							ColumnSpacing="12">
+							ColumnSpacing="{DynamicResource SpaceM}">
 
 							<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 								<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.LogToFile}" />
@@ -928,7 +928,7 @@
 					support:Dense.Padding="12,8"
 					support:Motion.Feedback="True"
 					ColumnDefinitions="*,Auto"
-					ColumnSpacing="10"
+					ColumnSpacing="{DynamicResource SpaceM}"
 					SemanticProperties.Description="{localization:Tr Settings.About}">
 					<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 						<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.About}" />
@@ -938,7 +938,7 @@
 					<controls:Icon
 						Grid.Column="1"
 						Glyph="Info"
-						Size="20"
+						Size="{StaticResource IconRow}"
 						VerticalOptions="Center"
 						Color="{DynamicResource InkMuted}" />
 

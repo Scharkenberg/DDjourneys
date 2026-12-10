@@ -13,7 +13,7 @@
 		<Grid
 			support:Dense.Padding="12,4"
 			ColumnDefinitions="*,Auto"
-			ColumnSpacing="8">
+			ColumnSpacing="{DynamicResource SpaceS}">
 			<ScrollView HorizontalOptions="Start" Orientation="Horizontal" VerticalOptions="Center">
 				<HorizontalStackLayout Padding="0,0,8,0" Spacing="4">
 					<Border

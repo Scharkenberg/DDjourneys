@@ -17,10 +17,10 @@
 				Padding="14,12"
 				IsVisible="{Binding IsIdle}"
 				StyleClass="Card">
-				<Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+				<Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceM}">
 					<controls:Icon
 						Glyph="Info"
-						Size="20"
+						Size="{StaticResource IconRow}"
 						VerticalOptions="Start"
 						Color="{DynamicResource Accent}" />
 					<VerticalStackLayout Grid.Column="1" Spacing="4">
@@ -35,11 +35,11 @@
 				Padding="14,12"
 				IsVisible="{Binding IsTracking}"
 				StyleClass="Card">
-				<VerticalStackLayout Spacing="8">
-					<Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+				<VerticalStackLayout Spacing="{DynamicResource SpaceS}">
+					<Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceM}">
 						<controls:Icon
 							Glyph="Bus"
-							Size="20"
+							Size="{StaticResource IconRow}"
 							VerticalOptions="Start"
 							Color="{DynamicResource Accent}" />
 						<VerticalStackLayout Grid.Column="1" Spacing="2">
@@ -52,7 +52,7 @@
 					<Grid
 						support:Dense.MinHeight="{StaticResource HitRow}"
 						ColumnDefinitions="*,Auto"
-						ColumnSpacing="12">
+						ColumnSpacing="{DynamicResource SpaceM}">
 						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
 							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Extras.ShowMyPosition}" />
 							<Label StyleClass="Caption" Text="{localization:Tr Extras.ShowMyPositionDescription}" />
@@ -140,7 +140,7 @@
 									support:Dense.MinHeight="{StaticResource HitRow}"
 									support:Motion.Feedback="True"
 									ColumnDefinitions="*,Auto"
-									ColumnSpacing="10"
+									ColumnSpacing="{DynamicResource SpaceM}"
 									SemanticProperties.Description="{Binding Description}">
 
 									<VerticalStackLayout Spacing="1" VerticalOptions="Center">

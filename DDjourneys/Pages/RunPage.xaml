@@ -13,7 +13,7 @@
 		<ScrollView>
 			<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceM}">
 
-				<Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="10">
+				<Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="{DynamicResource SpaceM}">
 					<Border
 						BackgroundColor="{Binding Look.Fill}"
 						StrokeDashArray="{Binding Look.Dashes}"
@@ -100,14 +100,14 @@
 										support:Dense.Padding="12,8"
 										support:Dense.MinHeight="{StaticResource HitRow}"
 										ColumnDefinitions="Auto,*,Auto"
-										ColumnSpacing="10"
+										ColumnSpacing="{DynamicResource SpaceM}"
 										Opacity="{Binding RowOpacity}"
 										SemanticProperties.Description="{Binding Description}">
 
 										<controls:Icon
 											Glyph="Locate"
 											IsVisible="{Binding IsCurrent}"
-											Size="18"
+											Size="{StaticResource IconRow}"
 											VerticalOptions="Center"
 											Color="{DynamicResource Accent}" />
 
@@ -128,7 +128,7 @@
 
 										<HorizontalStackLayout
 											Grid.Column="2"
-											Spacing="8"
+											Spacing="{DynamicResource SpaceS}"
 											VerticalOptions="Center">
 											<controls:OccupancyIndicator
 												IsVisible="{Binding HasOccupancy}"

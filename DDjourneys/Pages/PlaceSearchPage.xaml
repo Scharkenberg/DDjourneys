@@ -49,7 +49,7 @@
 
 				<controls:Icon
 					Glyph="Search"
-					Size="19"
+					Size="{StaticResource IconRow}"
 					VerticalOptions="Center"
 					Color="{DynamicResource InkMuted}" />
 
@@ -97,7 +97,7 @@
 											support:Dense.MinHeight="{StaticResource HitRow}"
 											support:Motion.Feedback="True"
 											ColumnDefinitions="56,*,Auto"
-											ColumnSpacing="10">
+											ColumnSpacing="{DynamicResource SpaceM}">
 												<Border
 													BackgroundColor="{Binding Look.Fill}"
 													StrokeDashArray="{Binding Look.Dashes}"
