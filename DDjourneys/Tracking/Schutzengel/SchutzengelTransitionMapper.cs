@@ -17,7 +17,8 @@ internal static class SchutzengelTransitionMapper
 	internal static IReadOnlyList<JsonObject> BuildTransitions(
 		VvoRoute route,
 		Journey journey,
-		int movementIndex,
+		int legIndex,
+		int nextLegIndex,
 		int rawIndex,
 		int? nextRawIndex)
 	{
@@ -51,10 +52,8 @@ internal static class SchutzengelTransitionMapper
 			[.. journey.Transfers
 				.Where(
 					transfer =>
-						transfer.PreviousLegIndex
-							== movementIndex
-						&& transfer.NextLegIndex
-							== movementIndex + 1)];
+						transfer.PreviousLegIndex >= legIndex
+						&& transfer.NextLegIndex <= nextLegIndex)];
 
 
 		var result =
@@ -101,13 +100,13 @@ internal static class SchutzengelTransitionMapper
 
 		if (result.Count == 0
 			&& nextRawIndex is not null
-			&& movementIndex + 1 < journey.Legs.Count)
+			&& nextLegIndex < journey.Legs.Count)
 		{
 			JourneyLeg previous =
-				journey.Legs[movementIndex];
+				journey.Legs[legIndex];
 
 			JourneyLeg next =
-				journey.Legs[movementIndex + 1];
+				journey.Legs[nextLegIndex];
 
 
 			if (string.Equals(

@@ -120,9 +120,11 @@ internal static class SchutzengelPlanTranslator
 		return new JsonObject
 		{
 			["api"] = "vvo",
-			["allStations"] = Wire.Array(stops.Select(stop => (JsonNode?)StopObject(stop))),
+			// The stop the ride ends at is told by its ARRIVAL (a train that waits there has a later departure, and
+			// the passenger is off by then); every other stop by its departure.
+			["allStations"] = Wire.Array(stops.Select((stop, index) => (JsonNode?)StopObject(stop, arriving: index == stops.Length - 1 && index > 0))),
 			["from"] = StopObject(stops[0]),
-			["to"] = StopObject(stops[^1]),
+			["to"] = StopObject(stops[^1], arriving: true),
 			["type"] = "public",
 			["mot"] =
 				new JsonObject
@@ -397,7 +399,8 @@ internal static class SchutzengelPlanTranslator
 
 
 	private static JsonObject StopObject(
-		StopTime stop)
+		StopTime stop,
+		bool arriving = false)
 	{
 		var result =
 			new JsonObject
@@ -405,7 +408,10 @@ internal static class SchutzengelPlanTranslator
 				["name"] = stop.Station.Name,
 				["id"] = stop.Station.Id,
 				["coords"] = Coordinates(stop.Station),
-				["scheduledTime"] = ToUnixMilliseconds(stop.ScheduledDeparture ?? stop.ScheduledArrival),
+				["scheduledTime"] = ToUnixMilliseconds(
+					arriving
+						? stop.ScheduledArrival ?? stop.ScheduledDeparture
+						: stop.ScheduledDeparture ?? stop.ScheduledArrival),
 				["api"] = "vvo"
 			};
 
@@ -555,7 +561,8 @@ internal static class SchutzengelPlanTranslator
 	private static DateTimeOffset? GetTransferDepartureTime(
 		JourneyLeg leg) =>
 		(leg.Stops.Count > 0 ? leg.Stops[^1] : null)
-			?.ScheduledDeparture
+			?.ScheduledArrival
+			?? (leg.Stops.Count > 0 ? leg.Stops[^1] : null)?.ScheduledDeparture
 			?? leg.ScheduledArrival
 			?? leg.EffectiveArrival;
 

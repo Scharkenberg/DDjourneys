@@ -34,7 +34,8 @@ internal static class SchutzengelRawDataTranslator
 				(
 					int RawIndex,
 					VvoPartialRoute Route,
-					JourneyLeg Leg
+					JourneyLeg Leg,
+					int LegIndex
 				)>();
 
 
@@ -49,25 +50,33 @@ internal static class SchutzengelRawDataTranslator
 				route.PartialRoutes[rawIndex];
 
 
-			if (!IsMovement(partialRoute))
+			// The legs are counted as the journey mapper made them: one for every part that is not a transfer
+			// instruction - also for a ride without stops (an on-demand run), which is no movement for the
+			// service but still has its leg. Counting only the movements paired every later part with the leg
+			// before its own.
+			if (DDjourneys.Core.Providers.Vvo.Mapping.VvoTransferMapper.IsTransfer(partialRoute))
 			{
 				continue;
 			}
-
 
 			if (legIndex >= journey.Legs.Count)
 			{
 				break;
 			}
 
+			int ownLegIndex = legIndex++;
+
+			if (!IsMovement(partialRoute))
+			{
+				continue;
+			}
 
 			movementParts.Add(
 				(
 					rawIndex,
 					partialRoute,
-					journey.Legs[legIndex]));
-
-			legIndex++;
+					journey.Legs[ownLegIndex],
+					ownLegIndex));
 		}
 
 
@@ -83,7 +92,7 @@ internal static class SchutzengelRawDataTranslator
 			movementIndex < movementParts.Count;
 			movementIndex++)
 		{
-			(int movementRawIndex, VvoPartialRoute movementRoute, JourneyLeg movementLeg) =
+			(int movementRawIndex, VvoPartialRoute movementRoute, JourneyLeg movementLeg, int movementLegIndex) =
 				movementParts[movementIndex];
 
 
@@ -98,7 +107,10 @@ internal static class SchutzengelRawDataTranslator
 				BuildTransitions(
 					route,
 					journey,
-					movementIndex,
+					movementLegIndex,
+					movementIndex + 1 < movementParts.Count
+						? movementParts[movementIndex + 1].LegIndex
+						: movementLegIndex + 1,
 					movementRawIndex,
 					nextRawIndex);
 

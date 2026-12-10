@@ -12,6 +12,22 @@ on:
         description: Debug or Release
         required: true
         type: string
+    # The signing key of the APK (all optional; the callers pass them with "secrets: inherit"). Without them the
+    # APK is signed with the runner's own debug key, which is a NEW key on every run: such a build cannot be
+    # installed over an earlier one (and uninstalling first loses the app's data). To set them up once:
+    #   keytool -genkeypair -v -keystore ddjourneys.keystore -alias ddjourneys -keyalg RSA -keysize 4096 -validity 20000
+    #   base64 -w0 ddjourneys.keystore        (PowerShell: [Convert]::ToBase64String([IO.File]::ReadAllBytes("ddjourneys.keystore")))
+    # and store the output as ANDROID_KEYSTORE_BASE64, the passwords and the alias as the other three
+    # (repository Settings > Secrets and variables > Actions). Keep the keystore file: losing it means a new key.
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+        required: false
+      ANDROID_KEYSTORE_PASSWORD:
+        required: false
+      ANDROID_KEY_ALIAS:
+        required: false
+      ANDROID_KEY_PASSWORD:
+        required: false
 
 permissions:
   contents: read
@@ -20,7 +36,7 @@ env:
   # Pinned to the SDK the first CI run resolved ("11.0.x" + preview quality floats to the newest preview: a newer SDK
   # than the one you build with locally is the usual cause of errors that never show on your machine).
   # Change this (here and in _windows.yml, tests.yml) when you move to a newer SDK locally.
-  DOTNET_VERSION: 11.0.100-rc.1.26425.128
+  DOTNET_VERSION: 11.0.101
   APP_PROJECT: DDjourneys/DDjourneys.csproj
   TFM: net11.0-android
   RID: android-${{ inputs.architecture }}
@@ -37,7 +53,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 1
 
@@ -68,10 +84,26 @@ jobs:
       # -p:TargetFrameworks narrows RESTORE to this one platform (the project is multi-target: without it the packs of the
       # other platform are downloaded too); -f selects the framework to publish. Restore and publish in one call.
       - name: Publish APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           # The project builds Debug with fast deployment (assemblies outside the APK); a CI artifact must run on its own.
           EXTRA=""
           if [ "${{ inputs.configuration }}" = "Debug" ]; then EXTRA="-p:EmbedAssembliesIntoApk=true"; fi
+
+          # One fixed key for every run when the repository has it (see the secrets above); the passwords reach
+          # the build through the environment ("env:NAME"), never through the command line or the log.
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/ddjourneys.keystore"
+            export KEY_PASSWORD="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+            EXTRA="$EXTRA -p:AndroidKeyStore=true -p:AndroidSigningKeyStore=$RUNNER_TEMP/ddjourneys.keystore -p:AndroidSigningKeyAlias=$KEY_ALIAS -p:AndroidSigningStorePass=env:KEYSTORE_PASSWORD -p:AndroidSigningKeyPass=env:KEY_PASSWORD"
+            echo "Signing with the repository's keystore."
+          else
+            echo "::warning::No signing keystore in the repository secrets: this APK is signed with a throw-away debug key and cannot be installed over a build of another run."
+          fi
           dotnet publish "$APP_PROJECT" \
             -f "$TFM" \
             -c ${{ inputs.configuration }} \
@@ -81,9 +113,10 @@ jobs:
             $EXTRA \
             -o "$GITHUB_WORKSPACE/artifacts"
           ls -la "$GITHUB_WORKSPACE/artifacts" | head -30
+          rm -f "$RUNNER_TEMP/ddjourneys.keystore"
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: DDjourneys-android-${{ inputs.architecture }}-${{ inputs.configuration }}
           path: artifacts/*.apk

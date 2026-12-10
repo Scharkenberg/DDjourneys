@@ -104,7 +104,7 @@ internal static class WebViewDiagnostics
 		LogWebViewPackages(name);
 	}
 
-	/// <summary>The engine behind the web view: the package that provides it and its version (Chromium 51 cannot run MapLibre GL JS 5).</summary>
+	/// <summary>The engine behind the web view: the package that provides it and its version (MapLibre GL JS 6 needs Chromium 94 or newer).</summary>
 	private static void LogWebViewPackages(string name)
 	{
 		try

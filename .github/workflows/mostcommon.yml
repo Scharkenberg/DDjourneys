@@ -19,6 +19,7 @@ jobs:
 
   android-arm64-release:
     uses: ./.github/workflows/_android.yml
+    secrets: inherit
     with:
       architecture: arm64
       configuration: Release

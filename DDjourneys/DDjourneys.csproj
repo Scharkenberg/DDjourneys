@@ -21,6 +21,10 @@
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<MauiXamlInflator>SourceGen</MauiXamlInflator>
 
+		<!-- The MAUI packages by number, not by whatever the installed workload happens to carry: the newest
+		     service release, the same on every machine and in CI. Raise it here. -->
+		<MauiVersion>11.0.20</MauiVersion>
+
 		<!-- No runtime reflection for JSON: every serializer call goes through source-generated metadata
 		     (VvoJsonContext) or hand-built JsonNode trees, so trimming and AOT cannot break the APIs. -->
 		<JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
@@ -116,12 +120,12 @@
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<!-- Share image: MAUI Graphics on SkiaSharp, identical output on every platform -->
 		<PackageReference Include="Microsoft.Maui.Graphics.Skia" Version="$(MauiVersion)" />
-		<PackageReference Include="CommunityToolkit.Maui" Version="15.0.1" />
+		<PackageReference Include="CommunityToolkit.Maui" Version="17.0.0" />
 		<PackageReference Include="Xamarin.Google.Android.Material" Version="1.14.0.6" Condition="'$(TargetFramework)' == 'net11.0-android'" />
 		<!-- Foldables: TwoPaneView and DualScreenInfo (Jetpack WindowManager on Android), versioned with MAUI. -->
 		<PackageReference Include="Microsoft.Maui.Controls.Foldable" Version="$(MauiVersion)" />
 		<!-- Watched lines: periodic background checks on Android (AndroidX WorkManager; the package brings its own merged manifest entries and proguard rules, nothing manual). -->
-		<PackageReference Include="Xamarin.AndroidX.Work.Runtime" Version="2.11.2.1" Condition="'$(TargetFramework)' == 'net11.0-android'" />
+		<PackageReference Include="Xamarin.AndroidX.Work.Runtime" Version="2.12.0" Condition="'$(TargetFramework)' == 'net11.0-android'" />
 	</ItemGroup>
 
 	<ItemGroup>

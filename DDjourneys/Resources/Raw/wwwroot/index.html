@@ -90,9 +90,12 @@
 			'regexp unicode property': 'return /\\p{L}/u',
 			'array destructuring': 'var [a]=[1]',
 			'template literal': 'return `a`',
-			'arrow function': 'return ()=>1'
+			'arrow function': 'return ()=>1',
+			'dynamic import': 'return function(){return import("x")}'
 		}, failed = [], passed = 0;
-		var required = ['optional chaining', 'nullish coalescing', 'async/await', 'object spread', 'optional catch binding'], missingRequired = [];
+		// MapLibre GL 6 is written in ES2022 and comes as a module: all of these, or the library does not even parse.
+		var required = ['optional chaining', 'nullish coalescing', 'async/await', 'object spread', 'optional catch binding',
+			'class fields', 'private fields', 'static blocks', 'logical assignment', 'dynamic import'], missingRequired = [];
 		for (var name in syntax) {
 			try { new Function(syntax[name]); passed++; } catch (e) { failed.push(name + ' (' + e.message + ')'); if (required.indexOf(name) >= 0) { missingRequired.push(name); } }
 		}
@@ -126,7 +129,7 @@
 			} catch (e) { window.ddLog('webgl probe: ' + names[n] + ' threw ' + e.message); }
 		}
 
-		// MapLibre GL 5 (engine "carto") needs WebGL 2 and these language features. Without them the library is not
+		// MapLibre GL 6 (engine "carto") needs WebGL 2 and these language features (Chromium 94 or newer). Without them the library is not
 		// loaded unless the app says "force": it would fail (or take the web view down). Leaflet needs neither.
 		if (missingRequired.length) { window.ddUnsupported = 'JavaScript engine too old (Chromium ' + (chrome ? chrome[1] : '?') + '): ' + missingRequired.join(', '); }
 		else if (!gl2) { window.ddUnsupported = 'WebGL 2 is not available'; }
@@ -191,9 +194,22 @@
 		if (window.ddUnsupported) { window.ddLog('forced past: ' + window.ddUnsupported); }
 
 		started = true;
-		load('maplibre/maplibre-gl.js', function () {
-			window.ddLog('maplibre-gl.js: ' + typeof window.maplibregl + (window.maplibregl ? ' ' + window.maplibregl.version : ' (did not run: see the errors above)'));
-			if (window.maplibregl) { window.ddMain('carto'); } else { started = false; fail('maplibre-gl.js did not start'); }
+
+		// MapLibre GL 6 is an ES module (no script-tag build any more). It is imported through a Function so that
+		// this diagnostics script still parses on an engine that knows no import() - the checks above have said
+		// so by then. The files keep the ending .js: the web view serves an unknown ".mjs" as a download, and a
+		// module must arrive as JavaScript. The worker file therefore has to be named to the library.
+		var base = new URL('maplibre/', location.href).href, importer;
+		try { importer = new Function('u', 'return import(u)'); } catch (e) { started = false; fail('this engine cannot load modules: ' + e.message); return; }
+
+		importer(base + 'maplibre-gl.js').then(function (library) {
+			try { library.setWorkerUrl(base + 'maplibre-gl-worker.js'); } catch (e) { window.ddLog('maplibre-gl.js: worker url not set: ' + e.message); }
+			window.maplibregl = library;
+			window.ddLog('maplibre-gl.js: module ' + (library.getVersion ? library.getVersion() : '(no version)'));
+			window.ddMain('carto');
+		}, function (e) {
+			started = false;
+			fail('maplibre-gl.js did not start: ' + (e && e.message ? e.message : e));
 		});
 	};
 
