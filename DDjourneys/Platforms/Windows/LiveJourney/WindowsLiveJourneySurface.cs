@@ -93,7 +93,7 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 				EnsureLoopLocked();
 			}
 
-			WindowsBackground.SetKeepAlive(LiveBackgroundRules.KeepsProcessAlive(content));
+			WindowsBackground.SetKeepAlive(KeepAliveReason.Journey, LiveBackgroundRules.KeepsProcessAlive(content));
 
 			_wake.Release();
 		}
@@ -122,7 +122,7 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 				_removal = RemoveAsync(WindowsNotificationHost.LiveGroup, LiveTag);
 			}
 
-			WindowsBackground.SetKeepAlive(false);
+			WindowsBackground.SetKeepAlive(KeepAliveReason.Journey, false);
 		}
 		catch (Exception ex)
 		{

@@ -1267,28 +1267,43 @@ public static class TimelineRowFactory
 		{
 			JourneyLeg to = ((RideItem)items[i + 1]).Leg;
 
-			if (ShowsWalk(boundary, options)
-				&& boundary.WalkTime is { } stopWalk)
+			// What is wrong with the change is said here as it is between two rides at one stop: the block's
+			// own words when the times no longer fit, else the provider's warning. And it is said whether or
+			// not the walk is shown - a change that cannot be made must never pass without a word.
+			string? risk =
+				ChangeBlock(((RideItem)items[i - 1]).Leg, to, strings, boundary.Ensured)
+				?? (boundary.Endangered ? strings.ConnectionMayBeMissed : null);
+
+			TimeSpan? stopWalk =
+				ShowsWalk(boundary, options)
+					? boundary.WalkTime
+					: null;
+
+			if (stopWalk is not null
+				|| risk is not null)
 			{
+				string? walkText =
+					stopWalk is { } walk
+						? $"{strings.Walk} {Format.Duration(walk)}"
+						: null;
+
 				rows.Add(new WalkRow
 				{
 					Text = JoinText(
-						$"{strings.Walk} {Format.Duration(stopWalk)}",
+						walkText,
 						boundary.ShowWait && boundary.Wait >= TimeSpan.FromMinutes(1)
 							? $"{Format.Duration(boundary.Wait)} {strings.ToChange}"
 							: null,
-						boundary.Endangered
-						&& ChangeBlock(((RideItem)items[i - 1]).Leg, to, strings, boundary.Ensured) is null
-							? strings.ConnectionMayBeMissed
-							: null)!,
+						risk)!,
 					CaptionPrefix = strings.To,
 					CaptionName = to.From.Name,
 					CaptionPlace = PlaceOf(to.From),
 					RailTop = WalkColor(),
 					RailBottom = WalkColor(),
 					Description =
-						$"{strings.Walk} {Format.Duration(stopWalk)} " +
-						$"{strings.To} {StopLabel.Compose(to.From)}"
+						JoinText(
+							$"{walkText ?? strings.Walk} {strings.To} {StopLabel.Compose(to.From)}",
+							risk)!
 				});
 			}
 		}

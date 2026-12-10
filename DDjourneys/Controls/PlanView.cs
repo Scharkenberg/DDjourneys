@@ -363,7 +363,8 @@ public sealed partial class PlanView : ContentView
 			return;
 		}
 
-		foreach (KeyValuePair<PlanMark, (string? Id, string? Title, PlanFit Fit)> placed in _marks)
+		// A copy: a mark placed while these are sent would change the collection under the loop.
+		foreach (KeyValuePair<PlanMark, (string? Id, string? Title, PlanFit Fit)> placed in (KeyValuePair<PlanMark, (string? Id, string? Title, PlanFit Fit)>[])[.. _marks])
 		{
 			await PushMarkAsync(placed.Key, placed.Value.Id, placed.Value.Title, placed.Value.Fit);
 		}

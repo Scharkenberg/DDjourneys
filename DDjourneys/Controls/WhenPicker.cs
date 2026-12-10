@@ -114,7 +114,7 @@ public sealed partial class WhenPicker : ContentView
 			LocalizationService.Current.PropertyChanged -= OnLanguageChanged;
 			LocalizationService.Current.PropertyChanged += OnLanguageChanged;
 
-			if (_stripStart != DateTime.Today)
+			if (_stripStart != Support.Format.NowLocal().Date)
 			{
 				BuildStrip();
 			}
@@ -181,7 +181,8 @@ public sealed partial class WhenPicker : ContentView
 
 		_strip.Clear();
 		_chips.Clear();
-		_stripStart = DateTime.Today;
+		// The network's day, not the device's (see Format): abroad the two differ around midnight.
+		_stripStart = Support.Format.NowLocal().Date;
 
 		CommonStrings strings = LocalizationService.Current.CurrentStrings.Common;
 

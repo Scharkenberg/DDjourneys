@@ -57,6 +57,10 @@ public partial class App : Application
 		SystemAccessibility.Changed += (_, _) => Dense.Refresh();
 		Motion.Bind(_settings);
 		Theme.Initialize(this, _settings);
+
+		// The app's own text size rides on the theme pass: rows and touch targets follow it at once, not
+		// only after a restart or a density change.
+		Theme.Changed += (_, _) => Dense.Refresh();
 		Density.Initialize(this, _settings);
 	}
 

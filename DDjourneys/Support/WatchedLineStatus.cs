@@ -1,4 +1,5 @@
 using DDjourneys.Core.Diagnostics;
+using DDjourneys.Core.Storage;
 using DDjourneys.Core.Models;
 using DDjourneys.Core.Services;
 
@@ -133,7 +134,7 @@ public static class WatchedLineStatus
 	{
 		ArgumentNullException.ThrowIfNull(network);
 
-		if (!Due())
+		if (!Due(providerId))
 		{
 			return;
 		}
@@ -151,13 +152,41 @@ public static class WatchedLineStatus
 		}
 	}
 
-	private static bool Due()
+	// An answer for another provider says nothing about this one: the quiet period is per provider.
+	private static bool Due(string providerId)
 	{
 		lock (Gate)
 		{
-			return DateTimeOffset.UtcNow - _answered >= Quiet;
+			return !string.Equals(_providerId, providerId, StringComparison.OrdinalIgnoreCase)
+				|| DateTimeOffset.UtcNow - _answered >= Quiet;
 		}
 	}
+
+	// A line that was unwatched is no longer "one of your lines" at once (not only after the next answer), and
+	// a newly watched one is asked about without waiting for the quiet period to pass.
+	static WatchedLineStatus() =>
+		WatchedLines.Changed += (_, _) =>
+		{
+			try
+			{
+				IReadOnlyList<WatchedLine> watched = WatchedLines.Load();
+
+				lock (Gate)
+				{
+					HashSet<string> keys =
+						[.. watched
+							.Where(line => string.Equals(line.ProviderId, _providerId, StringComparison.OrdinalIgnoreCase))
+							.Select(line => BoardFilter.LineKey(line.Name))];
+
+					_affected = (LineDisruptionReport[])[.. _affected.Where(line => keys.Contains(BoardFilter.LineKey(line.LineName)))];
+					_answered = DateTimeOffset.MinValue;
+				}
+			}
+			catch (Exception ex)
+			{
+				DiagnosticLog.Write($"Following a change of the watched lines failed: {ex.Message}");
+			}
+		};
 
 	private static List<LineDisruptionReport> VisibleAffected() =>
 		[.. _affected.Where(line => line.Active.Any(change => !Dismissed.Contains(change.Id)))];

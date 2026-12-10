@@ -246,15 +246,27 @@ public sealed class CityTilesStore(ApiClient api)
 		{
 			// The ladder moves one way per run: OSM while its failures stay few, CARTO raster after (only with
 			// a key — without one the run keeps asking OSM and counts what it does not get).
-			bool fromOsm = !keySet || Volatile.Read(ref counters.Failed) < GiveUpOnOsmAfter;
+			// Failures in a row count, not failures of the run: a few scattered time-outs among hundreds of
+			// tiles are no reason to leave OSM, and once the run has left, CARTO's failures change nothing.
+			bool fromOsm = !keySet || Volatile.Read(ref counters.OsmStreak) < GiveUpOnOsmAfter;
 
 			if (await DownloadAsync(tile, fromOsm, cartoKey, cancellationToken).ConfigureAwait(false))
 			{
 				System.Threading.Interlocked.Increment(ref counters.Fetched);
+
+				if (fromOsm && Volatile.Read(ref counters.OsmStreak) < GiveUpOnOsmAfter)
+				{
+					System.Threading.Interlocked.Exchange(ref counters.OsmStreak, 0);
+				}
 			}
 			else
 			{
 				System.Threading.Interlocked.Increment(ref counters.Failed);
+
+				if (fromOsm)
+				{
+					System.Threading.Interlocked.Increment(ref counters.OsmStreak);
+				}
 			}
 		}
 
@@ -314,6 +326,9 @@ public sealed class CityTilesStore(ApiClient api)
 		public int Fetched;
 
 		public int Failed;
+
+		/// <summary>OSM failures in a row; at the limit the run has moved to CARTO for good.</summary>
+		public int OsmStreak;
 
 		public int Existing;
 

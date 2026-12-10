@@ -1073,6 +1073,10 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 		// The ends of the journey went with it; a recovery search has nothing to add to anymore.
 		FollowedEndpoints.Forget(planId);
+
+		// So did its rides and its walks at both ends: kept per plan on the device, and never dropped before.
+		FollowedRides.Forget(planId);
+		FollowedWalks.Forget(planId);
 		_dismissed.Remove(planId);
 		_dismissedNotices.Remove(planId);
 		_trackedDisruptions.Remove(planId);

@@ -672,9 +672,11 @@ internal sealed class TripTimeline
 			stops.Add(Apply(stop, delay));
 		}
 
-		TripStop from = Apply(episode.From, DelayOf(episode.From));
-		delay = DelayOf(from) ?? delay;
-		TripStop to = Apply(episode.To, delay);
+		// The delay the ride picked up on its way is what its end inherits; the origin's own value only counts
+		// when no stop in between said anything (it used to replace the carried one: a ride that left on time
+		// and fell behind was shown arriving as planned).
+		TripStop from = episode.From;
+		TripStop to = Apply(episode.To, delay ?? DelayOf(from));
 
 		return episode with { From = from, To = to, Stops = stops };
 	}

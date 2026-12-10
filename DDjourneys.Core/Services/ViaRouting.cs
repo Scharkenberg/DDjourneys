@@ -75,18 +75,35 @@ public static class ViaRouting
 			JourneyLeg leg = journey.Legs[i];
 
 			// The journey changes vehicles (or walks) at the stop-over: the gap between the legs around it.
+			// It goes on from the stop-over itself, or - when it walks to a neighbouring stop first - with
+			// the next leg, wherever that starts: the stay is the time until the journey moves on.
 			if (Matches(leg.To, via)
-				&& journey.Legs.Skip(i + 1).FirstOrDefault(next => Matches(next.From, via)) is { } onward
+				&& i + 1 < journey.Legs.Count
 				&& leg.EffectiveArrival is { } at
-				&& onward.EffectiveDeparture is { } from)
+				&& (journey.Legs.Skip(i + 1).FirstOrDefault(next => Matches(next.From, via)) ?? journey.Legs[i + 1])
+					.EffectiveDeparture is { } from)
 			{
 				return from >= at
 					? from - at
 					: TimeSpan.Zero;
 			}
 
-			// The vehicle stays on board through the stop-over: the stop's own dwell there.
-			if (leg.Stops.FirstOrDefault(stop => Matches(stop.Station, via)) is { } halt)
+			// The stop-over is where this leg starts, reached from a neighbouring stop: the same gap.
+			if (i > 0
+				&& Matches(leg.From, via)
+				&& journey.Legs[i - 1].EffectiveArrival is { } came
+				&& leg.EffectiveDeparture is { } goes)
+			{
+				return goes >= came
+					? goes - came
+					: TimeSpan.Zero;
+			}
+
+			// The vehicle stays on board through the stop-over: the stop's own dwell there. Only a stop the
+			// ride passes through has one - where it boards or alights there is one time, not a stay.
+			if (!Matches(leg.From, via)
+				&& !Matches(leg.To, via)
+				&& leg.Stops.FirstOrDefault(stop => Matches(stop.Station, via)) is { } halt)
 			{
 				return halt.EffectiveDeparture is { } leave
 					&& halt.EffectiveArrival is { } arrive

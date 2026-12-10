@@ -271,9 +271,15 @@ public sealed class GbfsClient(ApiClient apiClient)
 		};
 
 	/// <summary>GBFS 2.x counts POSIX seconds, newer feeds milliseconds; both are told apart by their size.</summary>
-	internal static DateTimeOffset FromPosix(long value) =>
-		DateTimeOffset.FromUnixTimeMilliseconds(
-			value > 100_000_000_000L ? value : checked(value * 1000));
+	/// <summary>A value no calendar holds (a garbage row) is no time at all, never an exception: one bad row must not fail the feed.</summary>
+	internal static DateTimeOffset? FromPosix(long value)
+	{
+		long milliseconds = value > 100_000_000_000L ? value : value * 1000;
+
+		return value > 0 && milliseconds < 253_402_300_799_999L
+			? DateTimeOffset.FromUnixTimeMilliseconds(milliseconds)
+			: null;
+	}
 
 	/// <summary>An app link: any absolute scheme goes (https App Links and custom schemes alike).</summary>
 	private static Uri? AbsoluteLink(string? text) =>

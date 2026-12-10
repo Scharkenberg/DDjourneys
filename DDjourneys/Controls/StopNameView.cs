@@ -253,8 +253,6 @@ public sealed partial class StopNameView : ContentView
 			_name.ClearValue(Label.FontSizeProperty);
 		}
 
-		_name.RemoveDynamicResource(Label.TextColorProperty);
-
 		// Compact rows take their colour from the Caption style; everything else is explicit,
 		// so a placeholder can be muted without losing the theme.
 		_name.SetDynamicResource(

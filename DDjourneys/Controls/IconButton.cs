@@ -68,6 +68,9 @@ public sealed partial class IconButton : ContentView
 
 	public IconButton()
 	{
+		Loaded += OnLoaded;
+		Unloaded += OnUnloaded;
+
 		_icon.SetDynamicResource(Icon.ColorProperty, "Accent");
 
 		_surface =
@@ -164,10 +167,28 @@ public sealed partial class IconButton : ContentView
 	private void OnCommandChanged(ICommand? previous, ICommand? next)
 	{
 		previous?.CanExecuteChanged -= OnCanExecuteChanged;
-		next?.CanExecuteChanged += OnCanExecuteChanged;
+
+		// Listening only while the button is on screen: a command belongs to a view model that outlives the
+		// page (pages are rebuilt on the same view model when the window changes its shape), and its event
+		// would otherwise keep every retired page and its whole view tree alive.
+		if (IsLoaded)
+		{
+			next?.CanExecuteChanged += OnCanExecuteChanged;
+		}
 
 		RefreshEnabled();
 	}
+
+	private void OnLoaded(object? sender, EventArgs e)
+	{
+		Command?.CanExecuteChanged -= OnCanExecuteChanged;
+		Command?.CanExecuteChanged += OnCanExecuteChanged;
+
+		RefreshEnabled();
+	}
+
+	private void OnUnloaded(object? sender, EventArgs e) =>
+		Command?.CanExecuteChanged -= OnCanExecuteChanged;
 
 	private void OnCanExecuteChanged(object? sender, EventArgs e) =>
 		RefreshEnabled();

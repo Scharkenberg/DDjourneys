@@ -95,7 +95,7 @@ public sealed partial class DdWidgetProvider : IWidgetProvider
 
 		if (_active.IsEmpty)
 		{
-			WindowsBackground.SetKeepAlive(false);
+			WindowsBackground.SetKeepAlive(KeepAliveReason.Widgets, false);
 		}
 	}
 
@@ -112,7 +112,7 @@ public sealed partial class DdWidgetProvider : IWidgetProvider
 
 		WindowsWidgets.RememberSize(widgetContext);
 		WidgetUpdaterWin.SetVisible(id, true);
-		WindowsBackground.SetKeepAlive(true);
+		WindowsBackground.SetKeepAlive(KeepAliveReason.Widgets, true);
 
 		// Serve what is cached at once, then look for newer rows in the background.
 		WidgetUpdaterWin.Serve(id);
@@ -133,7 +133,7 @@ public sealed partial class DdWidgetProvider : IWidgetProvider
 		{
 			// Nobody is looking: the process may go when the rest of the app has nothing left either
 			// (the board relaunches it by COM when it wants it again).
-			WindowsBackground.SetKeepAlive(false);
+			WindowsBackground.SetKeepAlive(KeepAliveReason.Widgets, false);
 		}
 	}
 

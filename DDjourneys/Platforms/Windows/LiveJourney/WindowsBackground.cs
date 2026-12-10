@@ -18,7 +18,11 @@ internal static class WindowsBackground
 	private static readonly Lock Gate = new();
 
 	private static Microsoft.UI.Xaml.Window? _window;
-	private static bool _keepAlive;
+	// Who wants the process kept: the followed journey and the widgets ask independently, and one of them
+	// letting go must not end the process under the other.
+	private static KeepAliveReason _keep;
+
+	private static bool KeepsAlive => _keep != KeepAliveReason.None;
 	private static bool _stealth;
 	private static bool _activationSeen;
 	private static bool _quitting;
@@ -84,21 +88,26 @@ internal static class WindowsBackground
 	}
 
 	/// <summary>The live presentation says whether the process must keep monitoring.</summary>
-	public static void SetKeepAlive(bool keep)
+	public static void SetKeepAlive(KeepAliveReason reason, bool keep)
 	{
+		bool none;
+
 		lock (Gate)
 		{
-			if (_keepAlive == keep)
+			KeepAliveReason next = keep ? _keep | reason : _keep & ~reason;
+
+			if (next == _keep)
 			{
 				return;
 			}
 
-			_keepAlive = keep;
+			_keep = next;
+			none = next == KeepAliveReason.None;
 		}
 
-		WindowsTrace.Write($"Keep alive: {keep}");
+		WindowsTrace.Write($"Keep alive: {reason} = {keep}");
 
-		if (!keep)
+		if (none)
 		{
 			ScheduleExitCheck();
 		}
@@ -139,7 +148,7 @@ internal static class WindowsBackground
 							{
 								lock (Gate)
 								{
-									return !_keepAlive && !_quitting && IsHiddenLocked();
+									return !KeepsAlive && !_quitting && IsHiddenLocked();
 								}
 							});
 				}
@@ -148,7 +157,7 @@ internal static class WindowsBackground
 					// No UI thread yet: the app never got as far as showing anything.
 					lock (Gate)
 					{
-						quit = !_keepAlive && !_quitting;
+						quit = !KeepsAlive && !_quitting;
 					}
 				}
 
@@ -231,7 +240,7 @@ internal static class WindowsBackground
 
 		lock (Gate)
 		{
-			hide = _keepAlive && !_quitting;
+			hide = KeepsAlive && !_quitting;
 		}
 
 		if (!hide)
@@ -291,7 +300,7 @@ internal static class WindowsBackground
 
 		lock (Gate)
 		{
-			quit = _stealth && !_activationSeen && !_keepAlive && !_quitting;
+			quit = _stealth && !_activationSeen && !KeepsAlive && !_quitting;
 
 			_quitting |= quit;
 		}
@@ -333,4 +342,17 @@ internal static class WindowsBackground
 			Environment.Exit(0);
 		}
 	}
+}
+
+/// <summary>Who asks for the process to be kept while its window is closed.</summary>
+[Flags]
+internal enum KeepAliveReason
+{
+	None = 0,
+
+	/// <summary>A followed journey is being monitored.</summary>
+	Journey = 1,
+
+	/// <summary>The Widgets board shows widgets of the app.</summary>
+	Widgets = 2
 }

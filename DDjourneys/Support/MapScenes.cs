@@ -547,7 +547,7 @@ public static class MapScenes
 			bool further = index > 0;
 
 			List<RunStop> located =
-				[.. course.Stops.Where(stop => stop.Station.Latitude is not null && stop.Station.Longitude is not null)];
+				[.. course.Stops.Where(stop => Position(stop.Station) is not null)];
 
 			// The geometry: the window's path when there is one, else the stops as a polyline.
 			IReadOnlyList<(double Latitude, double Longitude)> geometry =

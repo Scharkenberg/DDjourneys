@@ -98,6 +98,14 @@ public static class VvoPathMapper
 				continue;
 			}
 
+			// A pair outside the grid the VVO uses (an empty "0|0", a cut-off value) is no point of the path: it
+			// would land far outside Saxony and drag the map's fit out to it (the range VvoStopMapper checks).
+			if (x is < 3_000_000 or >= 7_000_000
+				|| y is < 3_000_000 or >= 7_000_000)
+			{
+				continue;
+			}
+
 			path.Add(
 				VvoCoordinateConverter.FromGk4(
 					y,

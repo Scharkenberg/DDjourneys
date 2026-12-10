@@ -796,15 +796,22 @@ public sealed partial class MapView : ContentView
 			return;
 		}
 
-		await CallAsync("theme", WebBridge.CurrentTheme().ToJson());
-
-		// Routes and markers carry theme colours too: the same scene again, in the new colours, without moving the view.
-		if (_scene is { } scene)
+		try
 		{
-			await CallAsync("set", scene.ToJson(Theme.IsDark, MapScenes.Resolve, fit: false));
-		}
+			await CallAsync("theme", WebBridge.CurrentTheme().ToJson());
 
-		await PushLayersAsync();
+			// Routes and markers carry theme colours too: the same scene again, in the new colours, without moving the view.
+			if (_scene is { } scene)
+			{
+				await CallAsync("set", scene.ToJson(Theme.IsDark, MapScenes.Resolve, fit: false));
+			}
+
+			await PushLayersAsync();
+		}
+		catch (Exception ex)
+		{
+			DiagnosticLog.Write($"[Map] following the theme failed: {ex.Message}");
+		}
 	}
 
 	private void TryRaiseLayersChanged(string json)
@@ -861,7 +868,9 @@ public sealed partial class MapView : ContentView
 
 	private async Task PushLayersAsync()
 	{
-		foreach (string id in _layers.Keys)
+		// A copy: a layer that arrives for the first time while these are sent would change the collection
+		// under the loop (it sends itself anyway).
+		foreach (string id in (string[])[.. _layers.Keys])
 		{
 			await PushLayerAsync(id);
 		}

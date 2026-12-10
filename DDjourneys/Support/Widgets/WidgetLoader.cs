@@ -192,7 +192,12 @@ public sealed class WidgetLoader(
 
 			// The same cache the departures page reads (B7): a widget's successful board pass keeps this stop
 			// answering offline. A failed pass keeps the widget's own snapshot, as before.
-			BoardCache.Store(config.ProviderId, stop, arrival, list);
+			// Only a whole board: one a line or mode filter has thinned out would later be shown offline as if
+			// it were everything that stops there (and would hold the page's full board out of the cache).
+			if (config.LineFilter.Count == 0 && config.Modes == ModeFilter.All)
+			{
+				BoardCache.Store(config.ProviderId, stop, arrival, list);
+			}
 
 		return new WidgetSnapshot
 		{

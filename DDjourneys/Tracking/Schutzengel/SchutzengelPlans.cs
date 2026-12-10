@@ -478,12 +478,14 @@ internal static class SchutzengelRawSummaryParser
 			if (partial.TryGetProperty("mot", out JsonElement mot) && mot.ValueKind == JsonValueKind.Object)
 			{
 				if (mot.TryGetProperty("category", out JsonElement categoryElement)
+					&& categoryElement.ValueKind == JsonValueKind.Number
 					&& categoryElement.TryGetInt32(out int parsedCategory))
 				{
 					category = parsedCategory;
 				}
 
 				if (mot.TryGetProperty("type", out JsonElement typeElement)
+					&& typeElement.ValueKind == JsonValueKind.Number
 					&& typeElement.TryGetInt32(out int parsedType))
 				{
 					type = parsedType;

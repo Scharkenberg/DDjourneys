@@ -104,7 +104,8 @@ public sealed class ZonePlanStore(ApiClient api)
 			await WriteAsync(Path.Combine(directory, $"{level}_{x}_{y}.png"), png, cancellationToken).ConfigureAwait(false);
 		}
 
-		await File.WriteAllTextAsync(pointer, key, cancellationToken).ConfigureAwait(false);
+		// Like every file here: written aside and moved over, so a cut-off write leaves the old pointer.
+		await WriteAsync(pointer, System.Text.Encoding.UTF8.GetBytes(key), cancellationToken).ConfigureAwait(false);
 
 		_ = Task.Run(() => Tidy(name, key), cancellationToken);
 

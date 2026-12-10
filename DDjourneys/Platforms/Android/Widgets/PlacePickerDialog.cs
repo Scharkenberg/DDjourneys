@@ -189,10 +189,16 @@ internal sealed class PlacePickerDialog
 					.Select(place => (Text(place), new WidgetPlace(place)))
 					.ToList();
 
-			if (!token.IsCancellationRequested)
-			{
-				_activity.RunOnUiThread(() => Fill(entries));
-			}
+			// Checked where the list is filled: a search that was replaced while its answer waited for the UI
+			// thread must not overwrite what the newer one (or the cleared field) shows.
+			_activity.RunOnUiThread(
+				() =>
+				{
+					if (!token.IsCancellationRequested)
+					{
+						Fill(entries);
+					}
+				});
 		}
 		catch (OperationCanceledException)
 		{

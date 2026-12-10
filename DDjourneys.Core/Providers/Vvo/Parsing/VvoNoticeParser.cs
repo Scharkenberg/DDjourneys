@@ -333,14 +333,15 @@ public static partial class VvoNoticeParser
 				out int endExclusive,
 				out string raw))
 			{
-				// A '<' that does not form a complete tag is ordinary text.
+				// A '<' that does not form a complete tag is ordinary text: the sign itself, and reading goes
+				// on behind it (taking the whole rest as text would let every later tag through raw).
 				AppendText(
 					output,
 					anchors,
-					text[index..]);
+					"<");
 
-
-				break;
+				index++;
+				continue;
 			}
 
 
@@ -990,6 +991,14 @@ public static partial class VvoNoticeParser
 	{
 		endExclusive = start;
 		raw = string.Empty;
+
+		// A tag starts with a name, a slash or a declaration: "Wartezeit < 10 min" is a comparison, and
+		// reading it as a tag would swallow the text up to the next '>'.
+		if (start + 1 >= text.Length
+			|| !(char.IsAsciiLetter(text[start + 1]) || text[start + 1] is '/' or '!' or '?'))
+		{
+			return false;
+		}
 
 
 		char quote = '\0';

@@ -162,6 +162,31 @@ public static class FollowedRides
 	public static bool Has(string planId) =>
 		Load(planId).Count > 0;
 
+	/// <summary>Drops the rides of one journey that is no longer followed (the list would only ever grow).</summary>
+	public static void Forget(string planId)
+	{
+		try
+		{
+			JsonObject all = Read();
+
+			if (!all.Remove(planId))
+			{
+				return;
+			}
+
+			Preferences.Default.Set(Key, all.ToJsonString());
+
+			lock (CacheGate)
+			{
+				RidesByPlan.Remove(planId);
+			}
+		}
+		catch (Exception ex)
+		{
+			DiagnosticLog.Write($"Dropping the rides of a followed journey failed: {ex.Message}");
+		}
+	}
+
 	/// <summary>Drops the rides of journeys that are no longer followed.</summary>
 	public static void Keep(IEnumerable<string> planIds)
 	{

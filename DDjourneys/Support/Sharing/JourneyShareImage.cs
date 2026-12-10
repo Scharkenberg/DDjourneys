@@ -90,7 +90,10 @@ public static class JourneyShareImage
 
 		var info = new SKImageInfo(Width, (int)Math.Ceiling(geometry.Height), SKColorType.Rgba8888, SKAlphaType.Premul);
 
-		using SKSurface surface = SKSurface.Create(info);
+		// Null when the picture cannot be allocated (a very long journey, low memory): said, not dereferenced.
+		using SKSurface surface =
+			SKSurface.Create(info)
+			?? throw new InvalidOperationException("The share picture could not be created.");
 
 		new Painter(surface.Canvas, palette, fonts).Paint(model, strings, geometry);
 
