@@ -39,7 +39,7 @@ public sealed partial class SectionRow : ContentView
 		BindableProperty.Create(nameof(Command), typeof(ICommand), typeof(SectionRow), null);
 
 	private readonly Icon _icon = new() { Size = 22, VerticalOptions = LayoutOptions.Center };
-	private readonly Icon _chevron = new() { Size = 18, VerticalOptions = LayoutOptions.Center };
+	private readonly Icon _chevron = new() { Size = 20, VerticalOptions = LayoutOptions.Center };
 	private readonly Label _title = new() { LineBreakMode = LineBreakMode.TailTruncation };
 	private readonly Label _summary = new() { IsVisible = false, StyleClass = ["Caption"] };
 
@@ -73,7 +73,7 @@ public sealed partial class SectionRow : ContentView
 		Grid.SetColumn(text, 1);
 		Grid.SetColumn(_chevron, 2);
 
-		Dense.SetPadding(grid, new Thickness(14, 8));
+		Dense.SetPadding(grid, new Thickness(12, 8)); // the rows of every settings card
 		Dense.SetMinHeight(grid, 52);
 
 		var tap = new TapGestureRecognizer();
