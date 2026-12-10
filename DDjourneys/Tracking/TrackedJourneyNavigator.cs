@@ -14,7 +14,6 @@ public sealed class TrackedJourneyNavigator
 
 	/// <summary>Two minutes of tries; a request that is still pending is delivered by the next call.</summary>
 	private const int MaxAttempts = 480;
-	private const int MaxAttempts = 40;
 
 	private readonly Lock _gate = new();
 	private string? _pending;
