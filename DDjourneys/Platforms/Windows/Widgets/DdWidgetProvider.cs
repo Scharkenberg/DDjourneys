@@ -23,7 +23,7 @@ public sealed partial class DdWidgetProvider : IWidgetProvider
 		// Recover the widgets the host knows about after a restart or a crash of the provider.
 		try
 		{
-			foreach (WidgetInfo info in WidgetManager.GetDefault().GetWidgetInfos())
+			foreach (WidgetInfo info in WidgetManager.GetDefault().GetWidgetInfos() ?? [])
 			{
 				if (info.WidgetContext?.Id is { Length: > 0 } id)
 				{
