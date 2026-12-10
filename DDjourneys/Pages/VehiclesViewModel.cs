@@ -562,6 +562,10 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 
 	private async Task LoadCourseAsync()
 	{
+		// Stays on the UI thread (the rows are an observable collection, the course fields are read by the
+		// render tick), and belongs to the stream it was started for.
+		CancellationTokenSource? stream = _stream;
+
 		try
 		{
 			var markers = new List<MapMarker>();
@@ -577,8 +581,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 				}
 
 				IReadOnlyList<Location> near = await _locations
-					.SearchByCoordinatesAsync(standing.Vehicle.Latitude, standing.Vehicle.Longitude, TimeSpan.FromSeconds(8))
-					.ConfigureAwait(false);
+					.SearchByCoordinatesAsync(standing.Vehicle.Latitude, standing.Vehicle.Longitude, TimeSpan.FromSeconds(8));
 
 				Location? at = near.FirstOrDefault(place => place.IsStation) ?? (near.Count > 0 ? near[0] : null);
 
@@ -599,8 +602,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 							Latitude = at.Latitude,
 							Longitude = at.Longitude
 						},
-						15)
-					.ConfigureAwait(false);
+						15);
 
 				if (courses.Count == 0)
 				{
@@ -614,7 +616,8 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 				lines.AddRange(course.Lines);
 			}
 
-			if (lines.Count > 0)
+			if (lines.Count > 0
+				&& ReferenceEquals(_stream, stream))
 			{
 				_courseMarkers = markers;
 				_courseLines = lines;
@@ -712,12 +715,16 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	/// </summary>
 	private async Task ConnectAsync(CancellationTokenSource cts, IReadOnlyList<int> lines)
 	{
+		// This stream's own subscription: the field may belong to the next stream by the time this one ends
+		// (stop and start in one turn), and ending must not take the successor's subscription with it.
+		VehicleStreamSubscription subscription = _hub.Subscribe();
+
+		_vehicleSubscription?.Dispose();
+		_vehicleSubscription = subscription;
+
 		try
 		{
-			_vehicleSubscription?.Dispose();
-			_vehicleSubscription = _hub.Subscribe();
-
-			await foreach (LiveVehicle vehicle in _vehicleSubscription.Reader.ReadAllAsync(cts.Token))
+			await foreach (LiveVehicle vehicle in subscription.Reader.ReadAllAsync(cts.Token))
 			{
 				if (cts.IsCancellationRequested || IsDisposed)
 				{
@@ -749,8 +756,12 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 		}
 		finally
 		{
-			_vehicleSubscription?.Dispose();
-			_vehicleSubscription = null;
+			subscription.Dispose();
+
+			if (ReferenceEquals(_vehicleSubscription, subscription))
+			{
+				_vehicleSubscription = null;
+			}
 
 			if (ReferenceEquals(_stream, cts))
 			{
@@ -912,6 +923,13 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 				_slots.Clear();
 				_target = null;
 				Rows.Clear();
+
+				// The followed run went with the provider: the page says so (it may be alive on another tab).
+				ShowMyPosition = false;
+				OnPropertyChanged(nameof(IsTracking));
+				OnPropertyChanged(nameof(IsNotTracking));
+				OnPropertyChanged(nameof(TrackText));
+				OnPropertyChanged(nameof(IsIdle));
 			});
 
 	/// <summary>Where the one shared stream stands, as the page says it (connecting, delivering, broken).</summary>

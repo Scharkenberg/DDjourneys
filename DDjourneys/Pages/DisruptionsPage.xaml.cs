@@ -23,6 +23,6 @@ public partial class DisruptionsPage : ContentPage
 	{
 		base.OnNavigatedFrom(args);
 
-		PageTeardown.DisposeIfLeft(args, BindingContext);
+		PageTeardown.DisposeIfLeft(args, this);
 	}
 }

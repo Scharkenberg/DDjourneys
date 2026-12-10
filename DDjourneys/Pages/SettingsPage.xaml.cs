@@ -19,7 +19,7 @@ public partial class SettingsPage : ContentPage
 	{
 		base.OnNavigatedFrom(args);
 
-		PageTeardown.DisposeIfLeft(args, BindingContext);
+		PageTeardown.DisposeIfLeft(args, this);
 	}
 
 	protected override void OnAppearing()

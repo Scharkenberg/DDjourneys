@@ -373,10 +373,30 @@ public sealed partial class ResultsViewModel :
 		JourneyQuery? query =
 			_query;
 
-		if (query is null
-			|| IsPaging)
+		if (query is null)
 		{
+			// The pull set the control's own state; it follows ours back.
+			IsRefreshing = false;
+
 			return;
+		}
+
+		// A new search (or a pull) outranks a page that is still being fetched: dropped, it left the pull's
+		// spinner on for good and a new query unanswered.
+		if (IsPaging)
+		{
+			CancellationTokenSource? paging = _paging;
+
+			_paging = null;
+			IsPaging = false;
+
+			try
+			{
+				paging?.Cancel();
+			}
+			catch (ObjectDisposedException)
+			{
+			}
 		}
 
 		try

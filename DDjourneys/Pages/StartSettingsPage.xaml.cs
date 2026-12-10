@@ -31,7 +31,7 @@ public partial class StartSettingsPage : ContentPage, IQueryAttributable
 	{
 		base.OnNavigatedFrom(args);
 
-		PageTeardown.DisposeIfLeft(args, BindingContext);
+		PageTeardown.DisposeIfLeft(args, this);
 	}
 
 	protected override void OnAppearing()

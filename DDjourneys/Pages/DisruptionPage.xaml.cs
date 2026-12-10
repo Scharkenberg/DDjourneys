@@ -40,7 +40,7 @@ public partial class DisruptionPage : ContentPage, IQueryAttributable
 	{
 		base.OnNavigatedFrom(args);
 
-		if (PageTeardown.IsLeavingForGood(args))
+		if (PageTeardown.IsLeavingForGood(args, this))
 		{
 			_link?.Cancel();
 		}

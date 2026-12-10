@@ -172,7 +172,7 @@ public sealed partial class DisruptionRow : ObservableObject
 
 	private static string? Stamp(DateTimeOffset? value) =>
 		value is { } moment
-			? moment.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)
+			? Format.ToWall(moment).ToString("g", CultureInfo.CurrentCulture)
 			: null;
 }
 

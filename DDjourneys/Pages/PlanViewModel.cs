@@ -851,10 +851,15 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	}
 
 	/// <summary>Recomputes the banner from what the session knows (no fetch; called after every check).</summary>
-	private void UpdateWatchedBanner() =>
-			HasWatchedBanner =
-					_providers.Supports(ProviderCapabilities.Disruptions)
-							&& WatchedLineStatus.HasBanner(_providers.SelectedId);
+	private void UpdateWatchedBanner()
+	{
+		HasWatchedBanner =
+			_providers.Supports(ProviderCapabilities.Disruptions)
+			&& WatchedLineStatus.HasBanner(_providers.SelectedId);
+
+		// The count can change while the banner stays: the text is told every time.
+		OnPropertyChanged(nameof(WatchedBannerText));
+	}
 
 	private async Task OpenWatchedDisruptionsAsync()
 	{
@@ -891,12 +896,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 				// The watched-lines banner follows the provider switch (B4).
 				_ = RefreshWatchedBannerAsync();
 
-				MinDate =
-					now.Date;
-
-				OnPropertyChanged(
-					nameof(MaxDate));
-
 				// A chosen time in the past is a deliberate choice and stays; only a date the
 				// picker can no longer show (before today) falls back to now.
 				if (IsNow)
@@ -907,6 +906,15 @@ public sealed partial class PlanViewModel : DisposableViewModel
 				{
 					Apply(now);
 				}
+
+				// After the time: raising the minimum first makes the native picker pull an older date up
+				// by itself, and that arrives here as a date the passenger chose - "now" was lost over
+				// midnight and yesterday's clock time was searched for.
+				MinDate =
+					now.Date;
+
+				OnPropertyChanged(
+					nameof(MaxDate));
 			});
 	}
 

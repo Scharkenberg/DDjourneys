@@ -54,7 +54,11 @@ public partial class ResultsPage : PanePage
 	{
 		base.OnNavigatedFrom(args);
 
-		if (args.DestinationPage is not JourneyPage && !Panes.IsRearranging)
+		// Only a search whose page is gone is stopped: one that is merely covered (a page on top, another
+		// tab) finishes, or the list would be found empty and without a word on return.
+		if (args.DestinationPage is not JourneyPage
+			&& !Panes.IsRearranging
+			&& PageTeardown.IsLeavingForGood(args, this))
 		{
 			_vm.Cancel();
 		}

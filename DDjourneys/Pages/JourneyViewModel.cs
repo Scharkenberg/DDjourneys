@@ -1097,6 +1097,12 @@ public sealed partial class JourneyViewModel :
 					DiagnosticLog.Write($"Looking up the run of line {row.LineNumber} failed: {ex.Message}");
 				}
 
+				// The page was left while the run was looked up: nothing is opened on whatever is in front now.
+				if (IsDisposed)
+				{
+					return;
+				}
+
 				bool fromRun = target is not null;
 
 				target ??= TrackTargets.FromLeg(leg, row.LineNumber);

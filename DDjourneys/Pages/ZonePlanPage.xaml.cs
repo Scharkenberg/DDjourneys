@@ -125,6 +125,22 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 		base.OnDisappearing();
 	}
 
+	/// <summary>
+	/// A load that was cancelled by leaving the page (not replaced by a newer one) loaded nothing: the page
+	/// says so, or its return would find "loaded" set, skip the load and show a blank sheet with a spinner.
+	/// </summary>
+	private void Abandon(CancellationTokenSource cancel)
+	{
+		if (!ReferenceEquals(_load, cancel))
+		{
+			return;
+		}
+
+		_loaded = false;
+		Busy.IsRunning = false;
+		Busy.IsVisible = false;
+	}
+
 	// ---- plan ----
 
 	private void RegionTapped(object? sender, TappedEventArgs e) =>
@@ -222,6 +238,7 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 				if (cancel.IsCancellationRequested)
 				{
 					plan.Tiles.Dispose();
+					Abandon(cancel);
 
 					return;
 				}
@@ -250,6 +267,7 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 				if (cancel.IsCancellationRequested)
 				{
 					tiles.Dispose();
+					Abandon(cancel);
 
 					return;
 				}
@@ -260,6 +278,7 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 		}
 		catch (OperationCanceledException)
 		{
+			Abandon(cancel);
 		}
 		catch (Exception ex)
 		{

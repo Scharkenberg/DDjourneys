@@ -767,6 +767,12 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 		ErrorText = null;
 
+		// The page was left while the runs were looked up: nothing is opened on whatever is in front now.
+		if (IsDisposed)
+		{
+			return;
+		}
+
 		await Shell.Current.GoToAsync(
 			Routes.Vehicles,
 			new ShellNavigationQueryParameters

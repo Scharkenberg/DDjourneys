@@ -647,7 +647,12 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 
 		_dirty = false;
 
-		string provider = _providers.Selected?.Id ?? string.Empty;
+		// The provider the chosen place belongs to, not whichever the app shows now: a widget set up under
+		// one provider and edited while another is selected would be saved with ids the new one cannot read.
+		string provider =
+			(_kind is WidgetKind.Route ? _from?.ProviderId : _stop?.ProviderId) is { Length: > 0 } owner
+				? owner
+				: _providers.Selected?.Id ?? string.Empty;
 
 		WidgetConfig existing =
 			_store.LoadConfig(id) ?? new WidgetConfig { ProviderId = provider };

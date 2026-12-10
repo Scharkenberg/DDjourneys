@@ -1084,6 +1084,9 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 	{
 		if (Stop is not { } stop || IsDisposed)
 		{
+			// A pull set the refresh control's own state; told again, it follows ours back (no stop: not busy).
+			OnPropertyChanged(nameof(IsBusy));
+
 			return;
 		}
 

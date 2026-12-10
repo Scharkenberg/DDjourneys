@@ -29,6 +29,9 @@ public sealed partial class AppearanceViewModel : DisposableViewModel
 			{
 				ModeColorSet.Set(Application.Current ?? throw new InvalidOperationException("No application."), _settings, id ?? Core.Theming.ModeColorSets.StandardId);
 
+				// The set raises its own event, not the theme's: the selection mark is moved here.
+				Refresh();
+
 				return Task.CompletedTask;
 			});
 

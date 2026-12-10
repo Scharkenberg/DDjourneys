@@ -166,7 +166,7 @@ public partial class PanePage : ContentPage
 	/// <summary>Call from <c>OnNavigatedFrom</c> instead of <see cref="PageTeardown"/>: a page replaced by its new instance keeps its view model.</summary>
 	protected void LeaveIfGone(NavigatedFromEventArgs args)
 	{
-		if (_host is null && !_gone && !Panes.IsRearranging && PageTeardown.IsLeavingForGood(args))
+		if (_host is null && !_gone && !Panes.IsRearranging && PageTeardown.IsLeavingForGood(args, this))
 		{
 			LeaveForGood();
 		}
