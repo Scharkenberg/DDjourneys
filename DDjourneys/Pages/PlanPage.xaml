@@ -393,13 +393,13 @@
 				<!--  The route preferences belong to the search: one tap from here instead of the settings  -->
 				<Border
 					Grid.Column="1"
-					support:Dense.MinHeight="{StaticResource HitRow}"
+					support:Dense.MinHeight="{StaticResource HitButton}"
 					support:Motion.Feedback="True"
 					BackgroundColor="{DynamicResource AccentSoft}"
 					SemanticProperties.Description="{localization:Tr Settings.RoutingEntry}"
 					StrokeShape="RoundRectangle 6"
 					StrokeThickness="0"
-					WidthRequest="52">
+					WidthRequest="44">
 					<controls:Icon
 						Glyph="Tune"
 						HorizontalOptions="Center"
@@ -413,13 +413,13 @@
 
 				<Border
 					Grid.Column="2"
-					support:Dense.MinHeight="{StaticResource HitRow}"
+					support:Dense.MinHeight="{StaticResource HitButton}"
 					support:Motion.Feedback="True"
 					BackgroundColor="{DynamicResource AccentSoft}"
 					SemanticProperties.Description="{Binding Bookmark.Description}"
 					StrokeShape="RoundRectangle 6"
 					StrokeThickness="0"
-					WidthRequest="52">
+					WidthRequest="44">
 					<controls:Icon
 						Glyph="{Binding Bookmark.Glyph}"
 						HorizontalOptions="Center"

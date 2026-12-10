@@ -77,9 +77,8 @@
 		<Setter Property="support:Motion.OnShow" Value="True" />
 		<Setter Property="support:PointerLight.Enabled" Value="True" />
 	</Style>
-	<Style TargetType="Grid">
-		<Setter Property="support:PointerLight.Enabled" Value="True" />
-	</Style>
+	<!--  No implicit Grid style: the pointer light on EVERY grid gave each one an extra overlay view and a pointer
+	      recognizer on desktop. Cards and Motion.Feedback elements keep the light.  -->
 	<Style Class="Chip" TargetType="Border">
 		<Setter Property="BackgroundColor" Value="{DynamicResource Raised}" />
 		<Setter Property="StrokeThickness" Value="0" />
@@ -113,9 +112,8 @@
 		<Setter Property="CornerRadius" Value="6" />
 		<Setter Property="BorderWidth" Value="0" />
 		<Setter Property="BorderColor" Value="Transparent" />
-		<Setter Property="support:Dense.MinHeight" Value="{StaticResource HitPrimary}" />
+		<Setter Property="support:Dense.MinHeight" Value="{StaticResource HitButton}" />
 		<Setter Property="Padding" Value="16,0" />
-		<Setter Property="support:Motion.OnShow" Value="True" />
 		<Setter Property="VisualStateManager.VisualStateGroups">
 			<VisualStateGroupList>
 				<VisualStateGroup x:Name="CommonStates">

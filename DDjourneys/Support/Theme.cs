@@ -116,13 +116,17 @@ public static class Theme
 
 		ModeColorSet.Initialize(app, settings);
 
+		// The sun mode without a centre follows the OS like the system mode.
 		app.RequestedThemeChanged += (_, _) =>
 		{
-			if (Mode == ModeSystem)
+			if (Mode == ModeSystem || (Mode == ModeSun && SunCenter?.Invoke() is null))
 			{
 				Apply();
 			}
 		};
+
+		// The OS high-contrast setting switches to the high-contrast colour set while it is on (nothing is stored).
+		SystemAccessibility.Changed += (_, _) => MainThread.BeginInvokeOnMainThread(Apply);
 
 		Apply();
 	}
@@ -180,9 +184,26 @@ public static class Theme
 				return true;
 			});
 
-	/// <summary>Windows: the window material (none, mica, micaalt, acrylic).</summary>
+	/// <summary>
+	/// Windows: the window material (none, mica, micaalt, acrylic). Pure black excludes a material in dark mode and is
+	/// on by default, so choosing a material switches pure black off - otherwise the choice showed nothing.
+	/// </summary>
 	public static Task SetMaterialAsync(string materialId) =>
-		ChangeAsync(() => Material.SetMaterial(materialId), notify: true);
+		ChangeAsync(
+			() =>
+			{
+				bool changed = Material.SetMaterial(materialId);
+
+				if (Material.Id != MaterialProfile.None && PureBlack)
+				{
+					PureBlack = false;
+					_settings?.ThemePureBlack = false;
+					changed = true;
+				}
+
+				return changed;
+			},
+			notify: true);
 
 	/// <summary>Windows: how far the window material reaches into the surfaces.</summary>
 	public static Task SetMaterialSurfacesAsync(string surfacesId) =>
@@ -664,13 +685,15 @@ public static class Theme
 
 			// 2. Colours and fonts, written in place; only entries that differ are touched.
 			//    A window material (Windows 11) makes background and surfaces translucent layers.
+			// OS high contrast wins over the chosen set; a material would make its black and white translucent.
+			string colorId = SystemAccessibility.HighContrast ? ColorCatalog.ContrastId : ColorId;
 			bool materialWas = Material.Active;
-			Material.Resolve(dark, PureBlack);
+			Material.Resolve(dark, PureBlack, opaque: colorId == ColorCatalog.ContrastId);
 
 			ResourceDictionary resources = _app.Resources;
 			bool changed = materialWas != Material.Active || _materialDirty;
 
-			foreach ((string key, Color solid) in ColorCatalog.Resolve(ColorId, dark, PureBlack))
+			foreach ((string key, Color solid) in ColorCatalog.Resolve(colorId, dark, PureBlack))
 			{
 				Solid[key] = solid;
 

@@ -25,6 +25,9 @@ public static class ColorCatalog
 	public const string SystemSolarizedId = "system-solarized";
 	public const string DefaultId = "default";
 
+	/// <summary>The high-contrast set (also forced while the OS high-contrast setting is on).</summary>
+	public const string ContrastId = "contrast";
+
 	private static readonly Color DefaultSeed = Color.FromArgb("#0B6E8A");
 
 	private static readonly Dictionary<string, string> GermanNames = new(StringComparer.OrdinalIgnoreCase)
@@ -147,7 +150,7 @@ public static class ColorCatalog
 			(string en, string de) = family switch
 			{
 				DefaultId => ("Teal accent", "Petrolfarbener Akzent"),
-				"contrast" => ("Maximum contrast", "Maximaler Kontrast"),
+				ContrastId => ("Maximum contrast", "Maximaler Kontrast"),
 				_ => (first.Description, first.DescriptionDe)
 			};
 

@@ -233,9 +233,10 @@ internal static class WindowsMaterial
 		bar.ButtonInactiveBackgroundColor = clear;
 		bar.ButtonForegroundColor = ToWin(ink);
 		bar.ButtonInactiveForegroundColor = ToWin(muted);
-		bar.ButtonHoverBackgroundColor = ToWin(materialShown ? accent : background, materialShown ? 0.22f : 0.16f);
+		// Without a material the hover wears a wash of the ink: the background over itself showed no hover at all.
+		bar.ButtonHoverBackgroundColor = ToWin(materialShown ? accent : ink, materialShown ? 0.22f : 0.10f);
 		bar.ButtonHoverForegroundColor = ToWin(ink);
-		bar.ButtonPressedBackgroundColor = ToWin(materialShown ? accent : background, materialShown ? 0.34f : 0.24f);
+		bar.ButtonPressedBackgroundColor = ToWin(materialShown ? accent : ink, materialShown ? 0.34f : 0.18f);
 		bar.ButtonPressedForegroundColor = ToWin(ink);
 
 		if (!materialShown)

@@ -27,14 +27,13 @@
 	<Thickness x:Key="PadField">14,8</Thickness>
 
 	<!-- Control sizes, four tiers for the whole app (the density profile scales them through Dense.*):
-	     HitIcon icon buttons, HitIconTight icons in a strip (field, card action row), HitButton secondary buttons,
-	     HitRowTight pinned/compact rows, HitRow list and settings rows, HitPrimary the filled primary button -->
+	     HitIcon icon buttons, HitIconTight icons in a strip (field, card action row), HitButton every button (filled ones too),
+	     HitRowTight pinned/compact rows, HitRow list and settings rows -->
 	<x:Double x:Key="HitIcon">40</x:Double>
 	<x:Double x:Key="HitIconTight">36</x:Double>
 	<x:Double x:Key="HitButton">36</x:Double>
 	<x:Double x:Key="HitRowTight">44</x:Double>
 	<x:Double x:Key="HitRow">52</x:Double>
-	<x:Double x:Key="HitPrimary">48</x:Double>
 
 	<!-- Icon sizes, three for the whole app (Icon/IconButton Size; the OS text scale still grows them):
 	     IconInline beside caption text, IconRow in rows and fields, IconAction for actions -->

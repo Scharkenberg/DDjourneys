@@ -14,6 +14,36 @@ public sealed partial class ChipLook : System.ComponentModel.INotifyPropertyChan
 	private readonly Color _text;
 	private readonly Color _stroke;
 	private readonly string? _themeKey;
+	private readonly string? _strokeKey;
+
+	// Theme-aware looks, held weakly: one static subscription for all of them (a subscription per instance kept every
+	// marked chip of every followed-journeys pass alive for good).
+	private static readonly List<WeakReference<ChipLook>> Live = [];
+
+	static ChipLook() =>
+		Theme.Changed += (_, _) =>
+		{
+			List<ChipLook> looks = [];
+
+			lock (Live)
+			{
+				Live.RemoveAll(item => !item.TryGetTarget(out _));
+
+				foreach (WeakReference<ChipLook> item in Live)
+				{
+					if (item.TryGetTarget(out ChipLook? look))
+					{
+						looks.Add(look);
+					}
+				}
+			}
+
+			foreach (ChipLook look in looks)
+			{
+				look.PropertyChanged?.Invoke(look, new(nameof(Text)));
+				look.PropertyChanged?.Invoke(look, new(nameof(Stroke)));
+			}
+		};
 
 	public ChipLook(
 		Color fill,
@@ -22,7 +52,8 @@ public sealed partial class ChipLook : System.ComponentModel.INotifyPropertyChan
 		double strokeThickness,
 		CornerRadius corners,
 		bool dashed,
-		string? themeKey = null)
+		string? themeKey = null,
+		string? strokeKey = null)
 	{
 		Fill = fill;
 		_text = text;
@@ -31,15 +62,14 @@ public sealed partial class ChipLook : System.ComponentModel.INotifyPropertyChan
 		Corners = corners;
 		Dashed = dashed;
 		_themeKey = themeKey;
+		_strokeKey = strokeKey;
 
-		if (themeKey is not null)
+		if (themeKey is not null || strokeKey is not null)
 		{
-			// Only a few long-lived instances are theme-aware, so the static subscription cannot leak.
-			Theme.Changed += (_, _) =>
+			lock (Live)
 			{
-				PropertyChanged?.Invoke(this, new(nameof(Text)));
-				PropertyChanged?.Invoke(this, new(nameof(Stroke)));
-			};
+				Live.Add(new WeakReference<ChipLook>(this));
+			}
 		}
 	}
 
@@ -50,7 +80,7 @@ public sealed partial class ChipLook : System.ComponentModel.INotifyPropertyChan
 	/// <summary>Text colour; follows the theme for looks created with a theme key.</summary>
 	public Color Text => _themeKey is null ? _text : ThemeColor(_themeKey, _text);
 
-	public Color Stroke => _themeKey is null ? _stroke : ThemeColor(_themeKey, _stroke);
+	public Color Stroke => (_strokeKey ?? _themeKey) is { } key ? ThemeColor(key, _stroke) : _stroke;
 
 	public double StrokeThickness { get; }
 
@@ -141,18 +171,20 @@ public static class ModeChips
 		};
 	}
 
-	/// <summary>The same chip with the accent as its outline: the ride that is under way.</summary>
+	/// <summary>The same chip with the accent as its outline (following the theme): the ride that is under way.</summary>
 	public static ChipLook Marked(TransitMode mode)
 	{
 		ChipLook look = For(mode);
 
 		return new ChipLook(
-			look.Fill == Colors.Transparent ? Colors.Transparent : look.Fill,
+			look.Fill,
 			look.Text,
-			Application.Current?.Resources.TryGetValue("Accent", out object? accent) == true && accent is Color accentColor ? accentColor : Colors.White,
+			Colors.White,
 			Math.Max(2.5, look.StrokeThickness),
 			look.Corners,
-			false);
+			false,
+			themeKey: look._themeKey,
+			strokeKey: "Accent");
 	}
 
 	private static ChipLook Solid(Color fill, CornerRadius corners) =>

@@ -80,11 +80,12 @@ public static class Material
 
 	/// <summary>
 	/// Called by the theme with the palette about to be applied. Pure black surfaces and a material exclude each
-	/// other (a material cannot be black); the explicit choice for black wins.
+	/// other in dark mode (a material cannot be black); <paramref name="opaque"/> (the high-contrast set) excludes it
+	/// in every mode.
 	/// </summary>
-	internal static void Resolve(bool dark, bool pureBlack)
+	internal static void Resolve(bool dark, bool pureBlack, bool opaque = false)
 	{
-		bool active = Id != MaterialProfile.None && IsSupported(Id) && !(dark && pureBlack);
+		bool active = Id != MaterialProfile.None && IsSupported(Id) && !(dark && pureBlack) && !opaque;
 
 		Active = active;
 	}

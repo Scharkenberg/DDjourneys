@@ -223,14 +223,13 @@
 											HorizontalOptions="Start"
 											VerticalOptions="Center"
 											WidthRequest="68">
-											<support:PillScroll>
-												<Label
-													FontFamily="{DynamicResource FontSemibold}"
-													FontSize="{DynamicResource FontCaption}"
-													StyleClass="ChipLabel"
-													Text="{Binding LineText}"
-													TextColor="{Binding Look.Text}" />
-											</support:PillScroll>
+											<Label
+												FontFamily="{DynamicResource FontSemibold}"
+												FontSize="{DynamicResource FontCaption}"
+												LineBreakMode="TailTruncation"
+												StyleClass="ChipLabel"
+												Text="{Binding LineText}"
+												TextColor="{Binding Look.Text}" />
 										</Border>
 
 										<VerticalStackLayout
@@ -354,14 +353,13 @@
 																HorizontalOptions="Start"
 																VerticalOptions="Center"
 																WidthRequest="56">
-																	<support:PillScroll>
-																		<Label
-																			FontFamily="{DynamicResource FontSemibold}"
-																			FontSize="{DynamicResource FontCaption}"
-																			StyleClass="ChipLabel"
-																			Text="{Binding LineText}"
-																			TextColor="{Binding Look.Text}" />
-																	</support:PillScroll>
+																	<Label
+																		FontFamily="{DynamicResource FontSemibold}"
+																		FontSize="{DynamicResource FontCaption}"
+																		LineBreakMode="TailTruncation"
+																		StyleClass="ChipLabel"
+																		Text="{Binding LineText}"
+																		TextColor="{Binding Look.Text}" />
 																</Border>
 															<Label
 																StyleClass="Caption"
@@ -433,14 +431,13 @@
 													HorizontalOptions="Start"
 													VerticalOptions="Start"
 													WidthRequest="68">
-													<support:PillScroll>
-														<Label
-															FontFamily="{DynamicResource FontSemibold}"
-															FontSize="{DynamicResource FontCaption}"
-															StyleClass="ChipLabel"
-															Text="{Binding LineText}"
-															TextColor="{Binding Look.Text}" />
-													</support:PillScroll>
+													<Label
+														FontFamily="{DynamicResource FontSemibold}"
+														FontSize="{DynamicResource FontCaption}"
+														LineBreakMode="TailTruncation"
+														StyleClass="ChipLabel"
+														Text="{Binding LineText}"
+														TextColor="{Binding Look.Text}" />
 												</Border>
 												<Label
 													Grid.Column="1"
