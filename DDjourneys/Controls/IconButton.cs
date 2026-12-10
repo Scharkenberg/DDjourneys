@@ -213,8 +213,10 @@ public sealed partial class IconButton : ContentView
 		_surface.InputTransparent = !enabled;
 	}
 
-	private async void OnTapped(object? sender, TappedEventArgs e)
+	private void OnTapped(object? sender, TappedEventArgs e)
 	{
+		// The feedback plays beside the action, not before it: waiting for the animation made every icon
+		// answer a third of a second late, and let a second tap in that time run the action twice.
 		try
 		{
 			if (Glyph == IconGlyph.Refresh)
@@ -222,7 +224,7 @@ public sealed partial class IconButton : ContentView
 				_ = Motion.SpinAsync(_icon);
 			}
 
-			await Motion.TapAsync(_surface);
+			_ = Motion.TapAsync(_surface);
 		}
 		catch (Exception ex)
 		{
