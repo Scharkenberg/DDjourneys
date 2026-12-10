@@ -83,7 +83,6 @@ public sealed record RouteRow(
 		$"{StopLabel.Compose(Route.From)} \u2192 {StopLabel.Compose(Route.To)}";
 }
 
-
 public sealed partial class PlanViewModel : DisposableViewModel
 {
 	/// <summary>How many searched connections the planner shows before "show all".</summary>
@@ -335,7 +334,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		RefreshPlaces();
 	}
 
-
 	public Func<bool, Task>? OpenPlaceSearch { get; set; }
 
 	public Func<JourneyQuery, Task>? OpenResults { get; set; }
@@ -411,8 +409,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 	public Command ClearRecentsCommand { get; }
 
-
-
 	public Location? From
 	{
 		get;
@@ -446,7 +442,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		}
 	}
 
-
 	/// <summary>Stop the journey has to pass through (optional).</summary>
 	public Location? Via
 	{
@@ -466,19 +461,15 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		}
 	}
 
-
 	public bool HasVia =>
 		Via is not null;
-
 
 	public bool NoVia =>
 		Via is null;
 
-
 	public string ViaName =>
 		Via?.Name
 		?? string.Empty;
-
 
 	public string? ViaPlace =>
 		Via is null
@@ -487,16 +478,13 @@ public sealed partial class PlanViewModel : DisposableViewModel
 				Via.Name,
 				Via.Place);
 
-
 	/// <summary>The selected provider offers a departure monitor.</summary>
 	public bool HasDepartures =>
 		_providers.Supports(ProviderCapabilities.Departures);
 
-
 	/// <summary>The selected provider publishes route changes.</summary>
 	public bool HasDisruptions =>
 		_providers.Supports(ProviderCapabilities.Disruptions);
-
 
 	public Location? To
 	{
@@ -531,7 +519,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		}
 	}
 
-
 	public string FromText =>
 		From?.ToString()
 		?? _localization
@@ -539,14 +526,12 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			.Plan
 			.ChooseStart;
 
-
 	public string ToText =>
 		To?.ToString()
 		?? _localization
 			.CurrentStrings
 			.Plan
 			.ChooseDestination;
-
 
 	/// <summary>Name line of the start; the placeholder when nothing is chosen yet.</summary>
 	public string FromName =>
@@ -556,7 +541,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			.Plan
 			.ChooseStart;
 
-
 	/// <summary>City of the start, shown under the name.</summary>
 	public string? FromPlace =>
 		From is null
@@ -565,14 +549,12 @@ public sealed partial class PlanViewModel : DisposableViewModel
 				From.Name,
 				From.Place);
 
-
 	public string ToName =>
 		To?.Name
 		?? _localization
 			.CurrentStrings
 			.Plan
 			.ChooseDestination;
-
 
 	public string? ToPlace =>
 		To is null
@@ -581,11 +563,8 @@ public sealed partial class PlanViewModel : DisposableViewModel
 				To.Name,
 				To.Place);
 
-
-
 	public bool HasRecentRoutes =>
 		_store.RecentRoutes.Count > 0;
-
 
 	/// <summary>True while the list is cut short; the toggle then offers the rest.</summary>
 	public bool CanExpandRoutes
@@ -596,7 +575,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			ref field,
 			value);
 	}
-
 
 	public bool ShowAllRoutes
 	{
@@ -613,7 +591,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		}
 	}
 
-
 	public string RoutesToggleText =>
 		ShowAllRoutes
 			? _localization
@@ -628,36 +605,27 @@ public sealed partial class PlanViewModel : DisposableViewModel
 					.ShowAllSearches,
 				_store.RecentRoutes.Count);
 
-
-
 	public bool NoFrom =>
 		From is null;
 
-
 	public bool NoTo =>
 		To is null;
-
 
 	public double StarOpacityFrom =>
 		From is null
 			? 0
 			: 1;
 
-
 	public double StarOpacityTo =>
 		To is null
 			? 0
 			: 1;
 
-
-
 	public IconGlyph FromStar =>
 		Star(From);
 
-
 	public IconGlyph ToStar =>
 		Star(To);
-
 
 	public DateTime Date
 	{
@@ -673,7 +641,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			}
 		}
 	}
-
 
 	public TimeSpan Time
 	{
@@ -693,7 +660,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		}
 	}
 
-
 	public DateTime MinDate
 	{
 		get;
@@ -703,10 +669,8 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			value);
 	} = Format.NowLocal().Date;
 
-
 	public DateTime MaxDate =>
 		MinDate.AddYears(1);
-
 
 	public string WhenText =>
 		IsNow
@@ -718,8 +682,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			  $"{_when.ToString(
 				  "HH:mm",
 				  CultureInfo.CurrentCulture)}";
-
-
 
 	public bool IsArrival
 	{
@@ -748,7 +710,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	/// <summary>Inverse of <see cref="IsArrival"/>, for the "Leave" toggle.</summary>
 	public bool IsDeparture => !IsArrival;
 
-
 	public bool IsNow
 	{
 		get;
@@ -768,33 +729,24 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		}
 	}
 
-
 	public bool IsNotNow =>
 		!IsNow;
-
 
 	public bool HasFavourites =>
 		_store.Favourites.Count > 0;
 
-
 	public bool HasRecents =>
 		_store.Recents.Count > 0;
-
 
 	public bool HasSavedRoutes =>
 		_store.SavedRoutes.Count > 0;
 
-
 	public bool HasHome =>
 		_store.Home is not null;
-
-
 
 	public string HomeName =>
 		_store.Home?.Name
 		?? _localization.CurrentStrings.Extras.HomeNotSet;
-
-
 
 	/// <summary>True while the device position is being looked up.</summary>
 	public bool IsLocating
@@ -813,13 +765,11 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		}
 	}
 
-
 	public bool IsPlacesEmpty =>
 		!HasFavourites
 		&& !HasRecents
 		&& !HasRecentRoutes
 		&& !HasSavedRoutes;
-
 
 	public bool CanSearch =>
 		From is not null
@@ -827,7 +777,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		&& !SamePlace(
 			From,
 			To);
-
 
 	/// <summary>
 	/// The watched-lines banner of B4: "N of your lines are affected by disruptions", dismissible for this
@@ -918,7 +867,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			});
 	}
 
-
 	public void UsePlace(
 		Location place)
 	{
@@ -934,7 +882,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			To = place;
 		}
 	}
-
 
 	/// <summary>
 	/// Fills the planner from an external request (see the contract). Only what the caller gave is
@@ -986,8 +933,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			});
 	}
 
-
-
 	private void SetWhen(
 		DateTime candidate,
 		bool fromTimeOfDay)
@@ -1011,7 +956,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 		Apply(candidate);
 	}
-
 
 	private void Nudge(
 		string? minutes)
@@ -1045,7 +989,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 				: next);
 	}
 
-
 	private void SetNow()
 	{
 		Apply(
@@ -1054,7 +997,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		IsArrival = false;
 		IsNow = true;
 	}
-
 
 	private void Apply(
 		DateTime value)
@@ -1088,7 +1030,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		}
 	}
 
-
 	private async Task PickAsync(
 		bool isFrom)
 	{
@@ -1097,7 +1038,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			await OpenPlaceSearch(isFrom);
 		}
 	}
-
 
 	private async Task SearchAsync()
 	{
@@ -1145,11 +1085,9 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		return true;
 	}
 
-
 	private void Swap() =>
 		(From, To) =
 			(To, From);
-
 
 	private void ToggleFavourite(
 		Location? place)
@@ -1161,7 +1099,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 				!_store.IsFavourite(place));
 		}
 	}
-
 
 	private IconGlyph Star(
 		Location? place)
@@ -1179,7 +1116,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		}
 	}
 
-
 	private void OnRouteChanged()
 	{
 		SearchCommand
@@ -1190,7 +1126,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 		Bookmark.Refresh();
 	}
-
 
 	private void OnStoreChanged(
 		object? sender,
@@ -1204,7 +1139,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 				}
 			});
 
-
 	private void OnLocalizationChanged(
 		object? sender,
 		System.ComponentModel.PropertyChangedEventArgs e) =>
@@ -1216,7 +1150,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 					RefreshLocalizedProperties();
 				}
 			});
-
 
 	/// <summary>Rebuilds the list of searched connections, honouring the "show all" toggle.</summary>
 	private void RefreshRoutes()
@@ -1263,7 +1196,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			nameof(RoutesToggleText));
 	}
 
-
 	private async Task UseRouteAsync(
 		RouteRow? row)
 	{
@@ -1282,213 +1214,11 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		}
 	}
 
-
-	/// <summary>
-	/// The stop nearest to the device, or null (the passenger has been told why). Routing works between
-	/// stops only, so a position is always turned into one.
-	/// </summary>
-	private async Task<Location?> FindStopNearMeAsync()
-	{
-		if (IsLocating)
-		{
-			return null;
-		}
-
-		IsLocating = true;
-
-		try
-		{
-			(double Latitude, double Longitude)? position =
-				await _locator.LocateAsync();
-
-			if (position is not { } here)
-			{
-				await TellAsync(
-					_locator.Failure == DeviceLocationFailure.PermissionDenied
-						? _localization.CurrentStrings.Plan.LocationPermissionDenied
-						: _localization.CurrentStrings.Plan.LocationUnavailable);
-
-				return null;
-			}
-
-			TimeSpan timeout =
-				TimeSpan.FromSeconds(_settings.TimeoutSeconds);
-
-			// "Start at my exact position": the address at the position, not the nearest stop.
-			if (_settings.ExactPosition
-				&& await _locations.ResolveAddressAsync(
-					here.Latitude,
-					here.Longitude,
-					timeout: timeout) is { } address)
-			{
-				return address;
-			}
-
-			IReadOnlyList<Location> stops =
-				await _locations.SearchByCoordinatesAsync(
-					here.Latitude,
-					here.Longitude,
-					timeout: timeout);
-
-			if (stops.Count == 0)
-			{
-				await TellAsync(
-					_localization.CurrentStrings.Plan.NoStopNearby);
-
-				return null;
-			}
-
-			return stops[0];
-		}
-		finally
-		{
-			IsLocating = false;
-		}
-	}
-
-
-	private async Task UseLocationAsync(
-		bool isFrom)
-	{
-		if (await FindStopNearMeAsync() is not { } stop)
-		{
-			return;
-		}
-
-		if (isFrom)
-		{
-			From = stop;
-		}
-		else
-		{
-			To = stop;
-		}
-	}
-
-
-	/// <summary>Home is chosen like any place: searched for, or picked from the favourites, recents or the device position.</summary>
-	private async Task SetHomeAsync()
-	{
-		if (OpenHomeSearch is not null)
-		{
-			await OpenHomeSearch();
-		}
-	}
-
-	/// <summary>The answer of the place search for home.</summary>
-	public void SetHome(Location place)
-	{
-		ArgumentNullException.ThrowIfNull(place);
-
-		_store.SetHome(place);
-	}
-
-
-	/// <summary>
-	/// The input mode (a setting): the start is filled in, with the device position or the place chosen in the
-	/// settings, and the search for the destination opens, ready for typing. A start that cannot be had (no
-	/// permission, no position) leaves the start empty; the destination search opens anyway.
-	/// </summary>
-	public async Task StartInputModeAsync()
-	{
-		try
-		{
-			Location? start =
-				_settings.StartFrom == StartFromKind.Place && _settings.StartFromPlace is { } chosen
-					? chosen
-					: await FindStopNearMeAsync();
-
-			if (start is not null)
-			{
-				From = start;
-			}
-
-			if (OpenPlaceSearch is not null)
-			{
-				await OpenPlaceSearch(false);
-			}
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Input mode failed: {ex}");
-		}
-	}
-
-
-	/// <summary>
-	/// The quick action "take me home": from the stop nearest to the device to the home stop, now, and search.
-	/// Without a home the passenger is told to set one.
-	/// </summary>
-	public async Task TakeMeHomeAsync()
-	{
-		try
-		{
-			if (_store.Home is not { } home)
-			{
-				await TellAsync(
-					_localization.CurrentStrings.Extras.ShortcutNoHome);
-
-				return;
-			}
-
-			if (await FindStopNearMeAsync() is not { } here)
-			{
-				return;
-			}
-
-			From = here;
-			To = home;
-			Via = null;
-			IsArrival = false;
-
-			SetNow();
-
-			if (CanSearch)
-			{
-				await SearchAsync();
-			}
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Take me home failed: {ex}");
-		}
-	}
-
-
-	private void GoHome()
-	{
-		if (_store.Home is { } home)
-		{
-			To = home;
-		}
-	}
-
-
-	private async Task UseSavedRouteAsync(
-		SavedRoute? route)
-	{
-		if (route is null)
-		{
-			return;
-		}
-
-		From = route.From;
-		To = route.To;
-		Via = null;
-
-		if (CanSearch)
-		{
-			await SearchAsync();
-		}
-	}
-
-
 	private Task TellAsync(
 		string message) =>
 		ShowError is { } show
 			? show(message)
 			: Task.CompletedTask;
-
 
 	private void RefreshPlaces()
 	{
@@ -1536,7 +1266,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			});
 	}
 
-
 	private void RefreshLocalizedProperties()
 	{
 		UpdateWatchedBanner();
@@ -1563,8 +1292,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			nameof(RoutesToggleText));
 	}
 
-
-
 	private static bool SamePlace(
 		Location a,
 		Location b) =>
@@ -1576,7 +1303,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 				StringComparison.OrdinalIgnoreCase)
 			: a.Name == b.Name
 				&& a.Place == b.Place;
-
 
 	private void Safe(
 		Action action)
@@ -1590,7 +1316,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			Report(ex);
 		}
 	}
-
 
 	private async Task SafeAsync(
 		Func<Task> action)
@@ -1607,7 +1332,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			Report(ex);
 		}
 	}
-
 
 	private void Report(
 		Exception ex)

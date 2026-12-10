@@ -33,7 +33,6 @@ public sealed partial class JourneyViewModel :
 	/// <summary>The journey as searched, once a leg alternative replaced it: following the alternative replaces a followed original.</summary>
 	private Journey? _alternativeOf;
 
-
 	private readonly ProviderRegistry _providers;
 
 	private readonly LegRunResolver _runs;
@@ -44,7 +43,6 @@ public sealed partial class JourneyViewModel :
 	private (Journey Journey, IReadOnlyList<JourneyFare> Fares)? _borrowedFares;
 
 	private CancellationTokenSource? _borrowing;
-
 
 	/// <summary>Saves (and removes) the connection this journey belongs to; empty when it was opened without a search.</summary>
 	public RouteBookmark Bookmark { get; }
@@ -87,16 +85,13 @@ public sealed partial class JourneyViewModel :
 		_localization =
 			LocalizationService.Current;
 
-
 		ListenToLocalization(
 			_localization,
 			OnLocalizationChanged);
 
-
 		ToggleStopsCommand =
 			new Command<LegRow>(
 				ToggleStops);
-
 
 		ToggleFaresCommand =
 			new Command(
@@ -118,7 +113,6 @@ public sealed partial class JourneyViewModel :
 				row => row?.Link is { } booking
 					? Launcher.Default.OpenAsync(booking)
 					: Task.CompletedTask);
-
 
 		ShareCommand =
 			new AsyncCommand(
@@ -164,7 +158,6 @@ public sealed partial class JourneyViewModel :
 			() => _contract.Changed -= OnContractChanged);
 	}
 
-
 	/// <summary>
 	/// Set when the journey could not be displayed;
 	/// the page shows it instead of crashing.
@@ -185,10 +178,8 @@ public sealed partial class JourneyViewModel :
 		}
 	}
 
-
 	public bool HasError =>
 		LoadError is not null;
-
 
 	public Command<LegRow> ToggleStopsCommand { get; }
 
@@ -437,168 +428,6 @@ public sealed partial class JourneyViewModel :
 		_trackingObservation = null;
 	}
 
-	private async Task LoadFollowStateAsync(CancellationToken cancellationToken)
-	{
-		try
-		{
-			await _tracker.RefreshAsync(cancellationToken);
-		}
-		catch (OperationCanceledException)
-		{
-		}
-		catch (Exception ex)
-		{
-			// Offline: the cached watchlist is still shown.
-			DiagnosticLog.Write($"Watchlist refresh failed: {ex.Message}");
-		}
-	}
-
-	private void OnWatchedChanged(object? sender, EventArgs e) =>
-		MainThread.BeginInvokeOnMainThread(UpdateFollowState);
-
-	private void UpdateFollowState()
-	{
-		_followed = _journey is null ? null : _tracker.Find(_journey);
-
-		OnPropertyChanged(nameof(IsFollowed));
-		OnPropertyChanged(nameof(IsPaused));
-		OnPropertyChanged(nameof(CanPause));
-		OnPropertyChanged(nameof(CanFollow));
-		OnPropertyChanged(nameof(ShowTrackingProblem));
-
-		RefreshActions();
-
-		TrackingStrings strings = _localization.CurrentStrings.Tracking;
-
-		TrackingStatus =
-			_followed switch
-			{
-				null => null,
-				{ Phase: TrackingPhase.Planned or TrackingPhase.InProgress } => strings.Following,
-				{ } followed => TrackedJourneysViewModel.PhaseText(followed.Phase, strings)
-			};
-	}
-
-	/// <summary>The journeys that are followed for this one: its parts when it was joined, else itself.</summary>
-	private static IReadOnlyList<Journey> PiecesOf(Journey journey) =>
-		journey.Parts is { Count: > 1 } parts
-			? parts
-			: (List<Journey>)[journey];
-
-	/// <summary>The plans of everything followed for the journey on show.</summary>
-	private List<string> FollowedPlanIds() =>
-		_journey is null
-			? []
-			: [.. PiecesOf(_journey).Select(piece => _tracker.Find(piece)?.PlanId).OfType<string>().Distinct()];
-
-	private async Task FollowJourneyAsync()
-	{
-		if (_journey is null)
-		{
-			return;
-		}
-
-		TrackingStrings strings = _localization.CurrentStrings.Tracking;
-
-		// An alternative to a followed journey replaces it (the service links the two, the original is hidden).
-		string? replaces =
-			_alternativeOf is { } original && !ReferenceEquals(original, _journey)
-				? _tracker.Find(original)?.PlanId
-				: null;
-
-		WatchedJourney watched = await _tracker.FollowAsync(_journey, replaces, default);
-
-		// A journey through a stop-over that was joined from two parts is followed as two plans, one per part.
-		IReadOnlyList<Journey> pieces = PiecesOf(_journey);
-
-		for (int index = 0; index < pieces.Count; index++)
-		{
-			WatchedJourney? plan = index == 0 ? watched : _tracker.Find(pieces[index]);
-
-			if (plan is null)
-			{
-				continue;
-			}
-
-			// The followed journey's map (and its vehicles) needs the rides with their boarding stops.
-			FollowedRides.Save(plan.PlanId, pieces[index]);
-
-			// A missed connection is recovered from these ends; the notification's search needs them.
-			if (pieces.Count == 1)
-			{
-				FollowedEndpoints.Save(plan.PlanId, _query?.From, _query?.To, _query?.Via);
-			}
-			else if (index == 0)
-			{
-				FollowedEndpoints.Save(plan.PlanId, _query?.From, _query?.Via, null);
-			}
-			else
-			{
-				FollowedEndpoints.Save(plan.PlanId, _query?.Via, _query?.To, null);
-			}
-		}
-
-		UpdateFollowState();
-
-		if (!await _tracker.CanNotifyAsync())
-		{
-			TrackingStatus = $"{TrackingStatus} {strings.NotificationsDenied}";
-		}
-	}
-
-	private async Task SetPausedAsync(bool paused)
-	{
-		if (_followed is null)
-		{
-			return;
-		}
-
-		foreach (string planId in FollowedPlanIds())
-		{
-			await _tracker.SetActiveAsync(planId, !paused);
-		}
-
-		UpdateFollowState();
-	}
-
-	private async Task StopFollowingAsync()
-	{
-		if (_followed is null)
-		{
-			return;
-		}
-
-		foreach (string planId in FollowedPlanIds())
-		{
-			await _tracker.DeleteAsync(planId);
-		}
-
-		UpdateFollowState();
-	}
-
-	private Task OpenExpertAsync() =>
-		_journey is null
-			? Task.CompletedTask
-			: Shell.Current.GoToAsync(
-				Routes.Expert,
-				new Dictionary<string, object>
-				{
-					[Routes.JourneyData] = _journey
-				});
-
-	// Beside the journey as a pane in a wide window (see Panes).
-	private Task OpenFollowedAsync() =>
-		Panes.GoToAsync(Routes.Tracked, [], this);
-
-	private void ShowTrackingError(Exception ex) =>
-		TrackingStatus =
-			string.Format(
-				CultureInfo.CurrentCulture,
-				_localization.CurrentStrings.Tracking.FollowFailed,
-				UserError.Text(ex, _settings.ShowTechnicalDetails));
-
-
-
 	/// <summary>Start and destination, split so the header can put the city under the name.</summary>
 	public string FromName
 	{
@@ -608,7 +437,6 @@ public sealed partial class JourneyViewModel :
 			value);
 	} = string.Empty;
 
-
 	public string? FromPlace
 	{
 		get;
@@ -616,7 +444,6 @@ public sealed partial class JourneyViewModel :
 			ref field,
 			value);
 	}
-
 
 	public string ToName
 	{
@@ -626,7 +453,6 @@ public sealed partial class JourneyViewModel :
 			value);
 	} = string.Empty;
 
-
 	public string? ToPlace
 	{
 		get;
@@ -635,10 +461,8 @@ public sealed partial class JourneyViewModel :
 			value);
 	}
 
-
 	public ObservableCollection<TimelineRow> Rows { get; } =
 		[];
-
 
 	public JourneyCardModel? Summary
 	{
@@ -649,7 +473,6 @@ public sealed partial class JourneyViewModel :
 				ref field,
 				value);
 	}
-
 
 	public string RouteText
 	{
@@ -662,7 +485,6 @@ public sealed partial class JourneyViewModel :
 	} =
 		string.Empty;
 
-
 	public string DayText
 	{
 		get;
@@ -673,7 +495,6 @@ public sealed partial class JourneyViewModel :
 				value);
 	} =
 		string.Empty;
-
 
 	public IReadOnlyList<NoticeRow> Notices
 	{
@@ -692,10 +513,8 @@ public sealed partial class JourneyViewModel :
 	} =
 		[];
 
-
 	public bool HasNotices =>
 		Notices.Count > 0;
-
 
 	/// <summary>Tickets and prices the provider quotes (empty when it quotes none).</summary>
 	public IReadOnlyList<FareRow> Fares
@@ -715,10 +534,8 @@ public sealed partial class JourneyViewModel :
 	} =
 		[];
 
-
 	public bool HasFares =>
 		Fares.Count > 0;
-
 
 	/// <summary>The section starts collapsed: the preferred ticket is in its header, the rest on demand.</summary>
 	public bool FaresExpanded
@@ -740,18 +557,15 @@ public sealed partial class JourneyViewModel :
 		}
 	}
 
-
 	public double FaresChevronRotation =>
 		FaresExpanded
 			? 180
 			: 0;
 
-
 	public string FaresToggleDescription =>
 		FaresExpanded
 			? _localization.CurrentStrings.Extras.FaresCollapse
 			: _localization.CurrentStrings.Extras.FaresExpand;
-
 
 	/// <summary>The ticket for the passenger set in the options, named under the section title.</summary>
 	public string FaresSummaryName
@@ -765,7 +579,6 @@ public sealed partial class JourneyViewModel :
 	} =
 		string.Empty;
 
-
 	/// <summary>Its price, shown in the section header.</summary>
 	public string FaresSummaryPrice
 	{
@@ -777,7 +590,6 @@ public sealed partial class JourneyViewModel :
 				value);
 	} =
 		string.Empty;
-
 
 	/// <summary>"Zones: Dresden, Radebeul": the zones are the same for every ticket, so they are said once.</summary>
 	public string? FaresZonesText
@@ -796,10 +608,8 @@ public sealed partial class JourneyViewModel :
 		}
 	}
 
-
 	public bool HasFaresZones =>
 		!string.IsNullOrWhiteSpace(FaresZonesText);
-
 
 	/// <summary>The conditions the provider prints with its tickets, each once.</summary>
 	public string? FaresNotesText
@@ -818,10 +628,8 @@ public sealed partial class JourneyViewModel :
 		}
 	}
 
-
 	public bool HasFaresNotes =>
 		!string.IsNullOrWhiteSpace(FaresNotesText);
-
 
 	/// <summary>The zones-and-prices line of the ticket advice card (null when there is nothing to compare).</summary>
 	public string? TicketAdviceComparison
@@ -843,10 +651,8 @@ public sealed partial class JourneyViewModel :
 		}
 	}
 
-
 	public bool HasTicketAdviceComparison =>
 		!string.IsNullOrWhiteSpace(TicketAdviceComparison);
-
 
 	/// <summary>What a Deutschlandticket of the passenger means for this journey ("covers it" / "does not cover its long-distance legs").</summary>
 	public string? TicketAdviceCoverage
@@ -868,10 +674,8 @@ public sealed partial class JourneyViewModel :
 		}
 	}
 
-
 	public bool HasTicketAdviceCoverage =>
 		!string.IsNullOrWhiteSpace(TicketAdviceCoverage);
-
 
 	/// <summary>When a Deutschlandticket at its public price has paid for itself on this route.</summary>
 	public string? TicketAdviceAmortization
@@ -893,16 +697,13 @@ public sealed partial class JourneyViewModel :
 		}
 	}
 
-
 	public bool HasTicketAdviceAmortization =>
 		!string.IsNullOrWhiteSpace(TicketAdviceAmortization);
-
 
 	public bool HasTicketAdvice =>
 		HasTicketAdviceComparison
 		|| HasTicketAdviceCoverage
 		|| HasTicketAdviceAmortization;
-
 
 	public Command ToggleFaresCommand { get; }
 
@@ -935,7 +736,6 @@ public sealed partial class JourneyViewModel :
 			});
 	}
 
-
 	public void ApplyQueryAttributes(
 		IDictionary<string, object> query)
 	{
@@ -956,7 +756,6 @@ public sealed partial class JourneyViewModel :
 			Load(journey);
 		}
 	}
-
 
 	private async Task ShowAlternativeAsync(
 		LegRow row,
@@ -1055,7 +854,6 @@ public sealed partial class JourneyViewModel :
 		}
 	}
 
-
 	private async Task ShowLiveAsync(
 		LegRow row)
 	{
@@ -1140,7 +938,6 @@ public sealed partial class JourneyViewModel :
 		}
 	}
 
-
 	private async Task RefreshAsync()
 	{
 		if (_journey is not { } current
@@ -1200,7 +997,6 @@ public sealed partial class JourneyViewModel :
 		}
 	}
 
-
 	private async Task OpenMapAsync()
 	{
 		if (_journey is not { } journey)
@@ -1227,7 +1023,6 @@ public sealed partial class JourneyViewModel :
 			AlternativeStatus = UserError.Text(ex, _settings.ShowTechnicalDetails);
 		}
 	}
-
 
 	private async Task OpenDocumentAsync()
 	{
@@ -1271,7 +1066,6 @@ public sealed partial class JourneyViewModel :
 		}
 	}
 
-
 	private TimelineOptions? _builtOptions;
 
 	private TimelineOptions CurrentOptions() =>
@@ -1308,7 +1102,6 @@ public sealed partial class JourneyViewModel :
 			return;
 		}
 
-
 		try
 		{
 			_journey =
@@ -1334,335 +1127,11 @@ public sealed partial class JourneyViewModel :
 			DiagnosticLog.Write(
 				$"Journey display failed:\n{ex}");
 
-
 			LoadError =
 				_localization
 					.CurrentStrings
 					.Journey
 					.CouldNotBeDisplayed;
-		}
-	}
-
-
-	/// <summary>
-	/// The tickets as compact rows (the passenger's own ticket first), with what they share said once:
-	/// zones and conditions.
-	/// </summary>
-	private void BuildFares(
-		Journey journey)
-	{
-		ExtrasStrings strings =
-			_localization.CurrentStrings.Extras;
-
-		// The journey's own tickets, else the ones borrowed for this very journey.
-		IReadOnlyList<JourneyFare> quoted =
-			journey.Fares.Count > 0
-				? journey.Fares
-				: _borrowedFares is { } borrowed && ReferenceEquals(borrowed.Journey, journey)
-					? borrowed.Fares
-					: journey.Fares;
-
-		JourneyFare? preferred =
-			FareChoice.Preferred(
-				quoted,
-				_settings.Passenger);
-
-		string NameOf(
-			JourneyFare fare) =>
-			fare.Kind switch
-			{
-				FareKind.Single => strings.FareSingle,
-				FareKind.Day => strings.FareDay,
-				_ => fare.Name
-			};
-
-		string? WhoOf(
-			JourneyFare fare) =>
-			fare.Passengers.Count > 0
-				? string.Join(
-					", ",
-					fare.Passengers
-						.Select(
-							who => OperatingDaysText.Passenger(
-								who,
-								strings)))
-				: fare.ValidFor;
-
-		// What the quoted fares say about the zones, the day ticket and the Deutschlandticket of this journey.
-		TicketAdvice advice =
-			TicketAdvisor.Advise(
-				journey,
-				quoted,
-				_settings.Passenger);
-
-		TicketStrings ticket =
-			_localization.CurrentStrings.Ticket;
-
-		// A Deutschlandticket that covers the journey: its quoted fares are already paid for, so they are
-		// struck through, their buy buttons are gone and the header says why instead of naming a price.
-		bool covered =
-			_settings.HasDeutschlandTicket
-			&& advice.Coverage == TicketCoverage.WithinVerbund;
-
-		List<FareRow> fareRows =
-			(List<FareRow>)
-			[.. quoted
-				.OrderBy(
-					fare => ReferenceEquals(fare, preferred)
-						? 0
-						: 1)
-				.ThenBy(
-					fare => fare.Kind == FareKind.Single
-						? 0
-						: fare.Kind == FareKind.Day
-							? 2
-							: 1)
-				.ThenBy(
-					fare => fare.Price)
-				.Select(
-					fare => new FareRow
-					{
-						Name =
-							NameOf(
-								fare),
-
-						PriceText =
-							fare.Price is { } price
-								? Format.Price(
-									price,
-									fare.Currency)
-								: string.Empty,
-
-						Detail =
-							string.Join(
-								" · ",
-								new[]
-								{
-									fare.Description,
-									WhoOf(
-										fare)
-								}.Where(
-									part => !string.IsNullOrWhiteSpace(
-										part))) is { Length: > 0 } detail
-								? detail
-								: null,
-
-						IsPreferred =
-							ReferenceEquals(
-								fare,
-								preferred),
-
-						IsStruck = covered,
-
-						Link =
-							covered
-								? null
-								: FareLinks.For(
-									fare,
-									_providers.SelectedId)
-					})];
-
-		// The BahnCard 25 price is the app's own estimate from the single fare - the provider quotes no
-		// conditional prices - so it is labelled as one, never preferred and never offered for buying.
-		if (!covered
-			&& advice.BahnCard25Estimate is { } estimate)
-		{
-			fareRows.Add(
-				new FareRow
-				{
-					Name = ticket.BahnCard25,
-
-					PriceText =
-						"~" + Format.Price(
-							estimate,
-							advice.SingleCurrency ?? "EUR"),
-
-					Detail = ticket.BahnCardEstimate
-				});
-		}
-
-		Fares = fareRows;
-
-		FaresSummaryName =
-			covered
-				? ticket.CoveredShort
-				: preferred is null
-				? string.Empty
-				: string.Join(
-					" · ",
-					new[]
-					{
-						NameOf(
-							preferred),
-						WhoOf(
-							preferred)
-					}.Where(
-						part => !string.IsNullOrWhiteSpace(
-							part)));
-
-		FaresSummaryPrice =
-			covered
-				? string.Empty
-				: preferred is { Price: { } best }
-				? Format.Price(
-					best,
-					preferred.Currency)
-				: string.Empty;
-
-		string zones =
-			string.Join(
-				", ",
-				quoted
-					.Select(
-						fare => fare.Zones)
-					.Where(
-						text => !string.IsNullOrWhiteSpace(
-							text))
-					.Distinct());
-
-		FaresZonesText =
-			zones.Length > 0
-				? $"{strings.FareZones}: {zones}"
-				: null;
-
-		string notes =
-			string.Join(
-				" ",
-				quoted
-					.Select(
-						fare => fare.Notes)
-					.Where(
-						text => !string.IsNullOrWhiteSpace(
-							text))
-					.Distinct());
-
-		FaresNotesText =
-			notes.Length > 0
-				? notes
-				: null;
-
-		BuildTicketAdvice(
-			advice,
-			covered);
-
-		OnPropertyChanged(
-			nameof(FaresToggleDescription));
-	}
-
-
-	/// <summary>
-	/// The one wording place of the ticket advice (the JourneyFacts discipline): the numbers of the
-	/// <see cref="TicketAdvisor"/> become the sentences of the advice card, in the language of the app.
-	/// </summary>
-	private void BuildTicketAdvice(
-		TicketAdvice advice,
-		bool covered)
-	{
-		TicketStrings ticket =
-			_localization.CurrentStrings.Ticket;
-
-		string? zones =
-			advice.ZoneCount is not { } count
-				? null
-				: count == 1
-					? ticket.OneZone
-					: string.Format(
-						CultureInfo.CurrentCulture,
-						ticket.Zones,
-						count);
-
-		string? single =
-			advice.SinglePrice is { } one
-				? string.Format(
-						CultureInfo.CurrentCulture,
-						ticket.Single,
-						Format.Price(
-							one,
-							advice.SingleCurrency ?? "EUR"))
-				: null;
-
-		string? day =
-			advice.DayPrice is { } all
-				? string.Format(
-						CultureInfo.CurrentCulture,
-						ticket.Day,
-						Format.Price(
-							all,
-							advice.DayCurrency ?? "EUR"))
-				: null;
-
-		string? comparison =
-			covered
-				? null
-				: string.Join(
-						" · ",
-						new[] { zones, single, day }.Where(part => !string.IsNullOrWhiteSpace(part))) is { Length: > 0 } parts
-					? advice.DayWinsFromRide is { } from
-						? $"{parts} – {string.Format(CultureInfo.CurrentCulture, ticket.DayWins, from)}"
-						: parts
-					: null;
-
-		TicketAdviceComparison = comparison;
-
-		TicketAdviceCoverage =
-			!_settings.HasDeutschlandTicket
-				? null
-				: covered
-					? ticket.Covered
-					: advice.Coverage == TicketCoverage.LongDistance
-						? ticket.LongDistance
-						: null;
-
-		TicketAdviceAmortization =
-			advice.DeutschlandTicketRides is { } rides
-				? string.Format(
-						CultureInfo.CurrentCulture,
-						ticket.Amortize,
-						Format.Price(TicketAdvisor.DeutschlandTicketPrice),
-						rides)
-				: null;
-	}
-
-
-	/// <summary>
-	/// A provider that quotes no tickets still gets a fare card: the same connection is looked up at the VVO
-	/// WebAPI (see <see cref="FareBorrower"/>) and its tickets are shown when it is found.
-	/// </summary>
-	private async Task BorrowFaresAsync(Journey journey)
-	{
-		_borrowing?.Cancel();
-
-		if (!_fareBorrower.Wants(journey))
-		{
-			return;
-		}
-
-		var cancel = new CancellationTokenSource();
-
-		_borrowing = cancel;
-
-		try
-		{
-			IReadOnlyList<JourneyFare> fares = await _fareBorrower.BorrowAsync(journey, _query, cancel.Token);
-
-			if (fares.Count == 0
-				|| cancel.IsCancellationRequested
-				|| IsDisposed
-				|| !ReferenceEquals(_journey, journey))
-			{
-				return;
-			}
-
-			_borrowedFares = (journey, fares);
-
-			await MainThread.InvokeOnMainThreadAsync(() => BuildFares(journey));
-		}
-		catch (OperationCanceledException)
-		{
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Fares] borrowing for the journey page failed: {ex.Message}");
 		}
 	}
 
@@ -1678,7 +1147,6 @@ public sealed partial class JourneyViewModel :
 				MapCommand = OpenMapCommand,
 				Actions = Actions
 			};
-
 
 		Station start =
 			journey.Origin ?? journey.From;
@@ -1706,7 +1174,6 @@ public sealed partial class JourneyViewModel :
 				end.Name,
 				end.Place);
 
-
 		DayText =
 			journey.Departure is { } departure
 				? Format.ToWall(departure)
@@ -1714,7 +1181,6 @@ public sealed partial class JourneyViewModel :
 						"dddd, d MMMM",
 						CultureInfo.CurrentCulture)
 				: string.Empty;
-
 
 		// Journey-level notices that a leg or transfer already
 		// carries would otherwise show twice.
@@ -1728,17 +1194,14 @@ public sealed partial class JourneyViewModel :
 							t => t.Notices))
 				.ToHashSet();
 
-
 		var options = CurrentOptions();
 
 		_builtOptions = options;
-
 
 		BuildFares(
 			journey);
 
 		_ = BorrowFaresAsync(journey);
-
 
 		Notices =
 			(List<NoticeRow>)
@@ -1769,9 +1232,7 @@ public sealed partial class JourneyViewModel :
 								options.Technical
 						})];
 
-
 		Rows.Clear();
-
 
 		foreach (TimelineRow row in
 			TimelineRowFactory.Build(
@@ -1786,11 +1247,9 @@ public sealed partial class JourneyViewModel :
 			Rows.Add(row);
 		}
 
-
 		LoadError =
 			null;
 	}
-
 
 	/// <summary>
 	/// One notice the app added itself while planning, in the user's language. The core library carries only
@@ -1803,7 +1262,6 @@ public sealed partial class JourneyViewModel :
 		&& string.Equals(notice, BikeFeeder.UnavailableNotice, StringComparison.Ordinal)
 			? LocalizationService.Current.CurrentStrings.Journey.BikeFeederHint
 		: notice;
-
 
 	private void OnLocalizationChanged(
 		object? sender,
@@ -1819,14 +1277,12 @@ public sealed partial class JourneyViewModel :
 			});
 	}
 
-
 	private void RefreshLocalizedDisplay()
 	{
 		if (_journey is null)
 		{
 			return;
 		}
-
 
 		try
 		{
@@ -1838,7 +1294,6 @@ public sealed partial class JourneyViewModel :
 			DiagnosticLog.Write(
 				$"Localized journey refresh failed:\n{ex}");
 
-
 			LoadError =
 				_localization
 					.CurrentStrings
@@ -1846,7 +1301,6 @@ public sealed partial class JourneyViewModel :
 					.CouldNotBeDisplayed;
 		}
 	}
-
 
 	/// <summary>
 	/// Inserts or removes a leg's intermediate stops directly below its row.
@@ -1862,14 +1316,12 @@ public sealed partial class JourneyViewModel :
 					: Rows.IndexOf(
 						leg);
 
-
 			if (leg is null
 				|| at < 0
 				|| !leg.HasIntermediates)
 			{
 				return;
 			}
-
 
 			if (leg.IsExpanded)
 			{
@@ -1896,13 +1348,11 @@ public sealed partial class JourneyViewModel :
 					leg.Intermediates[i].Index =
 						i;
 
-
 					Rows.Insert(
 						at + 1 + i,
 						leg.Intermediates[i]);
 				}
 			}
-
 
 			leg.IsExpanded =
 				!leg.IsExpanded;
@@ -1913,7 +1363,6 @@ public sealed partial class JourneyViewModel :
 				$"Toggle stops failed:\n{ex}");
 		}
 	}
-
 
 	/// <summary>
 	/// Asks how to share (title, cancel label, options; returns the chosen option or null).
