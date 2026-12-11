@@ -116,7 +116,7 @@ public sealed partial class DeparturesViewModel
 
 			foreach (ServicePoint point in points)
 			{
-				ServicePoints.Add(new ServicePointRow(point));
+				ServicePoints.Add(new ServicePointRow(point) { Owner = this });
 			}
 
 			_servicePointsLoaded = true;
@@ -256,6 +256,7 @@ public sealed partial class DeparturesViewModel
 				Lines.Add(
 					new StopLineRow(line)
 					{
+						Owner = this,
 						IsWatched = WatchedLines.IsWatched(stop.ProviderId, line.Name)
 					});
 			}

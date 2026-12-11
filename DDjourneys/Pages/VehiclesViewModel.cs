@@ -15,6 +15,9 @@ namespace DDjourneys.Pages;
 /// <summary>One vehicle on the live list; updated in place as new positions arrive.</summary>
 public sealed partial class VehicleRow : ObservableObject
 {
+	/// <summary>The page view model whose commands the row's buttons run (bound directly: no ancestor lookup per row).</summary>
+	public VehiclesViewModel? Owner { get; init; }
+
 	public VehicleRow(LiveVehicle vehicle)
 	{
 		ArgumentNullException.ThrowIfNull(vehicle);
@@ -902,7 +905,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 			return;
 		}
 
-		row = new VehicleRow(vehicle);
+		row = new VehicleRow(vehicle) { Owner = this };
 		_byKey[row.Key] = row;
 		Rows.Add(row);
 	}
@@ -923,7 +926,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 			return;
 		}
 
-		row = new VehicleRow(vehicle);
+		row = new VehicleRow(vehicle) { Owner = this };
 		_byKey[row.Key] = row;
 
 		// Keep the list ordered by line, then run, so rows do not jump around.

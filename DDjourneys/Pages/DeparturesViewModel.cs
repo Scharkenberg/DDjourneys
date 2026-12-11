@@ -442,8 +442,21 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 	{
 		get;
 
-		private set => SetProperty(ref field, value);
+		private set
+		{
+			if (SetProperty(ref field, value))
+			{
+				OnPropertyChanged(nameof(ShownLines));
+			}
+		}
 	}
+
+	/// <summary>
+	/// The line rows the section builds: none while it is folded. The lines load with every stop (the filter chips need
+	/// them), and a bound list builds all its rows whether or not they are visible.
+	/// </summary>
+	public ObservableCollection<StopLineRow>? ShownLines =>
+		ShowLines ? Lines : null;
 
 	public bool HasLines =>
 		Lines.Count > 0;
@@ -892,7 +905,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 			// then reaches the stops that matter.
 			foreach (NearbyStop stop in found.OrderBy(stop => stop.DistanceMeters))
 			{
-				Nearby.Add(new NearbyRow(stop));
+				Nearby.Add(new NearbyRow(stop) { Owner = this });
 			}
 
 			OnPropertyChanged(nameof(HasNearby));
@@ -988,7 +1001,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 		// The board is refreshed every half minute and hardly changes: rows that show the same stay as they are.
 		List<DepartureRow> board =
 			[.. BoardFilter.Apply(_current, _selectedLines, ShowCancelled)
-				.Select(departure => new DepartureRow(departure))];
+				.Select(departure => new DepartureRow(departure) { Owner = this })];
 
 		CollectionSync.Merge(
 			Rows,

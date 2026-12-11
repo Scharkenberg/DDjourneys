@@ -1242,6 +1242,11 @@ public sealed partial class JourneyViewModel :
 			if (row is LegRow leg)
 			{
 				leg.CanSwapRide = HasLegAlternatives;
+				leg.Owner = this;
+			}
+			else if (row is OnDemandRow onDemand)
+			{
+				onDemand.Owner = this;
 			}
 
 			Rows.Add(row);

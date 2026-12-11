@@ -95,6 +95,7 @@ public sealed partial class JourneyViewModel
 				.Select(
 					fare => new FareRow
 					{
+						Owner = this,
 						Name =
 							NameOf(
 								fare),
@@ -143,6 +144,7 @@ public sealed partial class JourneyViewModel
 			fareRows.Add(
 				new FareRow
 				{
+					Owner = this,
 					Name = ticket.BahnCard25,
 
 					PriceText =

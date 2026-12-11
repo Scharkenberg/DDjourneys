@@ -49,6 +49,7 @@ public static class Motion
 
 	private static readonly ConditionalWeakTable<VisualElement, object> Breathing = [];
 	private static readonly ConditionalWeakTable<VisualElement, Quiet> Quiets = [];
+	private static readonly ConditionalWeakTable<ItemsView, Quiet> Lists = [];
 
 	/// <summary>The app setting, and the OS: "remove animations" always wins.</summary>
 	public static bool Enabled
@@ -242,7 +243,7 @@ public static class Motion
 
 	private static void EnterLoaded(object? sender, EventArgs e)
 	{
-		if (!Enabled || sender is not VisualElement view || !Seen.TryAdd(view, Marker) || IsQuiet)
+		if (!Enabled || sender is not VisualElement view || !Seen.TryAdd(view, Marker) || IsQuiet || InScrollingList(view))
 		{
 			return;
 		}
@@ -397,6 +398,34 @@ public static class Motion
 		view.Loaded += (_, _) => quiet.Until = Environment.TickCount64 + 700;
 
 		return quiet;
+	}
+
+	/// <summary>
+	/// Whether the view is an item of a list that is being scrolled: cards that scroll into view appear in place. A rise
+	/// per card while the finger flings the list looks restless and costs three animations per new cell; a list that
+	/// fills or grows (new results, earlier/later) still rises.
+	/// </summary>
+	private static bool InScrollingList(VisualElement view)
+	{
+		for (Element? parent = view.Parent; parent is not null and not Page; parent = parent.Parent)
+		{
+			if (parent is ItemsView list)
+			{
+				Quiet scrolled =
+					Lists.GetValue(
+						list,
+						static target =>
+						{
+							var stamp = new Quiet { Until = 0 };
+							target.Scrolled += (_, _) => stamp.Until = Environment.TickCount64 + 400;
+							return stamp;
+						});
+
+				return Environment.TickCount64 < scrolled.Until;
+			}
+		}
+
+		return false;
 	}
 
 	/// <summary>Position among the visible siblings of the same layout (0 for anything not in a layout).</summary>

@@ -58,23 +58,18 @@
 						WidthRequest="4"
 						Color="{Binding RailBottom}" />
 
-					<Grid
+					<!--  The node: one ring (a 4 dp stroke around the page colour), one native view instead of three  -->
+					<Border
 						Grid.RowSpan="2"
 						Margin="0,7,0,0"
-						HeightRequest="18"
+						HorizontalOptions="Center"
 						VerticalOptions="Start"
-						WidthRequest="18">
-
-						<BoxView CornerRadius="9" Color="{Binding NodeColor}" />
-
-						<BoxView
-							CornerRadius="5"
-							HeightRequest="10"
-							HorizontalOptions="Center"
-							VerticalOptions="Center"
-							WidthRequest="10"
-							Color="{DynamicResource Surface}" />
-					</Grid>
+						BackgroundColor="{DynamicResource Surface}"
+						HeightRequest="18"
+						Stroke="{Binding NodeColor}"
+						StrokeShape="RoundRectangle 9"
+						StrokeThickness="4"
+						WidthRequest="18" />
 				</Grid>
 
 				<VerticalStackLayout
@@ -119,22 +114,20 @@
 					<controls:OccupancyIndicator IsVisible="{Binding HasOccupancy}" Level="{Binding Occupancy}" />
 				</VerticalStackLayout>
 
-				<Grid Grid.Column="1">
-
-					<BoxView
-						HorizontalOptions="Center"
-						WidthRequest="4"
-						Color="{Binding RailBottom}" />
-
-					<BoxView
-						Margin="0,8,0,0"
-						CornerRadius="5"
-						HeightRequest="10"
-						HorizontalOptions="Center"
-						VerticalOptions="Start"
-						WidthRequest="10"
-						Color="{Binding RailBottom}" />
-				</Grid>
+				<BoxView
+					Grid.Column="1"
+					HorizontalOptions="Center"
+					WidthRequest="4"
+					Color="{Binding RailBottom}" />
+				<BoxView
+					Grid.Column="1"
+					Margin="0,8,0,0"
+					CornerRadius="5"
+					HeightRequest="10"
+					HorizontalOptions="Center"
+					VerticalOptions="Start"
+					WidthRequest="10"
+					Color="{Binding RailBottom}" />
 
 				<VerticalStackLayout
 					Grid.Column="2"
@@ -175,13 +168,11 @@
 				Loaded="RowLoaded"
 				SemanticProperties.Description="{Binding Description}">
 
-				<Grid Grid.Column="1">
-
-					<BoxView
-						HorizontalOptions="Center"
-						WidthRequest="4"
-						Color="{Binding RailBottom}" />
-				</Grid>
+				<BoxView
+					Grid.Column="1"
+					HorizontalOptions="Center"
+					WidthRequest="4"
+					Color="{Binding RailBottom}" />
 
 				<VerticalStackLayout
 					Grid.Column="2"
@@ -279,7 +270,7 @@
 							StrokeShape="RoundRectangle 6"
 							StrokeThickness="0">
 							<controls:IconButton
-								Command="{Binding Source={RelativeSource AncestorType={x:Type local:JourneyViewModel}}, x:DataType=local:JourneyViewModel, Path=ShowLiveCommand}"
+								Command="{Binding Owner.ShowLiveCommand}"
 								CommandParameter="{Binding .}"
 								Glyph="MapPin"
 								SemanticProperties.Description="{localization:Tr Extras.LiveShow}"
@@ -290,7 +281,7 @@
 						<Button
 							Padding="14,0"
 							support:Dense.MinHeight="{StaticResource HitButton}"
-							Command="{Binding Source={RelativeSource AncestorType={x:Type local:JourneyViewModel}}, x:DataType=local:JourneyViewModel, Path=LegEarlierCommand}"
+							Command="{Binding Owner.LegEarlierCommand}"
 							CommandParameter="{Binding .}"
 							FontSize="{DynamicResource FontCaption}"
 							IsVisible="{Binding CanSwapRide}"
@@ -301,7 +292,7 @@
 						<Button
 							Padding="14,0"
 							support:Dense.MinHeight="{StaticResource HitButton}"
-							Command="{Binding Source={RelativeSource AncestorType={x:Type local:JourneyViewModel}}, x:DataType=local:JourneyViewModel, Path=LegLaterCommand}"
+							Command="{Binding Owner.LegLaterCommand}"
 							CommandParameter="{Binding .}"
 							FontSize="{DynamicResource FontCaption}"
 							IsVisible="{Binding CanSwapRide}"
@@ -351,13 +342,11 @@
 				Loaded="RowLoaded"
 				SemanticProperties.Description="{Binding Description}">
 
-				<Grid Grid.Column="1">
-
-					<BoxView
-						HorizontalOptions="Center"
-						WidthRequest="4"
-						Color="{Binding RailBottom}" />
-				</Grid>
+				<BoxView
+					Grid.Column="1"
+					HorizontalOptions="Center"
+					WidthRequest="4"
+					Color="{Binding RailBottom}" />
 
 				<VerticalStackLayout
 					Grid.Column="2"
@@ -407,13 +396,11 @@
 				Loaded="RowLoaded"
 				SemanticProperties.Description="{Binding Description}">
 
-				<Grid Grid.Column="1">
-
-					<BoxView
-						HorizontalOptions="Center"
-						WidthRequest="4"
-						Color="{Binding RailBottom}" />
-				</Grid>
+				<BoxView
+					Grid.Column="1"
+					HorizontalOptions="Center"
+					WidthRequest="4"
+					Color="{Binding RailBottom}" />
 
 				<VerticalStackLayout
 					Grid.Column="2"
@@ -442,7 +429,7 @@
 						</HorizontalStackLayout>
 						<Border.GestureRecognizers>
 							<TapGestureRecognizer
-								Command="{Binding Source={RelativeSource AncestorType={x:Type local:JourneyViewModel}}, x:DataType=local:JourneyViewModel, Path=OpenBookingCommand}"
+								Command="{Binding Owner.OpenBookingCommand}"
 								CommandParameter="{Binding .}" />
 						</Border.GestureRecognizers>
 					</Border>
@@ -521,22 +508,17 @@
 						WidthRequest="4"
 						Color="{Binding RailTop}" />
 
-					<Grid
+					<!--  The node: one ring (a 4 dp stroke around the page colour), one native view instead of three  -->
+					<Border
 						Grid.Row="1"
-						HeightRequest="18"
+						HorizontalOptions="Center"
 						VerticalOptions="Center"
-						WidthRequest="18">
-
-						<BoxView CornerRadius="9" Color="{Binding NodeColor}" />
-
-						<BoxView
-							CornerRadius="5"
-							HeightRequest="10"
-							HorizontalOptions="Center"
-							VerticalOptions="Center"
-							WidthRequest="10"
-							Color="{DynamicResource Surface}" />
-					</Grid>
+						BackgroundColor="{DynamicResource Surface}"
+						HeightRequest="18"
+						Stroke="{Binding NodeColor}"
+						StrokeShape="RoundRectangle 9"
+						StrokeThickness="4"
+						WidthRequest="18" />
 
 					<BoxView
 						Grid.Row="2"
@@ -650,13 +632,11 @@
 				Loaded="RowLoaded"
 				SemanticProperties.Description="{Binding Description}">
 
-				<Grid Grid.Column="1">
-
-					<BoxView
-						HorizontalOptions="Center"
-						WidthRequest="4"
-						Color="{Binding RailBottom}" />
-				</Grid>
+				<BoxView
+					Grid.Column="1"
+					HorizontalOptions="Center"
+					WidthRequest="4"
+					Color="{Binding RailBottom}" />
 
 				<controls:NoticeCard
 					Grid.Column="2"
@@ -922,7 +902,7 @@
 											<controls:IconButton
 												Grid.Column="2"
 												Color="{DynamicResource InkMuted}"
-												Command="{Binding Source={RelativeSource AncestorType={x:Type local:JourneyViewModel}}, x:DataType=local:JourneyViewModel, Path=OpenFareCommand}"
+												Command="{Binding Owner.OpenFareCommand}"
 												CommandParameter="{Binding .}"
 												Glyph="External"
 												IsVisible="{Binding HasLink}"

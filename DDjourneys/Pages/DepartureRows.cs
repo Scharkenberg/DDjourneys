@@ -17,6 +17,9 @@ public sealed record DepartureRow(
 	Departure Departure) : System.ComponentModel.INotifyPropertyChanged
 {
 	public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+
+	/// <summary>The page view model whose commands the row's buttons run (bound directly: no ancestor lookup per row).</summary>
+	public DeparturesViewModel? Owner { get; init; }
 	public string LineText =>
 		string.IsNullOrWhiteSpace(Departure.Line.Name)
 			? Format.TransportMode(Departure.Line.Mode)
@@ -44,10 +47,12 @@ public sealed record DepartureRow(
 		_in = now;
 
 		PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(InText)));
+		PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(SubText)));
 
 		if (had != (now is not null))
 		{
 			PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(HasIn)));
+			PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(HasSubText)));
 		}
 	}
 
@@ -121,6 +126,18 @@ public sealed record DepartureRow(
 
 	public bool HasIn =>
 		_in is not null;
+
+	/// <summary>The delay and the countdown under the time, in one caption (one native view instead of two per row).</summary>
+	public string? SubText =>
+		(DelayText, _in) switch
+		{
+			({ } delay, { } countdown) => delay + "\n" + countdown,
+			({ } delay, null) => delay,
+			(null, var countdown) => countdown
+		};
+
+	public bool HasSubText =>
+		HasDelay || HasIn;
 
 	public string? PlatformText
 	{
@@ -210,6 +227,9 @@ public sealed record NearbyPreview(Departure Departure)
 public sealed partial class NearbyRow(
 	NearbyStop nearby) : ObservableObject
 {
+	/// <summary>The page view model whose commands the row's buttons run (bound directly: no ancestor lookup per row).</summary>
+	public DeparturesViewModel? Owner { get; init; }
+
 	public NearbyStop Nearby =>
 		nearby;
 
@@ -278,6 +298,9 @@ public sealed partial class NearbyRow(
 public sealed partial class StopLineRow(
 	StopLine line) : ObservableObject
 {
+	/// <summary>The page view model whose commands the row's buttons run (bound directly: no ancestor lookup per row).</summary>
+	public DeparturesViewModel? Owner { get; init; }
+
 	public StopLine Line =>
 		line;
 
@@ -405,6 +428,9 @@ public sealed record AccessRow(
 public sealed record ServicePointRow(
 	ServicePoint Point)
 {
+	/// <summary>The page view model whose commands the row's buttons run (bound directly: no ancestor lookup per row).</summary>
+	public DeparturesViewModel? Owner { get; init; }
+
 	public string Name =>
 		Point.Name;
 

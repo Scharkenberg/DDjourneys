@@ -87,7 +87,7 @@
 
 				<Grid.GestureRecognizers>
 					<TapGestureRecognizer
-						Command="{Binding Source={RelativeSource AncestorType={x:Type local:DisruptionsViewModel}}, x:DataType=local:DisruptionsViewModel, Path=OpenCommand}"
+						Command="{Binding Owner.OpenCommand}"
 						CommandParameter="{Binding .}" />
 				</Grid.GestureRecognizers>
 			</Grid>

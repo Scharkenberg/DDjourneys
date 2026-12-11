@@ -13,12 +13,16 @@ internal readonly record struct FoldLayout(bool Vertical, double Offset, double 
 /// <summary>
 /// The pane frame of a <see cref="PanePage"/>: any number of panes (up to <see cref="PaneRules.MaxPanes"/>) side by side.
 /// <para>
+/// The frame is one plain grid and the panes are its children: they only ever change cell, never parent (a view handed
+/// to another parent breaks native layout on Windows). Columns follow the width alone, so any wide window - a tablet, a
+/// desktop, a phone turned sideways - gets its columns without fold machinery.
+/// </para>
+/// <para>
 /// Fold awareness comes from MAUI's <see cref="TwoPaneView"/> (Microsoft.Maui.Controls.Foldable, Jetpack WindowManager on
-/// Android), which this frame is. It is configured to split only when the window spans a fold, and then lays out its own
-/// three rows and columns around the fold, relative to this frame; the frame reads them after each measure
-/// (<see cref="Fold"/>). Its two pane containers stay empty, because a view handed between them would change its parent
-/// (which breaks native layout on Windows). The panes live in one grid of their own (<see cref="Strip"/>) spanning the
-/// frame: they only ever change cell, never parent.
+/// Android), and only on a device that can fold (<see cref="CanFold"/>): there an empty TwoPaneView spans the frame as a
+/// probe, configured to split only across a fold, and lays out its own three rows and columns around the fold; the frame
+/// reads them after each measure (<see cref="Fold"/>). Everywhere else no TwoPaneView exists, which saves its layers
+/// and its window listener on every page.
 /// </para>
 /// <para>
 /// No fold: equal columns. A vertical fold: the panes are split between the two sides, each side as many as fit (at least
@@ -27,9 +31,9 @@ internal readonly record struct FoldLayout(bool Vertical, double Offset, double 
 /// (tabletop): the deepest pane above it, the others in columns below it, where the hands are.
 /// </para>
 /// </summary>
-internal sealed partial class PaneFrame : TwoPaneView
+internal sealed partial class PaneFrame : Grid
 {
-	private readonly Grid _strip;
+	private readonly TwoPaneView? _probe;
 	private readonly List<BoxView> _lines = [];
 	private IReadOnlyList<View> _visible = [];
 	private string? _shape;
@@ -40,38 +44,55 @@ internal sealed partial class PaneFrame : TwoPaneView
 	public PaneFrame()
 	{
 		IsClippedToBounds = true;
+		ColumnSpacing = 0;
+		RowSpacing = 0;
 
 		// The frame is the page's direct content: it keeps everything out of the status and navigation bars itself,
 		// from the first layout on (nested layouts only picked the insets up after a later re-layout).
 		SafeAreaEdges = SafeAreaEdges.Container;
 
-		// Split only across a fold; one screen is never split by TwoPaneView itself.
-		MinWideModeWidth = double.MaxValue;
-		MinTallModeHeight = double.MaxValue;
-		WideModeConfiguration = TwoPaneViewWideModeConfiguration.LeftRight;
-		TallModeConfiguration = TwoPaneViewTallModeConfiguration.TopBottom;
+		if (CanFold)
+		{
+			_probe =
+				new TwoPaneView
+				{
+					// Split only across a fold; one screen is never split by TwoPaneView itself.
+					MinWideModeWidth = double.MaxValue,
+					MinTallModeHeight = double.MaxValue,
+					WideModeConfiguration = TwoPaneViewWideModeConfiguration.LeftRight,
+					TallModeConfiguration = TwoPaneViewTallModeConfiguration.TopBottom,
+					InputTransparent = true,
+					CascadeInputTransparent = true,
+					SafeAreaEdges = SafeAreaEdges.None,
+					ZIndex = -1
+				};
 
-		_strip =
-			new Grid
-			{
-				ColumnSpacing = 0,
-				RowSpacing = 0,
-				SafeAreaEdges = SafeAreaEdges.None,
-				ZIndex = 1
-			};
-
-		Children.Add(_strip);
-		SetRowSpan(_strip as IView, 3);
-		SetColumnSpan(_strip as IView, 3);
+			Children.Add(_probe);
+		}
 
 		// Absolute columns on a fold follow the width.
-		_strip.SizeChanged += (_, _) => Relayout();
+		SizeChanged += (_, _) => Relayout();
 	}
 
-	/// <summary>The one parent of every pane of the page.</summary>
-	public Grid Strip => _strip;
+	/// <summary>
+	/// Whether the device can fold, so the frame needs the fold probe: Android's hinge-angle sensor feature (every
+	/// foldable with a hinge declares it). Windows has no folds in MAUI's foldable support.
+	/// </summary>
+	public static bool CanFold { get; } = DetectFold();
 
-	/// <summary>The fold as TwoPaneView placed it in this frame, or <see cref="FoldLayout.None"/>.</summary>
+	private static bool DetectFold()
+	{
+#if ANDROID
+		return Android.App.Application.Context.PackageManager?.HasSystemFeature("android.hardware.sensor.hinge_angle") == true;
+#else
+		return false;
+#endif
+	}
+
+	/// <summary>The one parent of every pane of the page: the frame itself.</summary>
+	public Grid Strip => this;
+
+	/// <summary>The fold as the TwoPaneView probe placed it in this frame, or <see cref="FoldLayout.None"/>.</summary>
 	public FoldLayout Fold { get; private set; } = FoldLayout.None;
 
 	/// <summary>A fold appeared, moved or went (raised after the layout pass).</summary>
@@ -124,7 +145,7 @@ internal sealed partial class PaneFrame : TwoPaneView
 			return 0;
 		}
 
-		double width = _strip.Width > 0 ? _strip.Width : Width;
+		double width = Width;
 
 		return _leftsRelative ? _lefts[index] * width : _lefts[index];
 	}
@@ -133,7 +154,12 @@ internal sealed partial class PaneFrame : TwoPaneView
 	{
 		Size size = base.MeasureOverride(widthConstraint, heightConstraint);
 
-		FoldLayout fold = ReadFold();
+		if (_probe is null)
+		{
+			return size;
+		}
+
+		FoldLayout fold = ReadFold(_probe);
 
 		if (fold != Fold)
 		{
@@ -153,22 +179,22 @@ internal sealed partial class PaneFrame : TwoPaneView
 	}
 
 	/// <summary>TwoPaneView only leaves single-pane mode across a fold, and then sizes its rows or columns around it.</summary>
-	private FoldLayout ReadFold()
+	private static FoldLayout ReadFold(TwoPaneView probe)
 	{
-		if (Mode == TwoPaneViewMode.Wide
-			&& ColumnDefinitions.Count == 3
-			&& ColumnDefinitions[0].Width.IsAbsolute
-			&& ColumnDefinitions[1].Width.IsAbsolute)
+		if (probe.Mode == TwoPaneViewMode.Wide
+			&& probe.ColumnDefinitions.Count == 3
+			&& probe.ColumnDefinitions[0].Width.IsAbsolute
+			&& probe.ColumnDefinitions[1].Width.IsAbsolute)
 		{
-			return new FoldLayout(true, ColumnDefinitions[0].Width.Value, ColumnDefinitions[1].Width.Value);
+			return new FoldLayout(true, probe.ColumnDefinitions[0].Width.Value, probe.ColumnDefinitions[1].Width.Value);
 		}
 
-		if (Mode == TwoPaneViewMode.Tall
-			&& RowDefinitions.Count == 3
-			&& RowDefinitions[0].Height.IsAbsolute
-			&& RowDefinitions[1].Height.IsAbsolute)
+		if (probe.Mode == TwoPaneViewMode.Tall
+			&& probe.RowDefinitions.Count == 3
+			&& probe.RowDefinitions[0].Height.IsAbsolute
+			&& probe.RowDefinitions[1].Height.IsAbsolute)
 		{
-			return new FoldLayout(false, RowDefinitions[0].Height.Value, RowDefinitions[1].Height.Value);
+			return new FoldLayout(false, probe.RowDefinitions[0].Height.Value, probe.RowDefinitions[1].Height.Value);
 		}
 
 		return FoldLayout.None;
@@ -184,7 +210,7 @@ internal sealed partial class PaneFrame : TwoPaneView
 			return;
 		}
 
-		double width = _strip.Width > 0 ? _strip.Width : Width;
+		double width = Width;
 		FoldLayout fold = Fold;
 		bool tall = count >= 2 && fold.Exists && !fold.Vertical;
 		bool atFold = count >= 2 && fold.Exists && fold.Vertical && width > fold.Offset + fold.Gap;
@@ -311,8 +337,15 @@ internal sealed partial class PaneFrame : TwoPaneView
 			rows.Add(new RowDefinition(GridLength.Star));
 		}
 
-		_strip.ColumnDefinitions = columns;
-		_strip.RowDefinitions = rows;
+		ColumnDefinitions = columns;
+		RowDefinitions = rows;
+
+		if (_probe is not null)
+		{
+			// The probe spans the whole frame, whatever the shape, so its fold is the frame's fold.
+			Grid.SetRowSpan(_probe, rows.Count);
+			Grid.SetColumnSpan(_probe, columns.Count);
+		}
 		_cells = cells;
 		_lefts = lefts;
 
@@ -329,7 +362,7 @@ internal sealed partial class PaneFrame : TwoPaneView
 		{
 			var line = new BoxView { InputTransparent = true, ZIndex = 2 };
 			line.SetDynamicResource(BoxView.ColorProperty, "Outline");
-			_strip.Add(line);
+			Add(line);
 			_lines.Add(line);
 		}
 
@@ -347,7 +380,7 @@ internal sealed partial class PaneFrame : TwoPaneView
 
 			Grid.SetRow(line, row);
 			Grid.SetColumn(line, column);
-			Grid.SetColumnSpan(line, horizontal ? Math.Max(1, _strip.ColumnDefinitions.Count) : 1);
+			Grid.SetColumnSpan(line, horizontal ? Math.Max(1, ColumnDefinitions.Count) : 1);
 			line.WidthRequest = horizontal ? -1 : 1;
 			line.HeightRequest = horizontal ? 1 : -1;
 			line.HorizontalOptions = horizontal ? LayoutOptions.Fill : LayoutOptions.Start;

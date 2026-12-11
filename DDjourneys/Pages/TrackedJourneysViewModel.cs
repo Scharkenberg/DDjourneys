@@ -919,10 +919,13 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			CourseHint = strings.CourseNotYet,
 			DismissNoticeText = strings.DismissNotice,
 			HistoryTitle = strings.NoticeHistory,
+			// The history shows only in an expanded card: a folded one builds no rows for it.
 			History =
-				(List<HistoryRow>)
-				[.. (journey.Notices ?? [])
-					.Select(item => new HistoryRow(Format.TimeOrDash(item.Time), item.Text, item.IsProblem))],
+				expanded
+					? (List<HistoryRow>)
+					[.. (journey.Notices ?? [])
+						.Select(item => new HistoryRow(Format.TimeOrDash(item.Time), item.Text, item.IsProblem))]
+					: [],
 			DismissNoticeCommand = new AsyncCommand(() => _tracker.DismissNoticeAsync(journey.PlanId), null, ShowError),
 			ToggleCourseCommand = new Command(() => ToggleCourse(journey)),
 			ToggleExpandedCommand = new Command(() => ToggleExpanded(journey)),

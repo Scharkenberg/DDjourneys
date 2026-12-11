@@ -103,6 +103,9 @@ public sealed partial class IntermediateRow : TimelineRow
 /// </summary>
 public sealed partial class LegRow : TimelineRow
 {
+	/// <summary>The journey view model whose commands the row's buttons run (bound directly: no ancestor lookup per row).</summary>
+	public DDjourneys.Pages.JourneyViewModel? Owner { get; set; }
+
 	public required string LineText { get; init; }
 
 	/// <summary>The ride this row shows (the journey view model asks for alternatives to it).</summary>
@@ -382,6 +385,9 @@ public sealed partial class NoticeRow : TimelineRow
 /// <summary>One ticket the provider quotes for a journey: one compact line, the price on the right.</summary>
 public sealed class FareRow
 {
+	/// <summary>The journey view model whose commands the row's buttons run (bound directly: no ancestor lookup per row).</summary>
+	public DDjourneys.Pages.JourneyViewModel? Owner { get; init; }
+
 	public required string Name { get; init; }
 
 	public required string PriceText { get; init; }
@@ -422,6 +428,9 @@ public sealed class FareRow
 /// </summary>
 public sealed partial class OnDemandRow : TimelineRow
 {
+	/// <summary>The journey view model whose commands the row's buttons run (bound directly: no ancestor lookup per row).</summary>
+	public DDjourneys.Pages.JourneyViewModel? Owner { get; set; }
+
 	/// <summary>What the passenger has to do ("on demand: book this ride before it starts").</summary>
 	public required string Text { get; init; }
 

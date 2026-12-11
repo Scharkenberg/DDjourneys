@@ -42,6 +42,9 @@ public sealed record RouteLine(
 	SavedRoute? Saved,
 	RouteRow? Recent)
 {
+	/// <summary>The page view model whose commands the row's buttons run (bound directly: no ancestor lookup per row).</summary>
+	public PlanViewModel? Owner { get; init; }
+
 	public bool IsSaved =>
 		Saved is not null;
 
@@ -1166,14 +1169,14 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 		foreach (SavedRoute saved in _store.SavedRoutes)
 		{
-			RouteLines.Add(new RouteLine(saved.From, saved.To, saved, null));
+			RouteLines.Add(new RouteLine(saved.From, saved.To, saved, null) { Owner = this });
 		}
 
 		foreach (RoutePair route in shown)
 		{
 			var row = new RouteRow(route);
 
-			RouteLines.Add(new RouteLine(route.From, route.To, null, row));
+			RouteLines.Add(new RouteLine(route.From, route.To, null, row) { Owner = this });
 		}
 
 		CanExpandRoutes =

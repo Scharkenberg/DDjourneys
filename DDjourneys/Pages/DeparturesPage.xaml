@@ -263,7 +263,7 @@
 
 											<!--  Route changes: before the time, so the times stay in one column on the right  -->
 											<controls:IconButton
-												Command="{Binding Source={RelativeSource AncestorType={x:Type local:DeparturesViewModel}}, x:DataType=local:DeparturesViewModel, Path=OpenChangesCommand}"
+												Command="{Binding Owner.OpenChangesCommand}"
 												CommandParameter="{Binding .}"
 												Glyph="Warning"
 												IsVisible="{Binding HasChanges}"
@@ -277,20 +277,15 @@
 													TextDecorations="{Binding TextDecorations}" />
 												<Label
 													HorizontalTextAlignment="End"
-													IsVisible="{Binding HasDelay}"
+													IsVisible="{Binding HasSubText}"
 													StyleClass="Caption"
-													Text="{Binding DelayText}" />
-												<Label
-													HorizontalTextAlignment="End"
-													IsVisible="{Binding HasIn}"
-													StyleClass="Caption"
-													Text="{Binding InText}" />
+													Text="{Binding SubText}" />
 											</VerticalStackLayout>
 										</HorizontalStackLayout>
 
 										<Grid.GestureRecognizers>
 											<TapGestureRecognizer
-												Command="{Binding Source={RelativeSource AncestorType={x:Type local:DeparturesViewModel}}, x:DataType=local:DeparturesViewModel, Path=OpenRunCommand}"
+												Command="{Binding Owner.OpenRunCommand}"
 												CommandParameter="{Binding .}" />
 										</Grid.GestureRecognizers>
 									</Grid>
@@ -327,7 +322,7 @@
 												VerticalOptions="Center" />
 											<Grid.GestureRecognizers>
 												<TapGestureRecognizer
-													Command="{Binding Source={RelativeSource AncestorType={x:Type local:DeparturesViewModel}}, x:DataType=local:DeparturesViewModel, Path=SelectNearbyCommand}"
+													Command="{Binding Owner.SelectNearbyCommand}"
 													CommandParameter="{Binding .}" />
 											</Grid.GestureRecognizers>
 										</Grid>
@@ -370,7 +365,7 @@
 												</BindableLayout.ItemTemplate>
 											<HorizontalStackLayout.GestureRecognizers>
 												<TapGestureRecognizer
-													Command="{Binding Source={RelativeSource AncestorType={x:Type local:DeparturesViewModel}}, x:DataType=local:DeparturesViewModel, Path=ExpandNearbyCommand}"
+													Command="{Binding Owner.ExpandNearbyCommand}"
 													CommandParameter="{Binding .}" />
 											</HorizontalStackLayout.GestureRecognizers>
 										</HorizontalStackLayout>
@@ -411,7 +406,7 @@
 								IsExpanded="{Binding ShowLines}"
 								Summary="{Binding LinesSummary}"
 								Title="{localization:Tr Extras.LinesTitle}" />
-							<VerticalStackLayout BindableLayout.ItemsSource="{Binding Lines}" IsVisible="{Binding ShowLines}">
+							<VerticalStackLayout BindableLayout.ItemsSource="{Binding ShownLines}" IsVisible="{Binding ShowLines}">
 								<BindableLayout.ItemTemplate>
 									<DataTemplate x:DataType="local:StopLineRow">
 										<Grid RowDefinitions="Auto,Auto" RowSpacing="0">
@@ -445,7 +440,7 @@
 													Text="{Binding DirectionsText}" />
 												<controls:IconButton
 													Grid.Column="2"
-													Command="{Binding Source={RelativeSource AncestorType={x:Type local:DeparturesViewModel}}, x:DataType=local:DeparturesViewModel, Path=OpenLineMapCommand}"
+													Command="{Binding Owner.OpenLineMapCommand}"
 													CommandParameter="{Binding .}"
 													Glyph="Route"
 													SemanticProperties.Description="{localization:Tr Extras.RunWholeLine}"
@@ -453,7 +448,7 @@
 												<!--  B4: the star watches this line for disruptions  -->
 												<controls:IconButton
 													Grid.Column="3"
-													Command="{Binding Source={RelativeSource AncestorType={x:Type local:DeparturesViewModel}}, x:DataType=local:DeparturesViewModel, Path=ToggleWatchCommand}"
+													Command="{Binding Owner.ToggleWatchCommand}"
 													CommandParameter="{Binding .}"
 													Glyph="{Binding WatchStar}"
 													SemanticProperties.Description="{Binding WatchDescription}"
@@ -537,7 +532,7 @@
 														VerticalOptions="Start" />
 													<Grid.GestureRecognizers>
 														<TapGestureRecognizer
-															Command="{Binding Source={RelativeSource AncestorType={x:Type local:DeparturesViewModel}}, x:DataType=local:DeparturesViewModel, Path=OpenServicePointCommand}"
+															Command="{Binding Owner.OpenServicePointCommand}"
 															CommandParameter="{Binding .}" />
 													</Grid.GestureRecognizers>
 												</Grid>

@@ -72,12 +72,28 @@ public partial class JourneyPage : PanePage
 	/// </summary>
 	private void RowLoaded(object? sender, EventArgs e)
 	{
-		if (!Motion.Enabled || sender is not Grid grid || grid.BindingContext is not TimelineRow row)
+		// Only the stops a tap unfolds wave in. The rest of the timeline appears in place: a refresh or a new
+		// journey re-running the wave over every row looked restless and cost two animations per row.
+		if (!Motion.Enabled || sender is not Grid grid || grid.BindingContext is not IntermediateRow)
 		{
 			return;
 		}
 
-		int delay = Math.Min(row.Index, 12) * 40;
+		// The wave runs from the ride down: its position among the stops unfolded together.
+		int position = 0;
+
+		if (grid.Parent is Layout layout)
+		{
+			int index = layout.IndexOf(grid);
+
+			while (index - position - 1 >= 0
+				&& layout[index - position - 1] is BindableObject { BindingContext: IntermediateRow })
+			{
+				position++;
+			}
+		}
+
+		int delay = Math.Min(position, 8) * 30;
 
 		foreach (IView child in grid.Children.ToArray())
 		{

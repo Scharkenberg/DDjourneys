@@ -28,6 +28,9 @@ public sealed record DisruptionLineRow(
 /// </summary>
 public sealed partial class DisruptionRow : ObservableObject
 {
+	/// <summary>The page view model whose commands the row's buttons run (bound directly: no ancestor lookup per row).</summary>
+	public DisruptionsViewModel? Owner { get; init; }
+
 	private const int ExcerptLength = 160;
 
 	private readonly Disruption? _change;
@@ -469,7 +472,7 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 				(List<DisruptionRow>)[.. _changes
 						.Where(change => change.IsActiveAt(now)
 							&& watched.Any(name => LineDisruptions.AffectsLine(change, name)))
-						.Select(change => new DisruptionRow(change))];
+						.Select(change => new DisruptionRow(change) { Owner = this })];
 
 		YourLinesMessage =
 				watched.Count == 0
@@ -522,9 +525,9 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 			DisruptionRow[] entries =
 				[
 					.. names.Length == 0 && _only.Count == 0
-						? _banners.Select(banner => new DisruptionRow(banner))
+						? _banners.Select(banner => new DisruptionRow(banner) { Owner = this })
 						: [],
-					.. shown.Select(change => new DisruptionRow(change))
+					.. shown.Select(change => new DisruptionRow(change) { Owner = this })
 				];
 
 			Rows.Clear();
