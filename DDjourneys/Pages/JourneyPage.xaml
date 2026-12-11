@@ -44,7 +44,9 @@
 						Text="{Binding DelayText}" />
 				</VerticalStackLayout>
 
-				<Grid Grid.Column="1" RowDefinitions="16,*">
+				<!--  The rails stop at the ring and the ring is hollow: nothing is drawn twice under it (a translucent
+				      card colour laid over itself showed as a dark dot, and the rail ran through the middle).  -->
+				<Grid Grid.Column="1" RowDefinitions="7,18,*" RowSpacing="0">
 
 					<BoxView
 						Grid.Row="0"
@@ -52,24 +54,22 @@
 						WidthRequest="4"
 						Color="{Binding RailTop}" />
 
-					<BoxView
+					<Border
 						Grid.Row="1"
 						HorizontalOptions="Center"
-						WidthRequest="4"
-						Color="{Binding RailBottom}" />
-
-					<!--  The node: one ring (a 4 dp stroke around the page colour), one native view instead of three  -->
-					<Border
-						Grid.RowSpan="2"
-						Margin="0,7,0,0"
-						HorizontalOptions="Center"
-						VerticalOptions="Start"
-						BackgroundColor="{DynamicResource Surface}"
+						VerticalOptions="Center"
+						BackgroundColor="Transparent"
 						HeightRequest="18"
 						Stroke="{Binding NodeColor}"
 						StrokeShape="RoundRectangle 9"
 						StrokeThickness="4"
 						WidthRequest="18" />
+
+					<BoxView
+						Grid.Row="2"
+						HorizontalOptions="Center"
+						WidthRequest="4"
+						Color="{Binding RailBottom}" />
 				</Grid>
 
 				<VerticalStackLayout
@@ -508,12 +508,12 @@
 						WidthRequest="4"
 						Color="{Binding RailTop}" />
 
-					<!--  The node: one ring (a 4 dp stroke around the page colour), one native view instead of three  -->
+					<!--  The node: a hollow ring between the two rails (see the stop row)  -->
 					<Border
 						Grid.Row="1"
 						HorizontalOptions="Center"
 						VerticalOptions="Center"
-						BackgroundColor="{DynamicResource Surface}"
+						BackgroundColor="Transparent"
 						HeightRequest="18"
 						Stroke="{Binding NodeColor}"
 						StrokeShape="RoundRectangle 9"

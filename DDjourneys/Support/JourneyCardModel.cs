@@ -193,6 +193,10 @@ public sealed partial class JourneyCardModel : ObservableObject
 	/// <summary>Why the journey cannot take place ("Not possible · Schweriner Straße is not served").</summary>
 	public string BlockText => _blockText;
 
+	/// <summary>The reason row of a detailed card: only when there is a reason (an empty label still takes a line).</summary>
+	public bool HasBlockRow =>
+		Detailed && !string.IsNullOrEmpty(_blockText);
+
 	public string NoticesText => _noticesText;
 	public bool HasNotices { get; }
 
@@ -375,6 +379,7 @@ private static string BikeChipText(
 				: string.Empty);
 
 		OnPropertyChanged(nameof(BlockText));
+		OnPropertyChanged(nameof(HasBlockRow));
 		OnPropertyChanged(nameof(TransfersText));
 		OnPropertyChanged(nameof(Chips));
 		OnPropertyChanged(nameof(NoticesText));

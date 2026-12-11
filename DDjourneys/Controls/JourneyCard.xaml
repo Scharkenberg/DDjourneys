@@ -230,7 +230,7 @@
 
 			<!--  Cannot take place: own row, so a long reason can wrap  -->
 			<Label
-				IsVisible="{Binding Detailed}"
+				IsVisible="{Binding HasBlockRow}"
 				LineBreakMode="WordWrap"
 				StyleClass="Cancelled"
 				Text="{Binding BlockText}" />

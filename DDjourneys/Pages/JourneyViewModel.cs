@@ -1144,6 +1144,8 @@ public sealed partial class JourneyViewModel :
 			{
 				Passenger = _settings.Passenger,
 				Simple = _settings.SimpleCards,
+				// The page header already names start and destination: the card does not repeat them.
+				ShowEndpoints = false,
 				MapCommand = OpenMapCommand,
 				Actions = Actions
 			};
