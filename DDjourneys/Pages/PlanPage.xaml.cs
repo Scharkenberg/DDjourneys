@@ -80,6 +80,9 @@ public partial class PlanPage : PanePage, IQueryAttributable
 		base.OnAppearing();
 
 		_vm.Refresh();
+		_vm.FollowClock();
+		_clock ??= CreateClock();
+		_clock.Start();
 		Motion.EnterPage(this);
 
 		if (!_startHandled)
@@ -88,6 +91,31 @@ public partial class PlanPage : PanePage, IQueryAttributable
 
 			_ = StartInputModeAsync();
 		}
+	}
+
+	protected override void OnDisappearing()
+	{
+		base.OnDisappearing();
+
+		_clock?.Stop();
+	}
+
+	private IDispatcherTimer? _clock;
+
+	/// <summary>The planner's time follows the clock once the clock overtakes it (<see cref="PlanViewModel.FollowClock"/>).</summary>
+	private IDispatcherTimer CreateClock()
+	{
+		IDispatcherTimer timer = Dispatcher.CreateTimer();
+		timer.Interval = TimeSpan.FromSeconds(10);
+		timer.Tick += (_, _) =>
+		{
+			if (AppVisibility.IsShown)
+			{
+				_vm.FollowClock();
+			}
+		};
+
+		return timer;
 	}
 
 	/// <summary>Once per start of the app, not each time the planner shows again.</summary>

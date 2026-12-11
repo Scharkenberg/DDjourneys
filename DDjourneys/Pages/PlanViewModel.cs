@@ -102,6 +102,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	private readonly NetworkService _network;
 
 	private DateTime _when;
+	private DateTime _clockSeen = Minute(Format.NowLocal());
 	private bool _syncing;
 	private bool _isLocating;
 
@@ -991,6 +992,47 @@ public sealed partial class PlanViewModel : DisposableViewModel
 				? now
 				: next);
 	}
+
+	/// <summary>
+	/// Called every few seconds while the planner is shown: "now" follows the clock, and a chosen time
+	/// follows it once the clock overtakes it. A time that was already past when it was chosen stays.
+	/// </summary>
+	public void FollowClock()
+	{
+		DateTime now =
+			Format.NowLocal();
+
+		DateTime minute =
+			Minute(now);
+
+		DateTime seen =
+			_clockSeen;
+
+		_clockSeen =
+			minute;
+
+		if (_when >= minute)
+		{
+			return;
+		}
+
+		if (IsNow
+			|| _when >= seen)
+		{
+			Apply(now);
+		}
+	}
+
+	private static DateTime Minute(
+		DateTime value) =>
+		new(
+			value.Year,
+			value.Month,
+			value.Day,
+			value.Hour,
+			value.Minute,
+			0,
+			value.Kind);
 
 	private void SetNow()
 	{
