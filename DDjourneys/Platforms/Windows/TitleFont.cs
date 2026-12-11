@@ -44,7 +44,7 @@ internal static class TitleFont
 
 	private static void Walk(DependencyObject element, FontFamily family)
 	{
-		if (element is TextBlock { Name: "title", Parent: Border { Name: "textBlockBorder" } } title)
+		if (element is TextBlock { Name: "title", Parent: Microsoft.UI.Xaml.Controls.Border { Name: "textBlockBorder" } } title)
 		{
 			if (!ReferenceEquals(title.FontFamily, family))
 			{
