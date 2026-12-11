@@ -126,7 +126,7 @@
 					</VisualState>
 					<VisualState x:Name="Pressed">
 						<VisualState.Setters>
-							<Setter Property="Scale" Value="0.97" />
+							<Setter Property="Opacity" Value="0.72" />
 						</VisualState.Setters>
 					</VisualState>
 					<!--  Disabled colours: Themed.Disabled* (explicit colours; opacity would wash the label out)  -->

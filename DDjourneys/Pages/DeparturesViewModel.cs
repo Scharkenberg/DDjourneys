@@ -814,6 +814,8 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 						CultureInfo.CurrentCulture,
 						_localization.CurrentStrings.Departures.CachedBoard,
 						Format.Time(cached.Fetched));
+
+				UpdatedText = string.Empty;
 			}
 			else if (!silent || Rows.Count == 0)
 			{
@@ -885,7 +887,9 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 		RebuildRows();
 		RebuildLineChips();
 
-		Message =
+		// The stamp goes into the "updated" line under the board: a message above the board would push it down
+		// when it comes and up when it goes (nothing may move vertically while the page settles).
+		UpdatedText =
 			string.Format(
 				CultureInfo.CurrentCulture,
 				_localization.CurrentStrings.Departures.CachedBoardUpdating,

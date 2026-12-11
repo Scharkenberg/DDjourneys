@@ -477,12 +477,19 @@ public static class Motion
 
 		double rest = view.Opacity > 0 ? view.Opacity : 1;
 
+		// Owner's rule: nothing moves vertically during any animation (titles and headers above all). A rise and a
+		// scale (which moves the top edge too) are dropped here, in the one building block, so every entrance,
+		// reveal, cascade and pop is a fade - or a horizontal slide where one was asked for (fromY and fromScale
+		// are kept in the signature for the callers' intent and ignored).
+		_ = fromY;
+		_ = fromScale;
+
 		try
 		{
 			view.Opacity = 0;
 			view.TranslationX = fromX;
-			view.TranslationY = fromY;
-			view.Scale = fromScale;
+			view.TranslationY = 0;
+			view.Scale = 1;
 
 			if (delayMs > 0)
 			{
@@ -494,22 +501,15 @@ public static class Motion
 				return; // left the screen meanwhile; the finally block restores it
 			}
 
-			// A scale that is barely one (the 2-3 % of a rise) is not seen but costs a third animation and a
-			// redraw at a new size per frame: only a real zoom is animated.
-			if (fromScale >= 0.95)
+			if (fromX == 0)
 			{
-				view.Scale = 1;
-
-				await Task.WhenAll(
-					view.FadeToAsync(rest, (uint)(duration * 0.7), Easing.CubicOut),
-					view.TranslateToAsync(0, 0, duration, curve));
+				await view.FadeToAsync(rest, (uint)(duration * 0.7), Easing.CubicOut);
 			}
 			else
 			{
 				await Task.WhenAll(
 					view.FadeToAsync(rest, (uint)(duration * 0.7), Easing.CubicOut),
-					view.TranslateToAsync(0, 0, duration, curve),
-					view.ScaleToAsync(1, duration, curve));
+					view.TranslateToAsync(0, 0, duration, curve));
 			}
 		}
 		catch (Exception ex)
@@ -641,13 +641,9 @@ public static class Motion
 
 		try
 		{
+			// Dips and comes back in place: a changed time never jumps up or down.
 			await view.FadeToAsync(rest * 0.2, 70, Easing.CubicIn);
-
-			view.TranslationY = 8;
-
-			await Task.WhenAll(
-				view.FadeToAsync(rest, 260, Easing.CubicOut),
-				view.TranslateToAsync(0, 0, 320, Curves.Decelerate));
+			await view.FadeToAsync(rest, 260, Easing.CubicOut);
 		}
 		catch (Exception ex)
 		{
@@ -778,10 +774,18 @@ public static class Motion
 			return;
 		}
 
+		// A state-layer dip (Material/Fluent pressed state), never a scale: a shrinking card moves its title.
+		if (!Playing.TryAdd(view, Marker))
+		{
+			return;
+		}
+
+		double rest = view.Opacity > 0 ? view.Opacity : 1;
+
 		try
 		{
-			await view.ScaleToAsync(0.96, 70, Easing.CubicOut);
-			await view.ScaleToAsync(1, 280, Curves.Settle);
+			await view.FadeToAsync(rest * 0.6, 70, Easing.CubicOut);
+			await view.FadeToAsync(rest, 220, Easing.CubicOut);
 		}
 		catch (Exception ex)
 		{
@@ -789,7 +793,9 @@ public static class Motion
 		}
 		finally
 		{
+			view.Opacity = rest;
 			view.Scale = 1;
+			Playing.Remove(view);
 		}
 	}
 

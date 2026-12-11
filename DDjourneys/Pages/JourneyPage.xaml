@@ -779,6 +779,17 @@
 
 			</VerticalStackLayout>
 
+			<Label
+				IsVisible="{Binding HasError}"
+				StyleClass="Cancelled"
+				Text="{Binding LoadError}" />
+
+			<Border Padding="12,12,12,0" StyleClass="Card">
+
+				<VerticalStackLayout BindableLayout.ItemTemplateSelector="{StaticResource RowSelector}" BindableLayout.ItemsSource="{Binding Rows}" />
+			</Border>
+
+			<!--  Tickets come AFTER the timeline: borrowed fares arrive late, and nothing that arrives late may push the timeline down  -->
 			<!--  Ticket advice: zones, single versus day, the Deutschlandticket - one card, the words of one place  -->
 			<Border
 				Padding="12"
@@ -958,16 +969,6 @@
 						<Label StyleClass="Faint" Text="{localization:Tr Extras.FareNotAll}" />
 					</VerticalStackLayout>
 				</VerticalStackLayout>
-			</Border>
-
-			<Label
-				IsVisible="{Binding HasError}"
-				StyleClass="Cancelled"
-				Text="{Binding LoadError}" />
-
-			<Border Padding="12,12,12,0" StyleClass="Card">
-
-				<VerticalStackLayout BindableLayout.ItemTemplateSelector="{StaticResource RowSelector}" BindableLayout.ItemsSource="{Binding Rows}" />
 			</Border>
 
 		</VerticalStackLayout>

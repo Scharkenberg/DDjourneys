@@ -62,7 +62,6 @@ public sealed partial class PillScroll : ScrollView
 		if (Parent is VisualElement pill && !_shown)
 		{
 			pill.Opacity = 0;
-			pill.Scale = 0.85;
 		}
 	}
 
@@ -231,9 +230,8 @@ public sealed partial class PillScroll : ScrollView
 	{
 		try
 		{
-			await Task.WhenAll(
-				pill.FadeToAsync(1, 160, Easing.CubicOut),
-				pill.ScaleToAsync(1, 340, Curves.Settle));
+			// A fade only: a growing pill moves its text up and down (no vertical motion anywhere).
+			await pill.FadeToAsync(1, 160, Easing.CubicOut);
 		}
 		catch (Exception ex)
 		{
