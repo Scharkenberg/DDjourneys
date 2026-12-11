@@ -128,6 +128,42 @@
 		<PackageReference Include="Xamarin.AndroidX.Work.Runtime" Version="2.12.0" Condition="'$(TargetFramework)' == 'net11.0-android'" />
 	</ItemGroup>
 
+	<!-- Transitive pins (owner's rule: the newest version of every package, prereleases included): the smallest set of references
+	     that lifts the whole graph to the top version on nuget.org with every version range kept (resolved 2026-12-11).
+	     A family moves together (Lifecycle, Navigation, WindowsAppSDK): raise its members as one, never one alone.
+	     Never pin Microsoft.Windows.AI.MachineLearning: WindowsAppSDK.ML's build targets demand the exact version of their
+	     release (2.7.2 -> 2.5.103, the lower bound NuGet resolves by itself); a newer one fails the build. -->
+	<ItemGroup Condition="'$(TargetFramework)' == 'net11.0-android'">
+		<PackageReference Include="SkiaSharp.Views" Version="4.159.0" />
+		<PackageReference Include="Xamarin.Android.Glide" Version="5.0.10" />
+		<PackageReference Include="Xamarin.AndroidX.Compose.Runtime.Annotation" Version="1.13.0" />
+		<PackageReference Include="Xamarin.AndroidX.Compose.Runtime.Annotation.Android" Version="1.13.0" />
+		<PackageReference Include="Xamarin.AndroidX.ConstraintLayout" Version="2.2.2" />
+		<PackageReference Include="Xamarin.AndroidX.Emoji2.ViewsHelper" Version="1.7.0" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.LiveData" Version="2.11.1" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.Process" Version="2.11.1" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.Runtime.Ktx" Version="2.11.1" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.Service" Version="2.11.1" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.ViewModel.Ktx" Version="2.11.1" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.ViewModelSavedState" Version="2.11.1" />
+		<PackageReference Include="Xamarin.AndroidX.Navigation.Fragment" Version="2.10.2" />
+		<PackageReference Include="Xamarin.AndroidX.Navigation.UI" Version="2.10.2" />
+		<PackageReference Include="Xamarin.AndroidX.NavigationEvent" Version="1.2.0" />
+		<PackageReference Include="Xamarin.AndroidX.Tracing.Tracing.Ktx" Version="2.0.5" />
+		<PackageReference Include="Xamarin.Google.Crypto.Tink.Android" Version="1.24.0" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(TargetFramework)' == 'net11.0-windows10.0.26100.0'">
+		<PackageReference Include="Microsoft.IO.RecyclableMemoryStream" Version="4.0.1" />
+		<PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4438-prerelease" />
+		<PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.29648.1000-preview" />
+		<PackageReference Include="Microsoft.Windows.SDK.BuildTools.MSIX" Version="1.7.261201100" />
+		<PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinApp" Version="0.8.0" />
+		<PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+		<PackageReference Include="SkiaSharp.Views.WinUI" Version="4.159.0" />
+		<PackageReference Include="System.Numerics.Tensors" Version="11.0.1" />
+		<PackageReference Include="System.Speech" Version="11.0.1" />
+	</ItemGroup>
+
 	<ItemGroup>
 	  <ProjectReference Include="..\DDjourneys.Core\DDjourneys.Core.csproj" />
 	</ItemGroup>
