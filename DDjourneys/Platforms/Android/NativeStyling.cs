@@ -74,7 +74,7 @@ internal static class NativeStyling
 	{
 		picker.HintEnabled = false;
 		picker.SetMinimumHeight(0);
-		picker.SetEndIconTintList(ColorStateList.ValueOf(AccentArgb()));
+		picker.SetEndIconTintList(ColorStateList.ValueOf(new global::Android.Graphics.Color(AccentArgb())));
 
 		if (picker.InputEditText is not { } edit)
 		{
@@ -260,7 +260,7 @@ internal static class NativeStyling
 			// The trailing icon follows the accent of the new palette.
 			if (view is MauiMaterialDateTimePickerBase picker)
 			{
-				picker.SetEndIconTintList(ColorStateList.ValueOf(AccentArgb()));
+				picker.SetEndIconTintList(ColorStateList.ValueOf(new global::Android.Graphics.Color(AccentArgb())));
 			}
 
 			if (view is global::Android.Views.ViewGroup group)
