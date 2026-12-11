@@ -700,10 +700,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 			return;
 		}
 
-		await Share.Default.RequestAsync(
-			new ShareFileRequest(
-				_localization.CurrentStrings.Settings.LogToFile,
-				new ReadOnlyFile(path)));
+		await DDjourneys.Support.Sharing.FileSharing.ShareAsync(path, "text/plain", _localization.CurrentStrings.Settings.LogToFile);
 	}
 
 	private void ClearLog()

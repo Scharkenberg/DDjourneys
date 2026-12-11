@@ -1,6 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.Scharkenberg.DDjourneys" android:versionCode="00090001" android:versionName="0.9.0">
-	<application android:networkSecurityConfig="@xml/network_security_config" android:allowBackup="false" android:icon="@mipmap/appicon" android:supportsRtl="true" android:label="DDjourneys"></application>
+	<application android:networkSecurityConfig="@xml/network_security_config" android:allowBackup="false" android:icon="@mipmap/appicon" android:supportsRtl="true" android:label="DDjourneys">
+		<!-- Shared files (Support/Sharing/FileSharing): content addresses with the file's own type for the share sheet. -->
+		<provider android:name="androidx.core.content.FileProvider" android:authorities="dev.Scharkenberg.DDjourneys.share" android:exported="false" android:grantUriPermissions="true">
+			<meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/share_paths" />
+		</provider>
+	</application>
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 	<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 	<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />

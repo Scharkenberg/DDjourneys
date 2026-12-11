@@ -1402,12 +1402,7 @@ public sealed partial class JourneyViewModel :
 			{
 				string path = await JourneyShareImage.RenderToFileAsync(model, strings);
 
-				await Share.Default.RequestAsync(
-					new ShareFileRequest
-					{
-						Title = text.ShareTitle,
-						File = new ShareFile(path, "image/png")
-					});
+				await FileSharing.ShareAsync(path, "image/png", text.ShareTitle);
 			}
 			else if (choice == text.ShareAsCalendar)
 			{
@@ -1430,12 +1425,7 @@ public sealed partial class JourneyViewModel :
 
 				await File.WriteAllTextAsync(path, file, new System.Text.UTF8Encoding(false));
 
-				await Share.Default.RequestAsync(
-					new ShareFileRequest
-					{
-						Title = text.ShareAsCalendar,
-						File = new ShareFile(path, JourneyCalendar.MediaType)
-					});
+				await FileSharing.ShareAsync(path, JourneyCalendar.MediaType, text.ShareAsCalendar);
 			}
 			else if (choice == text.ShareAsText)
 			{
