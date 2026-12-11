@@ -113,7 +113,9 @@
 	</ItemGroup>
 
   <ItemGroup>
-    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#121016" BaseSize="160,160" />
+    <!-- 240 dp: the size of the Android 12+ splash icon with an icon background (Platforms/Android/Resources/values-v31/styles.xml
+         shows this image at full size; MAUI's own v31 drawable would shrink it to 108 dp). Older Android centres it on the colour. -->
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#121016" BaseSize="240,240" />
   </ItemGroup>
 
 	<ItemGroup>

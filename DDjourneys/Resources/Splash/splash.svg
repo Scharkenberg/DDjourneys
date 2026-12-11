@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="456" height="456" viewBox="0 0 456 456">
-  <!-- Splash: just the shield on the splash colour (#121016). No text: it would be a few pixels high at splash size. -->
-  <g transform="translate(120 84) scale(1.5)">
+  <!-- Splash: just the shield, CENTRED, on a transparent canvas (the splash colour comes from the theme). No text: it would be
+       a few pixels high at splash size. The shield (180 x 224) is about half the canvas, so it stays inside the circle that
+       Android 12+ cuts out of the splash icon (two thirds of the icon's width); its top corners sit at 0.95 of that radius. -->
+  <g transform="translate(138 116)">
   <defs>
     <clipPath id="fields"><path transform="translate(18 18) scale(.8 .8393)" d="M10 0H170a10 10 0 0 1 10 10V112C180 168 140 204 90 224C40 204 0 168 0 112V10A10 10 0 0 1 10 0Z"/></clipPath>
     <linearGradient id="golds" x1="0" y1="0" x2="1" y2="1">

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The launch theme (MainActivity). Below Android 12 it is MAUI's splash as it is: the shield centred on the splash colour.
+         MAUI switches to its main theme once the activity starts (maui_splash, inherited). -->
+    <style name="DD.SplashTheme" parent="Maui.SplashTheme" />
+</resources>

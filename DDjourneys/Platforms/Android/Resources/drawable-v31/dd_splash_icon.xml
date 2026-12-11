@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android 12+ splash icon: the generated splash image (Resources/Splash/splash.svg, 240 dp) filling the 240 dp icon area;
+     the system shows the inner circle of two thirds, which the shield fits into. Transparent around the shield. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="240dp" android:height="240dp" android:gravity="center">
+        <bitmap android:gravity="fill" android:src="@drawable/splash" android:mipMap="true" />
+    </item>
+</layer-list>
