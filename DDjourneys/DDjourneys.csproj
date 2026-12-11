@@ -157,6 +157,42 @@
 	</ItemGroup>
 
 
+	<!-- Transitive pins: the NEWEST version of every package MAUI and the libraries above bring in (owner's rule: newest of everything).
+	     The smallest set of direct references that lifts the whole graph to the latest stable versions with no NU1608 (a package
+	     pinning a sibling to its own minor version, as Fragment.Ktx does with Fragment): resolved against nuget.org 2026-12-11.
+	     A family moves together (Lifecycle, Navigation, WindowsAppSDK): raise its members as one, never one of them alone. -->
+	<ItemGroup Condition="'$(TargetFramework)' == 'net11.0-android'">
+		<PackageReference Include="SkiaSharp.Views" Version="4.159.0" />
+		<PackageReference Include="Xamarin.Android.Glide" Version="5.0.10" />
+		<PackageReference Include="Xamarin.AndroidX.Compose.Runtime.Annotation" Version="1.13.0" />
+		<PackageReference Include="Xamarin.AndroidX.Compose.Runtime.Annotation.Android" Version="1.13.0" />
+		<PackageReference Include="Xamarin.AndroidX.ConstraintLayout" Version="2.2.2" />
+		<PackageReference Include="Xamarin.AndroidX.Emoji2.ViewsHelper" Version="1.7.0" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.LiveData" Version="2.11.1" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.Process" Version="2.11.1" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.Runtime.Ktx" Version="2.11.1" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.Service" Version="2.11.1" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.ViewModel.Ktx" Version="2.11.1" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.ViewModelSavedState" Version="2.11.1" />
+		<PackageReference Include="Xamarin.AndroidX.Navigation.Fragment" Version="2.10.2" />
+		<PackageReference Include="Xamarin.AndroidX.Navigation.UI" Version="2.10.2" />
+		<PackageReference Include="Xamarin.AndroidX.NavigationEvent" Version="1.2.0" />
+		<PackageReference Include="Xamarin.AndroidX.Tracing.Tracing.Ktx" Version="2.0.5" />
+		<PackageReference Include="Xamarin.Google.Crypto.Tink.Android" Version="1.24.0" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(TargetFramework)' == 'net11.0-windows10.0.26100.0'">
+		<PackageReference Include="Microsoft.IO.RecyclableMemoryStream" Version="4.0.1" />
+		<PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+		<PackageReference Include="Microsoft.Windows.AI.MachineLearning" Version="2.6.93" />
+		<PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
+		<PackageReference Include="Microsoft.Windows.SDK.BuildTools.MSIX" Version="1.7.261201100" />
+		<PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinApp" Version="0.8.0" />
+		<PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+		<PackageReference Include="SkiaSharp.Views.WinUI" Version="4.159.0" />
+		<PackageReference Include="System.Numerics.Tensors" Version="11.0.1" />
+		<PackageReference Include="System.Speech" Version="11.0.1" />
+	</ItemGroup>
+
 	<ItemGroup>
 	  <!-- The shared keyed row template on the CollectionView's ItemTemplate trips the XAML source
 	       generator (CS0030 in the generated code); this page compiles through classic XamlC instead,
