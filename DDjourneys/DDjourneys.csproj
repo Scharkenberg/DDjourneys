@@ -143,12 +143,12 @@
 		<AndroidMavenLibrary Include="org.maplibre.gl:android-sdk-turf" Version="6.0.1" Bind="false" />
 		<AndroidMavenLibrary Include="org.maplibre.gl:maplibre-android-gestures" Version="0.0.4" Bind="false" />
 		<AndroidMavenLibrary Include="com.jakewharton.timber:timber" Version="5.0.1" Bind="false" />
-		<PackageReference Include="Square.OkHttp3" Version="4.12.0.10" />
+		<PackageReference Include="Square.OkHttp3" Version="5.5.1" />
 		<PackageReference Include="GoogleGson" Version="2.15.0" />
-		<PackageReference Include="Xamarin.Kotlin.StdLib" Version="2.4.0.1" />
+		<PackageReference Include="Xamarin.Kotlin.StdLib" Version="2.4.21" />
 		<PackageReference Include="Xamarin.KotlinX.Coroutines.Core" Version="1.11.0.1" />
-		<PackageReference Include="Xamarin.AndroidX.Annotation" Version="1.10.0.1" />
-		<PackageReference Include="Xamarin.AndroidX.Fragment" Version="1.8.9.3" />
+		<PackageReference Include="Xamarin.AndroidX.Annotation" Version="1.11.0" />
+		<PackageReference Include="Xamarin.AndroidX.Fragment" Version="1.9.1" />
 		<PackageReference Include="Xamarin.AndroidX.Interpolator" Version="1.0.0.37" />
 		<PackageReference Include="Xamarin.AndroidX.Core.Core.Ktx" Version="1.19.1" />
 		<PackageReference Include="Xamarin.Jetbrains.Annotations" Version="26.1.0.2" />
