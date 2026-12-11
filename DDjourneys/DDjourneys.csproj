@@ -176,6 +176,8 @@
 	     Java dependency verification only looks at direct references. Versions: the ones the rest of the graph already brings,
 	     else the Maven version MapLibre names. -->
 	<ItemGroup Condition="'$(TargetFramework)' == 'net11.0-android'">
+		<!-- Listed explicitly: MAUI single projects set EnableDefaultAndroidItems=false, so no .java file is picked up by default. -->
+		<AndroidJavaSource Include="Platforms\Android\NativeMap\*.java" />
 		<AndroidMavenLibrary Include="org.maplibre.gl:android-sdk" Version="13.8.0" Bind="false" />
 		<AndroidMavenLibrary Include="org.maplibre.gl:android-sdk-geojson" Version="6.0.1" Bind="false" />
 		<AndroidMavenLibrary Include="org.maplibre.gl:android-sdk-turf" Version="6.0.1" Bind="false" />
