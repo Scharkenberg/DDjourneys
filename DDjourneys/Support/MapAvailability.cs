@@ -3,7 +3,7 @@ namespace DDjourneys.Support;
 /// <summary>The library that draws the map page: MapLibre GL with CARTO's vector styles, or Leaflet with raster tiles.</summary>
 public enum MapEngine
 {
-	/// <summary>Vector map (WebGL 2, needs the user's CARTO key), recoloured in the app's palette.</summary>
+	/// <summary>Vector map (native on Android, WebGL 2 elsewhere; CARTO with the user's key, else OpenFreeMap), recoloured in the app's palette.</summary>
 	Carto,
 
 	/// <summary>Raster tiles, no key, no WebGL: works on old devices and web views.</summary>
@@ -11,8 +11,8 @@ public enum MapEngine
 }
 
 /// <summary>
-/// Whether the map can be shown. The basemap is CARTO's and needs the user's own API key (Settings > Map): without one,
-/// or when CARTO does not accept it, the map is switched off and says why instead of showing a blank view.
+/// The map's engine and the user's CARTO key. The key is optional: with one CARTO's styles are drawn, without one (or
+/// when CARTO refuses it, which Settings then says) the key-less OpenFreeMap style.
 /// </summary>
 public static class MapAvailability
 {
@@ -65,11 +65,6 @@ public static class MapAvailability
 		}
 	}
 
-	/// <summary>Leaflet needs no key; the CARTO vector map needs a key CARTO accepts.</summary>
-	public static bool IsAvailable =>
-		Engine == MapEngine.Leaflet
-		|| (HasKey && !IsRejected);
-
 	/// <summary>Preferences value of <see cref="MapEngine.Leaflet"/> (the CARTO engine stores nothing but "carto").</summary>
 	public const string LeafletId = "leaflet";
 
@@ -94,7 +89,7 @@ public static class MapAvailability
 		Changed?.Invoke(null, EventArgs.Empty);
 	}
 
-	/// <summary>The map page reports that CARTO refused the key.</summary>
+	/// <summary>The map reports that CARTO refused the key (it goes on with the key-less style).</summary>
 	public static void Reject()
 	{
 		string key = Key;

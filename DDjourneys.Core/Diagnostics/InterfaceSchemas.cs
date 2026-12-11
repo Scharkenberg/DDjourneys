@@ -65,8 +65,11 @@ public static class InterfaceSchemas
 	/// <summary>DVB Schutzengel: the service that follows a journey and sends the notices.</summary>
 	public const string SchutzengelUrl = "https://m.dvb.de/schutzengel/";
 
-	/// <summary>CARTO basemap styles, loaded by the map page (wwwroot/index.html).</summary>
+	/// <summary>CARTO basemap styles, loaded by the vector map (native on Android, the map page elsewhere) when the user set a key.</summary>
 	public const string CartoUrl = "https://basemaps.cartocdn.com/gl/";
+
+	/// <summary>The key-less OpenFreeMap vector style: the vector map's basemap without a usable CARTO key.</summary>
+	public const string OpenFreeMapUrl = "https://tiles.openfreemap.org/styles/positron";
 
 	/// <summary>Raster tiles of the Leaflet engine (first choice; CARTO's raster tiles are the fallback).</summary>
 	public const string OsmTileUrl = "https://tile.openstreetmap.org/";
@@ -92,13 +95,14 @@ public static class InterfaceSchemas
 	/// </summary>
 	public static class Revision
 	{
-		// History: r1 = first schema of the interface list (October 2026). Map bridge r2 = the page's diagnostics (log: messages), r3 = the page loads MapLibre only after its own check and reports unsupported:reason, r4 = the page waits for the app (boot, ddBoot start with engine carto|leaflet and force), r5 = per-layer sends (ddMapCall layer/layers with a layer id, the overlay command is gone), polygon payloads (tariff zones) and the reserved marker kinds parking and bike of the Tier 2 city layers. Carto r2 = raster tiles for the Leaflet engine (OpenStreetMap tiles first, CARTO raster as fallback). Plan bridge r1 = the plan page's own protocol (ddPlanCall and its messages, the /_plan/ tile addresses). Gbfs r2 = Lime's dockless feed read (free_bike_status and vehicle_types of the v2 partner feed). Plan bridge r2 = the zone plan's stops and marks (the stops and mark commands, the pin and unpin messages). VvoWebApi r2 = a trip answer's named ticket list is read (Tickets with Name, Price and the fare zone texts, beyond the two route prices), on-demand runs are recognised by their mot type (Alita, HailedSharedTaxi) and their booking contact (BookingLink) is carried on the leg. Map bridge r6 = offline city tiles: the Leaflet engine asks for a cached tile after a network tile fails (raw message tile:{z}/{x}/{y}), the app answers ddMapCall('tile', {z, x, y, data}) with a data: URL or a miss, and the init carries the note label for serving from the cache (labels.offlineTile). VvoWebApi r3 = route changes are always asked with shortterm=true (it means "include short-term changes"); short-term changes are told apart by comparing with the shortterm=false list. Brouter r1 = the GeoJSON track answer of the bike feeder (track-length, filtered ascend, total-time, the [lon, lat, elevation] coordinates).
+		// History: r1 = first schema of the interface list (October 2026). Map bridge r2 = the page's diagnostics (log: messages), r3 = the page loads MapLibre only after its own check and reports unsupported:reason, r4 = the page waits for the app (boot, ddBoot start with engine carto|leaflet and force), r5 = per-layer sends (ddMapCall layer/layers with a layer id, the overlay command is gone), polygon payloads (tariff zones) and the reserved marker kinds parking and bike of the Tier 2 city layers. Carto r2 = raster tiles for the Leaflet engine (OpenStreetMap tiles first, CARTO raster as fallback). Plan bridge r1 = the plan page's own protocol (ddPlanCall and its messages, the /_plan/ tile addresses). Gbfs r2 = Lime's dockless feed read (free_bike_status and vehicle_types of the v2 partner feed). Plan bridge r2 = the zone plan's stops and marks (the stops and mark commands, the pin and unpin messages). VvoWebApi r2 = a trip answer's named ticket list is read (Tickets with Name, Price and the fare zone texts, beyond the two route prices), on-demand runs are recognised by their mot type (Alita, HailedSharedTaxi) and their booking contact (BookingLink) is carried on the leg. Map bridge r6 = offline city tiles: the Leaflet engine asks for a cached tile after a network tile fails (raw message tile:{z}/{x}/{y}), the app answers ddMapCall('tile', {z, x, y, data}) with a data: URL or a miss, and the init carries the note label for serving from the cache (labels.offlineTile). VvoWebApi r3 = route changes are always asked with shortterm=true (it means "include short-term changes"); short-term changes are told apart by comparing with the shortterm=false list. Brouter r1 = the GeoJSON track answer of the bike feeder (track-length, filtered ascend, total-time, the [lon, lat, elevation] coordinates). Map bridge r7 = the vector engine on Android is a native map (MapLibre Native) that speaks the same commands and messages; ddBoot start carries log (the page posts log: lines only while the app logs), init carries log and the zoomIn/zoomOut labels, and on Android offline (the city tile folder) and agent (the User-Agent); the native map adds the raw message drawn (first rendered frame). Carto r3 = the key is optional: without one, or once CARTO refused it, the vector map draws the key-less OpenFreeMap style instead (openfreemap r1, positron, recoloured like CARTO's).
 		public const int VvoWebApi = 3;
 		public const int Schutzengel = 1;
 		public const int Tlms = 1;
 		public const int OpenData = 1;
-		public const int Carto = 2;
-		public const int MapBridge = 6;
+		public const int Carto = 3;
+		public const int MapBridge = 7;
+		public const int OpenFreeMap = 1;
 		public const int PlanBridge = 2;
 		public const int OsmTiles = 1;
 		public const int DvbNetworkMap = 2;
@@ -135,7 +139,11 @@ public static class InterfaceSchemas
 		new(
 			"carto", InterfaceKind.External, "CARTO basemap styles",
 			R(Revision.Carto), CartoUrl,
-			"vector styles (MapLibre, recoloured by layer role in wwwroot/index.html) and raster tiles (Leaflet fallback source, key if set)"),
+			"vector styles with the user's key (MapLibre, recoloured by layer role: wwwroot/index.html, natively on Android in Platforms/Android/NativeMap) and raster tiles (Leaflet fallback source, key if set)"),
+		new(
+			"openfreemap", InterfaceKind.External, "OpenFreeMap basemap style",
+			R(Revision.OpenFreeMap), OpenFreeMapUrl,
+			"the vector map's key-less basemap (positron for both themes, recoloured like CARTO's); used when no CARTO key is set or CARTO refused it"),
 		new(
 			"osm-tiles", InterfaceKind.External, "OpenStreetMap raster tiles",
 			R(Revision.OsmTiles), OsmTileUrl,
@@ -163,7 +171,7 @@ public static class InterfaceSchemas
 		new(
 			"map-bridge", InterfaceKind.Internal, "Map page messages",
 			R(Revision.MapBridge), string.Empty,
-			"ddMapCall(command, json) or ddMapCall('layer', id, json) for the layer/layers commands, and the raw messages boot, ready, layers, open, tap, view, point, error, auto, log, unsupported, tile; the tile answer carries a data: URL of the cached city tile or a miss"),
+			"ddMapCall(command, json) or ddMapCall('layer', id, json) for the layer/layers commands, and the raw messages boot, ready, layers, open, tap, view, point, error, auto, log, unsupported, tile, drawn (native map only); the tile answer carries a data: URL of the cached city tile or a miss"),
 		new(
 			"plan-bridge", InterfaceKind.Internal, "Plan page messages",
 			R(Revision.PlanBridge), string.Empty,

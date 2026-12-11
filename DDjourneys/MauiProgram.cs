@@ -39,6 +39,9 @@ public static class MauiProgram
 #if WINDOWS
 				handlers.AddHandler<ShellSection, Platforms.Windows.QuietShellSectionHandler>();
 #endif
+#if ANDROID
+				handlers.AddHandler<Platforms.Android.NativeMapView, Platforms.Android.NativeMapHandler>();
+#endif
 			})
 			.ConfigureFonts(fonts =>
 			{

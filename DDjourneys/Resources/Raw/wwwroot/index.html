@@ -8,14 +8,17 @@
 <link rel="stylesheet" href="maplibre/maplibre-gl.css">
 <script>
 /* Diagnostics, plain ES5 on purpose: it has to run on the oldest WebView, before anything else is loaded.
-   Everything goes to window.ddLog (kept in memory, handed to the app as "log:" messages once the bridge exists,
-   and readable by the app through ddDump() even when the bridge never came up). */
+   Everything goes to window.ddLog (kept in memory, readable by the app through ddDump() even when the bridge never
+   came up). Lines are handed to the app as "log:" messages only while the app logs ("Log to file"): it says so in
+   ddBoot; until then they wait, and a page told not to log drops them and posts nothing. */
 (function () {
-	var t0 = new Date().getTime(), kept = [], waiting = [], MAX = 600;
+	var t0 = new Date().getTime(), kept = [], waiting = [], MAX = 600, posting = null;
 
 	function stamp() { return '[' + (new Date().getTime() - t0) + ' ms] '; }
 
 	function post(line) {
+		if (posting === false) { return true; }
+		if (posting === null) { return false; }
 		try {
 			if (window.HybridWebView && window.HybridWebView.SendRawMessage) { window.HybridWebView.SendRawMessage('log:' + line); return true; }
 		} catch (e) { }
@@ -35,6 +38,12 @@
 	};
 
 	window.ddDump = function () { return kept.join('\n'); };
+
+	// The app's answer: post the lines (and the waiting ones) or keep them to the page.
+	window.ddLogTo = function (on) {
+		posting = !!on;
+		if (on) { window.ddFlush(); } else { waiting = []; }
+	};
 
 	function text(value) {
 		try { return typeof value === 'string' ? value : JSON.stringify(value); } catch (e) { return String(value); }
@@ -64,7 +73,9 @@
 	});
 
 	// What this engine can do: the language features maplibre-gl.js is written in, the APIs it uses, and WebGL.
-	function probe() {
+	// Run by ddBoot for the vector engine only (Leaflet needs none of it); with detail=false only what decides
+	// (the required syntax and one WebGL 2 context), with detail=true everything, for the log.
+	window.ddProbe = function (detail) {
 		var ua = navigator.userAgent, chrome = /Chrome\/(\d+)/.exec(ua);
 		window.ddLog('engine: ' + ua);
 		window.ddLog('engine: chromium ' + (chrome ? chrome[1] : 'unknown') + ', secure=' + window.isSecureContext + ', dpr=' + window.devicePixelRatio
@@ -97,9 +108,23 @@
 		var required = ['optional chaining', 'nullish coalescing', 'async/await', 'object spread', 'optional catch binding',
 			'class fields', 'private fields', 'static blocks', 'logical assignment', 'dynamic import'], missingRequired = [];
 		for (var name in syntax) {
+			if (!detail && required.indexOf(name) < 0) { continue; }
 			try { new Function(syntax[name]); passed++; } catch (e) { failed.push(name + ' (' + e.message + ')'); if (required.indexOf(name) >= 0) { missingRequired.push(name); } }
 		}
 		window.ddLog('syntax: ' + passed + ' supported' + (failed.length ? ', NOT supported: ' + failed.join('; ') : ''));
+
+		if (!detail) {
+			// One WebGL 2 context, given back at once: the only thing the decision needs.
+			var gl2 = false;
+			try {
+				var c = document.createElement('canvas'), g = c.getContext('webgl2', { failIfMajorPerformanceCaveat: false });
+				gl2 = !!g;
+				var l = g && g.getExtension('WEBGL_lose_context');
+				if (l) { l.loseContext(); }
+			} catch (e) { }
+			decide(missingRequired, gl2, chrome);
+			return;
+		}
 
 		var apis = ['Promise', 'fetch', 'Symbol', 'Map', 'Set', 'WeakMap', 'Proxy', 'Reflect', 'ResizeObserver', 'IntersectionObserver', 'URL', 'URLSearchParams',
 			'AbortController', 'TextDecoder', 'Blob', 'Worker', 'WebAssembly', 'createImageBitmap', 'OffscreenCanvas', 'BigInt', 'queueMicrotask', 'structuredClone',
@@ -129,13 +154,15 @@
 			} catch (e) { window.ddLog('webgl probe: ' + names[n] + ' threw ' + e.message); }
 		}
 
-		// MapLibre GL 6 (engine "carto") needs WebGL 2 and these language features (Chromium 94 or newer). Without them the library is not
-		// loaded unless the app says "force": it would fail (or take the web view down). Leaflet needs neither.
+		decide(missingRequired, gl2, chrome);
+	};
+
+	// MapLibre GL 6 (engine "carto") needs WebGL 2 and these language features (Chromium 94 or newer). Without them the library is not
+	// loaded unless the app says "force": it would fail (or take the web view down). Leaflet needs neither.
+	function decide(missingRequired, gl2, chrome) {
 		if (missingRequired.length) { window.ddUnsupported = 'JavaScript engine too old (Chromium ' + (chrome ? chrome[1] : '?') + '): ' + missingRequired.join(', '); }
 		else if (!gl2) { window.ddUnsupported = 'WebGL 2 is not available'; }
 	}
-
-	try { probe(); } catch (e) { window.ddLog('probe failed: ' + e.message); }
 
 	document.addEventListener('DOMContentLoaded', function () { window.ddLog('DOMContentLoaded'); });
 	window.addEventListener('load', function () { window.ddLog('load: hybridwebview=' + typeof window.HybridWebView + ', maplibregl=' + typeof window.maplibregl); window.ddFlush(); });
@@ -176,6 +203,8 @@
 	window.ddBoot = function (command, json) {
 		var arg = json ? JSON.parse(json) : {};
 
+		if (command === 'start' && window.ddLogTo) { window.ddLogTo(!!arg.log); }
+
 		window.ddLog('ddBoot ' + command + ' ' + (json || ''));
 
 		if (command !== 'start' || started) { return; }
@@ -188,6 +217,8 @@
 			}, 'leaflet/leaflet.css');
 			return;
 		}
+
+		try { window.ddProbe(!!arg.log); } catch (e) { window.ddLog('probe failed: ' + e.message); }
 
 		if (window.ddUnsupported && !arg.force) { fail(window.ddUnsupported); return; }
 
@@ -369,7 +400,7 @@ body.dark .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1
 window.ddMain = function (engineName) {
 	'use strict';
 
-	var map = null, key = '', theme = null, styleName = null, styleReady = false;
+	var map = null, key = '', keyRefused = false, logOn = false, theme = null, styleName = null, styleReady = false, attrText = null;
 	var autoFit = true, labels = { autoFit: 'Auto-fit', fitNow: 'Fit', info: 'Map data', offlineTile: 'Offline: city map from this device' }, autoButton = null;
 	var scene = { markers: [], lines: [] }, wantFit = false;
 	var markers = {}, explore = false, pickMode = false, viewTimer = 0;
@@ -563,9 +594,29 @@ window.ddMain = function (engineName) {
 		css.setProperty('--fs', String(theme.fontScale || 1));
 	}
 
+	// The basemap: CARTO's style with the user's key, else (no key, or CARTO refused it) the key-less OpenFreeMap
+	// style. OpenFreeMap has one light style for both themes: recolor() paints it in the palette like CARTO's.
+	var FREE_STYLE = 'https://tiles.openfreemap.org/styles/positron';
+
+	function usesCarto() { return !!key && !keyRefused; }
+
+	function styleNameFor(dark) { return usesCarto() ? (dark ? 'dark-matter' : 'voyager') : 'free'; }
+
 	function styleUrl(name) {
-		return 'https://basemaps.cartocdn.com/gl/' + name + '-gl-style/style.json' +
-			'?key=' + encodeURIComponent(key);
+		return name === 'free'
+			? FREE_STYLE
+			: 'https://basemaps.cartocdn.com/gl/' + name + '-gl-style/style.json?key=' + encodeURIComponent(key);
+	}
+
+	function setStyleFor(dark) {
+		styleName = styleNameFor(dark);
+		styleReady = false;
+		map.setStyle(styleUrl(styleName));
+		showAttribution();
+	}
+
+	function showAttribution() {
+		if (attrText) { attrText.innerHTML = attribution(); }
 	}
 
 	// ---- route lines (GeoJSON layers, re-added whenever the style is replaced) ----
@@ -1130,6 +1181,7 @@ window.ddMain = function (engineName) {
 		b.setAttribute('aria-label', labels.info);
 		var d = document.createElement('div');
 		d.innerHTML = html;
+		attrText = d;
 		b.addEventListener('click', function (e) { e.stopPropagation(); box.classList.toggle('open'); });
 		box.appendChild(d);
 		box.appendChild(b);
@@ -1138,6 +1190,14 @@ window.ddMain = function (engineName) {
 	}
 
 	var ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a> &middot; P+R: VVO &middot; Bikes: Nextbike, Lime &middot; ';
+
+	// The vector map's credits follow its basemap (CARTO's, or OpenFreeMap's with OpenMapTiles).
+	function attribution() {
+		return (usesCarto()
+			? ATTRIBUTION
+			: '<a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &middot; P+R: VVO &middot; Bikes: Nextbike, Lime &middot; ')
+			+ '<a href="https://maplibre.org">MapLibre</a>';
+	}
 
 	function refreshAuto() {
 		if (!autoButton) { return; }
@@ -1160,7 +1220,7 @@ window.ddMain = function (engineName) {
 	}
 
 	function createGLMap() {
-		styleName = theme.dark ? 'dark-matter' : 'voyager';
+		styleName = styleNameFor(theme.dark);
 
 		dd('createMap: style ' + styleName + ', key ' + (key ? 'set (' + key.length + ' chars)' : 'missing') + ', container ' + document.getElementById('map').clientWidth + 'x' + document.getElementById('map').clientHeight);
 
@@ -1175,6 +1235,9 @@ window.ddMain = function (engineName) {
 			dragRotate: false,
 			pitchWithRotate: false,
 			touchPitch: false,
+			// The styles are the providers' own and valid: checking them on every load is work for nothing.
+			validateStyle: false,
+			refreshExpiredTiles: false,
 			transformRequest: function (url) {
 				// The key belongs on every CARTO request (style, tiles, glyphs, sprites).
 				if (key && /(^|\.)basemaps\.cartocdn\.com\//.test(url.replace(/^https?:\/\//, '')) && url.indexOf('key=') < 0) {
@@ -1200,7 +1263,7 @@ window.ddMain = function (engineName) {
 
 		// Lower left: the top of the map is covered by the page's hints (tracking banner and the like).
 		map.addControl(control('maplibregl-ctrl dd-fit', buildAuto), 'bottom-left');
-		map.addControl(control('maplibregl-ctrl dd-attr', function (box) { buildAttribution(box, ATTRIBUTION + '<a href="https://maplibre.org">MapLibre</a>'); }), 'bottom-right');
+		map.addControl(control('maplibregl-ctrl dd-attr', function (box) { buildAttribution(box, attribution()); }), 'bottom-right');
 
 		// Moving the map by hand ends automatic fitting (a fixed view is what the person asked for by moving it).
 		['dragstart', 'zoomstart'].forEach(function (name) {
@@ -1240,13 +1303,17 @@ window.ddMain = function (engineName) {
 			dd('map error: ' + ((e && e.error && e.error.message) || 'unknown') + (status ? ' (status ' + status + ')' : '') + (e && e.sourceId ? ' source ' + e.sourceId : '')
 				+ (e && e.error && e.error.url ? ' url ' + e.error.url : '') + (e && e.error && e.error.stack ? '\n' + e.error.stack : ''));
 
-			// CARTO does not accept the key: the page cannot draw a basemap, C# says so.
-			if (status === 401 || status === 403) { send('keyrejected'); }
+			// CARTO does not accept the key: the map goes on with the key-less style, and C# says why in Settings.
+			if ((status === 401 || status === 403) && usesCarto()) {
+				keyRefused = true;
+				send('keyrejected');
+				setStyleFor(!!theme.dark);
+			}
 
 			if (errors++ < 15) { send('error:' + ((e && e.error && e.error.message) || 'map error')); }
 		});
 
-		watchMap();
+		if (logOn) { watchMap(); }
 	}
 
 	// ---- Leaflet: raster tiles, no WebGL; the same markers, lines, controls and messages ----
@@ -1458,12 +1525,8 @@ window.ddMain = function (engineName) {
 				}
 			},
 			theme: function (t) {
-				var name = t.dark ? 'dark-matter' : 'voyager';
-
-				if (name !== styleName) {
-					styleName = name;
-					styleReady = false;
-					map.setStyle(styleUrl(name));
+				if (styleNameFor(t.dark) !== styleName) {
+					setStyleFor(t.dark);
 				} else {
 					recolor();
 					drawLines();
@@ -1574,6 +1637,7 @@ window.ddMain = function (engineName) {
 		switch (command) {
 			case 'init':
 				key = arg.key || '';
+				logOn = !!arg.log;
 				theme = arg.theme;
 				if (arg.labels) { labels = arg.labels; }
 				autoFit = arg.autoFit !== false;
@@ -1610,8 +1674,9 @@ window.ddMain = function (engineName) {
 
 			case 'key':
 				key = arg.key || '';
+				keyRefused = false;
 				errors = 0;
-				if (map && gl) { styleReady = false; map.setStyle(styleUrl(styleName)); }
+				if (map && gl) { setStyleFor(!!(theme && theme.dark)); }
 				if (map && !gl && tileSources[tileIndex].id === 'carto') { tiles.setUrl(tileSources[tileIndex].url(!!(theme && theme.dark))); }
 				break;
 

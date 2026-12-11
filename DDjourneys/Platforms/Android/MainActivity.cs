@@ -57,12 +57,12 @@ public class MainActivity : MauiAppCompatActivity
 
 	/// <summary>
 	/// The first web view of a process costs a few hundred ms (provider load, renderer start). A throwaway one is
-	/// created once the app is idle and dropped again, so the map page finds the engine warm. Never in a safe start,
-	/// never where the map is blocked (a failing web view can end the app).
+	/// created once the app is idle and dropped again, so the map page finds the engine warm. Only for the Leaflet
+	/// engine: the vector map is native and needs no web view, so no renderer is started for nothing. Never in a safe start.
 	/// </summary>
 	private void WarmUpWebView()
 	{
-		if (StartupGuard.IsSafeStart || MapSupport.Block != MapBlock.None)
+		if (StartupGuard.IsSafeStart || MapAvailability.Engine != MapEngine.Leaflet)
 		{
 			return;
 		}

@@ -132,6 +132,29 @@
 	  <ProjectReference Include="..\DDjourneys.Core\DDjourneys.Core.csproj" />
 	</ItemGroup>
 
+	<!-- The native vector map on Android: MapLibre Native, driven by the app's own Java facade (Platforms/Android/NativeMap/*.java,
+	     bound automatically as AndroidJavaSource). The AARs are only packaged and compiled against (Bind="false": C# never sees
+	     MapLibre's API). Their Java dependencies come as NuGet packages where one exists; each is a DIRECT reference, because the
+	     Java dependency verification only looks at direct references. Versions: the ones the rest of the graph already brings,
+	     else the Maven version MapLibre names. -->
+	<ItemGroup Condition="'$(TargetFramework)' == 'net11.0-android'">
+		<AndroidMavenLibrary Include="org.maplibre.gl:android-sdk" Version="13.8.0" Bind="false" />
+		<AndroidMavenLibrary Include="org.maplibre.gl:android-sdk-geojson" Version="6.0.1" Bind="false" />
+		<AndroidMavenLibrary Include="org.maplibre.gl:android-sdk-turf" Version="6.0.1" Bind="false" />
+		<AndroidMavenLibrary Include="org.maplibre.gl:maplibre-android-gestures" Version="0.0.4" Bind="false" />
+		<AndroidMavenLibrary Include="com.jakewharton.timber:timber" Version="5.0.1" Bind="false" />
+		<PackageReference Include="Square.OkHttp3" Version="4.12.0.10" />
+		<PackageReference Include="GoogleGson" Version="2.15.0" />
+		<PackageReference Include="Xamarin.Kotlin.StdLib" Version="2.4.0.1" />
+		<PackageReference Include="Xamarin.KotlinX.Coroutines.Core" Version="1.11.0.1" />
+		<PackageReference Include="Xamarin.AndroidX.Annotation" Version="1.10.0.1" />
+		<PackageReference Include="Xamarin.AndroidX.Fragment" Version="1.8.9.3" />
+		<PackageReference Include="Xamarin.AndroidX.Interpolator" Version="1.0.0.37" />
+		<PackageReference Include="Xamarin.AndroidX.Core.Core.Ktx" Version="1.19.1" />
+		<PackageReference Include="Xamarin.Jetbrains.Annotations" Version="26.1.0.2" />
+	</ItemGroup>
+
+
 	<ItemGroup>
 	  <!-- The shared keyed row template on the CollectionView's ItemTemplate trips the XAML source
 	       generator (CS0030 in the generated code); this page compiles through classic XamlC instead,

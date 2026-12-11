@@ -9,12 +9,13 @@ using DDjourneys.Support;
 namespace DDjourneys.Controls;
 
 /// <summary>
-/// A map: MapLibre GL (vector tiles, embedded in the app under Resources/Raw/wwwroot) in a
-/// <see cref="HybridWebView"/>. C# calls the page's <c>ddMapCall</c> through InvokeJavaScriptAsync; the page
-/// reports back with raw messages ("ready", "open:url", "error:text", "tile:z/x/y" - the Leaflet engine's
-/// ask for a cached city tile). The basemap is recoloured from the
-/// active app theme and needs the user's CARTO key (<see cref="MapAvailability"/>): without a usable one the map is
-/// replaced by a quiet notice. Give it a <see cref="MapScene"/>; it keeps the scene and re-applies it when needed.
+/// A map. On Android the vector engine is the native map (MapLibre Native, <c>Platforms/Android/NativeMapView</c>);
+/// everywhere else, and for the Leaflet engine, it is the map page (Resources/Raw/wwwroot/index.html) in a
+/// <see cref="HybridWebView"/>. Both speak one protocol: C# sends <c>ddMapCall</c> commands with JSON, the map
+/// answers with the page's raw messages ("ready", "view:", "tap:", "open:url", "error:text", "tile:z/x/y" - the
+/// Leaflet engine's ask for a cached city tile). The vector basemap is CARTO's with the user's key, else the key-less
+/// OpenFreeMap style, recoloured from the active app theme. Give it a <see cref="MapScene"/>; it keeps the scene and
+/// re-applies it when needed.
 /// </summary>
 public sealed partial class MapView : ContentView
 {
@@ -52,11 +53,18 @@ public sealed partial class MapView : ContentView
 	private System.Diagnostics.Stopwatch _created = System.Diagnostics.Stopwatch.StartNew();
 	private bool _pageReady;
 	private bool _subscribed;
+	private string _sentKey = string.Empty;
 	private readonly Border _notice;
 	private readonly Grid _grid;
 	private readonly Button _settingsButton;
 	private readonly Label _noticeText;
 	private readonly Dictionary<string, MapScene> _layers = new(StringComparer.Ordinal);
+
+#if ANDROID
+	// The native map (vector engine on Android); null while the web view (Leaflet) or the notice is shown.
+	private Platforms.Android.NativeMapView? _native;
+	private bool _nativeDrawn;
+#endif
 
 	// The layer panel's rows, re-pushed when the page (re)boots: they arrive before the map is ready.
 	private (string Title, IReadOnlyList<MapLayerRow> Rows)? _layerRows;
@@ -459,6 +467,15 @@ public sealed partial class MapView : ContentView
 				_bootReceived = false;
 			}
 
+#if ANDROID
+			if (_native?.Handler is { } nativeHandler)
+			{
+				nativeHandler.DisconnectHandler();
+				_pageReady = false;
+				_ready = false;
+			}
+#endif
+
 			if (_subscribed)
 			{
 				// Left in an orderly way: not a crash.
@@ -482,16 +499,59 @@ public sealed partial class MapView : ContentView
 		}
 	}
 
-	private async void OnRawMessage(object? sender, HybridWebViewRawMessageReceivedEventArgs e)
+	private void OnRawMessage(object? sender, HybridWebViewRawMessageReceivedEventArgs e)
 	{
-		string message = e.Message ?? string.Empty;
-
 		// A web view that was replaced (another engine) may still say something.
-		if (!ReferenceEquals(sender, _web))
+		if (ReferenceEquals(sender, _web))
+		{
+			HandleMessage(e.Message ?? string.Empty);
+		}
+	}
+
+#if ANDROID
+	private void OnNativeMessage(Platforms.Android.NativeMapView sender, string message)
+	{
+		// A native map that was replaced may still say something.
+		if (!ReferenceEquals(sender, _native))
 		{
 			return;
 		}
 
+		// The first frame the native map rendered: the device runs it, the start can no longer end the app.
+		if (message == "drawn")
+		{
+			if (!_nativeDrawn)
+			{
+				_nativeDrawn = true;
+
+				MapSupport.Finish();
+
+				DiagnosticLog.Write($"[Map] native map drew its first frame {_created.ElapsedMilliseconds} ms after it was created");
+			}
+
+			return;
+		}
+
+		HandleMessage(message);
+	}
+#endif
+
+	/// <summary>Whether the native map draws (the vector engine on Android).</summary>
+	private bool IsNative
+	{
+		get
+		{
+#if ANDROID
+			return _native is not null;
+#else
+			return false;
+#endif
+		}
+	}
+
+	/// <summary>A message of the map page or of the native map: the same protocol.</summary>
+	private async void HandleMessage(string message)
+	{
 		try
 		{
 			if (message == "boot")
@@ -505,14 +565,15 @@ public sealed partial class MapView : ContentView
 			{
 				_pageReady = true;
 
-				MapSupport.Finish();
-
-				DiagnosticLog.Write($"[Map] page ready {_created.ElapsedMilliseconds} ms after the web view was created; map available: {MapAvailability.IsAvailable}");
-
-				if (MapAvailability.IsAvailable)
+				// The page is loaded and its engine started; the native map only drew nothing yet (see OnNativeMessage).
+				if (!IsNative)
 				{
-					await InitializeAsync();
+					MapSupport.Finish();
 				}
+
+				DiagnosticLog.Write($"[Map] {(IsNative ? "native map" : "page")} ready {_created.ElapsedMilliseconds} ms after it was created");
+
+				await InitializeAsync();
 			}
 			else if (message.StartsWith("unsupported:", StringComparison.Ordinal))
 			{
@@ -528,7 +589,7 @@ public sealed partial class MapView : ContentView
 			}
 			else if (message == "keyrejected")
 			{
-				// CARTO refused the key: said once, the map is replaced by the notice until the key changes.
+				// CARTO refused the key: the map already went on with the key-less style; Settings says why.
 				MapAvailability.Reject();
 			}
 			else if (message.StartsWith("open:", StringComparison.Ordinal)
@@ -633,17 +694,38 @@ public sealed partial class MapView : ContentView
 
 		DiagnosticLog.Write($"[Map] sending init ({_created.ElapsedMilliseconds} ms)");
 
-		await CallAsync(
-			"init",
-			WebBridge.CurrentTheme().ToInitJson(
-				key,
-				Preferences.Default.Get(AutoFitKey, true),
-				strings.MapAutoFit,
-				strings.MapFitNow,
-				strings.MapInfo,
-				strings.MapOfflineTiles));
+		var init =
+			JsonNode.Parse(
+				WebBridge.CurrentTheme().ToInitJson(
+					key,
+					Preferences.Default.Get(AutoFitKey, true),
+					strings.MapAutoFit,
+					strings.MapFitNow,
+					strings.MapInfo,
+					strings.MapOfflineTiles))!.AsObject();
+
+		// Diagnostics only while "Log to file" is on: otherwise the map says nothing it would not need to.
+		init["log"] = DiagnosticLog.Enabled;
+
+		if (init["labels"] is JsonObject labels)
+		{
+			labels["zoomIn"] = strings.NetworkMapZoomIn;
+			labels["zoomOut"] = strings.NetworkMapZoomOut;
+		}
+
+#if ANDROID
+		if (IsNative)
+		{
+			// The native map reads the downloaded city tiles itself when no basemap can be loaded, and names the app like the tile download does.
+			init["offline"] = CityTilesStore.Root;
+			init["agent"] = CityTilesStore.UserAgent;
+		}
+#endif
+
+		await CallAsync("init", init.ToJsonString());
 
 		_ready = true;
+		_sentKey = key;
 
 		DiagnosticLog.Write($"[Map] init answered ({_created.ElapsedMilliseconds} ms), pushing scene, mode and layers");
 
@@ -668,26 +750,24 @@ public sealed partial class MapView : ContentView
 		MainThread.BeginInvokeOnMainThread(
 			async () =>
 			{
+				string key = MapAvailability.Key;
+				bool keyChanged = !string.Equals(key, _sentKey, StringComparison.Ordinal);
+
 				ApplyAvailability();
 
-				// A key arrived after the page was loaded: the map starts now.
-				if (!MapAvailability.IsAvailable
-					|| !_pageReady)
+				if (!_pageReady
+					|| !_ready
+					|| !keyChanged)
 				{
 					return;
 				}
 
-				if (!_ready)
-				{
-					await InitializeAsync();
-				}
-				else
-				{
-					// A different key: the page draws the basemap again with it.
-					await CallAsync(
-						"key",
-						$"{{\"key\":{System.Text.Json.JsonSerializer.Serialize(MapAvailability.Key, WebBridge.StringInfo)}}}");
-				}
+				// A different key: the map draws the basemap again with it (or without one: the key-less style).
+				_sentKey = key;
+
+				await CallAsync(
+					"key",
+					$"{{\"key\":{System.Text.Json.JsonSerializer.Serialize(key, WebBridge.StringInfo)}}}");
 			});
 
 	/// <summary>Tells the page which engine to start (and whether to ignore its own checks).</summary>
@@ -696,7 +776,7 @@ public sealed partial class MapView : ContentView
 			_web,
 			"ddBoot",
 			"start",
-			$"{{\"engine\":\"{(_engine == MapEngine.Leaflet ? MapAvailability.LeafletId : MapAvailability.CartoId)}\",\"force\":{(force ? "true" : "false")}}}",
+			$"{{\"engine\":\"{(_engine == MapEngine.Leaflet ? MapAvailability.LeafletId : MapAvailability.CartoId)}\",\"force\":{(force ? "true" : "false")},\"log\":{(DiagnosticLog.Enabled ? "true" : "false")}}}",
 			"Map");
 
 	/// <summary>"Try anyway": the checks stop applying; the page that is already loaded is told to go on, else the web view is created now.</summary>
@@ -710,27 +790,36 @@ public sealed partial class MapView : ContentView
 
 		ApplyAvailability();
 
+		// A native map is created by ApplyAvailability itself; a page that is already loaded is told to go on.
 		if (attached
-			&& _bootReceived)
+			&& _bootReceived
+			&& !IsNative)
 		{
 			await StartPageAsync(true);
 		}
 	}
 
 	/// <summary>
-	/// The map when it can be drawn (the engine's needs are met: for CARTO a key and a device that passes the check,
-	/// for Leaflet nothing), else the notice that says why and what can be done. A change of engine starts a new web view.
+	/// The map when it can be drawn, else the notice that says why and what can be done. The vector engine is the
+	/// native map on Android (a key is optional: without one the key-less style is drawn) and the map page elsewhere;
+	/// the Leaflet engine is always the page. The device check and the crash marker only guard the vector engine.
+	/// A change of engine starts a new map.
 	/// </summary>
 	private void ApplyAvailability()
 	{
 		MapEngine engine = MapAvailability.Engine;
-		bool carto = engine == MapEngine.Carto;
-		MapBlock block = carto ? MapSupport.Block : MapBlock.None;
-		bool wanted = block == MapBlock.None && MapAvailability.IsAvailable;
+		bool vector = engine == MapEngine.Carto;
+		MapBlock block = vector ? MapSupport.Block : MapBlock.None;
+		bool wanted = block == MapBlock.None;
+#if ANDROID
+		bool native = vector;
+#else
+		bool native = false;
+#endif
 		bool attached = _grid.Children.Contains(_web);
 
 		if (attached
-			&& (!wanted || engine != _engine))
+			&& (!wanted || native || engine != _engine))
 		{
 			DiagnosticLog.Write($"[Map] web view removed ({(wanted ? "engine changed" : "map not wanted")})");
 
@@ -749,14 +838,56 @@ public sealed partial class MapView : ContentView
 			attached = false;
 		}
 
+#if ANDROID
+		if (_native is { } current
+			&& (!wanted || !native))
+		{
+			DiagnosticLog.Write($"[Map] native map removed ({(wanted ? "engine changed" : "map not wanted")})");
+
+			_grid.Children.Remove(current);
+			current.MessageReceived -= OnNativeMessage;
+			MapSupport.Finish();
+			current.Handler?.DisconnectHandler();
+
+			_native = null;
+			_pageReady = false;
+			_ready = false;
+		}
+
 		if (wanted
+			&& native
+			&& _native is null)
+		{
+			DiagnosticLog.Write("[Map] starting the native map");
+
+			_engine = engine;
+			_created = System.Diagnostics.Stopwatch.StartNew();
+			_nativeDrawn = false;
+
+			// Marked until it has drawn: a native map that ends the app keeps the next start on the notice.
+			MapSupport.Begin();
+
+			_native =
+				new Platforms.Android.NativeMapView
+				{
+					HorizontalOptions = LayoutOptions.Fill,
+					VerticalOptions = LayoutOptions.Fill
+				};
+
+			_native.MessageReceived += OnNativeMessage;
+			_grid.Children.Insert(0, _native);
+		}
+#endif
+
+		if (wanted
+			&& !native
 			&& !attached)
 		{
 			DiagnosticLog.Write($"[Map] loading the map page ({engine})");
 
 			_engine = engine;
 
-			if (carto)
+			if (vector)
 			{
 				MapSupport.Begin();
 			}
@@ -765,7 +896,7 @@ public sealed partial class MapView : ContentView
 		}
 		else if (!wanted)
 		{
-			DiagnosticLog.Write($"[Map] map not started: {(block == MapBlock.None ? "no usable key" : MapSupport.Detail)}");
+			DiagnosticLog.Write($"[Map] map not started: {MapSupport.Detail}");
 		}
 
 		bool shown = wanted && !_pageBlocked;
@@ -775,21 +906,22 @@ public sealed partial class MapView : ContentView
 		ExtrasStrings strings = LocalizationService.Current.CurrentStrings.Extras;
 
 		_noticeText.Text =
-			_pageBlocked || block == MapBlock.Device
-				? strings.MapUnsupported
-				: block == MapBlock.Crashed
-					? strings.MapCrashed
-					: MapAvailability.HasKey ? strings.MapKeyInvalid : strings.MapKeyMissing;
+			block == MapBlock.Crashed
+				? strings.MapCrashed
+				: strings.MapUnsupported;
 
-		// What can be done about it: try the CARTO map anyway (it may work, or end the app: that is remembered), use
+		// What can be done about it: try the vector map anyway (it may work, or end the app: that is remembered), use
 		// Leaflet, or look at the settings.
-		_bypassButton.IsVisible = carto && (_pageBlocked || block != MapBlock.None);
-		_leafletButton.IsVisible = carto;
+		_bypassButton.IsVisible = vector && (_pageBlocked || block != MapBlock.None);
+		_leafletButton.IsVisible = vector;
 	}
 
 	private async void OnThemeChanged(object? sender, EventArgs e)
 	{
-		WebBridge.PaintBackground(_web);
+		if (!IsNative)
+		{
+			WebBridge.PaintBackground(_web);
+		}
 
 		if (!_ready)
 		{
@@ -910,11 +1042,33 @@ public sealed partial class MapView : ContentView
 		await CallAsync("set", scene.ToJson(Theme.IsDark, MapScenes.Resolve));
 	}
 
-	private Task CallAsync(string command, string? json) =>
-		WebBridge.CallAsync(_web, "ddMapCall", command, json, "Map");
+	private Task CallAsync(string command, string? json)
+	{
+#if ANDROID
+		if (_native is { } native)
+		{
+			native.Call(command, null, json);
 
-	private Task CallAsync(string command, string argument, string? json) =>
-		WebBridge.CallAsync(_web, "ddMapCall", command, argument, json, "Map");
+			return Task.CompletedTask;
+		}
+#endif
+
+		return WebBridge.CallAsync(_web, "ddMapCall", command, json, "Map");
+	}
+
+	private Task CallAsync(string command, string argument, string? json)
+	{
+#if ANDROID
+		if (_native is { } native)
+		{
+			native.Call(command, argument, json);
+
+			return Task.CompletedTask;
+		}
+#endif
+
+		return WebBridge.CallAsync(_web, "ddMapCall", command, argument, json, "Map");
+	}
 
 #if WINDOWS
 	private Microsoft.UI.Xaml.UIElement? _chinView;

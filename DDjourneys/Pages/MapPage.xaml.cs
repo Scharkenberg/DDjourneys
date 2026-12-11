@@ -196,8 +196,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	private void TryStartExploring()
 	{
 		if (!_wantsExplore
-			|| _exploring
-			|| !MapAvailability.IsAvailable)
+			|| _exploring)
 		{
 			return;
 		}

@@ -1,0 +1,1903 @@
+package org.ddjourneys.map;
+
+import android.app.Activity;
+import android.app.Application;
+import android.content.Context;
+import android.content.ContextWrapper;
+import android.graphics.Bitmap;
+import android.graphics.PointF;
+import android.graphics.RectF;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import org.maplibre.android.camera.CameraPosition;
+import org.maplibre.android.camera.CameraUpdateFactory;
+import org.maplibre.android.geometry.LatLng;
+import org.maplibre.android.geometry.LatLngBounds;
+import org.maplibre.android.maps.MapLibreMap;
+import org.maplibre.android.maps.MapLibreMapOptions;
+import org.maplibre.android.maps.MapView;
+import org.maplibre.android.maps.Style;
+import org.maplibre.android.style.expressions.Expression;
+import org.maplibre.android.style.layers.BackgroundLayer;
+import org.maplibre.android.style.layers.FillExtrusionLayer;
+import org.maplibre.android.style.layers.FillLayer;
+import org.maplibre.android.style.layers.Layer;
+import org.maplibre.android.style.layers.LineLayer;
+import org.maplibre.android.style.layers.PropertyFactory;
+import org.maplibre.android.style.layers.SymbolLayer;
+import org.maplibre.android.style.layers.TransitionOptions;
+import org.maplibre.android.style.sources.GeoJsonSource;
+import org.maplibre.geojson.Feature;
+import org.maplibre.geojson.Point;
+
+/**
+ * The native map of the app on Android (MapLibre Native). It speaks the web map page's protocol: the app
+ * calls {@link #call(String, String, String)} with the page's commands (init, theme, set, focus, layer,
+ * layers, mode, key, tile) and the same JSON, and hears back through {@link DdMapListener} with the page's
+ * messages. The basemap is CARTO's vector style with the user's key, else (no key, or a key CARTO refuses)
+ * the key-less OpenFreeMap style, and - when neither can be loaded and the city map was downloaded - the
+ * offline city tiles; every basemap is recoloured from the app theme like the page does it. Markers, names
+ * and zone numbers are drawn as bitmaps in the app's own fonts and colours; routes and zones are map layers.
+ */
+public final class DdNativeMap extends FrameLayout {
+	private static final String CARTO_STYLE = "https://basemaps.cartocdn.com/gl/%s-gl-style/style.json";
+	private static final String FREE_STYLE = "https://tiles.openfreemap.org/styles/positron";
+	private static final String NONE = "dd-none";
+	private static final String LINES = "dd-lines";
+	private static final String CASING = "dd-casing";
+	private static final double LABEL_ZOOM = 14.2;
+	private static final double SITE_ZOOM = 13;
+
+	private static final Pattern WATER = Pattern.compile("water");
+	private static final Pattern BUILDING = Pattern.compile("building");
+	private static final Pattern PARK = Pattern.compile("park|green|wood|forest|grass|garden|golf|cemetery|pitch|recreation|scrub|meadow|farm");
+	private static final Pattern LAND = Pattern.compile("landcover|landuse|residential|hospital|school|university|industrial|commercial|aeroway|airport");
+	private static final Pattern WATERWAY = Pattern.compile("waterway|river|stream|canal|water");
+	private static final Pattern BOUNDARY = Pattern.compile("boundary|admin|border");
+	private static final Pattern RAIL = Pattern.compile("rail|tram|subway|transit|funicular|cable");
+	private static final Pattern CASE = Pattern.compile("casing|outline|border");
+	private static final Pattern MAJOR = Pattern.compile("motorway|trunk|primary|secondary");
+	private static final Pattern ROAD = Pattern.compile("road|street|tertiary|minor|service|residential|link|path|track|pedestrian|bridge|tunnel|highway|aeroway");
+	private static final Pattern MUTED = Pattern.compile("housenumber|poi|rail|transit|station|road|street|path|waterway");
+	private static final Pattern ON_WATER = Pattern.compile("water|ocean|sea|lake|river");
+
+	/** Where the city map comes from when the network gives nothing (CityTiles: the fixed Dresden box, zooms 10-15). */
+	private static final double[] CITY_BOX = { 13.63, 51.00, 13.85, 51.11 };
+
+	private enum Basemap { CARTO, FREE, OFFLINE }
+
+	/** One set of markers: the scene's, or one layer's (stops, parking, bikes, vehicles ...). */
+	private static final class Store {
+		final String id;
+		final boolean interactive;
+		final int rank;
+		JSONArray markers = new JSONArray();
+		double minZoom;
+		final Set<String> images = new HashSet<>();
+		final Map<String, JSONObject> byId = new HashMap<>();
+
+		Store(String id, boolean interactive, int rank) {
+			this.id = id;
+			this.interactive = interactive;
+			this.rank = rank;
+		}
+
+		String source() {
+			return "dd-m-" + id;
+		}
+
+		String icons() {
+			return "dd-mi-" + id;
+		}
+
+		String labels() {
+			return "dd-ml-" + id;
+		}
+	}
+
+	private final Handler handler = new Handler(Looper.getMainLooper());
+	private DdMapListener listener;
+	private MapView mapView;
+	private MapLibreMap map;
+	private Style style;
+	private boolean styleReady;
+	private Basemap basemap = Basemap.CARTO;
+	private String styleUrl = "";
+	private String labelAnchor;
+	private Map<String, Object> textSizes;
+	private MapPaint paint;
+	private MapControls controls;
+	private boolean log;
+	private String offlineDir = "";
+	private String offlineNote = "";
+	private boolean autoFit = true;
+	private boolean wantFit;
+	private boolean explore;
+	private boolean pick;
+	private boolean destroyed;
+	private boolean started;
+	private boolean resumed;
+	private boolean activityStarted = true;
+	private int errors;
+	private JSONObject scene = new JSONObject();
+	private final LinkedHashMap<String, JSONObject> layers = new LinkedHashMap<>();
+	private final LinkedHashMap<String, Store> stores = new LinkedHashMap<>();
+	private final Map<String, Bitmap> bitmaps = new HashMap<>();
+	private final Set<String> styleImages = new HashSet<>();
+	private final Map<String, Set<String>> zoneImages = new HashMap<>();
+	private Application.ActivityLifecycleCallbacks lifecycle;
+	private final Runnable rejected = this::onKeyRejected;
+	private final Runnable report = this::reportView;
+
+	private LinearLayout popup;
+	private TextView popupTitle;
+	private TextView popupSubtitle;
+	private LatLng popupAt;
+
+	public DdNativeMap(Context context, DdMapListener listener) {
+		super(context);
+
+		this.listener = listener;
+
+		// Until the theme arrives with init, the view stays clear: the host's page colour shows through.
+		setBackgroundColor(0);
+
+		handler.post(() -> send("ready"));
+	}
+
+	// ---- the protocol ----
+
+	/** One command of the map page's protocol; id is only used by "layer". Errors are reported, never thrown. */
+	public void call(String command, String id, String json) {
+		if (destroyed || command == null) {
+			return;
+		}
+
+		try {
+			JSONObject arg = json == null || json.isEmpty() || json.charAt(0) != '{' ? null : new JSONObject(json);
+
+			switch (command) {
+				case "init":
+					init(arg);
+					break;
+				case "theme":
+					setTheme(arg);
+					break;
+				case "set":
+					setScene(arg);
+					break;
+				case "focus":
+					focus(json == null ? null : new JSONArray("[" + json + "]").optString(0, null));
+					break;
+				case "layer":
+					setLayer(id, arg);
+					break;
+				case "layers":
+					setRows(arg);
+					break;
+				case "mode":
+					setMode(arg);
+					break;
+				case "key":
+					setKey(arg == null ? "" : arg.optString("key", ""));
+					break;
+				default:
+					// "tile": the web Leaflet map's offline ask; the native map reads the city tiles itself.
+					break;
+			}
+		} catch (JSONException | RuntimeException e) {
+			dd("call " + command + " threw: " + e);
+			send("error:" + command + ": " + e.getMessage());
+		}
+	}
+
+	/** Releases the map at once (the app's view is gone); nothing happens after this. */
+	public void destroy() {
+		if (destroyed) {
+			return;
+		}
+
+		destroyed = true;
+		handler.removeCallbacksAndMessages(null);
+		MapNet.removeOnRejected(rejected);
+		unregisterLifecycle();
+
+		if (mapView != null) {
+			try {
+				if (resumed) {
+					mapView.onPause();
+				}
+
+				if (started) {
+					mapView.onStop();
+				}
+
+				mapView.onDestroy();
+			} catch (RuntimeException e) {
+				// Already torn down by the system.
+			}
+		}
+
+		resumed = false;
+		started = false;
+		mapView = null;
+		map = null;
+		style = null;
+		listener = null;
+		bitmaps.clear();
+		removeAllViews();
+	}
+
+	private void send(String message) {
+		DdMapListener target = listener;
+
+		if (target != null && !destroyed) {
+			target.onMessage(message);
+		}
+	}
+
+	private void dd(String text) {
+		if (log) {
+			send("log:" + text);
+		}
+	}
+
+	// ---- lifecycle ----
+
+	@Override
+	protected void onAttachedToWindow() {
+		super.onAttachedToWindow();
+		registerLifecycle();
+		syncLifecycle();
+	}
+
+	@Override
+	protected void onDetachedFromWindow() {
+		unregisterLifecycle();
+		pauseMap();
+		super.onDetachedFromWindow();
+	}
+
+	private void syncLifecycle() {
+		if (mapView == null || destroyed) {
+			return;
+		}
+
+		if (isAttachedToWindow() && activityStarted) {
+			if (!started) {
+				mapView.onStart();
+				started = true;
+			}
+
+			if (!resumed) {
+				mapView.onResume();
+				resumed = true;
+			}
+		} else {
+			pauseMap();
+		}
+	}
+
+	private void pauseMap() {
+		if (mapView == null) {
+			return;
+		}
+
+		if (resumed) {
+			mapView.onPause();
+			resumed = false;
+		}
+
+		if (started) {
+			mapView.onStop();
+			started = false;
+		}
+	}
+
+	private Activity activity() {
+		Context c = getContext();
+
+		while (c instanceof ContextWrapper) {
+			if (c instanceof Activity) {
+				return (Activity) c;
+			}
+
+			c = ((ContextWrapper) c).getBaseContext();
+		}
+
+		return null;
+	}
+
+	/** The map follows its activity: stopped in the background, started again in front. */
+	private void registerLifecycle() {
+		final Activity owner = activity();
+
+		if (owner == null || lifecycle != null) {
+			return;
+		}
+
+		lifecycle = new Application.ActivityLifecycleCallbacks() {
+			@Override
+			public void onActivityCreated(Activity a, Bundle b) {
+			}
+
+			@Override
+			public void onActivityStarted(Activity a) {
+				if (a == owner) {
+					activityStarted = true;
+					syncLifecycle();
+				}
+			}
+
+			@Override
+			public void onActivityResumed(Activity a) {
+			}
+
+			@Override
+			public void onActivityPaused(Activity a) {
+			}
+
+			@Override
+			public void onActivityStopped(Activity a) {
+				if (a == owner) {
+					activityStarted = false;
+					syncLifecycle();
+				}
+			}
+
+			@Override
+			public void onActivitySaveInstanceState(Activity a, Bundle b) {
+			}
+
+			@Override
+			public void onActivityDestroyed(Activity a) {
+			}
+		};
+
+		owner.getApplication().registerActivityLifecycleCallbacks(lifecycle);
+	}
+
+	private void unregisterLifecycle() {
+		Activity owner = activity();
+
+		if (owner != null && lifecycle != null) {
+			owner.getApplication().unregisterActivityLifecycleCallbacks(lifecycle);
+		}
+
+		lifecycle = null;
+	}
+
+	// ---- init and the basemap ----
+
+	private void init(JSONObject arg) throws JSONException {
+		if (arg == null || mapView != null) {
+			return;
+		}
+
+		log = arg.optBoolean("log", false);
+		offlineDir = arg.optString("offline", "");
+		autoFit = arg.optBoolean("autoFit", true);
+
+		MapNet.start(getContext(), arg.optString("agent", "DDjourneys"));
+		MapNet.setKey(arg.optString("key", ""));
+		MapNet.addOnRejected(rejected);
+
+		paint = new MapPaint(getContext(), arg.optJSONObject("theme"));
+		setBackgroundColor(paint.bg);
+
+		JSONObject labels = arg.optJSONObject("labels");
+
+		if (labels == null) {
+			labels = new JSONObject();
+		}
+
+		offlineNote = labels.optString("offlineTile", "");
+
+		MapLibreMapOptions options = MapLibreMapOptions.createFromAttributes(getContext())
+			.textureMode(true)
+			.foregroundLoadColor(paint.bg)
+			.logoEnabled(false)
+			.attributionEnabled(false)
+			.compassEnabled(false)
+			.rotateGesturesEnabled(false)
+			.tiltGesturesEnabled(false)
+			.maxZoomPreference(19)
+			.camera(new CameraPosition.Builder().target(new LatLng(51.0504, 13.7373)).zoom(12).build());
+
+		mapView = new MapView(getContext(), options);
+		addView(mapView, 0, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+		mapView.onCreate(null);
+		syncLifecycle();
+
+		controls = new MapControls(getContext(), this, controlHost());
+		controls.setPaint(paint);
+		controls.setLabels(
+			labels.optString("autoFit", "Auto-fit"),
+			labels.optString("fitNow", "Fit"),
+			labels.optString("info", "Map data"),
+			labels.optString("zoomIn", "Zoom in"),
+			labels.optString("zoomOut", "Zoom out"));
+		controls.setAuto(autoFit);
+
+		buildPopup();
+
+		mapView.addOnDidFailLoadingMapListener(this::onStyleFailed);
+
+		// The first frame the GL renderer finished: the device can draw the map (said once, offline too).
+		mapView.addOnDidFinishRenderingFrameListener(new MapView.OnDidFinishRenderingFrameListener() {
+			@Override
+			public void onDidFinishRenderingFrame(boolean fully, double encoding, double rendering) {
+				if (mapView != null) {
+					mapView.removeOnDidFinishRenderingFrameListener(this);
+				}
+
+				handler.post(() -> send("drawn"));
+			}
+		});
+
+		// Fitting needs the view's size: a fit asked for before the first layout happens after it.
+		mapView.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+			if ((r - l != or - ol || b - t != ob - ot) && wantFit && styleReady) {
+				wantFit = false;
+				fit();
+			}
+		});
+
+		dd("native map: init (key " + (MapNet.key().isEmpty() ? "missing" : "set") + ", offline tiles " + (offlineDir.isEmpty() ? "none" : offlineDir) + ")");
+
+		mapView.getMapAsync(m -> {
+			if (destroyed) {
+				return;
+			}
+
+			map = m;
+			map.getUiSettings().setRotateGesturesEnabled(false);
+			map.getUiSettings().setTiltGesturesEnabled(false);
+			map.getUiSettings().setCompassEnabled(false);
+			map.getUiSettings().setLogoEnabled(false);
+			map.getUiSettings().setAttributionEnabled(false);
+
+			map.addOnCameraMoveStartedListener(reason -> {
+				// Moving the map by hand ends automatic fitting (a fixed view is what the person asked for).
+				if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE && autoFit) {
+					setAuto(false);
+				}
+
+				controls.closePopups();
+			});
+			map.addOnCameraMoveListener(this::placePopup);
+			map.addOnCameraIdleListener(() -> {
+				placePopup();
+				handler.removeCallbacks(report);
+				handler.postDelayed(report, 300);
+			});
+			map.addOnMapClickListener(this::onMapClick);
+
+			loadStyle(basemapToTry());
+		});
+	}
+
+	private MapControls.Host controlHost() {
+		return new MapControls.Host() {
+			@Override
+			public void zoom(boolean in) {
+				// The zoom buttons are the person's move: Auto-fit ends, as with the page's own control.
+				if (autoFit) {
+					setAuto(false);
+				}
+
+				if (map != null) {
+					map.easeCamera(in ? CameraUpdateFactory.zoomIn() : CameraUpdateFactory.zoomOut(), 250);
+				}
+			}
+
+			@Override
+			public void fitNow() {
+				fit();
+			}
+
+			@Override
+			public void toggleAuto() {
+				setAuto(!autoFit);
+				send("auto:" + autoFit);
+
+				if (autoFit) {
+					fit();
+				}
+			}
+
+			@Override
+			public void layersChanged(String linkId) {
+				postLayers(linkId);
+			}
+
+			@Override
+			public void open(String url) {
+				send("open:" + url);
+			}
+		};
+	}
+
+	private void setAuto(boolean on) {
+		autoFit = on;
+
+		if (controls != null) {
+			controls.setAuto(on);
+		}
+	}
+
+	/** CARTO when a key is set and not refused, else the key-less style. */
+	private Basemap basemapToTry() {
+		return MapNet.key().isEmpty() || MapNet.isRejected() ? Basemap.FREE : Basemap.CARTO;
+	}
+
+	private void loadStyle(Basemap which) {
+		if (map == null || destroyed) {
+			return;
+		}
+
+		basemap = which;
+		styleReady = false;
+		style = null;
+		styleImages.clear();
+		textSizes = null;
+
+		Style.Builder builder;
+
+		switch (which) {
+			case CARTO:
+				styleUrl = String.format(Locale.ROOT, CARTO_STYLE, paint.dark ? "dark-matter" : "voyager");
+				builder = new Style.Builder().fromUri(styleUrl);
+				break;
+			case FREE:
+				styleUrl = FREE_STYLE;
+				builder = new Style.Builder().fromUri(styleUrl);
+				break;
+			default:
+				styleUrl = "offline";
+				builder = new Style.Builder().fromJson(offlineStyle());
+				break;
+		}
+
+		dd("native map: style " + which + " " + styleUrl);
+		controls.setNote(which == Basemap.OFFLINE ? offlineNote : null);
+		controls.setCredits(credits(which));
+
+		map.setStyle(builder, this::onStyleLoaded);
+	}
+
+	/** The style failed: CARTO falls back to the key-less style, that to the offline city tiles when they exist. */
+	private void onStyleFailed(String message) {
+		dd("native map: style " + basemap + " failed: " + message);
+
+		if (errors++ < 15) {
+			send("error:" + message);
+		}
+
+		if (basemap == Basemap.CARTO) {
+			loadStyle(Basemap.FREE);
+		} else if (basemap == Basemap.FREE && hasOfflineTiles()) {
+			loadStyle(Basemap.OFFLINE);
+		}
+	}
+
+	/** CARTO refused the key: said once (the app shows it in Settings), and the map goes on without it. */
+	private void onKeyRejected() {
+		if (destroyed) {
+			return;
+		}
+
+		send("keyrejected");
+
+		if (basemap == Basemap.CARTO) {
+			loadStyle(Basemap.FREE);
+		}
+	}
+
+	private void setKey(String key) {
+		MapNet.setKey(key);
+		errors = 0;
+
+		Basemap wanted = basemapToTry();
+
+		if (map != null && (wanted != basemap || wanted == Basemap.CARTO)) {
+			loadStyle(wanted);
+		}
+	}
+
+	private boolean hasOfflineTiles() {
+		if (offlineDir.isEmpty()) {
+			return false;
+		}
+
+		String[] levels = new File(offlineDir).list();
+
+		return levels != null && levels.length > 0;
+	}
+
+	/** The downloaded city map as a raster style; dark mode turns its light tiles round like the page's CSS filter. */
+	private String offlineStyle() {
+		try {
+			JSONObject source = new JSONObject()
+				.put("type", "raster")
+				.put("tiles", new JSONArray().put("file://" + offlineDir + "/{z}/{x}/{y}.png"))
+				.put("tileSize", 256)
+				.put("minzoom", 10)
+				.put("maxzoom", 15)
+				.put("bounds", new JSONArray().put(CITY_BOX[0]).put(CITY_BOX[1]).put(CITY_BOX[2]).put(CITY_BOX[3]));
+			JSONObject rasterPaint = new JSONObject();
+
+			if (paint.dark) {
+				rasterPaint.put("raster-brightness-min", 1).put("raster-brightness-max", 0.1).put("raster-hue-rotate", 180).put("raster-contrast", -0.1);
+			}
+
+			return new JSONObject()
+				.put("version", 8)
+				.put("sources", new JSONObject().put("city", source))
+				.put("layers", new JSONArray()
+					.put(new JSONObject().put("id", "background").put("type", "background").put("paint", new JSONObject().put("background-color", MapPaint.hex(paint.bg))))
+					.put(new JSONObject().put("id", "city").put("type", "raster").put("source", "city").put("paint", rasterPaint)))
+				.toString();
+		} catch (JSONException e) {
+			return "{\"version\":8,\"sources\":{},\"layers\":[]}";
+		}
+	}
+
+	private List<MapControls.Credit> credits(Basemap which) {
+		List<MapControls.Credit> parts = new ArrayList<>();
+
+		if (which == Basemap.FREE) {
+			parts.add(new MapControls.Credit("OpenFreeMap", "https://openfreemap.org"));
+			parts.add(new MapControls.Credit(" © ", null));
+			parts.add(new MapControls.Credit("OpenMapTiles", "https://www.openmaptiles.org/"));
+			parts.add(new MapControls.Credit(" · Data from ", null));
+			parts.add(new MapControls.Credit("OpenStreetMap", "https://www.openstreetmap.org/copyright"));
+		} else {
+			parts.add(new MapControls.Credit("© ", null));
+			parts.add(new MapControls.Credit("OpenStreetMap", "https://www.openstreetmap.org/copyright"));
+			parts.add(new MapControls.Credit(" contributors © ", null));
+			parts.add(new MapControls.Credit("CARTO", "https://carto.com/attributions"));
+		}
+
+		parts.add(new MapControls.Credit(" · ", null));
+		parts.add(new MapControls.Credit("MapLibre", "https://maplibre.org"));
+		parts.add(new MapControls.Credit(" · P+R: VVO · Bikes: Nextbike, Lime", null));
+
+		return parts;
+	}
+
+	private void onStyleLoaded(Style loaded) {
+		if (destroyed || map == null) {
+			return;
+		}
+
+		style = loaded;
+		styleReady = true;
+		errors = 0;
+
+		// Our own colours apply at once: no fade from the style's colours into the app's.
+		loaded.setTransition(new TransitionOptions(0, 0, false));
+
+		recolor();
+		labelAnchor = firstLabelLayer();
+		addImage(NONE, paintNone());
+		buildLines();
+		drawLines();
+
+		for (String id : layers.keySet()) {
+			drawShapes(id);
+		}
+
+		for (Store store : stores.values()) {
+			buildStore(store);
+			syncStore(store);
+		}
+
+		dd("native map: style ready (" + basemap + "), " + loaded.getLayers().size() + " layers");
+
+		if (wantFit) {
+			wantFit = false;
+			fit();
+		}
+
+		reportView();
+	}
+
+	private Bitmap paintNone() {
+		return paint.none();
+	}
+
+	// ---- recolouring (the page's recolor) ----
+
+	private Map<String, Object> textSizes() {
+		if (textSizes != null || style == null) {
+			return textSizes;
+		}
+
+		textSizes = new HashMap<>();
+
+		try {
+			JSONArray all = new JSONObject(style.getJson()).optJSONArray("layers");
+
+			for (int i = 0; all != null && i < all.length(); i++) {
+				JSONObject layer = all.optJSONObject(i);
+				JSONObject layout = layer == null ? null : layer.optJSONObject("layout");
+
+				if (layout != null && layout.has("text-field")) {
+					textSizes.put(layer.optString("id"), layout.has("text-size") ? layout.get("text-size") : Double.valueOf(16));
+				}
+			}
+		} catch (JSONException | RuntimeException e) {
+			dd("native map: style text sizes unreadable: " + e.getMessage());
+		}
+
+		return textSizes;
+	}
+
+	/** Scales the outputs of a text size: a number, a zoom function's stops, or an interpolate/step expression. */
+	private static Object scaleSize(Object v, double k) throws JSONException {
+		if (v instanceof Number) {
+			return ((Number) v).doubleValue() * k;
+		}
+
+		if (v instanceof JSONArray) {
+			JSONArray a = (JSONArray) v;
+			String head = a.optString(0, "");
+			JSONArray out = new JSONArray();
+
+			for (int i = 0; i < a.length(); i++) {
+				Object x = a.get(i);
+				boolean output = head.startsWith("interpolate")
+					? i >= 4 && i % 2 == 0
+					: "step".equals(head) && (i == 2 || (i >= 4 && i % 2 == 0));
+
+				out.put(output ? scaleSize(x, k) : x);
+			}
+
+			return out;
+		}
+
+		if (v instanceof JSONObject) {
+			// A legacy zoom function: the same curve as an expression, its outputs scaled.
+			JSONObject f = (JSONObject) v;
+			JSONArray stops = f.optJSONArray("stops");
+
+			if (stops == null) {
+				return v;
+			}
+
+			boolean interval = "interval".equals(f.optString("type"));
+			JSONArray out = interval
+				? new JSONArray().put("step").put(new JSONArray().put("zoom"))
+				: new JSONArray().put("interpolate").put(new JSONArray().put("exponential").put(f.optDouble("base", 1))).put(new JSONArray().put("zoom"));
+
+			for (int i = 0; i < stops.length(); i++) {
+				JSONArray stop = stops.getJSONArray(i);
+
+				if (interval && i == 0) {
+					out.put(scaleSize(stop.get(1), k));
+				}
+
+				if (!interval || i > 0) {
+					out.put(stop.get(0));
+					out.put(scaleSize(stop.get(1), k));
+				}
+			}
+
+			return out;
+		}
+
+		return v;
+	}
+
+	private void recolor() {
+		if (style == null || paint == null || basemap == Basemap.OFFLINE) {
+			return;
+		}
+
+		int land = paint.bg;
+		int water = paint.water();
+		int park = paint.park();
+		int landAlt = paint.landAlt();
+		int building = paint.building();
+		int buildingEdge = paint.buildingEdge();
+		int roadMinor = paint.roadMinor();
+		int roadMajor = paint.roadMajor();
+		int casing = paint.casing();
+		int rail = paint.rail();
+		int boundary = paint.boundary();
+		double k = Math.min(1.8, 1.15 * paint.fontScale);
+		Map<String, Object> sizes = textSizes();
+
+		for (Layer layer : style.getLayers()) {
+			String id = layer.getId();
+
+			if (id.startsWith("dd-")) {
+				continue;
+			}
+
+			String name = id.toLowerCase(Locale.ROOT);
+
+			try {
+				if (layer instanceof BackgroundLayer) {
+					layer.setProperties(PropertyFactory.backgroundColor(land));
+				} else if (layer instanceof FillLayer) {
+					if (WATER.matcher(name).find()) {
+						layer.setProperties(PropertyFactory.fillColor(water));
+					} else if (BUILDING.matcher(name).find()) {
+						layer.setProperties(PropertyFactory.fillColor(building), PropertyFactory.fillOutlineColor(buildingEdge));
+					} else if (PARK.matcher(name).find()) {
+						layer.setProperties(PropertyFactory.fillColor(park));
+					} else if (LAND.matcher(name).find()) {
+						layer.setProperties(PropertyFactory.fillColor(landAlt));
+					}
+				} else if (layer instanceof FillExtrusionLayer) {
+					layer.setProperties(PropertyFactory.fillExtrusionColor(building));
+				} else if (layer instanceof LineLayer) {
+					Integer color = null;
+
+					if (WATERWAY.matcher(name).find()) {
+						color = water;
+					} else if (BOUNDARY.matcher(name).find()) {
+						color = boundary;
+					} else if (RAIL.matcher(name).find()) {
+						color = rail;
+					} else if (BUILDING.matcher(name).find()) {
+						color = buildingEdge;
+					} else if (CASE.matcher(name).find()) {
+						color = casing;
+					} else if (MAJOR.matcher(name).find()) {
+						color = roadMajor;
+					} else if (ROAD.matcher(name).find()) {
+						color = roadMinor;
+					}
+
+					if (color != null) {
+						layer.setProperties(PropertyFactory.lineColor(color));
+					}
+				} else if (layer instanceof SymbolLayer) {
+					boolean muted = MUTED.matcher(name).find();
+					boolean onWater = ON_WATER.matcher(name).find();
+
+					layer.setProperties(
+						PropertyFactory.textColor(onWater ? paint.waterLabel() : (muted ? paint.inkMuted : paint.ink)),
+						PropertyFactory.textHaloColor(paint.bg),
+						PropertyFactory.textHaloWidth(1.5f),
+						PropertyFactory.textHaloBlur(0.5f));
+
+					// Basemap labels keep the style's glyphs; their size follows the OS text size, a little larger than the style's own.
+					Object size = sizes == null ? null : sizes.get(id);
+
+					if (size != null) {
+						Object scaled = scaleSize(size, k);
+
+						if (scaled instanceof Number) {
+							layer.setProperties(PropertyFactory.textSize(((Number) scaled).floatValue()));
+						} else if (scaled instanceof JSONArray) {
+							layer.setProperties(PropertyFactory.textSize(Expression.raw(scaled.toString())));
+						}
+					}
+				}
+			} catch (JSONException | RuntimeException e) {
+				// A layer that refuses a property keeps its own colour.
+			}
+		}
+	}
+
+	/** Our layers go above the ground and below the first label after it (the page's firstLabelLayer). */
+	private String firstLabelLayer() {
+		List<Layer> all = style.getLayers();
+		int ground = -1;
+
+		for (int i = 0; i < all.size(); i++) {
+			Layer layer = all.get(i);
+
+			if (!(layer instanceof SymbolLayer) && !layer.getId().startsWith("dd-")) {
+				ground = i;
+			}
+		}
+
+		for (int j = ground + 1; j < all.size(); j++) {
+			Layer layer = all.get(j);
+
+			if (layer instanceof SymbolLayer && !layer.getId().startsWith("dd-")) {
+				return layer.getId();
+			}
+		}
+
+		return null;
+	}
+
+	private void addBelow(Layer layer, String below) {
+		if (below != null && style.getLayer(below) != null) {
+			style.addLayerBelow(layer, below);
+		} else {
+			style.addLayer(layer);
+		}
+	}
+
+	// ---- theme ----
+
+	private void setTheme(JSONObject arg) {
+		if (arg == null || paint == null) {
+			return;
+		}
+
+		boolean wasDark = paint.dark;
+
+		paint = new MapPaint(getContext(), arg);
+		setBackgroundColor(paint.bg);
+		controls.setPaint(paint);
+		restylePopup();
+
+		// Every bitmap was drawn in the old colours: drawn again on the next use (the same names overwrite the old pictures).
+		bitmaps.clear();
+		styleImages.clear();
+
+		boolean newStyle = (basemap == Basemap.CARTO || basemap == Basemap.OFFLINE) && wasDark != paint.dark;
+
+		if (newStyle) {
+			loadStyle(basemap);
+
+			return;
+		}
+
+		if (!styleReady) {
+			return;
+		}
+
+		recolor();
+		addImage(NONE, paintNone());
+		drawLines();
+
+		for (String id : layers.keySet()) {
+			drawShapes(id);
+		}
+
+		for (Store store : stores.values()) {
+			syncStore(store);
+		}
+	}
+
+	// ---- route lines ----
+
+	private void buildLines() {
+		if (style.getSource(LINES) == null) {
+			style.addSource(new GeoJsonSource(LINES, "{\"type\":\"FeatureCollection\",\"features\":[]}"));
+		}
+
+		Expression solid = Expression.raw("[\"!\",[\"get\",\"dashed\"]]");
+
+		LineLayer casing = new LineLayer(CASING, LINES);
+		casing.setFilter(solid);
+		casing.setProperties(
+			PropertyFactory.lineCap("round"),
+			PropertyFactory.lineJoin("round"),
+			PropertyFactory.lineWidth(Expression.raw("[\"+\",[\"get\",\"weight\"],4]")),
+			PropertyFactory.lineOpacity(Expression.raw("[\"get\",\"opacity\"]")));
+
+		LineLayer line = new LineLayer("dd-line", LINES);
+		line.setFilter(solid);
+		line.setProperties(
+			PropertyFactory.lineCap("round"),
+			PropertyFactory.lineJoin("round"),
+			PropertyFactory.lineColor(Expression.raw("[\"to-color\",[\"get\",\"color\"]]")),
+			PropertyFactory.lineWidth(Expression.raw("[\"get\",\"weight\"]")),
+			PropertyFactory.lineOpacity(Expression.raw("[\"get\",\"opacity\"]")));
+
+		LineLayer dash = new LineLayer("dd-line-dash", LINES);
+		dash.setFilter(Expression.raw("[\"get\",\"dashed\"]"));
+		dash.setProperties(
+			PropertyFactory.lineJoin("round"),
+			PropertyFactory.lineColor(Expression.raw("[\"to-color\",[\"get\",\"color\"]]")),
+			PropertyFactory.lineWidth(Expression.raw("[\"get\",\"weight\"]")),
+			PropertyFactory.lineOpacity(Expression.raw("[\"get\",\"opacity\"]")),
+			PropertyFactory.lineDasharray(new Float[] { 1.2f, 1.6f }));
+
+		addBelow(casing, labelAnchor);
+		addBelow(line, labelAnchor);
+		addBelow(dash, labelAnchor);
+	}
+
+	private void drawLines() {
+		if (!styleReady || style == null) {
+			return;
+		}
+
+		Layer casing = style.getLayer(CASING);
+
+		if (casing != null) {
+			casing.setProperties(PropertyFactory.lineColor(paint.routeCasing()));
+		}
+
+		GeoJsonSource source = (GeoJsonSource) style.getSource(LINES);
+
+		if (source == null) {
+			return;
+		}
+
+		JSONArray features = new JSONArray();
+		JSONArray lines = scene.optJSONArray("lines");
+
+		try {
+			for (int i = 0; lines != null && i < lines.length(); i++) {
+				JSONObject line = lines.optJSONObject(i);
+				JSONArray points = line == null ? null : line.optJSONArray("points");
+
+				if (points == null || points.length() < 2) {
+					continue;
+				}
+
+				features.put(new JSONObject()
+					.put("type", "Feature")
+					.put("properties", new JSONObject()
+						.put("color", line.optString("color", MapPaint.hex(paint.accent)))
+						.put("weight", line.optDouble("weight", 5))
+						.put("dashed", line.optBoolean("dashed", false))
+						.put("opacity", line.optDouble("opacity", 1)))
+					.put("geometry", new JSONObject().put("type", "LineString").put("coordinates", lonLat(points))));
+			}
+
+			source.setGeoJson(new JSONObject().put("type", "FeatureCollection").put("features", features).toString());
+		} catch (JSONException e) {
+			dd("native map: lines not drawn: " + e.getMessage());
+		}
+	}
+
+	/** [[lat, lon], ...] of the app to GeoJSON's [[lon, lat], ...]. */
+	private static JSONArray lonLat(JSONArray points) throws JSONException {
+		JSONArray out = new JSONArray();
+
+		for (int i = 0; i < points.length(); i++) {
+			JSONArray pt = points.getJSONArray(i);
+
+			out.put(new JSONArray().put(pt.getDouble(1)).put(pt.getDouble(0)));
+		}
+
+		return out;
+	}
+
+	// ---- layers: shapes (zones), their labels, and their markers ----
+
+	private void setLayer(String id, JSONObject payload) {
+		if (id == null || id.isEmpty()) {
+			return;
+		}
+
+		JSONObject value = payload == null ? new JSONObject() : payload;
+
+		layers.put(id, value);
+
+		Store store = stores.get(id);
+
+		if (store == null) {
+			store = new Store(id, true, "vehicles".equals(id) ? 3 : 1);
+			stores.put(id, store);
+
+			if (styleReady) {
+				buildStore(store);
+			}
+		}
+
+		store.markers = value.optJSONArray("markers") == null ? new JSONArray() : value.optJSONArray("markers");
+		store.minZoom = value.optDouble("minZoom", 0);
+
+		if (!styleReady) {
+			return;
+		}
+
+		drawShapes(id);
+		applyMinZoom(store);
+		syncStore(store);
+	}
+
+	private void drawShapes(String id) {
+		JSONObject payload = layers.get(id);
+		JSONArray polygons = payload == null ? null : payload.optJSONArray("polygons");
+		String sourceId = "dd-poly-" + id;
+		String fillId = "dd-" + id + "-fill";
+		String glowId = "dd-" + id + "-glow";
+		String lineId = "dd-" + id + "-line";
+		String labelId = "dd-zl-" + id;
+		boolean any = polygons != null && polygons.length() > 0;
+
+		if (!any && style.getSource(sourceId) == null) {
+			return;
+		}
+
+		try {
+			JSONArray features = new JSONArray();
+			JSONArray labelFeatures = new JSONArray();
+			Set<String> images = new HashSet<>();
+
+			for (int i = 0; polygons != null && i < polygons.length(); i++) {
+				JSONObject poly = polygons.getJSONObject(i);
+				JSONArray ring = lonLat(poly.getJSONArray("points"));
+
+				// A GeoJSON ring is closed; the payload's ring may arrive open.
+				if (ring.length() > 0) {
+					JSONArray first = ring.getJSONArray(0);
+					JSONArray last = ring.getJSONArray(ring.length() - 1);
+
+					if (first.getDouble(0) != last.getDouble(0) || first.getDouble(1) != last.getDouble(1)) {
+						ring.put(new JSONArray().put(first.getDouble(0)).put(first.getDouble(1)));
+					}
+				}
+
+				String color = poly.optString("color", MapPaint.hex(paint.accent));
+
+				features.put(new JSONObject()
+					.put("type", "Feature")
+					.put("properties", new JSONObject()
+						.put("fill", color)
+						.put("op", poly.optDouble("opacity", 0.12))
+						.put("outline", poly.optString("outline", color)))
+					.put("geometry", new JSONObject().put("type", "Polygon").put("coordinates", new JSONArray().put(ring))));
+
+				String label = poly.optString("label", "");
+				JSONArray at = poly.optJSONArray("at");
+
+				if (!label.isEmpty() && at != null && at.length() == 2) {
+					String key = "dd-z|" + label;
+
+					if (!bitmaps.containsKey(key)) {
+						bitmaps.put(key, paint.label(label, 0.8f, true, false));
+					}
+
+					addImage(key, bitmaps.get(key));
+					images.add(key);
+					labelFeatures.put(new JSONObject()
+						.put("type", "Feature")
+						.put("properties", new JSONObject().put("ic", key))
+						.put("geometry", new JSONObject().put("type", "Point").put("coordinates", new JSONArray().put(at.getDouble(1)).put(at.getDouble(0)))));
+				}
+			}
+
+			String data = new JSONObject().put("type", "FeatureCollection").put("features", features).toString();
+			String labelData = new JSONObject().put("type", "FeatureCollection").put("features", labelFeatures).toString();
+			GeoJsonSource source = (GeoJsonSource) style.getSource(sourceId);
+
+			if (source == null) {
+				style.addSource(new GeoJsonSource(sourceId, data));
+				style.addSource(new GeoJsonSource(sourceId + "-l", labelData));
+
+				// Under the route lines, and always under the first basemap label.
+				FillLayer fill = new FillLayer(fillId, sourceId);
+				fill.setProperties(
+					PropertyFactory.fillColor(Expression.raw("[\"to-color\",[\"get\",\"fill\"]]")),
+					PropertyFactory.fillOpacity(Expression.raw("[\"get\",\"op\"]")));
+
+				// A soft band under a crisp line: the borders read on the pale and the dark basemap alike.
+				LineLayer glow = new LineLayer(glowId, sourceId);
+				glow.setProperties(
+					PropertyFactory.lineJoin("round"),
+					PropertyFactory.lineColor(Expression.raw("[\"to-color\",[\"get\",\"outline\"]]")),
+					PropertyFactory.lineWidth(6f),
+					PropertyFactory.lineBlur(3f),
+					PropertyFactory.lineOpacity(0.22f));
+
+				LineLayer line = new LineLayer(lineId, sourceId);
+				line.setProperties(
+					PropertyFactory.lineJoin("round"),
+					PropertyFactory.lineColor(Expression.raw("[\"to-color\",[\"get\",\"outline\"]]")),
+					PropertyFactory.lineWidth(2f),
+					PropertyFactory.lineOpacity(0.9f));
+
+				String below = style.getLayer(CASING) != null ? CASING : labelAnchor;
+
+				addBelow(fill, below);
+				addBelow(glow, below);
+				addBelow(line, below);
+
+				// The numbers: quiet, and only from zoom 13 on; above the basemap, under every marker.
+				SymbolLayer labels = new SymbolLayer(labelId, sourceId + "-l");
+				labels.setProperties(
+					PropertyFactory.iconImage(Expression.raw("[\"get\",\"ic\"]")),
+					PropertyFactory.iconAllowOverlap(true),
+					PropertyFactory.iconIgnorePlacement(true));
+				labels.setMinZoom((float) SITE_ZOOM);
+				addBelow(labels, lowestMarkerLayer());
+			} else {
+				source.setGeoJson(data);
+
+				GeoJsonSource labelSource = (GeoJsonSource) style.getSource(sourceId + "-l");
+
+				if (labelSource != null) {
+					labelSource.setGeoJson(labelData);
+				}
+			}
+
+			zoneImages.put(id, images);
+			pruneImages();
+		} catch (JSONException | RuntimeException e) {
+			dd("native map: layer " + id + " shapes not drawn: " + e.getMessage());
+		}
+	}
+
+	private String lowestMarkerLayer() {
+		for (Store store : ordered()) {
+			if (style.getLayer(store.icons()) != null) {
+				return store.icons();
+			}
+		}
+
+		return null;
+	}
+
+	/** The stores from the bottom up: the scene first, then the layers in their rank (vehicles on top). */
+	private List<Store> ordered() {
+		List<Store> list = new ArrayList<>(stores.values());
+
+		java.util.Collections.sort(list, (a, b) -> Integer.compare(a.rank, b.rank));
+
+		return list;
+	}
+
+	private void applyMinZoom(Store store) {
+		if (style == null) {
+			return;
+		}
+
+		float min = (float) Math.max(0, store.minZoom);
+
+		for (String id : new String[] { store.icons(), store.labels() }) {
+			Layer layer = style.getLayer(id);
+
+			if (layer != null) {
+				layer.setMinZoom(min);
+			}
+		}
+	}
+
+	// ---- markers ----
+
+	/** The source and the two symbol layers of a store, placed by rank (markers sit above everything else). */
+	private void buildStore(Store store) {
+		if (style == null || style.getLayer(store.icons()) != null) {
+			return;
+		}
+
+		style.addSource(new GeoJsonSource(store.source(), "{\"type\":\"FeatureCollection\",\"features\":[]}"));
+
+		SymbolLayer icons = new SymbolLayer(store.icons(), store.source());
+		icons.setProperties(
+			PropertyFactory.iconImage(Expression.raw("[\"get\",\"ic\"]")),
+			PropertyFactory.iconAllowOverlap(true),
+			PropertyFactory.iconIgnorePlacement(true),
+			PropertyFactory.symbolSortKey(Expression.raw("[\"get\",\"z\"]")));
+
+		// The name beside a marker: always (start, end, current), from zoom 14.2 (stops), short from 13 and full from 14.2 (sites).
+		SymbolLayer labels = new SymbolLayer(store.labels(), store.source());
+		labels.setProperties(
+			PropertyFactory.iconImage(Expression.raw("[\"step\",[\"zoom\"],[\"get\",\"l0\"]," + SITE_ZOOM + ",[\"get\",\"l13\"]," + LABEL_ZOOM + ",[\"get\",\"l14\"]]")),
+			PropertyFactory.iconAnchor("left"),
+			PropertyFactory.iconOffset(new Float[] { 9f, 0f }),
+			PropertyFactory.iconAllowOverlap(true),
+			PropertyFactory.iconIgnorePlacement(true),
+			PropertyFactory.symbolSortKey(Expression.raw("[\"get\",\"z\"]")));
+
+		// Above the next lower store, below the next higher one.
+		String below = null;
+
+		for (Store other : ordered()) {
+			if (other != store && other.rank > store.rank && style.getLayer(other.icons()) != null) {
+				below = other.icons();
+
+				break;
+			}
+		}
+
+		addBelow(icons, below);
+		addBelow(labels, below);
+		applyMinZoom(store);
+	}
+
+	private Store sceneStore() {
+		Store store = stores.get("scene");
+
+		if (store == null) {
+			store = new Store("scene", false, 0);
+
+			// The scene is the bottom store: a fresh map lists it first.
+			LinkedHashMap<String, Store> copy = new LinkedHashMap<>(stores);
+
+			stores.clear();
+			stores.put("scene", store);
+			stores.putAll(copy);
+		}
+
+		return store;
+	}
+
+	private static int rankOf(String kind) {
+		switch (kind) {
+			case "vehicle":
+				return 3;
+			case "knot":
+				return 0;
+			case "stop":
+			case "shared":
+				return 1;
+			default:
+				return 2;
+		}
+	}
+
+	private String iconKey(String kind, String color, String label) {
+		boolean labelled = "vehicle".equals(kind) || "bike".equals(kind) || "dock".equals(kind) || "shared".equals(kind);
+
+		return "dd-i|" + kind + "|" + color + "|" + (labelled ? label : "");
+	}
+
+	private String labelKey(String text, boolean strong, boolean muted) {
+		String key = "dd-t|" + (strong ? "b" : muted ? "m" : "n") + "|" + text;
+
+		if (!bitmaps.containsKey(key)) {
+			bitmaps.put(key, paint.label(text, 1.05f, strong, muted));
+		}
+
+		return key;
+	}
+
+	/** The store's markers into its source: images first (drawn once per look), then the features. */
+	private void syncStore(Store store) {
+		if (!styleReady || style == null) {
+			return;
+		}
+
+		buildStore(store);
+
+		GeoJsonSource source = (GeoJsonSource) style.getSource(store.source());
+
+		if (source == null) {
+			return;
+		}
+
+		JSONArray features = new JSONArray();
+		Set<String> images = new HashSet<>();
+
+		store.byId.clear();
+
+		try {
+			for (int i = 0; i < store.markers.length(); i++) {
+				JSONObject m = store.markers.optJSONObject(i);
+
+				if (m == null) {
+					continue;
+				}
+
+				String kind = m.optString("kind", "stop");
+				String color = m.optString("color", "");
+				String label = m.optString("label", "");
+				String title = m.optString("title", "");
+				boolean hasColor = !color.isEmpty();
+				String icon = iconKey(kind, color, label);
+
+				if (!bitmaps.containsKey(icon)) {
+					bitmaps.put(icon, paint.marker(kind, MapPaint.color(color, paint.accent), hasColor, label));
+				}
+
+				addImage(icon, bitmaps.get(icon));
+				images.add(icon);
+
+				String l0 = NONE;
+				String l13 = NONE;
+				String l14 = NONE;
+
+				switch (kind) {
+					case "start":
+					case "end":
+					case "current":
+						if (!title.isEmpty()) {
+							l0 = l13 = l14 = labelKey(title, true, false);
+						}
+						break;
+					case "parking":
+					case "bike":
+					case "dock":
+						if (!label.isEmpty()) {
+							l13 = labelKey(label, false, false);
+						}
+
+						if (!title.isEmpty()) {
+							l14 = labelKey(title, false, false);
+						}
+						break;
+					case "stop":
+					case "poi":
+						if (!title.isEmpty()) {
+							l14 = labelKey(title, false, "#9e9e9e".equalsIgnoreCase(color));
+						}
+						break;
+					default:
+						break;
+				}
+
+				for (String key : new String[] { l0, l13, l14 }) {
+					if (!NONE.equals(key)) {
+						addImage(key, bitmaps.get(key));
+						images.add(key);
+					}
+				}
+
+				String id = m.optString("id", "");
+
+				store.byId.put(id, m);
+				features.put(new JSONObject()
+					.put("type", "Feature")
+					.put("properties", new JSONObject()
+						.put("id", id)
+						.put("st", store.id)
+						.put("ic", icon)
+						.put("z", rankOf(kind))
+						.put("l0", l0)
+						.put("l13", l13)
+						.put("l14", l14))
+					.put("geometry", new JSONObject().put("type", "Point").put("coordinates", new JSONArray().put(m.getDouble("lon")).put(m.getDouble("lat")))));
+			}
+
+			source.setGeoJson(new JSONObject().put("type", "FeatureCollection").put("features", features).toString());
+		} catch (JSONException | RuntimeException e) {
+			dd("native map: markers of " + store.id + " not drawn: " + e.getMessage());
+		}
+
+		store.images.clear();
+		store.images.addAll(images);
+		pruneImages();
+
+		// A popup whose marker left the scene goes with it.
+		if (store.id.equals("scene") && popup != null && popup.getVisibility() == View.VISIBLE && popup.getTag() instanceof String
+			&& !store.byId.containsKey((String) popup.getTag())) {
+			hidePopup();
+		}
+	}
+
+	private void addImage(String key, Bitmap bitmap) {
+		if (style == null || bitmap == null || styleImages.contains(key)) {
+			return;
+		}
+
+		style.addImage(key, bitmap);
+		styleImages.add(key);
+	}
+
+	/** Pictures nobody shows any more leave the style and the memory (stop names come and go with the view). */
+	private void pruneImages() {
+		Set<String> used = new HashSet<>();
+
+		used.add(NONE);
+
+		for (Store store : stores.values()) {
+			used.addAll(store.images);
+		}
+
+		for (Set<String> zone : zoneImages.values()) {
+			used.addAll(zone);
+		}
+
+		// Keep a little: names of the last view are likely to come back on the next pan.
+		if (bitmaps.size() < 600) {
+			return;
+		}
+
+		Iterator<Map.Entry<String, Bitmap>> it = bitmaps.entrySet().iterator();
+
+		while (it.hasNext()) {
+			Map.Entry<String, Bitmap> entry = it.next();
+
+			if (!used.contains(entry.getKey())) {
+				if (style != null && styleImages.remove(entry.getKey())) {
+					style.removeImage(entry.getKey());
+				}
+
+				it.remove();
+			}
+		}
+	}
+
+	// ---- the scene ----
+
+	private void setScene(JSONObject arg) {
+		if (arg == null) {
+			return;
+		}
+
+		scene = arg;
+
+		Store store = sceneStore();
+
+		store.markers = arg.optJSONArray("markers") == null ? new JSONArray() : arg.optJSONArray("markers");
+
+		// A scene that asks for it (first showing) is fitted; with Auto-fit on, every update is.
+		boolean doFit = arg.optBoolean("fit", false) || autoFit;
+
+		if (styleReady) {
+			syncStore(store);
+			drawLines();
+
+			if (doFit) {
+				fit();
+			}
+		} else {
+			wantFit = wantFit || doFit;
+		}
+
+		placePopup();
+	}
+
+	private void fit() {
+		if (map == null) {
+			return;
+		}
+
+		if (mapView == null || mapView.getWidth() == 0 || mapView.getHeight() == 0) {
+			wantFit = true;
+
+			return;
+		}
+
+		double south = 90;
+		double north = -90;
+		double west = 180;
+		double east = -180;
+		int count = 0;
+		JSONArray lines = scene.optJSONArray("lines");
+		JSONArray markers = scene.optJSONArray("markers");
+
+		for (int i = 0; lines != null && i < lines.length(); i++) {
+			JSONArray points = lines.optJSONObject(i) == null ? null : lines.optJSONObject(i).optJSONArray("points");
+
+			for (int j = 0; points != null && j < points.length(); j++) {
+				JSONArray pt = points.optJSONArray(j);
+
+				if (pt != null && pt.length() == 2) {
+					double lat = pt.optDouble(0);
+					double lon = pt.optDouble(1);
+
+					south = Math.min(south, lat);
+					north = Math.max(north, lat);
+					west = Math.min(west, lon);
+					east = Math.max(east, lon);
+					count++;
+				}
+			}
+		}
+
+		for (int i = 0; markers != null && i < markers.length(); i++) {
+			JSONObject m = markers.optJSONObject(i);
+
+			if (m != null && m.has("lat") && m.has("lon")) {
+				double lat = m.optDouble("lat");
+				double lon = m.optDouble("lon");
+
+				south = Math.min(south, lat);
+				north = Math.max(north, lat);
+				west = Math.min(west, lon);
+				east = Math.max(east, lon);
+				count++;
+			}
+		}
+
+		if (count == 0) {
+			return;
+		}
+
+		if (south == north && west == east) {
+			map.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(south, west), 16));
+
+			return;
+		}
+
+		int pad = Math.round(48 * getResources().getDisplayMetrics().density);
+		CameraPosition position = map.getCameraForLatLngBounds(LatLngBounds.from(north, east, south, west), new int[] { pad, pad, pad, pad });
+
+		if (position == null) {
+			return;
+		}
+
+		map.moveCamera(CameraUpdateFactory.newCameraPosition(
+			new CameraPosition.Builder(position).zoom(Math.min(position.zoom, 17)).build()));
+	}
+
+	private void focus(String markerId) {
+		Store store = stores.get("scene");
+		JSONObject m = store == null || markerId == null ? null : store.byId.get(markerId);
+
+		if (m == null || map == null) {
+			return;
+		}
+
+		LatLng at = new LatLng(m.optDouble("lat"), m.optDouble("lon"));
+
+		map.easeCamera(CameraUpdateFactory.newLatLngZoom(at, Math.max(map.getCameraPosition().zoom, 16)), 350);
+		showPopup(markerId, m);
+	}
+
+	private void setMode(JSONObject arg) {
+		if (arg == null) {
+			return;
+		}
+
+		explore = arg.optBoolean("explore", false);
+		pick = arg.optBoolean("pick", false);
+
+		if (explore || pick) {
+			setAuto(false);
+		}
+
+		JSONObject center = arg.optJSONObject("center");
+
+		if (center != null && map != null) {
+			map.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(center.optDouble("lat"), center.optDouble("lon")), center.optDouble("zoom", 15)));
+		}
+
+		reportView();
+	}
+
+	/** The visible area, reported after every move so the app can load what is in it. */
+	private void reportView() {
+		if (map == null || destroyed) {
+			return;
+		}
+
+		try {
+			LatLngBounds b = map.getProjection().getVisibleRegion().latLngBounds;
+			CameraPosition c = map.getCameraPosition();
+
+			send("view:" + new JSONObject()
+				.put("s", b.getLatSouth())
+				.put("w", b.getLonWest())
+				.put("n", b.getLatNorth())
+				.put("e", b.getLonEast())
+				.put("z", c.zoom)
+				.put("lat", c.target.getLatitude())
+				.put("lon", c.target.getLongitude()));
+		} catch (JSONException | RuntimeException e) {
+			dd("native map: view not reported: " + e.getMessage());
+		}
+	}
+
+	// ---- the layer panel ----
+
+	private void setRows(JSONObject arg) {
+		List<MapControls.Row> rows = new ArrayList<>();
+		Map<String, Boolean> state = new LinkedHashMap<>();
+		String title = "";
+
+		if (arg != null) {
+			title = arg.optString("label", "");
+
+			JSONArray list = arg.optJSONArray("rows");
+
+			for (int i = 0; list != null && i < list.length(); i++) {
+				JSONObject row = list.optJSONObject(i);
+
+				if (row != null) {
+					rows.add(new MapControls.Row(row.optString("id"), row.optString("label"), row.optBoolean("link", false)));
+				}
+			}
+
+			JSONObject states = arg.optJSONObject("state");
+
+			if (states != null) {
+				Iterator<String> keys = states.keys();
+
+				while (keys.hasNext()) {
+					String key = keys.next();
+
+					state.put(key, states.optBoolean(key, false));
+				}
+			}
+		}
+
+		if (controls != null) {
+			controls.setRows(title, rows, state);
+		}
+	}
+
+	/** Every change posts all rows, so the app stays stateless; a link row posts its own id as well. */
+	private void postLayers(String linkId) {
+		try {
+			JSONObject state = new JSONObject();
+
+			for (Map.Entry<String, Boolean> entry : controls.state().entrySet()) {
+				state.put(entry.getKey(), entry.getValue().booleanValue());
+			}
+
+			if (linkId != null) {
+				state.put(linkId, true);
+			}
+
+			send("layers:" + state);
+		} catch (JSONException e) {
+			dd("native map: layer states not sent: " + e.getMessage());
+		}
+	}
+
+	// ---- taps and popups ----
+
+	private boolean onMapClick(LatLng point) {
+		if (map == null || style == null) {
+			return false;
+		}
+
+		PointF at = map.getProjection().toScreenLocation(point);
+		float slop = 18 * getResources().getDisplayMetrics().density;
+		List<String> ids = new ArrayList<>();
+
+		for (Store store : stores.values()) {
+			if (style.getLayer(store.icons()) != null) {
+				ids.add(store.icons());
+			}
+		}
+
+		Feature best = null;
+		double bestDistance = Double.MAX_VALUE;
+		int bestZ = -1;
+
+		if (!ids.isEmpty()) {
+			List<Feature> hits = map.queryRenderedFeatures(new RectF(at.x - slop, at.y - slop, at.x + slop, at.y + slop), ids.toArray(new String[0]));
+
+			for (Feature f : hits) {
+				if (!(f.geometry() instanceof Point)) {
+					continue;
+				}
+
+				Point p = (Point) f.geometry();
+				PointF screen = map.getProjection().toScreenLocation(new LatLng(p.latitude(), p.longitude()));
+				double d = Math.hypot(screen.x - at.x, screen.y - at.y);
+				int z = f.hasProperty("z") ? f.getNumberProperty("z").intValue() : 0;
+
+				// The nearest marker wins; at the same spot, the one drawn on top.
+				if (d < bestDistance - 2 || (Math.abs(d - bestDistance) <= 2 && z > bestZ)) {
+					best = f;
+					bestDistance = d;
+					bestZ = z;
+				}
+			}
+		}
+
+		controls.closePopups();
+
+		if (best != null && best.hasProperty("id") && best.hasProperty("st")) {
+			String id = best.getStringProperty("id");
+			Store store = stores.get(best.getStringProperty("st"));
+
+			if (store != null && store.interactive) {
+				// Layer markers are chosen, not described: the app shows the actions.
+				hidePopup();
+				send("tap:" + id);
+
+				return true;
+			}
+
+			if (store != null && store.byId.containsKey(id)) {
+				showPopup(id, store.byId.get(id));
+
+				return true;
+			}
+		}
+
+		hidePopup();
+
+		if (pick) {
+			send("point:" + point.getLatitude() + "," + point.getLongitude());
+
+			return true;
+		}
+
+		return false;
+	}
+
+	private void buildPopup() {
+		popup = new LinearLayout(getContext());
+		popup.setOrientation(LinearLayout.VERTICAL);
+		popup.setVisibility(View.GONE);
+		popup.setElevation(4 * getResources().getDisplayMetrics().density);
+
+		int padH = Math.round(12 * getResources().getDisplayMetrics().density);
+		int padV = Math.round(8 * getResources().getDisplayMetrics().density);
+
+		popup.setPadding(padH, padV, padH, padV);
+		popupTitle = new TextView(getContext());
+		popupSubtitle = new TextView(getContext());
+		popupTitle.setMaxWidth(Math.round(236 * getResources().getDisplayMetrics().density));
+		popupSubtitle.setMaxWidth(Math.round(236 * getResources().getDisplayMetrics().density));
+		popup.addView(popupTitle);
+		popup.addView(popupSubtitle);
+		addView(popup, new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START));
+		popup.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> placePopup());
+		restylePopup();
+	}
+
+	private void restylePopup() {
+		if (popup == null || paint == null) {
+			return;
+		}
+
+		android.graphics.drawable.GradientDrawable card = new android.graphics.drawable.GradientDrawable();
+
+		card.setColor(paint.surface);
+		card.setStroke(Math.max(1, Math.round(getResources().getDisplayMetrics().density)), paint.outline);
+		card.setCornerRadius(6 * getResources().getDisplayMetrics().density);
+		popup.setBackground(card);
+		popupTitle.setTextColor(paint.ink);
+		popupTitle.setTypeface(paint.bold());
+		popupTitle.setTextSize(TypedValue.COMPLEX_UNIT_DIP, paint.rem(1.05f));
+		popupSubtitle.setTextColor(paint.inkMuted);
+		popupSubtitle.setTypeface(paint.regular());
+		popupSubtitle.setTextSize(TypedValue.COMPLEX_UNIT_DIP, paint.rem(1f));
+	}
+
+	private void showPopup(String id, JSONObject m) {
+		String title = m.optString("title", "");
+		String subtitle = m.optString("subtitle", "");
+
+		if (title.isEmpty() && "vehicle".equals(m.optString("kind"))) {
+			title = m.optString("label", "");
+		}
+
+		if (title.isEmpty() && subtitle.isEmpty()) {
+			hidePopup();
+
+			return;
+		}
+
+		popupTitle.setText(title);
+		popupTitle.setVisibility(title.isEmpty() ? View.GONE : View.VISIBLE);
+		popupSubtitle.setText(subtitle);
+		popupSubtitle.setVisibility(subtitle.isEmpty() ? View.GONE : View.VISIBLE);
+		popupAt = new LatLng(m.optDouble("lat"), m.optDouble("lon"));
+		popup.setTag(id);
+		popup.setVisibility(View.VISIBLE);
+		popup.setContentDescription(title + (subtitle.isEmpty() ? "" : ", " + subtitle));
+		placePopup();
+	}
+
+	private void hidePopup() {
+		if (popup != null) {
+			popup.setVisibility(View.GONE);
+			popup.setTag(null);
+		}
+
+		popupAt = null;
+	}
+
+	/** The popup stands above its marker and moves with the map. */
+	private void placePopup() {
+		if (popup == null || popupAt == null || map == null || popup.getVisibility() != View.VISIBLE) {
+			return;
+		}
+
+		PointF at = map.getProjection().toScreenLocation(popupAt);
+		float gap = 16 * getResources().getDisplayMetrics().density;
+
+		popup.setTranslationX(at.x - popup.getWidth() / 2f);
+		popup.setTranslationY(at.y - gap - popup.getHeight());
+	}
+}

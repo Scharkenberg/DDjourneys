@@ -40,10 +40,11 @@ public sealed class CityTilesStore(ApiClient api)
 	private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(20);
 
 	// The tile usage policy of OpenStreetMap asks for a client that names itself (a library's default
-	// name may be refused): the app's name and where to find it.
-	private const string UserAgent = "DDjourneys (+https://github.com/Scharkenberg/DDjourneys)";
+	// name may be refused): the app's name and where to find it. The native map sends the same.
+	internal const string UserAgent = "DDjourneys (+https://github.com/Scharkenberg/DDjourneys)";
 
-	private static string Root => Path.Combine(FileSystem.CacheDirectory, "city-tiles");
+	/// <summary>Where the tiles lie: {z}/{x}/{y}.png under it (the native map reads them from here when offline).</summary>
+	internal static string Root => Path.Combine(FileSystem.CacheDirectory, "city-tiles");
 
 	/// <summary>The bytes of a tile, or null when the cache holds none. Only tiles of the Dresden set are kept.</summary>
 	public async Task<byte[]?> ReadAsync(int zoom, int x, int y, CancellationToken cancellationToken = default)
