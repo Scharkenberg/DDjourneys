@@ -14,6 +14,11 @@ public sealed partial class WhenPicker : ContentView
 {
 	private const int StripDays = 7;
 
+#if WINDOWS
+	/// <summary>Two columns of two digits, and the flyout (as wide as the picker) still has room for its wheels.</summary>
+	private const double CompactTimeWidth = 124;
+#endif
+
 	public static readonly BindableProperty DateProperty =
 		BindableProperty.Create(
 			nameof(Date),
@@ -72,6 +77,26 @@ public sealed partial class WhenPicker : ContentView
 			};
 		time.SetBinding(TimePicker.TimeProperty, static (WhenPicker w) => w.Time, BindingMode.TwoWay, source: this);
 		time.SetBinding(SemanticProperties.DescriptionProperty, static (LocalizationService l) => l.CurrentStrings.Plan.Time, source: LocalizationService.Current);
+
+#if WINDOWS
+		// WinUI gives its time picker a theme minimum of 242 px (room for hour, minute and AM/PM columns) and the
+		// calendar date picker one of its own: with "HH:mm" two short columns are all there is, so both may be as
+		// narrow as their content and the two fields share one row down to a narrow window.
+		date.HandlerChanged += (_, _) =>
+		{
+			if (date.Handler?.PlatformView is Microsoft.UI.Xaml.FrameworkElement native)
+			{
+				native.MinWidth = 0;
+			}
+		};
+		time.HandlerChanged += (_, _) =>
+		{
+			if (time.Handler?.PlatformView is Microsoft.UI.Xaml.Controls.TimePicker native)
+			{
+				native.MinWidth = CompactTimeWidth;
+			}
+		};
+#endif
 
 		_strip = new HorizontalStackLayout { Spacing = 6 };
 
@@ -156,8 +181,15 @@ public sealed partial class WhenPicker : ContentView
 	}
 
 	/// <summary>A picker with its (decorative) icon; the picker carries the description.</summary>
-	private static HorizontalStackLayout Labelled(IconGlyph glyph, View picker)
+	private static View Labelled(IconGlyph glyph, View picker)
 	{
+#if ANDROID
+		// Material 3 pickers draw their own icon inside the field: a second one in front of it was a double.
+		_ = glyph;
+		picker.Margin = new Thickness(0, 2, 4, 2);
+
+		return picker;
+#else
 		var icon =
 			new Icon
 			{
@@ -174,6 +206,7 @@ public sealed partial class WhenPicker : ContentView
 				Margin = new Thickness(0, 2, 4, 2),
 				Children = { icon, picker }
 			};
+#endif
 	}
 
 	/// <summary>Rectangular chips (they are tappable, so never pills): today, tomorrow, then weekday and day.</summary>
