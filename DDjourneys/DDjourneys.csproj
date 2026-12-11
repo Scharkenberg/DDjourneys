@@ -131,8 +131,9 @@
 	<!-- Transitive pins (owner's rule: the newest version of every package, prereleases included): the smallest set of references
 	     that lifts the whole graph to the top version on nuget.org with every version range kept (resolved 2026-12-11).
 	     A family moves together (Lifecycle, Navigation, WindowsAppSDK): raise its members as one, never one alone.
-	     Never pin Microsoft.Windows.AI.MachineLearning: WindowsAppSDK.ML's build targets demand the exact version of their
-	     release (2.7.2 -> 2.5.103, the lower bound NuGet resolves by itself); a newer one fails the build. -->
+	     Microsoft.Windows.AI.MachineLearning is pinned to EXACTLY the version WindowsAppSDK.ML's build targets demand
+	     (_WindowsAppSDKMLExpectedAIMLPackageVersion in its props: 2.7.2 -> 2.5.103); any other version fails the build, so it
+	     moves only with WindowsAppSDK, never on its own. -->
 	<ItemGroup Condition="'$(TargetFramework)' == 'net11.0-android'">
 		<PackageReference Include="SkiaSharp.Views" Version="4.159.0" />
 		<PackageReference Include="Xamarin.Android.Glide" Version="5.0.10" />
@@ -154,6 +155,7 @@
 	</ItemGroup>
 	<ItemGroup Condition="'$(TargetFramework)' == 'net11.0-windows10.0.26100.0'">
 		<PackageReference Include="Microsoft.IO.RecyclableMemoryStream" Version="4.0.1" />
+		<PackageReference Include="Microsoft.Windows.AI.MachineLearning" Version="[2.5.103]" />
 		<PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4438-prerelease" />
 		<PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.29648.1000-preview" />
 		<PackageReference Include="Microsoft.Windows.SDK.BuildTools.MSIX" Version="1.7.261201100" />
