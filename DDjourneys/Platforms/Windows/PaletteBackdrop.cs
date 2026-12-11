@@ -93,8 +93,8 @@ internal sealed partial class PaletteBackdrop(string material) : SystemBackdrop
 		MauiColor background = Theme.BarColor;
 		MauiColor accent = Theme.ColorOf("Accent", background);
 
-		WinColor tint = ToWin(Mix(background, accent, look.AccentMix));
-		WinColor fallback = ToWin(Mix(background, accent, look.AccentMix * 0.5));
+		WinColor tint = ToWin(MaterialProfile.Tint(ToRgb(background), ToRgb(accent), look.AccentMix));
+		WinColor fallback = ToWin(MaterialProfile.Tint(ToRgb(background), ToRgb(accent), look.AccentMix * 0.5));
 
 		if (_mica is { } mica)
 		{
@@ -116,16 +116,8 @@ internal sealed partial class PaletteBackdrop(string material) : SystemBackdrop
 		}
 	}
 
-	private static MauiColor Mix(MauiColor from, MauiColor to, double amount) =>
-		new(
-			(float)(from.Red + ((to.Red - from.Red) * amount)),
-			(float)(from.Green + ((to.Green - from.Green) * amount)),
-			(float)(from.Blue + ((to.Blue - from.Blue) * amount)));
+	private static Rgb ToRgb(MauiColor color) =>
+		new((byte)Math.Round(color.Red * 255), (byte)Math.Round(color.Green * 255), (byte)Math.Round(color.Blue * 255));
 
-	private static WinColor ToWin(MauiColor color) =>
-		WinColor.FromArgb(
-			255,
-			(byte)Math.Round(color.Red * 255),
-			(byte)Math.Round(color.Green * 255),
-			(byte)Math.Round(color.Blue * 255));
+	private static WinColor ToWin(Rgb color) => WinColor.FromArgb(255, color.R, color.G, color.B);
 }

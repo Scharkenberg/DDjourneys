@@ -100,6 +100,38 @@ public static class MaterialProfile
 		};
 	}
 
+	/// <summary>
+	/// The backdrop tint: the page background with a share of the accent's HUE. The mix keeps the background's
+	/// lightness (a pale accent no longer lifts a dark tint into grey, a dark one no longer dims a light tint), and a
+	/// vivid accent (neon lime, hot pink) is mixed in at up to half the share, so the glass is coloured, never painted.
+	/// </summary>
+	public static Rgb Tint(Rgb background, Rgb accent, double mix)
+	{
+		double chroma = (Math.Max(accent.R, Math.Max(accent.G, accent.B)) - Math.Min(accent.R, Math.Min(accent.G, accent.B))) / 255.0;
+		double damp = chroma > 0.6 ? 1 - ((chroma - 0.6) * 1.25) : 1;
+		Rgb mixed = background.Mix(accent, Clamp(mix) * damp);
+		double have = mixed.Luminance;
+
+		if (have < 1e-6)
+		{
+			return mixed;
+		}
+
+		double scale = background.Luminance / have;
+
+		return new(Scaled(mixed.R, scale), Scaled(mixed.G, scale), Scaled(mixed.B, scale));
+	}
+
+	private static byte Scaled(byte channel, double scale)
+	{
+		double c = channel / 255.0;
+		double linear = (c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4)) * scale;
+		linear = Math.Clamp(linear, 0, 1);
+		double encoded = linear <= 0.0031308 ? linear * 12.92 : (1.055 * Math.Pow(linear, 1 / 2.4)) - 0.055;
+
+		return (byte)Math.Round(encoded * 255, MidpointRounding.AwayFromZero);
+	}
+
 	private static double Clamp(double value) => Math.Clamp(value, 0, 1);
 }
 

@@ -43,7 +43,8 @@ public static class ColorCatalog
 		["Citrus"] = "Zitrus",
 		["Sky"] = "Himmel",
 		["Coral"] = "Koralle",
-		["Orchid"] = "Orchidee"
+		["Orchid"] = "Orchidee",
+		["Dusk"] = "Dämmerung"
 	};
 
 	public static IReadOnlyList<ColorOption> All { get; } = Build();

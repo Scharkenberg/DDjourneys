@@ -79,8 +79,8 @@ public static class ThemeCatalog
 		list.Add(Amoled(list[^1]));
 		list.Add(New("contrast-dark", "High Contrast Dark", "Maximum contrast, pure black", "Maximaler Kontrast, reines Schwarz", true, false, "#000000", "#000000", "#1C1C1C", "#FFFFFF", "#FFFFFF", "#E6E6E6", "#FFD400", "#000000", "#332B00", "#5CE1FF", "#FFB347", "#FF8080"));
 		list.Add(New("rose", "Rosé", "Soft pink and cream", "Zartes Rosa auf Creme", false, false, "#FBF1F3", "#FFFFFF", "#F3DDE2", "#A86F7E", "#2A1419", "#6B4A53", "#B0295A", "#FFFFFF", "#F9D6E0", "#1F7A45", "#8F5200", "#B3261E"));
-		list.Add(New("solarized-light", "Solarized Light", "Warm paper with teal ink", "Warmes Papier, petrolfarbene Tinte", false, false, "#FDF6E3", "#FFFBF0", "#EEE8D5", "#8A836D", "#1F3A44", "#52686F", "#1A6FB0", "#FFFFFF", "#DCEBF5", "#5C7A00", "#946000", "#C0392B"));
-		list.Add(New("sand", "Sand", "Warm neutrals with forest green", "Warme Neutraltöne mit Waldgrün", false, false, "#F4EFE6", "#FFFFFF", "#E6DDCB", "#8F8060", "#241F14", "#5C523C", "#2F6B4F", "#FFFFFF", "#D6E8DD", "#1B6B3A", "#8A5A00", "#A82A2A"));
+		list.Add(New("solarized-light", "Solarized Light", "Warm paper with violet ink", "Warmes Papier, violette Tinte", false, false, "#FDF6E3", "#FFFBF0", "#EEE8D5", "#8A836D", "#1F3A44", "#52686F", "#5257A8", "#FFFFFF", "#E2E2F4", "#5C7A00", "#946000", "#C0392B"));
+		list.Add(New("sand", "Sand", "Warm neutrals with umber", "Warme Neutraltöne mit Umbra", false, false, "#F4EFE6", "#FFFFFF", "#E6DDCB", "#8F8060", "#241F14", "#5C523C", "#7A5230", "#FFFFFF", "#EEDCC8", "#1B6B3A", "#8A5A00", "#A82A2A"));
 		list.Add(New("okabe-light", "Colour-safe Light", "Blue/orange, for red-green colour blindness", "Blau/Orange, für Rot-Grün-Schwäche", false, false, "#F3F6F9", "#FFFFFF", "#E1E8EE", "#6A7F92", "#0E1A24", "#43566A", "#0072B2", "#FFFFFF", "#D5E8F5", "#0072B2", "#8A5A00", "#B3125F"));
 		list.Add(New("tritan-light", "Tritan-safe Light", "Red/teal, for blue-yellow colour blindness", "Rot/Türkis, für Blau-Gelb-Schwäche", false, false, "#F4F7F7", "#FFFFFF", "#E0E9EA", "#6A8486", "#101A1C", "#445B5E", "#00757A", "#FFFFFF", "#D2ECEC", "#00757A", "#9A4A00", "#B0123F"));
 		list.Add(New("contrast-light", "High Contrast Light", "Maximum contrast, black on white", "Maximaler Kontrast, Schwarz auf Weiß", false, false, "#FFFFFF", "#FFFFFF", "#E8E8E8", "#000000", "#000000", "#262626", "#0033CC", "#FFFFFF", "#DDE6FF", "#0050B3", "#6B4E00", "#B00057"));
@@ -91,15 +91,20 @@ public static class ThemeCatalog
 		list.Add(New("citrus", "Citrus", "Sunny amber", "Sonniges Bernstein", false, false, "#FFF8E6", "#FFFFFF", "#F6E7BC", "#A98A2E", "#2B2100", "#64561F", "#B35400", "#FFFFFF", "#FFE2B8", "#2F6F1E", "#7A5A00", "#B3261E"));
 		list.Add(New("citrus-solarized", "Citrus Solarized", "Golden ochre on lemon paper", "Goldocker auf Zitronenpapier", false, false, "#F6EFC2", "#FCF9E0", "#E9E0A0", "#8F8030", "#2A2000", "#5A4B10", "#8A5E00", "#FFFFFF", "#EEDFA0", "#2F6F1E", "#7A4A00", "#A8261E"));
 		list.Add(New("sky", "Sky", "Clear blue", "Klares Blau", false, false, "#EDF6FE", "#FFFFFF", "#D5E8F9", "#6589B0", "#0B1D33", "#3E5A78", "#0B62C4", "#FFFFFF", "#CFE3F8", "#137A4B", "#8F5600", "#B3261E"));
-		list.Add(New("sky-solarized", "Sky Solarized", "Petrol blue on blue-grey paper", "Petrolblau auf blaugrauem Papier", false, false, "#DCE9E7", "#EEF6F4", "#C3D8D4", "#4F7C77", "#0C2528", "#355659", "#00667E", "#FFFFFF", "#BCE0E4", "#146B3D", "#7F4E00", "#A8201A"));
+		list.Add(New("sky-solarized", "Sky Solarized", "Navy on blue-grey paper", "Marineblau auf blaugrauem Papier", false, false, "#DCE9E7", "#EEF6F4", "#C3D8D4", "#4F7C77", "#0C2528", "#355659", "#1F4E8C", "#FFFFFF", "#C3D6EC", "#146B3D", "#7F4E00", "#A8201A"));
 		list.Add(New("coral", "Coral", "Warm coral red", "Warmes Korallrot", false, false, "#FFF1EE", "#FFFFFF", "#FADAD3", "#B5766A", "#2D130E", "#6E463E", "#C23B22", "#FFFFFF", "#FFD9D1", "#1D7A4A", "#8A5200", "#8F1D2C"));
 		list.Add(New("coral-solarized", "Coral Solarized", "Burnt orange on sand paper", "Gebranntes Orange auf Sandpapier", false, false, "#F2DFCC", "#FBF0E2", "#E6CAAD", "#96704A", "#2E1A0A", "#5F4126", "#9A4608", "#FFFFFF", "#F1D2B4", "#1A6B3F", "#7F4A00", "#8F1D2C"));
 		list.Add(New("orchid", "Orchid", "Bold fuchsia", "Kräftiges Fuchsia", false, false, "#FBEFFB", "#FFFFFF", "#F1D8F2", "#A56AA8", "#2A1030", "#6B4470", "#A21CAF", "#FFFFFF", "#F5D0FA", "#1D7A4A", "#8A5200", "#B3261E"));
-		list.Add(New("orchid-solarized", "Orchid Solarized", "Magenta on rosy paper", "Magenta auf rosigem Papier", false, false, "#F1DFE6", "#FAEFF3", "#E5C6D2", "#94596F", "#2E1220", "#603B4E", "#A3145A", "#FFFFFF", "#F0C9DA", "#1A6B3F", "#7F4A00", "#A8201A"));
+		list.Add(New("orchid-solarized", "Orchid Solarized", "Plum on rosy paper", "Pflaume auf rosigem Papier", false, false, "#F1DFE6", "#FAEFF3", "#E5C6D2", "#94596F", "#2E1220", "#603B4E", "#7E2A8E", "#FFFFFF", "#E8CDEE", "#1A6B3F", "#7F4A00", "#A8201A"));
 		list.Add(New("cyber", "Cyber", "Acid lime on deep navy", "Säuregrün auf tiefem Marine", true, false, "#070B12", "#0E1622", "#182436", "#5A7FA3", "#EAF6FF", "#9FB5CC", "#B6FF3B", "#0A1200", "#2A3D0A", "#3DFFA2", "#FFC23D", "#FF5D8F"));
 		list.Add(Amoled(list[^1]));
 		list.Add(New("synthwave", "Synthwave", "Hot pink on night violet", "Pink auf Nachtviolett", true, false, "#140A24", "#1E1035", "#2E1A52", "#8A5BD0", "#FDF0FF", "#C9B3E6", "#FF4FD8", "#2A0020", "#5A1A5C", "#46F0C8", "#FFB347", "#FF6B6B"));
 		list.Add(Amoled(list[^1]));
+		list.Add(New("gruvbox", "Gruvbox", "Retro amber on warm charcoal", "Retro-Bernstein auf warmem Anthrazit", true, false, "#1D2021", "#282828", "#3C3836", "#7C6F64", "#FBF1C7", "#BDAE93", "#FABD2F", "#282828", "#4A3F1E", "#B8BB26", "#FE8019", "#FB6A5A"));
+		list.Add(Amoled(list[^1]));
+		list.Add(New("dusk", "Dusk", "Dusty rose on twilight violet", "Altrosa auf Dämmerviolett", true, false, "#191724", "#1F1D2E", "#2A2740", "#6E6A86", "#E0DEF4", "#A9A5C6", "#EBBCBA", "#2A1620", "#47334A", "#9CCFD8", "#F6C177", "#EB6F92"));
+		list.Add(Amoled(list[^1]));
+		list.Add(New("graphite-light", "Graphite Light", "Neutral greys, no tint", "Neutrale Grautöne", false, false, "#F3F3F3", "#FFFFFF", "#E4E4E4", "#8C8C8C", "#141414", "#525252", "#2E2E2E", "#FFFFFF", "#E0E0E0", "#1B6B3A", "#8A5200", "#B3261E"));
 
 		return list;
 	}

@@ -104,6 +104,29 @@ public sealed class MaterialProfileTests
 	}
 
 	[Theory]
+	[InlineData("#16232A", "#5CC0DA")]
+	[InlineData("#0E1622", "#B6FF3B")]
+	[InlineData("#F2F4F5", "#0B6E8A")]
+	public void The_tint_keeps_the_background_lightness(string background, string accent)
+	{
+		Rgb bg = Rgb.Parse(background);
+		Rgb tint = MaterialProfile.Tint(bg, Rgb.Parse(accent), 0.2);
+
+		Assert.InRange(tint.Luminance / bg.Luminance, 0.9, 1.1);
+		Assert.NotEqual(bg, tint);
+	}
+
+	[Fact]
+	public void A_vivid_accent_tints_less_than_a_calm_one()
+	{
+		Rgb bg = Rgb.Parse("#808080");
+		Rgb neon = MaterialProfile.Tint(bg, Rgb.Parse("#00FF00"), 0.2);
+		Rgb plain = bg.Mix(Rgb.Parse("#00FF00"), 0.2);
+
+		Assert.True(neon.G - neon.R < plain.G - plain.R);
+	}
+
+	[Theory]
 	[InlineData(null, MaterialProfile.Mica)]
 	[InlineData("MICAALT", MaterialProfile.MicaAlt)]
 	[InlineData("glass", MaterialProfile.Mica)]
