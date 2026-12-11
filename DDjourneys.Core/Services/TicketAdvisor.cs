@@ -46,6 +46,9 @@ public sealed record TicketAdvice
 	/// <summary>Single rides after which a Deutschlandticket at its public monthly price has paid for itself.</summary>
 	public int? DeutschlandTicketRides { get; init; }
 
+	/// <summary>The Deutschlandticket's monthly price in the month the journey runs (<see cref="TicketAdvisor.DeutschlandTicketPriceOn"/>).</summary>
+	public decimal DeutschlandTicketPrice { get; init; }
+
 	/// <summary>What the quoted fares say about where the journey goes.</summary>
 	public TicketCoverage Coverage { get; init; }
 
@@ -65,10 +68,32 @@ public sealed record TicketAdvice
 public static partial class TicketAdvisor
 {
 	/// <summary>
-	/// The public monthly price of the Deutschlandticket, in euros. The owner of the app adjusts this
-	/// constant when the price changes; no other place knows it.
+	/// The public monthly prices of the Deutschlandticket, in euros, from the first day each holds: 58 € in
+	/// 2025, 63 € in 2026, 66.80 € from 2027 (decided by the transport ministers; Bavarian ministry press
+	/// release of 30 September 2026). The owner adds a row when a new price is decided; no other place knows it.
 	/// </summary>
-	public const decimal DeutschlandTicketPrice = 58m;
+	private static readonly (DateOnly From, decimal Price)[] DeutschlandTicketPrices =
+	[
+		(new DateOnly(2025, 1, 1), 58m),
+		(new DateOnly(2026, 1, 1), 63m),
+		(new DateOnly(2027, 1, 1), 66.80m)
+	];
+
+	/// <summary>The monthly price in force on that day (the newest row that has begun; before the first, the first).</summary>
+	public static decimal DeutschlandTicketPriceOn(DateOnly day)
+	{
+		decimal price = DeutschlandTicketPrices[0].Price;
+
+		foreach ((DateOnly from, decimal value) in DeutschlandTicketPrices)
+		{
+			if (day >= from)
+			{
+				price = value;
+			}
+		}
+
+		return price;
+	}
 
 	/// <summary>The BahnCard 25 estimate is the single fare minus this share (25 per cent off).</summary>
 	private const decimal BahnCard25Share = 0.25m;
@@ -81,6 +106,11 @@ public static partial class TicketAdvisor
 	{
 		ArgumentNullException.ThrowIfNull(journey);
 		ArgumentNullException.ThrowIfNull(fares);
+
+		// The price of the month the journey runs in (provider wall clock), else today's.
+		decimal ticketPrice =
+			DeutschlandTicketPriceOn(
+				DateOnly.FromDateTime(ProviderTime.Local(journey.Departure ?? DateTimeOffset.UtcNow).DateTime));
 
 		JourneyFare? single = FareChoice.Preferred(
 			fares.Where(fare => fare.Kind == FareKind.Single),
@@ -121,8 +151,10 @@ public static partial class TicketAdvisor
 				coverage == TicketCoverage.LongDistance
 					? null
 					: single?.Price is > 0 and var each
-						? (int)Math.Ceiling(DeutschlandTicketPrice / each)
+						? (int)Math.Ceiling(ticketPrice / each)
 						: null,
+
+			DeutschlandTicketPrice = ticketPrice,
 
 			Coverage = coverage,
 

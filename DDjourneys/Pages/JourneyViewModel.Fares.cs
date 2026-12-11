@@ -293,7 +293,7 @@ public sealed partial class JourneyViewModel
 				? string.Format(
 						CultureInfo.CurrentCulture,
 						ticket.Amortize,
-						Format.Price(TicketAdvisor.DeutschlandTicketPrice),
+						Format.Price(advice.DeutschlandTicketPrice),
 						rides)
 				: null;
 	}

@@ -86,23 +86,27 @@ public sealed class TicketAdvisorTests
 	[Fact]
 	public void The_deutschlandticket_pays_for_itself_after_its_price_in_single_rides()
 	{
-		// 58 € at 3,10 € a ride: 18 rides (55,80 €) are not enough, 19 (58,90 €) are.
-		Assert.Equal(
-			19,
+		// A journey without a time is priced by today's month; the rides follow from that price.
+		TicketAdvice advice =
 			TicketAdvisor.Advise(
 				JourneyOf(TransitMode.Tram),
 				[Fare(3.10m)],
-				PassengerCategory.Adult).DeutschlandTicketRides);
+				PassengerCategory.Adult);
 
-		// An exact division breaks even at the ride that reaches the price.
-		Assert.Equal(
-			10,
-			TicketAdvisor.Advise(
-				JourneyOf(TransitMode.Tram),
-				[Fare(5.80m)],
-				PassengerCategory.Adult).DeutschlandTicketRides);
+		Assert.Equal((int)Math.Ceiling(advice.DeutschlandTicketPrice / 3.10m), advice.DeutschlandTicketRides);
 
-		Assert.Equal(58m, TicketAdvisor.DeutschlandTicketPrice);
+		// 63 € at 3,10 € a ride: 20 rides (62 €) are not enough, 21 (65,10 €) are.
+		Assert.Equal(21, (int)Math.Ceiling(TicketAdvisor.DeutschlandTicketPriceOn(new DateOnly(2026, 6, 1)) / 3.10m));
+	}
+
+	[Fact]
+	public void The_deutschlandticket_price_is_the_one_of_the_journeys_month()
+	{
+		Assert.Equal(58m, TicketAdvisor.DeutschlandTicketPriceOn(new DateOnly(2025, 12, 31)));
+		Assert.Equal(63m, TicketAdvisor.DeutschlandTicketPriceOn(new DateOnly(2026, 1, 1)));
+		Assert.Equal(63m, TicketAdvisor.DeutschlandTicketPriceOn(new DateOnly(2026, 12, 31)));
+		Assert.Equal(66.80m, TicketAdvisor.DeutschlandTicketPriceOn(new DateOnly(2027, 1, 1)));
+		Assert.Equal(58m, TicketAdvisor.DeutschlandTicketPriceOn(new DateOnly(2024, 6, 1)));
 	}
 
 	[Fact]
