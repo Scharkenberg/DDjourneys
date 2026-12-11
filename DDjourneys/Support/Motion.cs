@@ -549,7 +549,7 @@ public static class Motion
 	}
 
 	/// <summary>Reveals views one after another (a short wave instead of one big pop).</summary>
-	public static void Cascade(IEnumerable<IView> views, int stepMs = 45, uint duration = 260, double rise = 12)
+	public static void Cascade(IEnumerable<IView> views, int stepMs = 45, uint duration = 260, double rise = 12, bool page = false)
 	{
 		if (!Enabled)
 		{
@@ -564,7 +564,12 @@ public static class Motion
 			{
 				if (view is VisualElement element && element.IsVisible)
 				{
-					_ = RevealAsync(element, Math.Min(index, CascadeCap) * stepMs, duration, rise);
+					int delay = Math.Min(index, CascadeCap) * stepMs;
+
+					// A page's own sections are its entrance: they play even while row and card entrances are quiet.
+					_ = page
+						? PlayAsync(element, 0, rise, 0.985, delay, duration, Curves.Decelerate)
+						: RevealAsync(element, delay, duration, rise);
 					index++;
 				}
 			}
@@ -833,7 +838,7 @@ public static class Motion
 		// fades and moves running beside the page's own, in the very moment the page is built, laid out and
 		// filled, is what made every navigation stutter. Cards still rise when they appear later (a list
 		// that arrives, a section that opens).
-		QuietEntrances(700);
+		QuietEntrances(400);
 	}
 
 	/// <summary>
@@ -854,7 +859,7 @@ public static class Motion
 		{
 			// A fade, nothing that moves: a page (and the header at its top) that slides or changes size while
 			// it leaves reads as a jolt, and scaling a whole page redraws all of it on every frame.
-			await content.FadeToAsync(0, 90, Curves.Accelerate);
+			await content.FadeToAsync(0, 110, Curves.Accelerate);
 		}
 		catch (Exception ex)
 		{
@@ -869,6 +874,7 @@ public static class Motion
 		{
 			content.Opacity = 1;
 			content.TranslationX = 0;
+			content.TranslationY = 0;
 			content.Scale = 1;
 		}
 	}
@@ -912,24 +918,29 @@ public static class Motion
 		bool initial = !_anyPageShown;
 		_anyPageShown = true;
 
-		// In place: the page fades in where it belongs. Nothing slides, so no header or title shifts before it
-		// settles (the system's own sliding transition is switched off too, Platforms/Android/Resources/anim).
-		_ = SlideInAsync(content, 0, first ? 200u : 160u);
+		// The content rises a little while it fades in. Nothing slides sideways, so the native title bar above
+		// the content never moves (the system's own sliding transition is off, Platforms/Android/Resources/anim).
+		// A page shown for the first time lets its sections follow one another (a short wave, capped);
+		// a page returned to comes back as one piece.
+		IView[] sections = cascade && first ? SectionsOf(content) : [];
 
-		// The sections follow one another only on the very first page of a start (nothing moves in then);
-		// a page that slides in is one movement, not one per section on top of it.
-		if (cascade && first && initial)
+		if (sections.Length > 1)
 		{
-			Cascade(SectionsOf(content), 40, 280, 16);
+			_ = SlideInAsync(content, 0, 120u);
+			Cascade(sections, initial ? 40 : 30, initial ? 300u : 240u, initial ? 18 : 12, page: true);
+		}
+		else
+		{
+			_ = SlideInAsync(content, first ? 14 : 10, first ? 260u : 220u);
 		}
 	}
 
-	private static async Task SlideInAsync(VisualElement content, double from, uint duration)
+	private static async Task SlideInAsync(VisualElement content, double rise, uint duration)
 	{
 		try
 		{
 			content.Opacity = 0;
-			content.TranslationX = from;
+			content.TranslationY = rise;
 
 			if (content.Handler is null)
 			{
@@ -937,7 +948,7 @@ public static class Motion
 			}
 
 			// No scale (see ExitPageAsync), and short: the page is readable after a fifth of a second.
-			if (from == 0)
+			if (rise == 0)
 			{
 				await content.FadeToAsync(1, duration, Easing.CubicOut);
 			}
@@ -956,6 +967,7 @@ public static class Motion
 		{
 			content.Opacity = 1;
 			content.TranslationX = 0;
+			content.TranslationY = 0;
 			content.Scale = 1;
 		}
 	}

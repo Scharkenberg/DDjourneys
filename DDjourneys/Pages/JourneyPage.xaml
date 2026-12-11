@@ -747,7 +747,7 @@
 
 				<VerticalStackLayout
 					x:Name="NoticesBlock"
-					BindableLayout.ItemsSource="{Binding Notices}"
+					BindableLayout.ItemsSource="{Binding ShownNotices}"
 					IsVisible="{Binding HasNotices}"
 					Spacing="{DynamicResource SpaceS}">
 
@@ -762,6 +762,20 @@
 						</DataTemplate>
 					</BindableLayout.ItemTemplate>
 				</VerticalStackLayout>
+
+				<Border
+					support:Dense.MinHeight="{StaticResource HitButton}"
+					support:Motion.Feedback="True"
+					IsVisible="{Binding HasMoreNotices}"
+					StyleClass="ChipButton">
+					<Label
+						HorizontalOptions="Center"
+						Text="{Binding MoreNoticesText}"
+						VerticalOptions="Center" />
+					<Border.GestureRecognizers>
+						<TapGestureRecognizer Command="{Binding ShowAllNoticesCommand}" />
+					</Border.GestureRecognizers>
+				</Border>
 
 			</VerticalStackLayout>
 

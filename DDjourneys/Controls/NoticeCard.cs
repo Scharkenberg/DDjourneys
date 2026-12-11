@@ -11,10 +11,6 @@ namespace DDjourneys.Controls;
 /// </summary>
 public sealed partial class NoticeCard : ContentView
 {
-	private const int CollapsedBlocks = 2;
-	private const int CollapsedLines = 3;
-	private const int FoldThreshold = 240;
-
 	private readonly LocalizationService _localization =
 		LocalizationService.Current;
 
@@ -147,12 +143,10 @@ public sealed partial class NoticeCard : ContentView
 		JourneyStrings strings =
 			_localization.CurrentStrings.Journey;
 
-		bool foldable =
-			blocks.Count > CollapsedBlocks
-			|| text.Length > FoldThreshold;
-
-		bool folded =
-			foldable && !_open;
+		// Every notice folds: folded it is ONE line (the start of its first paragraph) and the whole card is the
+		// toggle; open it shows everything, links included, and the chevron folds it again. "Expand notices"
+		// decides how notices start.
+		bool folded = !_open;
 
 		var body =
 			new VerticalStackLayout
@@ -160,89 +154,51 @@ public sealed partial class NoticeCard : ContentView
 				Spacing = 4
 			};
 
-		foreach (
-			NoticeBlock block
-			in blocks.Take(
-				folded
-					? CollapsedBlocks
-					: blocks.Count))
+		if (folded)
 		{
-			body.Add(
-				BlockView(
-					block,
-					folded
-						? CollapsedLines
-						: -1));
+			body.Add(TextView([new NoticeSpan(NoticeText.Plain(blocks), null)], 1));
+		}
+		else
+		{
+			foreach (NoticeBlock block in blocks)
+			{
+				body.Add(BlockView(block, -1));
+			}
 		}
 
-		if (foldable)
-		{
-			var toggleLabel =
-				new Label
-				{
-					Text =
-						folded
-							? strings.ShowMore
-							: strings.ShowLess,
-					FontSize = 13,
-					VerticalOptions =
-						LayoutOptions.Center
-				};
+		var chevron =
+			new Icon
+			{
+				Glyph = folded ? IconGlyph.ChevronDown : IconGlyph.ChevronUp,
+				Size = 16,
+				VerticalOptions = LayoutOptions.Start
+			};
 
-			toggleLabel.SetDynamicResource(Label.FontFamilyProperty, "FontSemibold");
+		chevron.SetDynamicResource(Icon.ColorProperty, "InkMuted");
 
-			toggleLabel.SetDynamicResource(
-				Label.TextColorProperty,
-				accentKey);
+		var toggle =
+			new Grid
+			{
+				WidthRequest = 36,
+				MinimumHeightRequest = 32,
+				Padding = new Thickness(0, 9, 0, 0),
+				Children = { chevron }
+			};
 
-			var toggleIcon =
-				new Icon
-				{
-					Glyph =
-						folded
-							? IconGlyph.ChevronDown
-							: IconGlyph.ChevronUp,
-					Size = 14,
-					VerticalOptions =
-						LayoutOptions.Center
-				};
+		chevron.HorizontalOptions = LayoutOptions.Center;
 
-			toggleIcon.SetDynamicResource(
-				Icon.ColorProperty,
-				accentKey);
+		SemanticProperties.SetDescription(
+			toggle,
+			folded
+				? strings.ShowFullNotice
+				: strings.ShowLessNotice);
 
-			var toggle =
-				new HorizontalStackLayout
-				{
-					Spacing = 5,
-					Padding =
-						new Thickness(
-							0,
-							6,
-							0,
-							2),
-					Children =
-					{
-						toggleLabel,
-						toggleIcon
-					}
-				};
-
-			SemanticProperties.SetDescription(
-				toggle,
-				folded
-					? strings.ShowFullNotice
-					: strings.ShowLessNotice);
-
-			toggle.GestureRecognizers.Add(
-				new TapGestureRecognizer
-				{
-					Command =
-						new Command(Toggle)
-				});
-
-			body.Add(toggle);
-		}
+		toggle.GestureRecognizers.Add(
+			new TapGestureRecognizer
+			{
+				Command =
+					new Command(Toggle)
+			});
 
 		var glyph =
 			new Icon
@@ -277,7 +233,8 @@ public sealed partial class NoticeCard : ContentView
 				[
 					new ColumnDefinition(3),
 					new ColumnDefinition(GridLength.Auto),
-					new ColumnDefinition(GridLength.Star)
+					new ColumnDefinition(GridLength.Star),
+					new ColumnDefinition(GridLength.Auto)
 				],
 				ColumnSpacing = 8
 			};
@@ -297,10 +254,11 @@ public sealed partial class NoticeCard : ContentView
 			new Thickness(
 				0,
 				8,
-				10,
+				0,
 				8);
 
 		content.Add(body, 2);
+		content.Add(toggle, 3);
 
 		var card =
 			new Border
@@ -319,6 +277,12 @@ public sealed partial class NoticeCard : ContentView
 		card.SetDynamicResource(
 			VisualElement.BackgroundColorProperty,
 			"Raised");
+
+		if (folded)
+		{
+			card.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(Toggle) });
+			Motion.SetFeedback(card, true);
+		}
 
 		string prefix =
 			warning

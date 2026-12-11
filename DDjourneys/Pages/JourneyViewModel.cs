@@ -506,8 +506,10 @@ public sealed partial class JourneyViewModel :
 					ref field,
 					value))
 			{
+				_allNoticesShown = false;
 				OnPropertyChanged(
 					nameof(HasNotices));
+				NotifyShownNotices();
 			}
 		}
 	} =
@@ -515,6 +517,36 @@ public sealed partial class JourneyViewModel :
 
 	public bool HasNotices =>
 		Notices.Count > 0;
+
+	/// <summary>Notices shown before "show more": two one-line cards, so a journey with many notices stays short.</summary>
+	private const int NoticesAtFirst = 2;
+
+	private bool _allNoticesShown;
+
+	public IReadOnlyList<NoticeRow> ShownNotices =>
+		_allNoticesShown || Notices.Count <= NoticesAtFirst + 1
+			? Notices
+			: (List<NoticeRow>)[.. Notices.Take(NoticesAtFirst)];
+
+	public bool HasMoreNotices =>
+		ShownNotices.Count < Notices.Count;
+
+	public string MoreNoticesText =>
+		$"{_localization.CurrentStrings.Journey.ShowMore} (+{Notices.Count - ShownNotices.Count})";
+
+	public Command ShowAllNoticesCommand =>
+		field ??= new Command(() =>
+		{
+			_allNoticesShown = true;
+			NotifyShownNotices();
+		});
+
+	private void NotifyShownNotices()
+	{
+		OnPropertyChanged(nameof(ShownNotices));
+		OnPropertyChanged(nameof(HasMoreNotices));
+		OnPropertyChanged(nameof(MoreNoticesText));
+	}
 
 	/// <summary>Tickets and prices the provider quotes (empty when it quotes none).</summary>
 	public IReadOnlyList<FareRow> Fares
