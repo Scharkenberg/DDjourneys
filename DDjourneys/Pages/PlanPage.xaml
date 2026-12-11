@@ -194,7 +194,6 @@
 					<!--  A stop over is added where it happens: between start and destination  -->
 					<BoxView
 						Grid.Row="3"
-						Grid.ColumnSpan="2"
 						HeightRequest="1"
 						IsVisible="{Binding NoVia}"
 						Color="{DynamicResource Outline}" />

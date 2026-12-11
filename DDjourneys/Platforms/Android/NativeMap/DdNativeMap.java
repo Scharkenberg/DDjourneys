@@ -449,16 +449,18 @@ public final class DdNativeMap extends FrameLayout {
 		mapView.addOnDidFailLoadingMapListener(this::onStyleFailed);
 
 		// The first frame the GL renderer finished: the device can draw the map (said once, offline too).
-		mapView.addOnDidFinishRenderingFrameListener(new MapView.OnDidFinishRenderingFrameListener() {
-			@Override
-			public void onDidFinishRenderingFrame(boolean fully, double encoding, double rendering) {
-				if (mapView != null) {
-					mapView.removeOnDidFinishRenderingFrameListener(this);
-				}
-
-				handler.post(() -> send("drawn"));
+		// A lambda, not an anonymous class: the binding step parses every class file of this package, and an anonymous
+		// class implementing a MapLibre type (Bind="false", unknown to it) is reported as BG8605.
+		final MapView.OnDidFinishRenderingFrameListener[] firstFrame = new MapView.OnDidFinishRenderingFrameListener[1];
+		firstFrame[0] = (fully, encoding, rendering) -> {
+			if (mapView != null && firstFrame[0] != null) {
+				mapView.removeOnDidFinishRenderingFrameListener(firstFrame[0]);
 			}
-		});
+
+			firstFrame[0] = null;
+			handler.post(() -> send("drawn"));
+		};
+		mapView.addOnDidFinishRenderingFrameListener(firstFrame[0]);
 
 		// Fitting needs the view's size: a fit asked for before the first layout happens after it.
 		mapView.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {

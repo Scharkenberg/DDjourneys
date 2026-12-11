@@ -1,6 +1,7 @@
 using Android.Content.Res;
 using Google.Android.Material.TextField;
 using Microsoft.Maui.Handlers;
+using Microsoft.Maui.Platform;
 
 namespace DDjourneys.Platforms.Android;
 
@@ -31,6 +32,89 @@ internal static class NativeStyling
 		PickerHandler.Mapper.AppendToMapping(
 			"DDjourneysNoUnderline",
 			(handler, _) => ClearFrame(handler.PlatformView));
+
+		// With UseMaterial3 MAUI builds these controls through its second handler family (EntryHandler2 ...,
+		// Material3Controls): the mappings above never run for them, so the same clean-up is attached there too.
+		EntryHandler2.Mapper.AppendToMapping(
+			"DDjourneysNoUnderline",
+			(handler, _) => ClearFrame(handler.PlatformView));
+
+		EditorHandler2.Mapper.AppendToMapping(
+			"DDjourneysNoUnderline",
+			(handler, _) => ClearFrame(handler.PlatformView));
+
+		PickerHandler2.Mapper.AppendToMapping(
+			"DDjourneysNoUnderline",
+			(handler, _) => ClearFrame(handler.PlatformView));
+
+		DatePickerHandler2.Mapper.AppendToMapping(
+			"DDjourneysNoUnderline",
+			(handler, _) =>
+			{
+				ClearFrame(handler.PlatformView);
+				Compact(handler.PlatformView);
+			});
+
+		TimePickerHandler2.Mapper.AppendToMapping(
+			"DDjourneysNoUnderline",
+			(handler, _) =>
+			{
+				ClearFrame(handler.PlatformView);
+				Compact(handler.PlatformView);
+			});
+	}
+
+	/// <summary>
+	/// A Material 3 date or time field (MAUI's <see cref="MauiMaterialDateTimePickerBase"/>) as one slim row in the
+	/// app's terms: no room kept for a floating label it never shows, the edit text's 16 dp of outlined-box padding
+	/// cut to a row's, the trailing calendar/clock icon in the accent like every other icon (Material tints it
+	/// black), and the WHOLE field opens the dialog - MAUI wires only the trailing icon, a tap on the date did nothing.
+	/// </summary>
+	private static void Compact(MauiMaterialDateTimePickerBase picker)
+	{
+		picker.HintEnabled = false;
+		picker.SetMinimumHeight(0);
+		picker.SetEndIconTintList(ColorStateList.ValueOf(AccentArgb()));
+
+		if (picker.InputEditText is not { } edit)
+		{
+			return;
+		}
+
+		float density = picker.Resources?.DisplayMetrics?.Density ?? 1f;
+		int vertical = (int)Math.Round(6 * density);
+		int start = (int)Math.Round(4 * density);
+
+		if (edit.PaddingTop != vertical || edit.PaddingBottom != vertical || edit.PaddingStart != start)
+		{
+			edit.SetPaddingRelative(start, vertical, edit.PaddingEnd, vertical);
+		}
+
+		edit.SetMinHeight(0);
+		edit.SetMinimumHeight(0);
+		edit.Clickable = true;
+		edit.Click -= OpenPicker;
+		edit.Click += OpenPicker;
+	}
+
+	private static void OpenPicker(object? sender, EventArgs e)
+	{
+		for (global::Android.Views.IViewParent? parent = (sender as global::Android.Views.View)?.Parent; parent is not null; parent = parent.Parent)
+		{
+			if (parent is MauiMaterialDateTimePickerBase picker)
+			{
+				picker.ShowPicker?.Invoke();
+
+				return;
+			}
+		}
+	}
+
+	private static int AccentArgb()
+	{
+		Color accent = Support.Theme.ColorOf("Accent", Colors.Gray);
+
+		return global::Android.Graphics.Color.Argb(255, (int)Math.Round(accent.Red * 255), (int)Math.Round(accent.Green * 255), (int)Math.Round(accent.Blue * 255));
 	}
 
 	/// <summary>
@@ -111,9 +195,7 @@ internal static class NativeStyling
 			return;
 		}
 
-		Color accent = Support.Theme.ColorOf("Accent", Colors.Gray);
-
-		int argb = global::Android.Graphics.Color.Argb(255, (int)Math.Round(accent.Red * 255), (int)Math.Round(accent.Green * 255), (int)Math.Round(accent.Blue * 255));
+		int argb = AccentArgb();
 
 		if (Carets.TryGetValue(edit, out object? last) && last is int known && known == argb)
 		{
@@ -173,6 +255,12 @@ internal static class NativeStyling
 			if (view is TextInputLayout layout)
 			{
 				Strip(layout);
+			}
+
+			// The trailing icon follows the accent of the new palette.
+			if (view is MauiMaterialDateTimePickerBase picker)
+			{
+				picker.SetEndIconTintList(ColorStateList.ValueOf(AccentArgb()));
 			}
 
 			if (view is global::Android.Views.ViewGroup group)

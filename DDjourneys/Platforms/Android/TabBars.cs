@@ -24,10 +24,22 @@ internal static class TabBars
 
 		void Follow(object? sender, EventArgs e) => Apply(activity);
 
-		Support.Theme.Changed += Follow;
+		// MAUI resets the pill to Material's colorSecondaryContainer (the lavender of the default theme) on every
+		// shell appearance change (ShellItemHandler.OnAppearanceChanged -> BottomNavigationViewUtils.UpdateActiveIndicatorColor),
+		// which comes with each navigation and tab switch: the palette's colour is put back after each one, posted so
+		// it lands behind MAUI's own reset.
+		void AfterNavigation(object? sender, EventArgs e) =>
+			activity.Window?.DecorView?.Post(() => Apply(activity));
 
-		// The activity can be recreated: the old follower stops listening.
-		activity.Lifecycle.AddObserver(new Ending(() => Support.Theme.Changed -= Follow));
+		Support.Theme.Changed += Follow;
+		Support.Panes.BackChanged += AfterNavigation;
+
+		// The activity can be recreated: the old followers stop listening.
+		activity.Lifecycle.AddObserver(new Ending(() =>
+		{
+			Support.Theme.Changed -= Follow;
+			Support.Panes.BackChanged -= AfterNavigation;
+		}));
 	}
 
 	/// <summary>
@@ -45,19 +57,32 @@ internal static class TabBars
 
 		try
 		{
-			if (Find(activity?.Window?.DecorView) is not { } bar)
+			// The bar is found once and kept while it stays in the window: this runs after every navigation now.
+			if (!LastBar.TryGetTarget(out BottomNavigationView? bar) || bar.Handle == IntPtr.Zero || !bar.IsAttachedToWindow)
 			{
-				return;
+				if (Find(activity?.Window?.DecorView) is not { } found)
+				{
+					return;
+				}
+
+				bar = found;
+				LastBar.SetTarget(bar);
 			}
 
-			Color pill = Support.Theme.ColorOf("AccentSoft", Colors.Transparent);
-			bar.ItemActiveIndicatorColor = ColorStateList.ValueOf(pill.ToPlatform());
+			int pill = Support.Theme.ColorOf("AccentSoft", Colors.Transparent).ToPlatform().ToArgb();
+
+			if (bar.ItemActiveIndicatorColor?.DefaultColor != pill)
+			{
+				bar.ItemActiveIndicatorColor = ColorStateList.ValueOf(new global::Android.Graphics.Color(pill));
+			}
 		}
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"Tab bar styling failed: {ex.Message}");
 		}
 	}
+
+	private static readonly WeakReference<BottomNavigationView> LastBar = new(null!);
 
 	private static BottomNavigationView? Find(global::Android.Views.View? view)
 	{

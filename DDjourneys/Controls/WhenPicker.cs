@@ -8,7 +8,8 @@ namespace DDjourneys.Controls;
 /// Date and time. A strip of day chips (today, tomorrow and the five days after; swipe for more) picks the usual
 /// days with one tap; below it the native date picker (any day) and the native time picker, each with its icon.
 /// The two pickers share a row while they fit and wrap otherwise (FlexLayout measures; no code reacts to sizes,
-/// so nothing is rebuilt while the card is laid out and nothing can end up outside the card).
+/// so nothing is rebuilt while the card is laid out and nothing can end up outside the card). On Android they are two
+/// fixed columns (Material 3 fields take every width offered).
 /// </summary>
 public sealed partial class WhenPicker : ContentView
 {
@@ -109,6 +110,19 @@ public sealed partial class WhenPicker : ContentView
 				Content = _strip
 			};
 
+#if ANDROID
+		// A Material 3 field fills the width it is offered (its edit text is match_parent), so in a FlexLayout each
+		// took a whole row of its own: two fixed columns keep date and time side by side, the date with the room.
+		var pickers =
+			new Grid
+			{
+				ColumnDefinitions = { new ColumnDefinition(new GridLength(3, GridUnitType.Star)), new ColumnDefinition(new GridLength(2, GridUnitType.Star)) },
+				ColumnSpacing = 8,
+				Padding = new Thickness(12, 2, 8, 4)
+			};
+		pickers.Add(Labelled(IconGlyph.Calendar, date), 0, 0);
+		pickers.Add(Labelled(IconGlyph.Clock, time), 1, 0);
+#else
 		var pickers =
 			new FlexLayout
 			{
@@ -123,6 +137,7 @@ public sealed partial class WhenPicker : ContentView
 					Labelled(IconGlyph.Clock, time)
 				}
 			};
+#endif
 
 		Content =
 			new VerticalStackLayout
