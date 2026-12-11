@@ -11,7 +11,7 @@
 
 	<ContentPage.Resources>
 		<DataTemplate x:Key="PlaceRow" x:DataType="local:PlaceRow">
-			<Grid RowDefinitions="Auto,Auto" RowSpacing="0">
+			<Grid RowDefinitions="Auto,Auto" RowSpacing="0" support:Motion.Feedback="True">
 				<VerticalStackLayout
 					support:Dense.Padding="12,8"
 					support:Dense.MinHeight="{StaticResource HitRow}"
@@ -55,6 +55,8 @@
 
 				<Entry
 					x:Name="QueryEntry"
+					IsSpellCheckEnabled="False"
+					IsTextPredictionEnabled="False"
 					Grid.Column="1"
 					ClearButtonVisibility="WhileEditing"
 					Placeholder="{localization:Tr PlaceSearch.SearchPlaceholder}"

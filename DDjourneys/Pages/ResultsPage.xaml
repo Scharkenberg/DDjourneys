@@ -74,7 +74,7 @@
 					<CollectionView.ItemTemplate>
 						<DataTemplate x:DataType="support:JourneyCardModel">
 
-							<controls:JourneyCard EndpointTapped="JourneyTapped" Loaded="CardLoaded">
+							<controls:JourneyCard EndpointTapped="JourneyTapped" Loaded="CardLoaded" support:Motion.Feedback="True">
 
 								<controls:JourneyCard.GestureRecognizers>
 									<TapGestureRecognizer Tapped="JourneyTapped" />

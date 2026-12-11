@@ -44,6 +44,7 @@
 								<Grid ColumnDefinitions="*,*" ColumnSpacing="3">
 									<Border
 										x:Name="SegDepartures"
+										support:Motion.Feedback="True"
 										Padding="0,9"
 										support:Themed.Background="Clear"
 										support:Themed.OnBackground="Accent"
@@ -71,6 +72,7 @@
 
 									<Border
 										x:Name="SegRoute"
+										support:Motion.Feedback="True"
 										Grid.Column="1"
 										Padding="0,9"
 										support:Themed.Background="Clear"
@@ -105,6 +107,7 @@
 
 							<Border
 								x:Name="StopField"
+								support:Motion.Feedback="True"
 								Padding="12,8"
 								BackgroundColor="{DynamicResource Raised}"
 								StrokeThickness="1"
@@ -142,6 +145,7 @@
 
 							<Border
 								x:Name="FromField"
+								support:Motion.Feedback="True"
 								Padding="12,8"
 								BackgroundColor="{DynamicResource Raised}"
 								StrokeThickness="1"
@@ -179,6 +183,7 @@
 
 							<Border
 								x:Name="ToField"
+								support:Motion.Feedback="True"
 								Padding="12,8"
 								BackgroundColor="{DynamicResource Raised}"
 								StrokeThickness="1"
@@ -258,6 +263,8 @@
 							x:Name="Search"
 							Grid.Column="1"
 							ClearButtonVisibility="WhileEditing"
+							IsSpellCheckEnabled="False"
+							IsTextPredictionEnabled="False"
 							Placeholder="{localization:Tr Widgets.SetupSearch}"
 							ReturnType="Search"
 							SemanticProperties.Hint="{localization:Tr Widgets.SetupSearch}"
@@ -425,7 +432,7 @@
 						<Label
 							x:Name="DiagText"
 							FontFamily="Consolas"
-							FontSize="12"
+							FontSize="{DynamicResource FontMicro}"
 							IsVisible="false"
 							StyleClass="Faint" />
 					</VerticalStackLayout>

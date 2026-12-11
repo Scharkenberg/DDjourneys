@@ -60,7 +60,8 @@
 				Padding="12,8"
 				IsVisible="{Binding HasWatchedBanner}"
 				SemanticProperties.Description="{Binding WatchedBannerText}"
-				StyleClass="Card">
+				StyleClass="Card"
+				support:Motion.Feedback="True">
 				<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
 					<HorizontalStackLayout Spacing="{DynamicResource SpaceS}">
 						<controls:Icon
@@ -80,9 +81,9 @@
 						Text="{localization:Tr WatchedLines.BannerDismiss}"
 						support:Dense.MinHeight="{StaticResource HitButton}" />
 				</Grid>
-				<Grid.GestureRecognizers>
+				<Border.GestureRecognizers>
 					<TapGestureRecognizer Command="{Binding OpenWatchedDisruptionsCommand}" />
-				</Grid.GestureRecognizers>
+				</Border.GestureRecognizers>
 			</Border>
 
 			<!--  From / To  -->

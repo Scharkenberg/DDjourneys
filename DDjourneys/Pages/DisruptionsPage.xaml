@@ -110,6 +110,8 @@
 					<Entry
 						Grid.Column="1"
 						ClearButtonVisibility="WhileEditing"
+						IsSpellCheckEnabled="False"
+						IsTextPredictionEnabled="False"
 						Placeholder="{localization:Tr Disruptions.FilterPlaceholder}"
 						ReturnType="Search"
 						Text="{Binding Filter}" />

@@ -287,6 +287,8 @@
 					<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
 						<Entry
 							ClearButtonVisibility="WhileEditing"
+							IsSpellCheckEnabled="False"
+							IsTextPredictionEnabled="False"
 							Placeholder="{localization:Tr Settings.MapKeyPlaceholder}"
 							ReturnType="Done"
 							SemanticProperties.Hint="{localization:Tr Settings.MapKeyTitle}"

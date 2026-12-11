@@ -85,7 +85,8 @@
 					<Entry
 						ClearButtonVisibility="WhileEditing"
 						Completed="FilterCompleted"
-						Keyboard="Text"
+						IsSpellCheckEnabled="False"
+						IsTextPredictionEnabled="False"
 						Placeholder="{localization:Tr Extras.LineFilterPlaceholder}"
 						ReturnType="Search"
 						Text="{Binding LineFilter}" />
