@@ -16,8 +16,12 @@
 
 		<VerticalStackLayout Padding="12,8,12,0" Spacing="6">
 
-			<!--  Stop: one slim line  -->
-			<Border Padding="0" StyleClass="Card">
+			<!--  Stop: one slim line. Pinned, so it never rises in: a header that moves while the page changes reads as a jolt  -->
+			<Border
+				Padding="0"
+				support:Motion.Enter="None"
+				support:Motion.OnShow="False"
+				StyleClass="Card">
 				<Grid
 					support:Dense.Padding="12,4"
 					support:Dense.MinHeight="{StaticResource HitRowTight}"

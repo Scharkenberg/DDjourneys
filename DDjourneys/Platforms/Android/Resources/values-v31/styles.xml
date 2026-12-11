@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Android 12+ splash screen. MAUI's own icon here is an OPAQUE layer list (the splash colour plus a 108 dp image): a small
-         shield, and an opaque square that some launchers (Xiaomi HyperOS 3 on Android 16) draw as a visible rectangle.
-         Instead: a transparent icon (the shield alone, dd_splash_icon) on an icon background of exactly the splash colour,
-         so whatever shape the system draws behind the icon is the same colour as the screen. -->
+    <!-- Android 12+ splash screen. MAUI's own icon here is an OPAQUE layer list (the splash colour plus a 108 dp image):
+         a small shield on a square that some systems (Xiaomi HyperOS 3, Android 16) draw as a visible rectangle.
+         Instead: a transparent icon (the shield alone, dd_splash_icon) and NO icon background, so nothing behind the
+         shield can show as a box whatever colour the system paints the screen. The background is a literal colour
+         (the same as maui_splash_color, the MauiSplashScreen Color). -->
     <style name="DD.SplashTheme" parent="Maui.SplashTheme">
-        <item name="android:windowSplashScreenBackground">@color/maui_splash_color</item>
-        <item name="android:windowSplashScreenIconBackgroundColor">@color/maui_splash_color</item>
+        <item name="android:windowSplashScreenBackground">#FF121016</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/dd_splash_icon</item>
     </style>
 </resources>

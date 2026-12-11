@@ -568,7 +568,7 @@ public static class Motion
 
 					// A page's own sections are its entrance: they play even while row and card entrances are quiet.
 					_ = page
-						? PlayAsync(element, 0, rise, 0.985, delay, duration, Curves.Decelerate)
+						? PlayAsync(element, 0, rise, 1, delay, duration, Curves.Decelerate)
 						: RevealAsync(element, delay, duration, rise);
 					index++;
 				}
@@ -918,20 +918,20 @@ public static class Motion
 		bool initial = !_anyPageShown;
 		_anyPageShown = true;
 
-		// The content rises a little while it fades in. Nothing slides sideways, so the native title bar above
-		// the content never moves (the system's own sliding transition is off, Platforms/Android/Resources/anim).
-		// A page shown for the first time lets its sections follow one another (a short wave, capped);
-		// a page returned to comes back as one piece.
+		// A page entrance only FADES: nothing of a page moves, so no header (the native title bar, a pinned search
+		// header, a stop row) ever shifts while pages change (the system's own sliding transition is off,
+		// Platforms/Android/Resources/anim). A page shown for the first time lets its sections fade in one after
+		// another (a short wave, capped); a page returned to comes back as one piece.
 		IView[] sections = cascade && first ? SectionsOf(content) : [];
 
 		if (sections.Length > 1)
 		{
 			_ = SlideInAsync(content, 0, 120u);
-			Cascade(sections, initial ? 40 : 30, initial ? 300u : 240u, initial ? 18 : 12, page: true);
+			Cascade(sections, initial ? 40 : 30, initial ? 300u : 240u, 0, page: true);
 		}
 		else
 		{
-			_ = SlideInAsync(content, first ? 14 : 10, first ? 260u : 220u);
+			_ = SlideInAsync(content, 0, first ? 240u : 200u);
 		}
 	}
 
