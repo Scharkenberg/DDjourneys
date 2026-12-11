@@ -62,6 +62,13 @@ public partial class AppShell : Shell
 
 		// Whether Back closes a pane depends on the page in front (Android's back callback follows it).
 		Navigated += (_, _) => Panes.NotifyBackChanged();
+
+		// The native page title (window header, toolbar) follows the app's font choice.
+#if WINDOWS
+		Platforms.Windows.TitleFont.Attach(this);
+#elif ANDROID
+		Platforms.Android.TitleFont.Attach(this);
+#endif
 	}
 
 	private void OnFirstNavigated(object? sender, ShellNavigatedEventArgs e)
