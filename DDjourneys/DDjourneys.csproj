@@ -182,9 +182,9 @@
 	</ItemGroup>
 	<ItemGroup Condition="'$(TargetFramework)' == 'net11.0-windows10.0.26100.0'">
 		<PackageReference Include="Microsoft.IO.RecyclableMemoryStream" Version="4.0.1" />
-		<PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
-		<PackageReference Include="Microsoft.Windows.AI.MachineLearning" Version="2.6.93" />
-		<PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
+		<PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4438-prerelease" />
+		<PackageReference Include="Microsoft.Windows.AI.MachineLearning" Version="2.9.42-experimental" />
+		<PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.29648.1000-preview" />
 		<PackageReference Include="Microsoft.Windows.SDK.BuildTools.MSIX" Version="1.7.261201100" />
 		<PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinApp" Version="0.8.0" />
 		<PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
