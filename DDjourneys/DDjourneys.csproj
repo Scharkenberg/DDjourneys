@@ -149,6 +149,8 @@
 		<PackageReference Include="Xamarin.KotlinX.Coroutines.Core" Version="1.11.0.1" />
 		<PackageReference Include="Xamarin.AndroidX.Annotation" Version="1.11.0" />
 		<PackageReference Include="Xamarin.AndroidX.Fragment" Version="1.9.1" />
+		<!-- Fragment.Ktx pins Fragment to its own minor version (MAUI brings Ktx 1.8.9.x): raised with Fragment, or restore warns NU1608. -->
+		<PackageReference Include="Xamarin.AndroidX.Fragment.Ktx" Version="1.9.1" />
 		<PackageReference Include="Xamarin.AndroidX.Interpolator" Version="1.0.0.37" />
 		<PackageReference Include="Xamarin.AndroidX.Core.Core.Ktx" Version="1.19.1" />
 		<PackageReference Include="Xamarin.Jetbrains.Annotations" Version="26.1.0.2" />
