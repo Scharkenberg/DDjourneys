@@ -97,7 +97,8 @@ public sealed class CzechUiStrings : IUiStrings
 		MoreDepartures = "Zobrazit další odjezdy",
 
 		// B7 — offline comfort
-		CachedBoard = "Odjezdy se nepodařilo načíst; zobrazuje se tabule podle stavu k {0}."
+		CachedBoard = "Odjezdy se nepodařilo načíst; zobrazuje se tabule podle stavu k {0}.",
+		CachedBoardUpdating = "Aktualizuje se; zatím tabule podle stavu k {0}."
 	};
 
 	public DisruptionsStrings Disruptions { get; } = new()

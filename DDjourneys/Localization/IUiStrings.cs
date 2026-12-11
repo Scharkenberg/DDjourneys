@@ -118,6 +118,7 @@ public sealed class DeparturesStrings
 
 	// B7 — offline comfort
 	public required string CachedBoard { get; init; }
+	public required string CachedBoardUpdating { get; init; }
 }
 
 

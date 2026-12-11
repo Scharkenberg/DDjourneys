@@ -885,7 +885,7 @@
 
 						<BoxView StyleClass="Divider" />
 
-						<VerticalStackLayout BindableLayout.ItemsSource="{Binding Fares}" Spacing="2">
+						<VerticalStackLayout BindableLayout.ItemsSource="{Binding ShownFares}" Spacing="2">
 							<BindableLayout.ItemTemplate>
 								<DataTemplate x:DataType="support:FareRow">
 									<!--  The preferred ticket is highlighted through Themed (a theme colour in a trigger stops following the theme)  -->

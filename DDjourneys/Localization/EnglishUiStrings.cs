@@ -98,7 +98,8 @@ public sealed class EnglishUiStrings : IUiStrings
 		MoreDepartures = "Show more departures",
 
 		// B7 — offline comfort
-		CachedBoard = "The departures could not be loaded; this is the board as of {0}."
+		CachedBoard = "The departures could not be loaded; this is the board as of {0}.",
+		CachedBoardUpdating = "Updating; meanwhile the board as of {0}."
 	};
 
 	public DisruptionsStrings Disruptions { get; } = new()

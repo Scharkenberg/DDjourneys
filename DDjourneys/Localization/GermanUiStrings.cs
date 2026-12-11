@@ -102,7 +102,8 @@ public sealed class GermanUiStrings : IUiStrings
 		MoreDepartures = "Weitere Abfahrten anzeigen",
 
 		// B7 — offline comfort
-		CachedBoard = "Die Abfahrten konnten nicht geladen werden; dies ist die Tafel von {0}."
+		CachedBoard = "Die Abfahrten konnten nicht geladen werden; dies ist die Tafel von {0}.",
+		CachedBoardUpdating = "Wird aktualisiert; bis dahin die Tafel von {0}."
 	};
 
 	public DisruptionsStrings Disruptions { get; } = new()

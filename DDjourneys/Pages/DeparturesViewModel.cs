@@ -6,6 +6,7 @@ using DDjourneys.Core.Models;
 using DDjourneys.Core.Providers;
 using DDjourneys.Core.Providers.Abstractions;
 using DDjourneys.Core.Services;
+using DDjourneys.Core.Storage;
 using DDjourneys.Localization;
 using DDjourneys.Support;
 using Location = DDjourneys.Core.Models.Location;
@@ -46,6 +47,9 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 	private (double Latitude, double Longitude)? _here;
 	private IReadOnlyList<Departure> _current = [];
 	private CancellationTokenSource? _refresh;
+
+	/// <summary>The fetch whose wait the kept board of the stop bridges (shown instantly, replaced by the answer).</summary>
+	private CancellationTokenSource? _previewFor;
 	private CancellationTokenSource? _info;
 	private CancellationTokenSource? _previews;
 
@@ -726,6 +730,12 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 			IsBusy = true;
 		}
 
+		// An empty board waits for the network: the stop's kept board stands in meanwhile, stamped.
+		if (!silent && IsNow && Rows.Count == 0 && stop.Id is { } previewId)
+		{
+			_ = PreviewKeptBoardAsync(previewId, cts);
+		}
+
 		try
 		{
 			if (IsNow)
@@ -791,7 +801,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 			// when it was fetched (B7). Only when nothing is on screen — a silent pass keeps the rows it
 			// has, and those are at least as fresh as the cache. A cache miss is today's error path.
 			if (IsNow
-				&& Rows.Count == 0
+				&& (Rows.Count == 0 || ReferenceEquals(_previewFor, cts))
 				&& stop.Id is { } stopId
 				&& BoardCache.Find(_providers.SelectedId, stopId, IsArrival) is { } cached)
 			{
@@ -819,11 +829,67 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 			}
 		}
 
+		if (ReferenceEquals(_previewFor, cts))
+		{
+			_previewFor = null;
+		}
+
 		// A refresh the passenger asked for also freshens the nearby previews; the 30-second pass does not.
 		if (!silent && Nearby.Count > 0 && !IsDisposed)
 		{
 			_ = LoadNearbyPreviewsAsync();
 		}
+	}
+
+	/// <summary>
+	/// Shows the stop's kept board (B7) while <paramref name="fetch"/> is still under way, without its departed rows.
+	/// Read off the UI thread; dropped when the answer, another request or a row came first.
+	/// </summary>
+	private async Task PreviewKeptBoardAsync(string stopId, CancellationTokenSource fetch)
+	{
+		string providerId = _providers.SelectedId;
+		bool isArrival = IsArrival;
+		CachedBoard? kept;
+
+		try
+		{
+			kept = await Task.Run(() => BoardCache.Find(providerId, stopId, isArrival));
+		}
+		catch (Exception ex)
+		{
+			DiagnosticLog.Write($"Reading the kept board failed: {ex.Message}");
+
+			return;
+		}
+
+		if (kept is null
+			|| IsDisposed
+			|| fetch.IsCancellationRequested
+			|| !ReferenceEquals(_refresh, fetch)
+			|| !IsBusy
+			|| Rows.Count > 0)
+		{
+			return;
+		}
+
+		DateTimeOffset gone = DateTimeOffset.UtcNow.AddMinutes(-1);
+		List<Departure> upcoming = [.. kept.Departures.Where(departure => departure.Effective >= gone)];
+
+		if (upcoming.Count == 0)
+		{
+			return;
+		}
+
+		_previewFor = fetch;
+		_current = upcoming;
+		RebuildRows();
+		RebuildLineChips();
+
+		Message =
+			string.Format(
+				CultureInfo.CurrentCulture,
+				_localization.CurrentStrings.Departures.CachedBoardUpdating,
+				Format.Time(kept.Fetched));
 	}
 
 	/// <summary>Stops near the device; the nearest becomes the stop when none is chosen yet.</summary>

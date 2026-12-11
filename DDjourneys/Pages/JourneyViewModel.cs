@@ -561,10 +561,19 @@ public sealed partial class JourneyViewModel :
 			{
 				OnPropertyChanged(
 					nameof(HasFares));
+
+				OnPropertyChanged(
+					nameof(ShownFares));
 			}
 		}
 	} =
 		[];
+
+	/// <summary>The rows the folded section binds: none while it is collapsed (a bound list builds every row, visible or not).</summary>
+	public IReadOnlyList<FareRow> ShownFares =>
+		FaresExpanded
+			? Fares
+			: (List<FareRow>)[];
 
 	public bool HasFares =>
 		Fares.Count > 0;
@@ -582,6 +591,9 @@ public sealed partial class JourneyViewModel :
 			{
 				OnPropertyChanged(
 					nameof(FaresChevronRotation));
+
+				OnPropertyChanged(
+					nameof(ShownFares));
 
 				OnPropertyChanged(
 					nameof(FaresToggleDescription));
