@@ -83,14 +83,28 @@ public partial class PlanPage : PanePage, IQueryAttributable
 		_vm.FollowClock();
 		_clock ??= CreateClock();
 		_clock.Start();
-		Motion.EnterPage(this);
 
 		if (!_startHandled)
 		{
 			_startHandled = true;
 
-			_ = StartInputModeAsync();
+			// Input mode opens straight onto the destination search: the planner stays invisible (no entrance,
+			// content transparent) until the passenger comes back to it, so it never flashes up first.
+			if (WantsInputMode())
+			{
+				if (Content is VisualElement content)
+				{
+					content.Opacity = 0;
+				}
+
+				// Next loop pass: the shell finishes showing its first page before the push.
+				Dispatcher.Dispatch(() => _ = StartInputModeAsync());
+
+				return;
+			}
 		}
+
+		Motion.EnterPage(this);
 	}
 
 	protected override void OnDisappearing()
@@ -123,32 +137,31 @@ public partial class PlanPage : PanePage, IQueryAttributable
 
 	/// <summary>
 	/// The setting "open in input mode". A request from outside (a link, a quick action, a notification) comes first:
-	/// it brings its own destination.
+	/// it brings its own destination. A delivered request may have filled the planner already (with the start
+	/// screen "map" the planner first appears when such a request brings it into view); the input mode would
+	/// write over it. Decided at once - no waiting, the planner must not show first.
 	/// </summary>
+	private bool WantsInputMode() =>
+		_settings.StartInput
+		&& !ContractEntry.HasPending
+		&& !AppShortcuts.IsBusy
+		&& _vm.From is null
+		&& _vm.To is null;
+
 	private async Task StartInputModeAsync()
 	{
-		if (!_settings.StartInput)
+		try
 		{
-			return;
+			await _vm.StartInputModeAsync();
 		}
-
-		// Let an early request from outside arrive before deciding.
-		await Task.Delay(500);
-
-		if (ContractEntry.HasPending || AppShortcuts.IsBusy)
+		finally
 		{
-			return;
+			// The search did not open (or failed): show the planner after all.
+			if (Shell.Current?.CurrentPage == this)
+			{
+				Motion.EnterPage(this);
+			}
 		}
-
-		// A delivered request may have filled the planner already; the input mode would write over it.
-		// With the start screen "map" the planner first appears when such a request brings it into view,
-		// long after the request was delivered (the pending check above only catches the early ones).
-		if (_vm.From is not null || _vm.To is not null)
-		{
-			return;
-		}
-
-		await _vm.StartInputModeAsync();
 	}
 
 	/// <summary>An external request (contract): fill the planner and, when asked, search.</summary>

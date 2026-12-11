@@ -17,10 +17,10 @@ namespace DDjourneys.Pages;
 public sealed partial class PlanViewModel
 {
 	/// <summary>
-	/// The stop nearest to the device, or null (the passenger has been told why). Routing works between
-	/// stops only, so a position is always turned into one.
+	/// The stop nearest to the device, or null (the passenger has been told why, unless <paramref name="quiet"/>).
+	/// Routing works between stops only, so a position is always turned into one.
 	/// </summary>
-	private async Task<Location?> FindStopNearMeAsync()
+	private async Task<Location?> FindStopNearMeAsync(bool quiet = false)
 	{
 		if (IsLocating)
 		{
@@ -36,10 +36,15 @@ public sealed partial class PlanViewModel
 
 			if (position is not { } here)
 			{
-				await TellAsync(
+				DiagnosticLog.Write($"[Plan] no position: {_locator.Failure}");
+
+				if (!quiet)
+				{
+					await TellAsync(
 					_locator.Failure == DeviceLocationFailure.PermissionDenied
 						? _localization.CurrentStrings.Plan.LocationPermissionDenied
 						: _localization.CurrentStrings.Plan.LocationUnavailable);
+				}
 
 				return null;
 			}
@@ -65,8 +70,11 @@ public sealed partial class PlanViewModel
 
 			if (stops.Count == 0)
 			{
-				await TellAsync(
-					_localization.CurrentStrings.Plan.NoStopNearby);
+				if (!quiet)
+				{
+					await TellAsync(
+						_localization.CurrentStrings.Plan.NoStopNearby);
+				}
 
 				return null;
 			}
@@ -118,22 +126,23 @@ public sealed partial class PlanViewModel
 
 
 	/// <summary>
-	/// The input mode (a setting): the start is filled in, with the device position or the place chosen in the
-	/// settings, and the search for the destination opens, ready for typing. A start that cannot be had (no
-	/// permission, no position) leaves the start empty; the destination search opens anyway.
+	/// The input mode (a setting): the search for the destination opens AT ONCE, ready for typing, and the start
+	/// is filled in behind it - the place chosen in the settings immediately, the device position whenever it
+	/// arrives (the planner's start row shows that it is locating). Nothing waits for the position, and a position
+	/// that cannot be had (no permission, no fix, no stop) leaves the start empty without a dialog: the passenger
+	/// is typing, not looking at the planner. A start the passenger set meanwhile is never overwritten.
 	/// </summary>
 	public async Task StartInputModeAsync()
 	{
 		try
 		{
-			Location? start =
-				_settings.StartFrom == StartFromKind.Place && _settings.StartFromPlace is { } chosen
-					? chosen
-					: await FindStopNearMeAsync();
-
-			if (start is not null)
+			if (_settings.StartFrom == StartFromKind.Place && _settings.StartFromPlace is { } chosen)
 			{
-				From = start;
+				From = chosen;
+			}
+			else
+			{
+				_ = FillStartFromPositionAsync();
 			}
 
 			if (OpenPlaceSearch is not null)
@@ -144,6 +153,22 @@ public sealed partial class PlanViewModel
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"Input mode failed: {ex}");
+		}
+	}
+
+	private async Task FillStartFromPositionAsync()
+	{
+		try
+		{
+			if (await FindStopNearMeAsync(quiet: true) is { } here
+				&& From is null)
+			{
+				From = here;
+			}
+		}
+		catch (Exception ex)
+		{
+			DiagnosticLog.Write($"Input mode: no start from the position: {ex.Message}");
 		}
 	}
 
