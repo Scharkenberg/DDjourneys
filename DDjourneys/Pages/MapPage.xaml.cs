@@ -386,7 +386,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		try
 		{
 			IReadOnlyList<NearbyStop> found =
-				await _areas.GetStopsAsync(viewport.Latitude, viewport.Longitude, asked, cancel.Token);
+				await _areas.GetStopsAsync(viewport.Latitude, viewport.Longitude, (int)Math.Ceiling(asked), cancel.Token);
 
 			if (cancel.IsCancellationRequested)
 			{

@@ -1,4 +1,5 @@
 using DDjourneys.Core.Diagnostics;
+using DDjourneys.Core.Theming;
 
 namespace DDjourneys.Support;
 
@@ -50,7 +51,7 @@ public sealed class SimpleMode : ObservableObject
 	{
 		try
 		{
-			await Theme.SetTextSizeAsync(on ? Core.Theming.TextSizeProfile.LargestId : Core.Theming.TextSizeProfile.NormalId);
+			await Theme.SetTextSizeAsync(on ? TextSizeProfile.LargestId : TextSizeProfile.NormalId);
 			Density.Set(on ? DensityProfile.TouchId : DensityProfile.NormalId);
 		}
 		catch (Exception ex)
