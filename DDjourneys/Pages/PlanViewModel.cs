@@ -175,6 +175,11 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			() => _store.Changed += OnStoreChanged,
 			() => _store.Changed -= OnStoreChanged);
 
+		// Simple mode hides "add a stop-over" (a stop-over already set stays, so it can be cleared).
+		Subscribe(
+			() => SimpleMode.Changed += OnSimpleModeChanged,
+			() => SimpleMode.Changed -= OnSimpleModeChanged);
+
 		ListenToLocalization(
 			_localization,
 			OnLocalizationChanged);
@@ -459,6 +464,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			{
 				OnPropertyChanged(nameof(HasVia));
 				OnPropertyChanged(nameof(NoVia));
+				OnPropertyChanged(nameof(ShowAddVia));
 				OnPropertyChanged(nameof(ViaName));
 				OnPropertyChanged(nameof(ViaPlace));
 			}
@@ -470,6 +476,13 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 	public bool NoVia =>
 		Via is null;
+
+	/// <summary>The "add a stop-over" row: no stop-over yet, and not in simple mode.</summary>
+	public bool ShowAddVia =>
+		Via is null && SimpleMode.Current.Off;
+
+	private void OnSimpleModeChanged(object? sender, EventArgs e) =>
+		OnPropertyChanged(nameof(ShowAddVia));
 
 	public string ViaName =>
 		Via?.Name

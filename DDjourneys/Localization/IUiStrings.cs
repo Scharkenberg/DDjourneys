@@ -206,6 +206,8 @@ public sealed class JourneyStrings
 	public required string HandOffFailed { get; init; }
 	public required string Direct { get; init; }
 	public required string OneTransfer { get; init; }
+	public required string SimpleArrive { get; init; }
+	public required string SimpleTowards { get; init; }
 	public required string MultipleTransfers { get; init; }
 	public required string OneNotice { get; init; }
 	public required string MultipleNotices { get; init; }
@@ -328,8 +330,6 @@ public sealed class SettingsStrings
 	public required string LineColoursDeuteranopia { get; init; }
 	public required string LineColoursProtanopia { get; init; }
 	public required string LineColoursTritanopia { get; init; }
-	public required string SimpleCards { get; init; }
-	public required string SimpleCardsDescription { get; init; }
 	public required string PresetLargeSimple { get; init; }
 	public required string PresetLargeSimpleDescription { get; init; }
 	public required string MaterialHeader { get; init; }

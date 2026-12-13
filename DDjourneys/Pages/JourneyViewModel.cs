@@ -89,6 +89,10 @@ public sealed partial class JourneyViewModel :
 			_localization,
 			OnLocalizationChanged);
 
+		Subscribe(
+			() => SimpleMode.Changed += OnSimpleModeChanged,
+			() => SimpleMode.Changed -= OnSimpleModeChanged);
+
 		ToggleStopsCommand =
 			new Command<LegRow>(
 				ToggleStops);
@@ -744,10 +748,12 @@ public sealed partial class JourneyViewModel :
 	public bool HasTicketAdviceAmortization =>
 		!string.IsNullOrWhiteSpace(TicketAdviceAmortization);
 
+	/// <summary>The ticket advice card; simple mode leaves the ticket arithmetic out (the fares card stays).</summary>
 	public bool HasTicketAdvice =>
-		HasTicketAdviceComparison
+		SimpleMode.Current.Off
+		&& (HasTicketAdviceComparison
 		|| HasTicketAdviceCoverage
-		|| HasTicketAdviceAmortization;
+		|| HasTicketAdviceAmortization);
 
 	public Command ToggleFaresCommand { get; }
 
@@ -1179,6 +1185,12 @@ public sealed partial class JourneyViewModel :
 		}
 	}
 
+	private void OnSimpleModeChanged(object? sender, EventArgs e)
+	{
+		Summary?.Simple = SimpleMode.Current.IsOn;
+		OnPropertyChanged(nameof(HasTicketAdvice));
+	}
+
 	private void BuildLocalizedDisplay(
 		Journey journey)
 	{
@@ -1187,7 +1199,6 @@ public sealed partial class JourneyViewModel :
 				journey)
 			{
 				Passenger = _settings.Passenger,
-				Simple = _settings.SimpleCards,
 				// The page header already names start and destination: the card does not repeat them.
 				ShowEndpoints = false,
 				MapCommand = OpenMapCommand,

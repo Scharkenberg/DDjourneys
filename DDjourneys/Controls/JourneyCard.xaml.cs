@@ -13,15 +13,17 @@ public partial class JourneyCard : ContentView
 	// The four action buttons (PDF, hand-over, pause, follow), in the order they stand before the map button.
 	private IconButton[]? _actions;
 
+	private Support.JourneyCardModel? _model;
+
 	protected override void OnBindingContextChanged()
 	{
 		base.OnBindingContextChanged();
 
-		// The simple block exists only on a card that shows it (the flag is fixed per model).
-		if (BindingContext is Support.JourneyCardModel { Simple: true } && SimpleSlot.Content is null)
-		{
-			SimpleSlot.Content = (View)((DataTemplate)Resources["SimpleBlock"]).CreateContent();
-		}
+		// The simple block exists only on a card that shows it; simple mode can switch while the card is shown.
+		_model?.PropertyChanged -= OnModelChanged;
+		_model = BindingContext as Support.JourneyCardModel;
+		_model?.PropertyChanged += OnModelChanged;
+		EnsureSimpleBlock();
 
 		if (BindingContext is not Support.JourneyCardModel { Actions: { } actions })
 		{
@@ -73,6 +75,22 @@ public partial class JourneyCard : ContentView
 		follow.SetBinding(IconButton.GlyphProperty, static (Support.JourneyActions a) => a.FollowGlyph, source: actions);
 		follow.SetBinding(IsVisibleProperty, static (Support.JourneyActions a) => a.CanFollow, source: actions);
 		follow.SetBinding(SemanticProperties.DescriptionProperty, static (Support.JourneyActions a) => a.FollowDescription, source: actions);
+	}
+
+	private void OnModelChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+	{
+		if (e.PropertyName == nameof(Support.JourneyCardModel.Simple))
+		{
+			EnsureSimpleBlock();
+		}
+	}
+
+	private void EnsureSimpleBlock()
+	{
+		if (_model is { Simple: true } && SimpleSlot.Content is null)
+		{
+			SimpleSlot.Content = (View)((DataTemplate)Resources["SimpleBlock"]).CreateContent();
+		}
 	}
 
 	/// <summary>A tap on an endpoint name, which scrolls and therefore keeps the tap from the card on Android.</summary>

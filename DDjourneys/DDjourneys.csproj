@@ -18,6 +18,8 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<LangVersion>15.0</LangVersion>
+		<!--  Compiles bindings with an explicit Source (SimpleMode.Current); every such binding names its x:DataType  -->
+		<MauiEnableXamlCBindingWithSourceCompilation>true</MauiEnableXamlCBindingWithSourceCompilation>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<MauiXamlInflator>SourceGen</MauiXamlInflator>
 

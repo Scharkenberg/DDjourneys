@@ -117,58 +117,6 @@ public sealed partial class AppearanceViewModel : DisposableViewModel
 		}
 	}
 
-	/// <summary>Journey cards reduced to the time and the next step (B11); one of the three settings of the preset.</summary>
-	public bool SimpleCards
-	{
-		get => _settings.SimpleCards;
-
-		set
-		{
-			if (value == _settings.SimpleCards)
-			{
-				return;
-			}
-
-			_settings.SimpleCards = value;
-
-			OnPropertyChanged();
-			OnPropertyChanged(nameof(LargeSimple));
-		}
-	}
-
-	/// <summary>
-	/// The "Large &amp; simple" preset (B11): applies largest text, the roomy density and the simple journey
-	/// cards at once. A preset, not a fork: every one of the three settings stays adjustable on its own, and
-	/// switching the preset off returns them to the normal combination.
-	/// </summary>
-	public bool LargeSimple
-	{
-		get =>
-			Theme.TextSize == Core.Theming.TextSizeProfile.LargestId
-			&& Density.Profile.Id == DensityProfile.TouchId
-			&& _settings.SimpleCards;
-
-		set
-		{
-			if (value == LargeSimple)
-			{
-				return;
-			}
-
-			string textSize = value ? Core.Theming.TextSizeProfile.LargestId : Core.Theming.TextSizeProfile.NormalId;
-			string density = value ? DensityProfile.TouchId : DensityProfile.NormalId;
-
-			_settings.SimpleCards = value;
-
-			_ = ApplyAsync(
-				async () =>
-				{
-					await Theme.SetTextSizeAsync(textSize);
-					Density.Set(density);
-				});
-		}
-	}
-
 	/// <summary>One line for the settings page, for example "System · Default · Open Sans".</summary>
 	public static string Summary(LocalizationService localization)
 	{
@@ -286,8 +234,6 @@ public sealed partial class AppearanceViewModel : DisposableViewModel
 		}
 
 		OnPropertyChanged(nameof(PureBlack));
-		OnPropertyChanged(nameof(SimpleCards));
-		OnPropertyChanged(nameof(LargeSimple));
 	}
 
 	private static bool IsGerman(LocalizationService localization) =>

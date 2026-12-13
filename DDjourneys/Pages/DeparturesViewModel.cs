@@ -103,6 +103,10 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 			() => ModeColorSet.Changed += OnModeColorSetChanged,
 			() => ModeColorSet.Changed -= OnModeColorSetChanged);
 
+		Subscribe(
+			() => SimpleMode.Changed += OnSimpleModeChanged,
+			() => SimpleMode.Changed -= OnSimpleModeChanged);
+
 		PickStopCommand =
 			new AsyncCommand(
 				() => OpenPlaceSearch is { } open
@@ -479,9 +483,12 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 		}
 	}
 
-	/// <summary>Whether the chip row has anything to filter: it needs the stop and its lines.</summary>
+	/// <summary>Whether the chip row has anything to filter: it needs the stop and its lines (and is left out in simple mode).</summary>
 	public bool ShowLineFilter =>
-		HasStop && LineChips.Count > 0;
+		HasStop && LineChips.Count > 0 && SimpleMode.Current.Off;
+
+	private void OnSimpleModeChanged(object? sender, EventArgs e) =>
+		OnPropertyChanged(nameof(ShowLineFilter));
 
 	/// <summary>Whether any line is picked (the clear chip appears).</summary>
 	public bool HasLineSelection =>

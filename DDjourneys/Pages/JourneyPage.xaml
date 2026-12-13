@@ -281,6 +281,8 @@
 								TargetSize="{StaticResource HitButton}" />
 						</Border>
 
+						<!--  Earlier/later step aside in simple mode (the live pin stays)  -->
+						<HorizontalStackLayout IsVisible="{Binding Off, Source={x:Static support:SimpleMode.Current}, x:DataType=support:SimpleMode}" Spacing="{DynamicResource SpaceS}">
 						<Button
 							Padding="14,0"
 							support:Dense.MinHeight="{StaticResource HitButton}"
@@ -302,6 +304,7 @@
 							SemanticProperties.Description="{localization:Tr Journey.LegLaterHint}"
 							StyleClass="Tonal"
 							Text="{localization:Tr Journey.LegLater}" />
+						</HorizontalStackLayout>
 					</HorizontalStackLayout>
 
 					<HorizontalStackLayout

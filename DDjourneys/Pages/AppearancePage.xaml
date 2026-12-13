@@ -108,6 +108,8 @@
 	<ScrollView>
 		<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceS}">
 
+			<controls:SimpleModeCard />
+
 			<Label StyleClass="Section" Text="{localization:Tr Settings.ModeHeader}" />
 
 			<Border Padding="0" StyleClass="Card">
@@ -181,47 +183,6 @@
 				<VerticalStackLayout BindableLayout.ItemsSource="{Binding LineColours}" BindableLayout.ItemTemplate="{StaticResource ChoiceRow}" />
 			</Border>
 
-			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout>
-					<Grid
-						support:Dense.Padding="12,8"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}"
-						support:Dense.MinHeight="{StaticResource HitRow}">
-
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.PresetLargeSimple}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Settings.PresetLargeSimpleDescription}" />
-						</VerticalStackLayout>
-
-						<Switch
-							Grid.Column="1"
-							IsToggled="{Binding LargeSimple}"
-							SemanticProperties.Description="{localization:Tr Settings.PresetLargeSimple}"
-							VerticalOptions="Center" />
-					</Grid>
-
-					<BoxView StyleClass="Divider" />
-
-					<Grid
-						support:Dense.Padding="12,8"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}"
-						support:Dense.MinHeight="{StaticResource HitRow}">
-
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.SimpleCards}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Settings.SimpleCardsDescription}" />
-						</VerticalStackLayout>
-
-						<Switch
-							Grid.Column="1"
-							IsToggled="{Binding SimpleCards}"
-							SemanticProperties.Description="{localization:Tr Settings.SimpleCards}"
-							VerticalOptions="Center" />
-					</Grid>
-				</VerticalStackLayout>
-			</Border>
 
 <Label
 				Margin="{DynamicResource SectionGap}"

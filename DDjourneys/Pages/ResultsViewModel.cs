@@ -80,6 +80,11 @@ public sealed partial class ResultsViewModel :
 			() => ModeColorSet.Changed += OnModeColorSetChanged,
 			() => ModeColorSet.Changed -= OnModeColorSetChanged);
 
+		// Simple mode switches the shape of every card on screen.
+		Subscribe(
+			() => SimpleMode.Changed += OnSimpleModeChanged,
+			() => SimpleMode.Changed -= OnSimpleModeChanged);
+
 		RefreshCommand =
 			new Command(
 				() => _ = LoadAsync(pulled: true));
@@ -484,8 +489,7 @@ public sealed partial class ResultsViewModel :
 						new JourneyCardModel(
 							journey)
 						{
-							Passenger = _settings.Passenger,
-							Simple = _settings.SimpleCards
+							Passenger = _settings.Passenger
 						});
 				}
 				catch (Exception ex)
@@ -622,8 +626,7 @@ public sealed partial class ResultsViewModel :
 						new JourneyCardModel(
 							journey)
 						{
-							Passenger = _settings.Passenger,
-							Simple = _settings.SimpleCards
+							Passenger = _settings.Passenger
 						});
 				}
 				catch (Exception ex)
@@ -774,6 +777,14 @@ public sealed partial class ResultsViewModel :
 
 
 	/// <summary>B11: a new line-colour set repaints the chips the same way a language change does.</summary>
+	private void OnSimpleModeChanged(object? sender, EventArgs e)
+	{
+		foreach (JourneyCardModel item in Items)
+		{
+			item.Simple = SimpleMode.Current.IsOn;
+		}
+	}
+
 	private void OnModeColorSetChanged(object? sender, EventArgs e) =>
 			OnLocalizationChanged(
 				sender,

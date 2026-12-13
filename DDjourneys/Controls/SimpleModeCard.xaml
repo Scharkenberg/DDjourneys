@@ -1,0 +1,52 @@
+<ContentView
+	x:Class="DDjourneys.Controls.SimpleModeCard"
+	xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+	xmlns:controls="clr-namespace:DDjourneys.Controls"
+	xmlns:localization="clr-namespace:DDjourneys.Localization"
+	xmlns:support="clr-namespace:DDjourneys.Support"
+	BindingContext="{x:Static support:SimpleMode.Current}"
+	x:DataType="support:SimpleMode">
+
+	<!--  Simple mode: one switch, found where people look for it (the top of the More tab and of Appearance)  -->
+	<Border Padding="0" StyleClass="Card">
+		<Grid
+			support:Dense.MinHeight="{StaticResource HitRow}"
+			support:Dense.Padding="12,10"
+			ColumnDefinitions="Auto,*,Auto"
+			ColumnSpacing="{DynamicResource SpaceM}">
+
+			<Border
+				Padding="8"
+				support:Themed.Background="AccentSoft"
+				StrokeShape="RoundRectangle 100"
+				StrokeThickness="0"
+				VerticalOptions="Center">
+				<controls:Icon
+					Glyph="Accessible"
+					Size="{StaticResource IconAction}"
+					Color="{DynamicResource Accent}" />
+			</Border>
+
+			<VerticalStackLayout
+				Grid.Column="1"
+				Spacing="2"
+				VerticalOptions="Center">
+				<Label
+					FontFamily="{DynamicResource FontSemibold}"
+					FontSize="{DynamicResource FontSubtitle}"
+					Text="{localization:Tr Settings.PresetLargeSimple}" />
+				<Label
+					LineBreakMode="WordWrap"
+					StyleClass="Caption"
+					Text="{localization:Tr Settings.PresetLargeSimpleDescription}" />
+			</VerticalStackLayout>
+
+			<Switch
+				Grid.Column="2"
+				IsToggled="{Binding IsOn}"
+				SemanticProperties.Description="{localization:Tr Settings.PresetLargeSimple}"
+				VerticalOptions="Center" />
+		</Grid>
+	</Border>
+</ContentView>

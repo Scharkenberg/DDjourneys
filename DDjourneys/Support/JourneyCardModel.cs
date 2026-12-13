@@ -53,14 +53,50 @@ public sealed partial class JourneyCardModel : ObservableObject
 	/// </summary>
 	public bool Revealed { get; set; }
 
+	private bool _simple = SimpleMode.Current.IsOn;
+	private string _arriveText = string.Empty;
+
 	/// <summary>
-	/// B11's simple journey card: the time and only the next step, in huge type. A verbosity flag, not a
-	/// fork: the same card control renders both shapes.
+	/// The simple journey card (simple mode): when to leave, the first step and when you arrive, in large type.
+	/// A verbosity flag, not a fork: the same card control renders both shapes; it follows simple mode live.
 	/// </summary>
-	public bool Simple { get; set; }
+	public bool Simple
+	{
+		get => _simple;
+
+		set
+		{
+			if (value == _simple)
+			{
+				return;
+			}
+
+			_simple = value;
+
+			OnPropertyChanged();
+			OnPropertyChanged(nameof(Detailed));
+			OnPropertyChanged(nameof(HasBlockRow));
+			OnPropertyChanged(nameof(HasStatusRow));
+			OnPropertyChanged(nameof(HasLegsRow));
+		}
+	}
 
 	/// <summary>The ordinary card (the inverse of <see cref="Simple"/>, for XAML visibility).</summary>
 	public bool Detailed => !Simple;
+
+	/// <summary>The legs row: the chips (detailed card) or only the actions beside them (a simple card that has any).</summary>
+	public bool HasLegsRow => Detailed || Actions is not null || HasMap || HasNotices;
+
+	/// <summary>The chip of the first step (simple card): the walk, the bike or the first line.</summary>
+	public LegChip? NextStepChip => _chips.Count > 0 ? _chips[0] : null;
+
+	public bool HasNextStepChip => _chips.Count > 0;
+
+	/// <summary>"Arrive 14:47" (simple card).</summary>
+	public string ArriveText => _arriveText;
+
+	/// <summary>"42 min · 1 transfer" (simple card).</summary>
+	public string FactsText => $"{DurationText} \u00b7 {TransfersText}";
 
 	/// <summary>The one next step of the journey ("Walk 4 min · to Postplatz", "61 · to Pirnaischer Platz").</summary>
 	public string NextStepText => _nextStepText;
@@ -242,32 +278,30 @@ private string NextStep(
 		JourneyLeg? firstRide =
 			Journey.Legs.FirstOrDefault(leg => leg.IsRide);
 
-		if (Journey.Legs.Count > 0
-			&& Journey.Legs[0].Mode == TransitMode.Bike)
-	{
-		return BikeChipText(strings, Journey.Legs[0]);
-	}
+		// The chip beside the text says the mode, the line or the minutes; the text says where to.
+		bool leadsOnFoot =
+			Journey.AccessDuration > TimeSpan.Zero
+			|| (Journey.Legs.Count > 0
+				&& Journey.Legs[0].Mode is TransitMode.Walk or TransitMode.Bike);
 
-		if (Journey.AccessDuration > TimeSpan.Zero
-			&& firstRide is { } ride)
+		if (leadsOnFoot)
 	{
-		return $"{strings.Walk} {Format.Duration(Journey.AccessDuration)} \u00b7 {strings.To} {ride.From.Name}";
+		return firstRide is { } ride
+			? $"{strings.To} {ride.From.Name}"
+			: $"{strings.To} {ToName}";
 	}
 
 		if (firstRide is { } first)
 	{
-		string line = first.Line?.Name ?? Format.TransportMode(first.Mode);
 		string towards =
 			first.Line?.Destination is { Length: > 0 } destination
 				? destination
 				: first.To.Name;
 
-		return $"{line} \u00b7 {strings.To} {towards}";
+		return string.Format(CultureInfo.CurrentCulture, strings.SimpleTowards, towards);
 	}
 
-		return Journey.AccessDuration > TimeSpan.Zero
-			? $"{strings.Walk} {Format.Duration(Journey.AccessDuration)}"
-			: string.Empty;
+		return string.Empty;
 }
 
 /// <summary>The feeder's compact track summary: kilometres, hills, riding time.</summary>
@@ -320,6 +354,7 @@ private static string BikeChipText(
 		_chips = chips;
 
 		_nextStepText = NextStep(strings);
+		_arriveText = string.Format(CultureInfo.CurrentCulture, strings.SimpleArrive, ArrivalTime);
 
 		_transfersText = !Journey.Rides.Any()
 			? strings.Walk
@@ -380,5 +415,9 @@ private static string BikeChipText(
 		OnPropertyChanged(nameof(AccessibilityText));
 		OnPropertyChanged(nameof(NextStepText));
 		OnPropertyChanged(nameof(HasNextStep));
+		OnPropertyChanged(nameof(NextStepChip));
+		OnPropertyChanged(nameof(HasNextStepChip));
+		OnPropertyChanged(nameof(ArriveText));
+		OnPropertyChanged(nameof(FactsText));
 	}
 }
