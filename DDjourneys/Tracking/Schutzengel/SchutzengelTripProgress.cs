@@ -592,10 +592,40 @@ internal sealed class TripTimeline
 					stops,
 					passed,
 					isCurrent,
-					episode.RequiredTime));
+					WalkTime(i)));
 		}
 
 		return new TrackedTrip(planId, segments, now);
+	}
+
+	/// <summary>
+	/// The walking time to show for an episode. A change between two rides may carry its whole planned wait as
+	/// duration (a synthetic change, or a service answer without a footpath): only <see cref="TripEpisode.MinimumTransfer"/>
+	/// is walking there, and none is known when it is zero. The walks at the ends of the journey are real walks.
+	/// </summary>
+	private TimeSpan? WalkTime(int index)
+	{
+		TripEpisode episode = Episodes[index];
+
+		if (!episode.IsIndividual)
+		{
+			return episode.RequiredTime;
+		}
+
+		bool between =
+			index > 0
+			&& index < Episodes.Count - 1
+			&& !Episodes[index - 1].IsIndividual
+			&& !Episodes[index + 1].IsIndividual;
+
+		if (!between)
+		{
+			return episode.RequiredTime;
+		}
+
+		TimeSpan walk = episode.MinimumTransfer;
+
+		return walk > TimeSpan.Zero ? walk : null;
 	}
 
 	/// <summary>

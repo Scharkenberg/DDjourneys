@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Windows.Input;
 using DDjourneys.Core.Models;
 using DDjourneys.Core.Services;
+using DDjourneys.Core.Storage;
 using DDjourneys.Core.Tracking;
 using DDjourneys.Core.Tracking.Live;
 using DDjourneys.Controls;
@@ -39,6 +40,20 @@ public sealed class CourseRow
 	/// <summary>B5: the "stay in the vehicle" hint below the stops of the ride under way.</summary>
 	public bool IsHint { get; init; }
 
+	/// <summary>A ride heading's line chip: the mode's look, outlined in the accent while the ride is under way.</summary>
+	public ChipLook? Look { get; init; }
+
+	/// <summary>A ride heading's direction, "→ Gompitz"; empty when the service names none.</summary>
+	public string Towards { get; init; } = string.Empty;
+
+	/// <summary>What a screen reader says for a heading (the walk chip shows only its minutes).</summary>
+	public string Description { get; init; } = string.Empty;
+
+	public bool HasText => Text.Length > 0;
+	public bool HasTowards => Towards.Length > 0;
+	public bool IsCurrentTowards => HasTowards && IsCurrent;
+	public bool IsOtherTowards => HasTowards && !IsCurrent;
+
 	/// <summary>Platform or track of a boarding/alighting stop; empty elsewhere.</summary>
 	public string Detail { get; init; } = string.Empty;
 
@@ -51,8 +66,6 @@ public sealed class CourseRow
 	public bool HasEta => Eta.Length > 0;
 	public bool IsRideHeader => IsHeader && !IsWalk;
 	public bool IsWalkHeader => IsHeader && IsWalk;
-	public bool IsCurrentRideHeader => IsRideHeader && IsCurrent;
-	public bool IsOtherRideHeader => IsRideHeader && !IsCurrent;
 	public bool IsCurrentStop => IsStop && IsCurrent;
 	public bool IsNextStop => IsStop && IsNext;
 	public bool IsPassedStop => IsStop && IsPassed && !IsCurrent && !IsNext;
@@ -178,7 +191,7 @@ public sealed class TrackedRow
 			IsLive, LiveBadgeText, IsFocused, IsCourseVisible, CourseToggleText, CourseHint,
 			DismissNoticeText, HistoryTitle,
 			string.Join('\u001e', LineParts.Select(part => $"{part.Text}|{part.IsMark}|{part.IsCurrent}|{part.Look?.Fill.ToArgbHex()}")),
-			string.Join('\u001e', Course.Select(row => $"{row.IsHeader}|{row.Text}|{row.Time}|{row.LiveTime}|{row.IsLate}|{row.IsPassed}|{row.IsCurrent}|{row.IsNext}|{row.IsWalk}|{row.IsHint}|{row.Detail}|{row.Eta}")),
+			string.Join('\u001e', Course.Select(row => $"{row.IsHeader}|{row.Text}|{row.Time}|{row.LiveTime}|{row.IsLate}|{row.IsPassed}|{row.IsCurrent}|{row.IsNext}|{row.IsWalk}|{row.IsHint}|{row.Detail}|{row.Eta}|{row.Towards}|{row.Description}|{row.Look?.Fill.ToArgbHex()}")),
 			string.Join('\u001e', History.Select(entry => $"{entry.Time}|{entry.Text}|{entry.IsProblem}")),
 			string.Join('\u001e', RepeatDays.Select(day => $"{day.Text}|{day.IsOn}")));
 
@@ -971,6 +984,9 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		bool course = _courses.Contains(journey.PlanId);
 		IReadOnlyList<CourseRow> rows = course ? CreateCourse(journey, strings) : [];
 
+		// The service names a stop "Kapellenweg, Dresden"; the place stored with the followed ends takes the city off.
+		FollowedEndpoint? ends = FollowedEndpoints.Find(journey.PlanId);
+
 		return new TrackedRow
 		{
 			PlanId = journey.PlanId,
@@ -981,10 +997,10 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			DayText =
 				(journey.Departure is { } day ? Format.DayLabel(Format.ToWall(day).Date) : string.Empty)
 				+ (journey.IsPeriodic ? $" · {strings.Periodic}" : string.Empty),
-			FromName = StopLabel.NameFor(journey.Origin, null),
-			FromPlace = StopLabel.PlaceFor(journey.Origin, null),
-			ToName = StopLabel.NameFor(journey.Destination, null),
-			ToPlace = StopLabel.PlaceFor(journey.Destination, null),
+			FromName = StopLabel.NameFor(journey.Origin, ends?.From?.Place),
+			FromPlace = StopLabel.PlaceFor(journey.Origin, ends?.From?.Place),
+			ToName = StopLabel.NameFor(journey.Destination, ends?.To?.Place),
+			ToPlace = StopLabel.PlaceFor(journey.Destination, ends?.To?.Place),
 			LineParts = LinePartsOf(journey, strings),
 			HasMap = FollowedRides.Has(journey.PlanId),
 			MapCommand = new AsyncCommand(() => OpenMapAsync(journey), null, ShowError),
@@ -1118,7 +1134,15 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			return [];
 		}
 
-		var rows = new List<CourseRow>();
+		List<CourseRow> rows = [];
+
+		// The ride chips look as on the card: the mode stored when the journey was followed, else guessed from the line.
+		Dictionary<string, TransitMode> modes = [];
+
+		foreach (FollowedRide ride in FollowedRides.Load(journey.PlanId))
+		{
+			modes.TryAdd(ride.Line, ride.Mode);
+		}
 
 		foreach (TrackedSegment segment in trip.Segments)
 		{
@@ -1137,11 +1161,19 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 						IsWalk = true,
 						IsPassed = segment.IsPassed,
 						IsCurrent = segment.IsCurrent,
-						Text = WalkText(segment, strings)
+						Text =
+							segment.Duration is { } walk && walk >= TimeSpan.FromMinutes(1)
+								? string.Format(CultureInfo.CurrentCulture, strings.CourseWalkMinutes, (int)Math.Round(walk.TotalMinutes))
+								: string.Empty,
+						Description = WalkText(segment, strings)
 					});
 
 				continue;
 			}
+
+			string line = segment.Line ?? string.Empty;
+			TransitMode mode = modes.TryGetValue(line, out TransitMode known) ? known : ModeGuess.OfLine(line);
+			string towards = segment.Direction is { Length: > 0 } direction ? $"\u2192 {direction}" : string.Empty;
 
 			rows.Add(
 				new CourseRow
@@ -1149,10 +1181,10 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 					IsHeader = true,
 					IsPassed = segment.IsPassed,
 					IsCurrent = segment.IsCurrent,
-					Text =
-						segment.Direction is { Length: > 0 } direction
-							? $"{segment.Line} \u2192 {direction}"
-							: segment.Line ?? string.Empty
+					Text = line,
+					Towards = towards,
+					Look = segment.IsCurrent ? ModeChips.Marked(mode) : ModeChips.For(mode),
+					Description = towards.Length > 0 ? $"{line} {towards}" : line
 				});
 
 			for (int i = 0; i < segment.Stops.Count; i++)
