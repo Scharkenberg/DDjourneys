@@ -399,8 +399,9 @@ internal sealed partial class SchutzengelJourneyTracker
 				entry.NoticeCount = notices.Root.GetArrayLength();
 				entry.NoticesLoaded = true;
 			}
-			else if (notices.StatusCode == HttpStatusCode.NoContent)
+			else if (notices.StatusCode is HttpStatusCode.NoContent or HttpStatusCode.NotFound)
 			{
+				// 404: the service keeps no notifications for this trip (yet) - nothing to show, nothing failed.
 				entry.NoticesLoaded = true;
 			}
 		}

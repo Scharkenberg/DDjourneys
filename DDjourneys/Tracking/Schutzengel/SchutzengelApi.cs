@@ -212,7 +212,10 @@ internal sealed class SchutzengelApi
 			dataVersion: dataVersion,
 			notificationCount: notificationCount?.ToString(CultureInfo.InvariantCulture));
 
-	/// <summary>Status 204 means "no new notifications".</summary>
+	/// <summary>
+	/// Status 204 means "no new notifications". The service answers 404 (an HTML page) for a trip it keeps no
+	/// notifications for: that is an answer, returned like any other, not an exception per poll.
+	/// </summary>
 	public Task<SchutzengelResponse> FetchNotificationsAsync(
 		string tripId,
 		string? dataVersion,
@@ -225,7 +228,8 @@ internal sealed class SchutzengelApi
 			cancellationToken,
 			tripId: tripId,
 			dataVersion: dataVersion,
-			notificationCount: notificationCount?.ToString(CultureInfo.InvariantCulture));
+			notificationCount: notificationCount?.ToString(CultureInfo.InvariantCulture),
+			answer: HttpStatusCode.NotFound);
 
 	/// <summary>
 	/// The reference client sends the trip id, the known data version and the known number of notifications
@@ -366,7 +370,8 @@ internal sealed class SchutzengelApi
 		string? planId = null,
 		string? tripId = null,
 		string? dataVersion = null,
-		string? notificationCount = null)
+		string? notificationCount = null,
+		HttpStatusCode? answer = null)
 	{
 		await EnsureAuthenticatedAsync(cancellationToken).ConfigureAwait(false);
 
@@ -409,7 +414,8 @@ internal sealed class SchutzengelApi
 					planId, tripId, dataVersion, notificationCount, cancellationToken).ConfigureAwait(false);
 		}
 
-		if ((int)result.Status is < 200 or >= 300)
+		if ((int)result.Status is < 200 or >= 300
+			&& result.Status != answer)
 		{
 			throw new HttpRequestException(
 				$"Schutzengel HTTP {(int)result.Status} on {method.Method} {path}: {result.Text}",
@@ -433,15 +439,24 @@ internal sealed class SchutzengelApi
 			return JsonDocument.Parse("{}");
 		}
 
+		// An HTML or plain-text page (error answers) is no JSON: wrapped as a string at once, not parsed and caught.
+		if (trimmed[0] is not ('{' or '[' or '"' or '-' or (>= '0' and <= '9') or 't' or 'f' or 'n'))
+		{
+			return AsString(trimmed);
+		}
+
 		try
 		{
 			return JsonDocument.Parse(trimmed);
 		}
 		catch (JsonException)
 		{
-			return JsonDocument.Parse(JsonValue.Create(trimmed)!.ToJsonString());
+			return AsString(trimmed);
 		}
 	}
+
+	private static JsonDocument AsString(string text) =>
+		JsonDocument.Parse(JsonValue.Create(text)!.ToJsonString());
 
 	private async Task RefreshAfterAuthenticationFailureAsync(
 		string failedToken,
