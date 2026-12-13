@@ -720,7 +720,7 @@
 					BackgroundColor="{DynamicResource AccentSoft}"
 					IsVisible="{Binding IsFollowed}"
 					SemanticProperties.Description="{localization:Tr Tracking.FollowedJourneys}"
-					StrokeShape="RoundRectangle 8"
+					StrokeShape="RoundRectangle 6"
 					StrokeThickness="0">
 					<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
 						<controls:Icon
@@ -890,7 +890,7 @@
 										support:Themed.IsOn="{Binding IsPreferred}"
 										support:Themed.OnBackground="AccentSoft"
 										SemanticProperties.Description="{Binding AccessibilityText}"
-										StrokeShape="RoundRectangle 8"
+										StrokeShape="RoundRectangle 6"
 										StrokeThickness="0">
 										<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceM}">
 											<VerticalStackLayout Spacing="0" VerticalOptions="Center">

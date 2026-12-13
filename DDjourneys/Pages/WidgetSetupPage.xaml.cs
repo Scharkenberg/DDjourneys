@@ -159,7 +159,7 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 				HeightRequest = 40,
 				Padding = 0,
 				StrokeThickness = 0,
-				StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = new CornerRadius(8) },
+				StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = new CornerRadius(6) },
 				VerticalOptions = LayoutOptions.Center
 			};
 
@@ -226,7 +226,9 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 
 			state.SetDynamicResource(VisualElement.BackgroundColorProperty, selected ? "Surface" : "AccentSoft");
 
-			var label = new Label { Text = Strings.SetupNotSetUp, FontSize = 12, LineBreakMode = LineBreakMode.NoWrap, MaxLines = 1 };
+			var label = new Label { Text = Strings.SetupNotSetUp, LineBreakMode = LineBreakMode.NoWrap, MaxLines = 1 };
+
+			label.SetDynamicResource(Label.FontSizeProperty, "FontMicro");
 
 			label.SetDynamicResource(Label.TextColorProperty, "Accent");
 			label.SetDynamicResource(Label.FontFamilyProperty, "FontSemibold");

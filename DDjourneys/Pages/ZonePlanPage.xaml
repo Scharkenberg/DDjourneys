@@ -225,7 +225,6 @@
 				HorizontalOptions="Start"
 				InputTransparent="True"
 				IsVisible="false"
-				StrokeShape="RoundRectangle 12"
 				StyleClass="Card"
 				VerticalOptions="Start">
 				<Label StyleClass="Caption" Text="{localization:Tr Extras.ZonePlanStale}" />
@@ -238,7 +237,6 @@
 				Padding="4"
 				IsVisible="False"
 				MaximumWidthRequest="480"
-				StrokeShape="RoundRectangle 12"
 				StyleClass="Card"
 				VerticalOptions="Start">
 				<ScrollView MaximumHeightRequest="360">
@@ -254,7 +252,6 @@
 				HorizontalOptions="Center"
 				InputTransparent="True"
 				IsVisible="False"
-				StrokeShape="RoundRectangle 14"
 				StyleClass="Card"
 				VerticalOptions="End">
 				<Label

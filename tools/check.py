@@ -72,6 +72,9 @@ def code_only(text: str) -> str:
 def check_csharp():
 	for p in files("*.cs"):
 		body = code_only(p.read_text(encoding="utf-8-sig"))
+		if "Platforms" not in p.parts and p.parts[-2] in ("Controls", "Pages", "Support"):
+			for size in re.findall(r"\bFontSize = ([0-9.]+)", body):
+				errors.append(f"{rel(p)}: literal FontSize {size} (SetDynamicResource(Label.FontSizeProperty, \"Font...\"))")
 		for o, c in ("{}", "()", "[]"):
 			if body.count(o) != body.count(c):
 				errors.append(f"{rel(p)}: unbalanced {o}{c} ({body.count(o)} vs {body.count(c)})")
@@ -137,6 +140,8 @@ def check_xaml():
 			for c in value.replace(",", " ").split():
 				if c not in classes:
 					errors.append(f"{rel(p)}: unknown style class {c}")
+		for size in re.findall(r'\bFontSize="([0-9.]+)"', text):
+			errors.append(f"{rel(p)}: literal FontSize {size} (use a Font* token: text size follows them)")
 		for token in re.findall(r"StaticResource ((?:Space|Pad|SectionGap|Font(?:Micro|Caption|Body|Subtitle|Title|Headline|Time))\w*)", text):
 			errors.append(f"{rel(p)}: {token} must be a DynamicResource (rewritten at run time)")
 

@@ -195,11 +195,11 @@ public sealed partial class MarkdownView : ContentView
 			{
 				Text = code.Text,
 				FontFamily = MonospaceFont,
-				FontSize = 13,
 				LineBreakMode = LineBreakMode.NoWrap
 			};
 
 		label.SetDynamicResource(Label.TextColorProperty, "Ink");
+		label.SetDynamicResource(Label.FontSizeProperty, "FontCaption");
 
 		// A long line scrolls sideways instead of wrapping: code is read as it is written.
 		var scroll =

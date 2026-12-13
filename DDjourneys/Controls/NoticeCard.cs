@@ -206,11 +206,11 @@ public sealed partial class NoticeCard : ContentView
 					new Label
 					{
 						Text = $"+{items.Count - 1}",
-						FontSize = 14,
 						VerticalOptions = LayoutOptions.Center
 					};
 
 				more.SetDynamicResource(Label.TextColorProperty, "InkMuted");
+				more.SetDynamicResource(Label.FontSizeProperty, "FontCaption");
 				line.Add(more, 1);
 			}
 
@@ -394,7 +394,6 @@ public sealed partial class NoticeCard : ContentView
 		var label =
 			new Label
 			{
-				FontSize = 14,
 				LineBreakMode =
 					maxLines > 0
 						? LineBreakMode.TailTruncation
@@ -407,6 +406,9 @@ public sealed partial class NoticeCard : ContentView
 		label.SetDynamicResource(
 			Label.TextColorProperty,
 			"Ink");
+		label.SetDynamicResource(
+			Label.FontSizeProperty,
+			"FontCaption");
 
 		if (spans.All(s => s.Url is null))
 		{
