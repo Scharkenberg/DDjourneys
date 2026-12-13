@@ -75,6 +75,7 @@ public sealed partial class JourneyCardModel : ObservableObject
 
 			OnPropertyChanged();
 			OnPropertyChanged(nameof(Detailed));
+			OnPropertyChanged(nameof(ShownChips));
 			OnPropertyChanged(nameof(HasBlockRow));
 			OnPropertyChanged(nameof(HasStatusRow));
 			OnPropertyChanged(nameof(HasLegsRow));
@@ -222,7 +223,8 @@ public sealed partial class JourneyCardModel : ObservableObject
 	public bool HasArrivalDelay =>
 		ArrivalDelay is not null;
 
-	public IReadOnlyList<LegChip> Chips => _chips;
+	/// <summary>The chips the legs row builds: none on a simple card, which hides that row's chips anyway.</summary>
+	public IReadOnlyList<LegChip> ShownChips => Detailed ? _chips : [];
 
 	public bool IsCancelled { get; }
 	public bool IsOnTime { get; }
@@ -408,7 +410,7 @@ private static string BikeChipText(
 		OnPropertyChanged(nameof(BlockText));
 		OnPropertyChanged(nameof(HasBlockRow));
 		OnPropertyChanged(nameof(TransfersText));
-		OnPropertyChanged(nameof(Chips));
+		OnPropertyChanged(nameof(ShownChips));
 		OnPropertyChanged(nameof(NoticesText));
 		OnPropertyChanged(nameof(HasNotices));
 		OnPropertyChanged(nameof(HasStatusRow));

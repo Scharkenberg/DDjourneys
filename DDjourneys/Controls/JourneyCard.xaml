@@ -207,7 +207,7 @@
 						<TapGestureRecognizer Tapped="OnLegsTapped" />
 					</ScrollView.GestureRecognizers>
 					<HorizontalStackLayout
-						BindableLayout.ItemsSource="{Binding Chips}"
+						BindableLayout.ItemsSource="{Binding ShownChips}"
 						Spacing="6"
 						VerticalOptions="Center">
 						<HorizontalStackLayout.GestureRecognizers>

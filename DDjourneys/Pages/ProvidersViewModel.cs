@@ -56,9 +56,14 @@ public sealed partial class ProviderRow(
 			if (SetProperty(ref field, value))
 			{
 				OnPropertyChanged(nameof(ChevronRotation));
+				OnPropertyChanged(nameof(ShownCapabilities));
 			}
 		}
 	}
+
+	/// <summary>The capability chips, bound only while the details are open (a folded row builds none).</summary>
+	public IReadOnlyList<string> ShownCapabilities =>
+		IsExpanded ? Capabilities : [];
 
 	public double ChevronRotation =>
 		IsExpanded

@@ -101,7 +101,7 @@
 													<FlexLayout
 														AlignContent="Start"
 														AlignItems="Start"
-														BindableLayout.ItemsSource="{Binding Capabilities}"
+														BindableLayout.ItemsSource="{Binding ShownCapabilities}"
 														Wrap="Wrap">
 
 														<BindableLayout.ItemTemplate>
