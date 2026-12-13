@@ -418,7 +418,6 @@
 						TextColor="{DynamicResource InkMuted}" />
 
 					<Border
-						Padding="10,6"
 						HorizontalOptions="Start"
 						SemanticProperties.Description="{Binding Label}"
 						StyleClass="ChipButton"

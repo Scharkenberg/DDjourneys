@@ -144,7 +144,9 @@
 		<Setter Property="BackgroundColor" Value="{DynamicResource Raised}" />
 		<Setter Property="StrokeThickness" Value="0" />
 		<Setter Property="StrokeShape" Value="RoundRectangle 4" />
-		<Setter Property="support:Dense.Padding" Value="12,8" />
+		<Setter Property="support:Dense.Padding" Value="12,6" />
+		<!--  Every tappable chip is one height: the button token (36), like the day chips of the time picker  -->
+		<Setter Property="support:Dense.MinHeight" Value="{StaticResource HitButton}" />
 	</Style>
 	<!--  Row container: no border; hairline divider is a separate BoxView  -->
 	<Style Class="Divider" TargetType="BoxView">

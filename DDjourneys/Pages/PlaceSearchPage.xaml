@@ -104,7 +104,7 @@
 													Stroke="{Binding Look.Stroke}"
 													HorizontalOptions="Start"
 													VerticalOptions="Center"
-													WidthRequest="56">
+													WidthRequest="{StaticResource ChipLineWidth}">
 														<Label
 															FontFamily="{DynamicResource FontSemibold}"
 															FontSize="{DynamicResource FontCaption}"
