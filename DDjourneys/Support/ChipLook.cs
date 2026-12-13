@@ -109,8 +109,9 @@ public sealed partial class ChipLook : System.ComponentModel.INotifyPropertyChan
 /// <summary>
 /// Pill looks per transport mode (generic per mode, not official line colours).
 /// Shape language: tram = full pill, bus = rounded square, suburban rail = leaf,
-/// train = outlined near-square, ferry = mirrored leaf, cable car = outlined pill,
-/// walking = dashed outline without fill.
+/// train = near-square, ferry = mirrored leaf, cable car = pill with a heavier rim,
+/// walking = dashed outline without fill. Every ride chip wears the same thin rim, a darker shade of its own
+/// fill (the old white train rim melted into a light card and made that chip look shorter).
 /// </summary>
 public static class ModeChips
 {
@@ -148,13 +149,7 @@ public static class ModeChips
 				Solid(fill, LeafMirrored),
 
 			TransitMode.CableCar =>
-				new ChipLook(
-					fill,
-					Colors.White,
-					Colors.White.WithAlpha(0.85f),
-					2,
-					Pill,
-					false),
+				Solid(fill, Pill, 2),
 
 			TransitMode.Walk =>
 				WalkLook,
@@ -164,13 +159,7 @@ public static class ModeChips
 
 			// Trains and everything else
 			_ =>
-				new ChipLook(
-					fill,
-					Colors.White,
-					Colors.White.WithAlpha(0.85f),
-					2,
-					Block,
-					false)
+				Solid(fill, Block)
 		};
 	}
 
@@ -190,6 +179,6 @@ public static class ModeChips
 			strokeKey: "Accent");
 	}
 
-	private static ChipLook Solid(Color fill, CornerRadius corners) =>
-		new(fill, Colors.White, Colors.Transparent, 0, corners, false);
+	private static ChipLook Solid(Color fill, CornerRadius corners, double rim = 1) =>
+		new(fill, Colors.White, fill.WithLuminosity(fill.GetLuminosity() * 0.7f), rim, corners, false);
 }
