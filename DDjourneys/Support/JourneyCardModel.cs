@@ -5,7 +5,8 @@ using DDjourneys.Localization;
 namespace DDjourneys.Support;
 
 /// <summary>One non-interactive mode chip on a journey card.</summary>
-public sealed record LegChip(string Text, ChipLook Look);
+/// <param name="IsWalk">A walk: the walking icon stands in for the word, the text is the duration alone.</param>
+public sealed record LegChip(string Text, ChipLook Look, bool IsWalk = false);
 
 /// <summary>Mode colours are theme-independent tokens defined in Tokens.xaml.</summary>
 public static class ModeColors
@@ -229,13 +230,7 @@ public sealed partial class JourneyCardModel : ObservableObject
 	private static LegChip WalkChip(
 		JourneyStrings strings,
 		TimeSpan duration) =>
-		new(
-			string.Format(
-				CultureInfo.CurrentCulture,
-				"{0} {1}",
-				strings.Walk,
-				Format.Duration(duration)),
-			ModeChips.For(TransitMode.Walk));
+		new(Format.Duration(duration), ModeChips.For(TransitMode.Walk), IsWalk: true);
 
 /// <summary>
 /// The one next step (B11's simple cards): the feeder's bike ride, the walk to the first stop, or the first
@@ -307,18 +302,15 @@ private static string BikeChipText(
 				leg =>
 					new LegChip(
 						leg.Mode == TransitMode.Walk
-							? string.Format(
-								CultureInfo.CurrentCulture,
-								"{0} {1}",
-								strings.Walk,
-								Format.Duration(
-									leg.EffectiveDeparture,
-									leg.EffectiveArrival))
+							? Format.Duration(
+								leg.EffectiveDeparture,
+								leg.EffectiveArrival)
 							: leg.Mode == TransitMode.Bike
 									? BikeChipText(strings, leg)
 									: leg.Line?.Name
 								?? Format.TransportMode(leg.Mode),
-						ModeChips.For(leg.Mode))));
+						ModeChips.For(leg.Mode),
+						IsWalk: leg.Mode == TransitMode.Walk)));
 
 		if (Journey.EgressDuration > TimeSpan.Zero)
 		{

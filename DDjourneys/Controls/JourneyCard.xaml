@@ -165,13 +165,21 @@
 									StrokeThickness="{Binding Look.StrokeThickness}"
 									StyleClass="Chip"
 									VerticalOptions="Center">
-									<Label
-										FontFamily="{DynamicResource FontSemibold}"
-										FontSize="{DynamicResource FontCaption}"
-										LineBreakMode="NoWrap"
-										StyleClass="ChipLabel"
-										Text="{Binding Text}"
-										TextColor="{Binding Look.Text}" />
+									<HorizontalStackLayout HorizontalOptions="Center" Spacing="4">
+										<controls:Icon
+											Glyph="Walk"
+											IsVisible="{Binding IsWalk}"
+											Size="{StaticResource IconInline}"
+											VerticalOptions="Center"
+											Color="{Binding Look.Text}" />
+										<Label
+											FontFamily="{DynamicResource FontSemibold}"
+											FontSize="{DynamicResource FontCaption}"
+											LineBreakMode="NoWrap"
+											StyleClass="ChipLabel"
+											Text="{Binding Text}"
+											TextColor="{Binding Look.Text}" />
+									</HorizontalStackLayout>
 								</Border>
 							</DataTemplate>
 						</BindableLayout.ItemTemplate>
