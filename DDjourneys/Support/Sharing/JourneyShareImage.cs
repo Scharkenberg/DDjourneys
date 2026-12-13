@@ -234,7 +234,7 @@ public static class JourneyShareImage
 					ShareStepKind.Depart => Endpoint(step, text.Depart, left, timeColumn, rail, content, contentWidth, y),
 					ShareStepKind.Ride => Ride(step, text, left, timeColumn, rail, content, contentWidth, y),
 					ShareStepKind.Walk => Walk(step, text, rail, content, contentWidth, y),
-					ShareStepKind.Change => Change(step, text, content, contentWidth, y),
+					ShareStepKind.Change => Change(step, text, rail, content, contentWidth, y),
 					_ => Endpoint(step, text.Arrive, left, timeColumn, rail, content, contentWidth, y)
 				};
 			}
@@ -341,8 +341,23 @@ public static class JourneyShareImage
 				using var paint = new SKPaint { Color = line, IsAntialias = true };
 				canvas.DrawRoundRect(new SKRect(rail - (RailWidth / 2), from, rail + (RailWidth / 2), to), RailWidth / 2, RailWidth / 2, paint);
 
-				Node(rail, from, line);
-				Node(rail, to, line);
+				if (step.StartsJourney)
+				{
+					EndRing(rail, from);
+				}
+				else
+				{
+					Node(rail, from, line);
+				}
+
+				if (step.EndsJourney)
+				{
+					EndRing(rail, to);
+				}
+				else
+				{
+					Node(rail, to, line);
+				}
 			}
 
 			return y + Math.Max(arrivalHeight, TimeCellHeight(step.EndLiveTime is not null && step.EndTime is not null)) + 26;
@@ -375,18 +390,13 @@ public static class JourneyShareImage
 			if (canvas is not null)
 			{
 				// Dotted rail: walking is not a vehicle.
-				using var dots = new SKPaint { Color = p.Muted.WithAlpha(150), IsAntialias = true };
-
-				for (float dot = y + 6; dot < y + height - 2; dot += 13)
-				{
-					canvas.DrawCircle(rail, dot, 3.2f, dots);
-				}
+				Dots(rail, y, height);
 			}
 
 			return y + height + 16;
 		}
 
-		private float Change(ShareStep step, JourneyStrings text, float content, float contentWidth, float y)
+		private float Change(ShareStep step, JourneyStrings text, float rail, float content, float contentWidth, float y)
 		{
 			string wait =
 				step.Duration is { } left && left > TimeSpan.Zero
@@ -396,29 +406,31 @@ public static class JourneyShareImage
 			SKColor color = step.IsEndangered ? p.Cancelled : p.Muted;
 			const float icon = 28;
 
-			float height = Text($"{text.ChangeAt} {step.From} · {wait}", content + icon + 10, y, contentWidth - icon - 10, SzSub, fonts.Semibold, color, 2);
+			float height = Text($"{text.ChangeAt} {step.From} · {wait}", content + icon + 10, y + 4, contentWidth - icon - 10, SzSub, fonts.Regular, color, 2) + 8;
 
 			if (canvas is not null)
 			{
-				ChangeIcon(content, y + ((LineHeight(SzSub) - icon) / 2), icon, color);
+				ChangeIcon(content, y + 4 + ((LineHeight(SzSub) - icon) / 2), icon, color);
 			}
 
 			if (step.IsEndangered)
 			{
-				height += 4 + Text(text.ConnectionMayBeMissed, content + icon + 10, y + height + 4, contentWidth - icon - 10, SzSmall, fonts.Regular, p.Cancelled, 2);
+				height += Text(text.ConnectionMayBeMissed, content + icon + 10, y + height, contentWidth - icon - 10, SzSmall, fonts.Semibold, p.Cancelled, 2);
 			}
 			else if (step.IsGuaranteed)
 			{
-				height += 4 + Text(text.ConnectionGuaranteed, content + icon + 10, y + height + 4, contentWidth - icon - 10, SzSmall, fonts.Semibold, p.OnTime, 2);
+				height += Text(text.ConnectionGuaranteed, content + icon + 10, y + height, contentWidth - icon - 10, SzSmall, fonts.Semibold, p.OnTime, 2);
 			}
+
+			height = Math.Max(44, height);
 
 			if (canvas is not null)
 			{
-				using var hairline = new SKPaint { Color = p.Outline.WithAlpha(120), StrokeWidth = 2, IsAntialias = true };
-				canvas.DrawLine(content, y + height + 14, content + contentWidth, y + height + 14, hairline);
+				// The rail goes on through the change (dotted: no vehicle), like a walk.
+				Dots(rail, y, height);
 			}
 
-			return y + height + 32;
+			return y + height + 16;
 		}
 
 		/// <summary>The starting point or the destination: a ring on the rail, the place in the content colour.</summary>
@@ -432,22 +444,40 @@ public static class JourneyShareImage
 			float contentWidth,
 			float y)
 		{
-			float height = Text($"{caption} {step.To}", content, y, contentWidth, SzBody, fonts.Semibold, p.Ink, 3);
+			// The place in the content style, what it is (start, destination) small and quiet under it.
+			float height = Text(step.To, content, y, contentWidth, SzBody, fonts.Semibold, p.Ink, 3);
+			string label = caption.Length > 0 ? char.ToUpper(caption[0], CultureInfo.CurrentCulture) + caption[1..] : caption;
+			height += Text(label, content, y + height, contentWidth, SzSmall, fonts.Regular, p.Muted, 1);
 
 			TimeCell(step.Time, null, left, timeColumn, y);
 
 			if (canvas is not null)
 			{
-				float cy = y + (LineHeight(SzBody) / 2);
-
-				using var ring = new SKPaint { Color = p.Accent, IsAntialias = true };
-				using var hole = new SKPaint { Color = p.Card, IsAntialias = true };
-
-				canvas.DrawCircle(rail, cy, 15, ring);
-				canvas.DrawCircle(rail, cy, 5.5f, hole);
+				EndRing(rail, y + (LineHeight(SzBody) / 2));
 			}
 
-			return y + Math.Max(height, LineHeight(SzBody)) + 14;
+			return y + Math.Max(height, LineHeight(SzBody)) + 18;
+		}
+
+		/// <summary>The mark of the journey's start and destination: an accent ring (rides and walks get plain nodes).</summary>
+		private void EndRing(float x, float y)
+		{
+			using var ring = new SKPaint { Color = p.Accent, IsAntialias = true };
+			using var hole = new SKPaint { Color = p.Card, IsAntialias = true };
+
+			canvas!.DrawCircle(x, y, 15, ring);
+			canvas.DrawCircle(x, y, 5.5f, hole);
+		}
+
+		/// <summary>A dotted stretch of rail (walking, changing: no vehicle).</summary>
+		private void Dots(float x, float top, float height)
+		{
+			using var dots = new SKPaint { Color = p.Muted.WithAlpha(150), IsAntialias = true };
+
+			for (float dot = top + 6; dot < top + height - 2; dot += 13)
+			{
+				canvas!.DrawCircle(x, dot, 3.2f, dots);
+			}
 		}
 
 		// ----- Primitives -----

@@ -225,7 +225,18 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 			&& target is string name
 				? name
 				: null;
+
+		OnPropertyChanged(nameof(PageTitle));
 	}
+
+	/// <summary>What the search is for, said in the title: the start or the destination of a journey, else the plain title.</summary>
+	public string PageTitle =>
+		_target switch
+		{
+			null or "" when _targetIsFrom => _localization.CurrentStrings.Plan.ChooseStart,
+			null or "" => _localization.CurrentStrings.Plan.ChooseDestination,
+			_ => _localization.CurrentStrings.PlaceSearch.Title
+		};
 
 	protected override void OnDisposing() =>
 		Cancel();

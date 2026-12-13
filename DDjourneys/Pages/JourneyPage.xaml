@@ -45,32 +45,35 @@
 				</VerticalStackLayout>
 
 				<!--  The rails stop at the ring and the ring is hollow: nothing is drawn twice under it (a translucent
-				      card colour laid over itself showed as a dark dot, and the rail ran through the middle).  -->
-				<Grid Grid.Column="1" RowDefinitions="7,18,*" RowSpacing="0">
+				      card colour laid over itself showed as a dark dot, and the rail ran through the middle). Rails and
+				      rings sit DIRECTLY in the row grid's column, like every other row's rail: a nested grid rounded its
+				      own position to whole pixels first and put the stop rails one pixel off the leg rails.  -->
+				<BoxView
+					Grid.Column="1"
+					HeightRequest="7"
+					HorizontalOptions="Center"
+					VerticalOptions="Start"
+					WidthRequest="4"
+					Color="{Binding RailTop}" />
 
-					<BoxView
-						Grid.Row="0"
-						HorizontalOptions="Center"
-						WidthRequest="4"
-						Color="{Binding RailTop}" />
+				<Border
+					Grid.Column="1"
+					Margin="0,7,0,0"
+					HorizontalOptions="Center"
+					VerticalOptions="Start"
+					BackgroundColor="Transparent"
+					HeightRequest="18"
+					Stroke="{Binding NodeColor}"
+					StrokeShape="RoundRectangle 9"
+					StrokeThickness="4"
+					WidthRequest="18" />
 
-					<Border
-						Grid.Row="1"
-						HorizontalOptions="Center"
-						VerticalOptions="Center"
-						BackgroundColor="Transparent"
-						HeightRequest="18"
-						Stroke="{Binding NodeColor}"
-						StrokeShape="RoundRectangle 9"
-						StrokeThickness="4"
-						WidthRequest="18" />
-
-					<BoxView
-						Grid.Row="2"
-						HorizontalOptions="Center"
-						WidthRequest="4"
-						Color="{Binding RailBottom}" />
-				</Grid>
+				<BoxView
+					Grid.Column="1"
+					Margin="0,25,0,0"
+					HorizontalOptions="Center"
+					WidthRequest="4"
+					Color="{Binding RailBottom}" />
 
 				<VerticalStackLayout
 					Grid.Column="2"
@@ -497,35 +500,33 @@
 					</VerticalStackLayout>
 				</Grid>
 
-				<Grid
+				<!--  The node: a hollow ring between the two rails (see the stop row)  -->
+				<BoxView
 					Grid.Column="1"
-					RowDefinitions="48,18,*"
-					RowSpacing="0">
+					HeightRequest="48"
+					HorizontalOptions="Center"
+					VerticalOptions="Start"
+					WidthRequest="4"
+					Color="{Binding RailTop}" />
 
-					<BoxView
-						Grid.Row="0"
-						HorizontalOptions="Center"
-						WidthRequest="4"
-						Color="{Binding RailTop}" />
+				<Border
+					Grid.Column="1"
+					Margin="0,48,0,0"
+					HorizontalOptions="Center"
+					VerticalOptions="Start"
+					BackgroundColor="Transparent"
+					HeightRequest="18"
+					Stroke="{Binding NodeColor}"
+					StrokeShape="RoundRectangle 9"
+					StrokeThickness="4"
+					WidthRequest="18" />
 
-					<!--  The node: a hollow ring between the two rails (see the stop row)  -->
-					<Border
-						Grid.Row="1"
-						HorizontalOptions="Center"
-						VerticalOptions="Center"
-						BackgroundColor="Transparent"
-						HeightRequest="18"
-						Stroke="{Binding NodeColor}"
-						StrokeShape="RoundRectangle 9"
-						StrokeThickness="4"
-						WidthRequest="18" />
-
-					<BoxView
-						Grid.Row="2"
-						HorizontalOptions="Center"
-						WidthRequest="4"
-						Color="{Binding RailBottom}" />
-				</Grid>
+				<BoxView
+					Grid.Column="1"
+					Margin="0,66,0,0"
+					HorizontalOptions="Center"
+					WidthRequest="4"
+					Color="{Binding RailBottom}" />
 
 				<VerticalStackLayout
 					Grid.Column="2"
@@ -643,7 +644,8 @@
 					Margin="0,4,0,12"
 					Expanded="{Binding Expanded}"
 					Technical="{Binding Technical}"
-					Text="{Binding Text}" />
+					Text="{Binding Text}"
+					Texts="{Binding Texts}" />
 			</Grid>
 		</DataTemplate>
 

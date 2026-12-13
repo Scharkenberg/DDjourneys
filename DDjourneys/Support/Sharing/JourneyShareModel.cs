@@ -75,6 +75,12 @@ public sealed record ShareStep
 
 	/// <summary>Change (or walk between stops of a change): the operators guarantee the connection (it is held).</summary>
 	public bool IsGuaranteed { get; init; }
+
+	/// <summary>Ride: it boards exactly at the starting point (no separate start step).</summary>
+	public bool StartsJourney { get; init; }
+
+	/// <summary>Ride: it ends exactly at the destination (no separate arrival step).</summary>
+	public bool EndsJourney { get; init; }
 }
 
 /// <summary>
@@ -130,14 +136,22 @@ public sealed record JourneyShareModel
 
 		var steps = new List<ShareStep>();
 		IReadOnlyList<TimelineItem> items = TimelineBuilder.Build(journey);
+		JourneyLeg? firstRide = null;
+		JourneyLeg? lastRide = null;
 
 		for (int i = 0; i < items.Count; i++)
 		{
 			switch (items[i])
 			{
 				case RideItem { Leg: var leg }:
+					if (steps.Count == 0)
+					{
+						firstRide = leg;
+					}
+
 					steps.Add(Ride(leg, text));
-					break;
+					lastRide = leg;
+					continue;
 
 				case WalkItem walk:
 					steps.Add(
@@ -200,15 +214,26 @@ public sealed record JourneyShareModel
 						});
 					break;
 			}
+
+			// Something after the last ride that the timeline shows (a walk, a change): that ride does not end the journey.
+			if (steps.Count > 0 && steps[^1].Kind != ShareStepKind.Ride)
+			{
+				lastRide = null;
+			}
 		}
 
 		// The starting point is always part of the picture, whatever it is (stop, address, POI, coordinates);
 		// only a first ride that boards exactly there already shows it.
 		string startLabel = StopLabel.Compose(start);
+		string endLabel = StopLabel.Compose(end);
 
-		if (!(steps.Count > 0
+		if (firstRide is not null
 			&& steps[0] is { Kind: ShareStepKind.Ride } first
-			&& string.Equals(first.From, startLabel, StringComparison.CurrentCultureIgnoreCase)))
+			&& (string.Equals(first.From, startLabel, StringComparison.CurrentCultureIgnoreCase) || SameStation(firstRide.From, start)))
+		{
+			steps[0] = first with { StartsJourney = true };
+		}
+		else
 		{
 			steps.Insert(
 				0,
@@ -220,20 +245,31 @@ public sealed record JourneyShareModel
 				});
 		}
 
-		steps.Add(
-			new ShareStep
-			{
-				Kind = ShareStepKind.Arrive,
-				Time = journey.Arrival,
-				To = StopLabel.Compose(end)
-			});
+		// Likewise the destination: a last ride that alights exactly there already shows it (stop, time, platform);
+		// only a destination reached on foot (an address, a POI, another stop) gets its own arrival step.
+		if (lastRide is not null
+			&& steps[^1] is { Kind: ShareStepKind.Ride } last
+			&& (string.Equals(last.To, endLabel, StringComparison.CurrentCultureIgnoreCase) || SameStation(lastRide.To, end)))
+		{
+			steps[^1] = last with { EndsJourney = true };
+		}
+		else
+		{
+			steps.Add(
+				new ShareStep
+				{
+					Kind = ShareStepKind.Arrive,
+					Time = journey.Arrival,
+					To = endLabel
+				});
+		}
 
 		int transfers = journey.TransferCount;
 
 		return new JourneyShareModel
 		{
 			Origin = startLabel,
-			Destination = StopLabel.Compose(end),
+			Destination = endLabel,
 			Day =
 				journey.Departure is { } departure
 					? Format.ToWall(departure).ToString("dddd, d MMMM", CultureInfo.CurrentCulture)

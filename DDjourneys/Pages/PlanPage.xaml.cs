@@ -260,6 +260,9 @@ public partial class PlanPage : PanePage, IQueryAttributable
 			{
 				_vm.To = place;
 			}
+
+			// Input mode: the other end may still be missing (next loop pass: the search page is still closing).
+			Dispatcher.Dispatch(() => _ = _vm.ContinueInputModeAsync(isFrom));
 		}
 	}
 

@@ -376,6 +376,9 @@ public sealed partial class NoticeRow : TimelineRow
 {
 	public required string Text { get; init; }
 
+	/// <summary>All notices of one place (a leg, a change), shown together in ONE card; null for a single notice.</summary>
+	public IReadOnlyList<string>? Texts { get; init; }
+
 	public bool Expanded { get; init; }
 
 	public bool Technical { get; init; }
@@ -984,19 +987,25 @@ public static class TimelineRowFactory
 		}
 
 
-		foreach (string notice in leg.Notices.Distinct())
+		// All notices of a leg in one card (one row each), not one box per notice.
+		List<string> legNotices = [.. leg.Notices.Where(n => !string.IsNullOrWhiteSpace(n)).Distinct()];
+
+		if (legNotices.Count > 0)
 		{
 			rows.Add(
 				new NoticeRow
 				{
 					Text =
-						notice,
+						legNotices[0],
+
+					Texts =
+						legNotices,
 
 					RailBottom =
 						color,
 
 					Description =
-						notice,
+						string.Join(". ", legNotices),
 
 					Expanded =
 						options.ExpandNotices,
@@ -1372,19 +1381,24 @@ public static class TimelineRowFactory
 		}
 
 
-		foreach (string note in boundary.Notes)
+		List<string> notes = [.. boundary.Notes.Where(n => !string.IsNullOrWhiteSpace(n)).Distinct()];
+
+		if (notes.Count > 0)
 		{
 			rows.Add(
 				new NoticeRow
 				{
 					Text =
-						note,
+						notes[0],
+
+					Texts =
+						notes,
 
 					RailBottom =
 						next,
 
 					Description =
-						note,
+						string.Join(". ", notes),
 
 					Expanded =
 						options.ExpandNotices,

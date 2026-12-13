@@ -122,7 +122,7 @@ public static class JourneyShareText
 			(step.IsCancelled ? $" ❌ {text.Cancelled}" : string.Empty));
 
 		builder.AppendLine(
-			$"{Indent}{text.Depart} {step.From}{Bracketed(step.FromPlatform)}");
+			$"{(step.StartsJourney ? "\U0001F4CD      " : Indent)}{text.Depart} {step.From}{Bracketed(step.FromPlatform)}");
 
 		string stops =
 			step.IntermediateStops switch
@@ -133,7 +133,7 @@ public static class JourneyShareText
 			};
 
 		builder.AppendLine(
-			$"{Indent}{Time(step.EndTime)}{Live(step.EndTime, step.EndLiveTime)} " +
+			$"{(step.EndsJourney ? "\U0001F3C1      " : Indent)}{Time(step.EndTime)}{Live(step.EndTime, step.EndLiveTime)} " +
 			$"{text.Arrive} {step.To}{Bracketed(step.ToPlatform)}{stops}");
 	}
 

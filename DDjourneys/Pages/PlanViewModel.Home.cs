@@ -136,25 +136,91 @@ public sealed partial class PlanViewModel
 	{
 		try
 		{
+			if (OpenPlaceSearch is null)
+			{
+				return;
+			}
+
 			if (_settings.StartFrom == StartFromKind.Place && _settings.StartFromPlace is { } chosen)
 			{
 				From = chosen;
+				await OpenPlaceSearch(false);
+
+				return;
+			}
+
+			// The position can only fill the start when the app may ask for it without a prompt; otherwise the start
+			// is asked for FIRST (the passenger would otherwise type the start into the destination search), and
+			// the destination search follows the choice.
+			if (await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>() == PermissionStatus.Granted)
+			{
+				_inputLocate = FillStartFromPositionAsync();
+				_inputStep = InputStep.Destination;
+				await OpenPlaceSearch(false);
 			}
 			else
 			{
-				_ = FillStartFromPositionAsync();
-			}
-
-			if (OpenPlaceSearch is not null)
-			{
-				await OpenPlaceSearch(false);
+				_inputStep = InputStep.Start;
+				await OpenPlaceSearch(true);
 			}
 		}
 		catch (Exception ex)
 		{
+			_inputStep = InputStep.None;
 			DiagnosticLog.Write($"Input mode failed: {ex}");
 		}
 	}
+
+	/// <summary>The input mode's next step after a place came back from the search (called by the planner page).</summary>
+	public async Task ContinueInputModeAsync(bool pickedFrom)
+	{
+		InputStep step = _inputStep;
+		_inputStep = InputStep.None;
+
+		try
+		{
+			if (OpenPlaceSearch is null)
+			{
+				return;
+			}
+
+			if (step == InputStep.Start && pickedFrom && To is null)
+			{
+				await OpenPlaceSearch(false);
+			}
+			else if (step == InputStep.Destination && !pickedFrom)
+			{
+				// The start comes from the position; when that found nothing, the start is asked for now.
+				if (_inputLocate is { } locate)
+				{
+					await locate;
+				}
+
+				if (From is null)
+				{
+					await OpenPlaceSearch(true);
+				}
+			}
+		}
+		catch (Exception ex)
+		{
+			DiagnosticLog.Write($"Input mode, next step failed: {ex}");
+		}
+		finally
+		{
+			_inputLocate = null;
+		}
+	}
+
+	private enum InputStep
+	{
+		None,
+		Start,
+		Destination
+	}
+
+	private InputStep _inputStep;
+	private Task? _inputLocate;
 
 	private async Task FillStartFromPositionAsync()
 	{

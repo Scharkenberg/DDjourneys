@@ -6,7 +6,7 @@
 	xmlns:controls="clr-namespace:DDjourneys.Controls"
 	xmlns:local="clr-namespace:DDjourneys.Pages"
 	xmlns:localization="clr-namespace:DDjourneys.Localization"
-	Title="{localization:Tr PlaceSearch.Title}"
+	Title="{Binding PageTitle}"
 	x:DataType="local:PlaceSearchViewModel">
 
 	<ContentPage.Resources>

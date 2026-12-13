@@ -503,12 +503,12 @@ public static class Motion
 
 			if (fromX == 0)
 			{
-				await view.FadeToAsync(rest, (uint)(duration * 0.7), Easing.CubicOut);
+				await view.FadeToAsync(rest, duration, Easing.CubicOut);
 			}
 			else
 			{
 				await Task.WhenAll(
-					view.FadeToAsync(rest, (uint)(duration * 0.7), Easing.CubicOut),
+					view.FadeToAsync(rest, duration, Easing.CubicOut),
 					view.TranslateToAsync(0, 0, duration, curve));
 			}
 		}
@@ -536,7 +536,7 @@ public static class Motion
 	public static void QuietEntrances(uint milliseconds) =>
 		_quietUntil = Math.Max(_quietUntil, Environment.TickCount64 + milliseconds);
 
-	public static Task RevealAsync(VisualElement view, int delayMs = 0, uint duration = 240, double rise = 10)
+	public static Task RevealAsync(VisualElement view, int delayMs = 0, uint duration = 300, double rise = 10)
 	{
 		ArgumentNullException.ThrowIfNull(view);
 
@@ -865,7 +865,7 @@ public static class Motion
 		{
 			// A fade, nothing that moves: a page (and the header at its top) that slides or changes size while
 			// it leaves reads as a jolt, and scaling a whole page redraws all of it on every frame.
-			await content.FadeToAsync(0, 110, Curves.Accelerate);
+			await content.FadeToAsync(0, 120, Curves.Accelerate);
 		}
 		catch (Exception ex)
 		{
@@ -930,38 +930,46 @@ public static class Motion
 		// another (a short wave, capped); a page returned to comes back as one piece.
 		IView[] sections = cascade && first ? SectionsOf(content) : [];
 
+		// Horizontal only (Material shared axis X): a pushed page's content glides in from the right, a page returned
+		// to from the left; the first page of the app only fades. Nothing ever moves vertically.
+		double glide = initial || !navigated ? 0 : NavigatingBack ? -PageGlide : PageGlide;
+
 		if (sections.Length > 1)
 		{
-			_ = SlideInAsync(content, 0, 120u);
-			Cascade(sections, initial ? 40 : 30, initial ? 300u : 240u, 0, page: true);
+			_ = SlideInAsync(content, glide, 280u);
+			Cascade(sections, initial ? 50 : 40, initial ? 360u : 300u, 0, page: true);
 		}
 		else
 		{
-			_ = SlideInAsync(content, 0, first ? 240u : 200u);
+			_ = SlideInAsync(content, glide, 280u);
 		}
 	}
 
-	private static async Task SlideInAsync(VisualElement content, double rise, uint duration)
+	/// <summary>How far (dp) a page's content glides in sideways on a navigation.</summary>
+	private const double PageGlide = 28;
+
+	private static async Task SlideInAsync(VisualElement content, double fromX, uint duration)
 	{
 		try
 		{
 			content.Opacity = 0;
-			content.TranslationY = rise;
+			content.TranslationX = fromX;
+			content.TranslationY = 0;
 
 			if (content.Handler is null)
 			{
 				return;
 			}
 
-			// No scale (see ExitPageAsync), and short: the page is readable after a fifth of a second.
-			if (rise == 0)
+			// No scale (see ExitPageAsync) and no vertical motion; a sideways glide where the navigation has a direction.
+			if (fromX == 0)
 			{
 				await content.FadeToAsync(1, duration, Easing.CubicOut);
 			}
 			else
 			{
 				await Task.WhenAll(
-					content.FadeToAsync(1, (uint)(duration * 0.65), Easing.CubicOut),
+					content.FadeToAsync(1, duration, Easing.CubicOut),
 					content.TranslateToAsync(0, 0, duration, Curves.Decelerate));
 			}
 		}
