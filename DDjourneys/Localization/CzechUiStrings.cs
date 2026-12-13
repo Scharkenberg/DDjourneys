@@ -79,12 +79,12 @@ public sealed class CzechUiStrings : IUiStrings
 		TariffZone = "Tarifní zóna {0}",
 		Metres = "{0} m",
 		Cancelled = "Zrušeno",
-		RouteChanges = "Změny tras se týkají tohoto odjezdu",
+		RouteChanges = "Změna trasy",
 		Refresh = "Obnovit",
 		Updated = "Aktualizováno {0}",
-		Hint = "Vyberte zastávku a uvidíte, co nejbližší jede.",
+		Hint = "Vyberte zastávku.",
 		RunTitle = "Trasa spoje",
-		NoRun = "Pro tento odjezd není k dispozici trasa spoje.",
+		NoRun = "Trasa spoje není k dispozici.",
 		VehicleHere = "Vozidlo je zde",
 
 		// B1 — line-centric departures
@@ -97,8 +97,8 @@ public sealed class CzechUiStrings : IUiStrings
 		MoreDepartures = "Zobrazit další odjezdy",
 
 		// B7 — offline comfort
-		CachedBoard = "Odjezdy se nepodařilo načíst; zobrazuje se tabule podle stavu k {0}.",
-		CachedBoardUpdating = "Aktualizuje se; zatím tabule podle stavu k {0}."
+		CachedBoard = "Offline · tabule z {0}",
+		CachedBoardUpdating = "Aktualizuje se · tabule z {0}"
 	};
 
 	public DisruptionsStrings Disruptions { get; } = new()
@@ -150,7 +150,7 @@ public sealed class CzechUiStrings : IUiStrings
 		LiveSourceTelegram = "Rádiový telegram",
 		LiveHint = "Polohy pocházejí z komunitní sítě TLMS a mohou být neúplné.",
 		AccessTitle = "Bezbariérovost této zastávky",
-		AccessNone = "Město pro tuto zastávku nezveřejňuje žádné údaje o bezbariérovosti.",
+		AccessNone = "Bez údajů o bezbariérovosti.",
 		AccessPlatform = "Nástupiště {0}",
 		AccessBoarding = "Nástup: {0}",
 		AccessKerb = "Výška obrubníku: {0}",
@@ -158,7 +158,7 @@ public sealed class CzechUiStrings : IUiStrings
 		AccessTactile = "Hmatové vedení: {0}",
 		AccessAudio = "Zvuková oznámení: {0}",
 		ServiceNone = "Poblíž nejsou žádná servisní místa.",
-		ServiceNeedsPosition = "Nejprve vyberte zastávku nebo použijte svou polohu.",
+		ServiceNeedsPosition = "Nejprve vyberte zastávku nebo polohu.",
 		CapLive = "Vozidla naživo",
 		CapOpenData = "Otevřená data města",
 		CapFares = "Jízdné",
@@ -220,11 +220,11 @@ public sealed class CzechUiStrings : IUiStrings
 		MapNothingHere = "Zde nebyla nalezena žádná adresa ani zastávka",
 		MapJourneyTitle = "Mapa spojení",
 		MapStopTitle = "Zastávky poblíž",
-		MapNoData = "Tato položka nemá polohy k zobrazení v mapě.",
+		MapNoData = "Nic k zobrazení v mapě.",
 		JourneyRefreshFailed = "Toto spojení už není nabízeno, není co aktualizovat.",
 		MapStart = "Start",
 		MapEnd = "Cíl",
-		RunDeparted = "Toto vozidlo už odjelo; jeho trasu už nelze zobrazit.",
+		RunDeparted = "Odjelo; trasa už není k dispozici.",
 		MapAutoFit = "Automatické přizpůsobení",
 		MapFitNow = "Zobrazit vše",
 		MapLayers = "Vrstvy",
@@ -236,7 +236,7 @@ public sealed class CzechUiStrings : IUiStrings
 		VehicleFollowLine = "Zobrazit tuto linku",
 		RunWholeLine = "Zobrazit celou linku",
 		LineCourseTitle = "Linka {0} · {1} – {2}",
-		LineMapNone = "Právě teď nebyla nalezena žádná jízda této linky.",
+		LineMapNone = "Teď nejede žádný spoj této linky.",
 		BikesCounts = "K dispozici {0} kol",
 		BikesDocks = "{0} volných stojanů",
 		BikesOpenApp = "Otevřít v aplikaci {0}",
@@ -286,7 +286,7 @@ public sealed class CzechUiStrings : IUiStrings
 		MapGrip = "Tažením změníte velikost mapy",
 		TrackFollowing = "Sledování linky {0} {1}",
 		TrackNotFound = "Od tohoto vozidla stále žádná poloha. Služba TLMS může být mimo provoz, vozidlo může být offline nebo neposílat rádiové telegramy, nebo jízda ještě nezačala, případně už skončila.",
-		TrackNoCourse = "Tuto jízdu nelze sledovat naživo: poskytovatel pro ni nepředal ani polohy zastávek, ani geometrii trasy.",
+		TrackNoCourse = "Nelze sledovat živě: chybí polohy zastávek i trasa.",
 		TrackShowAll = "Zobrazit všechna vozidla linky",
 		TrackOnlyThisRun = "Zobrazuje se jen tato jízda, s celou trasou.",
 		NoticeClose = "Zavřít",
@@ -297,11 +297,11 @@ public sealed class CzechUiStrings : IUiStrings
 		LinesTitle = "Linky na této zastávce",
 		LinesCount = "{0} linek",
 		ServiceTitle = "Servisní místa",
-		ServiceHint = "Automaty na jízdenky a zákaznická centra v okolí",
+		ServiceHint = "Automaty, zákaznická centra",
 		ServiceCount = "{0} v okolí",
-		AccessHint = "Výška nástupní hrany, hmatové vedení, zvukové informace",
-		MapSummary = "Zastávka, zastávky poblíž a otevřené úseky v mapě",
-		LiveSummary = "Kde se právě nacházejí vozidla linky",
+		AccessHint = "Nástup, vedení, hlášení",
+		MapSummary = "Zastávka a okolí v mapě",
+		LiveSummary = "Vozidla linky živě",
 		HomeTitle = "Domov",
 		HomeNotSet = "Nenastaveno: klepnutím vyberete",
 
@@ -721,7 +721,7 @@ public sealed class CzechUiStrings : IUiStrings
 	{
 		Title = "Sledovaná spojení",
 		Empty = "Žádná sledovaná spojení",
-		EmptyHint = "Otevřete spojení a zvolte \u201cSledovat spojení\u201d, abyste dostávali živé aktualizace.",
+		EmptyHint = "Spojení sledujte klepnutím na zvonek.",
 		SectionActive = "Aktivní",
 		SectionPlanned = "Nadcházející",
 		SectionRecent = "Dokončená",
@@ -737,10 +737,10 @@ public sealed class CzechUiStrings : IUiStrings
 		LiveBadge = "Naživo",
 		CourseShow = "Zobrazit všechny zastávky",
 		CourseHide = "Skrýt zastávky",
-		CourseNotYet = "Zastávky se zde objeví v den cesty.",
+		CourseNotYet = "Zastávky se zobrazí v den cesty.",
 		CourseWalk = "Pěšky do {0}",
-		CoursePlatform = "Nástupiště {0}",
-		CourseTrack = "Kolej {0}",
+		CoursePlatform = "Nást. {0}",
+		CourseTrack = "Kol. {0}",
 		ShowOnMap = "Zobrazit vozidla na mapě",
 		ToggleDetails = "Zobrazit nebo skrýt podrobnosti",
 		CourseWalkMinutes = "{0} min",
@@ -766,9 +766,9 @@ public sealed class CzechUiStrings : IUiStrings
 		PhaseArrived = "Dorazilo",
 		PhasePaused = "Pozastaveno",
 		FollowedJourneys = "Sledovaná spojení",
-		Following = "Toto spojení sledujete.",
+		Following = "Sledováno",
 		FollowFailed = "Sledování spojení se nepodařilo spustit: {0}",
-		NotificationsDenied = "Upozornění jsou vypnutá, živé aktualizace se proto nebudou zobrazovat.",
+		NotificationsDenied = "Upozornění vypnuta: bez živých aktualizací.",
 		ChannelLive = "Spojení naživo",
 		ChannelAlerts = "Upozornění o spojeních",
 		NotifStartsAt = "Spojení začíná v {0}",
@@ -798,11 +798,11 @@ public sealed class CzechUiStrings : IUiStrings
 		NotifNow = "nyní",
 
 		// B5 — ride companion
-		StayInVehicle = "Zůstaňte ve vozidle — tato linka jede také přes {0}",
-		StayInVehicleAt = "Zůstaňte ve vozidle — tato linka jede také přes {0} v {1}",
+		StayInVehicle = "Zůstaňte: linka jede i do {0}",
+		StayInVehicleAt = "Zůstaňte: {0} v {1}",
 		NotifStopsToGo = "Zbývá {0} zastávek",
 		NotifOneStopToGo = "Zbývá 1 zastávka",
-		NotifExitIn = "vystoupení asi za {0} min",
+		NotifExitIn = "výstup za ~{0} min",
 		NotifGetOffAlertTitle = "Brzy vystoupte"
 	};
 

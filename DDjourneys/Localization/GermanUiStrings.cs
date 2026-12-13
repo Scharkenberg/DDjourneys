@@ -84,12 +84,12 @@ public sealed class GermanUiStrings : IUiStrings
 		TariffZone = "Tarifzone {0}",
 		Metres = "{0} m",
 		Cancelled = "Fällt aus",
-		RouteChanges = "Für diese Fahrt gibt es Änderungen",
+		RouteChanges = "Fahrtänderung",
 		Refresh = "Aktualisieren",
 		Updated = "Aktualisiert {0}",
-		Hint = "Wähle eine Haltestelle, um die nächsten Abfahrten zu sehen.",
+		Hint = "Haltestelle wählen.",
 		RunTitle = "Fahrtverlauf",
-		NoRun = "Für diese Fahrt ist kein Verlauf verfügbar.",
+		NoRun = "Kein Verlauf verfügbar.",
 		VehicleHere = "Fahrzeug ist hier",
 
 		// B1 — line-centric departures
@@ -102,8 +102,8 @@ public sealed class GermanUiStrings : IUiStrings
 		MoreDepartures = "Weitere Abfahrten anzeigen",
 
 		// B7 — offline comfort
-		CachedBoard = "Die Abfahrten konnten nicht geladen werden; dies ist die Tafel von {0}.",
-		CachedBoardUpdating = "Wird aktualisiert; bis dahin die Tafel von {0}."
+		CachedBoard = "Offline · Tafel von {0}",
+		CachedBoardUpdating = "Aktualisiert · Tafel von {0}"
 	};
 
 	public DisruptionsStrings Disruptions { get; } = new()
@@ -155,7 +155,7 @@ public sealed class GermanUiStrings : IUiStrings
 		LiveSourceTelegram = "Funktelegramm",
 		LiveHint = "Die Positionen stammen aus dem Community-Netz TLMS und können unvollständig sein.",
 		AccessTitle = "Barrierefreiheit der Haltestelle",
-		AccessNone = "Für diese Haltestelle veröffentlicht die Stadt keine Barrierefreiheitsdaten.",
+		AccessNone = "Keine Daten zur Barrierefreiheit.",
 		AccessPlatform = "Steig {0}",
 		AccessBoarding = "Einstieg: {0}",
 		AccessKerb = "Bordhöhe: {0}",
@@ -163,7 +163,7 @@ public sealed class GermanUiStrings : IUiStrings
 		AccessTactile = "Leitsystem: {0}",
 		AccessAudio = "Ansagen: {0}",
 		ServiceNone = "Keine Servicestellen in der Nähe.",
-		ServiceNeedsPosition = "Zuerst eine Haltestelle wählen oder den Standort verwenden.",
+		ServiceNeedsPosition = "Erst Haltestelle wählen oder orten.",
 		CapLive = "Fahrzeuge live",
 		CapOpenData = "Offene Stadtdaten",
 		CapFares = "Preise",
@@ -225,11 +225,11 @@ public sealed class GermanUiStrings : IUiStrings
 		MapNothingHere = "Hier wurde keine Adresse oder Haltestelle gefunden",
 		MapJourneyTitle = "Karte der Verbindung",
 		MapStopTitle = "Haltestellen in der Nähe",
-		MapNoData = "Dafür liegen keine Positionen für eine Karte vor.",
+		MapNoData = "Nichts für die Karte.",
 		JourneyRefreshFailed = "Diese Verbindung wird nicht mehr angeboten, nichts zu aktualisieren.",
 		MapStart = "Start",
 		MapEnd = "Ziel",
-		RunDeparted = "Dieses Fahrzeug ist bereits abgefahren; der Verlauf ist nicht mehr verfügbar.",
+		RunDeparted = "Abgefahren; Verlauf nicht mehr verfügbar.",
 		MapAutoFit = "Auto-Ausschnitt",
 		MapFitNow = "Alles anzeigen",
 		MapLayers = "Ebenen",
@@ -241,7 +241,7 @@ public sealed class GermanUiStrings : IUiStrings
 		VehicleFollowLine = "Diese Linie zeigen",
 		RunWholeLine = "Die ganze Linie anzeigen",
 		LineCourseTitle = "Linie {0} · {1} – {2}",
-		LineMapNone = "Es wurde gerade keine Fahrt dieser Linie gefunden.",
+		LineMapNone = "Gerade keine Fahrt dieser Linie.",
 		BikesCounts = "{0} Räder verfügbar",
 		BikesDocks = "{0} freie Stellplätze",
 		BikesOpenApp = "In {0} öffnen",
@@ -291,7 +291,7 @@ public sealed class GermanUiStrings : IUiStrings
 		MapGrip = "Ziehen, um die Größe der Karte zu ändern",
 		TrackFollowing = "Folge Linie {0} {1}",
 		TrackNotFound = "Weiterhin keine Position von diesem Fahrzeug. Der TLMS-Dienst könnte gestört sein, das Fahrzeug offline sein oder keine Funktelegramme senden, oder die Fahrt hat noch nicht begonnen oder ist schon vorbei.",
-		TrackNoCourse = "Diese Fahrt lässt sich nicht live verfolgen: Der Anbieter liefert weder Haltestellenpositionen noch eine Streckengeometrie dafür.",
+		TrackNoCourse = "Nicht live verfolgbar: keine Haltepositionen oder Strecke.",
 		TrackShowAll = "Alle Fahrzeuge der Linie zeigen",
 		TrackOnlyThisRun = "Nur diese Fahrt wird gezeigt, mit ihrem gesamten Verlauf.",
 		NoticeClose = "Schließen",
@@ -302,11 +302,11 @@ public sealed class GermanUiStrings : IUiStrings
 		LinesTitle = "Linien an dieser Haltestelle",
 		LinesCount = "{0} Linien",
 		ServiceTitle = "Servicestellen",
-		ServiceHint = "Fahrkartenautomaten und Kundenzentren in der Nähe",
+		ServiceHint = "Automaten, Kundenzentren",
 		ServiceCount = "{0} in der Nähe",
-		AccessHint = "Einstiegshöhe, Blindenleitsystem, Sprachansage",
-		MapSummary = "Haltestelle, Haltestellen in der Nähe und geöffnete Bereiche auf der Karte",
-		LiveSummary = "Wo die Fahrzeuge einer Linie gerade sind",
+		AccessHint = "Einstiegshöhe, Leitsystem, Ansage",
+		MapSummary = "Haltestelle und Umgebung auf der Karte",
+		LiveSummary = "Fahrzeuge einer Linie, live",
 		HomeTitle = "Zuhause",
 		HomeNotSet = "Nicht festgelegt: Tippen zum Auswählen",
 
@@ -747,7 +747,7 @@ public sealed class GermanUiStrings : IUiStrings
 	{
 		Title = "Verfolgte Verbindungen",
 		Empty = "Keine verfolgten Verbindungen",
-		EmptyHint = "\u00d6ffne eine Verbindung und w\u00e4hle \u201eVerbindung verfolgen\u201c, um Live-Updates zu erhalten.",
+		EmptyHint = "Glocke einer Verbindung antippen, um sie zu verfolgen.",
 		SectionActive = "Aktiv",
 		SectionPlanned = "Bevorstehend",
 		SectionRecent = "Abgeschlossen",
@@ -763,10 +763,10 @@ public sealed class GermanUiStrings : IUiStrings
 		LiveBadge = "Live",
 		CourseShow = "Alle Halte anzeigen",
 		CourseHide = "Halte ausblenden",
-		CourseNotYet = "Die Halte erscheinen hier am Reisetag.",
+		CourseNotYet = "Halte erscheinen am Reisetag.",
 		CourseWalk = "Fu\u00dfweg nach {0}",
-		CoursePlatform = "Steig {0}",
-		CourseTrack = "Gleis {0}",
+		CoursePlatform = "Stg. {0}",
+		CourseTrack = "Gl. {0}",
 		ShowOnMap = "Fahrzeuge auf der Karte zeigen",
 		ToggleDetails = "Details ein- oder ausblenden",
 		CourseWalkMinutes = "{0} Min.",
@@ -792,9 +792,9 @@ public sealed class GermanUiStrings : IUiStrings
 		PhaseArrived = "Angekommen",
 		PhasePaused = "Pausiert",
 		FollowedJourneys = "Verfolgte Verbindungen",
-		Following = "Du verfolgst diese Verbindung.",
+		Following = "Verfolgt",
 		FollowFailed = "Die Verfolgung konnte nicht gestartet werden: {0}",
-		NotificationsDenied = "Benachrichtigungen sind ausgeschaltet, Live-Updates werden daher nicht angezeigt.",
+		NotificationsDenied = "Benachrichtigungen aus: keine Live-Updates.",
 		ChannelLive = "Live-Verbindung",
 		ChannelAlerts = "Verbindungshinweise",
 		NotifStartsAt = "Fahrt beginnt um {0}",
@@ -824,11 +824,11 @@ public sealed class GermanUiStrings : IUiStrings
 		NotifNow = "jetzt",
 
 		// B5 — ride companion
-		StayInVehicle = "Im Fahrzeug bleiben — diese Linie fährt auch {0} an",
-		StayInVehicleAt = "Im Fahrzeug bleiben — diese Linie fährt {0} um {1} an",
+		StayInVehicle = "Sitzen bleiben: Linie fährt {0} an",
+		StayInVehicleAt = "Sitzen bleiben: {0} um {1}",
 		NotifStopsToGo = "Noch {0} Haltestellen",
 		NotifOneStopToGo = "Noch 1 Haltestelle",
-		NotifExitIn = "Aussteigen in ca. {0} Min.",
+		NotifExitIn = "aussteigen in ~{0} Min.",
 		NotifGetOffAlertTitle = "Bald aussteigen"
 	};
 

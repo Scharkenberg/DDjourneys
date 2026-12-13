@@ -80,12 +80,12 @@ public sealed class EnglishUiStrings : IUiStrings
 		TariffZone = "Tariff zone {0}",
 		Metres = "{0} m",
 		Cancelled = "Cancelled",
-		RouteChanges = "Route changes affect this departure",
+		RouteChanges = "Route change",
 		Refresh = "Refresh",
 		Updated = "Updated {0}",
-		Hint = "Choose a stop to see what leaves next.",
+		Hint = "Choose a stop.",
 		RunTitle = "Course",
-		NoRun = "No course available for this departure.",
+		NoRun = "No course available.",
 		VehicleHere = "Vehicle is here",
 
 		// B1 — line-centric departures
@@ -98,8 +98,8 @@ public sealed class EnglishUiStrings : IUiStrings
 		MoreDepartures = "Show more departures",
 
 		// B7 — offline comfort
-		CachedBoard = "The departures could not be loaded; this is the board as of {0}.",
-		CachedBoardUpdating = "Updating; meanwhile the board as of {0}."
+		CachedBoard = "Offline · board as of {0}",
+		CachedBoardUpdating = "Updating · board as of {0}"
 	};
 
 	public DisruptionsStrings Disruptions { get; } = new()
@@ -151,7 +151,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		LiveSourceTelegram = "Radio telegram",
 		LiveHint = "Positions come from the community TLMS network and can be incomplete.",
 		AccessTitle = "Accessibility of this stop",
-		AccessNone = "The city publishes no accessibility data for this stop.",
+		AccessNone = "No accessibility data.",
 		AccessPlatform = "Platform {0}",
 		AccessBoarding = "Boarding: {0}",
 		AccessKerb = "Kerb height: {0}",
@@ -159,7 +159,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		AccessTactile = "Tactile guidance: {0}",
 		AccessAudio = "Announcements: {0}",
 		ServiceNone = "No service points nearby.",
-		ServiceNeedsPosition = "Choose a stop or use your location first.",
+		ServiceNeedsPosition = "Choose a stop or locate first.",
 		CapLive = "Live vehicles",
 		CapOpenData = "City open data",
 		CapFares = "Fares",
@@ -221,11 +221,11 @@ public sealed class EnglishUiStrings : IUiStrings
 		MapNothingHere = "No address or stop found here",
 		MapJourneyTitle = "Journey map",
 		MapStopTitle = "Stops nearby",
-		MapNoData = "There are no positions to show on a map for this item.",
+		MapNoData = "Nothing to show on the map.",
 		JourneyRefreshFailed = "This connection is no longer offered, nothing to update.",
 		MapStart = "Start",
 		MapEnd = "Destination",
-		RunDeparted = "This vehicle has already left; its course is no longer available.",
+		RunDeparted = "Departed; course no longer available.",
 		MapAutoFit = "Auto-fit",
 		MapFitNow = "Show everything",
 		MapLayers = "Layers",
@@ -237,7 +237,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		VehicleFollowLine = "Show this line",
 		RunWholeLine = "Show the whole line",
 		LineCourseTitle = "Line {0} · {1} – {2}",
-		LineMapNone = "No run of this line was found right now.",
+		LineMapNone = "No run of this line right now.",
 		BikesCounts = "{0} bikes available",
 		BikesDocks = "{0} free docks",
 		BikesOpenApp = "Open in {0}",
@@ -287,7 +287,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		MapGrip = "Drag to change the size of the map",
 		TrackFollowing = "Following line {0} {1}",
 		TrackNotFound = "Still no position from this vehicle. The TLMS service may be down, the vehicle may be offline or send no radio telegrams, or the journey may not have started yet or may already be over.",
-		TrackNoCourse = "This ride cannot be followed live: the provider gave neither stop positions nor route geometry for it.",
+		TrackNoCourse = "Can't follow live: no stop positions or route.",
 		TrackShowAll = "Show all vehicles of the line",
 		TrackOnlyThisRun = "Only this run is shown, with its whole course.",
 		NoticeClose = "Close",
@@ -298,11 +298,11 @@ public sealed class EnglishUiStrings : IUiStrings
 		LinesTitle = "Lines at this stop",
 		LinesCount = "{0} lines",
 		ServiceTitle = "Service points",
-		ServiceHint = "Ticket machines and customer centres near here",
+		ServiceHint = "Ticket machines, service centres",
 		ServiceCount = "{0} nearby",
-		AccessHint = "Boarding height, tactile guidance, audio information",
-		MapSummary = "Stop, stops nearby and open sections on a map",
-		LiveSummary = "Where the vehicles of a line are right now",
+		AccessHint = "Boarding height, guidance, audio",
+		MapSummary = "Stop and surroundings on the map",
+		LiveSummary = "A line's vehicles, live",
 		HomeTitle = "Home",
 		HomeNotSet = "Not set: tap to choose",
 
@@ -737,7 +737,7 @@ public sealed class EnglishUiStrings : IUiStrings
 	{
 		Title = "Followed journeys",
 		Empty = "No followed journeys",
-		EmptyHint = "Open a journey and choose \u201cFollow journey\u201d to get live updates.",
+		EmptyHint = "Tap the bell on a journey to follow it.",
 		SectionActive = "Active",
 		SectionPlanned = "Upcoming",
 		SectionRecent = "Completed",
@@ -753,10 +753,10 @@ public sealed class EnglishUiStrings : IUiStrings
 		LiveBadge = "Live",
 		CourseShow = "Show all stops",
 		CourseHide = "Hide stops",
-		CourseNotYet = "The stops appear here on the day of travel.",
+		CourseNotYet = "Stops shown on the day of travel.",
 		CourseWalk = "Walk to {0}",
-		CoursePlatform = "Platform {0}",
-		CourseTrack = "Track {0}",
+		CoursePlatform = "Pl. {0}",
+		CourseTrack = "Tr. {0}",
 		ShowOnMap = "Show vehicles on map",
 		ToggleDetails = "Show or hide details",
 		CourseWalkMinutes = "{0} min",
@@ -782,9 +782,9 @@ public sealed class EnglishUiStrings : IUiStrings
 		PhaseArrived = "Arrived",
 		PhasePaused = "Paused",
 		FollowedJourneys = "Followed journeys",
-		Following = "You are following this journey.",
+		Following = "Following",
 		FollowFailed = "Journey tracking could not be started: {0}",
-		NotificationsDenied = "Notifications are turned off, so live updates will not be shown.",
+		NotificationsDenied = "Notifications off: no live updates.",
 		ChannelLive = "Live journey",
 		ChannelAlerts = "Journey alerts",
 		NotifStartsAt = "Journey starts at {0}",
@@ -814,11 +814,11 @@ public sealed class EnglishUiStrings : IUiStrings
 		NotifNow = "now",
 
 		// B5 — ride companion
-		StayInVehicle = "Stay in the vehicle — this line also reaches {0}",
-		StayInVehicleAt = "Stay in the vehicle — this line also reaches {0} at {1}",
+		StayInVehicle = "Stay on: this line reaches {0}",
+		StayInVehicleAt = "Stay on: reaches {0} at {1}",
 		NotifStopsToGo = "{0} stops to go",
 		NotifOneStopToGo = "1 stop to go",
-		NotifExitIn = "exit in about {0} min",
+		NotifExitIn = "off in ~{0} min",
 		NotifGetOffAlertTitle = "Get off soon"
 	};
 
