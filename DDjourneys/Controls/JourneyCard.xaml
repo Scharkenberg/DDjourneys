@@ -280,9 +280,16 @@
 						</Border.GestureRecognizers>
 					</Border>
 
-					<!--  PDF, hand-over, pause and follow are made in the code-behind, and only for a card that HAS
-					      actions (the journey page): the cards of a results list never show them, and four icon
-					      buttons a card were built there for nothing.  -->
+					<!--  PDF, hand-over and pause are made in the code-behind, and only for a card whose actions carry
+					      them (the journey page): result cards never show them. The bell is part of the card itself -
+					      result cards have it too, and a card in a list is never given children while it is bound.  -->
+
+					<controls:IconButton
+						Command="{Binding Actions.FollowCommand}"
+						Glyph="{Binding Actions.FollowGlyph, FallbackValue=Bell, TargetNullValue=Bell}"
+						IsVisible="{Binding Actions.CanFollow, FallbackValue=False, TargetNullValue=False}"
+						SemanticProperties.Description="{Binding Actions.FollowDescription}"
+						TargetSize="{StaticResource HitIconTight}" />
 
 					<controls:IconButton
 						Command="{Binding MapCommand}"

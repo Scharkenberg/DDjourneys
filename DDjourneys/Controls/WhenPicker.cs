@@ -120,8 +120,8 @@ public sealed partial class WhenPicker : ContentView
 				ColumnSpacing = 8,
 				Padding = new Thickness(12, 2, 8, 4)
 			};
-		pickers.Add(Labelled(IconGlyph.Calendar, date), 0, 0);
-		pickers.Add(Labelled(IconGlyph.Clock, time), 1, 0);
+		pickers.Add(Labelled(date), 0, 0);
+		pickers.Add(Labelled(time), 1, 0);
 #else
 		var pickers =
 			new FlexLayout
@@ -133,8 +133,8 @@ public sealed partial class WhenPicker : ContentView
 				Padding = new Thickness(12, 2, 8, 4),
 				Children =
 				{
-					Labelled(IconGlyph.Calendar, date),
-					Labelled(IconGlyph.Clock, time)
+					Labelled(date),
+					Labelled(time)
 				}
 			};
 #endif
@@ -195,33 +195,16 @@ public sealed partial class WhenPicker : ContentView
 		set => SetValue(MaximumDateProperty, value);
 	}
 
-	/// <summary>A picker with its (decorative) icon; the picker carries the description.</summary>
-	private static View Labelled(IconGlyph glyph, View picker)
+	/// <summary>
+	/// A picker in the wrapping row, without an icon in front: Material 3 and WinUI fields say what they are
+	/// themselves, and at the narrowest Windows window the two icons were what pushed the time into a second row
+	/// (the WinUI time field cannot be made narrower).
+	/// </summary>
+	private static View Labelled(View picker)
 	{
-#if ANDROID
-		// Material 3 pickers draw their own icon inside the field: a second one in front of it was a double.
-		_ = glyph;
 		picker.Margin = new Thickness(0, 2, 4, 2);
 
 		return picker;
-#else
-		var icon =
-			new Icon
-			{
-				Glyph = glyph,
-				Size = 20,
-				VerticalOptions = LayoutOptions.Center
-			};
-		icon.SetDynamicResource(Icon.ColorProperty, "InkMuted");
-
-		return
-			new HorizontalStackLayout
-			{
-				Spacing = 4,
-				Margin = new Thickness(0, 2, 4, 2),
-				Children = { icon, picker }
-			};
-#endif
 	}
 
 	/// <summary>Rectangular chips (they are tappable, so never pills): today, tomorrow, then weekday and day.</summary>

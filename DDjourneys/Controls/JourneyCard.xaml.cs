@@ -10,7 +10,7 @@ public partial class JourneyCard : ContentView
 		ToStop.Tapped += OnEndpointTapped;
 	}
 
-	// The four action buttons (PDF, hand-over, pause, follow), in the order they stand before the map button.
+	// The three action buttons of the journey page (PDF, hand-over, pause), in the order they stand before the bell.
 	private IconButton[]? _actions;
 
 	private Support.JourneyCardModel? _model;
@@ -25,9 +25,11 @@ public partial class JourneyCard : ContentView
 		_model?.PropertyChanged += OnModelChanged;
 		EnsureSimpleBlock();
 
-		if (BindingContext is not Support.JourneyCardModel { Actions: { } actions })
+		if (BindingContext is not Support.JourneyCardModel { Actions: { } actions }
+			|| (actions.PdfCommand is null && actions.HandOffCommand is null && actions.PauseCommand is null))
 		{
-			// A card without actions (results list): none are built; a reused card hides the ones it has.
+			// A card whose actions are the bell alone, or none (results list): nothing is built - a card in a
+			// list never gets children while it is bound; a reused card hides the ones it has.
 			if (_actions is not null)
 			{
 				foreach (IconButton button in _actions)
@@ -42,10 +44,10 @@ public partial class JourneyCard : ContentView
 
 		if (_actions is null)
 		{
-			_actions = [new IconButton(), new IconButton(), new IconButton(), new IconButton()];
+			_actions = [new IconButton(), new IconButton(), new IconButton()];
 
-			// Before the map button, which closes the row.
-			int at = Math.Max(0, ActionRow.Children.Count - 1);
+			// Before the bell and the map button, which close the row.
+			int at = Math.Max(0, ActionRow.Children.Count - 2);
 
 			foreach (IconButton button in _actions)
 			{
@@ -54,7 +56,7 @@ public partial class JourneyCard : ContentView
 			}
 		}
 
-		IconButton pdf = _actions[0], handOff = _actions[1], pause = _actions[2], follow = _actions[3];
+		IconButton pdf = _actions[0], handOff = _actions[1], pause = _actions[2];
 
 		pdf.Glyph = IconGlyph.Document;
 		pdf.SetBinding(IconButton.CommandProperty, static (Support.JourneyActions a) => a.PdfCommand, source: actions);
@@ -71,10 +73,6 @@ public partial class JourneyCard : ContentView
 		pause.SetBinding(IsVisibleProperty, static (Support.JourneyActions a) => a.ShowPause, source: actions);
 		pause.SetBinding(SemanticProperties.DescriptionProperty, static (Support.JourneyActions a) => a.PauseDescription, source: actions);
 
-		follow.SetBinding(IconButton.CommandProperty, static (Support.JourneyActions a) => a.FollowCommand, source: actions);
-		follow.SetBinding(IconButton.GlyphProperty, static (Support.JourneyActions a) => a.FollowGlyph, source: actions);
-		follow.SetBinding(IsVisibleProperty, static (Support.JourneyActions a) => a.CanFollow, source: actions);
-		follow.SetBinding(SemanticProperties.DescriptionProperty, static (Support.JourneyActions a) => a.FollowDescription, source: actions);
 	}
 
 	private void OnModelChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
