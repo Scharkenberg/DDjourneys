@@ -24,7 +24,7 @@ public sealed partial class LiveVehicleLayer : IDisposable
 	private readonly VehicleStreamHub _hub;
 	private readonly ConcurrentDictionary<string, LiveVehicle> _latest = new(StringComparer.Ordinal);
 	private VehicleStreamSubscription? _subscription;
-	private string? _lastJson;
+	private int? _lastSent;
 	private volatile bool _dirty;
 	private bool _disposed;
 
@@ -62,7 +62,7 @@ public sealed partial class LiveVehicleLayer : IDisposable
 	public void Reset()
 	{
 		_latest.Clear();
-		_lastJson = null;
+		_lastSent = null;
 		_dirty = false;
 	}
 
@@ -121,29 +121,43 @@ public sealed partial class LiveVehicleLayer : IDisposable
 		if (inView.Count == 0)
 		{
 			// Nothing worth showing any more: clear the layer once, then stay quiet.
-			if (_lastJson is null)
+			if (_lastSent is null)
 			{
 				return null;
 			}
 
-			_lastJson = null;
+			_lastSent = null;
 
 			return MapScene.Empty;
 		}
 
-		// The page holds the layer back below the publishing zoom: positions that stop being sent never freeze on the map.
-		MapScene scene = new() { Markers = MapScenes.FromVehicles(inView, fit: false, idPrefix: IdPrefix).Markers, Fit = false, MinZoom = MinZoom };
+		// What the layer would show, as one number (the map writes the JSON once, when the scene is sent - building
+		// it here only to compare meant writing it twice per tick).
+		var key = new HashCode();
 
-		string json = scene.ToJson(dark, MapScenes.Resolve);
+		key.Add(dark);
 
-		if (json == _lastJson)
+		foreach (LiveVehicle vehicle in inView)
+		{
+			key.Add(vehicle.Region);
+			key.Add(vehicle.Line);
+			key.Add(vehicle.Run);
+			key.Add(vehicle.Latitude);
+			key.Add(vehicle.Longitude);
+			key.Add(vehicle.Delay);
+		}
+
+		int sent = key.ToHashCode();
+
+		if (sent == _lastSent)
 		{
 			return null;
 		}
 
-		_lastJson = json;
+		_lastSent = sent;
 
-		return scene;
+		// The page holds the layer back below the publishing zoom: positions that stop being sent never freeze on the map.
+		return new() { Markers = MapScenes.FromVehicles(inView, fit: false, idPrefix: IdPrefix).Markers, Fit = false, MinZoom = MinZoom };
 	}
 
 	public void Dispose()

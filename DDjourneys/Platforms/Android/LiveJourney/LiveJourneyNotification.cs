@@ -72,6 +72,9 @@ internal static class LiveJourneyNotification
 
 	private static Notification? _last;
 
+	/// <summary>A summary of the alert stack stands (as far as this process knows).</summary>
+	private static volatile bool _summaryShown;
+
 	/// <summary>The notification most recently built for the live slot; used when the service starts.</summary>
 	public static Notification? Last
 	{
@@ -104,7 +107,12 @@ internal static class LiveJourneyNotification
 
 			Manager?.Notify(LiveNotificationId, notification);
 
-			RefreshSummary();
+			// The live notification is no alert: the stack is only looked at again while a summary stands
+			// (alerts swiped away since may have left it without children).
+			if (_summaryShown)
+			{
+				RefreshSummary();
+			}
 		}
 		catch (Java.Lang.SecurityException)
 		{
@@ -472,6 +480,7 @@ internal static class LiveJourneyNotification
 			if (children < 2)
 			{
 				manager.Cancel(SummaryNotificationId);
+				_summaryShown = false;
 
 				return;
 			}
@@ -503,6 +512,7 @@ internal static class LiveJourneyNotification
 			}
 
 			manager.Notify(SummaryNotificationId, builder.Build());
+			_summaryShown = true;
 		}
 		catch (Exception ex)
 		{

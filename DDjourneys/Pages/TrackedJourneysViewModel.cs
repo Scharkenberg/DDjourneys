@@ -232,6 +232,13 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 	private string? _focused;
 
+	/// <summary>
+	/// The rows of the last pass, by plan: a clock tick builds a row again only for a journey the clock moved
+	/// (<see cref="Reconcile"/> hands back the same object for every other one). Any other reason to rebuild
+	/// (an answer of the service, language, colours) starts from nothing.
+	/// </summary>
+	private readonly Dictionary<string, (WatchedJourney Journey, string State, TrackedRow Row)> _rows = new(StringComparer.Ordinal);
+
 	private CancellationTokenSource? _observation;
 
 	public TrackedJourneysViewModel(IJourneyTracker tracker, LegRunResolver runs, AppSettings settings, TrackingCallbackBridge bridge)
@@ -249,6 +256,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 		RefreshCommand = new AsyncCommand(RefreshAsync, null, ShowError);
 		DeleteAllCommand = new AsyncCommand(DeleteAllAsync, () => HasItems, ShowError);
+		OpenPlannerCommand = new AsyncCommand(() => TabRoots.OpenAsync(Routes.Plan));
 
 		Rebuild();
 	}
@@ -259,6 +267,9 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 	public AsyncCommand RefreshCommand { get; }
 
 	public AsyncCommand DeleteAllCommand { get; }
+
+	/// <summary>Nothing followed yet: the way to a journey that can be (the planner).</summary>
+	public AsyncCommand OpenPlannerCommand { get; }
 
 	public ObservableCollection<TrackedSection> Sections { get; } = [];
 
@@ -375,9 +386,10 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 				await Task.Delay(CourseTick, cancellationToken);
 
 				if (AppVisibility.IsShown
+					&& !IsDisposed
 					&& (_courses.Count > 0 || NeedsClock()))
 				{
-					RebuildIfAlive();
+					Rebuild(keepRows: true);
 				}
 			}
 		}
@@ -706,10 +718,15 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		}
 	}
 
-	private void Rebuild()
+	private void Rebuild(bool keepRows = false)
 	{
 		try
 		{
+			if (!keepRows)
+			{
+				_rows.Clear();
+			}
+
 			NoteProgress();
 
 			DateTimeOffset now = DateTimeOffset.UtcNow;
@@ -735,7 +752,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 				{
 					try
 					{
-						rows.Add(CreateRow(item, strings));
+						rows.Add(RowOf(item, strings));
 					}
 					catch (Exception ex)
 					{
@@ -873,6 +890,33 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			{
 				[Routes.TrackSet] = (IReadOnlyList<TrackTarget>)targets
 			});
+	}
+
+	/// <summary>The row of a journey: the one of the last pass while nothing it shows can have changed.</summary>
+	private TrackedRow RowOf(WatchedJourney journey, TrackingStrings strings)
+	{
+		// An open course follows the clock and the trip data, so it is always built again.
+		if (_courses.Contains(journey.PlanId))
+		{
+			return CreateRow(journey, strings);
+		}
+
+		// What a row shows besides the journey itself: folded or not, focus, the live choice, and the day (its label).
+		string state =
+			$"{_expanded.Contains(journey.PlanId)}|{_focused == journey.PlanId}|{_tracker.LivePlanId == journey.PlanId}|{Format.NowLocal().Date.Ticks}";
+
+		if (_rows.TryGetValue(journey.PlanId, out (WatchedJourney Journey, string State, TrackedRow Row) kept)
+			&& ReferenceEquals(kept.Journey, journey)
+			&& kept.State == state)
+		{
+			return kept.Row;
+		}
+
+		TrackedRow row = CreateRow(journey, strings);
+
+		_rows[journey.PlanId] = (journey, state, row);
+
+		return row;
 	}
 
 	private TrackedRow CreateRow(WatchedJourney journey, TrackingStrings strings)
