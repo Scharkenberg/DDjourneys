@@ -444,7 +444,6 @@ public sealed class GermanUiStrings : IUiStrings
 			"Fahrradmitnahme m\u00f6glich",
 		Depart = "Abfahrt",
 		Arrive = "Ankunft",
-		ShowMore = "Mehr anzeigen",
 		ShowFullNotice = "Den vollst\u00e4ndigen Hinweis anzeigen",
 		ShowLessNotice = "Hinweis einklappen",
 		Warning = "Warnung",

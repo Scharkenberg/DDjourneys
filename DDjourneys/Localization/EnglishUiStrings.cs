@@ -435,7 +435,6 @@ public sealed class EnglishUiStrings : IUiStrings
 		BicycleAccessible = "Bicycle accessible",
 		Depart = "depart",
 		Arrive = "arrive",
-		ShowMore = "Show more",
 		ShowFullNotice = "Show the full notice",
 		ShowLessNotice = "Show less of the notice",
 		Warning = "Warning",

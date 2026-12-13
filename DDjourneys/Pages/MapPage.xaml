@@ -33,30 +33,15 @@
 		<Border
 			x:Name="Notice"
 			Margin="12,12,12,44"
-			Padding="12,8"
+			Padding="0"
 			BackgroundColor="{DynamicResource Surface}"
-			InputTransparent="True"
 			IsVisible="False"
-			Opacity="0.95"
 			Stroke="{DynamicResource Outline}"
-			StrokeShape="RoundRectangle 16"
+			StrokeShape="RoundRectangle 6"
 			StrokeThickness="1"
 			VerticalOptions="End">
-			<Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceS}">
-				<controls:Icon
-					Glyph="Warning"
-					Size="{StaticResource IconRow}"
-					VerticalOptions="Center"
-					Color="{DynamicResource Delay}" />
-				<Label
-					x:Name="NoticeText"
-					Grid.Column="1"
-					FontSize="{DynamicResource FontCaption}"
-					LineBreakMode="TailTruncation"
-					MaxLines="5"
-					TextColor="{DynamicResource Ink}"
-					VerticalOptions="Center" />
-			</Grid>
+			<!--  The app's one notice card: all changes of the line in one card that folds as a whole  -->
+			<controls:NoticeCard x:Name="NoticeCard" />
 		</Border>
 	</Grid>
 </support:PanePage>

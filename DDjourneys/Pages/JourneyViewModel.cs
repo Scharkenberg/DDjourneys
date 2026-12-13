@@ -500,7 +500,8 @@ public sealed partial class JourneyViewModel :
 	} =
 		string.Empty;
 
-	public IReadOnlyList<NoticeRow> Notices
+	/// <summary>The journey's own notices as ONE card that folds as a whole (the timeline's rule), or null.</summary>
+	public NoticeRow? JourneyNotice
 	{
 		get;
 
@@ -510,47 +511,14 @@ public sealed partial class JourneyViewModel :
 					ref field,
 					value))
 			{
-				_allNoticesShown = false;
 				OnPropertyChanged(
 					nameof(HasNotices));
-				NotifyShownNotices();
 			}
 		}
-	} =
-		[];
+	}
 
 	public bool HasNotices =>
-		Notices.Count > 0;
-
-	/// <summary>Notices shown before "show more": two one-line cards, so a journey with many notices stays short.</summary>
-	private const int NoticesAtFirst = 2;
-
-	private bool _allNoticesShown;
-
-	public IReadOnlyList<NoticeRow> ShownNotices =>
-		_allNoticesShown || Notices.Count <= NoticesAtFirst + 1
-			? Notices
-			: (List<NoticeRow>)[.. Notices.Take(NoticesAtFirst)];
-
-	public bool HasMoreNotices =>
-		ShownNotices.Count < Notices.Count;
-
-	public string MoreNoticesText =>
-		$"{_localization.CurrentStrings.Journey.ShowMore} (+{Notices.Count - ShownNotices.Count})";
-
-	public Command ShowAllNoticesCommand =>
-		field ??= new Command(() =>
-		{
-			_allNoticesShown = true;
-			NotifyShownNotices();
-		});
-
-	private void NotifyShownNotices()
-	{
-		OnPropertyChanged(nameof(ShownNotices));
-		OnPropertyChanged(nameof(HasMoreNotices));
-		OnPropertyChanged(nameof(MoreNoticesText));
-	}
+		JourneyNotice is not null;
 
 	/// <summary>Tickets and prices the provider quotes (empty when it quotes none).</summary>
 	public IReadOnlyList<FareRow> Fares
@@ -1260,8 +1228,7 @@ public sealed partial class JourneyViewModel :
 
 		_ = BorrowFaresAsync(journey);
 
-		Notices =
-			(List<NoticeRow>)
+		List<string> notices =
 			[.. journey.Notices
 				.Where(
 					n =>
@@ -1270,24 +1237,21 @@ public sealed partial class JourneyViewModel :
 				.Distinct()
 				.Select(
 					n =>
-						new NoticeRow
-						{
-							Text =
-								WordNotice(
-									n,
-									options.Technical),
+						WordNotice(
+							n,
+							options.Technical))];
 
-							Description =
-								WordNotice(
-									n,
-									options.Technical),
-
-							Expanded =
-								options.ExpandNotices,
-
-							Technical =
-								options.Technical
-						})];
+		JourneyNotice =
+			notices.Count == 0
+				? null
+				: new NoticeRow
+				{
+					Text = notices[0],
+					Texts = notices.Count > 1 ? notices : null,
+					Description = string.Join(" ", notices),
+					Expanded = options.ExpandNotices,
+					Technical = options.Technical
+				};
 
 		Rows.Clear();
 

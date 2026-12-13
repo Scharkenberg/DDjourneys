@@ -753,37 +753,13 @@
 					StyleClass="Cancelled"
 					Text="{Binding TrackingStatus}" />
 
-				<VerticalStackLayout
+				<controls:NoticeCard
 					x:Name="NoticesBlock"
-					BindableLayout.ItemsSource="{Binding ShownNotices}"
+					Expanded="{Binding JourneyNotice.Expanded}"
 					IsVisible="{Binding HasNotices}"
-					Spacing="{DynamicResource SpaceS}">
-
-					<BindableLayout.ItemTemplate>
-						<DataTemplate x:DataType="support:NoticeRow">
-
-							<controls:NoticeCard
-								Expanded="{Binding Expanded}"
-								Technical="{Binding Technical}"
-								Text="{Binding Text}" />
-
-						</DataTemplate>
-					</BindableLayout.ItemTemplate>
-				</VerticalStackLayout>
-
-				<Border
-					support:Dense.MinHeight="{StaticResource HitButton}"
-					support:Motion.Feedback="True"
-					IsVisible="{Binding HasMoreNotices}"
-					StyleClass="ChipButton">
-					<Label
-						HorizontalOptions="Center"
-						Text="{Binding MoreNoticesText}"
-						VerticalOptions="Center" />
-					<Border.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding ShowAllNoticesCommand}" />
-					</Border.GestureRecognizers>
-				</Border>
+					Technical="{Binding JourneyNotice.Technical}"
+					Text="{Binding JourneyNotice.Text}"
+					Texts="{Binding JourneyNotice.Texts}" />
 
 			</VerticalStackLayout>
 

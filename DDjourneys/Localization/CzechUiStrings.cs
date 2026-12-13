@@ -424,7 +424,6 @@ public sealed class CzechUiStrings : IUiStrings
 		BicycleAccessible = "Přeprava kol",
 		Depart = "odjezd",
 		Arrive = "příjezd",
-		ShowMore = "Zobrazit více",
 		ShowFullNotice = "Zobrazit celé oznámení",
 		ShowLessNotice = "Zobrazit méně z oznámení",
 		Warning = "Varování",

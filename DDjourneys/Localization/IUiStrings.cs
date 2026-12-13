@@ -242,7 +242,6 @@ public sealed class JourneyStrings
 	public required string BicycleAccessible { get; init; }
 	public required string Depart { get; init; }
 	public required string Arrive { get; init; }
-	public required string ShowMore { get; init; }
 	public required string ShowFullNotice { get; init; }
 	public required string ShowLessNotice { get; init; }
 	public required string Warning { get; init; }

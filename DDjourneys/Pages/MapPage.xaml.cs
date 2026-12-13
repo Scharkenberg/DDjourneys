@@ -182,7 +182,10 @@ public partial class MapPage : PanePage, IQueryAttributable
 		if (query.TryGetValue(Routes.MapNotice, out object? note)
 			&& note is string { Length: > 0 } noticeText)
 		{
-			NoticeText.Text = noticeText;
+			string[] notes = noticeText.Split("\n\n", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+			NoticeCard.Expanded = _settings.ExpandNotices;
+			NoticeCard.Texts = notes.Length > 1 ? notes : null;
+			NoticeCard.Text = notes.Length > 0 ? notes[0] : noticeText;
 			Notice.IsVisible = true;
 		}
 		else
