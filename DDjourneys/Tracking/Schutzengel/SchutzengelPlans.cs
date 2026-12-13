@@ -8,8 +8,10 @@ namespace DDjourneys.Tracking.Schutzengel;
 
 /// <summary>
 /// The plan options object of the service (<c>planOptions</c> / <c>newOptions</c>).
-/// Periodic plans need a logged-in account, so only the fields that matter for static plans
-/// are editable here; <see cref="Type"/> and <see cref="Weekdays"/> are carried through unchanged.
+/// <see cref="Type"/> is "static" (once) or "periodic" with <see cref="Weekdays"/> as English day names
+/// ("Monday" ...); a static plan sends <c>weekdays: null</c>. DVB's site asks for a login before a plan
+/// repeats, but that check is in its page, not seen in the service calls: whether the service takes a
+/// repeating plan from an account without a login is not verified - a refusal is shown as one.
 /// </summary>
 internal sealed record SchutzengelOptions(
 	string Type,
@@ -53,7 +55,27 @@ internal sealed record SchutzengelOptions(
 		};
 
 	public WatchOptions ToWatchOptions() =>
-		new(StartActive, Math.Max(1, StartLeadSeconds / 60), Change, Problem);
+		new(StartActive, Math.Max(1, StartLeadSeconds / 60), Change, Problem, RepeatDays());
+
+	private List<DayOfWeek>? RepeatDays()
+	{
+		if (!IsPeriodic || Weekdays is null)
+		{
+			return null;
+		}
+
+		List<DayOfWeek> days = [];
+
+		foreach (string name in Weekdays)
+		{
+			if (Enum.TryParse(name, ignoreCase: true, out DayOfWeek day) && Enum.IsDefined(day) && !days.Contains(day))
+			{
+				days.Add(day);
+			}
+		}
+
+		return days.Count > 0 ? days : null;
+	}
 
 	public SchutzengelOptions With(WatchOptions options)
 	{
@@ -64,7 +86,9 @@ internal sealed record SchutzengelOptions(
 			StartActive = options.StartAlert,
 			StartLeadSeconds = Math.Max(1, options.StartLeadMinutes) * 60,
 			Change = options.ChangeAlert,
-			Problem = options.ProblemAlert
+			Problem = options.ProblemAlert,
+			Type = options.Weekdays is { Count: > 0 } ? "periodic" : "static",
+			Weekdays = options.Weekdays is { Count: > 0 } days ? (List<string>)[.. days.Select(day => day.ToString())] : null
 		};
 	}
 

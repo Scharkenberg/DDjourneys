@@ -666,6 +666,36 @@
 															</Border>
 														</FlexLayout>
 
+														<Label
+															IsVisible="{Binding HasRepeatDays}"
+															StyleClass="Section"
+															Text="{localization:Tr Tracking.Repeat}" />
+
+														<FlexLayout
+															AlignContent="Start"
+															AlignItems="Start"
+															BindableLayout.ItemsSource="{Binding RepeatDays}"
+															IsVisible="{Binding HasRepeatDays}"
+															Wrap="Wrap">
+															<BindableLayout.ItemTemplate>
+																<DataTemplate x:DataType="local:RepeatDay">
+																	<Border
+																		Margin="0,0,8,8"
+																		support:Motion.Feedback="True"
+																		support:Themed.Background="Clear"
+																		support:Themed.IsOn="{Binding IsOn}"
+																		support:Themed.OnBackground="AccentSoft"
+																		SemanticProperties.Description="{Binding Description}"
+																		StyleClass="ChipButton">
+																		<Label StyleClass="Caption" Text="{Binding Text}" />
+																		<Border.GestureRecognizers>
+																			<TapGestureRecognizer Command="{Binding ToggleCommand}" />
+																		</Border.GestureRecognizers>
+																	</Border>
+																</DataTemplate>
+															</BindableLayout.ItemTemplate>
+														</FlexLayout>
+
 														<Grid ColumnDefinitions="*,*" ColumnSpacing="{DynamicResource SpaceS}">
 
 															<Button

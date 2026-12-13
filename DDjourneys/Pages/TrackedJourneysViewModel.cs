@@ -69,6 +69,9 @@ public sealed class CourseRow
 /// <summary>One line of the message history of a followed journey: time and text.</summary>
 public sealed record HistoryRow(string Time, string Text, bool IsProblem);
 
+/// <summary>One day a followed journey can repeat on: a chip that switches it.</summary>
+public sealed record RepeatDay(string Text, string Description, bool IsOn, ICommand ToggleCommand);
+
 /// <summary>One group of the overview: all followed journeys with the same status.</summary>
 public sealed class TrackedSection(string title)
 {
@@ -135,6 +138,10 @@ public sealed class TrackedRow
 	public required bool ChangeAlertOn { get; init; }
 	public required string ProblemAlertText { get; init; }
 	public required bool ProblemAlertOn { get; init; }
+
+	/// <summary>The days the journey can repeat on (none picked = followed once); empty in a folded card.</summary>
+	public required IReadOnlyList<RepeatDay> RepeatDays { get; init; }
+	public bool HasRepeatDays => RepeatDays.Count > 0;
 	public required string StopText { get; init; }
 	public required string AccessibilityText { get; init; }
 	public required bool IsLive { get; init; }
@@ -172,7 +179,8 @@ public sealed class TrackedRow
 			DismissNoticeText, HistoryTitle,
 			string.Join('\u001e', LineParts.Select(part => $"{part.Text}|{part.IsMark}|{part.IsCurrent}|{part.Look?.Fill.ToArgbHex()}")),
 			string.Join('\u001e', Course.Select(row => $"{row.IsHeader}|{row.Text}|{row.Time}|{row.LiveTime}|{row.IsLate}|{row.IsPassed}|{row.IsCurrent}|{row.IsNext}|{row.IsWalk}|{row.IsHint}|{row.Detail}|{row.Eta}")),
-			string.Join('\u001e', History.Select(entry => $"{entry.Time}|{entry.Text}|{entry.IsProblem}")));
+			string.Join('\u001e', History.Select(entry => $"{entry.Time}|{entry.Text}|{entry.IsProblem}")),
+			string.Join('\u001e', RepeatDays.Select(day => $"{day.Text}|{day.IsOn}")));
 
 	public required ICommand ToggleExpandedCommand { get; init; }
 
@@ -605,6 +613,50 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 	private Task ChangeOptionsAsync(WatchedJourney journey, Func<WatchOptions, WatchOptions> change) =>
 		_tracker.SetOptionsAsync(journey.PlanId, change(journey.Options));
 
+	/// <summary>
+	/// Switches one day of a repeating journey. The service refuses with HTTP 400 and its reason as the
+	/// body ("maximum_periodic_reached": five repeating journeys at most); both are said as what they are.
+	/// </summary>
+	private async Task ToggleRepeatAsync(WatchedJourney journey, DayOfWeek day)
+	{
+		try
+		{
+			await ChangeOptionsAsync(journey, options => options.Toggle(day));
+		}
+		catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.BadRequest)
+		{
+			TrackingStrings strings = _localization.CurrentStrings.Tracking;
+
+			DiagnosticLog.Write($"[SCHUTZENGEL] Repeating refused: {ex.Message}");
+
+			ErrorText =
+				ex.Message.Contains("maximum_periodic_reached", StringComparison.OrdinalIgnoreCase)
+					? string.Format(CultureInfo.CurrentCulture, strings.RepeatLimit, WatchOptions.MaxRepeating)
+					: strings.RepeatRefused;
+		}
+	}
+
+	/// <summary>The day chips of an open card: the days this journey's timetable day allows.</summary>
+	private List<RepeatDay> RepeatDaysOf(WatchedJourney journey, CultureInfo culture)
+	{
+		if (journey.Departure is not { } departure)
+		{
+			return [];
+		}
+
+		IReadOnlyList<DayOfWeek>? picked = journey.Options.Weekdays;
+
+		return
+		[
+			.. WatchOptions.RepeatChoices(ProviderTime.Local(departure).DayOfWeek)
+				.Select(day => new RepeatDay(
+					culture.DateTimeFormat.GetAbbreviatedDayName(day),
+					culture.DateTimeFormat.GetDayName(day),
+					picked?.Contains(day) == true,
+					new AsyncCommand(() => ToggleRepeatAsync(journey, day), null, ShowError)))
+		];
+	}
+
 	private void ToggleCourse(WatchedJourney journey)
 	{
 		if (!_courses.Remove(journey.PlanId))
@@ -908,6 +960,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			ChangeAlertOn = options.ChangeAlert,
 			ProblemAlertText = strings.AlertProblem,
 			ProblemAlertOn = options.ProblemAlert,
+			RepeatDays = expanded ? RepeatDaysOf(journey, culture) : [],
 			StopText = strings.StopFollowing,
 			AccessibilityText = live ? $"{route}, {subtitle}, {status}, {strings.LiveBadge}" : $"{route}, {subtitle}, {status}",
 			IsLive = live,

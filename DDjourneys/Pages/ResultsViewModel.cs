@@ -3,6 +3,9 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
 using DDjourneys.Core.Models;
+using DDjourneys.Core.Providers;
+using DDjourneys.Core.Providers.Abstractions;
+using DDjourneys.Core.Tracking;
 using DDjourneys.Core.Services;
 using DDjourneys.Localization;
 using DDjourneys.Support;
@@ -36,6 +39,8 @@ public sealed partial class ResultsViewModel :
 	private readonly JourneyService _journeys;
 	private readonly AppSettings _settings;
 	private readonly LocalizationService _localization;
+	private readonly IJourneyTracker _tracker;
+	private readonly ProviderRegistry _providers;
 
 	private JourneyQuery? _query;
 	private CancellationTokenSource? _load;
@@ -47,7 +52,9 @@ public sealed partial class ResultsViewModel :
 	public ResultsViewModel(
 		JourneyService journeys,
 		AppSettings settings,
-		PlaceStore places)
+		PlaceStore places,
+		IJourneyTracker tracker,
+		ProviderRegistry providers)
 	{
 		ArgumentNullException.ThrowIfNull(
 			journeys);
@@ -61,6 +68,8 @@ public sealed partial class ResultsViewModel :
 		_journeys = journeys;
 		_settings = settings;
 		_localization = LocalizationService.Current;
+		_tracker = tracker ?? throw new ArgumentNullException(nameof(tracker));
+		_providers = providers ?? throw new ArgumentNullException(nameof(providers));
 
 		Bookmark =
 			new RouteBookmark(
@@ -79,6 +88,11 @@ public sealed partial class ResultsViewModel :
 		Subscribe(
 			() => ModeColorSet.Changed += OnModeColorSetChanged,
 			() => ModeColorSet.Changed -= OnModeColorSetChanged);
+
+		// The bell of every card follows the watchlist (followed here, on the journey page or stopped elsewhere).
+		Subscribe(
+			() => _tracker.WatchedChanged += OnWatchedChanged,
+			() => _tracker.WatchedChanged -= OnWatchedChanged);
 
 		// Simple mode switches the shape of every card on screen.
 		Subscribe(
@@ -481,7 +495,8 @@ public sealed partial class ResultsViewModel :
 						new JourneyCardModel(
 							journey)
 						{
-							Passenger = _settings.Passenger
+							Passenger = _settings.Passenger,
+							Actions = FollowActions(journey)
 						});
 				}
 				catch (Exception ex)
@@ -618,7 +633,8 @@ public sealed partial class ResultsViewModel :
 						new JourneyCardModel(
 							journey)
 						{
-							Passenger = _settings.Passenger
+							Passenger = _settings.Passenger,
+							Actions = FollowActions(journey)
 						});
 				}
 				catch (Exception ex)
@@ -776,6 +792,64 @@ public sealed partial class ResultsViewModel :
 			item.Simple = SimpleMode.Current.IsOn;
 		}
 	}
+
+	/// <summary>The bell of a result card: follow or stop following without opening the journey.</summary>
+	private JourneyActions? FollowActions(Journey journey)
+	{
+		if (!_tracker.IsAvailable || !_providers.Supports(ProviderCapabilities.Tracking))
+		{
+			return null;
+		}
+
+		var actions = new JourneyActions
+		{
+			FollowCommand =
+				new AsyncCommand(
+					() => _tracker.Find(journey) is null
+						? JourneyFollowing.FollowAsync(_tracker, journey, _query)
+						: JourneyFollowing.StopAsync(_tracker, journey),
+					null,
+					ex => ShowError?.Invoke(
+						string.Format(
+							CultureInfo.CurrentCulture,
+							_localization.CurrentStrings.Tracking.FollowFailed,
+							UserError.Text(ex, _settings.ShowTechnicalDetails)))),
+			CanFollow = true
+		};
+
+		ShowFollowState(actions, journey);
+
+		return actions;
+	}
+
+	private void ShowFollowState(JourneyActions actions, Journey journey)
+	{
+		bool followed = _tracker.Find(journey) is not null;
+
+		actions.IsFollowed = followed;
+		actions.FollowDescription =
+			followed
+				? _localization.CurrentStrings.Tracking.StopFollowing
+				: _localization.CurrentStrings.Journey.FollowJourney;
+	}
+
+	private void OnWatchedChanged(object? sender, EventArgs e) =>
+		MainThread.BeginInvokeOnMainThread(
+			() =>
+			{
+				if (IsDisposed)
+				{
+					return;
+				}
+
+				foreach (JourneyCardModel card in Items)
+				{
+					if (card.Actions is { } actions)
+					{
+						ShowFollowState(actions, card.Journey);
+					}
+				}
+			});
 
 	private void OnModeColorSetChanged(object? sender, EventArgs e) =>
 			OnLocalizationChanged(

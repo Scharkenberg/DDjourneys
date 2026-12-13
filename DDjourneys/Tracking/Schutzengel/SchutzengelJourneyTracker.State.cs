@@ -459,7 +459,10 @@ internal sealed partial class SchutzengelJourneyTracker
 							planId,
 							problem ? JourneyAlertKind.Problem : JourneyAlertKind.Change,
 							problem ? strings.NotifProblemAlertTitle : strings.NotifChangeAlertTitle,
-							notice.Text)));
+							notice.Text,
+							// The service's "change" notices announce exits and changes; the get-off alarm is the one
+							// with a sound, these arrive quietly. Problems keep the alert channel.
+							Gentle: !problem)));
 				}
 
 				entry.AlertedNotices = entry.Notices.Count;

@@ -217,6 +217,27 @@ public sealed class SchutzengelWatchlistTests
 	}
 
 	[Fact]
+	public void A_repeating_journey_round_trips_and_goes_back_to_once()
+	{
+		WatchOptions repeating = WatchOptions.Default.Toggle(DayOfWeek.Friday).Toggle(DayOfWeek.Monday);
+		SchutzengelOptions sent = SchutzengelOptions.Default.With(repeating);
+
+		Assert.Equal("periodic", sent.Type);
+		Assert.Equal(["Monday", "Friday"], sent.Weekdays);
+
+		using JsonDocument document = JsonDocument.Parse(sent.ToPayload().ToJsonString());
+
+		Assert.Equal(repeating, SchutzengelOptions.Parse(document.RootElement).ToWatchOptions());
+
+		SchutzengelOptions once = sent.With(repeating.Toggle(DayOfWeek.Monday).Toggle(DayOfWeek.Friday));
+
+		Assert.Equal("static", once.Type);
+		Assert.Null(once.Weekdays);
+		Assert.Equal([DayOfWeek.Sunday], WatchOptions.RepeatChoices(DayOfWeek.Sunday));
+		Assert.Equal(5, WatchOptions.RepeatChoices(DayOfWeek.Wednesday).Count);
+	}
+
+	[Fact]
 	public void Notices_are_chronological_and_classified()
 	{
 		using JsonDocument document =

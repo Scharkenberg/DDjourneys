@@ -388,6 +388,14 @@ internal sealed partial class SchutzengelJourneyTracker
 				&& notices.Root.ValueKind == JsonValueKind.Array)
 			{
 				entry.Notices = [.. SchutzengelNotices.Parse(notices.Root)];
+
+				if (DiagnosticLog.Enabled)
+				{
+					foreach (SchutzengelNotice notice in entry.Notices.Skip(entry.NoticeCount))
+					{
+						DiagnosticLog.Write($"[SCHUTZENGEL] Notice ({notice.Severity}) title '{notice.Title}' message '{notice.Message}'");
+					}
+				}
 				entry.NoticeCount = notices.Root.GetArrayLength();
 				entry.NoticesLoaded = true;
 			}

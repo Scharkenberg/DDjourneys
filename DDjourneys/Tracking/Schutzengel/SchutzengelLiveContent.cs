@@ -124,6 +124,14 @@ internal static class SchutzengelLiveContent
 					snapshot.IsFinalWalk
 						? snapshot.EpisodeEnd?.Effective
 						: ride?.From.Effective ?? snapshot.NextStopTime;
+				// The status chip of a live update: where to board next, when the service names a platform.
+				shortText =
+					ride is { From.Platform: { Length: > 0 } platform }
+						? string.Format(
+							CultureInfo.CurrentCulture,
+							ride.From.PlatformIsTrack ? strings.CourseTrack : strings.CoursePlatform,
+							platform)
+						: null;
 				position = snapshot.EpisodeStartPosition;
 				positionAt = now - TimeSpan.FromSeconds(Math.Max(0, snapshot.Position - snapshot.EpisodeStartPosition));
 				break;

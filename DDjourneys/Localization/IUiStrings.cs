@@ -592,6 +592,9 @@ public sealed class TrackingStrings
 	public required string AlertProblem { get; init; }
 	public required string LeadMinutes { get; init; }
 	public required string Periodic { get; init; }
+	public required string Repeat { get; init; }
+	public required string RepeatLimit { get; init; }
+	public required string RepeatRefused { get; init; }
 	public required string NextStop { get; init; }
 	public required string ArrivedAt { get; init; }
 	public required string PhasePlanned { get; init; }

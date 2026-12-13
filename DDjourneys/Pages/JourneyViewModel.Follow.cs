@@ -61,17 +61,11 @@ public sealed partial class JourneyViewModel
 			};
 	}
 
-	/// <summary>The journeys that are followed for this one: its parts when it was joined, else itself.</summary>
-	private static IReadOnlyList<Journey> PiecesOf(Journey journey) =>
-		journey.Parts is { Count: > 1 } parts
-			? parts
-			: (List<Journey>)[journey];
-
 	/// <summary>The plans of everything followed for the journey on show.</summary>
 	private List<string> FollowedPlanIds() =>
 		_journey is null
 			? []
-			: [.. PiecesOf(_journey).Select(piece => _tracker.Find(piece)?.PlanId).OfType<string>().Distinct()];
+			: JourneyFollowing.PlanIds(_tracker, _journey);
 
 	private async Task FollowJourneyAsync()
 	{
@@ -88,37 +82,7 @@ public sealed partial class JourneyViewModel
 				? _tracker.Find(original)?.PlanId
 				: null;
 
-		WatchedJourney watched = await _tracker.FollowAsync(_journey, replaces, default);
-
-		// A journey through a stop-over that was joined from two parts is followed as two plans, one per part.
-		IReadOnlyList<Journey> pieces = PiecesOf(_journey);
-
-		for (int index = 0; index < pieces.Count; index++)
-		{
-			WatchedJourney? plan = index == 0 ? watched : _tracker.Find(pieces[index]);
-
-			if (plan is null)
-			{
-				continue;
-			}
-
-			// The followed journey's map (and its vehicles) needs the rides with their boarding stops.
-			FollowedRides.Save(plan.PlanId, pieces[index]);
-
-			// A missed connection is recovered from these ends; the notification's search needs them.
-			if (pieces.Count == 1)
-			{
-				FollowedEndpoints.Save(plan.PlanId, _query?.From, _query?.To, _query?.Via);
-			}
-			else if (index == 0)
-			{
-				FollowedEndpoints.Save(plan.PlanId, _query?.From, _query?.Via, null);
-			}
-			else
-			{
-				FollowedEndpoints.Save(plan.PlanId, _query?.Via, _query?.To, null);
-			}
-		}
+		await JourneyFollowing.FollowAsync(_tracker, _journey, _query, replaces);
 
 		UpdateFollowState();
 
