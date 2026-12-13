@@ -24,7 +24,7 @@ public static class JourneyShareText
 
 		builder.AppendLine($"{model.Origin} → {model.Destination}");
 
-		var figures = new List<string>(4);
+		List<string> figures = [with(capacity: 4)];
 
 		if (model.Day.Length > 0)
 		{

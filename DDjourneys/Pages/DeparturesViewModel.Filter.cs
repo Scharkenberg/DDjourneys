@@ -72,7 +72,7 @@ public sealed partial class DeparturesViewModel
 			Lines.Select(row => (row.Line.Name, row.Line.Mode))
 				.Concat(_current.Select(departure => (departure.Line.Name, departure.Line.Mode)));
 
-		var seen = new HashSet<string>(StringComparer.Ordinal);
+		HashSet<string> seen = [with(StringComparer.Ordinal)];
 		List<LineFilterChip> chips = [];
 
 		foreach ((string name, TransitMode mode) in lines.OrderBy(line => line.Name, StringComparer.CurrentCultureIgnoreCase))

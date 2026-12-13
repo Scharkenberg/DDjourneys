@@ -191,7 +191,7 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 	private string _providerId;
 	private IReadOnlyList<Disruption> _changes = [];
 	private IReadOnlyList<NetworkBanner> _banners = [];
-	private HashSet<string> _only = new(StringComparer.Ordinal);
+	private HashSet<string> _only = [with(StringComparer.Ordinal)];
 	private CancellationTokenSource? _load;
 	private CancellationTokenSource? _build;
 	private bool _loaded;
@@ -223,7 +223,7 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 			new Command(
 				() =>
 				{
-					_only = new HashSet<string>(StringComparer.Ordinal);
+					_only = [with(StringComparer.Ordinal)];
 					OnPropertyChanged(nameof(IsLimited));
 					_ = RebuildAsync();
 				});
@@ -371,7 +371,7 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 				_providerId = providerId;
 				_changes = [];
 				_banners = [];
-				_only = new HashSet<string>(StringComparer.Ordinal);
+				_only = [with(StringComparer.Ordinal)];
 				BuildYourLines();
 
 				if (_loaded)

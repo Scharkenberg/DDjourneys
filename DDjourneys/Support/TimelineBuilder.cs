@@ -2,7 +2,8 @@ using DDjourneys.Core.Models;
 
 namespace DDjourneys.Support;
 
-public abstract record TimelineItem;
+/// <summary>One item of the timeline: closed, so a switch over the four kinds is exhaustive.</summary>
+public closed record TimelineItem;
 
 public sealed record RideItem(
 	JourneyLeg Leg) : TimelineItem;

@@ -92,7 +92,7 @@ public static class UiDiagnostics
 
 		LogFontPlatform(services, regular, semibold);
 
-		var counts = new SortedDictionary<string, int>(StringComparer.Ordinal);
+		SortedDictionary<string, int> counts = [with(StringComparer.Ordinal)];
 		var fonts = new Dictionary<string, (int Count, VisualElement Sample)>(StringComparer.Ordinal);
 		var entries = new List<Entry>();
 

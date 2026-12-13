@@ -742,7 +742,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 		bool underWay = journey.Phase == TrackingPhase.InProgress;
 		bool found = false;
-		var parts = new List<LinePart>(lines.Length * 2);
+		List<LinePart> parts = [with(capacity: lines.Length * 2)];
 
 		// The chips look as they do on the journey card: the mode of each ride, from what was stored when the journey was
 		// followed, else guessed from the line's name.

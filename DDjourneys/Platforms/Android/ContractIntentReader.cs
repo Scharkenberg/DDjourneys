@@ -35,7 +35,7 @@ internal static class ContractIntentReader
 				return null;
 			}
 
-			var bag = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+			Dictionary<string, string?> bag = [with(StringComparer.OrdinalIgnoreCase)];
 
 			if (intent.Extras is { } extras)
 			{

@@ -59,7 +59,7 @@ public static class StoredJson
 				return new StoredRead<T>([], 0, false, 0);
 			}
 
-			var result = new List<T>(items.GetArrayLength());
+			List<T> result = [with(capacity: items.GetArrayLength())];
 			int dropped = 0;
 
 			foreach (JsonElement element in items.EnumerateArray())

@@ -217,7 +217,7 @@ public static class LegAlternatives
 			Routing = routing
 		};
 
-		var seen = new HashSet<string>(StringComparer.Ordinal);
+		HashSet<string> seen = [with(StringComparer.Ordinal)];
 		var rides = new List<JourneyLeg>();
 
 		// The first answer holds a handful of connections; walking further away from the original time yields more.

@@ -1097,7 +1097,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 	{
 		QuickPicks.Clear();
 
-		var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		HashSet<string> seen = [with(StringComparer.OrdinalIgnoreCase)];
 
 		foreach (Location place in _store.Favourites.Concat(_store.Recents))
 		{

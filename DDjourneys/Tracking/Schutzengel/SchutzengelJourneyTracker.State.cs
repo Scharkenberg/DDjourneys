@@ -40,7 +40,7 @@ internal sealed partial class SchutzengelJourneyTracker
 		// The reference client lists a plan only while no other plan replaces it (trip_reference); finished
 		// plans always stay in the history.
 		// A plan counts as replaced only by ANOTHER plan that names its trip, never by itself.
-		var replacedBy = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+		Dictionary<string, List<string>> replacedBy = [with(StringComparer.Ordinal)];
 
 		foreach (WatchEntry candidate in _entries.Values)
 		{

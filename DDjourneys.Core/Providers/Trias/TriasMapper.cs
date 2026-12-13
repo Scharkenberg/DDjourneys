@@ -477,7 +477,7 @@ internal static partial class TriasMapper
 	/// </summary>
 	private static Dictionary<string, string> SituationTexts(XDocument document)
 	{
-		var texts = new Dictionary<string, string>(StringComparer.Ordinal);
+		Dictionary<string, string> texts = [with(StringComparer.Ordinal)];
 
 		foreach (XElement situation in document.Deep("PtSituation"))
 		{

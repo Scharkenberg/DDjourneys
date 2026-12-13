@@ -180,7 +180,7 @@ public static class JourneyShareImage
 
 			y += Text($"{model.Origin} → {model.Destination}", Margin, y, inner, SzTitle, fonts.Semibold, p.Ink, 2) + 6;
 
-			var figures = new List<string>(4);
+			List<string> figures = [with(capacity: 4)];
 
 			if (model.Day.Length > 0)
 			{

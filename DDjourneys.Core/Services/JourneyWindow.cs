@@ -159,7 +159,7 @@ public static class JourneyWindow
 			return new PageResult([], null);
 		}
 
-		var seen = new HashSet<string>(shown.Select(IdentityOf), StringComparer.Ordinal);
+		HashSet<string> seen = [with(StringComparer.Ordinal), .. shown.Select(IdentityOf)];
 		var found = new List<Journey>();
 		JourneyResult? failure = null;
 
@@ -245,7 +245,7 @@ public static class JourneyWindow
 				? null
 				: SortKey(previous ? ordered[0] : ordered[^1], mode);
 
-		var seen = new HashSet<string>(shown.Select(IdentityOf), StringComparer.Ordinal);
+		HashSet<string> seen = [with(StringComparer.Ordinal), .. shown.Select(IdentityOf)];
 
 		return Order(
 			Distinct(candidates).Where(
@@ -288,7 +288,7 @@ public static class JourneyWindow
 
 	private static List<Journey> Distinct(IEnumerable<Journey> journeys)
 	{
-		var seen = new HashSet<string>(StringComparer.Ordinal);
+		HashSet<string> seen = [with(StringComparer.Ordinal)];
 
 		return [.. journeys.Where(journey => seen.Add(IdentityOf(journey)))];
 	}

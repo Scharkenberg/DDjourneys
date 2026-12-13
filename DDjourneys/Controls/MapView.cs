@@ -950,7 +950,7 @@ public sealed partial class MapView : ContentView
 	{
 		try
 		{
-			var states = new Dictionary<string, bool>(StringComparer.Ordinal);
+			Dictionary<string, bool> states = [with(StringComparer.Ordinal)];
 
 			using (JsonDocument document = JsonDocument.Parse(json))
 			{

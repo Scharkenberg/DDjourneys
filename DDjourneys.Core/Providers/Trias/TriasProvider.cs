@@ -218,7 +218,7 @@ public sealed class TriasProvider :
 	{
 		int radius = Math.Clamp(radiusMeters, 100, 10_000);
 
-		var found = new Dictionary<string, Location>(StringComparer.Ordinal);
+		Dictionary<string, Location> found = [with(StringComparer.Ordinal)];
 
 		void Add(IEnumerable<Location> places)
 		{

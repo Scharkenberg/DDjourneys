@@ -17,7 +17,7 @@ public enum InlineStyle
 public sealed record MarkdownInline(string Text, InlineStyle Style = InlineStyle.None, string? Url = null);
 
 /// <summary>A block of a document.</summary>
-public abstract record MarkdownBlock;
+public closed record MarkdownBlock;
 
 /// <summary>A heading, level 1 to 6.</summary>
 public sealed record MarkdownHeading(int Level, IReadOnlyList<MarkdownInline> Content) : MarkdownBlock;

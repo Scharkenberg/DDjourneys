@@ -355,12 +355,32 @@ public sealed partial class LineFilterChip(
 	Action<LineFilterChip> toggle,
 	Action<LineFilterChip> only) : ObservableObject
 {
-	/// <summary>Own commands: a behavior in a template cannot bind through a relative source (it is no Element).</summary>
+	// Windows raises the tap on release even after a long press (Android's detector does not): the tap that ends
+	// a long press is not a toggle.
+	private long? _heldAt;
+
+	/// <summary>Own commands: rows of a list never look their page up through a relative source.</summary>
 	public Command ToggleCommand =>
-		field ??= new Command(() => toggle(this));
+		field ??= new Command(
+			() =>
+			{
+				if (_heldAt is { } heldAt && Environment.TickCount64 - heldAt < 3000)
+				{
+					_heldAt = null;
+
+					return;
+				}
+
+				toggle(this);
+			});
 
 	public Command OnlyCommand =>
-		field ??= new Command(() => only(this));
+		field ??= new Command(
+			() =>
+			{
+				_heldAt = OperatingSystem.IsWindows() ? Environment.TickCount64 : null;
+				only(this);
+			});
 
 	public string Name =>
 		name;

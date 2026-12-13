@@ -153,7 +153,7 @@ public static class LineDisruptions
 		ArgumentException.ThrowIfNullOrWhiteSpace(providerId);
 		ArgumentNullException.ThrowIfNull(ephemeralLines);
 
-		var seen = new HashSet<string>(StringComparer.Ordinal);
+		HashSet<string> seen = [with(StringComparer.Ordinal)];
 
 		foreach (string name in watched
 			.Where(line => string.Equals(line.ProviderId, providerId, StringComparison.OrdinalIgnoreCase))

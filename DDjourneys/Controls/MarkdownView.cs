@@ -95,8 +95,7 @@ public sealed partial class MarkdownView : ContentView
 			MarkdownCode code => Code(code),
 			MarkdownList list => List(list),
 			MarkdownQuote quote => Quote(quote),
-			MarkdownRule => new BoxView { StyleClass = ["Divider"], Margin = new Thickness(0, 4) },
-			_ => null
+			MarkdownRule => new BoxView { StyleClass = ["Divider"], Margin = new Thickness(0, 4) }
 		};
 
 	private Label Heading(MarkdownHeading heading)

@@ -309,7 +309,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		string? key = JourneyFingerprint.Of(journey);
 		string planId;
 
-		var effects = new List<PendingEffects>(2);
+		List<PendingEffects> effects = [with(capacity: 2)];
 
 		await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
 

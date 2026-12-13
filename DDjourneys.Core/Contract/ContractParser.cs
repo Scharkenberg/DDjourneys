@@ -76,7 +76,7 @@ public static partial class ContractParser
 			return Fail(ContractErrorCode.Malformed, $"The scheme must be '{ContractVersion.Scheme}'.");
 		}
 
-		var bag = new Dictionary<string, string?>(StringComparer.Ordinal);
+		Dictionary<string, string?> bag = [with(StringComparer.Ordinal)];
 		var warnings = new List<string>();
 
 		// "ddjourneys://plan" (host is the command) or "ddjourneys://v1/plan" (host is the version).
@@ -158,7 +158,7 @@ public static partial class ContractParser
 			return Fail(ContractErrorCode.Malformed, "Too many parameters.");
 		}
 
-		var bag = new Dictionary<string, string>(StringComparer.Ordinal);
+		Dictionary<string, string> bag = [with(StringComparer.Ordinal)];
 
 		foreach ((string rawKey, string? rawValue) in parameters)
 		{

@@ -130,7 +130,7 @@ public static class ThemeCatalog
 		string id, string name, string en, string de, bool dark, bool builtIn,
 		params string[] colours)
 	{
-		var palette = new Dictionary<string, Color>(Keys.Length);
+		Dictionary<string, Color> palette = [with(capacity: Keys.Length)];
 
 		for (int i = 0; i < Keys.Length; i++)
 		{

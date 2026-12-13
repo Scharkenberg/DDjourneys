@@ -1,12 +1,9 @@
 <support:PanePage
 	x:Class="DDjourneys.Pages.DeparturesPage"
-	xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-	xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 	xmlns:controls="clr-namespace:DDjourneys.Controls"
 	xmlns:core="clr-namespace:DDjourneys.Core.Models;assembly=DDjourneys.Core"
 	xmlns:local="clr-namespace:DDjourneys.Pages"
 	xmlns:localization="clr-namespace:DDjourneys.Localization"
-	xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
 	xmlns:support="clr-namespace:DDjourneys.Support"
 	Title="{localization:Tr Departures.Title}"
 	x:DataType="local:DeparturesViewModel">
@@ -161,17 +158,17 @@
 									<DataTemplate x:DataType="local:LineFilterChip">
 										<Border
 											StyleClass="ChipButton"
+											support:Motion.Feedback="True"
 											support:Themed.Background="Clear"
 											support:Themed.IsOn="{Binding IsSelected}"
 											support:Themed.OnBackground="AccentSoft"
 											SemanticProperties.Description="{Binding Description}"
 											SemanticProperties.Hint="{localization:Tr Departures.OnlyThisLine}">
 											<Label FontFamily="{DynamicResource FontSemibold}" Text="{Binding Name}" />
-											<Border.Behaviors>
-												<mct:TouchBehavior
-													Command="{Binding ToggleCommand}"
-													LongPressCommand="{Binding OnlyCommand}" />
-											</Border.Behaviors>
+											<Border.GestureRecognizers>
+												<TapGestureRecognizer Command="{Binding ToggleCommand}" />
+												<LongPressGestureRecognizer Command="{Binding OnlyCommand}" />
+											</Border.GestureRecognizers>
 										</Border>
 									</DataTemplate>
 								</BindableLayout.ItemTemplate>

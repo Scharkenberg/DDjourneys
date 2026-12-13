@@ -233,7 +233,7 @@ public sealed class GbfsClient(ApiClient apiClient)
 	/// <summary>Type id to kind, from form factor and propulsion.</summary>
 	internal static Dictionary<string, SharedKind> Kinds(GbfsVehicleTypes? types)
 	{
-		var kinds = new Dictionary<string, SharedKind>(StringComparer.Ordinal);
+		Dictionary<string, SharedKind> kinds = [with(StringComparer.Ordinal)];
 
 		foreach (GbfsVehicleTypeInfo type in types?.Data?.VehicleTypes ?? [])
 		{

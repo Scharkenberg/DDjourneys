@@ -8,7 +8,7 @@ namespace DDjourneys.Support;
 /// line above a stop's node, RailBottom the line below it (and the full-height
 /// line for rows that have no node).
 /// </summary>
-public abstract class TimelineRow : ObservableObject
+public closed class TimelineRow : ObservableObject
 {
 	public Color RailTop { get; init; } =
 		Colors.Transparent;

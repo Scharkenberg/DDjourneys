@@ -55,7 +55,7 @@ public static class BoardCacheList
 			capacity = 1;
 		}
 
-		var touched = new List<CachedBoard>(boards.Count + 1) { board };
+		List<CachedBoard> touched = [with(capacity: boards.Count + 1), board];
 
 		foreach (CachedBoard existing in boards)
 		{
