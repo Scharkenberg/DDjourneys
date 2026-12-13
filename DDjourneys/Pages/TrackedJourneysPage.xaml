@@ -396,40 +396,59 @@
 																		WidthRequest="3"
 																		Color="{DynamicResource Outline}" />
 
-																	<!--  Ride heading: filled while that ride is under way  -->
-																	<Border
+																	<!--  Ride heading: the line chip of the journey card (outlined in the accent while under way) and the direction pill of the journey page  -->
+																	<HorizontalStackLayout
 																		Grid.Column="2"
 																		Margin="0,8,0,4"
-																		Padding="10,3"
-																		BackgroundColor="{DynamicResource AccentSoft}"
-																		HorizontalOptions="Start"
-																		IsVisible="{Binding IsOtherRideHeader}"
-																		StrokeShape="RoundRectangle 100"
-																		StrokeThickness="0">
-																		<Label
-																			FontFamily="{DynamicResource FontSemibold}"
-																			FontSize="{DynamicResource FontCaption}"
-																			LineBreakMode="TailTruncation"
-																			Text="{Binding Text}"
-																			TextColor="{DynamicResource Accent}" />
-																	</Border>
-
-																	<Border
-																		Grid.Column="2"
-																		Margin="0,8,0,4"
-																		Padding="10,3"
-																		BackgroundColor="{DynamicResource Accent}"
-																		HorizontalOptions="Start"
-																		IsVisible="{Binding IsCurrentRideHeader}"
-																		StrokeShape="RoundRectangle 100"
-																		StrokeThickness="0">
-																		<Label
-																			FontFamily="{DynamicResource FontSemibold}"
-																			FontSize="{DynamicResource FontCaption}"
-																			LineBreakMode="TailTruncation"
-																			Text="{Binding Text}"
-																			TextColor="{DynamicResource OnAccent}" />
-																	</Border>
+																		IsVisible="{Binding IsRideHeader}"
+																		SemanticProperties.Description="{Binding Description}"
+																		Spacing="{DynamicResource SpaceS}">
+																		<Border
+																			BackgroundColor="{Binding Look.Fill}"
+																			Stroke="{Binding Look.Stroke}"
+																			StrokeDashArray="{Binding Look.Dashes}"
+																			StrokeShape="{Binding Look.Shape}"
+																			StrokeThickness="{Binding Look.StrokeThickness}"
+																			StyleClass="Chip"
+																			VerticalOptions="Center">
+																			<Label
+																				FontFamily="{DynamicResource FontSemibold}"
+																				FontSize="{DynamicResource FontCaption}"
+																				LineBreakMode="TailTruncation"
+																				MaximumWidthRequest="180"
+																				StyleClass="ChipLabel"
+																				Text="{Binding Text}"
+																				TextColor="{Binding Look.Text}" />
+																		</Border>
+																		<Border
+																			Padding="10,3"
+																			BackgroundColor="{DynamicResource AccentSoft}"
+																			IsVisible="{Binding IsOtherTowards}"
+																			StrokeShape="RoundRectangle 100"
+																			StrokeThickness="0"
+																			VerticalOptions="Center">
+																			<Label
+																				FontFamily="{DynamicResource FontSemibold}"
+																				FontSize="{DynamicResource FontCaption}"
+																				LineBreakMode="TailTruncation"
+																				Text="{Binding Towards}"
+																				TextColor="{DynamicResource Accent}" />
+																		</Border>
+																		<Border
+																			Padding="10,3"
+																			BackgroundColor="{DynamicResource Accent}"
+																			IsVisible="{Binding IsCurrentTowards}"
+																			StrokeShape="RoundRectangle 100"
+																			StrokeThickness="0"
+																			VerticalOptions="Center">
+																			<Label
+																				FontFamily="{DynamicResource FontSemibold}"
+																				FontSize="{DynamicResource FontCaption}"
+																				LineBreakMode="TailTruncation"
+																				Text="{Binding Towards}"
+																				TextColor="{DynamicResource OnAccent}" />
+																		</Border>
+																	</HorizontalStackLayout>
 
 																	<!--  B5: the plan transfers here, but this run also reaches the destination  -->
 										<Border
@@ -449,13 +468,14 @@
 												TextColor="{DynamicResource Accent}" />
 										</Border>
 
-										<!--  Walk heading: dashed outline, like the walking pill elsewhere  -->
+										<!--  Walk heading: the walk chip of the journey card - icon and minutes, the rest for screen readers  -->
 																	<Border
 																		Grid.Column="2"
 																		Margin="0,8,0,4"
 																		Padding="10,3"
 																		HorizontalOptions="Start"
 																		IsVisible="{Binding IsWalkHeader}"
+																		SemanticProperties.Description="{Binding Description}"
 																		Stroke="{DynamicResource InkMuted}"
 																		StrokeDashArray="3,2"
 																		StrokeShape="RoundRectangle 100"
@@ -468,7 +488,8 @@
 																				Color="{DynamicResource InkMuted}" />
 																			<Label
 																				FontSize="{DynamicResource FontCaption}"
-																				LineBreakMode="TailTruncation"
+																				IsVisible="{Binding HasText}"
+																				LineBreakMode="NoWrap"
 																				Text="{Binding Text}"
 																				TextColor="{DynamicResource InkMuted}"
 																				VerticalOptions="Center" />
