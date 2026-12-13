@@ -323,13 +323,17 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 		{
 			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(nameof(HasMessage));
+				MessageIsError = false;
 			}
 		}
 	} = string.Empty;
 
-	public bool HasMessage =>
-		Message.Length > 0;
+	/// <summary>The message says a load failed (the status block then offers "Try again").</summary>
+	public bool MessageIsError
+	{
+		get;
+		private set => SetProperty(ref field, value);
+	}
 
 	public void ApplyQueryAttributes(
 		IDictionary<string, object> query)
@@ -429,6 +433,7 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 
 			Message =
 				UserError.Text(ex);
+			MessageIsError = true;
 		}
 		finally
 		{

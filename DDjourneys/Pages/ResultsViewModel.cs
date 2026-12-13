@@ -205,19 +205,11 @@ public sealed partial class ResultsViewModel :
 		get;
 		private set
 		{
-			if (SetProperty(
+			SetProperty(
 				ref field,
-				value))
-			{
-				OnPropertyChanged(
-					nameof(HasStatusText));
-			}
+				value);
 		}
 	} = string.Empty;
-
-
-	public bool HasStatusText =>
-		StatusText.Length > 0;
 
 
 	public bool IsRefreshing

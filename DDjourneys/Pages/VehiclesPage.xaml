@@ -108,10 +108,7 @@
 					Text="{localization:Tr Extras.LiveStop}" />
 			</Grid>
 
-			<Label
-				HorizontalTextAlignment="Center"
-				IsVisible="{Binding HasStatus}"
-				StyleClass="Caption"
+			<controls:StatusBlock
 				Text="{Binding Status}" />
 
 			<Label

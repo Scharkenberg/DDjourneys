@@ -104,18 +104,10 @@
 
 				<controls:Skeleton IsVisible="{Binding IsLoading}" />
 
-				<Label
-					HorizontalTextAlignment="Center"
-					IsVisible="{Binding HasStatusText}"
-					StyleClass="Caption"
+				<controls:StatusBlock
+					IsError="{Binding HasError}"
+					RetryCommand="{Binding ReloadCommand}"
 					Text="{Binding StatusText}" />
-
-				<Button
-					Command="{Binding ReloadCommand}"
-					HorizontalOptions="Center"
-					IsVisible="{Binding HasError}"
-					StyleClass="Tonal"
-					Text="{localization:Tr Common.TryAgain}" />
 
 			</VerticalStackLayout>
 

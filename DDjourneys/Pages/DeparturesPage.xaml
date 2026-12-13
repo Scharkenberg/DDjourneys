@@ -126,10 +126,9 @@
 						<controls:WhenPicker Date="{Binding Date}" Time="{Binding Time}" />
 					</Border>
 
-					<Label
-						HorizontalTextAlignment="Center"
-						IsVisible="{Binding HasMessage}"
-						StyleClass="Caption"
+					<controls:StatusBlock
+						IsError="{Binding MessageIsError}"
+						RetryCommand="{Binding RefreshCommand}"
 						Text="{Binding Message}" />
 
 				<!--  Lines of the stop as filter chips: a tap toggles a line, a long press keeps only that line; the last chip shows cancelled rows  -->

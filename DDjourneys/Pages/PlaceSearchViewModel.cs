@@ -202,7 +202,6 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 		private set => SetProperty(ref field, value);
 	} = string.Empty;
 
-	public bool HasMessage => Message.Length > 0;
 	public bool HasResults => Results.Count > 0;
 	public bool HasLines => Lines.Count > 0;
 	public bool ShowRecents =>
@@ -656,7 +655,6 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 
 	private void RefreshState()
 	{
-		OnPropertyChanged(nameof(HasMessage));
 		OnPropertyChanged(nameof(HasResults));
 		OnPropertyChanged(nameof(ShowRecents));
 	}

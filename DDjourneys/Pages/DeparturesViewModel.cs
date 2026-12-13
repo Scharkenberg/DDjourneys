@@ -404,13 +404,17 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 		{
 			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(nameof(HasMessage));
+				MessageIsError = false;
 			}
 		}
 	} = string.Empty;
 
-	public bool HasMessage =>
-		Message.Length > 0;
+	/// <summary>The message says a load failed (the status block then offers "Try again").</summary>
+	public bool MessageIsError
+	{
+		get;
+		private set => SetProperty(ref field, value);
+	}
 
 	public string UpdatedText
 	{
@@ -828,6 +832,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 			{
 				Message =
 					UserError.Text(ex, _settings.ShowTechnicalDetails);
+				MessageIsError = true;
 			}
 		}
 		finally

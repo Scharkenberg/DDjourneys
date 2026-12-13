@@ -239,10 +239,17 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 		{
 			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(nameof(HasMessage));
+				MessageIsError = false;
 			}
 		}
 	} = string.Empty;
+
+	/// <summary>The message says a load failed (the status block then offers "Try again").</summary>
+	public bool MessageIsError
+	{
+		get;
+		private set => SetProperty(ref field, value);
+	}
 
 	/// <summary>"Runs Mon–Fri" when the provider names the operating days of this run.</summary>
 	public string? OperatingText
@@ -281,9 +288,6 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 
 	public bool HasStayText =>
 		!string.IsNullOrWhiteSpace(StayText);
-
-	public bool HasMessage =>
-		Message.Length > 0;
 
 	public void ApplyQueryAttributes(
 		IDictionary<string, object> query)
@@ -673,6 +677,7 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 			// The rows from the last good load stay; only the note changes.
 			Message =
 				UserError.Text(ex, _settings.ShowTechnicalDetails);
+			MessageIsError = true;
 		}
 		finally
 		{

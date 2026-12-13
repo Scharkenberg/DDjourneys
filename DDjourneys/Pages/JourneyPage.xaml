@@ -763,9 +763,9 @@
 
 			</VerticalStackLayout>
 
-			<Label
-				IsVisible="{Binding HasError}"
-				StyleClass="Cancelled"
+			<controls:StatusBlock
+				IsError="{Binding HasError}"
+				RetryCommand="{Binding RefreshCommand}"
 				Text="{Binding LoadError}" />
 
 			<Border Padding="12,12,12,0" StyleClass="Card">

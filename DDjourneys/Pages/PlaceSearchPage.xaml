@@ -75,11 +75,8 @@
 		<ScrollView Grid.Row="1">
 			<VerticalStackLayout Spacing="{DynamicResource SpaceM}">
 
-				<Label
-					Margin="0,24,0,0"
-					HorizontalTextAlignment="Center"
-					IsVisible="{Binding HasMessage}"
-					StyleClass="Caption"
+				<controls:StatusBlock
+					Margin="0,16,0,0"
 					Text="{Binding Message}" />
 
 				<!--  The line search: "11" names a line as well as a place; tapping shows its course  -->

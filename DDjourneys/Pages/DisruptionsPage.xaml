@@ -145,10 +145,9 @@
 				</Grid>
 			</Border>
 
-			<Label
-				HorizontalTextAlignment="Center"
-				IsVisible="{Binding HasMessage}"
-				StyleClass="Caption"
+			<controls:StatusBlock
+				IsError="{Binding MessageIsError}"
+				RetryCommand="{Binding RefreshCommand}"
 				Text="{Binding Message}" />
 
 			<BoxView Margin="-16,0" StyleClass="Divider" />

@@ -74,10 +74,9 @@
 					StyleClass="Delay"
 					Text="{Binding StayText}" />
 
-				<Label
-					HorizontalTextAlignment="Center"
-					IsVisible="{Binding HasMessage}"
-					StyleClass="Caption"
+				<controls:StatusBlock
+					IsError="{Binding MessageIsError}"
+					RetryCommand="{Binding RefreshCommand}"
 					Text="{Binding Message}" />
 
 				<Border Padding="0" StyleClass="Card">
