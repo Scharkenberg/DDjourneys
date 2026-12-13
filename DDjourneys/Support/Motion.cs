@@ -812,6 +812,9 @@ public static class Motion
 	/// <summary>True between a navigation starting and the target page appearing.</summary>
 	private static bool _navigating;
 
+	/// <summary>False for a navigation without a direction (a tab switch): the page only fades.</summary>
+	private static bool _sideways = true;
+
 	private static bool _anyPageShown;
 
 	/// <summary>Where the current navigation goes: forward (push) or back (pop).</summary>
@@ -843,11 +846,12 @@ public static class Motion
 	}
 
 	/// <summary>Called by the shell when a navigation starts, so entrance and exit move in the right direction.</summary>
-	public static void NavigationStarting(bool back)
+	public static void NavigationStarting(bool back, bool sideways = true)
 	{
 		NavigatingBack = back;
 		_navigating = true;
-		DiagnosticLog.Write($"[Motion] navigation starts ({(back ? "back" : "forward")})");
+		_sideways = sideways;
+		DiagnosticLog.Write($"[Motion] navigation starts ({(!sideways ? "tab" : back ? "back" : "forward")})");
 
 		// The page that comes moves in as ONE piece. Its cards do not each rise on top of that: a dozen
 		// fades and moves running beside the page's own, in the very moment the page is built, laid out and
@@ -913,7 +917,9 @@ public static class Motion
 		Density.Revalidate(page);
 		UiDiagnostics.Page(page, "appeared");
 
-		if (page.Content is not VisualElement content)
+		// A page lent to a pane has no entrance of its own (its content sits in the host's frame and moves with the
+		// panes), and it must not use up the navigation its host is about to enter with.
+		if (page is PanePage { IsLent: true } || page.Content is not VisualElement content)
 		{
 			return;
 		}
@@ -945,7 +951,7 @@ public static class Motion
 
 		// Horizontal only (Material shared axis X): a pushed page's content glides in from the right, a page returned
 		// to from the left; the first page of the app only fades. Nothing ever moves vertically.
-		double glide = initial || !navigated ? 0 : NavigatingBack ? -PageGlide : PageGlide;
+		double glide = initial || !navigated || !_sideways ? 0 : NavigatingBack ? -PageGlide : PageGlide;
 
 		DiagnosticLog.Write($"[Motion] enter {page.GetType().Name}: fade 280 ms, glide {glide:F0}, sections {sections.Length}, {(first ? "first" : "again")}");
 
@@ -960,7 +966,7 @@ public static class Motion
 		}
 	}
 
-	/// <summary>Completes once the view is attached to the window and one frame has passed (at most about half a second).</summary>
+	/// <summary>Completes once the view is attached to the window and the UI thread has caught up with building it.</summary>
 	private static async Task<string> WhenLoadedAsync(VisualElement view)
 	{
 		string how = "loaded already";
@@ -985,8 +991,23 @@ public static class Motion
 			}
 		}
 
-		await Task.Delay(16);
-		return how;
+		// Then until the UI thread answers on time twice in a row. A heavy page (the journey timeline) is measured,
+		// laid out and drawn for the first time right after it is attached; animations run on the clock, so a fade
+		// started before that work was over by the time the first frame showed - the page just popped in.
+		long settleStart = Environment.TickCount64;
+		long last = settleStart;
+		int onTime = 0;
+
+		while (onTime < 2 && last - settleStart < 700)
+		{
+			await Task.Delay(16);
+
+			long now = Environment.TickCount64;
+			onTime = now - last < 50 ? onTime + 1 : 0;
+			last = now;
+		}
+
+		return $"{how}, settled after {last - settleStart} ms";
 	}
 
 	/// <summary>How far (dp) a page's content glides in sideways on a navigation.</summary>

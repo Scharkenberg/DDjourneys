@@ -96,7 +96,20 @@ public partial class AppShell : Shell
 			bool back = e.Source is ShellNavigationSource.Pop or ShellNavigationSource.PopToRoot;
 			bool forward = e.Source is ShellNavigationSource.Push;
 
-			if (!Motion.Enabled || e.Cancelled || !(back || forward))
+			if (!Motion.Enabled || e.Cancelled)
+			{
+				return;
+			}
+
+			// A tab switch has no direction: the tab's page fades in, nothing glides and nothing is faded out
+			// (the page left stays as it is on its tab).
+			if (e.Source is ShellNavigationSource.ShellSectionChanged)
+			{
+				Motion.NavigationStarting(back: false, sideways: false);
+				return;
+			}
+
+			if (!(back || forward))
 			{
 				return;
 			}

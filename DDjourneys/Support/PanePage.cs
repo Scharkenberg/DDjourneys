@@ -64,6 +64,9 @@ public partial class PanePage : ContentPage
 
 	internal bool IsWide => _wide;
 
+	/// <summary>Shown as a pane of another page (never pushed, no window of its own).</summary>
+	internal bool IsLent => _host is not null;
+
 	/// <summary>Panes lent to this page; Back closes the deepest.</summary>
 	internal int PaneCount => _slots.Count;
 

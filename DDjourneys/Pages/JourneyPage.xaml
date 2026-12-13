@@ -191,14 +191,15 @@
 							StyleClass="Chip"
 							VerticalOptions="Center">
 
-							<support:PillScroll Fraction="0.6">
-								<Label
-									FontFamily="{DynamicResource FontSemibold}"
-									FontSize="{DynamicResource FontCaption}"
-									StyleClass="ChipLabel"
-									Text="{Binding LineText}"
-									TextColor="{Binding Look.Text}" />
-							</support:PillScroll>
+							<!--  A plain centred label (a line name is short; a long one is cut): no scroller per leg  -->
+							<Label
+								FontFamily="{DynamicResource FontSemibold}"
+								FontSize="{DynamicResource FontCaption}"
+								LineBreakMode="TailTruncation"
+								MaximumWidthRequest="180"
+								StyleClass="ChipLabel"
+								Text="{Binding LineText}"
+								TextColor="{Binding Look.Text}" />
 						</Border>
 
 						<!--  Direction: the same soft pill as a ride heading on the followed-journeys page  -->
@@ -585,9 +586,11 @@
 						IsVisible="{Binding HasWait}"
 						StyleClass="Chip">
 
-						<support:PillScroll>
-							<Label StyleClass="Caption" Text="{Binding WaitText}" />
-						</support:PillScroll>
+						<Label
+							LineBreakMode="TailTruncation"
+							StyleClass="Caption"
+							Text="{Binding WaitText}"
+							VerticalOptions="Center" />
 					</Border>
 
 					<Label
@@ -649,8 +652,8 @@
 					Margin="0,4,0,6"
 					Expanded="{Binding Expanded}"
 					Technical="{Binding Technical}"
-					Text="{Binding Text}"
-					Texts="{Binding Texts}" />
+					Texts="{Binding Texts}"
+					Text="{Binding Text}" />
 			</Grid>
 		</DataTemplate>
 
@@ -757,8 +760,8 @@
 					Expanded="{Binding JourneyNotice.Expanded}"
 					IsVisible="{Binding HasNotices}"
 					Technical="{Binding JourneyNotice.Technical}"
-					Text="{Binding JourneyNotice.Text}"
-					Texts="{Binding JourneyNotice.Texts}" />
+					Texts="{Binding JourneyNotice.Texts}"
+					Text="{Binding JourneyNotice.Text}" />
 
 			</VerticalStackLayout>
 

@@ -110,11 +110,24 @@ public sealed partial class NoticeCard : ContentView
 		object? sender,
 		System.ComponentModel.PropertyChangedEventArgs e)
 	{
-		MainThread.BeginInvokeOnMainThread(Rebuild);
+		MainThread.BeginInvokeOnMainThread(() => Rebuild(force: true));
 	}
 
-	private void Rebuild()
+	/// <summary>What the card was last built from: the bindings of one row arrive one by one, most change nothing.</summary>
+	private (IReadOnlyList<string>? Texts, string? Text, bool Expanded, bool Technical) _built;
+
+	private void Rebuild(bool force = false)
 	{
+		// Texts wins over Text, so Text only counts without them.
+		var state = (Texts, Texts is { Count: > 0 } ? null : Text, Expanded, Technical);
+
+		if (!force && _built == state)
+		{
+			return;
+		}
+
+		_built = state;
+
 		try
 		{
 			Content = Build();
@@ -334,7 +347,7 @@ public sealed partial class NoticeCard : ContentView
 	private void Toggle()
 	{
 		_toggled = !_toggled;
-		Rebuild();
+		Rebuild(force: true);
 
 		if (Content is VisualElement view)
 		{
