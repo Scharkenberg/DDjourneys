@@ -219,6 +219,15 @@ internal static class LiveJourneyNotification
 			builder.SetProgress(total, Math.Clamp(content.Position, 0, total), false);
 		}
 
+		ApplyCountdown(builder, content);
+	}
+
+	/// <summary>
+	/// The system counts down to the next event (board, get off) by itself - no update per minute. On Android 16
+	/// the same countdown is what the status bar chip of a live update shows while no short text is set.
+	/// </summary>
+	private static void ApplyCountdown(Notification.Builder builder, LiveJourneyContent content)
+	{
 		if (content.When is { } when
 			&& when > DateTimeOffset.UtcNow)
 		{
@@ -284,6 +293,12 @@ internal static class LiveJourneyNotification
 		{
 			builder.SetStyle(CreateProgressStyle(context, content));
 		}
+		else
+		{
+			builder.SetStyle(new Notification.BigTextStyle().BigText(content.Text));
+		}
+
+		ApplyCountdown(builder, content);
 	}
 
 	[System.Runtime.Versioning.SupportedOSPlatform("android36.1")]
