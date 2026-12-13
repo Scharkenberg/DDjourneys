@@ -936,8 +936,8 @@ public static class Motion
 
 		if (sections.Length > 1)
 		{
-			_ = SlideInAsync(content, glide, 280u);
-			Cascade(sections, initial ? 50 : 40, initial ? 360u : 300u, 0, page: true);
+			// The sections' wave starts together with the page's own fade, once the page is really on screen.
+			_ = SlideInAsync(content, glide, 280u, () => Cascade(sections, initial ? 50 : 40, initial ? 360u : 300u, 0, page: true));
 		}
 		else
 		{
@@ -945,10 +945,33 @@ public static class Motion
 		}
 	}
 
+	/// <summary>Completes once the view is attached to the window and one frame has passed (at most about half a second).</summary>
+	private static async Task WhenLoadedAsync(VisualElement view)
+	{
+		if (!view.IsLoaded)
+		{
+			var loaded = new TaskCompletionSource();
+			void OnLoaded(object? sender, EventArgs e) => loaded.TrySetResult();
+
+			view.Loaded += OnLoaded;
+
+			try
+			{
+				await Task.WhenAny(loaded.Task, Task.Delay(500));
+			}
+			finally
+			{
+				view.Loaded -= OnLoaded;
+			}
+		}
+
+		await Task.Delay(16);
+	}
+
 	/// <summary>How far (dp) a page's content glides in sideways on a navigation.</summary>
 	private const double PageGlide = 28;
 
-	private static async Task SlideInAsync(VisualElement content, double fromX, uint duration)
+	private static async Task SlideInAsync(VisualElement content, double fromX, uint duration, Action? alongside = null)
 	{
 		try
 		{
@@ -956,10 +979,17 @@ public static class Motion
 			content.TranslationX = fromX;
 			content.TranslationY = 0;
 
+			// A page that is heavy to build (the journey timeline) is laid out and drawn for the first time AFTER
+			// OnAppearing: a fade started at once was over before its first frame, so that page simply popped in.
+			// The entrance waits until the content is in the window, plus one frame for the first layout.
+			await WhenLoadedAsync(content);
+
 			if (content.Handler is null)
 			{
 				return;
 			}
+
+			alongside?.Invoke();
 
 			// No scale (see ExitPageAsync) and no vertical motion; a sideways glide where the navigation has a direction.
 			if (fromX == 0)

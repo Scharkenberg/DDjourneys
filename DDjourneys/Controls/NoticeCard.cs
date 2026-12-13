@@ -45,7 +45,8 @@ public sealed partial class NoticeCard : ContentView
 	/// <summary>A notice shorter than this, in one paragraph without links, is shown whole: it has nothing to fold.</summary>
 	private const int FoldableLength = 80;
 
-	private readonly HashSet<int> _toggled = [];
+	/// <summary>The passenger flipped the card away from its start state ("Expand notices").</summary>
+	private bool _toggled;
 
 	/// <summary>Several notices shown in one card (wins over <see cref="Text"/> when set).</summary>
 	public IReadOnlyList<string>? Texts
@@ -98,7 +99,7 @@ public sealed partial class NoticeCard : ContentView
 		{
 			if (propertyName is not nameof(Technical))
 			{
-				_toggled.Clear();
+				_toggled = false;
 			}
 
 			Rebuild();
@@ -140,36 +141,80 @@ public sealed partial class NoticeCard : ContentView
 
 		JourneyStrings strings = _localization.CurrentStrings.Journey;
 
-		var rows = new VerticalStackLayout { Spacing = 0 };
-		var spoken = new List<string>();
-		bool anyWarning = false;
+		var items = new List<(IReadOnlyList<NoticeBlock> Blocks, bool Warning)>();
 
-		for (int i = 0; i < texts.Count; i++)
+		foreach (string text in texts)
 		{
-			IReadOnlyList<NoticeBlock> blocks = NoticeText.Parse(texts[i], Technical);
+			IReadOnlyList<NoticeBlock> blocks = NoticeText.Parse(text, Technical);
 
-			if (blocks.Count == 0)
+			if (blocks.Count > 0)
 			{
-				continue;
+				items.Add((blocks, NoticeText.SeverityOf(text) == NoticeSeverity.Warning));
 			}
-
-			bool warning = NoticeText.SeverityOf(texts[i]) == NoticeSeverity.Warning;
-			anyWarning |= warning;
-
-			if (rows.Count > 0)
-			{
-				var divider = new BoxView { HeightRequest = 1, Margin = new Thickness(26, 0, 0, 0) };
-				divider.SetDynamicResource(BoxView.ColorProperty, "Outline");
-				rows.Add(divider);
-			}
-
-			rows.Add(ItemView(i, blocks, warning, strings));
-			spoken.Add($"{(warning ? strings.Warning : strings.Notice)}: {NoticeText.Plain(blocks)}");
 		}
 
-		if (rows.Count == 0)
+		if (items.Count == 0)
 		{
 			return null;
+		}
+
+		bool anyWarning = items.Any(item => item.Warning);
+
+		// The CARD folds, as one: folded it is one line (the first notice, "+N" for the others) and the whole card is
+		// the toggle; open it shows every notice in full and the chevron folds it again. "Expand notices" decides how
+		// it starts. Only a card with nothing more to show (one short, single-paragraph notice without links) has no fold.
+		bool foldable = items.Count > 1 || HasMore(items[0].Blocks);
+		bool open = !foldable || (Expanded != _toggled);
+
+		var rows = new VerticalStackLayout { Spacing = 0 };
+
+		if (open)
+		{
+			for (int i = 0; i < items.Count; i++)
+			{
+				if (i > 0)
+				{
+					var divider = new BoxView { HeightRequest = 1, Margin = new Thickness(26, 0, 12, 0) };
+					divider.SetDynamicResource(BoxView.ColorProperty, "Outline");
+					rows.Add(divider);
+				}
+
+				var body = new VerticalStackLayout { Spacing = 4 };
+
+				foreach (NoticeBlock block in items[i].Blocks)
+				{
+					body.Add(BlockView(block, -1));
+				}
+
+				rows.Add(ItemRow(items[i].Warning, body, i == 0 && foldable ? Chevron(false, strings) : null));
+			}
+		}
+		else
+		{
+			var line =
+				new Grid
+				{
+					ColumnDefinitions = [new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto)],
+					ColumnSpacing = 6
+				};
+
+			line.Add(TextView([new NoticeSpan(NoticeText.Plain(items[0].Blocks), null)], 1), 0);
+
+			if (items.Count > 1)
+			{
+				var more =
+					new Label
+					{
+						Text = $"+{items.Count - 1}",
+						FontSize = 14,
+						VerticalOptions = LayoutOptions.Center
+					};
+
+				more.SetDynamicResource(Label.TextColorProperty, "InkMuted");
+				line.Add(more, 1);
+			}
+
+			rows.Add(ItemRow(anyWarning, line, Chevron(true, strings)));
 		}
 
 		var bar = new BoxView { WidthRequest = 3 };
@@ -195,49 +240,41 @@ public sealed partial class NoticeCard : ContentView
 			};
 
 		card.SetDynamicResource(VisualElement.BackgroundColorProperty, "Raised");
-		SemanticProperties.SetDescription(card, string.Join(". ", spoken));
+
+		if (!open)
+		{
+			card.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(Toggle) });
+			Motion.SetFeedback(card, true);
+		}
+
+		SemanticProperties.SetDescription(
+			card,
+			string.Join(". ", items.Select(item => $"{(item.Warning ? strings.Warning : strings.Notice)}: {NoticeText.Plain(item.Blocks)}")));
 
 		return card;
 	}
 
-	/// <summary>One notice: glyph, text, and - only when there is more than one line to show - the fold.</summary>
-	private Grid ItemView(int index, IReadOnlyList<NoticeBlock> blocks, bool warning, JourneyStrings strings)
+	/// <summary>A notice with more than one line's worth: several paragraphs, a link, or a long text.</summary>
+	private static bool HasMore(IReadOnlyList<NoticeBlock> blocks) =>
+		blocks.Count > 1
+		|| NoticeText.Plain(blocks).Length > FoldableLength
+		|| blocks.Any(b => b.Spans.Any(s => s.Url is not null));
+
+	/// <summary>Glyph, content and (on the first row of a foldable card) the fold.</summary>
+	private static Grid ItemRow(bool warning, View content, View? fold)
 	{
-		string plain = NoticeText.Plain(blocks);
-
-		bool foldable =
-			blocks.Count > 1
-			|| plain.Length > FoldableLength
-			|| blocks.Any(b => b.Spans.Any(s => s.Url is not null));
-
-		// "Expand notices" decides how foldable notices start; a tap flips one.
-		bool open = !foldable || (Expanded != _toggled.Contains(index));
-		bool folded = !open;
-
-		var body = new VerticalStackLayout { Spacing = 4, Margin = new Thickness(0, 8, 0, 8) };
-
-		if (folded)
-		{
-			body.Add(TextView([new NoticeSpan(plain, null)], 1));
-		}
-		else
-		{
-			foreach (NoticeBlock block in blocks)
-			{
-				body.Add(BlockView(block, -1));
-			}
-		}
-
 		var glyph =
 			new Icon
 			{
 				Glyph = warning ? IconGlyph.Warning : IconGlyph.Info,
 				Size = 18,
 				VerticalOptions = LayoutOptions.Start,
-				Margin = new Thickness(0, 7, 0, 0)
+				Margin = new Thickness(0, 9, 0, 0)
 			};
 
 		glyph.SetDynamicResource(Icon.ColorProperty, warning ? "Delay" : "Accent");
+
+		content.Margin = new Thickness(0, 8, fold is null ? 12 : 0, 8);
 
 		var row =
 			new Grid
@@ -252,14 +289,18 @@ public sealed partial class NoticeCard : ContentView
 			};
 
 		row.Add(glyph, 0);
-		row.Add(body, 1);
+		row.Add(content, 1);
 
-		if (!foldable)
+		if (fold is not null)
 		{
-			body.Margin = new Thickness(0, 8, 12, 8);
-			return row;
+			row.Add(fold, 2);
 		}
 
+		return row;
+	}
+
+	private Grid Chevron(bool folded, JourneyStrings strings)
+	{
 		var chevron =
 			new Icon
 			{
@@ -276,31 +317,23 @@ public sealed partial class NoticeCard : ContentView
 			{
 				WidthRequest = 36,
 				MinimumHeightRequest = 32,
-				Padding = new Thickness(0, 9, 0, 0),
+				Padding = new Thickness(0, 10, 0, 0),
 				Children = { chevron }
 			};
 
 		SemanticProperties.SetDescription(toggle, folded ? strings.ShowFullNotice : strings.ShowLessNotice);
-		toggle.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(() => Toggle(index)) });
-		row.Add(toggle, 2);
-
-		if (folded)
+		// Folded, the whole card is the toggle; a second recognizer here would flip it twice.
+		if (!folded)
 		{
-			// Folded, the whole row is the toggle (open, links in the text must stay tappable).
-			row.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(() => Toggle(index)) });
-			Motion.SetFeedback(row, true);
+			toggle.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(Toggle) });
 		}
 
-		return row;
+		return toggle;
 	}
 
-	private void Toggle(int index)
+	private void Toggle()
 	{
-		if (!_toggled.Remove(index))
-		{
-			_toggled.Add(index);
-		}
-
+		_toggled = !_toggled;
 		Rebuild();
 
 		if (Content is VisualElement view)
