@@ -52,6 +52,8 @@ public static class Motion
 	private static readonly ConditionalWeakTable<ItemsView, Quiet> Lists = [];
 
 	/// <summary>The app setting, and the OS: "remove animations" always wins.</summary>
+	private static bool _settingOn = true;
+
 	public static bool Enabled
 	{
 		get => _enabled;
@@ -63,6 +65,7 @@ public static class Motion
 			}
 
 			_enabled = value;
+			DiagnosticLog.Write($"[Motion] animations {(value ? "on" : "off")} (setting {_settingOn}, system remove-animations {SystemAccessibility.ReduceMotion})");
 
 			// Whoever waits for animations to come back is woken now instead of polling.
 			Interlocked.Exchange(ref _enabledSignal, NewSignal()).TrySetResult();
@@ -128,18 +131,23 @@ public static class Motion
 	{
 		ArgumentNullException.ThrowIfNull(settings);
 
-		Enabled = settings.Animations && !SystemAccessibility.ReduceMotion;
+		void Apply()
+		{
+			_settingOn = settings.Animations;
+			Enabled = settings.Animations && !SystemAccessibility.ReduceMotion;
+		}
+
+		Apply();
 
 		settings.Changed += (_, name) =>
 		{
 			if (name == nameof(AppSettings.Animations))
 			{
-				Enabled = settings.Animations && !SystemAccessibility.ReduceMotion;
+				Apply();
 			}
 		};
 
-		SystemAccessibility.Changed += (_, _) =>
-			Enabled = settings.Animations && !SystemAccessibility.ReduceMotion;
+		SystemAccessibility.Changed += (_, _) => Apply();
 	}
 
 	// ---------------------------------------------------------------- attached properties
@@ -839,6 +847,7 @@ public static class Motion
 	{
 		NavigatingBack = back;
 		_navigating = true;
+		DiagnosticLog.Write($"[Motion] navigation starts ({(back ? "back" : "forward")})");
 
 		// The page that comes moves in as ONE piece. Its cards do not each rise on top of that: a dozen
 		// fades and moves running beside the page's own, in the very moment the page is built, laid out and
@@ -858,8 +867,11 @@ public static class Motion
 
 		if (!Enabled || page.Content is not VisualElement content || page.Handler is null)
 		{
+			DiagnosticLog.Write($"[Motion] exit {page.GetType().Name}: none ({(Enabled ? "no content or handler" : "animations off")})");
 			return;
 		}
+
+		DiagnosticLog.Write($"[Motion] exit {page.GetType().Name} {(back ? "back" : "forward")}: fade 120 ms");
 
 		try
 		{
@@ -869,7 +881,7 @@ public static class Motion
 		}
 		catch (Exception ex)
 		{
-			DiagnosticLog.Write($"Page exit skipped: {ex.Message}");
+			DiagnosticLog.Write($"[Motion] exit skipped: {ex.Message}");
 		}
 	}
 
@@ -917,6 +929,7 @@ public static class Motion
 
 		if (!Enabled || !(first || navigated))
 		{
+			DiagnosticLog.Write($"[Motion] enter {page.GetType().Name}: at once ({(!Enabled ? "animations off" : "no navigation")})");
 			Restore(page);
 			return;
 		}
@@ -934,6 +947,8 @@ public static class Motion
 		// to from the left; the first page of the app only fades. Nothing ever moves vertically.
 		double glide = initial || !navigated ? 0 : NavigatingBack ? -PageGlide : PageGlide;
 
+		DiagnosticLog.Write($"[Motion] enter {page.GetType().Name}: fade 280 ms, glide {glide:F0}, sections {sections.Length}, {(first ? "first" : "again")}");
+
 		if (sections.Length > 1)
 		{
 			// The sections' wave starts together with the page's own fade, once the page is really on screen.
@@ -946,8 +961,10 @@ public static class Motion
 	}
 
 	/// <summary>Completes once the view is attached to the window and one frame has passed (at most about half a second).</summary>
-	private static async Task WhenLoadedAsync(VisualElement view)
+	private static async Task<string> WhenLoadedAsync(VisualElement view)
 	{
+		string how = "loaded already";
+
 		if (!view.IsLoaded)
 		{
 			var loaded = new TaskCompletionSource();
@@ -957,7 +974,10 @@ public static class Motion
 
 			try
 			{
-				await Task.WhenAny(loaded.Task, Task.Delay(500));
+				long start = Environment.TickCount64;
+				how = await Task.WhenAny(loaded.Task, Task.Delay(500)) == loaded.Task
+					? $"loaded after {Environment.TickCount64 - start} ms"
+					: "not loaded after 500 ms (started anyway)";
 			}
 			finally
 			{
@@ -966,6 +986,7 @@ public static class Motion
 		}
 
 		await Task.Delay(16);
+		return how;
 	}
 
 	/// <summary>How far (dp) a page's content glides in sideways on a navigation.</summary>
@@ -982,12 +1003,15 @@ public static class Motion
 			// A page that is heavy to build (the journey timeline) is laid out and drawn for the first time AFTER
 			// OnAppearing: a fade started at once was over before its first frame, so that page simply popped in.
 			// The entrance waits until the content is in the window, plus one frame for the first layout.
-			await WhenLoadedAsync(content);
+			string how = await WhenLoadedAsync(content);
 
 			if (content.Handler is null)
 			{
+				DiagnosticLog.Write($"[Motion] entrance dropped: the page left before it was on screen ({how})");
 				return;
 			}
+
+			DiagnosticLog.Write($"[Motion] entrance starts: {how}");
 
 			alongside?.Invoke();
 
@@ -1005,7 +1029,7 @@ public static class Motion
 		}
 		catch (Exception ex)
 		{
-			DiagnosticLog.Write($"Page entrance skipped: {ex.Message}");
+			DiagnosticLog.Write($"[Motion] entrance skipped: {ex.Message}");
 		}
 		finally
 		{
