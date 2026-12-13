@@ -73,7 +73,9 @@
 	<AndroidUseAapt2>True</AndroidUseAapt2>
 	<AndroidEnableMultiDex>True</AndroidEnableMultiDex>
 	<AndroidDexTool>d8</AndroidDexTool>
-	<AndroidLinkTool>r8</AndroidLinkTool>
+	<!-- R8 only for Release: there the trimmed assemblies give R8 its keep rules for every Java type the app uses. A
+	     Debug build is not trimmed, gets none, and R8 stripped MAUI's and Material's Java classes (the start died). -->
+	<AndroidLinkTool Condition="'$(Configuration)'=='Release'">r8</AndroidLinkTool>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(TargetFramework)'=='net11.0-android'">
