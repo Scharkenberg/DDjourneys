@@ -462,7 +462,10 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 
 		try
 		{
-			await Task.Delay(SearchDelay, cancel.Token);
+			if (!await Quietly.DelayAsync(SearchDelay, cancel.Token))
+			{
+				return;
+			}
 
 			Searching.IsVisible = true;
 			Searching.IsRunning = true;
@@ -637,11 +640,7 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 
 		_save = cancel;
 
-		try
-		{
-			await Task.Delay(SaveDelay, cancel.Token);
-		}
-		catch (OperationCanceledException)
+		if (!await Quietly.DelayAsync(SaveDelay, cancel.Token))
 		{
 			return;
 		}

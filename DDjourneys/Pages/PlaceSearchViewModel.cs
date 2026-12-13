@@ -373,8 +373,12 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 			}
 			else
 			{
-				// Cancelled by the next keystroke; only the last text of a burst reaches the endpoint.
-				await Task.Delay(Debounce, token);
+				// Cancelled by the next keystroke; only the last text of a burst reaches the endpoint. A cancelled
+				// wait ends quietly (no exception per keystroke).
+				if (!await Quietly.DelayAsync(Debounce, token))
+				{
+					return;
+				}
 
 				IsSearching = true;
 

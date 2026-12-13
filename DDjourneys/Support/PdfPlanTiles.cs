@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Collections.Concurrent;
 using DDjourneys.Core.Diagnostics;
+using DDjourneys.Core.Services;
 using SkiaSharp;
 
 namespace DDjourneys.Support;
@@ -177,7 +178,10 @@ public sealed partial class PdfPlanTiles : IPlanTiles
 		try
 		{
 			// What is on screen first.
-			await Task.Delay(TimeSpan.FromSeconds(2), _life.Token).ConfigureAwait(false);
+			if (!await Quietly.DelayAsync(TimeSpan.FromSeconds(2), _life.Token).ConfigureAwait(false))
+			{
+				return;
+			}
 
 			for (int level = 0; level <= deepest; level++)
 			{
@@ -190,7 +194,10 @@ public sealed partial class PdfPlanTiles : IPlanTiles
 				{
 					for (int x = 0; x < columns; x++)
 					{
-						_life.Token.ThrowIfCancellationRequested();
+						if (_life.Token.IsCancellationRequested)
+						{
+							return;
+						}
 
 						var tile = new PlanTile(level, x, y, ratio);
 						string file = Path.Combine(_directory, $"{level}_{x}_{y}@{ratio}.png");

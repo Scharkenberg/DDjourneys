@@ -499,7 +499,10 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 		{
 			if (debounce)
 			{
-				await Task.Delay(250, cts.Token);
+				if (!await Quietly.DelayAsync(TimeSpan.FromMilliseconds(250), cts.Token))
+				{
+					return;
+				}
 			}
 
 			string[] names =
@@ -539,7 +542,10 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 
 			for (int i = 0; i < entries.Length; i += BatchSize)
 			{
-				cts.Token.ThrowIfCancellationRequested();
+				if (cts.Token.IsCancellationRequested)
+				{
+					return;
+				}
 
 				foreach (DisruptionRow row in entries.Skip(i).Take(BatchSize))
 				{
@@ -548,7 +554,10 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 
 				if (i + BatchSize < entries.Length)
 				{
-					await Task.Delay(16, cts.Token);
+					if (!await Quietly.DelayAsync(TimeSpan.FromMilliseconds(16), cts.Token))
+					{
+						return;
+					}
 				}
 			}
 

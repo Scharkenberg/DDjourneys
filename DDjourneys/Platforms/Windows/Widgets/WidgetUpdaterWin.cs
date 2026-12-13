@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using DDjourneys.Core.Diagnostics;
+using DDjourneys.Core.Services;
 using DDjourneys.Core.Widgets;
 using DDjourneys.Localization;
 using DDjourneys.Platforms.Windows.LiveJourney;
@@ -220,11 +221,7 @@ public static class WidgetUpdaterWin
 	{
 		while (!cancellation.IsCancellationRequested)
 		{
-			try
-			{
-				await Task.Delay(Cycle, cancellation).ConfigureAwait(false);
-			}
-			catch (OperationCanceledException)
+			if (!await Quietly.DelayAsync(Cycle, cancellation).ConfigureAwait(false))
 			{
 				return;
 			}
@@ -236,11 +233,7 @@ public static class WidgetUpdaterWin
 			{
 				await RefreshAsync(id).ConfigureAwait(false);
 
-				try
-				{
-					await Task.Delay(TimeSpan.FromSeconds(1), cancellation).ConfigureAwait(false);
-				}
-				catch (OperationCanceledException)
+				if (!await Quietly.DelayAsync(TimeSpan.FromSeconds(1), cancellation).ConfigureAwait(false))
 				{
 					return;
 				}
@@ -253,11 +246,7 @@ public static class WidgetUpdaterWin
 	{
 		while (!cancellation.IsCancellationRequested)
 		{
-			try
-			{
-				await Task.Delay(TimeSpan.FromSeconds(61 - DateTimeOffset.Now.Second), cancellation).ConfigureAwait(false);
-			}
-			catch (OperationCanceledException)
+			if (!await Quietly.DelayAsync(TimeSpan.FromSeconds(61 - DateTimeOffset.Now.Second), cancellation).ConfigureAwait(false))
 			{
 				return;
 			}

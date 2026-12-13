@@ -217,11 +217,7 @@ public sealed class VehicleStreamHub : IDisposable
 
 			failures = delivered ? 0 : failures + 1;
 
-			try
-			{
-				await Task.Delay(ReconnectPauses[Math.Min(failures, ReconnectPauses.Length - 1)], token);
-			}
-			catch (OperationCanceledException)
+			if (!await Quietly.DelayAsync(ReconnectPauses[Math.Min(failures, ReconnectPauses.Length - 1)], token))
 			{
 				break;
 			}

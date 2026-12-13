@@ -1067,7 +1067,10 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 					DiagnosticLog.Write($"[Live] the device position failed: {ex.Message}");
 				}
 
-				await Task.Delay(TimeSpan.FromSeconds(20), cancellationToken);
+				if (!await Quietly.DelayAsync(TimeSpan.FromSeconds(20), cancellationToken))
+				{
+					return;
+				}
 			}
 		}
 		catch (OperationCanceledException)

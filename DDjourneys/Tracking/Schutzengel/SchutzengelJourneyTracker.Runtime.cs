@@ -122,7 +122,10 @@ internal sealed partial class SchutzengelJourneyTracker
 					}
 				}
 
-				await Task.Delay(RenderInterval, cancellationToken).ConfigureAwait(false);
+				if (!await Quietly.DelayAsync(RenderInterval, cancellationToken).ConfigureAwait(false))
+				{
+					return;
+				}
 			}
 		}
 		catch (OperationCanceledException)

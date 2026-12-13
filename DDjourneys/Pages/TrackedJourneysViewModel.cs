@@ -383,7 +383,10 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		{
 			while (!cancellationToken.IsCancellationRequested)
 			{
-				await Task.Delay(CourseTick, cancellationToken);
+				if (!await Quietly.DelayAsync(CourseTick, cancellationToken))
+				{
+					return;
+				}
 
 				if (AppVisibility.IsShown
 					&& !IsDisposed
@@ -432,7 +435,10 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 				NotificationsBlocked = !await _tracker.CanNotifyAsync(cancellationToken);
 
-				await Task.Delay(NextRefreshDelay(), cancellationToken);
+				if (!await Quietly.DelayAsync(NextRefreshDelay(), cancellationToken))
+				{
+					return;
+				}
 			}
 		}
 		catch (OperationCanceledException)

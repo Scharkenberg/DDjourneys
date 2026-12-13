@@ -376,11 +376,7 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 
 	private async Task WatchAsync(CancellationTokenSource watch)
 	{
-		try
-		{
-			await Task.Delay(WatchPlan, watch.Token);
-		}
-		catch (TaskCanceledException)
+		if (!await Quietly.DelayAsync(WatchPlan, watch.Token))
 		{
 			return;
 		}
@@ -826,14 +822,9 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 			return;
 		}
 
-		try
+		if (await Quietly.DelayAsync(ToastTime, cancel.Token))
 		{
-			await Task.Delay(ToastTime, cancel.Token);
-
 			Toast.IsVisible = false;
-		}
-		catch (OperationCanceledException)
-		{
 		}
 	}
 

@@ -165,9 +165,8 @@ internal sealed class PlacePickerDialog
 	{
 		try
 		{
-			await Task.Delay(Debounce, token).ConfigureAwait(false);
-
-			if (_locations is null)
+			if (!await Quietly.DelayAsync(Debounce, token).ConfigureAwait(false)
+				|| _locations is null)
 			{
 				return;
 			}
