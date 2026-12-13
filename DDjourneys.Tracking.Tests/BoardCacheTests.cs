@@ -202,8 +202,8 @@ public sealed class BoardCacheTests
 		string english = new EnglishUiStrings().Departures.CachedBoard;
 		string german = new GermanUiStrings().Departures.CachedBoard;
 
-		Assert.StartsWith("The departures could not be loaded", english, StringComparison.Ordinal);
-		Assert.StartsWith("Die Abfahrten konnten nicht geladen werden", german, StringComparison.Ordinal);
+		Assert.StartsWith("Offline", english, StringComparison.Ordinal);
+		Assert.StartsWith("Offline", german, StringComparison.Ordinal);
 		Assert.Contains("as of {0}", english, StringComparison.Ordinal);
 		Assert.Contains("{0}", german, StringComparison.Ordinal);
 

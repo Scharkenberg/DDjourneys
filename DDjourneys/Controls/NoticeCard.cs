@@ -150,7 +150,7 @@ public sealed partial class NoticeCard : ContentView
 		IReadOnlyList<string> texts =
 			Texts is { Count: > 0 } many
 				? many
-				: string.IsNullOrWhiteSpace(Text) ? [] : [Text];
+				: string.IsNullOrWhiteSpace(Text) ? (string[])[] : (string[])[Text];
 
 		JourneyStrings strings = _localization.CurrentStrings.Journey;
 
@@ -211,7 +211,7 @@ public sealed partial class NoticeCard : ContentView
 					ColumnSpacing = 6
 				};
 
-			line.Add(TextView([new NoticeSpan(NoticeText.Plain(items[0].Blocks), null)], 1), 0);
+			line.Add(TextView((NoticeSpan[])[new NoticeSpan(NoticeText.Plain(items[0].Blocks), null)], 1), 0);
 
 			if (items.Count > 1)
 			{
