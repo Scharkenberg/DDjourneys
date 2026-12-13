@@ -415,9 +415,9 @@ public sealed class GermanUiStrings : IUiStrings
 		OneStop = "1 Halt",
 		MultipleStops = "{0} Halte",
 		To = "nach",
-		ContinueFrom = "weiter ab",
+		ContinueFrom = "ab",
 		ImmediateChange = "Sofortiger Umstieg",
-		ToChange = "zum Umsteigen",
+		ToChange = "Puffer",
 		WalkAbout = "Etwa zu Fu\u00df",
 		BetweenStops = "zwischen Haltestellen",
 		ConnectionMayBeMissed =

@@ -835,8 +835,7 @@ public static class TimelineRowFactory
 					string.IsNullOrWhiteSpace(
 						leg.Line?.Destination)
 						? null
-						: $"{strings.To} " +
-							$"{leg.Line!.Destination}",
+						: $"\u2192 {leg.Line!.Destination}",
 
 				DurationText =
 					Format.Duration(
@@ -1226,12 +1225,11 @@ public static class TimelineRowFactory
 									$"{strings.ToChange}"
 							: null,
 
+					// Terse: the chip's walk icon says what the minutes are.
 					WalkText =
 						options.ShowWalking
 						&& boundary.WalkTime is { } walk
-							? $"{strings.WalkAbout} " +
-								$"{Format.Duration(walk)} " +
-								$"{strings.BetweenStops}"
+							? Format.Duration(walk)
 							: null,
 
 					// A change that cannot be made says so instead of "may be missed".
@@ -1714,15 +1712,16 @@ public static class TimelineRowFactory
 		string? label =
 			kind switch
 			{
+				// Short forms ("Pl. 4", "Tr. 9"): the timeline is read at a glance, not as prose.
 				PlatformKind.Platform =>
-					strings.Platform,
+					strings.PlatformShort,
 
 				PlatformKind.Railtrack =>
-					strings.Track,
+					strings.TrackShort,
 
 				_ =>
 					platform.Length <= 3
-						? $"{strings.Platform}/{strings.Track}"
+						? strings.PlatformShort
 						: null
 			};
 
