@@ -221,8 +221,6 @@ public sealed class JourneyStrings
 	public required string ContinueFrom { get; init; }
 	public required string ImmediateChange { get; init; }
 	public required string ToChange { get; init; }
-	public required string WalkAbout { get; init; }
-	public required string BetweenStops { get; init; }
 	public required string ConnectionMayBeMissed { get; init; }
 
 	public required string ConnectionGuaranteed { get; init; }
@@ -245,7 +243,6 @@ public sealed class JourneyStrings
 	public required string Depart { get; init; }
 	public required string Arrive { get; init; }
 	public required string ShowMore { get; init; }
-	public required string ShowLess { get; init; }
 	public required string ShowFullNotice { get; init; }
 	public required string ShowLessNotice { get; init; }
 	public required string Warning { get; init; }

@@ -420,8 +420,6 @@ public sealed class GermanUiStrings : IUiStrings
 		ContinueFrom = "ab",
 		ImmediateChange = "Sofortiger Umstieg",
 		ToChange = "Puffer",
-		WalkAbout = "Etwa zu Fu\u00df",
-		BetweenStops = "zwischen Haltestellen",
 		ConnectionMayBeMissed =
 			"Anschluss kann verpasst werden",
 		NotPossible = "Nicht m\u00f6glich",
@@ -447,7 +445,6 @@ public sealed class GermanUiStrings : IUiStrings
 		Depart = "Abfahrt",
 		Arrive = "Ankunft",
 		ShowMore = "Mehr anzeigen",
-		ShowLess = "Weniger anzeigen",
 		ShowFullNotice = "Den vollst\u00e4ndigen Hinweis anzeigen",
 		ShowLessNotice = "Hinweis einklappen",
 		Warning = "Warnung",
