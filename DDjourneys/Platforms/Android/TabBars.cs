@@ -55,6 +55,12 @@ internal static class TabBars
 			return;
 		}
 
+		// Only the phone has tabs: elsewhere the search would walk the whole window after every navigation.
+		if (DeviceInfo.Current.Idiom != DeviceIdiom.Phone)
+		{
+			return;
+		}
+
 		try
 		{
 			// The bar is found once and kept while it stays in the window: this runs after every navigation now.

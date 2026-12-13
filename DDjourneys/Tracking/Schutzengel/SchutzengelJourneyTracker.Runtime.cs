@@ -80,7 +80,10 @@ internal sealed partial class SchutzengelJourneyTracker
 
 					if (local >= nextSync)
 					{
-						nextSync = local + SyncInterval;
+						// Calm (journeys only waiting): seldom, but back at the normal rate the moment calm ends.
+						DateTimeOffset normal = local + SyncInterval;
+						DateTimeOffset calm = local + CalmSyncInterval;
+						nextSync = _calmUntil <= normal ? normal : _calmUntil < calm ? _calmUntil : calm;
 
 						try
 						{

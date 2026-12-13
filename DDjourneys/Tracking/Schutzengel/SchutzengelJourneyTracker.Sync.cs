@@ -123,6 +123,7 @@ internal sealed partial class SchutzengelJourneyTracker
 
 		if (planId is not { Length: > 0 }
 			|| !_entries.TryGetValue(planId, out WatchEntry? entry)
+			|| entry.Status != WatchStatus.Active // a journey that only waits shows no disruption line
 			|| entry.Summary?.Lines is not { Count: > 0 } lines)
 		{
 			return;

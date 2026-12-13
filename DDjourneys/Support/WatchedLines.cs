@@ -31,11 +31,14 @@ public static class WatchedLines
 	public static event EventHandler? Changed;
 
 	/// <summary>All watched lines, of every provider.</summary>
+	private static IReadOnlyList<WatchedLine>? _list;
+
 	public static IReadOnlyList<WatchedLine> Load()
 	{
 		try
 		{
-			return WatchedLineList.Parse(Preferences.Default.Get(ListKey, string.Empty));
+			// Kept until the next toggle (the one writer): a list of line rows asks once per row.
+			return _list ??= WatchedLineList.Parse(Preferences.Default.Get(ListKey, string.Empty));
 		}
 		catch (Exception ex)
 		{
@@ -67,6 +70,7 @@ public static class WatchedLines
 			Preferences.Default.Set(
 				ListKey,
 				WatchedLineList.Write(WatchedLineList.With(Load(), providerId, lineName, watched)));
+			_list = null;
 		}
 		catch (Exception ex)
 		{

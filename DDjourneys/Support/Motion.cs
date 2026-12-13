@@ -79,38 +79,50 @@ public static class Motion
 		new(TaskCreationOptions.RunContinuationsAsynchronously);
 
 	/// <summary>
-	/// Waits until a looping animation has a reason to run again: animations are switched on, or a long pause has
-	/// passed (so a view that was removed meanwhile is not held alive for ever).
+	/// Waits until a looping animation may have a reason to run again: animations were switched on, the view was
+	/// shown, hidden, loaded or unloaded, the shell navigated (its page may be in front again) - or half a minute
+	/// passed, so a view that went away quietly is not held for ever. No polling: a hidden skeleton or "in progress"
+	/// label used to wake the app every 1.5 s for as long as its page existed, in the background too.
 	/// </summary>
-	internal static async Task WaitUntilWorthAnimatingAsync()
+	internal static async Task WaitUntilWorthAnimatingAsync(VisualElement view)
 	{
-		if (!Enabled)
+		var wake = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		Shell? shell = Shell.Current;
+
+		void Woke(object? sender, EventArgs e) => wake.TrySetResult();
+
+		void Changed(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
 		{
-			TaskCompletionSource signal = _enabledSignal;
-
-			if (!Enabled)
+			if (e.PropertyName == VisualElement.IsVisibleProperty.PropertyName)
 			{
-				try
-				{
-					await signal.Task.WaitAsync(TimeSpan.FromSeconds(30));
-				}
-				catch (TimeoutException)
-				{
-					// The pause is over: the caller looks again.
-				}
+				wake.TrySetResult();
 			}
-
-			return;
 		}
 
-		// Off screen, or on a page that is under another one: nothing to animate, check again later.
-		await Task.Delay(1500);
+		view.PropertyChanged += Changed;
+		view.Loaded += Woke;
+		view.Unloaded += Woke;
+		shell?.Navigated += Woke;
+		AppVisibility.Changed += Woke;
+
+		try
+		{
+			await Task.WhenAny(wake.Task, _enabledSignal.Task, Task.Delay(TimeSpan.FromSeconds(30)));
+		}
+		finally
+		{
+			view.PropertyChanged -= Changed;
+			view.Loaded -= Woke;
+			view.Unloaded -= Woke;
+			shell?.Navigated -= Woke;
+			AppVisibility.Changed -= Woke;
+		}
 	}
 
 	/// <summary>False for a view that is hidden, not loaded, or on a page that is not the one the user sees.</summary>
 	internal static bool IsShowing(VisualElement view)
 	{
-		if (!view.IsVisible || !view.IsLoaded)
+		if (!view.IsVisible || !view.IsLoaded || !AppVisibility.IsShown)
 		{
 			return false;
 		}
@@ -673,7 +685,7 @@ public static class Motion
 			{
 				if (!Enabled || !IsShowing(view))
 				{
-					await WaitUntilWorthAnimatingAsync();
+					await WaitUntilWorthAnimatingAsync(view);
 					continue;
 				}
 

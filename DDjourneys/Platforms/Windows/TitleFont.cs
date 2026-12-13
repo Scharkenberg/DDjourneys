@@ -74,7 +74,7 @@ internal static class TitleFont
 			return;
 		}
 
-		border.VerticalAlignment = VerticalAlignment.Center;
+		border.VerticalAlignment = Microsoft.UI.Xaml.VerticalAlignment.Center;
 
 		if (Centred.TryAdd(border, border))
 		{
@@ -82,9 +82,9 @@ internal static class TitleFont
 				FrameworkElement.VerticalAlignmentProperty,
 				static (sender, _) =>
 				{
-					if (sender is FrameworkElement { VerticalAlignment: not VerticalAlignment.Center } moved)
+					if (sender is FrameworkElement { VerticalAlignment: not Microsoft.UI.Xaml.VerticalAlignment.Center } moved)
 					{
-						moved.VerticalAlignment = VerticalAlignment.Center;
+						moved.VerticalAlignment = Microsoft.UI.Xaml.VerticalAlignment.Center;
 					}
 				});
 		}

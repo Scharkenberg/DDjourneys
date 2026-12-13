@@ -283,12 +283,22 @@ public final class DdNativeMap extends FrameLayout {
 		super.onDetachedFromWindow();
 	}
 
+	/** A map nobody sees (a hidden tab, a hidden ancestor) is stopped like one in the background: no render thread. */
+	private boolean shown = true;
+
+	@Override
+	public void onVisibilityAggregated(boolean isVisible) {
+		super.onVisibilityAggregated(isVisible);
+		shown = isVisible;
+		syncLifecycle();
+	}
+
 	private void syncLifecycle() {
 		if (mapView == null || destroyed) {
 			return;
 		}
 
-		if (isAttachedToWindow() && activityStarted) {
+		if (isAttachedToWindow() && activityStarted && shown) {
 			if (!started) {
 				mapView.onStart();
 				started = true;

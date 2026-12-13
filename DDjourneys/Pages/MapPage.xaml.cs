@@ -78,6 +78,9 @@ public partial class MapPage : PanePage, IQueryAttributable
 	private readonly Dictionary<string, Location> _stops = [];
 	private MapScene _scene = MapScene.Empty;
 	private CancellationTokenSource? _load;
+
+	/// <summary>The area the stops layer was last loaded for (centre, radius in metres); null: ask again.</summary>
+	private (double Latitude, double Longitude, double Radius)? _stopsCover;
 	private string? _target;
 	private bool _isFrom;
 	private bool _pick;
@@ -345,28 +348,53 @@ public partial class MapPage : PanePage, IQueryAttributable
 			_ = SendBikesAsync();
 		}
 
-		_load?.Cancel();
-
 		if (viewport.Zoom < MinStopZoom)
 		{
+			_load?.Cancel();
 			_stops.Clear();
+			_stopsCover = null;
 			await Map.SetLayerAsync(StopsLayer, MapScene.Empty);
 
+			return;
+		}
+
+		// A request still under way was for another view; what is shown stays valid for its own area.
+		_load?.Cancel();
+
+		double radius = viewport.RadiusMeters();
+
+		// A view inside the area the stops were last asked for shows them already: zooming in and short pans
+		// ask nothing (every pan used to be one request and one re-sent layer).
+		if (_stopsCover is { } cover
+			&& GeoMath.DistanceMeters(cover.Latitude, cover.Longitude, viewport.Latitude, viewport.Longitude) + radius <= cover.Radius)
+		{
 			return;
 		}
 
 		var cancel = new CancellationTokenSource();
 		_load = cancel;
 
+		// Somewhat more than the view, so the next short pan is covered - but never across the 2000 m up to which a
+		// TRIAS server answers one area query (beyond it the view is covered by many position queries).
+		double asked = radius * 1.3;
+
+		if (radius <= 2000 && asked > 2000)
+		{
+			asked = 2000;
+		}
+
 		try
 		{
 			IReadOnlyList<NearbyStop> found =
-				await _areas.GetStopsAsync(viewport.Latitude, viewport.Longitude, viewport.RadiusMeters(), cancel.Token);
+				await _areas.GetStopsAsync(viewport.Latitude, viewport.Longitude, asked, cancel.Token);
 
 			if (cancel.IsCancellationRequested)
 			{
 				return;
 			}
+
+			// A capped answer does not hold every stop of its area: it covers nothing but itself.
+			_stopsCover = found.Count < StopAreaService.MaxStops ? (viewport.Latitude, viewport.Longitude, asked) : null;
 
 			_stops.Clear();
 
@@ -427,6 +455,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 				_zoneShapes = [];
 				_zonesPrepared = false;
 				_stops.Clear();
+				_stopsCover = null;
 				_ = Map.SetLayerAsync(ZonesLayer, MapScene.Empty);
 				_ = Map.SetLayerAsync(StopsLayer, MapScene.Empty);
 				_ = PrepareLayersAsync();

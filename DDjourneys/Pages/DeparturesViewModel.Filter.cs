@@ -112,9 +112,13 @@ public sealed partial class DeparturesViewModel
 	/// The next departures of the nearest nearby rows, one row at a time (the nearest first): the same shared
 	/// path the "next departures around" widget uses. At most eight rows per pass, cancelled with the page.
 	/// </summary>
+	/// <summary>When the previews were last asked for: a stop change right after does not ask again.</summary>
+	private long _previewsAt;
+
 	private async Task LoadNearbyPreviewsAsync()
 	{
 		_previews?.Cancel();
+		_previewsAt = Environment.TickCount64;
 
 		NearbyRow[] rows = [.. Nearby.Take(NearbyPreviewStops)];
 

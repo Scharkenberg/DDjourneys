@@ -86,6 +86,11 @@ internal sealed partial class SchutzengelJourneyTracker
 		underway.Sort((left, right) => Before(left.View.Departure, right.View.Departure) ? -1 : Before(right.View.Departure, left.View.Departure) ? 1 : 0);
 		upcoming.Sort((left, right) => Before(left.Departure, right.Departure) ? -1 : Before(right.Departure, left.Departure) ? 1 : 0);
 
+		_calmUntil =
+			underway.Count == 0 && upcoming.Count > 0 && upcoming[0].Departure is { } next
+				? next - CalmMargin
+				: DateTimeOffset.MinValue;
+
 		string? chosen =
 			LivePlanSelector.Choose(
 				_preferredLive,

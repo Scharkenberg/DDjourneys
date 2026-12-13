@@ -21,7 +21,9 @@ public sealed partial class JourneyViewModel
 	{
 		try
 		{
-			await _tracker.RefreshAsync(cancellationToken);
+			// The page's own periodic refresh, not the forced one: every opening of a journey, every return from its
+			// map and every resume used to run the full sync (clock, plan list, every plan's data).
+			await _tracker.PollAsync(cancellationToken);
 		}
 		catch (OperationCanceledException)
 		{

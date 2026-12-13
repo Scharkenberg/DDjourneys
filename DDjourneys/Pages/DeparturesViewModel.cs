@@ -720,6 +720,9 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 		}
 	}
 
+	/// <summary>When the board was last asked for.</summary>
+	private long _refreshAt;
+
 	/// <summary>Reloads the departures. <paramref name="silent"/>: no busy indicator, and an error keeps what is shown.</summary>
 	public async Task RefreshAsync(bool silent = false)
 	{
@@ -730,6 +733,16 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 
 			return;
 		}
+
+		// A quiet pass while the board is being fetched anyway would only cancel that fetch and ask again (opening
+		// a stop did exactly that: the page's appearance followed the stop's own load, and the kept-board preview
+		// of the first request was dropped with it).
+		if (silent && (IsBusy || Environment.TickCount64 - _refreshAt < 3000))
+		{
+			return;
+		}
+
+		_refreshAt = Environment.TickCount64;
 
 		_refresh?.Cancel();
 
@@ -834,6 +847,14 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 					UserError.Text(ex, _settings.ShowTechnicalDetails);
 				MessageIsError = true;
 			}
+			else
+			{
+				// A quiet pass that failed keeps its rows, and they keep counting down.
+				foreach (DepartureRow row in Rows)
+				{
+					row.Tick();
+				}
+			}
 		}
 		finally
 		{
@@ -849,7 +870,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 		}
 
 		// A refresh the passenger asked for also freshens the nearby previews; the 30-second pass does not.
-		if (!silent && Nearby.Count > 0 && !IsDisposed)
+		if (!silent && Nearby.Count > 0 && !IsDisposed && Environment.TickCount64 - _previewsAt > 20_000)
 		{
 			_ = LoadNearbyPreviewsAsync();
 		}
@@ -1000,11 +1021,16 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 			else
 			{
 				// The nearest rows preview their next departures (the widget's shared path, one row at a time).
-				_ = LoadNearbyPreviewsAsync();
+				// A stop set here loads its board first and the previews follow that (one pass, not two).
+				_previewsAt = 0;
 
 				if (Stop is null)
 				{
 					SetStop(found[0].Stop);
+				}
+				else
+				{
+					_ = LoadNearbyPreviewsAsync();
 				}
 			}
 		}
@@ -1100,9 +1126,8 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 	/// <summary>Favourites first, then recently used stops (stops only: places without a stop id have no departures).</summary>
 	public void RefreshQuickPicks()
 	{
-		QuickPicks.Clear();
-
 		HashSet<string> seen = [with(StringComparer.OrdinalIgnoreCase)];
+		List<Location> picks = [];
 
 		foreach (Location place in _store.Favourites.Concat(_store.Recents))
 		{
@@ -1110,13 +1135,26 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 				&& place.StopKey is { } key
 				&& seen.Add(key))
 			{
-				QuickPicks.Add(place);
+				picks.Add(place);
 			}
 
-			if (QuickPicks.Count >= 8)
+			if (picks.Count >= 8)
 			{
 				break;
 			}
+		}
+
+		// Called on every appearance: the same picks keep their chips.
+		if (picks.Select(place => place.StopKey).SequenceEqual(QuickPicks.Select(place => place.StopKey)))
+		{
+			return;
+		}
+
+		QuickPicks.Clear();
+
+		foreach (Location place in picks)
+		{
+			QuickPicks.Add(place);
 		}
 
 		OnPropertyChanged(nameof(HasQuickPicks));

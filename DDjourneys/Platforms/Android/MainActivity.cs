@@ -128,6 +128,20 @@ public class MainActivity : MauiAppCompatActivity
 		ContractEntry.Deliver();
 	}
 
+	// The app's window is on screen between start and stop: looping animations and the periodic work of pages
+	// ask AppVisibility, so nothing of it runs behind another app or with the screen off.
+	protected override void OnStart()
+	{
+		base.OnStart();
+		Support.AppVisibility.Set(true);
+	}
+
+	protected override void OnStop()
+	{
+		Support.AppVisibility.Set(false);
+		base.OnStop();
+	}
+
 	protected override void OnResume()
 	{
 		base.OnResume();

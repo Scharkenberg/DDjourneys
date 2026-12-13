@@ -1043,16 +1043,23 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 			{
 				try
 				{
-					var request =
-						new GeolocationRequest(GeolocationAccuracy.Medium, TimeSpan.FromSeconds(10));
-
-					Microsoft.Maui.Devices.Sensors.Location? fix =
-						await Geolocation.Default.GetLocationAsync(request, cancellationToken);
-
-					if (fix is not null)
+					// The dot is drawn only while the ridden run's own marker is missing or stale: no fix is taken
+					// while the vehicle reports, nor while nobody looks.
+					if (AppVisibility.IsShown
+						&& _slots.FirstOrDefault(slot => !Over(slot.Target)) is { } ridden
+						&& !PositionSnapping.IsFresh(ridden.Matched?.Time, DateTimeOffset.UtcNow))
 					{
-						_myPosition = (fix.Latitude, fix.Longitude);
-						_dirty = true;
+						var request =
+							new GeolocationRequest(GeolocationAccuracy.Medium, TimeSpan.FromSeconds(10));
+
+						Microsoft.Maui.Devices.Sensors.Location? fix =
+							await Geolocation.Default.GetLocationAsync(request, cancellationToken);
+
+						if (fix is not null)
+						{
+							_myPosition = (fix.Latitude, fix.Longitude);
+							_dirty = true;
+						}
 					}
 				}
 				catch (Exception ex) when (ex is not OperationCanceledException)

@@ -65,7 +65,11 @@ public sealed class CityTilesStore(ApiClient api)
 	}
 
 	/// <summary>How much of the city map is on the device.</summary>
-	public async Task<(long Bytes, int Tiles)> MeasureAsync(CancellationToken cancellationToken = default)
+	public Task<(long Bytes, int Tiles)> MeasureAsync(CancellationToken cancellationToken = default) =>
+		Task.Run(() => Measure(cancellationToken), cancellationToken);
+
+	// Hundreds of files: never on the UI thread (the More tab asks on every appearance).
+	private (long Bytes, int Tiles) Measure(CancellationToken cancellationToken)
 	{
 		long bytes = 0;
 		int tiles = 0;

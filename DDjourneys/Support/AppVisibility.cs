@@ -3,8 +3,8 @@ namespace DDjourneys.Support;
 /// <summary>
 /// Whether the app's window is on screen at all. Pages stop their timers in <c>OnDisappearing</c>, but a minimised or
 /// hidden window (Windows) raises none, so the periodic work of a page that is still "open" (departures every 30 s,
-/// the journey clock, vehicle ticks, the followed-journeys loops) asks here first. Android and the like stay "shown":
-/// their pages are told when the app goes to the background.
+/// the journey clock, vehicle ticks, the followed-journeys loops) asks here first. Android sets it from the activity's
+/// start and stop (its pages are told too; looping animations and view-model loops ask here).
 /// </summary>
 public static class AppVisibility
 {

@@ -155,7 +155,8 @@ public sealed partial class LiveVehicleLayer : IDisposable
 
 	private async Task PumpAsync(VehicleStreamSubscription subscription)
 	{
-		await foreach (LiveVehicle vehicle in subscription.Reader.ReadAllAsync())
+		// Off the UI thread: the city-wide stream only fills a concurrent table here; the page's tick reads it.
+		await foreach (LiveVehicle vehicle in subscription.Reader.ReadAllAsync().ConfigureAwait(false))
 		{
 			if (_disposed)
 			{

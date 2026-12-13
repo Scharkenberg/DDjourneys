@@ -40,6 +40,14 @@ namespace DDjourneys.Tracking.Schutzengel;
 internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrackingCallbacks, IDisposable
 {
 	private static readonly TimeSpan SyncInterval = TimeSpan.FromSeconds(60);
+
+	/// <summary>While every followed journey only waits for its start (none under way, the next one more than
+	/// <see cref="CalmMargin"/> before its start), the service is asked this seldom: nothing shown changes.</summary>
+	private static readonly TimeSpan CalmSyncInterval = TimeSpan.FromMinutes(5);
+	private static readonly TimeSpan CalmMargin = TimeSpan.FromMinutes(45);
+
+	/// <summary>Until then the loop syncs at the calm rate (set by every recompute; MinValue while a journey is under way).</summary>
+	private DateTimeOffset _calmUntil = DateTimeOffset.MinValue;
 	private static readonly TimeSpan RenderInterval = TimeSpan.FromSeconds(10);
 	private static readonly TimeSpan PlanListInterval = TimeSpan.FromMinutes(5);
 	private static readonly TimeSpan ClockInterval = TimeSpan.FromMinutes(10);

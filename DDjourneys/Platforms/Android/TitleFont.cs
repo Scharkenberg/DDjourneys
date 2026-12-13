@@ -5,7 +5,7 @@ namespace DDjourneys.Platforms.Android;
 /// <summary>
 /// The page title is Shell's native toolbar (a Material toolbar inside each page's fragment), not a label of the
 /// app, so the app's font choice never reached it. After every navigation and theme change the toolbars' title
-/// views get the semibold face of the chosen font. Only toolbars are visited, and only their own children.
+/// views get the semibold face of the chosen font. The walk stops at toolbars and at page content.
 /// </summary>
 internal static class TitleFont
 {
@@ -53,6 +53,13 @@ internal static class TitleFont
 				}
 			}
 
+			return;
+		}
+
+		// Never into a page's own content (MAUI's content and layout groups): toolbars live in the shell's fragment
+		// layouts above it, and a page's tree is hundreds of views - walked after every navigation, mid-entrance.
+		if (view is Microsoft.Maui.Platform.ContentViewGroup or Microsoft.Maui.Platform.LayoutViewGroup)
+		{
 			return;
 		}
 
