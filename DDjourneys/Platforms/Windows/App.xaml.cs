@@ -41,9 +41,6 @@ namespace DDjourneys.WinUI
 			WindowsWidgets.RegisterClassObject();
 
 			this.InitializeComponent();
-
-			// WinUI's own opaque page/navigation backgrounds must not hide the window material.
-			WindowsMaterial.Prepare();
 		}
 
 		protected override MauiApp CreateMauiApp()

@@ -53,6 +53,16 @@ internal sealed partial class PaletteBackdrop(string material) : SystemBackdrop
 		}
 	}
 
+	/// <summary>
+	/// Only a notification ("override this method to be called when the object returned by
+	/// GetDefaultSystemBackdropConfiguration changes"); the controllers hold that very object. Not passed on: the base
+	/// call failed with E_UNEXPECTED on every activation and theme change (a first-chance exception each time, which
+	/// made debugging with "break when thrown" useless).
+	/// </summary>
+	protected override void OnDefaultSystemBackdropConfigurationChanged(ICompositionSupportsSystemBackdrop target, XamlRoot xamlRoot)
+	{
+	}
+
 	protected override void OnTargetDisconnected(ICompositionSupportsSystemBackdrop disconnectedTarget)
 	{
 		base.OnTargetDisconnected(disconnectedTarget);

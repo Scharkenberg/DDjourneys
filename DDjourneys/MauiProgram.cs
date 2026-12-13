@@ -231,8 +231,11 @@ public static class MauiProgram
 #if WINDOWS
 		builder.ConfigureLifecycleEvents(
 			events => events.AddWindows(
-				windows => windows.OnAppInstanceActivated(
-					Platforms.Windows.WindowsContractActivation.Handle)));
+				windows => windows
+					// WinUI's own opaque page/navigation backgrounds must not hide the window material. At launch, not in
+					// the App constructor: Application.Resources failed there with E_UNEXPECTED (seen in the debugger).
+					.OnLaunching((_, _) => Platforms.Windows.WindowsMaterial.Prepare())
+					.OnAppInstanceActivated(Platforms.Windows.WindowsContractActivation.Handle)));
 #endif
 
 		builder.Services.AddSingleton(
