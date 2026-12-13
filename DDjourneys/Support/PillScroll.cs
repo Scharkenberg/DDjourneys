@@ -180,6 +180,15 @@ public sealed partial class PillScroll : ScrollView
 			WidthRequest = width;
 		}
 
+		// The safety pixels and the rounding sat on the right of a Start-pinned label (the text looked off-centre in
+		// the pill): a text that fits is centred in the viewport; one that scrolls starts at the left edge.
+		double inset = want <= width + 0.5 ? Math.Max(0, (width - _label.Width) / 2) : 0;
+
+		if (Math.Abs(_label.Margin.Left - inset) > 0.25)
+		{
+			_label.Margin = new Thickness(inset, 0, 0, 0);
+		}
+
 		Reveal(true);
 
 		if (want > width + 1)

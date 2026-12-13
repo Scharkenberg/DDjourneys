@@ -447,26 +447,27 @@
 		<!--
 			Change from one ride to the next.
 			Left: arrival time above the node, departure time below it, symmetric.
-			Middle: rail fills the full row height (top 48 / node 18 / rest).
+			Middle: rail fills the full row height (top = the arrival block / node 18 / rest).
 			Occupancy dots sit outside the times: above the arrival, below the departure.
 			Right: the name sits on the node's line; details follow below.
 		-->
 		<DataTemplate x:Key="InterchangeTemplate" x:DataType="support:InterchangeRow">
 
+			<!--  One grid for the whole row: row 0 is as tall as the arrival time block (no fixed 48 dp of empty rail
+			      above the node), row 1 holds the ring, row 2 the rest; rails and ring sit directly in column 1.  -->
 			<Grid
 				ColumnDefinitions="60,18,*"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				Loaded="RowLoaded"
+				RowDefinitions="Auto,18,*"
+				RowSpacing="0"
 				SemanticProperties.Description="{Binding Description}">
-
-				<Grid
-					Grid.Column="0"
-					RowDefinitions="48,18,*"
-					RowSpacing="0">
 
 					<VerticalStackLayout
 						Grid.Row="0"
-						Padding="0,0,0,2"
+						Grid.Column="0"
+						MinimumHeightRequest="22"
+						Padding="0,6,0,2"
 						Spacing="1"
 						VerticalOptions="End">
 
@@ -485,6 +486,7 @@
 
 					<VerticalStackLayout
 						Grid.Row="2"
+						Grid.Column="0"
 						Padding="0,2,0,0"
 						Spacing="1"
 						VerticalOptions="Start">
@@ -501,20 +503,20 @@
 
 						<controls:OccupancyIndicator IsVisible="{Binding HasDepartureOccupancy}" Level="{Binding DepartureOccupancy}" />
 					</VerticalStackLayout>
-				</Grid>
 
-				<!--  The node: a hollow ring between the two rails (see the stop row)  -->
-				<BoxView
+				<!--  The node: a hollow ring between the two rails (see the stop row). The top rail is an empty
+				      ContentView, not a BoxView: it measures nothing (a BoxView asks for 40 dp) and only fills the row
+				      the arrival time makes.  -->
+				<ContentView
+					Grid.Row="0"
 					Grid.Column="1"
-					HeightRequest="48"
+					BackgroundColor="{Binding RailTop}"
 					HorizontalOptions="Center"
-					VerticalOptions="Start"
-					WidthRequest="4"
-					Color="{Binding RailTop}" />
+					WidthRequest="4" />
 
 				<Border
+					Grid.Row="1"
 					Grid.Column="1"
-					Margin="0,48,0,0"
 					HorizontalOptions="Center"
 					VerticalOptions="Start"
 					BackgroundColor="Transparent"
@@ -525,15 +527,18 @@
 					WidthRequest="18" />
 
 				<BoxView
+					Grid.Row="2"
 					Grid.Column="1"
-					Margin="0,66,0,0"
 					HorizontalOptions="Center"
 					WidthRequest="4"
 					Color="{Binding RailBottom}" />
 
 				<VerticalStackLayout
+					Grid.Row="1"
+					Grid.RowSpan="2"
 					Grid.Column="2"
-					Padding="0,46,0,12"
+					Margin="0,-2,0,0"
+					Padding="0,0,0,12"
 					Spacing="4">
 
 					<controls:StopNameView Place="{Binding Place}" Stop="{Binding Name}" />
@@ -644,7 +649,7 @@
 
 				<controls:NoticeCard
 					Grid.Column="2"
-					Margin="0,4,0,12"
+					Margin="0,4,0,6"
 					Expanded="{Binding Expanded}"
 					Technical="{Binding Technical}"
 					Text="{Binding Text}"
