@@ -41,7 +41,7 @@
 			StrokeThickness="1"
 			VerticalOptions="End">
 			<!--  The app's one notice card: all changes of the line in one card that folds as a whole  -->
-			<controls:NoticeCard x:Name="NoticeCard" />
+			<controls:NoticeCard x:Name="NoticeBox" />
 		</Border>
 	</Grid>
 </support:PanePage>

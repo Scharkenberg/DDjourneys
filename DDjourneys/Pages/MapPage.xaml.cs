@@ -183,9 +183,9 @@ public partial class MapPage : PanePage, IQueryAttributable
 			&& note is string { Length: > 0 } noticeText)
 		{
 			string[] notes = noticeText.Split("\n\n", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-			NoticeCard.Expanded = _settings.ExpandNotices;
-			NoticeCard.Texts = notes.Length > 1 ? notes : null;
-			NoticeCard.Text = notes.Length > 0 ? notes[0] : noticeText;
+			NoticeBox.Expanded = _settings.ExpandNotices;
+			NoticeBox.Texts = notes.Length > 1 ? notes : null;
+			NoticeBox.Text = notes.Length > 0 ? notes[0] : noticeText;
 			Notice.IsVisible = true;
 		}
 		else
