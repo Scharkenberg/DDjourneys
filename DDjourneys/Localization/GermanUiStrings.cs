@@ -825,9 +825,6 @@ public sealed class GermanUiStrings : IUiStrings
 		// B5 — ride companion
 		StayInVehicle = "Sitzen bleiben: Linie fährt {0} an",
 		StayInVehicleAt = "Sitzen bleiben: {0} um {1}",
-		NotifStopsToGo = "Noch {0} Haltestellen",
-		NotifOneStopToGo = "Noch 1 Haltestelle",
-		NotifExitIn = "aussteigen in ~{0} Min.",
 		NotifGetOffAlertTitle = "Bald aussteigen"
 	};
 

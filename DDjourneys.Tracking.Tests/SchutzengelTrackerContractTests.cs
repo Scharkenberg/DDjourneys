@@ -15,7 +15,7 @@ public sealed class SchutzengelTrackerContractTests
 		"serverTime",
 		"plansMinimal",
 		"planRealtime?trip_id=trip%209",
-		"notifications",
+		"notifications?trip_id=trip%209",
 		"planSetOptions",
 		"activatePlan",
 		"register-firebase",

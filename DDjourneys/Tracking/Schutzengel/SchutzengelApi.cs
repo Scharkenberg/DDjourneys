@@ -205,7 +205,7 @@ internal sealed class SchutzengelApi
 		CancellationToken cancellationToken) =>
 		SendAsync(
 			HttpMethod.Get,
-			$"planRealtime?trip_id={Uri.EscapeDataString(tripId)}",
+			"planRealtime" + TripQuery(tripId, dataVersion, notificationCount),
 			null,
 			cancellationToken,
 			tripId: tripId,
@@ -220,12 +220,33 @@ internal sealed class SchutzengelApi
 		CancellationToken cancellationToken) =>
 		SendAsync(
 			HttpMethod.Get,
-			"notifications",
+			"notifications" + TripQuery(tripId, dataVersion, notificationCount),
 			null,
 			cancellationToken,
 			tripId: tripId,
 			dataVersion: dataVersion,
 			notificationCount: notificationCount?.ToString(CultureInfo.InvariantCulture));
+
+	/// <summary>
+	/// The reference client sends the trip id, the known data version and the known number of notifications
+	/// as the query AND as headers; the service's 201/204 "nothing new" answers depend on them.
+	/// </summary>
+	private static string TripQuery(string tripId, string? dataVersion, int? notificationCount)
+	{
+		string query = $"?trip_id={Uri.EscapeDataString(tripId)}";
+
+		if (dataVersion is not null)
+		{
+			query += $"&data_version={Uri.EscapeDataString(dataVersion)}";
+		}
+
+		if (notificationCount is { } count)
+		{
+			query += $"&notification_count={count.ToString(CultureInfo.InvariantCulture)}";
+		}
+
+		return query;
+	}
 
 	public Task<JsonDocument> GetRealtimeAsync(string tripId, CancellationToken cancellationToken) =>
 		GetRealtimeAsync(tripId, null, null, cancellationToken);

@@ -815,9 +815,6 @@ public sealed class EnglishUiStrings : IUiStrings
 		// B5 — ride companion
 		StayInVehicle = "Stay on: this line reaches {0}",
 		StayInVehicleAt = "Stay on: reaches {0} at {1}",
-		NotifStopsToGo = "{0} stops to go",
-		NotifOneStopToGo = "1 stop to go",
-		NotifExitIn = "off in ~{0} min",
 		NotifGetOffAlertTitle = "Get off soon"
 	};
 

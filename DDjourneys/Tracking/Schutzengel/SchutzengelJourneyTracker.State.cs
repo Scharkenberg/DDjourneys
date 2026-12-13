@@ -597,68 +597,6 @@ internal sealed partial class SchutzengelJourneyTracker
 		}
 	}
 
-	/// <summary>
-	/// B5: the stops-to-go line of the ride under way ("3 stops to go · exit in about 4 min"), computed from the
-	/// trip's own progress. Rides the render pass only - no fetch of its own, no second loop.
-	/// </summary>
-	private static string? StopsToGoText(
-		WatchEntry focus,
-		DateTimeOffset now,
-		TrackingStrings strings)
-	{
-		TripSnapshot snapshot = focus.Snapshot;
-
-		if (snapshot.Stage != TripStage.Riding
-			|| snapshot.EpisodeIndex < 0
-			|| focus.Timeline is not { } timeline
-			|| snapshot.EpisodeIndex >= timeline.Episodes.Count)
-		{
-			return null;
-		}
-
-		TripEpisode episode = timeline.Episodes[snapshot.EpisodeIndex];
-
-		if (episode.IsIndividual)
-		{
-			return null;
-		}
-
-		// The ride's own stops, ending with the get-off stop the plan says (allStations may stop earlier).
-		List<RideCountdowns.StopVisit> visits =
-			[.. episode.Stops
-				.Select(stop => new RideCountdowns.StopVisit(stop.Name, stop.Effective))];
-
-		if (visits.Count == 0
-			|| !string.Equals(
-				visits[^1].Name,
-				episode.To.Name,
-				StringComparison.OrdinalIgnoreCase))
-		{
-			visits.Add(new RideCountdowns.StopVisit(episode.To.Name, episode.To.Effective));
-		}
-
-		if (RideCountdowns.Of(visits, now) is not { } countdown)
-		{
-			return null;
-		}
-
-		CultureInfo culture = CultureInfo.CurrentCulture;
-
-		string stops =
-			countdown.Stops == 1
-					? strings.NotifOneStopToGo
-					: string.Format(culture, strings.NotifStopsToGo, countdown.Stops);
-
-		if (countdown.ExitIn is not { } exit)
-		{
-			return stops;
-		}
-
-		int minutes = Math.Max(0, (int)Math.Round(exit.TotalMinutes));
-
-		return $"{stops} · {string.Format(culture, strings.NotifExitIn, minutes)}";
-	}
-
 	/// <summary>Decides what the single live presentation shows (or that it should go away).</summary>
 	private void ScheduleLiveNotification(
 		WatchEntry? focus,
@@ -703,8 +641,7 @@ internal sealed partial class SchutzengelJourneyTracker
 					focusView.LatestNotice,
 					now,
 					strings,
-					_trackedDisruptions.TryGetValue(planId, out string? trackedDisruption) ? trackedDisruption : null,
-					StopsToGoText(focus, now, strings));
+					_trackedDisruptions.TryGetValue(planId, out string? trackedDisruption) ? trackedDisruption : null);
 		}
 		else if (run)
 		{

@@ -379,9 +379,8 @@ internal sealed partial class SchutzengelJourneyTracker
 			// This answer is as fresh as it gets: an end in the past is now the service's word, not a guess.
 			entry.EndConfirmed = entry.Timeline?.End is { } confirmed && confirmed < Now;
 
-			version = entry.Timeline?.DataVersion?.ToString(CultureInfo.InvariantCulture);
-			count = version is null ? null : entry.NoticeCount;
-
+			// Asked with the SAME version and count as the realtime call, like the reference client: the version the
+			// answer just brought would tell the service "nothing new" about the very notices that came with it.
 			using SchutzengelResponse notices =
 				await _api.FetchNotificationsAsync(tripId, version, count, cancellationToken).ConfigureAwait(false);
 

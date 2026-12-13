@@ -799,9 +799,6 @@ public sealed class CzechUiStrings : IUiStrings
 		// B5 — ride companion
 		StayInVehicle = "Zůstaňte: linka jede i do {0}",
 		StayInVehicleAt = "Zůstaňte: {0} v {1}",
-		NotifStopsToGo = "Zbývá {0} zastávek",
-		NotifOneStopToGo = "Zbývá 1 zastávka",
-		NotifExitIn = "výstup za ~{0} min",
 		NotifGetOffAlertTitle = "Brzy vystoupte"
 	};
 

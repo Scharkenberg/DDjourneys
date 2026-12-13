@@ -636,9 +636,6 @@ public sealed class TrackingStrings
 	// B5 — ride companion
 	public required string StayInVehicle { get; init; }
 	public required string StayInVehicleAt { get; init; }
-	public required string NotifStopsToGo { get; init; }
-	public required string NotifOneStopToGo { get; init; }
-	public required string NotifExitIn { get; init; }
 	public required string NotifGetOffAlertTitle { get; init; }
 }
 

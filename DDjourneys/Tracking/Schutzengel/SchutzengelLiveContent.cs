@@ -18,9 +18,8 @@ internal static class SchutzengelLiveContent
 	/// only changes when that changes (new ride or walk, a different time or platform, a delay, a notice, a risk),
 	/// never with the passing of intermediate stops. Countdowns run natively via <c>When</c> and need no updates.
 	/// The optional <paramref name="disruptionLine"/> (B4, the auto-watch of W1-B4b) is appended as a second
-	/// line while the journey is still going, and the optional <paramref name="stopsToGo"/> (B5, the ride
-	/// companion) as a line of its own while riding - composed, never overwritten: the phase text first, then
-	/// the stops-to-go line, then the disruption line.
+	/// line while the journey is still going. No line that counts stops or minutes: it changed the content at
+	/// every stop and every minute, and each change is a notification update.
 	/// </summary>
 	public static LiveJourneyContent Create(
 		string planId,
@@ -29,8 +28,7 @@ internal static class SchutzengelLiveContent
 		string? notice,
 		DateTimeOffset now,
 		TrackingStrings strings,
-		string? disruptionLine = null,
-		string? stopsToGo = null)
+		string? disruptionLine = null)
 	{
 		ArgumentNullException.ThrowIfNull(snapshot);
 		ArgumentNullException.ThrowIfNull(strings);
@@ -159,12 +157,6 @@ internal static class SchutzengelLiveContent
 				text = route;
 				when = snapshot.Start;
 				break;
-		}
-
-		// B5: the stops-to-go line of the ride under way - before the disruption line, so both compose.
-		if (stopsToGo is { Length: > 0 } && phase == TrackingPhase.InProgress)
-		{
-			text = $"{text}\n{stopsToGo}";
 		}
 
 		// B4: the auto-watch's line, one extra line while the journey is still going (the ended states say
