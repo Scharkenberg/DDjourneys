@@ -249,6 +249,10 @@ public sealed partial class JourneyCardModel : ObservableObject
 	/// <summary>The icons next to the map icon (journey page); null on the cards of the result list.</summary>
 	public JourneyActions? Actions { get; init; }
 
+	/// <summary>What an action's visibility falls back to on a card without actions. A typed value on purpose:
+	/// a fallback written as text in XAML is converted at run time, and that throws for anything but a string.</summary>
+	public const bool NoActions = false;
+
 	public string AccessibilityText =>
 		_accessibilityText;
 

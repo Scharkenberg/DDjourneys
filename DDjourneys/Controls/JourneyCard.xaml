@@ -286,8 +286,8 @@
 
 					<controls:IconButton
 						Command="{Binding Actions.FollowCommand}"
-						Glyph="{Binding Actions.FollowGlyph, FallbackValue=Bell, TargetNullValue=Bell}"
-						IsVisible="{Binding Actions.CanFollow, FallbackValue=False, TargetNullValue=False}"
+						Glyph="{Binding Actions.FollowGlyph}"
+						IsVisible="{Binding Actions.CanFollow, FallbackValue={x:Static support:JourneyCardModel.NoActions}}"
 						SemanticProperties.Description="{Binding Actions.FollowDescription}"
 						TargetSize="{StaticResource HitIconTight}" />
 

@@ -385,4 +385,4 @@ Open / ideas:
   it LINEAR again before the XYZ matrix (two bugs found by the tests: applying the XYZ->LMS matrix to
   linear RGB directly, and feeding gamma values into Lab). The tests pin the numbers; if the tables
   change, rerun the CvdPaletteTests margins, do not eyeball.
-
+- Binding fallbacks are TYPED (2026-12-13): `FallbackValue`/`TargetNullValue` written as text reach a compiled binding as a string and are converted at run time (`BindingExpressionHelper.TryConvert`, dotnet/maui) - for an enum (`IconGlyph`) that throws and catches an `InvalidCastException` per card (the results bell did). Use `{x:Static ...}` (`JourneyCardModel.NoActions`) or no fallback (a binding without one sets the property's default and takes the fast path). A connection the server closed while idle shows as a first-chance `IOException`/`SocketException` inside System.Net (HttpClient retries it): framework noise, not app code - exclude those types in the debugger.
