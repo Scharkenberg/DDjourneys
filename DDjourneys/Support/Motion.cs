@@ -100,8 +100,19 @@ public static class Motion
 		}
 
 		view.PropertyChanged += Changed;
-		view.Loaded += Woke;
-		view.Unloaded += Woke;
+
+		// Only the event that can still happen: MAUI calls a new Loaded subscriber AT ONCE on a view that is loaded
+		// (VisualElement.Loaded's add accessor), which ended this wait before it began - the caller's loop then spun
+		// on the UI thread for ever (the results page froze as soon as its skeleton was hidden).
+		if (view.IsLoaded)
+		{
+			view.Unloaded += Woke;
+		}
+		else
+		{
+			view.Loaded += Woke;
+		}
+
 		shell?.Navigated += Woke;
 		AppVisibility.Changed += Woke;
 
