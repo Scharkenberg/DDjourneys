@@ -1,3 +1,4 @@
+using DDjourneys.Core.Api;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Support;
 
@@ -114,9 +115,32 @@ public partial class App : Application
 			});
 	}
 
+	private static bool _warmedUp;
+
+	/// <summary>
+	/// The first search, board or place lookup of a start would pay for the connection to the timetable service
+	/// (name lookup, TCP, TLS: several round trips on a phone network); it is opened in the background while the
+	/// first page builds. Only with a network (an offline start throws nothing) and not in a safe start.
+	/// </summary>
+	private static void WarmUpConnections()
+	{
+		if (_warmedUp
+			|| StartupGuard.IsSafeStart
+			|| Connectivity.Current.NetworkAccess != NetworkAccess.Internet
+			|| IPlatformApplication.Current?.Services.GetService<ApiClient>() is not { } api)
+		{
+			return;
+		}
+
+		_warmedUp = true;
+
+		_ = Task.Run(() => api.WarmUpAsync(InterfaceSchemas.VvoWebApiUrl));
+	}
+
 	protected override Window CreateWindow(IActivationState? activationState)
 	{
 		StartUi();
+		WarmUpConnections();
 		ScheduleNetworkMapUpkeep();
 
 		var window = new Window(_shellFactory());

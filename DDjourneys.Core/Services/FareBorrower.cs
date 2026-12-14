@@ -51,9 +51,16 @@ public sealed class FareBorrower(
 			// Everything below belongs to the donor provider, whatever the app shows.
 			using IDisposable scope = providers.Override(VvoProviderInfo.Id);
 
-			Location? from = await ResolveAsync(asked?.From ?? Of(journey.Origin ?? journey.From), cancellationToken).ConfigureAwait(false);
-			Location? to = await ResolveAsync(asked?.To ?? Of(journey.Destination ?? journey.To), cancellationToken).ConfigureAwait(false);
-			Location? via = asked?.Via is { } stopOver ? await ResolveAsync(stopOver, cancellationToken).ConfigureAwait(false) : null;
+			// The places are looked up side by side (one round trip instead of two or three in a row).
+			Task<Location?> fromLookup = ResolveAsync(asked?.From ?? Of(journey.Origin ?? journey.From), cancellationToken);
+			Task<Location?> toLookup = ResolveAsync(asked?.To ?? Of(journey.Destination ?? journey.To), cancellationToken);
+			Task<Location?> viaLookup = asked?.Via is { } stopOver ? ResolveAsync(stopOver, cancellationToken) : Task.FromResult<Location?>(null);
+
+			await Task.WhenAll(fromLookup, toLookup, viaLookup).ConfigureAwait(false);
+
+			Location? from = await fromLookup.ConfigureAwait(false);
+			Location? to = await toLookup.ConfigureAwait(false);
+			Location? via = await viaLookup.ConfigureAwait(false);
 
 			if (from is null || to is null || (asked?.Via is not null && via is null))
 			{
@@ -62,8 +69,10 @@ public sealed class FareBorrower(
 				return [];
 			}
 
+			// The first answer only: the connection asked for starts within it, so topping it up to the count
+			// would only add searches.
 			JourneyResult result =
-				await journeys.SearchAsync(
+				await journeys.SearchFirstAsync(
 					new JourneyQuery
 					{
 						From = from,

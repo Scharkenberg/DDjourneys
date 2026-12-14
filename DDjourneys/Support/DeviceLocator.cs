@@ -11,12 +11,19 @@ public enum DeviceLocationFailure
 }
 
 /// <summary>
-/// The device's current position: asks for the location permission when needed, then takes a fresh
-/// fix (a cached one can be hours old, which would put the passenger at the wrong stop).
+/// The device's current position: asks for the location permission when needed, then takes the system's
+/// last fix when it is young and precise, else a fresh one (a cached fix can be hours old, which would put
+/// the passenger at the wrong stop).
 /// </summary>
 public sealed class DeviceLocator
 {
 	private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(15);
+
+	/// <summary>A system fix at most this old is taken instead of asking for a new one (a walk of about 100 m).</summary>
+	private static readonly TimeSpan FreshEnough = TimeSpan.FromSeconds(90);
+
+	/// <summary>A system fix must be at least this precise to be taken (Medium asks for 100-500 m on Android).</summary>
+	private const double PreciseEnoughMeters = 150;
 
 	/// <returns>The position, or null with the reason in <see cref="Failure"/>.</returns>
 	public async Task<(double Latitude, double Longitude)?> LocateAsync(
@@ -66,10 +73,26 @@ public sealed class DeviceLocator
 			return null;
 		}
 
+		// A fix the system took moments ago (any app, the map, the last locate) is as good as a new one and comes
+		// at once; a new one can take seconds. Only a young and precise one counts (an old fix would put the
+		// passenger at the wrong stop).
 		Microsoft.Maui.Devices.Sensors.Location? fix =
-			await Geolocation.Default.GetLocationAsync(
-				new GeolocationRequest(GeolocationAccuracy.Medium, Timeout),
-				cancellationToken);
+			await Geolocation.Default.GetLastKnownLocationAsync();
+
+		if (fix is not null
+			&& DateTimeOffset.UtcNow - fix.Timestamp <= FreshEnough
+			&& fix.Accuracy is { } accuracy
+			&& accuracy <= PreciseEnoughMeters)
+		{
+			DiagnosticLog.Write($"[Location] recent fix used ({(DateTimeOffset.UtcNow - fix.Timestamp).TotalSeconds:F0} s, {accuracy:F0} m)");
+		}
+		else
+		{
+			fix =
+				await Geolocation.Default.GetLocationAsync(
+					new GeolocationRequest(GeolocationAccuracy.Medium, Timeout),
+					cancellationToken);
+		}
 
 		if (fix is null)
 		{

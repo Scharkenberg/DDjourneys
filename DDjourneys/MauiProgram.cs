@@ -112,7 +112,10 @@ public static class MauiProgram
 		// Providers: every provider registers its description; the registry holds the user's choice.
 		builder.Services.AddSingleton(VvoProviderInfo.Value);
 		builder.Services.AddSingleton(TriasProviderInfo.Value);
-		builder.Services.AddSingleton<TriasClient>();
+		builder.Services.AddSingleton(
+			services => new TriasClient(
+				services.GetRequiredService<ApiClient>(),
+				new PreferencesKeyValueStore()));
 		builder.Services.AddSingleton<TriasProvider>();
 		builder.Services.AddSingleton<IJourneyProvider>(
 			services => services.GetRequiredService<TriasProvider>());

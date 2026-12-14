@@ -432,10 +432,13 @@ public sealed partial class ResultsViewModel :
 		IsLoading = true;
 		IsRefreshing = pulled;
 
+		bool toppingUp = false;
+
 		try
 		{
+			// The first answer is shown at once; what is missing up to the wanted count follows below.
 			JourneyResult result =
-				await _journeys.SearchAsync(
+				await _journeys.SearchFirstAsync(
 					query,
 					cts.Token);
 
@@ -518,6 +521,14 @@ public sealed partial class ResultsViewModel :
 						? StatusKind.JourneysCouldNotBeDisplayed
 						: StatusKind.NoConnections);
 			}
+			else if (Items.Count < query.MaxResults)
+			{
+				toppingUp = true;
+
+				await TopUpAsync(
+					query,
+					cts);
+			}
 		}
 		catch (OperationCanceledException)
 		{
@@ -547,11 +558,104 @@ public sealed partial class ResultsViewModel :
 				IsRefreshing = false;
 				_load = null;
 
+				if (toppingUp)
+				{
+					IsPaging = false;
+				}
+
 				RefreshContinuationState();
 			}
 
 			cts.Dispose();
 		}
+	}
+
+
+	/// <summary>
+	/// Adds what the first answer lacked up to the wanted count, while the cards already stand: the page is
+	/// readable after one round trip instead of after every top-up search. The paging spinner shows meanwhile
+	/// and earlier/later wait for it (a page asked now would race the list). Later journeys go to the end,
+	/// earlier ones ("arrive by") to the front.
+	/// </summary>
+	private async Task TopUpAsync(
+		JourneyQuery query,
+		CancellationTokenSource cts)
+	{
+		IsLoading = false;
+		IsRefreshing = false;
+		IsPaging = true;
+
+		IReadOnlyList<Journey> more;
+
+		try
+		{
+			more =
+				await _journeys.TopUpAsync(
+					query,
+					(Journey[])[.. Items.Select(item => item.Journey)],
+					cts.Token);
+		}
+		catch (OperationCanceledException)
+		{
+			throw;
+		}
+		catch (Exception ex)
+		{
+			DiagnosticLog.Write(
+				$"Journey top-up failed: {ex.Message}");
+
+			return;
+		}
+
+		if (cts.IsCancellationRequested
+			|| more.Count == 0)
+		{
+			return;
+		}
+
+		bool front =
+			query.SearchMode == JourneySearchMode.Arrival;
+
+		int at = 0;
+
+		foreach (Journey journey
+			in more)
+		{
+			JourneyCardModel card;
+
+			try
+			{
+				card =
+					new JourneyCardModel(
+						journey)
+					{
+						Passenger = _settings.Passenger,
+						Actions = FollowActions(journey)
+					};
+			}
+			catch (Exception ex)
+			{
+				DiagnosticLog.Write(
+					$"Journey card failed:\n{ex}");
+
+				continue;
+			}
+
+			if (front)
+			{
+				Items.Insert(
+					at++,
+					card);
+			}
+			else
+			{
+				Items.Add(
+					card);
+			}
+		}
+
+		DiagnosticLog.Write(
+			$"[Results] topped up by {more.Count} after the first answer");
 	}
 
 

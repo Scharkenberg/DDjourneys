@@ -65,11 +65,90 @@ public sealed class JourneyService
 
 
 	/// <summary>
-	/// Searches for journeys matching the supplied query.
+	/// Searches for journeys matching the supplied query, topped up to <see cref="JourneyQuery.MaxResults"/>
+	/// when the timetable allows.
 	/// </summary>
-	public async Task<JourneyResult> SearchAsync(
+	public Task<JourneyResult> SearchAsync(
 		JourneyQuery query,
+		CancellationToken cancellationToken = default) =>
+		SearchCoreAsync(
+			query,
+			fill: true,
+			cancellationToken);
+
+
+	/// <summary>
+	/// The provider's first answer only, shaped like the list (no second request): a page shows it at once
+	/// and asks <see cref="TopUpAsync"/> for the rest while the passenger already reads.
+	/// </summary>
+	public Task<JourneyResult> SearchFirstAsync(
+		JourneyQuery query,
+		CancellationToken cancellationToken = default) =>
+		SearchCoreAsync(
+			query,
+			fill: false,
+			cancellationToken);
+
+
+	/// <summary>
+	/// The journeys missing from a first answer (<see cref="SearchFirstAsync"/>) up to
+	/// <see cref="JourneyQuery.MaxResults"/>: only new ones, on the side the search mode extends
+	/// (later for departures, earlier for "arrive by"), ordered. Empty when nothing is missing or
+	/// nothing more is found; a failure here is no failure of the search.
+	/// </summary>
+	public async Task<IReadOnlyList<Journey>> TopUpAsync(
+		JourneyQuery query,
+		IReadOnlyList<Journey> shown,
 		CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(
+			query);
+
+		ArgumentNullException.ThrowIfNull(
+			shown);
+
+		int missing =
+			Math.Max(1, query.MaxResults) - shown.Count;
+
+		IJourneyProvider? provider =
+			missing <= 0 || shown.Count == 0
+				? null
+				: Providers.FirstOrDefault(
+					candidate => IsSuitable(candidate, query.From, query.To)
+						&& shown.All(journey => IsSuitable(candidate, journey)));
+
+		if (provider is null)
+		{
+			return [];
+		}
+
+		bool previous =
+			query.SearchMode == JourneySearchMode.Arrival;
+
+		PageResult more =
+			await JourneyWindow.PageAsync(
+				(next, token) => SearchWithFeederAsync(provider, next, token),
+				query,
+				shown,
+				previous,
+				missing,
+				cancellationToken)
+			.ConfigureAwait(false);
+
+		return more.Journeys.Count == 0
+			? []
+			: JourneyWindow.Nearest(
+				more.Journeys,
+				query.SearchMode,
+				previous,
+				missing);
+	}
+
+
+	private async Task<JourneyResult> SearchCoreAsync(
+		JourneyQuery query,
+		bool fill,
+		CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(
 			query);
@@ -97,6 +176,16 @@ public sealed class JourneyService
 					query,
 					cancellationToken)
 				.ConfigureAwait(false);
+
+			if (result.Outcome == JourneyOutcome.Found
+				&& !fill)
+			{
+				return JourneyResult.Success(
+					JourneyWindow.Shape(
+						result.Journeys,
+						query.SearchMode,
+						query.MaxResults));
+			}
 
 			if (result.Outcome == JourneyOutcome.Found)
 			{

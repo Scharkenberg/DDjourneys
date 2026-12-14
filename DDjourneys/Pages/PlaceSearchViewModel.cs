@@ -345,12 +345,87 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 
 		var cts = _search = new CancellationTokenSource();
 
-		// Keep the previous results on screen until the new ones arrive,
-		// so the list does not flash empty on every keystroke.
+		// Places the passenger already knows (home, favourites, recents) answer at once, before the debounce
+		// and the round trip; the rest of the previous results stays on screen until the new ones arrive, so
+		// the list does not flash empty on every keystroke.
+		_known = Known(text);
+
+		if (_known.Count > 0)
+		{
+			Show([.. _known, .. Results.Select(row => row.Place)]);
+		}
+
 		SetMessage(MessageKind.None);
 		RefreshState();
 
 		_ = SearchAsync(text, cts);
+	}
+
+	/// <summary>The known places of the current query (see <see cref="Known"/>), shown above the provider's.</summary>
+	private List<Location> _known = [];
+
+	/// <summary>At most this many known places lead the list.</summary>
+	private const int MaxKnown = 3;
+
+	/// <summary>
+	/// Home, favourites and recents whose name (or place) contains the text, ignoring case and accents, in that
+	/// order and without repeats; only stops where the search looks for stops only.
+	/// </summary>
+	private List<Location> Known(
+		string text)
+	{
+		CompareInfo compare = CultureInfo.InvariantCulture.CompareInfo;
+		const CompareOptions loose = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
+		bool stopsOnly = Kinds == PlaceKinds.Stops;
+		HashSet<string> seen = [with(StringComparer.Ordinal)];
+		List<Location> known = [];
+
+		try
+		{
+			Location? home = _store.Home;
+
+			foreach (Location place in (Location?[])[home, .. _store.Favourites, .. _store.Recents])
+			{
+				if (known.Count >= MaxKnown)
+				{
+					break;
+				}
+
+				if (place?.Name is not { Length: > 0 } name
+					|| (stopsOnly && !place.IsStation)
+					|| !seen.Add(place.Id ?? name)
+					|| (compare.IndexOf(name, text, loose) < 0
+						&& compare.IndexOf(place.Place ?? string.Empty, text, loose) < 0))
+				{
+					continue;
+				}
+
+				known.Add(place);
+			}
+		}
+		catch (Exception ex)
+		{
+			DiagnosticLog.Write(
+				$"Known places unavailable: {ex.Message}");
+		}
+
+		return known;
+	}
+
+	/// <summary>The places in this order, each once (by id, else by name), merged into the shown rows.</summary>
+	private void Show(
+		List<Location> places)
+	{
+		HashSet<string> seen = [with(StringComparer.Ordinal)];
+
+		CollectionSync.Merge(
+			Results,
+			(List<PlaceRow>)[.. places.Where(place => seen.Add(place.Id ?? place.Name)).Select(place => new PlaceRow(place))],
+			static (shown, next) =>
+				shown.Place.Id == next.Place.Id
+				&& shown.Place.Name == next.Place.Name
+				&& shown.Place.Place == next.Place.Place
+				&& shown.Place.Kind == next.Place.Kind);
 	}
 	/// <summary>
 	/// Newest search wins. Never throws: it is started fire-and-forget.
@@ -399,15 +474,8 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 			}
 
 			// Typing on mostly returns the same places: the rows that stay are kept instead of every row being
-			// taken down and built again on each answer.
-			CollectionSync.Merge(
-				Results,
-				(List<PlaceRow>)[.. found.Select(place => new PlaceRow(place))],
-				static (shown, next) =>
-					shown.Place.Id == next.Place.Id
-					&& shown.Place.Name == next.Place.Name
-					&& shown.Place.Place == next.Place.Place
-					&& shown.Place.Kind == next.Place.Kind);
+			// taken down and built again on each answer. The known places stay on top.
+			Show([.. _known, .. found]);
 
 			SetMessage(
 				Results.Count == 0
@@ -427,7 +495,13 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 
 			if (ReferenceEquals(_search, cts))
 			{
+				// Offline the known places still answer.
 				Results.Clear();
+
+				foreach (Location place in _known)
+				{
+					Results.Add(new PlaceRow(place));
+				}
 
 				if (ex is ApiException
 					{

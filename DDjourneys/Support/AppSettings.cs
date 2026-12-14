@@ -426,7 +426,7 @@ public sealed class AppSettings
 	/// <summary>Quiet time after the last keystroke before places are searched, milliseconds.</summary>
 	public int SearchDelayMs
 	{
-		get => Math.Clamp(Read("searchDelayMs", 500), MinSearchDelayMs, MaxSearchDelayMs);
+		get => Math.Clamp(Read("searchDelayMs", 300), MinSearchDelayMs, MaxSearchDelayMs);
 		set => Write("searchDelayMs", Math.Clamp(value, MinSearchDelayMs, MaxSearchDelayMs));
 	}
 
@@ -639,7 +639,7 @@ public sealed class AppSettings
 		ExactPosition = false;
 		ShowPlatforms = true;
 		ExpandStops = false;
-		SearchDelayMs = 500;
+		SearchDelayMs = 300;
 		MinQueryLength = MinQueryLengthFloor;
 		GetOffAlarmLeadMinutes = 1;
 		GetOffAlarmSound = true;

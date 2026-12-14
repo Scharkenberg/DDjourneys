@@ -52,10 +52,14 @@ public sealed class VvoNetworkProvider :
 
 		// The time of the board, in the forms the service reads: ISO in UTC first, the Microsoft date second.
 		// A board that starts long before the wanted time means the service ignored the time (it answers for
-		// now when it cannot read it): then the other form is tried, once.
+		// now when it cannot read it): then the other form is tried, once. A time that has gone is asked once:
+		// the service never shows the past ("time was expired and corrected to current time", in every form),
+		// so the other forms only added round trips (DepartureService asks TRIAS for past boards first).
 		string?[] forms =
 			query.Time is { } wanted
-				?
+				? wanted < DateTimeOffset.Now - TimeSpan.FromMinutes(2)
+					? [wanted.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture)]
+					:
 				[
 					wanted.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture),
 					$"/Date({wanted.ToUnixTimeMilliseconds()}+0000)/",

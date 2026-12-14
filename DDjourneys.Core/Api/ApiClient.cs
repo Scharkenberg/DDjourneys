@@ -149,6 +149,48 @@ public sealed class ApiClient : IDisposable
 	}
 
 	/// <summary>
+	/// Opens a pooled connection to <paramref name="origin"/> (name lookup, TCP, TLS) ahead of the first real
+	/// request, which then skips those round trips. A HEAD whose answer does not matter; every failure is
+	/// ignored, and the caller asks only while a network is there (no exception on an offline start).
+	/// </summary>
+	public async Task WarmUpAsync(
+		string origin,
+		CancellationToken cancellationToken = default)
+	{
+		using var timeoutCts =
+			CancellationTokenSource.CreateLinkedTokenSource(
+				cancellationToken);
+
+		timeoutCts.CancelAfter(
+			TimeSpan.FromSeconds(5));
+
+		long started = Stopwatch.GetTimestamp();
+
+		try
+		{
+			using var request =
+				new HttpRequestMessage(
+					HttpMethod.Head,
+					origin);
+
+			using HttpResponseMessage response =
+				await _httpClient.SendAsync(
+					request,
+					HttpCompletionOption.ResponseHeadersRead,
+					timeoutCts.Token)
+				.ConfigureAwait(false);
+
+			DiagnosticLog.Write(
+				$"[HTTP] warm-up {origin} -> {(int)response.StatusCode} in {Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms");
+		}
+		catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException)
+		{
+			DiagnosticLog.Write(
+				$"[HTTP] warm-up {origin} failed: {ex.Message}");
+		}
+	}
+
+	/// <summary>
 	/// Sends a JSON POST once. A dropped response does not prove the server did not process
 	/// the request, so replaying it could create duplicate work at the provider.
 	/// </summary>

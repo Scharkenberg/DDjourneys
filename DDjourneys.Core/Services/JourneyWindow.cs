@@ -270,6 +270,16 @@ public static class JourneyWindow
 			: [.. ordered.Take(count)];
 	}
 
+	/// <summary>
+	/// An answer as a list shows it, without asking again: distinct, ordered, at most <paramref name="wanted"/>
+	/// journeys from the end the search mode keeps (see <see cref="FillAsync"/> for the topped-up form).
+	/// </summary>
+	public static List<Journey> Shape(
+		IEnumerable<Journey> journeys,
+		JourneySearchMode mode,
+		int wanted) =>
+		Trim(Order(Distinct(journeys), mode), mode, Math.Max(1, wanted));
+
 	private static List<Journey> Trim(
 		List<Journey> ordered,
 		JourneySearchMode mode,
