@@ -1009,6 +1009,16 @@ public sealed partial class JourneyViewModel :
 
 			Load(fresh);
 		}
+		catch (Exception ex) when (ex is not OperationCanceledException)
+		{
+			// A failed search must say so (the command would only log it and the spinner just stopped).
+			DiagnosticLog.Write($"[Journey] refresh failed: {ex.GetType().Name}: {ex.Message}");
+
+			if (!IsDisposed && ReferenceEquals(_journey, current))
+			{
+				AlternativeStatus = UserError.Text(ex, _settings.ShowTechnicalDetails);
+			}
+		}
 		finally
 		{
 			IsRefreshing = false;

@@ -75,6 +75,24 @@ public sealed class ApiClient : IDisposable
 
 				LogExchange("GET", requestUri, null, response, content, started, attempt);
 
+				// A transient status is retried as an answer, not thrown and caught (one first-chance exception per
+				// retry); the last attempt throws through EnsureSuccess like every other failure.
+				if (!response.IsSuccessStatusCode
+					&& IsTransient((int)response.StatusCode)
+					&& attempt < MaxRetries)
+				{
+					DiagnosticLog.Write($"[HTTP] GET {requestUri} transient status {(int)response.StatusCode}, retry {attempt}");
+
+					await DelayRetryAsync(
+						ReadRetryAfter(response),
+						attempt,
+						cancellationToken,
+						requestToken)
+						.ConfigureAwait(false);
+
+					continue;
+				}
+
 				EnsureSuccess(
 					response,
 					content);
@@ -93,9 +111,11 @@ public sealed class ApiClient : IDisposable
 					requestToken)
 					.ConfigureAwait(false);
 			}
-			catch (HttpRequestException ex)
-				when (attempt < MaxRetries)
+			catch (Exception ex)
+				when (ex is HttpRequestException or IOException && attempt < MaxRetries)
 			{
+				// IOException: the connection broke while the BODY was read (HttpIOException), which is not an
+				// HttpRequestException.
 				DiagnosticLog.Write($"[HTTP] GET {requestUri} network failure, retry {attempt}: {ex.Message}");
 
 				await DelayRetryAsync(
@@ -116,7 +136,7 @@ public sealed class ApiClient : IDisposable
 					null,
 					ex);
 			}
-			catch (HttpRequestException ex)
+			catch (Exception ex) when (ex is HttpRequestException or IOException)
 			{
 				throw new ApiException(
 					string.Empty,
@@ -232,7 +252,7 @@ public sealed class ApiClient : IDisposable
 				null,
 				ex);
 		}
-		catch (HttpRequestException ex)
+		catch (Exception ex) when (ex is HttpRequestException or IOException)
 		{
 			throw new ApiException(
 				string.Empty,
@@ -303,7 +323,7 @@ public sealed class ApiClient : IDisposable
 				null,
 				ex);
 		}
-		catch (HttpRequestException ex)
+		catch (Exception ex) when (ex is HttpRequestException or IOException)
 		{
 			throw new ApiException(
 				string.Empty,
@@ -392,23 +412,23 @@ public sealed class ApiClient : IDisposable
 		int statusCode =
 			(int)response.StatusCode;
 
-		bool transient =
-			statusCode is
-				408 or
-				425 or
-				429 or
-				500 or
-				502 or
-				503 or
-				504;
-
 		throw ApiException.FromResponse(
 			statusCode,
 			response.ReasonPhrase,
 			responseBody,
-			transient,
+			IsTransient(statusCode),
 			ReadRetryAfter(response));
 	}
+
+	private static bool IsTransient(int statusCode) =>
+		statusCode is
+			408 or
+			425 or
+			429 or
+			500 or
+			502 or
+			503 or
+			504;
 
 	/// <summary>Retry-After comes either as seconds or as an absolute date.</summary>
 	private static TimeSpan? ReadRetryAfter(

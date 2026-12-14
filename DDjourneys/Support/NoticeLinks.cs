@@ -110,7 +110,11 @@ public static class NoticeLinks
 			if (kind == NoticeLinkKind.Pdf
 				|| generic)
 			{
-				byte[] bytes = await ReadBodyAsync(response, cancellationToken);
+				// ResponseHeadersRead takes the body out of the client's timeout: it gets its own.
+				using var bodyBudget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+				bodyBudget.CancelAfter(TimeSpan.FromSeconds(60));
+
+				byte[] bytes = await ReadBodyAsync(response, bodyBudget.Token);
 
 				switch (Sniff(bytes))
 				{
@@ -132,11 +136,13 @@ public static class NoticeLinks
 			return null;
 		}
 		catch (OperationCanceledException)
+			when (cancellationToken.IsCancellationRequested)
 		{
 			return null;
 		}
 		catch (Exception ex)
 		{
+			// Also the client's own timeouts (connect 10 s, request 60 s, body read): the browser gets its chance.
 			DiagnosticLog.Write($"[Notice link] {uri} failed: {ex.GetType().Name}: {ex.Message}");
 
 			try

@@ -24,7 +24,9 @@ public static class UserError
 		CommonStrings strings = LocalizationService.Current.CurrentStrings.Common;
 
 		string text =
-			exception is ApiException or HttpRequestException or TimeoutException
+			// IOException: a connection that broke while an answer was read (HttpIOException), or a socket.
+			exception is ApiException or HttpRequestException or TimeoutException or IOException
+				or System.Net.WebSockets.WebSocketException
 				? strings.CouldNotReachService
 				: strings.SomethingWentWrong;
 

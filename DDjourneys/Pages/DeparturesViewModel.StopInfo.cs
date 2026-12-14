@@ -65,7 +65,7 @@ public sealed partial class DeparturesViewModel
 				return;
 			}
 
-			AccessibilityMessage = _localization.CurrentStrings.Common.SomethingWentWrong;
+			AccessibilityMessage = UserError.Text(ex, _settings.ShowTechnicalDetails);
 		}
 	}
 
@@ -137,7 +137,7 @@ public sealed partial class DeparturesViewModel
 				return;
 			}
 
-			ServicePointsMessage = _localization.CurrentStrings.Common.SomethingWentWrong;
+			ServicePointsMessage = UserError.Text(ex, _settings.ShowTechnicalDetails);
 		}
 	}
 

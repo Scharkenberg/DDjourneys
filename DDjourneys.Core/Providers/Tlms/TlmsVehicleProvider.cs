@@ -23,6 +23,9 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 	/// <summary>Pings that keep the connection alive through networks that drop an idle socket.</summary>
 	private static readonly TimeSpan KeepAlive = TimeSpan.FromSeconds(30);
 
+	/// <summary>Opening the socket and sending the filter.</summary>
+	private static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(15);
+
 	/// <summary>
 	/// How long a session may carry nothing before the read is given up as a dead connection and
 	/// retried: a filter for one quiet line holds the stream silent for minutes, so this only bites when
@@ -99,10 +102,15 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 
 		bool open = false;
 
+		// ClientWebSocket has no timeout of its own: a black-holed handshake would stall the session (and the
+		// hub's reconnect ladder) until the OS gives up.
+		using var connectBudget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+		connectBudget.CancelAfter(ConnectTimeout);
+
 		try
 		{
 			await socket
-				.ConnectAsync(Endpoint, cancellationToken)
+				.ConnectAsync(Endpoint, connectBudget.Token)
 				.ConfigureAwait(false);
 
 			string requestJson =
@@ -123,13 +131,14 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 					request,
 					WebSocketMessageType.Text,
 					endOfMessage: true,
-					cancellationToken)
+					connectBudget.Token)
 				.ConfigureAwait(false);
 
 			open = true;
 		}
-		catch (Exception ex) when (ex is not OperationCanceledException)
+		catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
 		{
+			// The connect budget running out is a failed connect like any other: the session is retried.
 			DiagnosticLog.Write($"[TLMS] connect failed: {ex.Message}");
 		}
 

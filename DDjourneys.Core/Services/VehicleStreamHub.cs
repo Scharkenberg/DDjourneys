@@ -198,11 +198,13 @@ public sealed class VehicleStreamHub : IDisposable
 				}
 			}
 			catch (OperationCanceledException)
+				when (token.IsCancellationRequested)
 			{
 				break;
 			}
 			catch (Exception ex)
 			{
+				// Any other cancellation (a timeout inside the session) is a failed session: reconnect.
 				DiagnosticLog.Write($"Live vehicles failed: {ex}");
 			}
 
