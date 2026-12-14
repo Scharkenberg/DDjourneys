@@ -228,7 +228,9 @@ public static class Theme
 			});
 	}
 
-	public static Task SetTextSizeAsync(string id)
+	/// <param name="alongside">Applied under the same fade as the text size (simple mode sets the density with it), also
+	/// when the text size itself does not change.</param>
+	public static Task SetTextSizeAsync(string id, Action? alongside = null)
 	{
 		string value = Core.Theming.TextSizeProfile.Normalize(id);
 
@@ -244,7 +246,8 @@ public static class Theme
 				_settings?.TextSize = value;
 
 				return true;
-			});
+			},
+			alongside: alongside);
 	}
 
 	/// <summary>A colour of the palette currently in effect (for code that draws outside the view tree).</summary>
@@ -592,10 +595,12 @@ public static class Theme
 		}
 	}
 
-	private static async Task ChangeAsync(Func<bool> mutate, bool notify = false)
+	private static async Task ChangeAsync(Func<bool> mutate, bool notify = false, Action? alongside = null)
 	{
 		if (!mutate())
 		{
+			alongside?.Invoke();
+
 			return;
 		}
 
@@ -622,6 +627,7 @@ public static class Theme
 
 		try
 		{
+			alongside?.Invoke();
 			Apply();
 		}
 		finally

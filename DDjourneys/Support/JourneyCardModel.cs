@@ -44,7 +44,6 @@ public sealed partial class JourneyCardModel : ObservableObject
 	private readonly JourneyBlock? _block;
 	private IReadOnlyList<LegChip> _chips = [];
 	private string _noticesText = string.Empty;
-	private bool _hasNotices;
 	private string _accessibilityText = string.Empty;
 	private string _nextStepText = string.Empty;
 
@@ -95,8 +94,11 @@ public sealed partial class JourneyCardModel : ObservableObject
 	/// <summary>"Arrive 14:47" (simple card).</summary>
 	public string ArriveText => _arriveText;
 
-	/// <summary>"42 min · 1 transfer" (simple card).</summary>
-	public string FactsText => $"{DurationText} \u00b7 {TransfersText}";
+	/// <summary>"42 min · 1 transfer · 2,70 €" (simple card; the price as the ordinary card shows it, when there is one).</summary>
+	public string FactsText =>
+		PriceText is { } price
+			? $"{DurationText} \u00b7 {TransfersText} \u00b7 {price}"
+			: $"{DurationText} \u00b7 {TransfersText}";
 
 	/// <summary>The one next step of the journey ("Walk 4 min · to Postplatz", "61 · to Pirnaischer Platz").</summary>
 	public string NextStepText => _nextStepText;
@@ -157,16 +159,14 @@ public sealed partial class JourneyCardModel : ObservableObject
 				l => l.RealtimeDeparture.HasValue
 					|| l.RealtimeArrival.HasValue);
 
-		int notices =
+		NoticeCount =
 			journey.Notices.Count
 			+ journey.Legs.Sum(l => l.Notices.Count)
 			+ journey.Transfers.Sum(t => t.Notices.Count);
 
-		_hasNotices = notices > 0;
-		HasNotices = _hasNotices;
-		NoticeCount = notices;
+		HasNotices = NoticeCount > 0;
 
-		RebuildLocalizedValues(notices);
+		RebuildLocalizedValues();
 	}
 
 	public Journey Journey { get; }
@@ -195,19 +195,19 @@ public sealed partial class JourneyCardModel : ObservableObject
 		MapCommand is not null;
 
 	/// <summary>The single ticket for <see cref="Passenger"/> ("2,70 €"), or null when the provider quotes none.</summary>
-	public string? PriceText
-	{
-		get
-		{
-			JourneyFare? fare =
-				FareChoice.Preferred(
-					Journey.Fares,
-					Passenger);
+	/// <remarks>Fares and passenger are fixed once the card is made, so the choice is made once.</remarks>
+	public string? PriceText => field ??= Price();
 
-			return fare is { Price: { } price }
-				? Format.Price(price, fare.Currency)
-				: null;
-		}
+	private string? Price()
+	{
+		JourneyFare? fare =
+			FareChoice.Preferred(
+				Journey.Fares,
+				Passenger);
+
+		return fare is { Price: { } price }
+			? Format.Price(price, fare.Currency)
+			: null;
 	}
 
 	public bool HasPrice =>
@@ -258,28 +258,20 @@ public sealed partial class JourneyCardModel : ObservableObject
 	/// <summary>
 	/// Rebuilds the localized display strings after the application language changes.
 	/// </summary>
-	public void RefreshLocalization()
-	{
-		int notices =
-			Journey.Notices.Count
-			+ Journey.Legs.Sum(l => l.Notices.Count)
-			+ Journey.Transfers.Sum(t => t.Notices.Count);
-
-		RebuildLocalizedValues(notices);
-	}
+	public void RefreshLocalization() =>
+		RebuildLocalizedValues();
 
 	private static LegChip WalkChip(
-		JourneyStrings strings,
 		TimeSpan duration) =>
 		new(Format.Duration(duration), ModeChips.For(TransitMode.Walk), IsWalk: true);
 
-/// <summary>
-/// The one next step (B11's simple cards): the feeder's bike ride, the walk to the first stop, or the first
-/// ride's line and where it goes. Empty when the journey says nothing usable.
-/// </summary>
-private string NextStep(
+	/// <summary>
+	/// The one next step (the simple card): the feeder's bike ride, the walk to the first stop, or the first ride's
+	/// line and where it goes. Empty when the journey says nothing usable.
+	/// </summary>
+	private string NextStep(
 		JourneyStrings strings)
-{
+	{
 		JourneyLeg? firstRide =
 			Journey.Legs.FirstOrDefault(leg => leg.IsRide);
 
@@ -290,27 +282,27 @@ private string NextStep(
 				&& Journey.Legs[0].Mode is TransitMode.Walk or TransitMode.Bike);
 
 		if (leadsOnFoot)
-	{
-		return firstRide is { } ride
-			? $"{strings.To} {ride.From.Name}"
-			: $"{strings.To} {ToName}";
-	}
+		{
+			return firstRide is { } ride
+				? $"{strings.To} {ride.From.Name}"
+				: $"{strings.To} {ToName}";
+		}
 
 		if (firstRide is { } first)
-	{
-		string towards =
-			first.Line?.Destination is { Length: > 0 } destination
-				? destination
-				: first.To.Name;
+		{
+			string towards =
+				first.Line?.Destination is { Length: > 0 } destination
+					? destination
+					: first.To.Name;
 
-		return string.Format(CultureInfo.CurrentCulture, strings.SimpleTowards, towards);
-	}
+			return string.Format(CultureInfo.CurrentCulture, strings.SimpleTowards, towards);
+		}
 
 		return string.Empty;
-}
+	}
 
-/// <summary>The feeder's compact track summary: kilometres, hills, riding time.</summary>
-private static string BikeChipText(
+	/// <summary>The feeder's compact track summary: kilometres, hills, riding time.</summary>
+	private static string BikeChipText(
 		JourneyStrings strings,
 		JourneyLeg leg) =>
 		string.Format(
@@ -323,8 +315,10 @@ private static string BikeChipText(
 				leg.EffectiveDeparture,
 				leg.EffectiveArrival));
 
-	private void RebuildLocalizedValues(int notices)
+	private void RebuildLocalizedValues()
 	{
+		int notices = NoticeCount;
+
 		JourneyStrings strings =
 			_localization.CurrentStrings.Journey;
 
@@ -333,7 +327,7 @@ private static string BikeChipText(
 		// A walk to the first stop (or from the last one) is not a leg of its own.
 		if (Journey.AccessDuration > TimeSpan.Zero)
 		{
-			chips.Add(WalkChip(strings, Journey.AccessDuration));
+			chips.Add(WalkChip(Journey.AccessDuration));
 		}
 
 		chips.AddRange(Journey.Legs
@@ -353,7 +347,7 @@ private static string BikeChipText(
 
 		if (Journey.EgressDuration > TimeSpan.Zero)
 		{
-			chips.Add(WalkChip(strings, Journey.EgressDuration));
+			chips.Add(WalkChip(Journey.EgressDuration));
 		}
 
 		_chips = chips;
@@ -383,8 +377,6 @@ private static string BikeChipText(
 				strings.MultipleNotices,
 				notices)
 		};
-
-		_hasNotices = notices > 0;
 
 		_accessibilityText =
 			string.Format(

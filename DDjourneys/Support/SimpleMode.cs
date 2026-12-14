@@ -12,7 +12,7 @@ namespace DDjourneys.Support;
 /// </summary>
 public sealed class SimpleMode : ObservableObject
 {
-	private readonly AppSettings _settings = new();
+	private static readonly AppSettings Settings = new();
 
 	private SimpleMode()
 	{
@@ -25,16 +25,18 @@ public sealed class SimpleMode : ObservableObject
 
 	public bool IsOn
 	{
-		get => _settings.SimpleCards;
+		// Read once: every card, the planner and the boards ask on every build, and a stored setting is a platform call.
+		get;
 
 		set
 		{
-			if (value == _settings.SimpleCards)
+			if (value == field)
 			{
 				return;
 			}
 
-			_settings.SimpleCards = value;
+			field = value;
+			Settings.SimpleCards = value;
 
 			OnPropertyChanged();
 			OnPropertyChanged(nameof(Off));
@@ -42,7 +44,7 @@ public sealed class SimpleMode : ObservableObject
 
 			_ = ApplyLookAsync(value);
 		}
-	}
+	} = Settings.SimpleCards;
 
 	/// <summary>For XAML visibility of the advanced controls.</summary>
 	public bool Off => !IsOn;
@@ -51,8 +53,12 @@ public sealed class SimpleMode : ObservableObject
 	{
 		try
 		{
-			await Theme.SetTextSizeAsync(on ? TextSizeProfile.LargestId : TextSizeProfile.NormalId);
-			Density.Set(on ? DensityProfile.TouchId : DensityProfile.NormalId);
+			// One change under one fade: the density goes with the text size, not after it as a second relayout.
+			string density = on ? DensityProfile.TouchId : DensityProfile.NormalId;
+
+			await Theme.SetTextSizeAsync(
+				on ? TextSizeProfile.LargestId : TextSizeProfile.NormalId,
+				alongside: () => Density.Set(density));
 		}
 		catch (Exception ex)
 		{

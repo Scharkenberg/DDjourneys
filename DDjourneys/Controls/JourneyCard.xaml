@@ -92,27 +92,15 @@
 				<Label IsVisible="{Binding IsOnTime}" StyleClass="OnTime" Text="{localization:Tr Journey.OnTime}" />
 			</VerticalStackLayout>
 		</DataTemplate>
-	</ContentView.Resources>
 
-	<Border
-		support:Motion.Enter="None"
-		SemanticProperties.Description="{Binding AccessibilityText}"
-		StyleClass="Card">
-		<VerticalStackLayout Spacing="{DynamicResource SpaceM}">
-
-			<!--  B11, simple card: built only for a simple model (code-behind, from the SimpleBlock template)  -->
-			<ContentView x:Name="SimpleSlot" IsVisible="{Binding Simple}" />
-
-			<!--  Times  -->
-			<Grid
-				ColumnDefinitions="*,Auto,*"
-				ColumnSpacing="{DynamicResource SpaceM}"
-				IsVisible="{Binding Detailed}">
+		<!--  The ordinary card; built only for a card that shows it (JourneyCard.EnsureBlocks)  -->
+		<DataTemplate x:Key="DetailedBlock" x:DataType="support:JourneyCardModel">
+			<Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="{DynamicResource SpaceM}">
 
 				<VerticalStackLayout Grid.Column="0" Spacing="2">
 					<Label StyleClass="Time" Text="{Binding DepartureTime}" />
 					<controls:StopNameView
-						x:Name="FromStop"
+						Tapped="OnEndpointTapped"
 						Compact="True"
 						IsVisible="{Binding ShowEndpoints}"
 						Place="{Binding FromPlace}"
@@ -174,7 +162,7 @@
 						StyleClass="Time"
 						Text="{Binding ArrivalTime}" />
 					<controls:StopNameView
-						x:Name="ToStop"
+						Tapped="OnEndpointTapped"
 						Alignment="End"
 						Compact="True"
 						IsVisible="{Binding ShowEndpoints}"
@@ -189,6 +177,20 @@
 				</VerticalStackLayout>
 
 			</Grid>
+		</DataTemplate>
+	</ContentView.Resources>
+
+	<Border
+		support:Motion.Enter="None"
+		SemanticProperties.Description="{Binding AccessibilityText}"
+		StyleClass="Card">
+		<VerticalStackLayout Spacing="{DynamicResource SpaceM}">
+
+			<!--  The simple card (simple mode), from SimpleBlock; each shape is built only once a card shows it  -->
+			<ContentView x:Name="SimpleSlot" IsVisible="{Binding Simple}" />
+
+			<!--  The ordinary card: times, endpoints, duration, transfers and price (code-behind, from DetailedBlock)  -->
+			<ContentView x:Name="DetailedSlot" IsVisible="{Binding Detailed}" />
 
 			<!--  Legs: one line, centered, and swipeable when it is too long for the card; the actions sit beside it  -->
 			<Grid

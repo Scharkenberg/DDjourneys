@@ -887,7 +887,7 @@ public sealed partial class ResultsViewModel :
 	}
 
 
-	/// <summary>B11: a new line-colour set repaints the chips the same way a language change does.</summary>
+	/// <summary>Simple mode switches the shape of every card on screen (each card builds the other shape once).</summary>
 	private void OnSimpleModeChanged(object? sender, EventArgs e)
 	{
 		foreach (JourneyCardModel item in Items)

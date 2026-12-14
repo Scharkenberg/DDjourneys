@@ -6,8 +6,9 @@ public partial class JourneyCard : ContentView
 	{
 		InitializeComponent();
 
-		FromStop.Tapped += OnEndpointTapped;
-		ToStop.Tapped += OnEndpointTapped;
+		// Each shape is built only for a card that shows it, and the one the current mode needs is built here, before
+		// the card is bound: a card in a list gets its children up front, and a simple card carries no hidden detail.
+		EnsureBlocks(Support.SimpleMode.Current.IsOn);
 	}
 
 	// The three action buttons of the journey page (PDF, hand-over, pause), in the order they stand before the bell.
@@ -19,11 +20,15 @@ public partial class JourneyCard : ContentView
 	{
 		base.OnBindingContextChanged();
 
-		// The simple block exists only on a card that shows it; simple mode can switch while the card is shown.
+		// Simple mode can switch while the card is shown: the other shape is built when it is first needed.
 		_model?.PropertyChanged -= OnModelChanged;
 		_model = BindingContext as Support.JourneyCardModel;
 		_model?.PropertyChanged += OnModelChanged;
-		EnsureSimpleBlock();
+
+		if (_model is not null)
+		{
+			EnsureBlocks(_model.Simple);
+		}
 
 		if (BindingContext is not Support.JourneyCardModel { Actions: { } actions }
 			|| (actions.PdfCommand is null && actions.HandOffCommand is null && actions.PauseCommand is null))
@@ -77,18 +82,17 @@ public partial class JourneyCard : ContentView
 
 	private void OnModelChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
 	{
-		if (e.PropertyName == nameof(Support.JourneyCardModel.Simple))
+		if (e.PropertyName == nameof(Support.JourneyCardModel.Simple) && _model is not null)
 		{
-			EnsureSimpleBlock();
+			EnsureBlocks(_model.Simple);
 		}
 	}
 
-	private void EnsureSimpleBlock()
+	private void EnsureBlocks(bool simple)
 	{
-		if (_model is { Simple: true } && SimpleSlot.Content is null)
-		{
-			SimpleSlot.Content = (View)((DataTemplate)Resources["SimpleBlock"]).CreateContent();
-		}
+		ContentView slot = simple ? SimpleSlot : DetailedSlot;
+
+		slot.Content ??= (View)((DataTemplate)Resources[simple ? "SimpleBlock" : "DetailedBlock"]).CreateContent();
 	}
 
 	/// <summary>A tap on an endpoint name, which scrolls and therefore keeps the tap from the card on Android.</summary>
@@ -96,6 +100,7 @@ public partial class JourneyCard : ContentView
 
 	private long _lastTap;
 
+	// Wired in the DetailedBlock template (the endpoint names).
 	private void OnEndpointTapped(object? sender, EventArgs e) => Forward();
 
 	/// <summary>The legs line (it scrolls, so on Android it takes the tap from the card) counts as a tap on the card.</summary>
