@@ -110,24 +110,19 @@ public sealed class JourneyService
 		int missing =
 			Math.Max(1, query.MaxResults) - shown.Count;
 
-		IJourneyProvider? provider =
-			missing <= 0 || shown.Count == 0
-				? null
-				: Providers.FirstOrDefault(
-					candidate => IsSuitable(candidate, query.From, query.To)
-						&& shown.All(journey => IsSuitable(candidate, journey)));
-
-		if (provider is null)
+		if (missing <= 0
+			|| shown.Count == 0)
 		{
 			return [];
 		}
 
+		// The same path as earlier/later: the provider's own continuation first (VVO tr/prevnext, one round
+		// trip for the next journeys of the session), time windows only for what it does not bring.
 		bool previous =
 			query.SearchMode == JourneySearchMode.Arrival;
 
-		PageResult more =
-			await JourneyWindow.PageAsync(
-				(next, token) => SearchWithFeederAsync(provider, next, token),
+		JourneyResult more =
+			await PageAsync(
 				query,
 				shown,
 				previous,
@@ -135,13 +130,9 @@ public sealed class JourneyService
 				cancellationToken)
 			.ConfigureAwait(false);
 
-		return more.Journeys.Count == 0
-			? []
-			: JourneyWindow.Nearest(
-				more.Journeys,
-				query.SearchMode,
-				previous,
-				missing);
+		return more.Outcome == JourneyOutcome.Found
+			? more.Journeys
+			: [];
 	}
 
 
