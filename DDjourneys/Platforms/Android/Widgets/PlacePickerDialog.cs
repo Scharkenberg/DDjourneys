@@ -113,7 +113,7 @@ internal sealed class PlacePickerDialog
 	/// <summary>Before anything is typed: my location, home, favourites, recents of the provider the app shows.</summary>
 	private void ShowDefaults()
 	{
-		var entries = new List<(string Text, WidgetPlace Place)>();
+		List<(string Text, WidgetPlace Place)> entries = [];
 
 		if (_allowHere)
 		{

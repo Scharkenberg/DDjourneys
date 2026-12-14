@@ -67,7 +67,7 @@ public static class VvoZonePlans
 	/// </summary>
 	public static IReadOnlyList<VvoPlanPin> ParsePins(ReadOnlySpan<byte> json)
 	{
-		var pins = new List<VvoPlanPin>();
+		List<VvoPlanPin> pins = [];
 
 		try
 		{

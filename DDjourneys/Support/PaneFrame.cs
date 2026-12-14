@@ -259,7 +259,7 @@ internal sealed partial class PaneFrame : Grid
 		var columns = new ColumnDefinitionCollection();
 		var rows = new RowDefinitionCollection();
 		var cells = new (int Row, int Column, int Span)[count];
-		var lines = new List<(int Row, int Column, bool Horizontal)>();
+		List<(int Row, int Column, bool Horizontal)> lines = [];
 
 		if (tall)
 		{

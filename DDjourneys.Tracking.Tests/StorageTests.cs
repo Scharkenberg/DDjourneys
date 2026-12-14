@@ -86,7 +86,7 @@ public sealed class StorageTests
 	public void Migrations_run_once_in_order_and_record_the_version()
 	{
 		var store = new MemoryStore();
-		var order = new List<string>();
+		List<string> order = [];
 
 		StorageMigration[] steps =
 		[

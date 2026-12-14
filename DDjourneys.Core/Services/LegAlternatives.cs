@@ -218,7 +218,7 @@ public static class LegAlternatives
 		};
 
 		HashSet<string> seen = [with(StringComparer.Ordinal)];
-		var rides = new List<JourneyLeg>();
+		List<JourneyLeg> rides = [];
 
 		// The first answer holds a handful of connections; walking further away from the original time yields more.
 		for (int round = 0; round < 3; round++)

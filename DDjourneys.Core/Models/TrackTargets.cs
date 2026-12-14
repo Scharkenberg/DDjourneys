@@ -91,7 +91,7 @@ public static class TrackTargets
 			return [];
 		}
 
-		var course = new List<CoursePoint>(path.Length);
+		List<CoursePoint> course = [with(capacity: path.Length)];
 
 		for (int index = 0; index < path.Length; index++)
 		{

@@ -545,7 +545,7 @@ public sealed class VvoApiClient
 						return $"{item.Key}={(rawColon && item.Key == "sessionid" ? escaped.Replace("%3A", ":") : escaped)}";
 					}));
 
-		var steps = new List<(string Label, string Query)>();
+		List<(string Label, string Query)> steps = [];
 
 		IEnumerable<(string Key, string Value)> Without(params string[] keys) =>
 			parameters.Where(

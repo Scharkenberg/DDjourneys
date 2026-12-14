@@ -63,7 +63,7 @@ public static class ContractLinks
 		bool arrivals = false,
 		DateTimeOffset? time = null)
 	{
-		var pairs = new List<KeyValuePair<string, string>>();
+		List<KeyValuePair<string, string>> pairs = [];
 
 		AddPlace(pairs, "at", at);
 
@@ -87,7 +87,7 @@ public static class ContractLinks
 	/// <summary>A <c>map</c> link: the map, centred on <paramref name="at"/> (else on the user).</summary>
 	public static Uri Map(ContractPlace? at = null)
 	{
-		var pairs = new List<KeyValuePair<string, string>>();
+		List<KeyValuePair<string, string>> pairs = [];
 
 		AddPlace(pairs, "at", at);
 
@@ -111,7 +111,7 @@ public static class ContractLinks
 	/// <summary>A <c>tracked</c> link: the followed journeys, focused on a plan when given.</summary>
 	public static Uri Tracked(string? planId = null)
 	{
-		var pairs = new List<KeyValuePair<string, string>>();
+		List<KeyValuePair<string, string>> pairs = [];
 
 		if (!string.IsNullOrWhiteSpace(planId))
 		{
@@ -148,7 +148,7 @@ public static class ContractLinks
 		Uri? error,
 		ContractPlace? via = null)
 	{
-		var pairs = new List<KeyValuePair<string, string>>();
+		List<KeyValuePair<string, string>> pairs = [];
 
 		AddPlace(pairs, "from", from);
 		AddPlace(pairs, "to", to);

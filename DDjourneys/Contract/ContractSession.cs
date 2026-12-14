@@ -90,10 +90,7 @@ public sealed class ContractSession(ContractResponder responder)
 			return HandOffResult.Expired;
 		}
 
-		var values = new List<KeyValuePair<string, string>>(JourneyPayload.Flat(journey))
-		{
-			new("journey", JourneyPayload.Json(journey))
-		};
+		List<KeyValuePair<string, string>> values = [.. JourneyPayload.Flat(journey), new("journey", JourneyPayload.Json(journey))];
 
 		ContractReply reply = ContractReply.Success(request, values);
 

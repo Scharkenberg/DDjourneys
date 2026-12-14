@@ -58,7 +58,7 @@ public sealed partial class LineIndex
 		{
 			if (!_lines.TryGetValue(providerId, out Dictionary<string, IndexedLine>? bucket))
 			{
-				bucket = new Dictionary<string, IndexedLine>(StringComparer.OrdinalIgnoreCase);
+				bucket = [with(StringComparer.OrdinalIgnoreCase)];
 				_lines[providerId] = bucket;
 			}
 

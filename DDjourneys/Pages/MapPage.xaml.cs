@@ -275,7 +275,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	{
 		(double latitude, double longitude, int zoom, bool me) = await FindCentreAsync();
 
-		var markers = new List<MapMarker>();
+		List<MapMarker> markers = [];
 
 		if (me)
 		{
@@ -398,7 +398,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 			_stops.Clear();
 
-			var markers = new List<MapMarker>();
+			List<MapMarker> markers = [];
 
 			foreach (NearbyStop nearby in found)
 			{

@@ -46,7 +46,7 @@ public static class OperatingDaysText
 		string Name(int index) =>
 			culture.DateTimeFormat.AbbreviatedDayNames[index % 7].TrimEnd('.');
 
-		var parts = new List<string>();
+		List<string> parts = [];
 
 		for (int start = 0; start < ordered.Length;)
 		{

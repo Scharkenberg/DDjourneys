@@ -5,7 +5,6 @@ namespace DDjourneys.Localization;
 
 public sealed partial class LocalizationPack : INotifyPropertyChanged
 {
-	private bool _isSelected;
 
 	public LocalizationPack(
 		string code,
@@ -31,15 +30,15 @@ public sealed partial class LocalizationPack : INotifyPropertyChanged
 
 	public bool IsSelected
 	{
-		get => _isSelected;
+		get;
 		internal set
 		{
-			if (_isSelected == value)
+			if (field == value)
 			{
 				return;
 			}
 
-			_isSelected = value;
+			field = value;
 			OnPropertyChanged();
 		}
 	}

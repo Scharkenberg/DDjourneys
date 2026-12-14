@@ -17,7 +17,7 @@ public static partial class VvoFareMapper
 	{
 		ArgumentNullException.ThrowIfNull(route);
 
-		var fares = new List<JourneyFare>();
+		List<JourneyFare> fares = [];
 
 		if (ParsePrice(route.Price) is { } single)
 		{

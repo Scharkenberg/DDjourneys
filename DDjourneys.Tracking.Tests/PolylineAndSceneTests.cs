@@ -65,7 +65,7 @@ public sealed class PolylineAndSceneTests
 	public void SimplifyCapped_stops_at_400_metres()
 	{
 		// A zigzag whose every point is kilometres away from its neighbours: no tolerance under 400 m fits the cap.
-		var line = new List<(double Latitude, double Longitude)>();
+		List<(double Latitude, double Longitude)> line = [];
 
 		for (int i = 0; i < 200; i++)
 		{

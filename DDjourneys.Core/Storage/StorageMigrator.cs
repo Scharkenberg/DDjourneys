@@ -31,7 +31,7 @@ public sealed class StorageMigrator(IKeyValueStore store, IReadOnlyList<StorageM
 	/// <returns>The names of the steps that ran.</returns>
 	public IReadOnlyList<string> Run()
 	{
-		var ran = new List<string>();
+		List<string> ran = [];
 		int stored = ReadVersion();
 		int newest = _migrations.Count == 0 ? 0 : _migrations.Max(item => item.Version);
 

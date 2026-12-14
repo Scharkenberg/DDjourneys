@@ -272,7 +272,7 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 		string json,
 		VehicleFilter filter)
 	{
-		var found = new List<LiveVehicle>();
+		List<LiveVehicle> found = [];
 
 		if (string.IsNullOrWhiteSpace(json))
 		{

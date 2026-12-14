@@ -22,8 +22,7 @@ internal static class SchutzengelTransitionMapper
 		int rawIndex,
 		int? nextRawIndex)
 	{
-		var transferParts =
-			new List<VvoPartialRoute>();
+		List<VvoPartialRoute> transferParts = [];
 
 
 		if (nextRawIndex is { } nextIndex)
@@ -56,8 +55,7 @@ internal static class SchutzengelTransitionMapper
 						&& transfer.NextLegIndex <= nextLegIndex)];
 
 
-		var result =
-			new List<JsonObject>();
+		List<JsonObject> result = [];
 
 
 		for (int index = 0;

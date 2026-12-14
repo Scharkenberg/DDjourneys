@@ -29,7 +29,7 @@ public sealed record OperatingDays
 				return [];
 			}
 
-			var days = new HashSet<DayOfWeek>();
+			HashSet<DayOfWeek> days = [];
 
 			for (int index = 0; index < Pattern.Length && days.Count < 7; index++)
 			{

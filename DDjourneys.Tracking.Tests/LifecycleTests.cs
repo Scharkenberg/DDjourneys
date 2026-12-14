@@ -16,7 +16,7 @@ public sealed class LifecycleTests
 		var broadcaster = new TrackingEventBroadcaster<int>();
 		using var cancellation = new CancellationTokenSource(Limit);
 
-		var received = new List<int>();
+		List<int> received = [];
 		var started = new TaskCompletionSource();
 
 		Task reader =
@@ -54,7 +54,7 @@ public sealed class LifecycleTests
 
 		using var cancellation = new CancellationTokenSource(Limit);
 
-		var received = new List<int>();
+		List<int> received = [];
 
 		await foreach (int item in broadcaster.SubscribeAsync(cancellation.Token))
 		{

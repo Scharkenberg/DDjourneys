@@ -323,7 +323,7 @@ public sealed class TriasProvider :
 		int firstColumn = (int)Math.Floor((longitude - spanLongitude) / stepLongitude);
 		int lastColumn = (int)Math.Floor((longitude + spanLongitude) / stepLongitude);
 
-		var cells = new List<(int Row, int Column, double Latitude, double Longitude, double Distance)>();
+		List<(int Row, int Column, double Latitude, double Longitude, double Distance)> cells = [];
 
 		for (int row = firstRow; row <= lastRow; row++)
 		{

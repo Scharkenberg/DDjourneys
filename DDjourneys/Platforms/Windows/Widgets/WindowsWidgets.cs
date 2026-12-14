@@ -367,7 +367,7 @@ internal static partial class WindowsWidgets
 	{
 		try
 		{
-			var ids = new List<string>();
+			List<string> ids = [];
 
 			// GetWidgetInfos answers null, not an empty array, while no widget is pinned.
 			foreach (WidgetInfo info in WidgetManager.GetDefault().GetWidgetInfos() ?? [])

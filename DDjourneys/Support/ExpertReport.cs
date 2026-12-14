@@ -89,8 +89,7 @@ public static class ExpertReport
 		Journey journey,
 		ExpertStrings strings)
 	{
-		var entries =
-			new List<ExpertEntry>();
+		List<ExpertEntry> entries = [];
 
 		Add(entries, "Id", journey.Id);
 		Add(entries, "Context", journey.Context);
@@ -122,8 +121,7 @@ public static class ExpertReport
 		int index,
 		ExpertStrings strings)
 	{
-		var entries =
-			new List<ExpertEntry>();
+		List<ExpertEntry> entries = [];
 
 		Add(entries, "Mode", leg.Mode.ToString());
 		Add(entries, "Id", leg.Id);
@@ -222,8 +220,7 @@ public static class ExpertReport
 		Journey journey,
 		ExpertStrings strings)
 	{
-		var entries =
-			new List<ExpertEntry>();
+		List<ExpertEntry> entries = [];
 
 		for (int i = 0; i < journey.Transfers.Count; i++)
 		{

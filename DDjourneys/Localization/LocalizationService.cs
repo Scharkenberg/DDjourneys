@@ -17,7 +17,6 @@ public sealed partial class LocalizationService : INotifyPropertyChanged
 	private readonly WeakEventManager _weakEventManager = new();
 
 	private LocalizationPack? _current;
-	private string _languageCode = string.Empty;
 
 	private LocalizationService()
 	{
@@ -37,18 +36,18 @@ public sealed partial class LocalizationService : INotifyPropertyChanged
 
 	public string LanguageCode
 	{
-		get => _languageCode;
+		get;
 		private set
 		{
-			if (_languageCode == value)
+			if (field == value)
 			{
 				return;
 			}
 
-			_languageCode = value;
+			field = value;
 			OnPropertyChanged();
 		}
-	}
+	} = string.Empty;
 
 	public LocalizationPack CurrentLanguagePack =>
 		_current ?? throw new InvalidOperationException(

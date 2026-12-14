@@ -154,7 +154,7 @@ public sealed partial class NoticeCard : ContentView
 
 		JourneyStrings strings = _localization.CurrentStrings.Journey;
 
-		var items = new List<(IReadOnlyList<NoticeBlock> Blocks, bool Warning)>();
+		List<(IReadOnlyList<NoticeBlock> Blocks, bool Warning)> items = [];
 
 		foreach (string text in texts)
 		{

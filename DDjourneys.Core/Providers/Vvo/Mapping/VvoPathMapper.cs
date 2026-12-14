@@ -42,8 +42,7 @@ public static class VvoPathMapper
 			return [];
 		}
 
-		var path =
-			new List<(double Latitude, double Longitude)>();
+		List<(double Latitude, double Longitude)> path = [];
 
 		foreach (string entry in response.MapData)
 		{

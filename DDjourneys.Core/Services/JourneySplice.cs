@@ -54,7 +54,7 @@ public static class JourneySplice
 			return JourneySegment.Empty;
 		}
 
-		var transfers = new List<JourneyTransfer>();
+		List<JourneyTransfer> transfers = [];
 
 		foreach (JourneyTransfer transfer in journey.Transfers)
 		{
@@ -95,8 +95,8 @@ public static class JourneySplice
 		ArgumentNullException.ThrowIfNull(template);
 		ArgumentNullException.ThrowIfNull(segments);
 
-		var legs = new List<JourneyLeg>();
-		var transfers = new List<JourneyTransfer>();
+		List<JourneyLeg> legs = [];
+		List<JourneyTransfer> transfers = [];
 
 		JourneySegment[] used = [.. segments.Where(segment => segment.Legs.Count > 0)];
 

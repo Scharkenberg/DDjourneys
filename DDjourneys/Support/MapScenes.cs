@@ -260,8 +260,8 @@ public static class MapScenes
 	{
 		ArgumentNullException.ThrowIfNull(journey);
 
-		var lines = new List<MapLine>();
-		var markers = new List<MapMarker>();
+		List<MapLine> lines = [];
+		List<MapMarker> markers = [];
 
 		JourneyLeg? first = journey.Legs.Count > 0 ? journey.Legs[0] : null;
 		JourneyLeg? last = journey.Legs.Count > 0 ? journey.Legs[^1] : null;
@@ -457,8 +457,8 @@ public static class MapScenes
 				.Where(item => item.Position is not null)
 				.ToArray();
 
-		var markers = new List<MapMarker>();
-		var lines = new List<MapLine>();
+		List<MapMarker> markers = [];
+		List<MapLine> lines = [];
 
 		if (located.Length >= 2)
 		{
@@ -742,8 +742,8 @@ public static class MapScenes
 		ArgumentNullException.ThrowIfNull(targets);
 		ArgumentNullException.ThrowIfNull(vehicles);
 
-		var markers = new List<MapMarker>();
-		var lines = new List<MapLine>();
+		List<MapMarker> markers = [];
+		List<MapLine> lines = [];
 
 		for (int t = 0; t < targets.Count; t++)
 		{
@@ -878,7 +878,7 @@ public static class MapScenes
 		ArgumentNullException.ThrowIfNull(nearby);
 		ArgumentNullException.ThrowIfNull(servicePoints);
 
-		var markers = new List<MapMarker>();
+		List<MapMarker> markers = [];
 
 		if (stop is not null
 			&& Position(stop.Latitude, stop.Longitude) is { } here)

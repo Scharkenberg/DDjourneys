@@ -104,7 +104,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	private DateTime _when;
 	private DateTime _clockSeen = Minute(Format.NowLocal());
 	private bool _syncing;
-	private bool _isLocating;
 
 	private readonly ProviderRegistry _providers;
 	private readonly Lazy<IJourneyTracker> _tracker;
@@ -768,11 +767,11 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	/// <summary>True while the device position is being looked up.</summary>
 	public bool IsLocating
 	{
-		get => _isLocating;
+		get;
 
 		private set
 		{
-			if (SetProperty(ref _isLocating, value))
+			if (SetProperty(ref field, value))
 			{
 				UseLocationFromCommand.RaiseCanExecuteChanged();
 				UseLocationToCommand.RaiseCanExecuteChanged();

@@ -179,7 +179,7 @@ internal sealed class TripTimeline
 
 		_walks = walks;
 
-		var episodes = new List<TripEpisode>(_core);
+		List<TripEpisode> episodes = [.. _core];
 
 		if (walks is { IsEmpty: false } && episodes.Count > 0)
 		{
@@ -318,7 +318,7 @@ internal sealed class TripTimeline
 			return false;
 		}
 
-		var episodes = new List<TripEpisode>();
+		List<TripEpisode> episodes = [];
 		int index = 0;
 
 		foreach (JsonElement element in episodesElement.EnumerateArray())
@@ -527,7 +527,7 @@ internal sealed class TripTimeline
 			}
 		}
 
-		var segments = new List<TrackedSegment>(Episodes.Count);
+		List<TrackedSegment> segments = [with(capacity: Episodes.Count)];
 
 		for (int i = 0; i < Episodes.Count; i++)
 		{
@@ -562,7 +562,7 @@ internal sealed class TripTimeline
 						? source.Count - 1
 						: next - 1;
 
-			var stops = new List<TrackedStop>(source.Count);
+			List<TrackedStop> stops = [with(capacity: source.Count)];
 
 			for (int j = 0; j < source.Count; j++)
 			{
@@ -694,7 +694,7 @@ internal sealed class TripTimeline
 				? stop with { Realtime = plan + by }
 				: stop;
 
-		var stops = new List<TripStop>(episode.Stops.Count);
+		List<TripStop> stops = [with(capacity: episode.Stops.Count)];
 
 		foreach (TripStop stop in episode.Stops)
 		{
@@ -823,7 +823,7 @@ internal sealed class TripTimeline
 			direction = SchutzengelPlanList.ReadString(mot, "direction");
 		}
 
-		var stops = new List<TripStop>();
+		List<TripStop> stops = [];
 
 		if (element.TryGetProperty("allStations", out JsonElement all) && all.ValueKind == JsonValueKind.Array)
 		{
@@ -976,7 +976,7 @@ internal sealed class TripTimeline
 
 	private static List<TripPoint> ParsePolyline(JsonElement element)
 	{
-		var result = new List<TripPoint>();
+		List<TripPoint> result = [];
 
 		if (!element.TryGetProperty("polyline", out JsonElement polyline)
 			|| polyline.ValueKind != JsonValueKind.Array)

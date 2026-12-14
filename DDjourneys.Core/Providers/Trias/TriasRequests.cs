@@ -79,7 +79,7 @@ internal static class TriasRequests
 			yield break;
 		}
 
-		var allowed = new List<string>();
+		List<string> allowed = [];
 
 		void Add(ModeFilter flag, params string[] names)
 		{

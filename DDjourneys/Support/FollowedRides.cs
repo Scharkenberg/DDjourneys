@@ -126,7 +126,7 @@ public static class FollowedRides
 				return [];
 			}
 
-			var result = new List<FollowedRide>();
+			List<FollowedRide> result = [];
 
 			foreach (JsonNode? node in rides)
 			{

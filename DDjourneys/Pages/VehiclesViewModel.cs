@@ -602,8 +602,8 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 
 		try
 		{
-			var markers = new List<MapMarker>();
-			var lines = new List<MapLine>();
+			List<MapMarker> markers = [];
+			List<MapLine> lines = [];
 
 			foreach (int line in _activeLines.Take(3))
 			{
@@ -666,8 +666,8 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 
 	private static (IReadOnlyList<int> Lines, IReadOnlyList<string> Ignored) ParseLines(string text)
 	{
-		var lines = new List<int>();
-		var ignored = new List<string>();
+		List<int> lines = [];
+		List<string> ignored = [];
 
 		foreach (string part in
 			text.Split(

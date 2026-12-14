@@ -75,7 +75,7 @@ public sealed class ZonePlanStore(ApiClient api)
 			throw new InvalidDataException("The VVO pin list is empty or unreadable.");
 		}
 
-		var tiles = new List<(int Level, int X, int Y, byte[] Png)>();
+		List<(int Level, int X, int Y, byte[] Png)> tiles = [];
 
 		using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
 

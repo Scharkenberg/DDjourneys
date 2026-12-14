@@ -134,7 +134,7 @@ public sealed record JourneyShareModel
 		Station start = journey.Origin ?? journey.From;
 		Station end = journey.Destination ?? journey.To;
 
-		var steps = new List<ShareStep>();
+		List<ShareStep> steps = [];
 		IReadOnlyList<TimelineItem> items = TimelineBuilder.Build(journey);
 		JourneyLeg? firstRide = null;
 		JourneyLeg? lastRide = null;

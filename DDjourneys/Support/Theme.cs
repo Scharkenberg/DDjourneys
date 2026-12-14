@@ -330,7 +330,7 @@ public static class Theme
 			return;
 		}
 
-		var roots = new List<VisualElement>();
+		List<VisualElement> roots = [];
 
 		foreach (Window window in _app.Windows)
 		{
@@ -366,7 +366,7 @@ public static class Theme
 			}
 		}
 
-		var visited = new HashSet<Element>();
+		HashSet<Element> visited = [];
 		int repaired = 0;
 
 		foreach (VisualElement root in roots.Distinct())

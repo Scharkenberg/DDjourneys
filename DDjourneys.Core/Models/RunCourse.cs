@@ -79,7 +79,7 @@ public static class RunCourse
 		// The rhythm of the ride: the median of the gaps between the consecutive stops that have times.
 		TimeSpan? TypicalGap()
 		{
-			var gaps = new List<double>();
+			List<double> gaps = [];
 
 			for (int i = 0; i + 1 < stops.Count; i++)
 			{

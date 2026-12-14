@@ -664,7 +664,7 @@ public sealed class VvoNetworkProvider :
 							: double.NaN)];
 
 			// The first pair is the centre of the zone; the rest is the outline.
-			var ring = new List<(double X, double Y)>();
+			List<(double X, double Y)> ring = [];
 
 			for (int i = 2; i + 1 < numbers.Length; i += 2)
 			{

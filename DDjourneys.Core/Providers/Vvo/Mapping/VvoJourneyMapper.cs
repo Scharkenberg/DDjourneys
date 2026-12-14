@@ -37,7 +37,7 @@ public static class VvoJourneyMapper
 		Station? originStation = VvoStopMapper.ToStation(origin);
 		Station? destinationStation = VvoStopMapper.ToStation(destination);
 
-		var journeys = new List<Journey>(response.Routes.Count);
+		List<Journey> journeys = [with(capacity: response.Routes.Count)];
 
 		foreach (VvoRoute route in response.Routes)
 		{
@@ -78,11 +78,9 @@ public static class VvoJourneyMapper
 	{
 		VvoDebug.DumpRoute(route);
 
-		var legs =
-			new List<JourneyLeg>();
+		List<JourneyLeg> legs = [];
 
-		var transfers =
-			new List<JourneyTransfer>();
+		List<JourneyTransfer> transfers = [];
 
 		var mappedParts =
 			new List<
@@ -381,7 +379,7 @@ public static class VvoJourneyMapper
 		start ??= end - duration;
 		end ??= start + duration;
 
-		var path = new List<(double Latitude, double Longitude)>();
+		List<(double Latitude, double Longitude)> path = [];
 
 		foreach (VvoPartialRoute part in parts)
 		{

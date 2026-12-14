@@ -53,7 +53,6 @@ public sealed partial class JourneyCardModel : ObservableObject
 	/// </summary>
 	public bool Revealed { get; set; }
 
-	private bool _simple = SimpleMode.Current.IsOn;
 	private string _arriveText = string.Empty;
 
 	/// <summary>
@@ -62,16 +61,16 @@ public sealed partial class JourneyCardModel : ObservableObject
 	/// </summary>
 	public bool Simple
 	{
-		get => _simple;
+		get;
 
 		set
 		{
-			if (value == _simple)
+			if (value == field)
 			{
 				return;
 			}
 
-			_simple = value;
+			field = value;
 
 			OnPropertyChanged();
 			OnPropertyChanged(nameof(Detailed));
@@ -80,7 +79,7 @@ public sealed partial class JourneyCardModel : ObservableObject
 			OnPropertyChanged(nameof(HasStatusRow));
 			OnPropertyChanged(nameof(HasLegsRow));
 		}
-	}
+	} = SimpleMode.Current.IsOn;
 
 	/// <summary>The ordinary card (the inverse of <see cref="Simple"/>, for XAML visibility).</summary>
 	public bool Detailed => !Simple;
@@ -329,7 +328,7 @@ private static string BikeChipText(
 		JourneyStrings strings =
 			_localization.CurrentStrings.Journey;
 
-		var chips = new List<LegChip>();
+		List<LegChip> chips = [];
 
 		// A walk to the first stop (or from the last one) is not a leg of its own.
 		if (Journey.AccessDuration > TimeSpan.Zero)

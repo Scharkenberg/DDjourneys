@@ -22,8 +22,7 @@ internal static class SchutzengelPlanTranslator
 		SchutzengelOptions alerts =
 			options ?? SchutzengelOptions.Default;
 
-		var episodes =
-			new List<JsonObject>();
+		List<JsonObject> episodes = [];
 
 
 		for (int i = 0;

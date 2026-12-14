@@ -46,7 +46,7 @@ public static partial class NoticeText
 			return [];
 		}
 
-		var blocks = new List<NoticeBlock>();
+		List<NoticeBlock> blocks = [];
 
 		foreach (string raw in text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n'))
 		{
@@ -101,7 +101,7 @@ public static partial class NoticeText
 
 	private static List<NoticeSpan> Spans(string line, bool technical)
 	{
-		var spans = new List<NoticeSpan>();
+		List<NoticeSpan> spans = [];
 
 		try
 		{

@@ -125,8 +125,8 @@ public static class JourneyShareImage
 		{
 			Color accent = Theme.ColorOf("Accent", Color.FromArgb("#0B6E8A"));
 
-			var modes = new Dictionary<TransitMode, SKColor>();
-			var shapes = new Dictionary<TransitMode, CornerRadius>();
+			Dictionary<TransitMode, SKColor> modes = [];
+			Dictionary<TransitMode, CornerRadius> shapes = [];
 
 			foreach (TransitMode mode in Enum.GetValues<TransitMode>())
 			{
@@ -720,7 +720,7 @@ public static class JourneyShareImage
 		/// <summary>Greedy word wrap with an ellipsis on the last line when the text is longer.</summary>
 		private List<string> Wrap(string value, SKTypeface face, float size, float width, int maxLines, float spacing)
 		{
-			var lines = new List<string>();
+			List<string> lines = [];
 			string[] words = value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 			string current = string.Empty;
 

@@ -29,12 +29,12 @@ internal sealed partial class SchutzengelJourneyTracker
 		TrackingStrings strings = LocalizationService.Current.CurrentStrings.Tracking;
 
 		var effects = new PendingEffects();
-		var views = new List<WatchedJourney>(_entries.Count);
+		List<WatchedJourney> views = [with(capacity: _entries.Count)];
 
 		// Journeys that may own the live presentation: under way first, then those about to start,
 		// each by departure. The first one is the automatic choice.
-		var underway = new List<(WatchEntry Entry, WatchedJourney View)>();
-		var upcoming = new List<WatchedJourney>();
+		List<(WatchEntry Entry, WatchedJourney View)> underway = [];
+		List<WatchedJourney> upcoming = [];
 		bool run = false;
 
 		// The reference client lists a plan only while no other plan replaces it (trip_reference); finished

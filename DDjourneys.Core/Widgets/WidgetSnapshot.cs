@@ -87,7 +87,7 @@ public sealed record WidgetSnapshot
 	/// </summary>
 	public IReadOnlyList<WidgetRow> Upcoming(DateTimeOffset now)
 	{
-		var kept = new List<WidgetRow>(Rows.Count);
+		List<WidgetRow> kept = [with(capacity: Rows.Count)];
 
 		WidgetRow? header = null;
 
@@ -164,7 +164,7 @@ public sealed record WidgetSnapshot
 				return null;
 			}
 
-			var rows = new List<WidgetRow>();
+			List<WidgetRow> rows = [];
 
 			if (StoredJson.TryGet(root, "Rows", out JsonElement array)
 				&& array.ValueKind == JsonValueKind.Array)

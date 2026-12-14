@@ -47,7 +47,6 @@ public sealed partial class ResultsViewModel :
 	private CancellationTokenSource? _paging;
 	private StatusKind _statusKind;
 	private string? _statusDetail;
-	private bool _isPaging;
 
 	public ResultsViewModel(
 		JourneyService journeys,
@@ -252,15 +251,15 @@ public sealed partial class ResultsViewModel :
 
 	public bool IsPaging
 	{
-		get => _isPaging;
+		get;
 		private set
 		{
-			if (_isPaging == value)
+			if (field == value)
 			{
 				return;
 			}
 
-			_isPaging = value;
+			field = value;
 
 			OnPropertyChanged();
 

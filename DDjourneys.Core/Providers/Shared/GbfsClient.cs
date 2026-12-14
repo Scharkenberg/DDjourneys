@@ -104,7 +104,7 @@ public sealed class GbfsClient(ApiClient apiClient)
 
 		if (status?.Data?.Stations is { Count: > 0 } reported)
 		{
-			rows = new Dictionary<string, GbfsStationStatusRow>(StringComparer.Ordinal);
+			rows = [with(StringComparer.Ordinal)];
 
 			foreach (GbfsStationStatusRow row in reported)
 			{

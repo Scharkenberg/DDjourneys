@@ -188,7 +188,7 @@ internal static class SchutzengelPlanList
 			return [];
 		}
 
-		var result = new List<SchutzengelPlanInfo>();
+		List<SchutzengelPlanInfo> result = [];
 
 		foreach (JsonElement item in root.EnumerateArray())
 		{
@@ -308,7 +308,7 @@ internal static class SchutzengelNotices
 			return [];
 		}
 
-		var result = new List<SchutzengelNotice>();
+		List<SchutzengelNotice> result = [];
 
 		foreach (JsonElement item in root.EnumerateArray())
 		{
@@ -484,7 +484,7 @@ internal static class SchutzengelRawSummaryParser
 			return null;
 		}
 
-		var movements = new List<(JsonElement Partial, JsonElement Nodes, bool Ride)>();
+		List<(JsonElement Partial, JsonElement Nodes, bool Ride)> movements = [];
 
 		foreach (JsonElement partial in partials.EnumerateArray())
 		{
@@ -533,7 +533,7 @@ internal static class SchutzengelRawSummaryParser
 		JsonElement lastNodes = movements[^1].Nodes;
 		JsonElement lastNode = lastNodes[lastNodes.GetArrayLength() - 1];
 
-		var lines = new List<string>();
+		List<string> lines = [];
 
 		foreach ((JsonElement partial, _, bool ride) in movements)
 		{
@@ -549,7 +549,7 @@ internal static class SchutzengelRawSummaryParser
 		var rides = movements.Where(movement => movement.Ride).ToList();
 
 		// Per change between two consecutive rides: does the provider ensure it (the next vehicle waits)?
-		var ensured = new List<bool>();
+		List<bool> ensured = [];
 
 		for (int r = 0; r + 1 < rides.Count; r++)
 		{

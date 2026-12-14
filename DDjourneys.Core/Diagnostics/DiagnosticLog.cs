@@ -24,12 +24,12 @@ public static class DiagnosticLog
 	/// <summary>Whether lines are written at all. Switching it on writes a first line, so the file exists at once.</summary>
 	public static bool Enabled
 	{
-		get => _enabled;
+		get;
 		set
 		{
-			bool switchedOn = value && !_enabled;
+			bool switchedOn = value && !field;
 
-			_enabled = value;
+			field = value;
 
 			if (switchedOn)
 			{
@@ -39,8 +39,6 @@ public static class DiagnosticLog
 			}
 		}
 	}
-
-	private static bool _enabled;
 
 	/// <summary>
 	/// Lines that start every log: build and interface versions (<see cref="InterfaceSchemas"/>), set by the app so a bug

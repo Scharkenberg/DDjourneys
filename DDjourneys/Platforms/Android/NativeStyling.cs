@@ -363,10 +363,7 @@ internal static class NativeStyling
 		layout.SetBoxStrokeColorStateList(ColorStateList.ValueOf(global::Android.Graphics.Color.Transparent));
 		layout.Background = null;
 
-		if (edit is not null)
-		{
-			edit.Background = null;
-		}
+		edit?.Background = null;
 	}
 
 	private static void ClearUnderline(global::Android.Views.View? view)

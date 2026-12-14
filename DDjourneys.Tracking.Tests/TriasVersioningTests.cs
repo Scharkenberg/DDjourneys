@@ -66,7 +66,7 @@ public sealed class TriasVersioningTests
 	[Fact]
 	public async Task A_rejected_request_steps_down_one_version_at_a_time()
 	{
-		var seen = new List<string>();
+		List<string> seen = [];
 		TriasClient client = ClientAccepting("1.2", seen);
 
 		XDocument response =
@@ -82,7 +82,7 @@ public sealed class TriasVersioningTests
 	[Fact]
 	public async Task The_working_version_is_remembered_per_kind_of_request()
 	{
-		var seen = new List<string>();
+		List<string> seen = [];
 		TriasClient client = ClientAccepting("1.3", seen);
 
 		await client.SendAsync(TriasRequestKind.Trip, dialect => Trip(dialect), CancellationToken.None);
@@ -97,7 +97,7 @@ public sealed class TriasVersioningTests
 	[Fact]
 	public async Task A_no_result_answer_is_not_a_rejection()
 	{
-		var seen = new List<string>();
+		List<string> seen = [];
 
 		var client =
 			new TriasClient(
@@ -119,7 +119,7 @@ public sealed class TriasVersioningTests
 	[Fact]
 	public async Task When_every_version_is_rejected_the_last_error_answer_is_returned()
 	{
-		var seen = new List<string>();
+		List<string> seen = [];
 		TriasClient client = ClientAccepting("none", seen);
 
 		XDocument response =

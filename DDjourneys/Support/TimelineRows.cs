@@ -490,8 +490,7 @@ public static class TimelineRowFactory
 			TimelineBuilder.Build(journey);
 
 
-		var rows =
-			new List<TimelineRow>();
+		List<TimelineRow> rows = [];
 
 
 		if (items.Count > 0
@@ -1805,8 +1804,7 @@ public static class TimelineRowFactory
 				.Journey;
 
 
-		var values =
-			new List<string>();
+		List<string> values = [];
 
 
 		if (info.LowFloor == true)

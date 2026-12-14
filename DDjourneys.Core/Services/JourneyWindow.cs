@@ -160,7 +160,7 @@ public static class JourneyWindow
 		}
 
 		HashSet<string> seen = [with(StringComparer.Ordinal), .. shown.Select(IdentityOf)];
-		var found = new List<Journey>();
+		List<Journey> found = [];
 		JourneyResult? failure = null;
 
 		for (int round = 0; round < MaxRounds && found.Count < wanted; round++)

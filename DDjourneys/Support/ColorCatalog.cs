@@ -118,9 +118,9 @@ public static class ColorCatalog
 			new(SystemSolarizedId, "System accent colour, solarized", "Systemakzentfarbe, Solarized", string.Empty, string.Empty, null, null, DefaultSeed, true, true)
 		};
 
-		var order = new List<string>();
-		var light = new Dictionary<string, ThemeDef>();
-		var dark = new Dictionary<string, ThemeDef>();
+		List<string> order = [];
+		Dictionary<string, ThemeDef> light = [];
+		Dictionary<string, ThemeDef> dark = [];
 
 		foreach (ThemeDef t in ThemeCatalog.All)
 		{

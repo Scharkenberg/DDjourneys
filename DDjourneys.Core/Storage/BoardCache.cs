@@ -117,7 +117,7 @@ public static class BoardCacheList
 			return null;
 		}
 
-		var departures = new List<Departure>();
+		List<Departure> departures = [];
 
 		if (StoredJson.TryGet(element, "Departures", out JsonElement array)
 			&& array.ValueKind == JsonValueKind.Array)

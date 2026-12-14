@@ -330,7 +330,7 @@ public sealed class SchutzengelWatchlistTests
 
 		async Task<List<int>> Collect()
 		{
-			var items = new List<int>();
+			List<int> items = [];
 
 			await foreach (int item in broadcaster.SubscribeAsync(cancellation.Token))
 			{
@@ -364,7 +364,7 @@ public sealed class SchutzengelWatchlistTests
 	public async Task Unchanged_realtime_and_empty_notifications_are_visible_as_status_codes()
 	{
 		var statuses = new Queue<HttpStatusCode>([HttpStatusCode.Created, HttpStatusCode.NoContent]);
-		var requests = new List<HttpRequestMessage>();
+		List<HttpRequestMessage> requests = [];
 
 		var api =
 			new SchutzengelApi(

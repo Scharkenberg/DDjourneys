@@ -40,7 +40,6 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 
 	private DateTime _when;
 	private bool _syncing;
-	private bool _isNow = true;
 	private bool _linesLoaded;
 	private Location? _accessibilityFor;
 	private bool _servicePointsLoaded;
@@ -203,10 +202,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 			new Command<NearbyRow>(
 				row =>
 				{
-					if (row is not null)
-					{
-						row.IsExpanded = !row.IsExpanded;
-					}
+					row?.IsExpanded = !row.IsExpanded;
 				});
 
 		RefreshQuickPicks();
@@ -330,16 +326,16 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 
 	public bool IsNow
 	{
-		get => _isNow;
+		get;
 
 		private set
 		{
-			if (SetProperty(ref _isNow, value))
+			if (SetProperty(ref field, value))
 			{
 				OnPropertyChanged(nameof(IsNotNow));
 			}
 		}
-	}
+	} = true;
 
 	public bool IsNotNow =>
 		!IsNow;

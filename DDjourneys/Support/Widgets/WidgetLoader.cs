@@ -268,7 +268,7 @@ public sealed class WidgetLoader(
 				(int)Timeout.TotalSeconds,
 				cancellationToken).ConfigureAwait(false);
 
-		var rows = new List<WidgetRow>();
+		List<WidgetRow> rows = [];
 
 		for (int index = 0; index < chosen.Length; index++)
 		{

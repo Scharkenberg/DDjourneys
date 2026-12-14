@@ -77,7 +77,7 @@ public static partial class ContractParser
 		}
 
 		Dictionary<string, string?> bag = [with(StringComparer.Ordinal)];
-		var warnings = new List<string>();
+		List<string> warnings = [];
 
 		// "ddjourneys://plan" (host is the command) or "ddjourneys://v1/plan" (host is the version).
 		string host = uri.Host;

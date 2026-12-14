@@ -531,11 +531,11 @@ internal static partial class TriasMapper
 			return null;
 		}
 
-		var legs = new List<JourneyLeg>();
-		var transfers = new List<JourneyTransfer>();
+		List<JourneyLeg> legs = [];
+		List<JourneyTransfer> transfers = [];
 
 		// Walks before the next ride are held back until that ride exists (and its index is known).
-		var pending = new List<XElement>();
+		List<XElement> pending = [];
 
 		foreach (XElement tripLeg in trip.Children("TripLeg"))
 		{
@@ -600,7 +600,7 @@ internal static partial class TriasMapper
 		XElement? board = timed.Child("LegBoard");
 		XElement? alight = timed.Child("LegAlight");
 
-		var calls = new List<XElement>();
+		List<XElement> calls = [];
 
 		if (board is not null)
 		{
@@ -798,7 +798,7 @@ internal static partial class TriasMapper
 	/// </summary>
 	private static IReadOnlyList<JourneyFare> MapFares(XElement result)
 	{
-		var fares = new List<JourneyFare>();
+		List<JourneyFare> fares = [];
 
 		foreach (XElement tripFares in result.Deep("TripFares"))
 		{
@@ -874,7 +874,7 @@ internal static partial class TriasMapper
 
 	public static DepartureBoard MapBoard(XDocument document, Location stop, bool arrival)
 	{
-		var departures = new List<Departure>();
+		List<Departure> departures = [];
 		string? name = null;
 
 		foreach (XElement result in document.Deep("StopEventResult"))
@@ -903,7 +903,7 @@ internal static partial class TriasMapper
 			string? bay = thisCall.ChildLabel("EstimatedBay") ?? thisCall.ChildLabel("PlannedBay");
 			bool cancelled = IsCancelled(service) || thisCall.Child("NotServicedStop").Flag();
 
-			var runStops = new List<RunStop>();
+			List<RunStop> runStops = [];
 
 			foreach (XElement call in stopEvent.Children("PreviousCall"))
 			{
@@ -1023,7 +1023,7 @@ internal static partial class TriasMapper
 		XElement? service = result.Child("Service");
 		TransitMode mode = MapMode(Properties(service).Child("Mode"), Properties(service));
 
-		var stops = new List<RunStop>();
+		List<RunStop> stops = [];
 
 		foreach (XElement element in result.Elements())
 		{

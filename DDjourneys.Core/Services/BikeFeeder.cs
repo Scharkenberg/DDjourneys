@@ -192,7 +192,7 @@ public static class BikeFeeder
 			return new BikeFeederResult([], BikeFeederOutcome.NoTransit, boarding.Stop.Name);
 		}
 
-		var composed = new List<Journey>(part.Journeys.Count);
+		List<Journey> composed = [with(capacity: part.Journeys.Count)];
 
 		foreach (Journey journey in part.Journeys)
 		{

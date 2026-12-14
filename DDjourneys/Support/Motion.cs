@@ -56,23 +56,22 @@ public static class Motion
 
 	public static bool Enabled
 	{
-		get => _enabled;
+		get;
 		private set
 		{
-			if (_enabled == value)
+			if (field == value)
 			{
 				return;
 			}
 
-			_enabled = value;
+			field = value;
 			DiagnosticLog.Write($"[Motion] animations {(value ? "on" : "off")} (setting {_settingOn}, system remove-animations {SystemAccessibility.ReduceMotion})");
 
 			// Whoever waits for animations to come back is woken now instead of polling.
 			Interlocked.Exchange(ref _enabledSignal, NewSignal()).TrySetResult();
 		}
-	}
+	} = true;
 
-	private static bool _enabled = true;
 	private static TaskCompletionSource _enabledSignal = NewSignal();
 
 	private static TaskCompletionSource NewSignal() =>

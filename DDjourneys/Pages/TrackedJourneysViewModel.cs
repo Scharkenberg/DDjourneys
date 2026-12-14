@@ -754,7 +754,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 			TrackingStrings strings = _localization.CurrentStrings.Tracking;
 
-			var sections = new List<(string Title, List<TrackedRow> Rows)>();
+			List<(string Title, List<TrackedRow> Rows)> sections = [];
 
 			foreach ((WatchStatus status, string title) in new[]
 			{
@@ -765,7 +765,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			})
 			{
 				// One journey that cannot be shown must not hide the others (nor the whole page, as an empty list would).
-				var rows = new List<TrackedRow>();
+				List<TrackedRow> rows = [];
 
 				foreach (WatchedJourney item in journeys.Where(item => item.Status == status))
 				{
@@ -871,7 +871,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		List<FollowedRide> pending =
 			[.. rides.Where(ride => ride.Arrival is null || ride.Arrival > limit)];
 
-		var targets = new List<TrackTarget>();
+		List<TrackTarget> targets = [];
 
 		foreach (FollowedRide ride in pending.Count > 0 ? pending : rides)
 		{
@@ -1094,9 +1094,9 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 		string? preferred = _tracker.PreferredLivePlanId;
 
-		var options =
-			new List<LiveOption>(candidates.Count + 1)
-			{
+		List<LiveOption> options =
+			[
+				with(capacity: candidates.Count + 1),
 				new()
 				{
 					Title = strings.LiveAutomatic,
@@ -1104,7 +1104,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 					IsSelected = preferred is null,
 					SelectCommand = new AsyncCommand(() => SelectLiveAsync(null), null, ShowError)
 				}
-			};
+			];
 
 		foreach (WatchedJourney journey in candidates)
 		{

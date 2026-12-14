@@ -192,7 +192,7 @@ public sealed class DresdenOpenDataProvider : IOpenDataProvider
 	/// <summary>GeoJSON FeatureCollection to features; geometry is reduced to one WGS84 point (the first vertex of lines).</summary>
 	internal static IReadOnlyList<Feature> ParseFeatures(string json)
 	{
-		var found = new List<Feature>();
+		List<Feature> found = [];
 
 		try
 		{
@@ -206,8 +206,7 @@ public sealed class DresdenOpenDataProvider : IOpenDataProvider
 
 			foreach (JsonElement feature in features.EnumerateArray())
 			{
-				var properties =
-					new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+				Dictionary<string, string> properties = [with(StringComparer.OrdinalIgnoreCase)];
 
 				if (feature.TryGetProperty("properties", out JsonElement props)
 					&& props.ValueKind == JsonValueKind.Object)

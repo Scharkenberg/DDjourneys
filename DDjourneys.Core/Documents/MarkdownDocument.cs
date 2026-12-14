@@ -98,8 +98,8 @@ public static class MarkdownDocument
 
 	private static List<MarkdownBlock> ParseBlocks(string[] lines)
 	{
-		var blocks = new List<MarkdownBlock>();
-		var paragraph = new List<string>();
+		List<MarkdownBlock> blocks = [];
+		List<string> paragraph = [];
 		int i = 0;
 
 		void FlushParagraph()
@@ -142,7 +142,7 @@ public static class MarkdownDocument
 				FlushParagraph();
 				i++;
 
-				var code = new List<string>();
+				List<string> code = [];
 
 				while (i < lines.Length && !lines[i].Trim().StartsWith(fence.Marker, StringComparison.Ordinal))
 				{
@@ -175,7 +175,7 @@ public static class MarkdownDocument
 			{
 				FlushParagraph();
 
-				var quoted = new List<string>();
+				List<string> quoted = [];
 
 				while (i < lines.Length && lines[i].TrimStart().StartsWith('>'))
 				{
@@ -192,7 +192,7 @@ public static class MarkdownDocument
 			{
 				FlushParagraph();
 
-				var items = new List<IReadOnlyList<MarkdownInline>>();
+				List<IReadOnlyList<MarkdownInline>> items = [];
 				var item = new List<string> { first.Text };
 
 				i++;
@@ -351,7 +351,7 @@ public static class MarkdownDocument
 
 	private static List<MarkdownInline> Inlines(string text, InlineStyle style, string? url)
 	{
-		var result = new List<MarkdownInline>();
+		List<MarkdownInline> result = [];
 		var plain = new StringBuilder();
 		int i = 0;
 
@@ -448,7 +448,7 @@ public static class MarkdownDocument
 
 	private static List<MarkdownInline> Merge(List<MarkdownInline> inlines)
 	{
-		var merged = new List<MarkdownInline>();
+		List<MarkdownInline> merged = [];
 
 		foreach (MarkdownInline inline in inlines)
 		{

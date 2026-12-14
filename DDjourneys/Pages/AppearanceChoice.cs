@@ -6,14 +6,6 @@ namespace DDjourneys.Pages;
 /// <summary>One row of the appearance page: a localized title, a description, an optional colour swatch and the selection mark.</summary>
 public sealed partial class AppearanceChoice(string id, ICommand select) : ObservableObject
 {
-	private string _title = string.Empty;
-	private string _description = string.Empty;
-	private bool _isSelected;
-	private Color _bg = Colors.Transparent;
-	private Color _raised = Colors.Transparent;
-	private Color _outline = Colors.Transparent;
-	private Color _accent = Colors.Transparent;
-	private Color _ink = Colors.Transparent;
 
 	public string Id { get; } = id;
 
@@ -25,51 +17,51 @@ public sealed partial class AppearanceChoice(string id, ICommand select) : Obser
 
 	public string Title
 	{
-		get => _title;
-		set => SetProperty(ref _title, value);
-	}
+		get;
+		set => SetProperty(ref field, value);
+	} = string.Empty;
 
 	public string Description
 	{
-		get => _description;
-		set => SetProperty(ref _description, value);
-	}
+		get;
+		set => SetProperty(ref field, value);
+	} = string.Empty;
 
 	public bool IsSelected
 	{
-		get => _isSelected;
-		set => SetProperty(ref _isSelected, value);
+		get;
+		set => SetProperty(ref field, value);
 	}
 
 	public Color Bg
 	{
-		get => _bg;
-		private set => SetProperty(ref _bg, value);
-	}
+		get;
+		private set => SetProperty(ref field, value);
+	} = Colors.Transparent;
 
 	public Color Raised
 	{
-		get => _raised;
-		private set => SetProperty(ref _raised, value);
-	}
+		get;
+		private set => SetProperty(ref field, value);
+	} = Colors.Transparent;
 
 	public Color Outline
 	{
-		get => _outline;
-		private set => SetProperty(ref _outline, value);
-	}
+		get;
+		private set => SetProperty(ref field, value);
+	} = Colors.Transparent;
 
 	public Color Accent
 	{
-		get => _accent;
-		private set => SetProperty(ref _accent, value);
-	}
+		get;
+		private set => SetProperty(ref field, value);
+	} = Colors.Transparent;
 
 	public Color Ink
 	{
-		get => _ink;
-		private set => SetProperty(ref _ink, value);
-	}
+		get;
+		private set => SetProperty(ref field, value);
+	} = Colors.Transparent;
 
 	public void SetSwatch(IReadOnlyDictionary<string, Color> palette)
 	{
