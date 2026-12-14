@@ -253,9 +253,14 @@ public sealed class JourneyService
 			{
 				List<Journey> orderedShown = JourneyWindow.Order(shown, query.SearchMode);
 				Journey edge = previous ? orderedShown[0] : orderedShown[^1];
+
+				// The VVO session counts from the searched time, not from the journey passed in (measured: asked
+				// for 2 after three shown, it answered the first two again), so ask for what is shown plus what is
+				// wanted; Beyond keeps only the new ones.
+				int asked = shown.Count + count;
 				JourneyResult native = previous
-					? await continuation.GetPreviousAsync(query, edge, count, cancellationToken).ConfigureAwait(false)
-					: await continuation.GetNextAsync(query, edge, count, cancellationToken).ConfigureAwait(false);
+					? await continuation.GetPreviousAsync(query, edge, asked, cancellationToken).ConfigureAwait(false)
+					: await continuation.GetNextAsync(query, edge, asked, cancellationToken).ConfigureAwait(false);
 
 				if (native.Outcome == JourneyOutcome.Found)
 				{
