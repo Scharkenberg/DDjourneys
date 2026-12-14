@@ -384,7 +384,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 		{
 			Location? home = _store.Home;
 
-			foreach (Location place in (Location?[])[home, .. _store.Favourites, .. _store.Recents])
+			foreach (Location? place in (Location?[])[home, .. _store.Favourites, .. _store.Recents])
 			{
 				if (known.Count >= MaxKnown)
 				{
