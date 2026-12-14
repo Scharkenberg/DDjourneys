@@ -81,15 +81,6 @@
 						Text="{Binding NextStepText}"
 						VerticalOptions="Center" />
 				</Grid>
-
-				<!--  The state in words: cannot take place (with the reason), or on time  -->
-				<Label
-					FontFamily="{DynamicResource FontSemibold}"
-					IsVisible="{Binding IsCancelled}"
-					LineBreakMode="WordWrap"
-					StyleClass="Cancelled"
-					Text="{Binding BlockText}" />
-				<Label IsVisible="{Binding IsOnTime}" StyleClass="OnTime" Text="{localization:Tr Journey.OnTime}" />
 			</VerticalStackLayout>
 		</DataTemplate>
 
@@ -198,6 +189,20 @@
 				support:Dense.MinHeight="{StaticResource HitIconTight}"
 				ColumnDefinitions="*,Auto"
 				ColumnSpacing="{DynamicResource SpaceS}">
+
+				<!--  Simple card: the state in words beside the actions (cannot take place with the reason, or on time)  -->
+				<VerticalStackLayout IsVisible="{Binding HasSimpleState}" VerticalOptions="Center">
+					<Label
+						FontFamily="{DynamicResource FontSemibold}"
+						IsVisible="{Binding IsCancelled}"
+						LineBreakMode="WordWrap"
+						StyleClass="Cancelled"
+						Text="{Binding BlockText}" />
+					<Label
+						IsVisible="{Binding IsOnTime}"
+						StyleClass="OnTime"
+						Text="{localization:Tr Journey.OnTime}" />
+				</VerticalStackLayout>
 
 				<!--  The scroller keeps the tap from the card on Android: the legs line forwards it itself  -->
 				<ScrollView

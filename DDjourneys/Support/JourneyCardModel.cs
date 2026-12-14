@@ -77,14 +77,18 @@ public sealed partial class JourneyCardModel : ObservableObject
 			OnPropertyChanged(nameof(HasBlockRow));
 			OnPropertyChanged(nameof(HasStatusRow));
 			OnPropertyChanged(nameof(HasLegsRow));
+			OnPropertyChanged(nameof(HasSimpleState));
 		}
 	} = SimpleMode.Current.IsOn;
 
 	/// <summary>The ordinary card (the inverse of <see cref="Simple"/>, for XAML visibility).</summary>
 	public bool Detailed => !Simple;
 
-	/// <summary>The legs row: the chips (detailed card) or only the actions beside them (a simple card that has any).</summary>
-	public bool HasLegsRow => Detailed || Actions is not null || HasMap || HasNotices;
+	/// <summary>The legs row: the chips (detailed card), or on a simple card its state and the actions beside it, one row.</summary>
+	public bool HasLegsRow => Detailed || HasSimpleState || Actions is not null || HasMap || HasNotices;
+
+	/// <summary>The simple card's state in words (cannot take place, or on time), in the legs row beside the actions.</summary>
+	public bool HasSimpleState => Simple && (IsCancelled || IsOnTime);
 
 	/// <summary>The chip of the first step (simple card): the walk, the bike or the first line.</summary>
 	public LegChip? NextStepChip => _chips.Count > 0 ? _chips[0] : null;
