@@ -27,7 +27,7 @@ internal sealed class SchutzengelApi
 
 	private const string BrowserUserAgent =
 		"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
-		"(KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36 Edg/156.0.0.0";
+		"(KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0";
 
 	/// <summary>One request must never hang the polling loop.</summary>
 	internal static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(20);
