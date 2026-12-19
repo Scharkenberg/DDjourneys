@@ -3,27 +3,6 @@ using System.Runtime.CompilerServices;
 
 namespace DDjourneys.Support;
 
-/// <summary>How an element enters when it first appears (<see cref="Motion.EnterProperty"/>).</summary>
-public enum EntranceStyle
-{
-	None,
-
-	/// <summary>Fades in.</summary>
-	Fade,
-
-	/// <summary>Fades in a little quicker (nothing moves vertically: the owner's rule).</summary>
-	Rise,
-
-	/// <summary>Fades in slowly (a glance-worthy element).</summary>
-	Zoom,
-
-	/// <summary>Slides in from the right.</summary>
-	Slide,
-
-	/// <summary>Draws itself from the left (lines, dividers).</summary>
-	Grow
-}
-
 /// <summary>
 /// Central switch and helpers for animations. Every animation in the app goes through here,
 /// so the "Animations" setting, cancellation and failures are handled in exactly one place.
@@ -169,9 +148,9 @@ public static class Motion
 	public static readonly BindableProperty FeedbackProperty =
 		BindableProperty.CreateAttached("Feedback", typeof(bool), typeof(Motion), false, propertyChanged: OnFeedbackChanged);
 
-	/// <summary>How the element enters when it first loads. Set by the global styles for cards, buttons and dividers.</summary>
+	/// <summary>The element fades in when it first loads. Set by the Card and Section styles.</summary>
 	public static readonly BindableProperty EnterProperty =
-		BindableProperty.CreateAttached("Enter", typeof(EntranceStyle), typeof(Motion), EntranceStyle.None, propertyChanged: OnEnterChanged);
+		BindableProperty.CreateAttached("Enter", typeof(bool), typeof(Motion), false, propertyChanged: OnEnterChanged);
 
 	/// <summary>
 	/// An element that becomes visible later (a notice, a risk line, an expanded section) rises in instead of
@@ -196,9 +175,9 @@ public static class Motion
 
 	public static void SetFeedback(BindableObject b, bool v) => b.SetValue(FeedbackProperty, v);
 
-	public static EntranceStyle GetEnter(BindableObject b) => (EntranceStyle)b.GetValue(EnterProperty);
+	public static bool GetEnter(BindableObject b) => (bool)b.GetValue(EnterProperty);
 
-	public static void SetEnter(BindableObject b, EntranceStyle v) => b.SetValue(EnterProperty, v);
+	public static void SetEnter(BindableObject b, bool v) => b.SetValue(EnterProperty, v);
 
 	public static bool GetOnShow(BindableObject b) => (bool)b.GetValue(OnShowProperty);
 
@@ -235,7 +214,7 @@ public static class Motion
 
 		view.Loaded -= EnterLoaded;
 
-		if ((EntranceStyle)newValue != EntranceStyle.None)
+		if (newValue is true)
 		{
 			view.Loaded += EnterLoaded;
 		}
@@ -249,30 +228,7 @@ public static class Motion
 		}
 
 		// Siblings come one after another; the base delay lets the page's own transition get going first.
-		int delay = 20 + (Math.Min(VisibleIndex(view), CascadeCap + 1) * 30);
-
-		switch (GetEnter(view))
-		{
-			case EntranceStyle.Fade:
-				_ = PlayAsync(view, delay, 280);
-				break;
-
-			case EntranceStyle.Rise:
-				_ = PlayAsync(view, delay, 260);
-				break;
-
-			case EntranceStyle.Zoom:
-				_ = PlayAsync(view, delay, 420);
-				break;
-
-			case EntranceStyle.Slide:
-				_ = PlayAsync(view, delay, 380, fromX: 36);
-				break;
-
-			case EntranceStyle.Grow:
-				_ = GrowAsync(view, delay);
-				break;
-		}
+		_ = PlayAsync(view, 20 + (Math.Min(VisibleIndex(view), CascadeCap + 1) * 30), 280);
 	}
 
 	private static void OnOnShowChanged(BindableObject bindable, object oldValue, object newValue)
@@ -433,11 +389,11 @@ public static class Motion
 	// ---------------------------------------------------------------- building blocks
 
 	/// <summary>
-	/// Fades a view in, sliding it from <paramref name="fromX"/> where one is asked for. Owner's rule: nothing moves
-	/// vertically and nothing scales (a scale moves the top edge too), so every entrance, reveal, cascade and pop is
-	/// this fade. Always leaves the view where it belongs, whatever happens, and never runs twice on the same view.
+	/// Fades a view in. Owner's rule: nothing moves vertically and nothing scales (a scale moves the top edge too), so
+	/// every entrance, reveal, cascade and pop is this fade. Always leaves the view visible, whatever happens, and never
+	/// runs twice on the same view.
 	/// </summary>
-	private static async Task PlayAsync(VisualElement view, int delayMs, uint duration, double fromX = 0)
+	private static async Task PlayAsync(VisualElement view, int delayMs, uint duration)
 	{
 		if (!Enabled || !Playing.TryAdd(view, Marker)) return;
 
@@ -446,9 +402,6 @@ public static class Motion
 		try
 		{
 			view.Opacity = 0;
-			view.TranslationX = fromX;
-			view.TranslationY = 0;
-			view.Scale = 1;
 
 			if (delayMs > 0)
 			{
@@ -460,23 +413,12 @@ public static class Motion
 				return; // left the screen meanwhile; the finally block restores it
 			}
 
-			if (fromX == 0)
-			{
-				await view.FadeToAsync(rest, duration, Easing.CubicOut);
-			}
-			else
-			{
-				await Task.WhenAll(view.FadeToAsync(rest, duration, Easing.CubicOut),
-					view.TranslateToAsync(0, 0, duration, Curves.Decelerate));
-			}
+			await view.FadeToAsync(rest, duration, Easing.CubicOut);
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Entrance skipped: {ex.Message}"); }
 		finally
 		{
 			view.Opacity = rest;
-			view.TranslationX = 0;
-			view.TranslationY = 0;
-			view.Scale = 1;
 			Playing.Remove(view);
 		}
 	}
@@ -518,43 +460,6 @@ public static class Motion
 		catch (Exception ex) { DiagnosticLog.Write($"Cascade skipped: {ex.Message}"); }
 	}
 
-	/// <summary>Runs a value from one number to another on a curve, calling <paramref name="apply"/> every frame.</summary>
-	public static Task TweenAsync(VisualElement owner, string name, double from, double to, uint duration, Easing curve, Action<double> apply)
-	{
-		var done = new TaskCompletionSource();
-
-		new Animation(apply, from, to, curve)
-			.Commit(owner, name, 16, duration, Easing.Linear, (_, _) => done.TrySetResult());
-
-		return done.Task;
-	}
-
-	private static async Task GrowAsync(VisualElement view, int delayMs)
-	{
-		if (!Enabled || !Playing.TryAdd(view, Marker)) return;
-
-		try
-		{
-			view.AnchorX = 0;
-			view.ScaleX = 0;
-
-			if (delayMs > 0)
-			{
-				await Task.Delay(delayMs);
-			}
-
-			if (view.Handler is null) return;
-
-			await TweenAsync(view, "Grow", 0, 1, 560, Curves.Emphasized, value => view.ScaleX = value);
-		}
-		catch (Exception ex) { DiagnosticLog.Write($"Grow skipped: {ex.Message}"); }
-		finally
-		{
-			view.ScaleX = 1;
-			Playing.Remove(view);
-		}
-	}
-
 	/// <summary>A value that changed: the old one dips out, the new one rises in.</summary>
 	private static async Task TickAsync(VisualElement view)
 	{
@@ -572,7 +477,6 @@ public static class Motion
 		finally
 		{
 			view.Opacity = rest;
-			view.TranslationY = 0;
 			Playing.Remove(view);
 		}
 	}
@@ -662,7 +566,6 @@ public static class Motion
 		finally
 		{
 			view.Opacity = rest;
-			view.Scale = 1;
 			Playing.Remove(view);
 		}
 	}
@@ -714,8 +617,7 @@ public static class Motion
 	}
 
 	/// <summary>
-	/// Page exit, a Material shared-axis exit: the content drifts away (to the left going forward, to the right going
-	/// back), shrinks a little and fades, on the accelerate curve. Runs alongside the shell's own switch;
+	/// Page exit: the content fades out on the accelerate curve. Runs alongside the shell's own switch;
 	/// <see cref="Restore"/> undoes it if the navigation does not happen.
 	/// </summary>
 	public static async Task ExitPageAsync(ContentPage page, bool back)
@@ -744,18 +646,14 @@ public static class Motion
 		{
 			content.Opacity = 1;
 			content.TranslationX = 0;
-			content.TranslationY = 0;
-			content.Scale = 1;
 		}
 	}
 
 	/// <summary>
-	/// Page entrance, a Material shared-axis entrance: a pushed page glides in from the right, a page that is returned
-	/// to from the left, growing from 94 % to full size while it fades in on the decelerate curve; the first page of
-	/// the app only grows and fades. The sections of the page rise in one after another the first time
-	/// (<paramref name="cascade"/>), on top of what the global styles do for cards and buttons. An appearance
-	/// without a navigation (the app coming back from the background) shows the page immediately.
-	/// Call from OnAppearing.
+	/// Page entrance: the content fades in, gliding 28 dp from the right when pushed and from the left when returned to
+	/// (the first page and a tab switch only fade). The sections of the page fade in one after another the first time
+	/// (<paramref name="cascade"/>). An appearance without a navigation (the app coming back from the background)
+	/// shows the page immediately. Call from OnAppearing.
 	/// </summary>
 	public static void EnterPage(ContentPage page, bool cascade = true)
 	{
@@ -862,7 +760,6 @@ public static class Motion
 		{
 			content.Opacity = 0;
 			content.TranslationX = fromX;
-			content.TranslationY = 0;
 
 			// A page that is heavy to build (the journey timeline) is laid out and drawn for the first time AFTER
 			// OnAppearing: a fade started at once was over before its first frame, so that page simply popped in.
@@ -895,8 +792,6 @@ public static class Motion
 		{
 			content.Opacity = 1;
 			content.TranslationX = 0;
-			content.TranslationY = 0;
-			content.Scale = 1;
 		}
 	}
 

@@ -433,7 +433,6 @@ public partial class PanePage : ContentPage
 			// Motion.Prepare hid the content for a page entrance; a pane has its own.
 			content.Opacity = 1;
 			content.TranslationX = 0;
-			content.Scale = 1;
 		}
 
 		var slot = new PaneSlot(page, content, () => ClosePane());

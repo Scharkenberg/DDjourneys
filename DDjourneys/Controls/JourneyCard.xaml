@@ -172,7 +172,7 @@
 	</ContentView.Resources>
 
 	<Border
-		support:Motion.Enter="None"
+		support:Motion.Enter="False"
 		SemanticProperties.Description="{Binding AccessibilityText}"
 		StyleClass="Card">
 		<VerticalStackLayout Spacing="{DynamicResource SpaceM}">
