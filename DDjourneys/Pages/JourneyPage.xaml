@@ -255,7 +255,7 @@
 							support:Dense.MinWidth="{StaticResource HitButton}"
 							support:Themed.Background="AccentSoft"
 							IsVisible="{Binding CanShowLive}"
-							StrokeShape="RoundRectangle 6"
+							StrokeShape="RoundRectangle 4"
 							StrokeThickness="0">
 							<controls:IconButton
 								Command="{Binding Owner.ShowLiveCommand}"

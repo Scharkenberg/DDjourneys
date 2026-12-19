@@ -368,9 +368,9 @@
 					BackgroundColor="{DynamicResource AccentSoft}"
 					IsVisible="{Binding Off, Source={x:Static support:SimpleMode.Current}, x:DataType=support:SimpleMode}"
 					SemanticProperties.Description="{localization:Tr Settings.RoutingEntry}"
-					StrokeShape="RoundRectangle 6"
-					StrokeThickness="0"
-					WidthRequest="44">
+					support:Dense.MinWidth="{StaticResource HitButton}"
+					StrokeShape="RoundRectangle 4"
+					StrokeThickness="0">
 					<controls:Icon
 						Glyph="Tune"
 						HorizontalOptions="Center"
@@ -388,9 +388,9 @@
 					support:Motion.Feedback="True"
 					BackgroundColor="{DynamicResource AccentSoft}"
 					SemanticProperties.Description="{Binding Bookmark.Description}"
-					StrokeShape="RoundRectangle 6"
-					StrokeThickness="0"
-					WidthRequest="44">
+					support:Dense.MinWidth="{StaticResource HitButton}"
+					StrokeShape="RoundRectangle 4"
+					StrokeThickness="0">
 					<controls:Icon
 						Glyph="{Binding Bookmark.Glyph}"
 						HorizontalOptions="Center"

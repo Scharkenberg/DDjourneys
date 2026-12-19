@@ -114,7 +114,7 @@
 		<Setter Property="support:Themed.DisabledText" Value="InkMuted" />
 		<Setter Property="FontFamily" Value="{DynamicResource FontSemibold}" />
 		<Setter Property="FontSize" Value="{DynamicResource FontBody}" />
-		<Setter Property="CornerRadius" Value="6" />
+		<Setter Property="CornerRadius" Value="4" />
 		<Setter Property="BorderWidth" Value="0" />
 		<Setter Property="BorderColor" Value="Transparent" />
 		<Setter Property="support:Dense.MinHeight" Value="{StaticResource HitButton}" />
