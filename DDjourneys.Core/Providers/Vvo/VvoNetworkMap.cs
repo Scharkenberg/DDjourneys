@@ -24,11 +24,8 @@ public sealed record VvoNetworkMapPlan(Uri? Jpg, Uri? Pdf);
 
 /// <summary>The plans the DVB Liniennetzplan page lists, one entry per kind; a kind the page names no file of
 /// is null. Asking for a null entry is a friendly error, never a crash.</summary>
-public sealed record VvoNetworkMapCatalog(
-		VvoNetworkMapPlan? Standard,
-		VvoNetworkMapPlan? Night,
-		VvoNetworkMapPlan? BarrierFree,
-		VvoNetworkMapPlan? CityMap)
+public sealed record VvoNetworkMapCatalog(VvoNetworkMapPlan? Standard, VvoNetworkMapPlan? Night,
+	VvoNetworkMapPlan? BarrierFree, VvoNetworkMapPlan? CityMap)
 {
 		/// <summary>The entry of one kind, null when the page names no plan of it.</summary>
 		public VvoNetworkMapPlan? Of(VvoNetworkMapKind kind) =>
@@ -92,11 +89,9 @@ public static partial class VvoNetworkMap
 	/// <summary>The plans of the page, one entry per kind; a kind the page names no file of is null.</summary>
 	public static VvoNetworkMapCatalog FromHtml(string html)
 	{
-		return new VvoNetworkMapCatalog(
-				Plan(html, StandardJpg(), StandardPdf()),
-				Plan(html, NightJpg(), NightPdf()),
-				Plan(html, jpg: null, pdf: BarrierFreePdf()),
-				Plan(html, CityJpg(), CityPdf()));
+		return new VvoNetworkMapCatalog(Plan(html, StandardJpg(), StandardPdf()),
+			Plan(html, NightJpg(), NightPdf()), Plan(html, jpg: null, pdf: BarrierFreePdf()),
+			Plan(html, CityJpg(), CityPdf()));
 	}
 
 	/// <summary>The base name of a plan's cached download (the store appends .pdf or .jpg). The standard plan

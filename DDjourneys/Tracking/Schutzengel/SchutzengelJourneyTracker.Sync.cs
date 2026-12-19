@@ -146,8 +146,7 @@ internal sealed partial class SchutzengelJourneyTracker
 
 					if (disrupted.Length > 0)
 					{
-						_trackedDisruptions[planId] = string.Format(
-							CultureInfo.CurrentCulture,
+						_trackedDisruptions[planId] = string.Format(CultureInfo.CurrentCulture,
 							LocalizationService.Current.CurrentStrings.WatchedLines.TrackedDisruption,
 							string.Join(", ", disrupted));
 					}

@@ -135,11 +135,7 @@ public static class WindowPlacement
 
 			Preferences.Default.Set(
 				Key,
-				string.Join(
-					';',
-					Format(window.Width),
-					Format(window.Height),
-					Format(window.X),
+				string.Join(';', Format(window.Width), Format(window.Height), Format(window.X),
 					Format(window.Y)));
 		}
 		catch (Exception ex)

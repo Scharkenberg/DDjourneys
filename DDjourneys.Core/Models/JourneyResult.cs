@@ -79,8 +79,7 @@ public sealed class JourneyResult
 	/// <summary>
 	/// Creates a successful result. Without journeys it is an <see cref="JourneyOutcome.Empty"/> answer.
 	/// </summary>
-	public static JourneyResult Success(
-		IReadOnlyList<Journey> journeys,
+	public static JourneyResult Success(IReadOnlyList<Journey> journeys,
 		IReadOnlyList<string>? notices = null)
 	{
 		ArgumentNullException.ThrowIfNull(journeys);

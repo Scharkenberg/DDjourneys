@@ -16,9 +16,7 @@ public sealed class ProviderRegistry
 	/// <summary>A provider used for the current async flow only (see <see cref="Override"/>).</summary>
 	private readonly AsyncLocal<string?> _override = new();
 
-	public ProviderRegistry(
-		IEnumerable<ProviderInfo> providers,
-		Func<string?>? load = null,
+	public ProviderRegistry(IEnumerable<ProviderInfo> providers, Func<string?>? load = null,
 		Action<string>? save = null)
 	{
 		ArgumentNullException.ThrowIfNull(providers);

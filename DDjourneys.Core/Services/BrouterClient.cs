@@ -11,11 +11,7 @@ namespace DDjourneys.Core.Services;
 /// track. The ascent is BRouter's own "filtered ascend" (the figure without the noise of small bumps);
 /// the descent is derived from it, see <see cref="BrouterClient.Parse"/>.
 /// </summary>
-public sealed record BikeRoute(
-	int DistanceMeters,
-	TimeSpan Duration,
-	int AscentMeters,
-	int DescentMeters,
+public sealed record BikeRoute(int DistanceMeters, TimeSpan Duration, int AscentMeters, int DescentMeters,
 	IReadOnlyList<(double Latitude, double Longitude)> Path);
 
 /// <summary>
@@ -118,12 +114,8 @@ public sealed class BrouterClient(ApiClient apiClient)
 	/// One bike track between two points, cached per pair while the cache holds. Null when the service does not
 	/// answer or its answer cannot be read (both are logged); failures are never cached.
 	/// </summary>
-	public async Task<BikeRoute?> RouteAsync(
-		double fromLatitude,
-		double fromLongitude,
-		double toLatitude,
-		double toLongitude,
-		CancellationToken cancellationToken = default)
+	public async Task<BikeRoute?> RouteAsync(double fromLatitude, double fromLongitude, double toLatitude,
+		double toLongitude, CancellationToken cancellationToken = default)
 	{
 		string key = $"track|{Point(fromLatitude, fromLongitude)}|{Point(toLatitude, toLongitude)}";
 

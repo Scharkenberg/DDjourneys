@@ -88,8 +88,7 @@ public static partial class VvoNetworkMapper
 				})];
 
 	/// <param name="planned">When given: the ids of the changes that are not short-term (else the Type field decides).</param>
-	public static DisruptionReport MapDisruptions(
-		VvoRouteChangesResponse response,
+	public static DisruptionReport MapDisruptions(VvoRouteChangesResponse response,
 		IReadOnlySet<string>? planned = null)
 	{
 		Dictionary<string, DisruptionLine> lines =
@@ -205,8 +204,7 @@ public static partial class VvoNetworkMapper
 
 	/// <summary>A GK4 pair as the API names it (first "latitude", second "longitude") to WGS84.</summary>
 	public static (double Latitude, double Longitude)? Position(double first, double second) =>
-		VvoCoordinateConverter.TryFromPointFields(
-			first.ToString("F0", CultureInfo.InvariantCulture),
+		VvoCoordinateConverter.TryFromPointFields(first.ToString("F0", CultureInfo.InvariantCulture),
 			second.ToString("F0", CultureInfo.InvariantCulture),
 			out (double Latitude, double Longitude) result) ? result : null;
 

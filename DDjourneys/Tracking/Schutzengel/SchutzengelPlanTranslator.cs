@@ -6,10 +6,7 @@ namespace DDjourneys.Tracking.Schutzengel;
 
 internal static class SchutzengelPlanTranslator
 {
-	public static JsonObject Translate(
-		Journey journey,
-		JsonNode rawData,
-		SchutzengelOptions? options = null,
+	public static JsonObject Translate(Journey journey, JsonNode rawData, SchutzengelOptions? options = null,
 		string? tripReference = null)
 	{
 		ArgumentNullException.ThrowIfNull(journey);
@@ -61,10 +58,7 @@ internal static class SchutzengelPlanTranslator
 		}.WithoutNulls("trip_reference");
 	}
 
-	public static string Serialize(
-		Journey journey,
-		JsonNode rawData,
-		SchutzengelOptions? options = null,
+	public static string Serialize(Journey journey, JsonNode rawData, SchutzengelOptions? options = null,
 		string? tripReference = null) => Translate(journey, rawData, options, tripReference).ToJsonString();
 
 	private static JsonObject MovementEpisode(JourneyLeg leg)
@@ -131,10 +125,7 @@ internal static class SchutzengelPlanTranslator
 		};
 	}
 
-	private static void AddInterLegTransfer(
-		List<JsonObject> episodes,
-		Journey journey,
-		int previousLegIndex,
+	private static void AddInterLegTransfer(List<JsonObject> episodes, Journey journey, int previousLegIndex,
 		int nextLegIndex)
 	{
 		JourneyLeg previousLeg = journey.Legs[previousLegIndex];
@@ -161,13 +152,8 @@ internal static class SchutzengelPlanTranslator
 			var path = transfers.SelectMany(transfer => transfer.Path);
 
 			episodes.Add(
-				WalkingEpisode(
-					from,
-					to,
-					GetTransferDepartureTime(previousLeg),
-					GetTransferArrivalTime(nextLeg),
-					transferDuration,
-					path));
+				WalkingEpisode(from, to, GetTransferDepartureTime(previousLeg),
+					GetTransferArrivalTime(nextLeg), transferDuration, path));
 
 			return;
 		}
@@ -191,12 +177,7 @@ internal static class SchutzengelPlanTranslator
 		TimeSpan syntheticDuration = toValue >= fromValue ? toValue - fromValue : TimeSpan.Zero;
 
 		episodes.Add(
-			WalkingEpisode(
-				previousLeg.To,
-				nextLeg.From,
-				fromValue,
-				toValue,
-				syntheticDuration,
+			WalkingEpisode(previousLeg.To, nextLeg.From, fromValue, toValue, syntheticDuration,
 				(List<(double Latitude, double Longitude)>)[]));
 	}
 

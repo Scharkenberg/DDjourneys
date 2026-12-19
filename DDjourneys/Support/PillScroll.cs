@@ -18,13 +18,9 @@ namespace DDjourneys.Support;
 /// </summary>
 public sealed partial class PillScroll : ScrollView
 {
-	public static readonly BindableProperty FractionProperty =
-		BindableProperty.Create(
-			nameof(Fraction),
-			typeof(double),
-			typeof(PillScroll),
-			1.0,
-			propertyChanged: (bindable, _, _) => ((PillScroll)bindable).Resize());
+	public static readonly BindableProperty FractionProperty = BindableProperty.Create(nameof(Fraction),
+		typeof(double), typeof(PillScroll), 1.0,
+		propertyChanged: (bindable, _, _) => ((PillScroll)bindable).Resize());
 
 	private Label? _label;
 	private VisualElement? _host;

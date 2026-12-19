@@ -157,9 +157,7 @@ public static class ColourVisionMath
 
 		double r = Linear(color.R / 255.0), g = Linear(color.G / 255.0), b = Linear(color.B / 255.0);
 
-		return (
-			Gamma(Clip(m[0] * r + m[1] * g + m[2] * b)),
-			Gamma(Clip(m[3] * r + m[4] * g + m[5] * b)),
+		return (Gamma(Clip(m[0] * r + m[1] * g + m[2] * b)), Gamma(Clip(m[3] * r + m[4] * g + m[5] * b)),
 			Gamma(Clip(m[6] * r + m[7] * g + m[8] * b)));
 	}
 

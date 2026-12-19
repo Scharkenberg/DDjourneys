@@ -370,8 +370,7 @@ public sealed partial class MapView : ContentView
 				// The handle is a thumb target, not a hairline: the strip is taller where it can be dragged.
 				_chin.HeightRequest = GripHeight;
 
-				SemanticProperties.SetDescription(
-					_chin,
+				SemanticProperties.SetDescription(_chin,
 					LocalizationService.Current.CurrentStrings.Extras.MapGrip);
 			}
 		}
@@ -691,12 +690,8 @@ public sealed partial class MapView : ContentView
 
 		var init =
 			JsonNode.Parse(
-				WebBridge.CurrentTheme().ToInitJson(
-					key,
-					Preferences.Default.Get(AutoFitKey, true),
-					strings.MapAutoFit,
-					strings.MapFitNow,
-					strings.MapInfo,
+				WebBridge.CurrentTheme().ToInitJson(key, Preferences.Default.Get(AutoFitKey, true),
+					strings.MapAutoFit, strings.MapFitNow, strings.MapInfo,
 					strings.MapOfflineTiles))!.AsObject();
 
 		// Diagnostics only while "Log to file" is on: otherwise the map says nothing it would not need to.
@@ -758,8 +753,7 @@ public sealed partial class MapView : ContentView
 				// A different key: the map draws the basemap again with it (or without one: the key-less style).
 				_sentKey = key;
 
-				await CallAsync(
-					"key",
+				await CallAsync("key",
 					$"{{\"key\":{System.Text.Json.JsonSerializer.Serialize(key, WebBridge.StringInfo)}}}");
 			});
 
@@ -956,15 +950,10 @@ public sealed partial class MapView : ContentView
 		using JsonDocument document = JsonDocument.Parse(json);
 		JsonElement root = document.RootElement;
 
-		var viewport =
-			new MapViewport(
-				root.GetProperty("s").GetDouble(),
-				root.GetProperty("w").GetDouble(),
-				root.GetProperty("n").GetDouble(),
-				root.GetProperty("e").GetDouble(),
-				root.GetProperty("z").GetDouble(),
-				root.GetProperty("lat").GetDouble(),
-				root.GetProperty("lon").GetDouble());
+		var viewport = new MapViewport(root.GetProperty("s").GetDouble(), root.GetProperty("w").GetDouble(),
+			root.GetProperty("n").GetDouble(), root.GetProperty("e").GetDouble(),
+			root.GetProperty("z").GetDouble(), root.GetProperty("lat").GetDouble(),
+			root.GetProperty("lon").GetDouble());
 
 		MainThread.BeginInvokeOnMainThread(() => ViewportChanged?.Invoke(this, viewport));
 	}
@@ -998,8 +987,7 @@ public sealed partial class MapView : ContentView
 
 		string center =
 			mode.Latitude is { } lat && mode.Longitude is { } lon
-				? string.Create(
-					System.Globalization.CultureInfo.InvariantCulture,
+				? string.Create(System.Globalization.CultureInfo.InvariantCulture,
 					$",\"center\":{{\"lat\":{lat},\"lon\":{lon},\"zoom\":{mode.Zoom}}}")
 				: string.Empty;
 

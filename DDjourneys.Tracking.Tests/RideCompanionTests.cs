@@ -146,9 +146,7 @@ public sealed class RideCompanionTests
 	public void A_comfortable_change_stays_comfortable_at_the_users_pace()
 	{
 		Assert.False(
-			JourneyFeasibility.IsTightAtPace(
-				TimeSpan.FromMinutes(2),
-				TimeSpan.FromMinutes(6),
+			JourneyFeasibility.IsTightAtPace(TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(6),
 				WalkingPace.Slow));
 
 		// No walk at all: nothing to be tight about.
@@ -170,9 +168,7 @@ public sealed class RideCompanionTests
 	{
 		// At a slow pace the walk needs exactly as long as the window allows (2.5 of 2.5 minutes): not tight.
 		Assert.False(
-			JourneyFeasibility.IsTightAtPace(
-				TimeSpan.FromMinutes(2),
-				TimeSpan.FromSeconds(30),
+			JourneyFeasibility.IsTightAtPace(TimeSpan.FromMinutes(2), TimeSpan.FromSeconds(30),
 				WalkingPace.Slow));
 	}
 

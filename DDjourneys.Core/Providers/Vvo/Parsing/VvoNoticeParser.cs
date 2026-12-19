@@ -496,10 +496,7 @@ public static partial class VvoNoticeParser
 		target.Append('\n');
 	}
 
-	private static void AppendLink(
-		StringBuilder output,
-		Stack<AnchorContext> anchors,
-		string? label,
+	private static void AppendLink(StringBuilder output, Stack<AnchorContext> anchors, string? label,
 		string? href)
 	{
 		string link = FormatLink(label, href);
@@ -531,9 +528,7 @@ public static partial class VvoNoticeParser
 			return cleanLabel;
 		}
 
-		if (string.Equals(
-			NormalizeUrlForComparison(cleanLabel),
-			NormalizeUrlForComparison(cleanHref),
+		if (string.Equals(NormalizeUrlForComparison(cleanLabel), NormalizeUrlForComparison(cleanHref),
 			StringComparison.OrdinalIgnoreCase))
 		{
 			return cleanLabel;

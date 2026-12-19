@@ -4,14 +4,8 @@
 /// One selectable colour theme. A palette is exactly twelve colours; Theme.cs turns it
 /// into a ResourceDictionary (plus the brush twins), so adding a theme means adding one line here.
 /// </summary>
-public sealed record ThemeDef(
-	string Id,
-	string Name,
-	string Description,
-	string DescriptionDe,
-	bool IsDark,
-	bool BuiltIn,
-	IReadOnlyDictionary<string, Color> Palette)
+public sealed record ThemeDef(string Id, string Name, string Description, string DescriptionDe, bool IsDark,
+	bool BuiltIn, IReadOnlyDictionary<string, Color> Palette)
 {
 	public Color Bg => Palette["Bg"];
 	public Color Surface => Palette["Surface"];
@@ -123,8 +117,7 @@ public static class ThemeCatalog
 		};
 	}
 
-	private static ThemeDef New(
-		string id, string name, string en, string de, bool dark, bool builtIn,
+	private static ThemeDef New(string id, string name, string en, string de, bool dark, bool builtIn,
 		params string[] colours)
 	{
 		Dictionary<string, Color> palette = [with(capacity: Keys.Length)];

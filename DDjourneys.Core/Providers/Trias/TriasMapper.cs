@@ -7,11 +7,8 @@ using Location = DDjourneys.Core.Models.Location;
 namespace DDjourneys.Core.Providers.Trias;
 
 /// <summary>The stops of a run as they came with a stop event; kept in <c>Departure.ProviderData</c>.</summary>
-internal sealed record TriasRunData(
-	IReadOnlyList<RunStop> Stops,
-	string? JourneyRef = null,
-	string? OperatingDayRef = null,
-	OperatingDays? OperatingDays = null);
+internal sealed record TriasRunData(IReadOnlyList<RunStop> Stops, string? JourneyRef = null,
+	string? OperatingDayRef = null, OperatingDays? OperatingDays = null);
 
 /// <summary>TRIAS XML to the app's models. Elements are read by local name and every field is optional.</summary>
 internal static partial class TriasMapper
@@ -477,8 +474,7 @@ internal static partial class TriasMapper
 	}
 
 	/// <summary>The messages a scope refers to, each once.</summary>
-	private static IReadOnlyList<string> SituationsOf(
-		IEnumerable<XElement> references,
+	private static IReadOnlyList<string> SituationsOf(IEnumerable<XElement> references,
 		IReadOnlyDictionary<string, string> situations) =>
 		[.. references.Select(reference => reference.ChildText("SituationNumber"))
 			.Where(number => number is not null && situations.ContainsKey(number))
@@ -495,10 +491,7 @@ internal static partial class TriasMapper
 			Longitude = place.Longitude
 		};
 
-	private static Journey? MapJourney(
-		XElement result,
-		Station origin,
-		Station destination,
+	private static Journey? MapJourney(XElement result, Station origin, Station destination,
 		IReadOnlyDictionary<string, string> situations)
 	{
 		XElement? trip = result.Child("Trip");
@@ -567,9 +560,7 @@ internal static partial class TriasMapper
 		};
 	}
 
-	private static JourneyLeg MapTimedLeg(
-		XElement tripLeg,
-		XElement timed,
+	private static JourneyLeg MapTimedLeg(XElement tripLeg, XElement timed,
 		IReadOnlyDictionary<string, string> situations)
 	{
 		XElement? service = timed.Child("Service");
@@ -886,12 +877,8 @@ internal static partial class TriasMapper
 					Platform = bay,
 					PlatformKind = bay is null ? PlatformKind.Unknown : KindFor(mode),
 					State = StateOf(planned, estimated, cancelled),
-					ProviderData =
-						new TriasRunData(
-							runStops,
-							service.ChildText("JourneyRef"),
-							service.ChildText("OperatingDayRef"),
-							MapOperatingDays(stopEvent))
+					ProviderData = new TriasRunData(runStops, service.ChildText("JourneyRef"),
+						service.ChildText("OperatingDayRef"), MapOperatingDays(stopEvent))
 				});
 		}
 

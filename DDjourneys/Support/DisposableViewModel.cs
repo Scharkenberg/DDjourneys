@@ -49,11 +49,8 @@ public abstract class DisposableViewModel : ObservableObject, IDisposable
 	}
 
 	/// <summary>Listens to language changes until disposed.</summary>
-	protected void ListenToLocalization(
-		LocalizationService localization,
-		PropertyChangedEventHandler handler) =>
-		Subscribe(
-			() => localization.PropertyChanged += handler,
+	protected void ListenToLocalization(LocalizationService localization,
+		PropertyChangedEventHandler handler) => Subscribe(() => localization.PropertyChanged += handler,
 			() => localization.PropertyChanged -= handler);
 
 	/// <summary>Releases subscriptions first, then lets the view model stop its own work. Idempotent.</summary>

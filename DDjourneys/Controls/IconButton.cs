@@ -10,29 +10,17 @@ namespace DDjourneys.Controls;
 /// </summary>
 public sealed partial class IconButton : ContentView
 {
-	public static readonly BindableProperty GlyphProperty =
-		BindableProperty.Create(
-			nameof(Glyph),
-			typeof(IconGlyph),
-			typeof(IconButton),
-			IconGlyph.None,
-			propertyChanged: (bindable, _, value) => ((IconButton)bindable)._icon.Glyph = (IconGlyph)value!);
+	public static readonly BindableProperty GlyphProperty = BindableProperty.Create(nameof(Glyph),
+		typeof(IconGlyph), typeof(IconButton), IconGlyph.None,
+		propertyChanged: (bindable, _, value) => ((IconButton)bindable)._icon.Glyph = (IconGlyph)value!);
 
-	public static readonly BindableProperty ColorProperty =
-		BindableProperty.Create(
-			nameof(Color),
-			typeof(Color),
-			typeof(IconButton),
-			null,
-			propertyChanged: (bindable, _, value) => ((IconButton)bindable).ApplyColor((Color?)value));
+	public static readonly BindableProperty ColorProperty = BindableProperty.Create(nameof(Color),
+		typeof(Color), typeof(IconButton), null,
+		propertyChanged: (bindable, _, value) => ((IconButton)bindable).ApplyColor((Color?)value));
 
-	public static readonly BindableProperty SizeProperty =
-		BindableProperty.Create(
-			nameof(Size),
-			typeof(double),
-			typeof(IconButton),
-			22d,
-			propertyChanged: (bindable, _, value) => ((IconButton)bindable)._icon.Size = (double)value!);
+	public static readonly BindableProperty SizeProperty = BindableProperty.Create(nameof(Size),
+		typeof(double), typeof(IconButton), 22d,
+		propertyChanged: (bindable, _, value) => ((IconButton)bindable)._icon.Size = (double)value!);
 
 	public static readonly BindableProperty CommandProperty =
 		BindableProperty.Create(
@@ -47,13 +35,9 @@ public sealed partial class IconButton : ContentView
 		BindableProperty.Create(nameof(CommandParameter), typeof(object), typeof(IconButton), null);
 
 	/// <summary>Smallest touch target (40 by default; the app uses 40 and 36 for strips); a row of several icons may use less.</summary>
-	public static readonly BindableProperty TargetSizeProperty =
-		BindableProperty.Create(
-			nameof(TargetSize),
-			typeof(double),
-			typeof(IconButton),
-			40d,
-			propertyChanged: (bindable, _, value) => ((IconButton)bindable).ApplyTarget((double)value!));
+	public static readonly BindableProperty TargetSizeProperty = BindableProperty.Create(nameof(TargetSize),
+		typeof(double), typeof(IconButton), 40d,
+		propertyChanged: (bindable, _, value) => ((IconButton)bindable).ApplyTarget((double)value!));
 
 	private readonly Icon _icon = new();
 	private readonly Border _surface;

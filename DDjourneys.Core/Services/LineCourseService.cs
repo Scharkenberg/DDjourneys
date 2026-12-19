@@ -12,9 +12,7 @@ namespace DDjourneys.Core.Services;
 public sealed partial class LineCourseService(DepartureService departures)
 {
 	/// <summary>The run of the departure, as the window covers it; null when nothing of it can be drawn.</summary>
-	public async Task<LineCourse?> ForDepartureAsync(
-		Departure departure,
-		int timeoutSeconds = 15,
+	public async Task<LineCourse?> ForDepartureAsync(Departure departure, int timeoutSeconds = 15,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(departure);
@@ -29,11 +27,8 @@ public sealed partial class LineCourseService(DepartureService departures)
 	/// direction can be told apart (its direction letter, or differing termini), that one as well - one
 	/// extra request.
 	/// </summary>
-	public async Task<IReadOnlyList<LineCourse>> BothDirectionsAsync(
-		TransitLine line,
-		Station stop,
-		int timeoutSeconds = 15,
-		CancellationToken cancellationToken = default)
+	public async Task<IReadOnlyList<LineCourse>> BothDirectionsAsync(TransitLine line, Station stop,
+		int timeoutSeconds = 15, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(line);
 		ArgumentNullException.ThrowIfNull(stop);
@@ -107,14 +102,8 @@ public sealed partial class LineCourseService(DepartureService departures)
 			return null;
 		}
 
-		return new LineCourse(
-			departure.Line.Name,
-			departure.Line.Mode,
-			DirectionOf(departure),
-			Deduplicate(stops),
-			detail.Path,
-			stops[0].Station.Name,
-			stops[^1].Station.Name)
+		return new LineCourse(departure.Line.Name, departure.Line.Mode, DirectionOf(departure),
+			Deduplicate(stops), detail.Path, stops[0].Station.Name, stops[^1].Station.Name)
 		{
 			Vehicle = detail.Vehicle
 		};

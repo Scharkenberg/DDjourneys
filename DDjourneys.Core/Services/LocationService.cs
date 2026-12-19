@@ -26,11 +26,8 @@ public sealed class LocationService
 	/// <summary>
 	/// Searches for locations matching user input.
 	/// </summary>
-	public Task<IReadOnlyList<Location>> SearchAsync(
-	string query,
-	TimeSpan? timeout = null,
-	PlaceKinds kinds = PlaceKinds.Stops,
-	CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<Location>> SearchAsync(string query, TimeSpan? timeout = null,
+		PlaceKinds kinds = PlaceKinds.Stops, CancellationToken cancellationToken = default)
 	{
 		ILocationProvider? provider =
 			_registry is null ? _providers.FirstOrDefault() : _providers.FirstOrDefault(_registry.IsSelected);
@@ -44,11 +41,8 @@ public sealed class LocationService
 	/// Finds the stops around a position (e.g. the device's), nearest first. Routing needs a stop, so a
 	/// position is turned into one this way.
 	/// </summary>
-	public Task<IReadOnlyList<Location>> SearchByCoordinatesAsync(
-		double latitude,
-		double longitude,
-		TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<Location>> SearchByCoordinatesAsync(double latitude, double longitude,
+		TimeSpan? timeout = null, CancellationToken cancellationToken = default)
 	{
 		ILocationProvider? provider =
 			_registry is null ? _providers.FirstOrDefault() : _providers.FirstOrDefault(_registry.IsSelected);
@@ -59,10 +53,7 @@ public sealed class LocationService
 	}
 
 	/// <summary>The address at a position, or null (see <see cref="ILocationProvider.ResolveAddressAsync"/>).</summary>
-	public Task<Location?> ResolveAddressAsync(
-		double latitude,
-		double longitude,
-		TimeSpan? timeout = null,
+	public Task<Location?> ResolveAddressAsync(double latitude, double longitude, TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default)
 	{
 		ILocationProvider? provider =

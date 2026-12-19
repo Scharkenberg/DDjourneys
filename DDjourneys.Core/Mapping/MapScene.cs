@@ -44,32 +44,17 @@ public enum MapMarkerKind
 }
 
 /// <summary>One marker. <see cref="Id"/> is stable so a moving marker is updated, not recreated.</summary>
-public sealed record MapMarker(
-	string Id,
-	double Latitude,
-	double Longitude,
-	string Label,
-	MapMarkerKind Kind = MapMarkerKind.Stop,
-	string? Color = null,
-	string? Title = null,
+public sealed record MapMarker(string Id, double Latitude, double Longitude, string Label,
+	MapMarkerKind Kind = MapMarkerKind.Stop, string? Color = null, string? Title = null,
 	string? Subtitle = null);
 
 /// <summary>A path on the map.</summary>
-public sealed record MapLine(
-	IReadOnlyList<(double Latitude, double Longitude)> Points,
-	string Color,
-	bool Dashed = false,
-	int Weight = 5,
-	double Opacity = 1);
+public sealed record MapLine(IReadOnlyList<(double Latitude, double Longitude)> Points, string Color,
+	bool Dashed = false, int Weight = 5, double Opacity = 1);
 
 /// <summary>A filled area on the map (a tariff zone): an outline, a fill colour and a label inside it.</summary>
-public sealed record MapPolygon(
-	IReadOnlyList<(double Latitude, double Longitude)> Points,
-	string Color,
-	double Opacity = 0.12,
-	string? Outline = null,
-	string? Label = null,
-	double? LabelLat = null,
+public sealed record MapPolygon(IReadOnlyList<(double Latitude, double Longitude)> Points, string Color,
+	double Opacity = 0.12, string? Outline = null, string? Label = null, double? LabelLat = null,
 	double? LabelLon = null);
 
 /// <summary>

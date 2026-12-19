@@ -37,8 +37,7 @@ public sealed class VvoNetworkProvider :
 	public ProviderInfo Info => VvoProviderInfo.Value;
 
 	/// <inheritdoc />
-	public async Task<DepartureBoard> GetDeparturesAsync(
-		DepartureQuery query,
+	public async Task<DepartureBoard> GetDeparturesAsync(DepartureQuery query,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(query);
@@ -142,16 +141,12 @@ public sealed class VvoNetworkProvider :
 	}
 
 	/// <inheritdoc />
-	public async Task<IReadOnlyList<RunStop>> GetRunAsync(
-		Departure departure,
-		int timeoutSeconds = 15,
+	public async Task<IReadOnlyList<RunStop>> GetRunAsync(Departure departure, int timeoutSeconds = 15,
 		CancellationToken cancellationToken = default) =>
 		(await GetRunDetailAsync(departure, timeoutSeconds, cancellationToken).ConfigureAwait(false)).Stops;
 
 	/// <inheritdoc />
-	public async Task<RunDetail> GetRunDetailAsync(
-		Departure departure,
-		int timeoutSeconds = 15,
+	public async Task<RunDetail> GetRunDetailAsync(Departure departure, int timeoutSeconds = 15,
 		CancellationToken cancellationToken = default)
 	{
 		VvoRunResponse? response =
@@ -164,9 +159,7 @@ public sealed class VvoNetworkProvider :
 	}
 
 	/// <summary>The run answer behind a departure, whichever of the request forms the service takes.</summary>
-	private async Task<VvoRunResponse?> GetRunResponseAsync(
-		Departure departure,
-		int timeoutSeconds,
+	private async Task<VvoRunResponse?> GetRunResponseAsync(Departure departure, int timeoutSeconds,
 		CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(departure);
@@ -218,8 +211,7 @@ public sealed class VvoNetworkProvider :
 	}
 
 	/// <inheritdoc />
-	public async Task<DisruptionReport> GetDisruptionsAsync(
-		bool exactShortTerm = false,
+	public async Task<DisruptionReport> GetDisruptionsAsync(bool exactShortTerm = false,
 		CancellationToken cancellationToken = default)
 	{
 		// "shortterm" means "include short-term changes" (kiliankoe/vvo docs), so the full list always asks for them.
@@ -276,8 +268,7 @@ public sealed class VvoNetworkProvider :
 	}
 
 	/// <inheritdoc />
-	public async Task<IReadOnlyList<StopLine>> GetStopLinesAsync(
-		Location stop,
+	public async Task<IReadOnlyList<StopLine>> GetStopLinesAsync(Location stop,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(stop);
@@ -295,24 +286,15 @@ public sealed class VvoNetworkProvider :
 	}
 
 	/// <inheritdoc />
-	public async Task<IReadOnlyList<NearbyStop>> GetStopsAroundAsync(
-		double latitude,
-		double longitude,
-		int radiusMeters,
-		int limit,
-		CancellationToken cancellationToken = default) =>
+	public async Task<IReadOnlyList<NearbyStop>> GetStopsAroundAsync(double latitude, double longitude,
+		int radiusMeters, int limit, CancellationToken cancellationToken = default) =>
 		[.. (await GetNearbyStopsAsync(latitude, longitude, radiusMeters, cancellationToken).ConfigureAwait(false)).Take(limit)];
 
 	/// <inheritdoc />
-	public async Task<IReadOnlyList<NearbyStop>> GetNearbyStopsAsync(
-		double latitude,
-		double longitude,
-		int radiusMeters = 500,
-		CancellationToken cancellationToken = default)
+	public async Task<IReadOnlyList<NearbyStop>> GetNearbyStopsAsync(double latitude, double longitude,
+		int radiusMeters = 500, CancellationToken cancellationToken = default)
 	{
-		if (!VvoCoordinateConverter.TryToGk4(
-			latitude,
-			longitude,
+		if (!VvoCoordinateConverter.TryToGk4(latitude, longitude,
 			out (double Easting, double Northing) centre))
 		{
 			return [];
@@ -452,14 +434,10 @@ public sealed class VvoNetworkProvider :
 					.OrderBy(shape => shape.Number)];
 	}
 
-	public async Task<TariffZone?> FindTariffZoneAsync(
-		double latitude,
-		double longitude,
+	public async Task<TariffZone?> FindTariffZoneAsync(double latitude, double longitude,
 		CancellationToken cancellationToken = default)
 	{
-		if (!VvoCoordinateConverter.TryToGk4(
-			latitude,
-			longitude,
+		if (!VvoCoordinateConverter.TryToGk4(latitude, longitude,
 			out (double Easting, double Northing) point))
 		{
 			return null;
@@ -526,11 +504,8 @@ public sealed class VvoNetworkProvider :
 	/// <summary>A zone polygon as a map shape: the ring in WGS84, the centre as the label position.</summary>
 	private static TariffZoneShape? ToShape(ZonePolygon zone)
 	{
-		if (!int.TryParse(
-				zone.Zone.Number,
-				NumberStyles.Integer,
-				CultureInfo.InvariantCulture,
-				out int number))
+		if (!int.TryParse(zone.Zone.Number, NumberStyles.Integer, CultureInfo.InvariantCulture,
+			out int number))
 		{
 			return null;
 		}
@@ -597,10 +572,7 @@ public sealed class VvoNetworkProvider :
 			double[] numbers =
 				[.. fields.Skip(3)
 					.Select(
-						field => double.TryParse(
-							field,
-							NumberStyles.Float,
-							CultureInfo.InvariantCulture,
+						field => double.TryParse(field, NumberStyles.Float, CultureInfo.InvariantCulture,
 							out double value) ? value : double.NaN)];
 
 			// The first pair is the centre of the zone; the rest is the outline.

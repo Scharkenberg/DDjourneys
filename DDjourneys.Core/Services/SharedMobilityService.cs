@@ -25,14 +25,8 @@ public sealed class SharedMobilityService
 	private static readonly TimeSpan StaticLife = TimeSpan.FromHours(1);
 
 	/// <summary>One operator: where its discovery is, what the passenger gets from it, and which app rents it.</summary>
-	private sealed record Operator(
-		string Id,
-		string Name,
-		Uri Discovery,
-		Uri Website,
-		string AppPackage,
-		bool Stations,
-		bool FreeVehicles);
+	private sealed record Operator(string Id, string Name, Uri Discovery, Uri Website, string AppPackage,
+		bool Stations, bool FreeVehicles);
 
 	private static readonly Operator[] Operators =
 	[
@@ -60,8 +54,7 @@ public sealed class SharedMobilityService
 	}
 
 	/// <summary>The stations of every operator that has them.</summary>
-	public async Task<IReadOnlyList<SharedStation>> GetStationsAsync(
-		TimeSpan? timeout = null,
+	public async Task<IReadOnlyList<SharedStation>> GetStationsAsync(TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default)
 	{
 		await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -84,8 +77,7 @@ public sealed class SharedMobilityService
 	}
 
 	/// <summary>The vehicles standing free, of every operator that publishes them.</summary>
-	public async Task<IReadOnlyList<SharedVehicle>> GetVehiclesAsync(
-		TimeSpan? timeout = null,
+	public async Task<IReadOnlyList<SharedVehicle>> GetVehiclesAsync(TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default)
 	{
 		await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -107,10 +99,8 @@ public sealed class SharedMobilityService
 		}
 	}
 
-	private static IReadOnlyList<T> Merge<T>(
-		List<IReadOnlyList<T>> parts,
-		ref IReadOnlyList<IReadOnlyList<T>> previousParts,
-		ref IReadOnlyList<T> previous)
+	private static IReadOnlyList<T> Merge<T>(List<IReadOnlyList<T>> parts,
+		ref IReadOnlyList<IReadOnlyList<T>> previousParts, ref IReadOnlyList<T> previous)
 	{
 		if (parts.Count == previousParts.Count
 			&& parts.Zip(previousParts).All(pair => ReferenceEquals(pair.First, pair.Second)))
@@ -211,14 +201,8 @@ public sealed class SharedMobilityService
 	/// One feed through its cache: kept for <paramref name="life"/>, shorter when the feed's ttl asks for it (a ttl
 	/// of 0 means "changes all the time": a few seconds then, so a burst of calls still shares one answer).
 	/// </summary>
-	private async Task<T?> FeedAsync<T>(
-		Operator op,
-		string feed,
-		Uri url,
-		TimeSpan life,
-		Func<Uri, TimeSpan?, CancellationToken, Task<T?>> fetch,
-		Func<T, int?> ttl,
-		TimeSpan? timeout,
+	private async Task<T?> FeedAsync<T>(Operator op, string feed, Uri url, TimeSpan life,
+		Func<Uri, TimeSpan?, CancellationToken, Task<T?>> fetch, Func<T, int?> ttl, TimeSpan? timeout,
 		CancellationToken cancellationToken)
 		where T : class
 	{

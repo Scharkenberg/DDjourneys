@@ -10,13 +10,8 @@ namespace DDjourneys.Core.Contract;
 /// </summary>
 public sealed class ContractReply
 {
-	private ContractReply(
-		ContractCommand? command,
-		string? reference,
-		bool isSuccess,
-		ContractErrorCode? code,
-		string? message,
-		IReadOnlyList<KeyValuePair<string, string>> values)
+	private ContractReply(ContractCommand? command, string? reference, bool isSuccess,
+		ContractErrorCode? code, string? message, IReadOnlyList<KeyValuePair<string, string>> values)
 	{
 		Command = command;
 		Reference = reference;
@@ -39,18 +34,12 @@ public sealed class ContractReply
 	/// <summary>Command-specific pairs after the common ones.</summary>
 	public IReadOnlyList<KeyValuePair<string, string>> Values { get; }
 
-	public static ContractReply Success(
-		ContractRequest request,
+	public static ContractReply Success(ContractRequest request,
 		IEnumerable<KeyValuePair<string, string>>? values = null)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
-		return new ContractReply(
-			request.Command,
-			request.Reference,
-			true,
-			null,
-			null,
+		return new ContractReply(request.Command, request.Reference, true, null, null,
 			values?.ToList() ?? []);
 	}
 

@@ -71,9 +71,7 @@ public sealed class JourneyTrackingForegroundService : Service
 
 			if (OperatingSystem.IsAndroidVersionAtLeast(29))
 			{
-				StartForeground(
-					LiveJourneyNotification.LiveNotificationId,
-					notification,
+				StartForeground(LiveJourneyNotification.LiveNotificationId, notification,
 					global::Android.Content.PM.ForegroundService.TypeDataSync);
 			}
 			else

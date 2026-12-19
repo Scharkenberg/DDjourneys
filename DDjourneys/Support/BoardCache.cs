@@ -26,10 +26,7 @@ public static class BoardCache
 	private static readonly Lock FileGate = new();
 
 	/// <summary>Keeps this stop's board as the newest of the cache (LRU bound, see <see cref="BoardCacheList.Capacity"/>).</summary>
-	public static void Store(
-		string providerId,
-		Location stop,
-		bool isArrival,
+	public static void Store(string providerId, Location stop, bool isArrival,
 		IReadOnlyList<Departure> departures)
 	{
 		ArgumentNullException.ThrowIfNull(stop);

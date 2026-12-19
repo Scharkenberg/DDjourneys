@@ -54,10 +54,7 @@ public static class NoticeLinks
 	/// Opens the link in the way its content calls for. Returns null on success, otherwise a short reason for
 	/// the passenger. <paramref name="showImage"/> displays a picture inside the app.
 	/// </summary>
-	public static async Task<string?> OpenAsync(
-		Uri uri,
-		Func<Uri, Task> showImage,
-		string failedText,
+	public static async Task<string?> OpenAsync(Uri uri, Func<Uri, Task> showImage, string failedText,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(uri);
@@ -210,8 +207,7 @@ public static class NoticeLinks
 		return null;
 	}
 
-	private static async Task<byte[]> ReadBodyAsync(
-		HttpResponseMessage response,
+	private static async Task<byte[]> ReadBodyAsync(HttpResponseMessage response,
 		CancellationToken cancellationToken)
 	{
 		if (response.Content.Headers.ContentLength is { } length && length > MaxPdfBytes)

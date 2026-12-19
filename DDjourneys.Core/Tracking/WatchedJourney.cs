@@ -12,12 +12,8 @@ public enum WatchStatus
 /// Which alerts a followed journey raises, and on which days it repeats (<see cref="Weekdays"/>: null or
 /// empty = followed once).
 /// </summary>
-public sealed record WatchOptions(
-	bool StartAlert = true,
-	int StartLeadMinutes = 5,
-	bool ChangeAlert = true,
-	bool ProblemAlert = true,
-	IReadOnlyList<DayOfWeek>? Weekdays = null)
+public sealed record WatchOptions(bool StartAlert = true, int StartLeadMinutes = 5, bool ChangeAlert = true,
+	bool ProblemAlert = true, IReadOnlyList<DayOfWeek>? Weekdays = null)
 {
 	/// <summary>The service's limit of repeating journeys per account (reference client).</summary>
 	public const int MaxRepeating = 5;
@@ -66,24 +62,10 @@ public sealed record WatchOptions(
 }
 
 /// <summary>One followed journey as shown on the overview page. Display values only.</summary>
-public sealed record WatchedJourney(
-	string PlanId,
-	string? JourneyKey,
-	string Origin,
-	string Destination,
-	DateTimeOffset? Departure,
-	DateTimeOffset? Arrival,
-	IReadOnlyList<string> Lines,
-	WatchStatus Status,
-	TrackingPhase Phase,
-	double Progress,
-	string? CurrentLine,
-	string? NextStop,
-	DateTimeOffset? NextStopTime,
-	string? LatestNotice,
-	WatchOptions Options,
-	bool IsPeriodic,
-	IReadOnlyList<bool>? EnsuredChanges = null,
+public sealed record WatchedJourney(string PlanId, string? JourneyKey, string Origin, string Destination,
+	DateTimeOffset? Departure, DateTimeOffset? Arrival, IReadOnlyList<string> Lines, WatchStatus Status,
+	TrackingPhase Phase, double Progress, string? CurrentLine, string? NextStop, DateTimeOffset? NextStopTime,
+	string? LatestNotice, WatchOptions Options, bool IsPeriodic, IReadOnlyList<bool>? EnsuredChanges = null,
 	IReadOnlyList<WatchedNotice>? Notices = null);
 
 /// <summary>One message of a followed journey. The reference client lists all of them, newest first.</summary>

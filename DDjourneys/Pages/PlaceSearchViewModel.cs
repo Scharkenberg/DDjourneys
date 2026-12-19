@@ -48,18 +48,12 @@ public sealed record LineRow(IndexedLine Line)
 	public ChipLook Look => ModeChips.For(Line.Mode);
 
 	/// <summary>"Line 11 — show course".</summary>
-	public string Title =>
-		string.Format(
-			CultureInfo.CurrentCulture,
-			LocalizationService.Current.CurrentStrings.PlaceSearch.LineCourse,
-			Line.Name);
+	public string Title => string.Format(CultureInfo.CurrentCulture,
+		LocalizationService.Current.CurrentStrings.PlaceSearch.LineCourse, Line.Name);
 
 	/// <summary>Where the app saw the line (the stop its course is looked up from).</summary>
-	public string Detail =>
-		string.Format(
-			CultureInfo.CurrentCulture,
-			LocalizationService.Current.CurrentStrings.PlaceSearch.LineSeenAt,
-			Line.SeenAt.Name);
+	public string Detail => string.Format(CultureInfo.CurrentCulture,
+		LocalizationService.Current.CurrentStrings.PlaceSearch.LineSeenAt, Line.SeenAt.Name);
 }
 
 public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAttributable
@@ -116,14 +110,8 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 	private bool _openingLine;
 	private MessageKind _messageKind;
 
-	public PlaceSearchViewModel(
-	LocationService locations,
-	LineIndex lineIndex,
-	LineCourseService lineCourses,
-	NetworkService network,
-	PlaceStore store,
-	AppSettings settings,
-	ProviderRegistry providers)
+	public PlaceSearchViewModel(LocationService locations, LineIndex lineIndex, LineCourseService lineCourses,
+		NetworkService network, PlaceStore store, AppSettings settings, ProviderRegistry providers)
 	{
 		ArgumentNullException.ThrowIfNull(locations);
 		ArgumentNullException.ThrowIfNull(network);
@@ -144,8 +132,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 		_localization = LocalizationService.Current;
 
 		ListenToLocalization(_localization, OnLocalizationChanged);
-		Subscribe(
-			() => _providers.SelectionChanged += OnProviderChanged,
+		Subscribe(() => _providers.SelectionChanged += OnProviderChanged,
 			() => _providers.SelectionChanged -= OnProviderChanged);
 
 		SelectPlaceCommand = new AsyncCommand<Location>(SelectPlaceAsync);
@@ -428,12 +415,8 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 
 				IsSearching = true;
 
-				found =
-					await _locations.SearchAsync(
-						text,
-						TimeSpan.FromSeconds(_settings.TimeoutSeconds),
-						Kinds,
-						token);
+				found = await _locations.SearchAsync(text, TimeSpan.FromSeconds(_settings.TimeoutSeconds),
+					Kinds, token);
 
 				Remember(key, found);
 			}

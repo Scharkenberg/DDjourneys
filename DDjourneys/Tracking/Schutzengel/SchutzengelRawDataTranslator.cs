@@ -127,11 +127,8 @@ internal static class SchutzengelRawDataTranslator
 	public static string Serialize(VvoRoute route, Journey journey, string? sessionId, VvoStatus? status) =>
 		Translate(route, journey, sessionId, status).ToJsonString();
 
-	private static JsonObject PartialConnectionObject(
-		VvoPartialRoute route,
-		JourneyLeg leg,
-		IReadOnlyList<JsonObject> transitions,
-		DateTimeOffset serverTime)
+	private static JsonObject PartialConnectionObject(VvoPartialRoute route, JourneyLeg leg,
+		IReadOnlyList<JsonObject> transitions, DateTimeOffset serverTime)
 	{
 		return new JsonObject
 		{

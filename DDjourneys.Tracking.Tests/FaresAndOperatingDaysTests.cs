@@ -118,8 +118,7 @@ public sealed class FaresAndOperatingDaysTests
 		Assert.Equal("FaresParam", names[^1]);
 		Assert.Equal("IncludeOperatingDays", names[^2]);
 
-		Assert.Equal(
-			"Child",
+		Assert.Equal("Child",
 			request.Descendants().First(element => element.Name.LocalName == "PassengerCategory").Value);
 	}
 
@@ -156,9 +155,7 @@ public sealed class FaresAndOperatingDaysTests
 
 		Journey journey =
 			Assert.Single(
-				TriasMapper.MapJourneys(
-					response,
-					new Location { Id = "de:14612:28", Name = "A" },
+				TriasMapper.MapJourneys(response, new Location { Id = "de:14612:28", Name = "A" },
 					new Location { Id = "de:14612:5", Name = "B" }));
 
 		Assert.Equal(5, journey.Legs[0].OperatingDays?.Weekdays.Count);

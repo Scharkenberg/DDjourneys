@@ -105,8 +105,7 @@ public static class MauiProgram
 		builder.Services.AddSingleton(VvoProviderInfo.Value);
 		builder.Services.AddSingleton(TriasProviderInfo.Value);
 		builder.Services.AddSingleton(
-			services => new TriasClient(
-				services.GetRequiredService<ApiClient>(),
+			services => new TriasClient(services.GetRequiredService<ApiClient>(),
 				new PreferencesKeyValueStore()));
 		builder.Services.AddSingleton<TriasProvider>();
 		builder.Services.AddSingleton<IJourneyProvider>(
@@ -116,9 +115,7 @@ public static class MauiProgram
 		builder.Services.AddSingleton<ILocationProvider>(
 			services => services.GetRequiredService<TriasProvider>());
 		builder.Services.AddSingleton(
-			services => new ProviderRegistry(
-				services.GetServices<ProviderInfo>(),
-				() => settings.ProviderId,
+			services => new ProviderRegistry(services.GetServices<ProviderInfo>(), () => settings.ProviderId,
 				id => settings.ProviderId = id));
 
 		builder.Services.AddSingleton<VvoJourneyProvider>();
@@ -162,8 +159,7 @@ public static class MauiProgram
 
 		builder.Services.AddSingleton<BrouterClient>();
 		builder.Services.AddSingleton<JourneyService>(
-			services => new JourneyService(
-				services.GetRequiredService<IEnumerable<IJourneyProvider>>(),
+			services => new JourneyService(services.GetRequiredService<IEnumerable<IJourneyProvider>>(),
 				services.GetRequiredService<ProviderRegistry>(),
 				services.GetRequiredService<StopAreaService>(),
 				services.GetRequiredService<BrouterClient>()));
@@ -231,8 +227,7 @@ public static class MauiProgram
 #endif
 
 		builder.Services.AddSingleton(
-			services => new PlaceStore(
-				new PreferencesKeyValueStore(),
+			services => new PlaceStore(new PreferencesKeyValueStore(),
 				services.GetRequiredService<ProviderRegistry>()));
 
 		// Pages are transient; view models are added with their pages.

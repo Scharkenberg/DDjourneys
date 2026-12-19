@@ -26,15 +26,8 @@ public static class StopActions
 		IUiStrings strings = LocalizationService.Current.CurrentStrings;
 		ExtrasStrings extras = strings.Extras;
 
-		string choice =
-			await dialogs.DisplayActionSheetAsync(
-				title,
-				strings.Common.Cancel,
-				null,
-				extras.MapStopDepartures,
-				extras.MapJourneyToHere,
-				extras.MapJourneyFromHere,
-				extras.ShareStop);
+		string choice = await dialogs.DisplayActionSheetAsync(title, strings.Common.Cancel, null,
+			extras.MapStopDepartures, extras.MapJourneyToHere, extras.MapJourneyFromHere, extras.ShareStop);
 
 		return choice == extras.MapStopDepartures ? StopAction.Departures
 			: choice == extras.MapJourneyToHere ? StopAction.JourneyTo

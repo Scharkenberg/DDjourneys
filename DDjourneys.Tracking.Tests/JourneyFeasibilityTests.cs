@@ -20,16 +20,9 @@ public sealed class JourneyFeasibilityTests
 			IsCancelled = cancelled || arrivalCancelled || departureCancelled
 		};
 
-	private static JourneyLeg Ride(
-		Station from,
-		Station to,
-		DateTimeOffset dep,
-		DateTimeOffset arr,
-		StopTime? first = null,
-		StopTime? last = null,
-		DateTimeOffset? liveDep = null,
-		DateTimeOffset? liveArr = null,
-		bool cancelled = false) =>
+	private static JourneyLeg Ride(Station from, Station to, DateTimeOffset dep, DateTimeOffset arr,
+		StopTime? first = null, StopTime? last = null, DateTimeOffset? liveDep = null,
+		DateTimeOffset? liveArr = null, bool cancelled = false) =>
 		new()
 		{
 			Mode = TransitMode.Tram,
@@ -58,10 +51,8 @@ public sealed class JourneyFeasibilityTests
 	[Fact]
 	public void An_unserved_destination_stop_makes_the_journey_impossible()
 	{
-		Journey journey =
-			Of(
-				Ride(A, B, At(17, 21), At(17, 27)),
-				Ride(B, C, At(17, 32), At(17, 36), last: Stop(C, arrivalCancelled: true)));
+		Journey journey = Of(Ride(A, B, At(17, 21), At(17, 27)),
+			Ride(B, C, At(17, 32), At(17, 36), last: Stop(C, arrivalCancelled: true)));
 
 		JourneyBlock block = Assert.IsType<JourneyBlock>(journey.Block);
 

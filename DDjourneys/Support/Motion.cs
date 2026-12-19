@@ -486,14 +486,8 @@ public static class Motion
 	/// <paramref name="curve"/>. Always leaves the view where it belongs, whatever happens, and never runs twice on
 	/// the same view at once.
 	/// </summary>
-	private static async Task PlayAsync(
-		VisualElement view,
-		double fromX,
-		double fromY,
-		double fromScale,
-		int delayMs,
-		uint duration,
-		Easing curve)
+	private static async Task PlayAsync(VisualElement view, double fromX, double fromY, double fromScale,
+		int delayMs, uint duration, Easing curve)
 	{
 		if (!Enabled || !Playing.TryAdd(view, Marker))
 		{
@@ -532,8 +526,7 @@ public static class Motion
 			}
 			else
 			{
-				await Task.WhenAll(
-					view.FadeToAsync(rest, duration, Easing.CubicOut),
+				await Task.WhenAll(view.FadeToAsync(rest, duration, Easing.CubicOut),
 					view.TranslateToAsync(0, 0, duration, curve));
 			}
 		}
@@ -1058,8 +1051,7 @@ public static class Motion
 			}
 			else
 			{
-				await Task.WhenAll(
-					content.FadeToAsync(1, duration, Easing.CubicOut),
+				await Task.WhenAll(content.FadeToAsync(1, duration, Easing.CubicOut),
 					content.TranslateToAsync(0, 0, duration, Curves.Decelerate));
 			}
 		}

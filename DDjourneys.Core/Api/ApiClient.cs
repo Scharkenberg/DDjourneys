@@ -37,9 +37,7 @@ public sealed class ApiClient : IDisposable
 	}
 
 	/// <summary>Sends a GET request with bounded retries for transient failures.</summary>
-	public async Task<string> GetAsync(
-		string requestUri,
-		TimeSpan? timeout = null,
+	public async Task<string> GetAsync(string requestUri, TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default)
 	{
 		using var timeoutCts = new CancellationTokenSource(timeout ?? DefaultTimeout);
@@ -122,11 +120,8 @@ public sealed class ApiClient : IDisposable
 		{
 			using var request = new HttpRequestMessage(HttpMethod.Head, origin);
 
-			using HttpResponseMessage response =
-				await _httpClient.SendAsync(
-					request,
-					HttpCompletionOption.ResponseHeadersRead,
-					timeoutCts.Token).ConfigureAwait(false);
+			using HttpResponseMessage response = await _httpClient.SendAsync(request,
+				HttpCompletionOption.ResponseHeadersRead, timeoutCts.Token).ConfigureAwait(false);
 
 			DiagnosticLog.Write(
 				$"[HTTP] warm-up {origin} -> {(int)response.StatusCode} in {Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms");
@@ -141,18 +136,12 @@ public sealed class ApiClient : IDisposable
 	/// Sends a JSON POST once. A dropped response does not prove the server did not process
 	/// the request, so replaying it could create duplicate work at the provider.
 	/// </summary>
-	public Task<string> PostJsonAsync(
-		string requestUri,
-		string json,
-		TimeSpan? timeout = null,
+	public Task<string> PostJsonAsync(string requestUri, string json, TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default) =>
 		PostAsync(requestUri, json, "application/json", timeout, cancellationToken);
 
 	/// <summary>Sends an XML POST once (same rules as <see cref="PostJsonAsync"/>).</summary>
-	public Task<string> PostXmlAsync(
-		string requestUri,
-		string xml,
-		TimeSpan? timeout = null,
+	public Task<string> PostXmlAsync(string requestUri, string xml, TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default) =>
 		PostAsync(requestUri, xml, "text/xml", timeout, cancellationToken);
 
@@ -160,12 +149,8 @@ public sealed class ApiClient : IDisposable
 	/// Downloads a binary resource once (no retries) and returns its bytes and media type.
 	/// Non-success statuses throw <see cref="ApiException"/> like the other calls.
 	/// </summary>
-	public async Task<(byte[] Content, string? MediaType)> GetBytesAsync(
-		string requestUri,
-		string accept,
-		TimeSpan? timeout = null,
-		string? userAgent = null,
-		CancellationToken cancellationToken = default)
+	public async Task<(byte[] Content, string? MediaType)> GetBytesAsync(string requestUri, string accept,
+		TimeSpan? timeout = null, string? userAgent = null, CancellationToken cancellationToken = default)
 	{
 		try
 		{
@@ -209,11 +194,7 @@ public sealed class ApiClient : IDisposable
 		}
 	}
 
-	private async Task<string> PostAsync(
-		string requestUri,
-		string body,
-		string mediaType,
-		TimeSpan? timeout,
+	private async Task<string> PostAsync(string requestUri, string body, string mediaType, TimeSpan? timeout,
 		CancellationToken cancellationToken)
 	{
 		try
@@ -257,14 +238,8 @@ public sealed class ApiClient : IDisposable
 		ex is HttpRequestException or IOException
 		|| (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested);
 
-	private static void LogExchange(
-		string method,
-		string requestUri,
-		string? requestBody,
-		HttpResponseMessage response,
-		string responseBody,
-		long started,
-		int attempt)
+	private static void LogExchange(string method, string requestUri, string? requestBody,
+		HttpResponseMessage response, string responseBody, long started, int attempt)
 	{
 		if (!DiagnosticLog.Enabled)
 		{
@@ -282,11 +257,8 @@ public sealed class ApiClient : IDisposable
 		DiagnosticLog.Api("HTTP", "response body:", responseBody);
 	}
 
-	private static async Task DelayRetryAsync(
-		TimeSpan? retryAfter,
-		int attempt,
-		CancellationToken callerToken,
-		CancellationToken cancellationToken)
+	private static async Task DelayRetryAsync(TimeSpan? retryAfter, int attempt,
+		CancellationToken callerToken, CancellationToken cancellationToken)
 	{
 		TimeSpan delay =
 			retryAfter ?? attempt switch
@@ -329,12 +301,8 @@ public sealed class ApiClient : IDisposable
 
 		int statusCode = (int)response.StatusCode;
 
-		throw ApiException.FromResponse(
-			statusCode,
-			response.ReasonPhrase,
-			responseBody,
-			IsTransient(statusCode),
-			ReadRetryAfter(response));
+		throw ApiException.FromResponse(statusCode, response.ReasonPhrase, responseBody,
+			IsTransient(statusCode), ReadRetryAfter(response));
 	}
 
 	private static bool IsTransient(int statusCode) =>

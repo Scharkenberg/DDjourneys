@@ -12,34 +12,14 @@ namespace DDjourneys.Core.Tracking.Live;
 /// <param name="Position">Progress along the summed <paramref name="Segments"/>.</param>
 /// <param name="When">The moment the next event happens (countdown target), if any.</param>
 /// <param name="PositionAt">The moment <paramref name="Position"/> was true (the start of the current ride or walk), so a renderer can advance the bar with the clock; null means "now".</param>
-public sealed record LiveJourneyContent(
-	string PlanId,
-	string Title,
-	string Text,
-	string? SubText,
-	string? ShortText,
-	IReadOnlyList<int> Segments,
-	IReadOnlyList<bool> Individual,
-	int Position,
-	TrackingPhase Phase,
-	bool Ongoing,
-	DateTimeOffset? When = null,
-	DateTimeOffset? PositionAt = null)
+public sealed record LiveJourneyContent(string PlanId, string Title, string Text, string? SubText,
+	string? ShortText, IReadOnlyList<int> Segments, IReadOnlyList<bool> Individual, int Position,
+	TrackingPhase Phase, bool Ongoing, DateTimeOffset? When = null, DateTimeOffset? PositionAt = null)
 {
 	/// <summary>Records compare lists by reference; this key compares what is displayed.</summary>
-	public string Key =>
-		string.Join(
-			'|',
-			PlanId,
-			Title,
-			Text,
-			SubText,
-			ShortText,
-			Position.ToString(CultureInfo.InvariantCulture),
-			Phase,
-			Ongoing,
-			When?.ToUnixTimeSeconds(),
-			string.Join(',', Segments));
+	public string Key => string.Join('|', PlanId, Title, Text, SubText, ShortText,
+		Position.ToString(CultureInfo.InvariantCulture), Phase, Ongoing, When?.ToUnixTimeSeconds(),
+		string.Join(',', Segments));
 }
 
 public enum JourneyAlertKind
@@ -55,9 +35,5 @@ public enum JourneyAlertKind
 
 /// <summary>One event worth interrupting the user for (start, change, problem, arrival, get-off).</summary>
 /// <param name="Gentle">B5: present the alert gently - the quiet channel instead of the alarm channel with its sound.</param>
-public sealed record JourneyAlert(
-	string PlanId,
-	JourneyAlertKind Kind,
-	string Title,
-	string Text,
+public sealed record JourneyAlert(string PlanId, JourneyAlertKind Kind, string Title, string Text,
 	bool Gentle = false);

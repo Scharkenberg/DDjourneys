@@ -61,12 +61,8 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 	private IReadOnlyList<(double Latitude, double Longitude)> _routePath = [];
 	private CancellationTokenSource? _load;
 
-	public RunViewModel(
-		DepartureService departures,
-		AppSettings settings,
-		ProviderRegistry providers,
-		NetworkService network,
-		IJourneyTracker tracker)
+	public RunViewModel(DepartureService departures, AppSettings settings, ProviderRegistry providers,
+		NetworkService network, IJourneyTracker tracker)
 	{
 		ArgumentNullException.ThrowIfNull(departures);
 		ArgumentNullException.ThrowIfNull(settings);
@@ -290,13 +286,8 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 		{
 			bool shown =
 				await MapScenes.OpenAsync(
-					MapScenes.FromRun(
-						(List<RunStop>)[.. Rows.Select(row => row.Stop)],
-						departure.Line.Mode,
-						Rows.ToList().FindIndex(row => row.IsCurrent),
-						_vehicle,
-						Title,
-						_routePath),
+					MapScenes.FromRun((List<RunStop>)[.. Rows.Select(row => row.Stop)], departure.Line.Mode,
+						Rows.ToList().FindIndex(row => row.IsCurrent), _vehicle, Title, _routePath),
 					Title,
 					this);
 
@@ -374,21 +365,15 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 						[.. Rows
 							.Where(row => row.Stop.Station.Latitude is not null && row.Stop.Station.Longitude is not null)
 							.Select(
-								row => new CoursePoint(
-									row.Stop.Station.Latitude!.Value,
-									row.Stop.Station.Longitude!.Value,
-									row.Stop.Effective,
-									row.Name,
+								row => new CoursePoint(row.Stop.Station.Latitude!.Value,
+									row.Stop.Station.Longitude!.Value, row.Stop.Effective, row.Name,
 									row.Stop.Station.Id))],
 					Itinerary =
 						(List<CoursePoint>)
 						[.. window
 							.Select(
-								stop => new CoursePoint(
-									stop.Station.Latitude!.Value,
-									stop.Station.Longitude!.Value,
-									stop.Effective,
-									stop.Station.Name,
+								stop => new CoursePoint(stop.Station.Latitude!.Value,
+									stop.Station.Longitude!.Value, stop.Effective, stop.Station.Name,
 									stop.Station.Id))],
 					RideStart = ride?.Start ?? -1,
 					RideEnd = ride?.End ?? -1,
@@ -480,10 +465,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 
 			StayText =
 				hint.At is { } reaches
-					? string.Format(
-						CultureInfo.CurrentCulture,
-						strings.StayInVehicleAt,
-						journey.Destination,
+					? string.Format(CultureInfo.CurrentCulture, strings.StayInVehicleAt, journey.Destination,
 						Format.Time(reaches))
 					: string.Format(CultureInfo.CurrentCulture, strings.StayInVehicle, journey.Destination);
 
@@ -499,8 +481,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 			return false;
 		}
 
-		return string.Equals(
-			one.Replace(" ", string.Empty, StringComparison.Ordinal).Trim(),
+		return string.Equals(one.Replace(" ", string.Empty, StringComparison.Ordinal).Trim(),
 			two.Replace(" ", string.Empty, StringComparison.Ordinal).Trim(),
 			StringComparison.OrdinalIgnoreCase);
 	}

@@ -17,16 +17,8 @@ namespace DDjourneys.Support;
 /// <param name="Retina">Tiles are made for the screen's pixel density (vector sources); the ratio comes with each request.</param>
 /// <param name="Image">One picture instead of tiles (at full size, never scaled down).</param>
 /// <param name="Paper">The sheet under the tiles, "#RRGGBB".</param>
-public sealed record PlanSpec(
-	string Key,
-	double Width,
-	double Height,
-	IReadOnlyList<double> Scales,
-	int TileSize = 256,
-	int MinNativeLevel = 0,
-	double OverZoom = 1,
-	bool Retina = false,
-	bool Image = false,
+public sealed record PlanSpec(string Key, double Width, double Height, IReadOnlyList<double> Scales,
+	int TileSize = 256, int MinNativeLevel = 0, double OverZoom = 1, bool Retina = false, bool Image = false,
 	string Paper = "#FFFFFF")
 {
 	/// <summary>Width and height of a native level in CSS pixels.</summary>

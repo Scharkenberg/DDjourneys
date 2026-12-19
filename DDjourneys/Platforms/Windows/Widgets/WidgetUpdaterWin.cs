@@ -175,11 +175,7 @@ public static class WidgetUpdaterWin
 		WidgetCardPayload card =
 			snapshot is null
 				? WidgetCard.SetUp(Strings())
-				: WidgetCard.For(
-					snapshot,
-					WindowsWidgets.SizeOf(id),
-					Strings(),
-					config.Title,
+				: WidgetCard.For(snapshot, WindowsWidgets.SizeOf(id), Strings(), config.Title,
 					WidgetChipImages.For);
 
 		Send(id, card, force);
@@ -285,14 +281,8 @@ public static class WidgetUpdaterWin
 	{
 		WidgetStrings widgets = LocalizationService.Current.CurrentStrings.Widgets;
 
-		return new WidgetCardStrings(
-			widgets.UpdatedAt,
-			widgets.CardRefresh,
-			widgets.CardOpen,
-			widgets.CardSetUp,
-			widgets.RefreshFailed,
-			widgets.CardSetUpHint,
-			widgets.CardInMinutes,
+		return new WidgetCardStrings(widgets.UpdatedAt, widgets.CardRefresh, widgets.CardOpen,
+			widgets.CardSetUp, widgets.RefreshFailed, widgets.CardSetUpHint, widgets.CardInMinutes,
 			widgets.CardNow);
 	}
 }

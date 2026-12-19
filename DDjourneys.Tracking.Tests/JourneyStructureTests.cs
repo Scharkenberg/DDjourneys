@@ -33,12 +33,8 @@ public sealed class JourneyStructureTests
 	[Fact]
 	public void Transfers_are_rides_minus_one_whatever_lies_between()
 	{
-		Journey journey =
-			Build(
-				Leg(TransitMode.Tram, 0, 10, "11"),
-				Leg(TransitMode.Walk, 10, 13),
-				Leg(TransitMode.Taxi, 13, 20),
-				Leg(TransitMode.Bus, 20, 30, "62"));
+		Journey journey = Build(Leg(TransitMode.Tram, 0, 10, "11"), Leg(TransitMode.Walk, 10, 13),
+			Leg(TransitMode.Taxi, 13, 20), Leg(TransitMode.Bus, 20, 30, "62"));
 
 		Assert.Equal(2, journey.Rides.Count());
 		Assert.Equal(1, journey.TransferCount);
@@ -59,10 +55,8 @@ public sealed class JourneyStructureTests
 		Assert.NotNull(identity);
 		Assert.Equal(JourneyFingerprint.Of(journey), identity.Key);
 		Assert.Equal(
-			JourneyIdentity.Compose(
-				Base.ToUnixTimeMilliseconds(),
-				Base.AddMinutes(30).ToUnixTimeMilliseconds(),
-				["11", "62"]),
+			JourneyIdentity.Compose(Base.ToUnixTimeMilliseconds(),
+				Base.AddMinutes(30).ToUnixTimeMilliseconds(), ["11", "62"]),
 			identity.Key);
 		Assert.Equal(2, identity.Rides.Count);
 	}
@@ -117,14 +111,11 @@ public sealed class JourneyStructureTests
 	[Fact]
 	public void Vvo_transfer_kind_follows_the_instruction_type()
 	{
-		Assert.Equal(
-			TransferKind.Walk,
+		Assert.Equal(TransferKind.Walk,
 			VvoTransferMapper.DetermineTransferKind(Route("Footpath"), null, null));
-		Assert.Equal(
-			TransferKind.Accessibility,
+		Assert.Equal(TransferKind.Accessibility,
 			VvoTransferMapper.DetermineTransferKind(Route("MobilityRampUp"), null, null));
-		Assert.Equal(
-			TransferKind.Waiting,
+		Assert.Equal(TransferKind.Waiting,
 			VvoTransferMapper.DetermineTransferKind(Route("StayForConnection"), null, null));
 	}
 
@@ -186,14 +177,8 @@ public sealed class JourneyStructureTests
 			Legs = legs
 		};
 
-	private static JourneyLeg Leg(
-		TransitMode mode,
-		int startMinute,
-		int endMinute,
-		string? line = null,
-		int delayMinutes = 0,
-		string from = "a",
-		string to = "b")
+	private static JourneyLeg Leg(TransitMode mode, int startMinute, int endMinute, string? line = null,
+		int delayMinutes = 0, string from = "a", string to = "b")
 	{
 		string providerId = from.Length == 0 ? string.Empty : "vvo";
 

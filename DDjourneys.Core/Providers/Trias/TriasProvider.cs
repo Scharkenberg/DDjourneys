@@ -46,8 +46,7 @@ public sealed class TriasProvider :
 
 	// ---------- Journeys ----------
 
-	public async Task<JourneyResult> SearchAsync(
-		JourneyQuery query,
+	public async Task<JourneyResult> SearchAsync(JourneyQuery query,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(query);
@@ -66,11 +65,8 @@ public sealed class TriasProvider :
 		{
 			XDocument response =
 				await _client
-					.SendAsync(
-						TriasRequestKind.Trip,
-						dialect => TriasRequests.Trip(query, dialect),
-						cancellationToken,
-						Timeout(query.TimeoutSeconds)).ConfigureAwait(false);
+					.SendAsync(TriasRequestKind.Trip, dialect => TriasRequests.Trip(query, dialect),
+						cancellationToken, Timeout(query.TimeoutSeconds)).ConfigureAwait(false);
 
 			IReadOnlyList<Journey> journeys = TriasMapper.MapJourneys(response, query.From, query.To);
 
@@ -94,8 +90,7 @@ public sealed class TriasProvider :
 		}
 		catch (ApiException ex)
 		{
-			return JourneyResult.Failure(
-				ex.IsTransient ? "trias_unreachable" : "trias_http_error",
+			return JourneyResult.Failure(ex.IsTransient ? "trias_unreachable" : "trias_http_error",
 				ex.Detail);
 		}
 		catch (InvalidOperationException ex)
@@ -106,17 +101,12 @@ public sealed class TriasProvider :
 
 	// ---------- Places ----------
 
-	public Task<IReadOnlyList<Location>> SearchAsync(
-		string query,
-		TimeSpan? timeout = null,
+	public Task<IReadOnlyList<Location>> SearchAsync(string query, TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default) =>
 		SearchAsync(query, PlaceKinds.Stops, timeout, cancellationToken);
 
-	public async Task<IReadOnlyList<Location>> SearchAsync(
-		string query,
-		PlaceKinds kinds,
-		TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default)
+	public async Task<IReadOnlyList<Location>> SearchAsync(string query, PlaceKinds kinds,
+		TimeSpan? timeout = null, CancellationToken cancellationToken = default)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(query);
 
@@ -124,20 +114,15 @@ public sealed class TriasProvider :
 
 		XDocument response =
 			await _client
-				.SendAsync(
-					TriasRequestKind.Locations,
-					dialect => TriasRequests.LocationByName(query, kinds, 12, dialect),
-					cancellationToken,
+				.SendAsync(TriasRequestKind.Locations,
+					dialect => TriasRequests.LocationByName(query, kinds, 12, dialect), cancellationToken,
 					timeout).ConfigureAwait(false);
 
 		return [.. TriasMapper.MapLocations(response).Where(place => kinds.HasFlag(place.Kind.ToFlag()))];
 	}
 
-	public async Task<IReadOnlyList<Location>> SearchByCoordinatesAsync(
-		double latitude,
-		double longitude,
-		TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default)
+	public async Task<IReadOnlyList<Location>> SearchByCoordinatesAsync(double latitude, double longitude,
+		TimeSpan? timeout = null, CancellationToken cancellationToken = default)
 	{
 		XDocument response =
 			await _client
@@ -150,11 +135,8 @@ public sealed class TriasProvider :
 		return [.. TriasMapper.MapLocations(response).Where(place => place.Kind == PlaceKind.Stop)];
 	}
 
-	public async Task<Location?> ResolveAddressAsync(
-		double latitude,
-		double longitude,
-		TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default)
+	public async Task<Location?> ResolveAddressAsync(double latitude, double longitude,
+		TimeSpan? timeout = null, CancellationToken cancellationToken = default)
 	{
 		XDocument response =
 			await _client
@@ -188,12 +170,8 @@ public sealed class TriasProvider :
 	/// wider than the circle, is covered by position queries on a grid over the view (each the nearest 40 stops of its
 	/// cell), merged by stop. The answer is the whole view, never just the few stops around its centre.
 	/// </summary>
-	public async Task<IReadOnlyList<NearbyStop>> GetStopsAroundAsync(
-		double latitude,
-		double longitude,
-		int radiusMeters,
-		int limit,
-		CancellationToken cancellationToken = default)
+	public async Task<IReadOnlyList<NearbyStop>> GetStopsAroundAsync(double latitude, double longitude,
+		int radiusMeters, int limit, CancellationToken cancellationToken = default)
 	{
 		int radius = Math.Clamp(radiusMeters, 100, 10_000);
 
@@ -275,12 +253,8 @@ public sealed class TriasProvider :
 	/// box touches. The grid is fixed to the map, not to the view: panning reuses the cells it already has (kept ten
 	/// minutes, never an empty answer), only the cells that came into view are asked for.
 	/// </summary>
-	private async Task<int> AddGridAsync(
-		double latitude,
-		double longitude,
-		int radius,
-		Action<IEnumerable<Location>> add,
-		CancellationToken cancellationToken)
+	private async Task<int> AddGridAsync(double latitude, double longitude, int radius,
+		Action<IEnumerable<Location>> add, CancellationToken cancellationToken)
 	{
 		const double MetresPerDegreeLatitude = 111_320d;
 
@@ -376,8 +350,7 @@ public sealed class TriasProvider :
 
 	// ---------- Departures ----------
 
-	public async Task<DepartureBoard> GetDeparturesAsync(
-		DepartureQuery query,
+	public async Task<DepartureBoard> GetDeparturesAsync(DepartureQuery query,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(query);
@@ -389,24 +362,17 @@ public sealed class TriasProvider :
 
 		XDocument response =
 			await _client
-				.SendAsync(
-					TriasRequestKind.StopEvent,
-					dialect => TriasRequests.StopEvents(query, dialect),
-					cancellationToken,
-					Timeout(query.TimeoutSeconds)).ConfigureAwait(false);
+				.SendAsync(TriasRequestKind.StopEvent, dialect => TriasRequests.StopEvents(query, dialect),
+					cancellationToken, Timeout(query.TimeoutSeconds)).ConfigureAwait(false);
 
 		return TriasMapper.MapBoard(response, query.Stop, query.IsArrival);
 	}
 
-	public async Task<IReadOnlyList<RunStop>> GetRunAsync(
-		Departure departure,
-		int timeoutSeconds = 15,
+	public async Task<IReadOnlyList<RunStop>> GetRunAsync(Departure departure, int timeoutSeconds = 15,
 		CancellationToken cancellationToken = default) =>
 		(await GetRunDetailAsync(departure, timeoutSeconds, cancellationToken).ConfigureAwait(false)).Stops;
 
-	public async Task<RunDetail> GetRunDetailAsync(
-		Departure departure,
-		int timeoutSeconds = 15,
+	public async Task<RunDetail> GetRunDetailAsync(Departure departure, int timeoutSeconds = 15,
 		CancellationToken cancellationToken = default)
 	{
 		RunDetail detail =
@@ -422,8 +388,7 @@ public sealed class TriasProvider :
 	/// TRIAS calls name their stops without coordinates, so the map and the live matching had nothing to work with.
 	/// The positions are looked up once per stop place (a few at a time) and kept for the session.
 	/// </summary>
-	private async Task<IReadOnlyList<RunStop>> WithPositionsAsync(
-		IReadOnlyList<RunStop> stops,
+	private async Task<IReadOnlyList<RunStop>> WithPositionsAsync(IReadOnlyList<RunStop> stops,
 		CancellationToken cancellationToken)
 	{
 		string[] missing =
@@ -492,11 +457,8 @@ public sealed class TriasProvider :
 	{
 		XDocument response =
 			await _client
-				.SendAsync(
-					TriasRequestKind.Locations,
-					dialect => TriasRequests.LocationByRef(id, dialect),
-					cancellationToken,
-					Timeout(8)).ConfigureAwait(false);
+				.SendAsync(TriasRequestKind.Locations, dialect => TriasRequests.LocationByRef(id, dialect),
+					cancellationToken, Timeout(8)).ConfigureAwait(false);
 
 		Location? place =
 			TriasMapper.MapLocations(response)
@@ -520,9 +482,7 @@ public sealed class TriasProvider :
 			Longitude = position.Longitude
 		};
 
-	private async Task<RunDetail> LoadRunDetailAsync(
-		Departure departure,
-		int timeoutSeconds,
+	private async Task<RunDetail> LoadRunDetailAsync(Departure departure, int timeoutSeconds,
 		CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(departure);
@@ -553,10 +513,8 @@ public sealed class TriasProvider :
 		{
 			XDocument response =
 				await _client
-					.SendAsync(
-						TriasRequestKind.TripInfo,
-						dialect => TriasRequests.TripInfo(journeyRef, day, dialect),
-						cancellationToken,
+					.SendAsync(TriasRequestKind.TripInfo,
+						dialect => TriasRequests.TripInfo(journeyRef, day, dialect), cancellationToken,
 						Timeout(timeoutSeconds)).ConfigureAwait(false);
 
 			RunDetail detail = TriasMapper.MapRun(response, TriasMapper.StationId(departure.StopId));

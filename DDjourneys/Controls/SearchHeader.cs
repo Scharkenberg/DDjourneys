@@ -12,92 +12,42 @@ public sealed partial class SearchHeader : ContentView
 	/// <summary>Size of the two stop names; shared by every page that shows the searched connection.</summary>
 	public const string NameFontSizeKey = "FontSubtitle";
 
-	public static readonly BindableProperty FromProperty =
-		BindableProperty.Create(
-			nameof(From),
-			typeof(string),
-			typeof(SearchHeader),
-			string.Empty,
-			propertyChanged: OnChanged);
+	public static readonly BindableProperty FromProperty = BindableProperty.Create(nameof(From),
+		typeof(string), typeof(SearchHeader), string.Empty, propertyChanged: OnChanged);
 
-	public static readonly BindableProperty FromPlaceProperty =
-		BindableProperty.Create(
-			nameof(FromPlace),
-			typeof(string),
-			typeof(SearchHeader),
-			null,
-			propertyChanged: OnChanged);
+	public static readonly BindableProperty FromPlaceProperty = BindableProperty.Create(nameof(FromPlace),
+		typeof(string), typeof(SearchHeader), null, propertyChanged: OnChanged);
 
-	public static readonly BindableProperty ToProperty =
-		BindableProperty.Create(
-			nameof(To),
-			typeof(string),
-			typeof(SearchHeader),
-			string.Empty,
-			propertyChanged: OnChanged);
+	public static readonly BindableProperty ToProperty = BindableProperty.Create(nameof(To), typeof(string),
+		typeof(SearchHeader), string.Empty, propertyChanged: OnChanged);
 
-	public static readonly BindableProperty ToPlaceProperty =
-		BindableProperty.Create(
-			nameof(ToPlace),
-			typeof(string),
-			typeof(SearchHeader),
-			null,
-			propertyChanged: OnChanged);
+	public static readonly BindableProperty ToPlaceProperty = BindableProperty.Create(nameof(ToPlace),
+		typeof(string), typeof(SearchHeader), null, propertyChanged: OnChanged);
 
-	public static readonly BindableProperty SubtitleProperty =
-		BindableProperty.Create(
-			nameof(Subtitle),
-			typeof(string),
-			typeof(SearchHeader),
-			string.Empty,
-			propertyChanged: OnChanged);
+	public static readonly BindableProperty SubtitleProperty = BindableProperty.Create(nameof(Subtitle),
+		typeof(string), typeof(SearchHeader), string.Empty, propertyChanged: OnChanged);
 
-	public static readonly BindableProperty ActionGlyphProperty =
-		BindableProperty.Create(
-			nameof(ActionGlyph),
-			typeof(IconGlyph),
-			typeof(SearchHeader),
-			IconGlyph.None,
-			propertyChanged: OnChanged);
+	public static readonly BindableProperty ActionGlyphProperty = BindableProperty.Create(nameof(ActionGlyph),
+		typeof(IconGlyph), typeof(SearchHeader), IconGlyph.None, propertyChanged: OnChanged);
 
 	public static readonly BindableProperty ActionCommandProperty =
-		BindableProperty.Create(
-			nameof(ActionCommand),
-			typeof(ICommand),
-			typeof(SearchHeader),
-			null,
+		BindableProperty.Create(nameof(ActionCommand), typeof(ICommand), typeof(SearchHeader), null,
 			propertyChanged: OnChanged);
 
 	public static readonly BindableProperty ActionDescriptionProperty =
-		BindableProperty.Create(
-			nameof(ActionDescription),
-			typeof(string),
-			typeof(SearchHeader),
-			null,
+		BindableProperty.Create(nameof(ActionDescription), typeof(string), typeof(SearchHeader), null,
 			propertyChanged: OnChanged);
 
 	public static readonly BindableProperty SecondaryGlyphProperty =
-		BindableProperty.Create(
-			nameof(SecondaryGlyph),
-			typeof(IconGlyph),
-			typeof(SearchHeader),
-			IconGlyph.None,
-			propertyChanged: OnChanged);
+		BindableProperty.Create(nameof(SecondaryGlyph), typeof(IconGlyph), typeof(SearchHeader),
+			IconGlyph.None, propertyChanged: OnChanged);
 
 	public static readonly BindableProperty SecondaryCommandProperty =
-		BindableProperty.Create(
-			nameof(SecondaryCommand),
-			typeof(ICommand),
-			typeof(SearchHeader),
-			null,
+		BindableProperty.Create(nameof(SecondaryCommand), typeof(ICommand), typeof(SearchHeader), null,
 			propertyChanged: OnChanged);
 
 	public static readonly BindableProperty SecondaryDescriptionProperty =
-		BindableProperty.Create(
-			nameof(SecondaryDescription),
-			typeof(string),
-			typeof(SearchHeader),
-			null,
+		BindableProperty.Create(nameof(SecondaryDescription), typeof(string), typeof(SearchHeader), null,
 			propertyChanged: OnChanged);
 
 	public static readonly BindableProperty TertiaryGlyphProperty =

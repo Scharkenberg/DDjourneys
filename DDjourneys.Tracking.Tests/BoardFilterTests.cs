@@ -12,10 +12,7 @@ public class BoardFilterTests
 {
 	private static readonly DateTimeOffset At = new(2026, 10, 5, 7, 20, 0, TimeSpan.FromHours(2));
 
-	private static Departure Dep(
-		string line,
-		int minutes,
-		bool cancelled = false,
+	private static Departure Dep(string line, int minutes, bool cancelled = false,
 		string destination = "Bühlau") =>
 		new()
 		{
@@ -64,9 +61,7 @@ public class BoardFilterTests
 	[Fact]
 	public void Only_this_line_is_exactly_one_line()
 	{
-		IReadOnlyList<Departure> shown = BoardFilter.Apply(
-			[Dep("11", 0), Dep("66", 5), Dep("11", 9)],
-			["11"],
+		IReadOnlyList<Departure> shown = BoardFilter.Apply([Dep("11", 0), Dep("66", 5), Dep("11", 9)], ["11"],
 			showCancelled: false);
 
 		Assert.Equal(["11-0", "11-9"], [.. shown.Select(departure => departure.Id)]);
@@ -84,10 +79,8 @@ public class BoardFilterTests
 	[Fact]
 	public void Line_names_match_with_or_without_spaces_and_case()
 	{
-		IReadOnlyList<Departure> shown = BoardFilter.Apply(
-			[Dep("S 1", 0), Dep("s1", 5), Dep("11", 9)],
-			["S1"],
-			showCancelled: false);
+		IReadOnlyList<Departure> shown = BoardFilter.Apply([Dep("S 1", 0), Dep("s1", 5), Dep("11", 9)],
+			["S1"], showCancelled: false);
 
 		Assert.Equal(["S 1-0", "s1-5"], [.. shown.Select(departure => departure.Id)]);
 	}

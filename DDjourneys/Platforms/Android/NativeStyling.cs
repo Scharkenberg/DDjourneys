@@ -13,38 +13,30 @@ internal static class NativeStyling
 {
 	public static void Install()
 	{
-		EntryHandler.Mapper.AppendToMapping(
-			"DDjourneysNoUnderline",
+		EntryHandler.Mapper.AppendToMapping("DDjourneysNoUnderline",
 			(handler, _) => ClearFrame(handler.PlatformView));
 
-		EditorHandler.Mapper.AppendToMapping(
-			"DDjourneysNoUnderline",
+		EditorHandler.Mapper.AppendToMapping("DDjourneysNoUnderline",
 			(handler, _) => ClearFrame(handler.PlatformView));
 
-		DatePickerHandler.Mapper.AppendToMapping(
-			"DDjourneysNoUnderline",
+		DatePickerHandler.Mapper.AppendToMapping("DDjourneysNoUnderline",
 			(handler, _) => ClearFrame(handler.PlatformView));
 
-		TimePickerHandler.Mapper.AppendToMapping(
-			"DDjourneysNoUnderline",
+		TimePickerHandler.Mapper.AppendToMapping("DDjourneysNoUnderline",
 			(handler, _) => ClearFrame(handler.PlatformView));
 
-		PickerHandler.Mapper.AppendToMapping(
-			"DDjourneysNoUnderline",
+		PickerHandler.Mapper.AppendToMapping("DDjourneysNoUnderline",
 			(handler, _) => ClearFrame(handler.PlatformView));
 
 		// With UseMaterial3 MAUI builds these controls through its second handler family (EntryHandler2 ...,
 		// Material3Controls): the mappings above never run for them, so the same clean-up is attached there too.
-		EntryHandler2.Mapper.AppendToMapping(
-			"DDjourneysNoUnderline",
+		EntryHandler2.Mapper.AppendToMapping("DDjourneysNoUnderline",
 			(handler, _) => ClearFrame(handler.PlatformView));
 
-		EditorHandler2.Mapper.AppendToMapping(
-			"DDjourneysNoUnderline",
+		EditorHandler2.Mapper.AppendToMapping("DDjourneysNoUnderline",
 			(handler, _) => ClearFrame(handler.PlatformView));
 
-		PickerHandler2.Mapper.AppendToMapping(
-			"DDjourneysNoUnderline",
+		PickerHandler2.Mapper.AppendToMapping("DDjourneysNoUnderline",
 			(handler, _) => ClearFrame(handler.PlatformView));
 
 		DatePickerHandler2.Mapper.AppendToMapping(

@@ -12,14 +12,9 @@ namespace DDjourneys.Tracking.Tests;
 /// </summary>
 public class WidgetCardTests
 {
-	private static WidgetCardStrings Strings() =>
-		new(
-			Updated: "Updated {0}",
-			Refresh: "Refresh",
-			Open: "Open the app",
-			SetUp: "Set up this widget",
-			CouldNotRefresh: "Could not refresh",
-			SetUpHint: "Choose a stop or a route in the app.");
+	private static WidgetCardStrings Strings() => new(Updated: "Updated {0}", Refresh: "Refresh",
+		Open: "Open the app", SetUp: "Set up this widget", CouldNotRefresh: "Could not refresh",
+		SetUpHint: "Choose a stop or a route in the app.");
 
 	private static WidgetSnapshot Snapshot(params WidgetRow[] rows) =>
 		new()
@@ -29,12 +24,8 @@ public class WidgetCardTests
 			Rows = rows
 		};
 
-	private static WidgetRow Row(
-		string chip,
-		string time,
-		WidgetDelay level = WidgetDelay.None,
-		string delay = "",
-		string main = "Buehlau") =>
+	private static WidgetRow Row(string chip, string time, WidgetDelay level = WidgetDelay.None,
+		string delay = "", string main = "Buehlau") =>
 		new()
 		{
 			Chip = chip,
@@ -90,10 +81,8 @@ public class WidgetCardTests
 	[Fact]
 	public void The_delay_wears_the_host_s_words_for_it()
 	{
-		WidgetSnapshot snapshot = Snapshot(
-			Row("8", "07:43", WidgetDelay.Late, "+3"),
-			Row("66", "07:45", WidgetDelay.Cancelled, "-1"),
-			Row("3", "07:46", WidgetDelay.None, "0"));
+		WidgetSnapshot snapshot = Snapshot(Row("8", "07:43", WidgetDelay.Late, "+3"),
+			Row("66", "07:45", WidgetDelay.Cancelled, "-1"), Row("3", "07:46", WidgetDelay.None, "0"));
 
 		JsonNode[] rows = [.. RowsOf(TemplateOf(WidgetCard.For(snapshot, WidgetCardSize.Large, Strings(), now: snapshot.UpdatedAt))).Take(3)];
 
@@ -108,18 +97,9 @@ public class WidgetCardTests
 	[Fact]
 	public void The_size_decides_how_many_rows_are_shown_and_always_fills_them()
 	{
-		WidgetSnapshot snapshot = Snapshot(
-			Row("8", "07:43"),
-			Row("66", "07:45"),
-			Row("3", "07:46"),
-			Row("1", "07:47"),
-			Row("2", "07:48"),
-			Row("4", "07:49"),
-			Row("5", "07:50"),
-			Row("6", "07:51"),
-			Row("9", "07:52"),
-			Row("10", "07:53"),
-			Row("11", "07:54"));
+		WidgetSnapshot snapshot = Snapshot(Row("8", "07:43"), Row("66", "07:45"), Row("3", "07:46"),
+			Row("1", "07:47"), Row("2", "07:48"), Row("4", "07:49"), Row("5", "07:50"), Row("6", "07:51"),
+			Row("9", "07:52"), Row("10", "07:53"), Row("11", "07:54"));
 
 		// The footer is a column set too: one more than the rows, on every size.
 		Assert.Equal(2 + 1, RowsOf(TemplateOf(WidgetCard.For(snapshot, WidgetCardSize.Small, Strings(), now: snapshot.UpdatedAt))).Count());
@@ -215,10 +195,7 @@ public class WidgetCardTests
 		JsonNode withImage =
 			RowsOf(
 				TemplateOf(
-					WidgetCard.For(
-						snapshot,
-						WidgetCardSize.Medium,
-						Strings(),
+					WidgetCard.For(snapshot, WidgetCardSize.Medium, Strings(),
 						chips: _ => new WidgetChipImage("data:image/png;base64,AAAA", 40, 24),
 						now: snapshot.UpdatedAt))).First()["columns"]![0]!["items"]![0]!;
 

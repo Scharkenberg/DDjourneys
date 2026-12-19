@@ -54,16 +54,9 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	// cancelled toggle below them. Nothing is picked by default: the board looks exactly as it came.
 	private readonly HashSet<string> _selectedLines = new(StringComparer.Ordinal);
 
-	public DeparturesViewModel(
-		DepartureService departures,
-		LineCourseService lineCourses,
-		NetworkService network,
-		OpenDataService openData,
-		LocationService locations,
-		DeviceLocator locator,
-		PlaceStore store,
-		AppSettings settings,
-		ProviderRegistry providers)
+	public DeparturesViewModel(DepartureService departures, LineCourseService lineCourses,
+		NetworkService network, OpenDataService openData, LocationService locations, DeviceLocator locator,
+		PlaceStore store, AppSettings settings, ProviderRegistry providers)
 	{
 		ArgumentNullException.ThrowIfNull(providers);
 
@@ -90,16 +83,13 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 
 		ListenToLocalization(_localization, OnLocalizationChanged);
 
-		Subscribe(
-			() => providers.SelectionChanged += OnProviderChanged,
+		Subscribe(() => providers.SelectionChanged += OnProviderChanged,
 			() => providers.SelectionChanged -= OnProviderChanged);
 
-		Subscribe(
-			() => ModeColorSet.Changed += OnModeColorSetChanged,
+		Subscribe(() => ModeColorSet.Changed += OnModeColorSetChanged,
 			() => ModeColorSet.Changed -= OnModeColorSetChanged);
 
-		Subscribe(
-			() => SimpleMode.Changed += OnSimpleModeChanged,
+		Subscribe(() => SimpleMode.Changed += OnSimpleModeChanged,
 			() => SimpleMode.Changed -= OnSimpleModeChanged);
 
 		PickStopCommand = new AsyncCommand(() => OpenPlaceSearch is { } open ? open() : Task.CompletedTask);
@@ -426,16 +416,12 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	public string LinesSummary =>
 		Lines.Count == 0
 			? string.Empty
-			: string.Format(
-				CultureInfo.CurrentCulture,
-				_localization.CurrentStrings.Extras.LinesCount,
+			: string.Format(CultureInfo.CurrentCulture, _localization.CurrentStrings.Extras.LinesCount,
 				Lines.Count);
 
 	public string ServicePointsSummary =>
 		_servicePointsLoaded && ServicePoints.Count > 0
-			? string.Format(
-				CultureInfo.CurrentCulture,
-				_localization.CurrentStrings.Extras.ServiceCount,
+			? string.Format(CultureInfo.CurrentCulture, _localization.CurrentStrings.Extras.ServiceCount,
 				ServicePoints.Count)
 			: _localization.CurrentStrings.Extras.ServiceHint;
 
@@ -697,11 +683,8 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 			// What is shown, not what was fetched: a filter that empties the board is honest about it.
 			Message = Rows.Count == 0 ? _localization.CurrentStrings.Departures.NoDepartures : string.Empty;
 
-			UpdatedText =
-				string.Format(
-					CultureInfo.CurrentCulture,
-					_localization.CurrentStrings.Departures.Updated,
-					Format.Time(Format.Now()));
+			UpdatedText = string.Format(CultureInfo.CurrentCulture,
+				_localization.CurrentStrings.Departures.Updated, Format.Time(Format.Now()));
 		}
 		catch (OperationCanceledException)
 		{
@@ -729,11 +712,8 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 				RebuildRows();
 				RebuildLineChips();
 
-				Message =
-					string.Format(
-						CultureInfo.CurrentCulture,
-						_localization.CurrentStrings.Departures.CachedBoard,
-						Format.Time(cached.Fetched));
+				Message = string.Format(CultureInfo.CurrentCulture,
+					_localization.CurrentStrings.Departures.CachedBoard, Format.Time(cached.Fetched));
 
 				UpdatedText = string.Empty;
 			}
@@ -816,11 +796,8 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 
 		// The stamp goes into the "updated" line under the board: a message above the board would push it down
 		// when it comes and up when it goes (nothing may move vertically while the page settles).
-		UpdatedText =
-			string.Format(
-				CultureInfo.CurrentCulture,
-				_localization.CurrentStrings.Departures.CachedBoardUpdating,
-				Format.Time(kept.Fetched));
+		UpdatedText = string.Format(CultureInfo.CurrentCulture,
+			_localization.CurrentStrings.Departures.CachedBoardUpdating, Format.Time(kept.Fetched));
 	}
 
 	/// <summary>Stops near the device; the nearest becomes the stop when none is chosen yet.</summary>
@@ -864,11 +841,8 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 			if (found.Count == 0)
 			{
 				// The map has no pins for it: the stop search around the position still names the nearest.
-				IReadOnlyList<Location> stops =
-					await _locations.SearchByCoordinatesAsync(
-						here.Latitude,
-						here.Longitude,
-						timeout: TimeSpan.FromSeconds(_settings.TimeoutSeconds));
+				IReadOnlyList<Location> stops = await _locations.SearchByCoordinatesAsync(here.Latitude,
+					here.Longitude, timeout: TimeSpan.FromSeconds(_settings.TimeoutSeconds));
 
 				found =
 					(List<NearbyStop>)

@@ -9,15 +9,8 @@ namespace DDjourneys.Contract;
 
 /// <summary>What the planner should show for a request, with places already resolved.</summary>
 /// <param name="When">Provider-zone wall-clock time; null keeps the planner's time.</param>
-public sealed record ResolvedPlan(
-	Location? From,
-	Location? To,
-	DateTime? When,
-	bool IsNow,
-	JourneySearchMode? Mode,
-	bool Search,
-	Location? Via = null,
-	bool AskMissing = false);
+public sealed record ResolvedPlan(Location? From, Location? To, DateTime? When, bool IsNow,
+	JourneySearchMode? Mode, bool Search, Location? Via = null, bool AskMissing = false);
 
 /// <summary>
 /// Turns the caller's words into places the selected provider understands:
@@ -27,12 +20,8 @@ public sealed record ResolvedPlan(
 /// the start the user has set. A keyword that cannot be resolved (no position, no home) leaves the place open, and the
 /// planner asks for it instead of the request failing.
 /// </summary>
-public sealed class ContractPlaceResolver(
-	LocationService locations,
-	ProviderRegistry providers,
-	PlannerLauncher near,
-	PlaceStore store,
-	AppSettings settings)
+public sealed class ContractPlaceResolver(LocationService locations, ProviderRegistry providers,
+	PlannerLauncher near, PlaceStore store, AppSettings settings)
 {
 	private static readonly TimeSpan LookupTimeout = TimeSpan.FromSeconds(8);
 
@@ -46,8 +35,7 @@ public sealed class ContractPlaceResolver(
 
 		if (request.Command == ContractCommand.Pick && (from is null || to is null))
 		{
-			throw new ContractRefusal(
-				ContractErrorCode.PlaceNotFound,
+			throw new ContractRefusal(ContractErrorCode.PlaceNotFound,
 				"A place could not be resolved (no device position or no home place set).",
 				from is null ? "from" : "to");
 		}
@@ -74,24 +62,15 @@ public sealed class ContractPlaceResolver(
 			// The planner's date picker runs from today to a year ahead; the provider knows no more.
 			if (wall.Date < today || wall.Date > today.AddYears(1))
 			{
-				throw new ContractRefusal(
-					ContractErrorCode.InvalidParameter,
-					"'time' must lie between today and one year ahead (provider time).",
-					"time");
+				throw new ContractRefusal(ContractErrorCode.InvalidParameter,
+					"'time' must lie between today and one year ahead (provider time).", "time");
 			}
 		}
 
 		bool complete = from is not null && to is not null;
 
 		// A search that lacks an end opens the planner and asks for it, the way the quick actions do.
-		return new ResolvedPlan(
-			from,
-			to,
-			when,
-			isNow,
-			request.Mode,
-			request.Search && complete,
-			via,
+		return new ResolvedPlan(from, to, when, isNow, request.Mode, request.Search && complete, via,
 			AskMissing: request.Search && !complete);
 	}
 
@@ -180,10 +159,8 @@ public sealed class ContractPlaceResolver(
 				?? (found.Count > 0 ? found[0] : null);
 
 			return best
-				?? throw new ContractRefusal(
-					ContractErrorCode.PlaceNotFound,
-					$"No stop or address found for '{name}'.",
-					key);
+				?? throw new ContractRefusal(ContractErrorCode.PlaceNotFound,
+					$"No stop or address found for '{name}'.", key);
 		}
 
 		throw new ContractRefusal(ContractErrorCode.PlaceNotFound, $"'{key}' names no place.", key);

@@ -325,15 +325,11 @@ internal static class LiveJourneyNotification
 
 		style.SetProgress(Math.Clamp(content.Position, 0, total));
 
-		Icon vehicle =
-			Icon.CreateWithResource(
-				context,
-				ResourceId(StatusIconName, global::Android.Resource.Drawable.IcMenuDirections));
+		Icon vehicle = Icon.CreateWithResource(context,
+			ResourceId(StatusIconName, global::Android.Resource.Drawable.IcMenuDirections));
 
-		Icon stop =
-			Icon.CreateWithResource(
-				context,
-				ResourceId(StopIconName, global::Android.Resource.Drawable.IcMenuDirections));
+		Icon stop = Icon.CreateWithResource(context,
+			ResourceId(StopIconName, global::Android.Resource.Drawable.IcMenuDirections));
 
 		style.SetProgressTrackerIcon(vehicle);
 		style.SetProgressStartIcon(stop);
@@ -541,10 +537,7 @@ internal static class LiveJourneyNotification
 					.SetAction(ActionOpen)!.PutExtra(ExtraPlanId, planId)!
 					.SetFlags(ActivityFlags.NewTask | ActivityFlags.SingleTop | ActivityFlags.ClearTop)!;
 
-			return PendingIntent.GetActivity(
-				context,
-				RequestCode(ActionOpen, planId),
-				target,
+			return PendingIntent.GetActivity(context, RequestCode(ActionOpen, planId), target,
 				PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable);
 		}
 
@@ -562,10 +555,7 @@ internal static class LiveJourneyNotification
 
 		launch.SetFlags(ActivityFlags.NewTask | ActivityFlags.ResetTaskIfNeeded);
 
-		return PendingIntent.GetActivity(
-			context,
-			0,
-			launch,
+		return PendingIntent.GetActivity(context, 0, launch,
 			PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable);
 	}
 
@@ -581,24 +571,15 @@ internal static class LiveJourneyNotification
 						.SetAction(action)!.PutExtra(ExtraPlanId, planId)!
 						.SetFlags(ActivityFlags.NewTask | ActivityFlags.SingleTop | ActivityFlags.ClearTop)!;
 
-		return PendingIntent.GetActivity(
-			context,
-			RequestCode(action, planId),
-			target,
+		return PendingIntent.GetActivity(context, RequestCode(action, planId), target,
 			PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable)!;
 	}
 
 	/// <summary>Like <see cref="CreateAction"/>, but the intent starts the activity instead of a broadcast.</summary>
-	private static Notification.Action CreateActivityAction(
-		Context context,
-		string label,
-		string action,
-		string planId,
-		int iconResource) =>
-		new Notification.Action.Builder(
-				Icon.CreateWithResource(context, iconResource),
-				label,
-				ActivityIntent(context, action, planId)).Build()!;
+	private static Notification.Action CreateActivityAction(Context context, string label, string action,
+		string planId, int iconResource) =>
+		new Notification.Action.Builder(Icon.CreateWithResource(context, iconResource), label,
+			ActivityIntent(context, action, planId)).Build()!;
 
 	private static PendingIntent? ActionIntent(Context context, string action, string planId)
 	{
@@ -606,22 +587,13 @@ internal static class LiveJourneyNotification
 			new Intent(context, typeof(JourneyNotificationActionReceiver)).SetAction(action)!
 				.SetPackage(context.PackageName)!.PutExtra(ExtraPlanId, planId)!;
 
-		return PendingIntent.GetBroadcast(
-			context,
-			RequestCode(action, planId),
-			intent,
+		return PendingIntent.GetBroadcast(context, RequestCode(action, planId), intent,
 			PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable);
 	}
 
-	private static Notification.Action CreateAction(
-		Context context,
-		string label,
-		string action,
-		string planId,
-		int iconResource) =>
-		new Notification.Action.Builder(
-			Icon.CreateWithResource(context, iconResource),
-			label,
+	private static Notification.Action CreateAction(Context context, string label, string action,
+		string planId, int iconResource) =>
+		new Notification.Action.Builder(Icon.CreateWithResource(context, iconResource), label,
 			ActionIntent(context, action, planId)).Build()!;
 
 	private static int RequestCode(string action, string planId)

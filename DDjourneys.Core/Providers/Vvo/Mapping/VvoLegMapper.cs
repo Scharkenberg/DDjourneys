@@ -9,12 +9,8 @@ namespace DDjourneys.Core.Providers.Vvo.Mapping;
 /// </summary>
 public static class VvoLegMapper
 {
-	public static JourneyLeg MapLeg(
-	VvoPartialRoute route,
-	Station? previousDestination,
-	Station? nextOrigin,
-	bool routeCancelled,
-	IReadOnlyList<(double Latitude, double Longitude)> path)
+	public static JourneyLeg MapLeg(VvoPartialRoute route, Station? previousDestination, Station? nextOrigin,
+		bool routeCancelled, IReadOnlyList<(double Latitude, double Longitude)> path)
 	{
 		StopTime[] stops = [.. route.RegularStops.Select(VvoStopMapper.MapStop)];
 

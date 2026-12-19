@@ -129,12 +129,8 @@ public sealed class WidgetConfigActivity : Activity
 
 			case WidgetKind.Departures:
 			case WidgetKind.Arrivals:
-				AddPlace(
-					s.ConfigStop,
-					() => _config.Stop is { } stop ? new WidgetPlace(stop) : null,
-					place => _config = _config with { Stop = place.Place },
-					allowHere: false,
-					wide: false);
+				AddPlace(s.ConfigStop, () => _config.Stop is { } stop ? new WidgetPlace(stop) : null,
+					place => _config = _config with { Stop = place.Place }, allowHere: false, wide: false);
 				break;
 
 			case WidgetKind.NearbyStops:
@@ -144,18 +140,10 @@ public sealed class WidgetConfigActivity : Activity
 			case WidgetKind.NearbyDepartures:
 				AddRadius();
 
-				AddChoice(
-					s.ConfigStops,
-					[1, 2, 3, 4, 5, 6],
-					count => count.ToString(),
-					_config.StopCount,
+				AddChoice(s.ConfigStops, [1, 2, 3, 4, 5, 6], count => count.ToString(), _config.StopCount,
 					count => _config = _config with { StopCount = count });
 
-				AddChoice(
-					s.ConfigPerStop,
-					[1, 2, 3, 4, 5, 6],
-					count => count.ToString(),
-					_config.PerStop,
+				AddChoice(s.ConfigPerStop, [1, 2, 3, 4, 5, 6], count => count.ToString(), _config.PerStop,
 					count => _config = _config with { PerStop = count });
 				break;
 		}
@@ -167,11 +155,8 @@ public sealed class WidgetConfigActivity : Activity
 			AddModes(all.Routing);
 		}
 
-		AddChoice(
-			s.ConfigRows,
-			[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-			rows => rows == 0 ? s.RowsAuto : rows.ToString(),
-			_config.MaxRows,
+		AddChoice(s.ConfigRows, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+			rows => rows == 0 ? s.RowsAuto : rows.ToString(), _config.MaxRows,
 			rows => _config = _config with { MaxRows = rows });
 
 		AddRefresh();
@@ -208,11 +193,8 @@ public sealed class WidgetConfigActivity : Activity
 
 		var spinner = new Spinner(this);
 
-		var adapter =
-			new ArrayAdapter<string>(
-				this,
-				global::Android.Resource.Layout.SimpleSpinnerItem,
-				new List<string>(providers.Select(provider => provider.Name)));
+		var adapter = new ArrayAdapter<string>(this, global::Android.Resource.Layout.SimpleSpinnerItem,
+			new List<string>(providers.Select(provider => provider.Name)));
 
 		adapter.SetDropDownViewResource(global::Android.Resource.Layout.SimpleSpinnerDropDownItem);
 
@@ -267,13 +249,9 @@ public sealed class WidgetConfigActivity : Activity
 			_ => _strings.NameNearbyDepartures
 		};
 
-	private void AddRadius() =>
-		AddChoice(
-			_strings.ConfigRadius,
-			WidgetConfig.Radii,
-			meters => string.Format(System.Globalization.CultureInfo.CurrentCulture, _strings.Meters, meters),
-			_config.RadiusMeters,
-			meters => _config = _config with { RadiusMeters = meters });
+	private void AddRadius() => AddChoice(_strings.ConfigRadius, WidgetConfig.Radii,
+		meters => string.Format(System.Globalization.CultureInfo.CurrentCulture, _strings.Meters, meters),
+		_config.RadiusMeters, meters => _config = _config with { RadiusMeters = meters });
 
 	private void AddRefresh()
 	{
@@ -341,9 +319,7 @@ public sealed class WidgetConfigActivity : Activity
 				bool[] selected = [.. modes.Select(item => _config.Modes.HasFlag(item.Mode))];
 
 				new AlertDialog.Builder(this).SetTitle(_strings.ConfigModes)!
-					.SetMultiChoiceItems(
-						modes.Select(item => item.Name).ToArray(),
-						selected,
+					.SetMultiChoiceItems(modes.Select(item => item.Name).ToArray(), selected,
 						(_, e) => selected[e.Which] = e.IsChecked)!
 					.SetPositiveButton(
 						LocalizationService.Current.CurrentStrings.Common.Ok,
@@ -560,11 +536,8 @@ public sealed class WidgetConfigActivity : Activity
 
 		var spinner = new Spinner(this);
 
-		var adapter =
-			new ArrayAdapter<string>(
-				this,
-				global::Android.Resource.Layout.SimpleSpinnerItem,
-				new List<string>(values.Select(text)));
+		var adapter = new ArrayAdapter<string>(this, global::Android.Resource.Layout.SimpleSpinnerItem,
+			new List<string>(values.Select(text)));
 
 		adapter.SetDropDownViewResource(global::Android.Resource.Layout.SimpleSpinnerDropDownItem);
 

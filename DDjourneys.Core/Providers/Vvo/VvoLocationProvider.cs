@@ -26,9 +26,7 @@ public sealed class VvoLocationProvider : ILocationProvider, IProviderDescriptor
 	}
 
 	/// <inheritdoc />
-	public Task<IReadOnlyList<Location>> SearchAsync(
-		string query,
-		TimeSpan? timeout = null,
+	public Task<IReadOnlyList<Location>> SearchAsync(string query, TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default) =>
 		SearchAsync(query, PlaceKinds.Stops, timeout, cancellationToken);
 
@@ -36,11 +34,8 @@ public sealed class VvoLocationProvider : ILocationProvider, IProviderDescriptor
 	/// PointFinder with <c>stopsOnly=false</c> also finds addresses and points of interest; the router
 	/// takes their ids as origin and destination and plans the walk to the nearest stop itself.
 	/// </summary>
-	public async Task<IReadOnlyList<Location>> SearchAsync(
-		string query,
-		PlaceKinds kinds,
-		TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default)
+	public async Task<IReadOnlyList<Location>> SearchAsync(string query, PlaceKinds kinds,
+		TimeSpan? timeout = null, CancellationToken cancellationToken = default)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(query);
 
@@ -75,23 +70,16 @@ public sealed class VvoLocationProvider : ILocationProvider, IProviderDescriptor
 	}
 
 	/// <inheritdoc />
-	public async Task<IReadOnlyList<Location>> SearchByCoordinatesAsync(
-		double latitude,
-		double longitude,
-		TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default)
+	public async Task<IReadOnlyList<Location>> SearchByCoordinatesAsync(double latitude, double longitude,
+		TimeSpan? timeout = null, CancellationToken cancellationToken = default)
 	{
 		if (!VvoCoordinateConverter.TryToGk4(latitude, longitude, out (double Easting, double Northing) gk4))
 		{
 			return [];
 		}
 
-		VvoPointResponse? response =
-			await _apiClient.FindPointsByCoordinatesAsync(
-				gk4.Easting,
-				gk4.Northing,
-				timeout,
-				cancellationToken).ConfigureAwait(false);
+		VvoPointResponse? response = await _apiClient.FindPointsByCoordinatesAsync(gk4.Easting, gk4.Northing,
+			timeout, cancellationToken).ConfigureAwait(false);
 
 		if (response is null)
 		{
@@ -108,23 +96,16 @@ public sealed class VvoLocationProvider : ILocationProvider, IProviderDescriptor
 	}
 
 	/// <inheritdoc />
-	public async Task<Location?> ResolveAddressAsync(
-		double latitude,
-		double longitude,
-		TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default)
+	public async Task<Location?> ResolveAddressAsync(double latitude, double longitude,
+		TimeSpan? timeout = null, CancellationToken cancellationToken = default)
 	{
 		if (!VvoCoordinateConverter.TryToGk4(latitude, longitude, out (double Easting, double Northing) gk4))
 		{
 			return null;
 		}
 
-		VvoPointResponse? response =
-			await _apiClient.FindPointsByCoordinatesAsync(
-				gk4.Easting,
-				gk4.Northing,
-				timeout,
-				cancellationToken).ConfigureAwait(false);
+		VvoPointResponse? response = await _apiClient.FindPointsByCoordinatesAsync(gk4.Easting, gk4.Northing,
+			timeout, cancellationToken).ConfigureAwait(false);
 
 		cancellationToken.ThrowIfCancellationRequested();
 
@@ -176,11 +157,8 @@ public sealed class VvoLocationProvider : ILocationProvider, IProviderDescriptor
 	{
 		ArgumentNullException.ThrowIfNull(point);
 
-		bool hasCoordinates =
-			VvoCoordinateConverter.TryFromPointFields(
-				point.Coordinate1,
-				point.Coordinate2,
-				out (double Latitude, double Longitude) coordinates);
+		bool hasCoordinates = VvoCoordinateConverter.TryFromPointFields(point.Coordinate1, point.Coordinate2,
+			out (double Latitude, double Longitude) coordinates);
 
 		return new Location
 		{

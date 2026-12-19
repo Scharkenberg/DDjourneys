@@ -176,13 +176,11 @@ public static class ExpertReport
 			}
 
 			entries.Add(
-				new ExpertEntry(
-					$"{strings.Stops} {i + 1}: {StopLabel.Compose(stop.Station)}",
+				new ExpertEntry($"{strings.Stops} {i + 1}: {StopLabel.Compose(stop.Station)}",
 					string.Join(Environment.NewLine, detail)));
 		}
 
-		return new ExpertSection(
-			$"{strings.Leg} {index + 1}: {leg.Line?.Name ?? leg.Mode.ToString()}",
+		return new ExpertSection($"{strings.Leg} {index + 1}: {leg.Line?.Name ?? leg.Mode.ToString()}",
 			entries);
 	}
 
@@ -255,8 +253,7 @@ public static class ExpertReport
 		// Source-generated metadata of the provider DTOs: names and getters without reflection.
 		if (VvoJson.TypeInfo(data.GetType()) is not { } typeInfo)
 		{
-			yield return new ExpertEntry(
-				prefix.Length == 0 ? data.GetType().Name : prefix,
+			yield return new ExpertEntry(prefix.Length == 0 ? data.GetType().Name : prefix,
 				Clip(data.ToString() ?? string.Empty));
 
 			yield break;
@@ -314,8 +311,7 @@ public static class ExpertReport
 				default:
 					if (value.GetType().IsPrimitive || value is Enum || value is decimal || value is TimeSpan)
 					{
-						yield return new ExpertEntry(
-							key,
+						yield return new ExpertEntry(key,
 							Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty);
 					}
 					else

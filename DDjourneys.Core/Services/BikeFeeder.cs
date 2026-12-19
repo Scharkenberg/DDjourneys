@@ -20,9 +20,7 @@ public enum BikeFeederOutcome
 }
 
 /// <summary>The feeder answer: the composed journeys, and why there are none when there are none.</summary>
-public sealed record BikeFeederResult(
-	IReadOnlyList<Journey> Journeys,
-	BikeFeederOutcome Outcome,
+public sealed record BikeFeederResult(IReadOnlyList<Journey> Journeys, BikeFeederOutcome Outcome,
 	string? BoardingStop);
 
 /// <summary>
@@ -115,10 +113,7 @@ public static class BikeFeeder
 
 		try
 		{
-			stops = await stopsNear(
-				from.Latitude!.Value,
-				from.Longitude!.Value,
-				radius,
+			stops = await stopsNear(from.Latitude!.Value, from.Longitude!.Value, radius,
 				cancellationToken).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException)
@@ -270,11 +265,7 @@ public static class BikeFeeder
 	/// asked time — a transit journey that would need that is dropped, not shown as an impossible connection.
 	/// An "arrive by" search fits the bike in front of whatever the transit part offered.
 	/// </summary>
-	private static Journey? Compose(
-		JourneyQuery query,
-		Location from,
-		Location boarding,
-		BikeRoute track,
+	private static Journey? Compose(JourneyQuery query, Location from, Location boarding, BikeRoute track,
 		Journey transit)
 	{
 		if (transit.Legs.Count == 0 || JourneyWindow.PlannedStart(transit) is not { } boards)
@@ -306,12 +297,8 @@ public static class BikeFeeder
 
 		// The transit part keeps its fares (the bike adds none) and stays a part of its own, so following the
 		// journey follows the vehicles; the bike leg itself is not a ride (see TransitModeExtensions).
-		return JourneySplice.Assemble(
-			transit,
-			[JourneySegment.Of(bike), JourneySegment.Of(transit)],
-			keepFares: true,
-			origin: StationOf(from),
-			parts: [transit]);
+		return JourneySplice.Assemble(transit, [JourneySegment.Of(bike), JourneySegment.Of(transit)],
+			keepFares: true, origin: StationOf(from), parts: [transit]);
 	}
 
 	private static async Task<(NearbyStop Stop, BikeRoute? Route)> AskAsync(
@@ -322,13 +309,9 @@ public static class BikeFeeder
 	{
 		try
 		{
-			BikeRoute? track =
-				await route(
-					from.Latitude!.Value,
-					from.Longitude!.Value,
-					stop.Stop.Latitude!.Value,
-					stop.Stop.Longitude!.Value,
-					cancellationToken).ConfigureAwait(false);
+			BikeRoute? track = await route(from.Latitude!.Value, from.Longitude!.Value,
+				stop.Stop.Latitude!.Value, stop.Stop.Longitude!.Value,
+				cancellationToken).ConfigureAwait(false);
 
 			return (stop, track);
 		}

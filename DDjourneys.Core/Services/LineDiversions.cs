@@ -19,10 +19,8 @@ public static class LineDiversions
 	/// The active route changes of the line (the same-line rule, the validity period containing
 	/// <paramref name="now"/>): the ones whose notice card the line-course map shows.
 	/// </summary>
-	public static IReadOnlyList<Disruption> ActiveChangesOf(
-		IReadOnlyList<Disruption> changes,
-		string? lineName,
-		DateTimeOffset now) =>
+	public static IReadOnlyList<Disruption> ActiveChangesOf(IReadOnlyList<Disruption> changes,
+		string? lineName, DateTimeOffset now) =>
 		[.. changes.Where(change => change.IsActiveAt(now) && LineDisruptions.AffectsLine(change, lineName))];
 
 	/// <summary>

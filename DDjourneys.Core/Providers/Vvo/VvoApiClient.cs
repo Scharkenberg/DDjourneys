@@ -28,20 +28,15 @@ public sealed class VvoApiClient
 	/// <summary>
 	/// Searches for locations using VVO PointFinder.
 	/// </summary>
-	public Task<VvoPointResponse?> FindPointsAsync(
-		string query,
-		TimeSpan? timeout = null,
+	public Task<VvoPointResponse?> FindPointsAsync(string query, TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default) =>
 		FindPointsAsync(query, new VvoPointFinderOptions(), timeout, cancellationToken);
 
 	/// <summary>
 	/// Searches for locations using VVO PointFinder with every documented option.
 	/// </summary>
-	public Task<VvoPointResponse?> FindPointsAsync(
-		string query,
-		VvoPointFinderOptions options,
-		TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default)
+	public Task<VvoPointResponse?> FindPointsAsync(string query, VvoPointFinderOptions options,
+		TimeSpan? timeout = null, CancellationToken cancellationToken = default)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(query);
 
@@ -51,11 +46,8 @@ public sealed class VvoApiClient
 	/// <summary>
 	/// Finds the stops around a GK4 point (PointFinder "coord:" query; stops assigned to the point come first).
 	/// </summary>
-	public Task<VvoPointResponse?> FindPointsByCoordinatesAsync(
-		double easting,
-		double northing,
-		TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default) =>
+	public Task<VvoPointResponse?> FindPointsByCoordinatesAsync(double easting, double northing,
+		TimeSpan? timeout = null, CancellationToken cancellationToken = default) =>
 		QueryPointsAsync(
 			FormattableString.Invariant($"coord:{Math.Round(easting):F0}:{Math.Round(northing):F0}"),
 			new VvoPointFinderOptions
@@ -67,11 +59,8 @@ public sealed class VvoApiClient
 			timeout,
 			cancellationToken);
 
-	private async Task<VvoPointResponse?> QueryPointsAsync(
-		string query,
-		VvoPointFinderOptions options,
-		TimeSpan? timeout,
-		CancellationToken cancellationToken)
+	private async Task<VvoPointResponse?> QueryPointsAsync(string query, VvoPointFinderOptions options,
+		TimeSpan? timeout, CancellationToken cancellationToken)
 	{
 		string requestUri =
 			$"{BaseUrl}/tr/pointfinder" +
@@ -98,9 +87,7 @@ public sealed class VvoApiClient
 	/// <summary>
 	/// Searches for journeys using the VVO trip planner.
 	/// </summary>
-	public async Task<VvoTripResponse?> GetTripsAsync(
-		VvoTripRequest request,
-		TimeSpan? timeout = null,
+	public async Task<VvoTripResponse?> GetTripsAsync(VvoTripRequest request, TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
@@ -124,10 +111,8 @@ public sealed class VvoApiClient
 	/// <summary>
 	/// Gets earlier or later connections from a VVO trip-planning session.
 	/// </summary>
-	public async Task<VvoTripResponse?> GetPreviousNextTripsAsync(
-		VvoPrevNextRequest request,
-		TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default)
+	public async Task<VvoTripResponse?> GetPreviousNextTripsAsync(VvoPrevNextRequest request,
+		TimeSpan? timeout = null, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
@@ -148,30 +133,16 @@ public sealed class VvoApiClient
 	}
 
 	/// <summary>Departure monitor: departures (or arrivals) at a stop.</summary>
-	public Task<VvoDepartureResponse?> GetDeparturesAsync(
-		VvoDepartureRequest request,
-		TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default) =>
-		PostAsync(
-			"dm",
-			request,
-			VvoJsonContext.Default.VvoDepartureRequest,
-			VvoJsonContext.Default.VvoDepartureResponse,
-			timeout,
+	public Task<VvoDepartureResponse?> GetDeparturesAsync(VvoDepartureRequest request,
+		TimeSpan? timeout = null, CancellationToken cancellationToken = default) => PostAsync("dm", request,
+			VvoJsonContext.Default.VvoDepartureRequest, VvoJsonContext.Default.VvoDepartureResponse, timeout,
 			cancellationToken);
 
 	/// <summary>Stops of the run a departure belongs to.</summary>
-	public Task<VvoRunResponse?> GetDepartureRunAsync(
-		VvoDepartureRunRequest request,
-		TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default) =>
-		PostAsync(
-			"dm/trip",
-			request,
-			VvoJsonContext.Default.VvoDepartureRunRequest,
-			VvoJsonContext.Default.VvoRunResponse,
-			timeout,
-			cancellationToken);
+	public Task<VvoRunResponse?> GetDepartureRunAsync(VvoDepartureRunRequest request,
+		TimeSpan? timeout = null, CancellationToken cancellationToken = default) => PostAsync("dm/trip",
+			request, VvoJsonContext.Default.VvoDepartureRunRequest, VvoJsonContext.Default.VvoRunResponse,
+			timeout, cancellationToken);
 
 	/// <summary>One way of asking dm/trip; the wire format of "time" is what differs.</summary>
 	public sealed record VvoRunAttempt(string Label, HttpMethod Method, string Uri, string? Body);
@@ -195,10 +166,7 @@ public sealed class VvoApiClient
 	/// the GET form the dvb-fahrplan app uses (UTC milliseconds, "-0000"), then the documented POST with the
 	/// date as the server itself writes it (escaped slashes), as ISO 8601, and as plain "/Date()/".
 	/// </summary>
-	public IReadOnlyList<VvoRunAttempt> BuildRunAttempts(
-		string tripId,
-		string stopId,
-		bool isArrival,
+	public IReadOnlyList<VvoRunAttempt> BuildRunAttempts(string tripId, string stopId, bool isArrival,
 		DateTimeOffset time)
 	{
 		long ms = time.ToUnixTimeMilliseconds();
@@ -231,10 +199,8 @@ public sealed class VvoApiClient
 	/// Tries the attempts until one returns a run that <paramref name="accept"/> takes, logging every
 	/// request and what came back.
 	/// </summary>
-	public async Task<VvoRunResponse?> GetDepartureRunAsync(
-		IReadOnlyList<VvoRunAttempt> attempts,
-		Func<VvoRunResponse, bool> accept,
-		TimeSpan? timeout = null,
+	public async Task<VvoRunResponse?> GetDepartureRunAsync(IReadOnlyList<VvoRunAttempt> attempts,
+		Func<VvoRunResponse, bool> accept, TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(attempts);
@@ -302,109 +268,54 @@ public sealed class VvoApiClient
 	}
 
 	/// <summary>The connection with one leg replaced by an earlier or later alternative.</summary>
-	public Task<VvoTripResponse?> GetLegAlternativeAsync(
-		VvoPrevNextMoveRequest request,
-		TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default) =>
-		PostAsync(
-			"tr/prevnextmove",
-			request,
-			VvoJsonContext.Default.VvoPrevNextMoveRequest,
-			VvoJsonContext.Default.VvoTripResponse,
-			timeout,
-			cancellationToken);
+	public Task<VvoTripResponse?> GetLegAlternativeAsync(VvoPrevNextMoveRequest request,
+		TimeSpan? timeout = null, CancellationToken cancellationToken = default) =>
+		PostAsync("tr/prevnextmove", request, VvoJsonContext.Default.VvoPrevNextMoveRequest,
+			VvoJsonContext.Default.VvoTripResponse, timeout, cancellationToken);
 
 	/// <summary>Route changes and network notices.</summary>
-	public Task<VvoRouteChangesResponse?> GetRouteChangesAsync(
-		VvoRouteChangesRequest request,
-		TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default) =>
-		PostAsync(
-			"rc",
-			request,
-			VvoJsonContext.Default.VvoRouteChangesRequest,
-			VvoJsonContext.Default.VvoRouteChangesResponse,
-			timeout,
-			cancellationToken);
+	public Task<VvoRouteChangesResponse?> GetRouteChangesAsync(VvoRouteChangesRequest request,
+		TimeSpan? timeout = null, CancellationToken cancellationToken = default) => PostAsync("rc", request,
+			VvoJsonContext.Default.VvoRouteChangesRequest, VvoJsonContext.Default.VvoRouteChangesResponse,
+			timeout, cancellationToken);
 
 	/// <summary>Lines that currently have a route change.</summary>
-	public Task<VvoChangedLinesResponse?> GetChangedLinesAsync(
-		TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default) =>
-		PostAsync(
-			"rc/lines",
-			new VvoChangedLinesRequest(),
-			VvoJsonContext.Default.VvoChangedLinesRequest,
-			VvoJsonContext.Default.VvoChangedLinesResponse,
-			timeout,
-			cancellationToken);
+	public Task<VvoChangedLinesResponse?> GetChangedLinesAsync(TimeSpan? timeout = null,
+		CancellationToken cancellationToken = default) => PostAsync("rc/lines", new VvoChangedLinesRequest(),
+			VvoJsonContext.Default.VvoChangedLinesRequest, VvoJsonContext.Default.VvoChangedLinesResponse,
+			timeout, cancellationToken);
 
 	/// <summary>Lines that serve a stop.</summary>
-	public Task<VvoStopLinesResponse?> GetStopLinesAsync(
-		string stopId,
-		TimeSpan? timeout = null,
+	public Task<VvoStopLinesResponse?> GetStopLinesAsync(string stopId, TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(stopId);
 
-		return PostAsync(
-			"stt/lines",
-			new VvoStopLinesRequest { StopId = stopId },
-			VvoJsonContext.Default.VvoStopLinesRequest,
-			VvoJsonContext.Default.VvoStopLinesResponse,
-			timeout,
+		return PostAsync("stt/lines", new VvoStopLinesRequest { StopId = stopId },
+			VvoJsonContext.Default.VvoStopLinesRequest, VvoJsonContext.Default.VvoStopLinesResponse, timeout,
 			cancellationToken);
 	}
 
 	/// <summary>Map markers inside a box of GK4 coordinates.</summary>
-	public Task<VvoMapPinsResponse?> GetMapPinsAsync(
-		VvoMapPinsRequest request,
-		TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default) =>
-		PostAsync(
-			"map/pins",
-			request,
-			VvoJsonContext.Default.VvoMapPinsRequest,
-			VvoJsonContext.Default.VvoMapPinsResponse,
-			timeout,
+	public Task<VvoMapPinsResponse?> GetMapPinsAsync(VvoMapPinsRequest request, TimeSpan? timeout = null,
+		CancellationToken cancellationToken = default) => PostAsync("map/pins", request,
+			VvoJsonContext.Default.VvoMapPinsRequest, VvoJsonContext.Default.VvoMapPinsResponse, timeout,
 			cancellationToken);
 
 	/// <summary>The polygons of the tariff zones.</summary>
-	public Task<VvoMapPolygonsResponse?> GetTariffPolygonsAsync(
-		TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default) =>
-		PostAsync(
-			"map/polygons",
-			new VvoMapPolygonsRequest(),
-			VvoJsonContext.Default.VvoMapPolygonsRequest,
-			VvoJsonContext.Default.VvoMapPolygonsResponse,
-			timeout,
-			cancellationToken);
+	public Task<VvoMapPolygonsResponse?> GetTariffPolygonsAsync(TimeSpan? timeout = null,
+		CancellationToken cancellationToken = default) => PostAsync("map/polygons",
+			new VvoMapPolygonsRequest(), VvoJsonContext.Default.VvoMapPolygonsRequest,
+			VvoJsonContext.Default.VvoMapPolygonsResponse, timeout, cancellationToken);
 
 	/// <summary>One way of asking for the PDF: a label for the log and the address.</summary>
 	public sealed record VvoPdfAttempt(string Label, Uri Uri);
 
 	/// <summary>Address of the PDF of a planned trip (the first, most complete attempt).</summary>
-	public static Uri BuildTripPdfUri(
-		string routeId,
-		string sessionId,
-		string origin,
-		string destination,
-		DateTimeOffset time,
-		bool isArrivalTime,
-		string? via,
-		VvoStandardSettings standardSettings,
-		VvoMobilitySettings mobilitySettings) =>
-		BuildTripPdfAttempts(
-			routeId,
-			sessionId,
-			origin,
-			destination,
-			time,
-			isArrivalTime,
-			via,
-			standardSettings,
-			mobilitySettings)[0].Uri;
+	public static Uri BuildTripPdfUri(string routeId, string sessionId, string origin, string destination,
+		DateTimeOffset time, bool isArrivalTime, string? via, VvoStandardSettings standardSettings,
+		VvoMobilitySettings mobilitySettings) => BuildTripPdfAttempts(routeId, sessionId, origin, destination,
+			time, isArrivalTime, via, standardSettings, mobilitySettings)[0].Uri;
 
 	/// <summary>
 	/// The ways to ask for the PDF (GET tr/trippdf), from the full request down to the exact shape of the
@@ -412,16 +323,9 @@ public sealed class VvoApiClient
 	/// settings, without via, and finally with the session id's colon unescaped. Identical addresses are
 	/// listed once.
 	/// </summary>
-	public static IReadOnlyList<VvoPdfAttempt> BuildTripPdfAttempts(
-		string routeId,
-		string sessionId,
-		string origin,
-		string destination,
-		DateTimeOffset time,
-		bool isArrivalTime,
-		string? via,
-		VvoStandardSettings standardSettings,
-		VvoMobilitySettings mobilitySettings)
+	public static IReadOnlyList<VvoPdfAttempt> BuildTripPdfAttempts(string routeId, string sessionId,
+		string origin, string destination, DateTimeOffset time, bool isArrivalTime, string? via,
+		VvoStandardSettings standardSettings, VvoMobilitySettings mobilitySettings)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(routeId);
 		ArgumentException.ThrowIfNullOrWhiteSpace(sessionId);
@@ -483,10 +387,8 @@ public sealed class VvoApiClient
 	/// Tries the attempts in order and returns the first answer that is a PDF; null when none is.
 	/// Every attempt (parameters, status, media type, size, start of a non-PDF body) goes to the diagnostic log.
 	/// </summary>
-	public async Task<byte[]?> DownloadTripPdfAsync(
-		IReadOnlyList<VvoPdfAttempt> attempts,
-		TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default)
+	public async Task<byte[]?> DownloadTripPdfAsync(IReadOnlyList<VvoPdfAttempt> attempts,
+		TimeSpan? timeout = null, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(attempts);
 
@@ -542,23 +444,15 @@ public sealed class VvoApiClient
 		return null;
 	}
 
-	private async Task<TResponse?> PostAsync<TRequest, TResponse>(
-		string path,
-		TRequest request,
-		JsonTypeInfo<TRequest> requestInfo,
-		JsonTypeInfo<TResponse> responseInfo,
-		TimeSpan? timeout,
+	private async Task<TResponse?> PostAsync<TRequest, TResponse>(string path, TRequest request,
+		JsonTypeInfo<TRequest> requestInfo, JsonTypeInfo<TResponse> responseInfo, TimeSpan? timeout,
 		CancellationToken cancellationToken)
 		where TResponse : class
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
-		string jsonResponse =
-			await _apiClient.PostJsonAsync(
-				$"{BaseUrl}/{path}",
-				JsonSerializer.Serialize(request, requestInfo),
-				timeout,
-				cancellationToken).ConfigureAwait(false);
+		string jsonResponse = await _apiClient.PostJsonAsync($"{BaseUrl}/{path}",
+			JsonSerializer.Serialize(request, requestInfo), timeout, cancellationToken).ConfigureAwait(false);
 
 		TResponse? response = JsonSerializer.Deserialize(jsonResponse, responseInfo);
 

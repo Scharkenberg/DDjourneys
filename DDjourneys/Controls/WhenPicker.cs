@@ -20,38 +20,20 @@ public sealed partial class WhenPicker : ContentView
 	private const double CompactTimeWidth = 124;
 #endif
 
-	public static readonly BindableProperty DateProperty =
-		BindableProperty.Create(
-			nameof(Date),
-			typeof(DateTime),
-			typeof(WhenPicker),
-			DateTime.Today,
-			BindingMode.TwoWay,
-			propertyChanged: (bindable, _, _) => ((WhenPicker)bindable).MarkSelection());
+	public static readonly BindableProperty DateProperty = BindableProperty.Create(nameof(Date),
+		typeof(DateTime), typeof(WhenPicker), DateTime.Today, BindingMode.TwoWay,
+		propertyChanged: (bindable, _, _) => ((WhenPicker)bindable).MarkSelection());
 
-	public static readonly BindableProperty TimeProperty =
-		BindableProperty.Create(
-			nameof(Time),
-			typeof(TimeSpan),
-			typeof(WhenPicker),
-			TimeSpan.Zero,
-			BindingMode.TwoWay);
+	public static readonly BindableProperty TimeProperty = BindableProperty.Create(nameof(Time),
+		typeof(TimeSpan), typeof(WhenPicker), TimeSpan.Zero, BindingMode.TwoWay);
 
-	public static readonly BindableProperty MinimumDateProperty =
-		BindableProperty.Create(
-			nameof(MinimumDate),
-			typeof(DateTime),
-			typeof(WhenPicker),
-			new DateTime(1900, 1, 1),
-			propertyChanged: (bindable, _, _) => ((WhenPicker)bindable).BuildStrip());
+	public static readonly BindableProperty MinimumDateProperty = BindableProperty.Create(nameof(MinimumDate),
+		typeof(DateTime), typeof(WhenPicker), new DateTime(1900, 1, 1),
+		propertyChanged: (bindable, _, _) => ((WhenPicker)bindable).BuildStrip());
 
-	public static readonly BindableProperty MaximumDateProperty =
-		BindableProperty.Create(
-			nameof(MaximumDate),
-			typeof(DateTime),
-			typeof(WhenPicker),
-			new DateTime(2100, 12, 31),
-			propertyChanged: (bindable, _, _) => ((WhenPicker)bindable).BuildStrip());
+	public static readonly BindableProperty MaximumDateProperty = BindableProperty.Create(nameof(MaximumDate),
+		typeof(DateTime), typeof(WhenPicker), new DateTime(2100, 12, 31),
+		propertyChanged: (bindable, _, _) => ((WhenPicker)bindable).BuildStrip());
 
 	private readonly HorizontalStackLayout _strip;
 	private readonly List<(DateTime Day, Border Chip, Label Text)> _chips = [];

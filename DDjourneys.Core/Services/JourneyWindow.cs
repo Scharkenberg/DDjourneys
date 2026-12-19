@@ -205,11 +205,8 @@ public static class JourneyWindow
 	/// The candidates that are new for the list on the wanted side: not shown yet and not before (earlier) or after
 	/// (later) the list's own edge, ordered like the list. Providers' continuations are checked with this.
 	/// </summary>
-	public static List<Journey> Beyond(
-		IReadOnlyList<Journey> shown,
-		IEnumerable<Journey> candidates,
-		JourneySearchMode mode,
-		bool previous)
+	public static List<Journey> Beyond(IReadOnlyList<Journey> shown, IEnumerable<Journey> candidates,
+		JourneySearchMode mode, bool previous)
 	{
 		ArgumentNullException.ThrowIfNull(shown);
 		ArgumentNullException.ThrowIfNull(candidates);
@@ -230,11 +227,8 @@ public static class JourneyWindow
 	}
 
 	/// <summary>The <paramref name="count"/> journeys of a page that lie closest to the list.</summary>
-	public static IReadOnlyList<Journey> Nearest(
-		IEnumerable<Journey> page,
-		JourneySearchMode mode,
-		bool previous,
-		int count)
+	public static IReadOnlyList<Journey> Nearest(IEnumerable<Journey> page, JourneySearchMode mode,
+		bool previous, int count)
 	{
 		List<Journey> ordered = Order(Distinct(page), mode);
 		count = Math.Max(1, count);

@@ -40,11 +40,8 @@ public sealed class JourneyService
 	/// </summary>
 	/// <param name="providers">All registered journey providers.</param>
 	/// <param name="registry">When given, only the provider the user selected is asked.</param>
-	public JourneyService(
-		IEnumerable<IJourneyProvider> providers,
-		ProviderRegistry? registry = null,
-		StopAreaService? stops = null,
-		BrouterClient? brouter = null)
+	public JourneyService(IEnumerable<IJourneyProvider> providers, ProviderRegistry? registry = null,
+		StopAreaService? stops = null, BrouterClient? brouter = null)
 	{
 		ArgumentNullException.ThrowIfNull(providers);
 
@@ -62,8 +59,7 @@ public sealed class JourneyService
 	/// Searches for journeys matching the supplied query, topped up to <see cref="JourneyQuery.MaxResults"/>
 	/// when the timetable allows.
 	/// </summary>
-	public Task<JourneyResult> SearchAsync(
-		JourneyQuery query,
+	public Task<JourneyResult> SearchAsync(JourneyQuery query,
 		CancellationToken cancellationToken = default) =>
 		SearchCoreAsync(query, fill: true, cancellationToken);
 
@@ -71,8 +67,7 @@ public sealed class JourneyService
 	/// The provider's first answer only, shaped like the list (no second request): a page shows it at once
 	/// and asks <see cref="TopUpAsync"/> for the rest while the passenger already reads.
 	/// </summary>
-	public Task<JourneyResult> SearchFirstAsync(
-		JourneyQuery query,
+	public Task<JourneyResult> SearchFirstAsync(JourneyQuery query,
 		CancellationToken cancellationToken = default) =>
 		SearchCoreAsync(query, fill: false, cancellationToken);
 
@@ -82,9 +77,7 @@ public sealed class JourneyService
 	/// (later for departures, earlier for "arrive by"), ordered. Empty when nothing is missing or
 	/// nothing more is found; a failure here is no failure of the search.
 	/// </summary>
-	public async Task<IReadOnlyList<Journey>> TopUpAsync(
-		JourneyQuery query,
-		IReadOnlyList<Journey> shown,
+	public async Task<IReadOnlyList<Journey>> TopUpAsync(JourneyQuery query, IReadOnlyList<Journey> shown,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(query);
@@ -108,9 +101,7 @@ public sealed class JourneyService
 		return more.Outcome == JourneyOutcome.Found ? more.Journeys : [];
 	}
 
-	private async Task<JourneyResult> SearchCoreAsync(
-		JourneyQuery query,
-		bool fill,
+	private async Task<JourneyResult> SearchCoreAsync(JourneyQuery query, bool fill,
 		CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(query);
@@ -161,12 +152,8 @@ public sealed class JourneyService
 	/// journeys on screen, none of them repeated. Uses a provider's session continuation when available,
 	/// with bounded time-window searches (see <see cref="JourneyWindow"/>) as a fallback.
 	/// </summary>
-	public async Task<JourneyResult> PageAsync(
-		JourneyQuery query,
-		IReadOnlyList<Journey> shown,
-		bool previous,
-		int count,
-		CancellationToken cancellationToken = default)
+	public async Task<JourneyResult> PageAsync(JourneyQuery query, IReadOnlyList<Journey> shown,
+		bool previous, int count, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(query);
 
@@ -243,13 +230,8 @@ public sealed class JourneyService
 			}
 
 			PageResult page =
-				await JourneyWindow.PageAsync(
-					(next, token) => SearchWithFeederAsync(provider, next, token),
-					query,
-					shown,
-					previous,
-					count,
-					cancellationToken).ConfigureAwait(false);
+				await JourneyWindow.PageAsync((next, token) => SearchWithFeederAsync(provider, next, token),
+					query, shown, previous, count, cancellationToken).ConfigureAwait(false);
 
 			if (page.Journeys.Count > 0)
 			{
@@ -265,10 +247,7 @@ public sealed class JourneyService
 	/// <summary>
 	/// Gets journeys preceding the supplied journey, using its provider's session where available.
 	/// </summary>
-	public Task<JourneyResult> GetPreviousAsync(
-		JourneyQuery query,
-		Journey currentJourney,
-		int count = 5,
+	public Task<JourneyResult> GetPreviousAsync(JourneyQuery query, Journey currentJourney, int count = 5,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(query);
@@ -281,10 +260,7 @@ public sealed class JourneyService
 	/// <summary>
 	/// Gets journeys following the supplied journey, using its provider's session where available.
 	/// </summary>
-	public Task<JourneyResult> GetNextAsync(
-		JourneyQuery query,
-		Journey currentJourney,
-		int count = 5,
+	public Task<JourneyResult> GetNextAsync(JourneyQuery query, Journey currentJourney, int count = 5,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(query);
@@ -294,12 +270,8 @@ public sealed class JourneyService
 		return GetAdjacentAsync(query, currentJourney, previous: false, count, cancellationToken);
 	}
 
-	private async Task<JourneyResult> GetAdjacentAsync(
-		JourneyQuery query,
-		Journey currentJourney,
-		bool previous,
-		int count,
-		CancellationToken cancellationToken)
+	private async Task<JourneyResult> GetAdjacentAsync(JourneyQuery query, Journey currentJourney,
+		bool previous, int count, CancellationToken cancellationToken)
 	{
 		var outcomes = new Outcomes();
 
@@ -346,12 +318,8 @@ public sealed class JourneyService
 	/// side. Otherwise, and for providers without such a thing, the journey is rebuilt from ordinary searches (see
 	/// <see cref="LegAlternatives"/>). An empty answer means that there is no other ride.
 	/// </summary>
-	public async Task<JourneyResult> GetLegAlternativeAsync(
-		JourneyQuery query,
-		Journey journey,
-		int legIndex,
-		bool previous,
-		CancellationToken cancellationToken = default)
+	public async Task<JourneyResult> GetLegAlternativeAsync(JourneyQuery query, Journey journey, int legIndex,
+		bool previous, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(query);
 		ArgumentNullException.ThrowIfNull(journey);
@@ -408,9 +376,7 @@ public sealed class JourneyService
 	}
 
 	/// <summary>Downloads the printable version of the journey; null when it is not available.</summary>
-	public async Task<JourneyDocument?> GetJourneyDocumentAsync(
-		JourneyQuery query,
-		Journey journey,
+	public async Task<JourneyDocument?> GetJourneyDocumentAsync(JourneyQuery query, Journey journey,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(query);
@@ -454,9 +420,7 @@ public sealed class JourneyService
 	/// (a marker the app words in the user's language - the core library has no strings). A stop-over query skips the
 	/// feeder: the two special modes are not stacked on one search.
 	/// </summary>
-	private async Task<JourneyResult> SearchWithFeederAsync(
-		IJourneyProvider provider,
-		JourneyQuery query,
+	private async Task<JourneyResult> SearchWithFeederAsync(IJourneyProvider provider, JourneyQuery query,
 		CancellationToken cancellationToken)
 	{
 		if (_stops is null || _brouter is null || query.Via is not null || !BikeFeeder.Applies(query))
@@ -466,11 +430,7 @@ public sealed class JourneyService
 
 		BikeFeederResult feeder =
 			await BikeFeeder
-				.ComposeAsync(
-					provider.SearchAsync,
-					_stops.GetStopsAsync,
-					_brouter.RouteAsync,
-					query,
+				.ComposeAsync(provider.SearchAsync, _stops.GetStopsAsync, _brouter.RouteAsync, query,
 					cancellationToken).ConfigureAwait(false);
 
 		if (feeder.Journeys.Count > 0)
@@ -499,9 +459,7 @@ public sealed class JourneyService
 	/// and only journeys that really pass the place are kept; when there are none (the provider ignores the stop-over,
 	/// refuses it or fails on it) the journeys are put together from two searches (see <see cref="ViaRouting"/>).
 	/// </summary>
-	private static async Task<JourneyResult> SearchAsync(
-		IJourneyProvider provider,
-		JourneyQuery query,
+	private static async Task<JourneyResult> SearchAsync(IJourneyProvider provider, JourneyQuery query,
 		CancellationToken cancellationToken)
 	{
 		if (query.Via is not { } via)

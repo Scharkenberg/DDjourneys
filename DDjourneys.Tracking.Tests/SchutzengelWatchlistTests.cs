@@ -290,9 +290,7 @@ public sealed class SchutzengelWatchlistTests
 		Assert.NotNull(key);
 		Assert.Equal(key, JourneyFingerprint.Of(delayed));
 		Assert.Equal(
-			JourneyFingerprint.Compose(
-				departure.ToUnixTimeMilliseconds(),
-				arrival.ToUnixTimeMilliseconds(),
+			JourneyFingerprint.Compose(departure.ToUnixTimeMilliseconds(), arrival.ToUnixTimeMilliseconds(),
 				["11"]),
 			key);
 	}
@@ -492,8 +490,7 @@ public sealed class SchutzengelWatchlistTests
 
 	private sealed class StubHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
 	{
-		protected override Task<HttpResponseMessage> SendAsync(
-			HttpRequestMessage request,
+		protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
 			CancellationToken cancellationToken) => Task.FromResult(respond(request));
 	}
 }

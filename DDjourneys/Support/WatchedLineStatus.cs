@@ -126,9 +126,7 @@ public static class WatchedLineStatus
 	/// Asks for a fresh answer when the last one is older than <see cref="Quiet"/> (a page appearing). Never
 	/// throws: a failed check keeps the previous answer and can be asked for again.
 	/// </summary>
-	public static async Task RefreshAsync(
-		NetworkService network,
-		string providerId,
+	public static async Task RefreshAsync(NetworkService network, string providerId,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(network);

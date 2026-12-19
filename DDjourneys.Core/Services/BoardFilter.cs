@@ -22,10 +22,8 @@ public static class BoardFilter
 	/// Keeps the departures of <paramref name="lines"/> (all of them when none is picked, matched by
 	/// <see cref="LineKey"/>) and drops cancelled ones unless <paramref name="showCancelled"/> asks for them.
 	/// </summary>
-	public static IReadOnlyList<Departure> Apply(
-		IReadOnlyList<Departure> board,
-		IReadOnlyCollection<string>? lines,
-		bool showCancelled)
+	public static IReadOnlyList<Departure> Apply(IReadOnlyList<Departure> board,
+		IReadOnlyCollection<string>? lines, bool showCancelled)
 	{
 		ArgumentNullException.ThrowIfNull(board);
 

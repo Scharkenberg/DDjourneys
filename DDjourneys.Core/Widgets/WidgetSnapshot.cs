@@ -183,12 +183,10 @@ public sealed record WidgetSnapshot
 							Arrival = StoredJson.String(item, "Arrival") ?? string.Empty,
 							Facts = StoredJson.String(item, "Facts") ?? string.Empty,
 							Lead = StoredJson.String(item, "Lead") ?? string.Empty,
-							At =
-								DateTimeOffset.TryParse(
-									StoredJson.String(item, "At"),
-									System.Globalization.CultureInfo.InvariantCulture,
-									System.Globalization.DateTimeStyles.RoundtripKind,
-									out DateTimeOffset at) ? at : null,
+							At = DateTimeOffset.TryParse(StoredJson.String(item, "At"),
+								System.Globalization.CultureInfo.InvariantCulture,
+								System.Globalization.DateTimeStyles.RoundtripKind,
+								out DateTimeOffset at) ? at : null,
 							DelayLevel = StoredJson.Number(item, "Level") switch
 							{
 								1 => WidgetDelay.Late,
@@ -202,12 +200,10 @@ public sealed record WidgetSnapshot
 			return new WidgetSnapshot
 			{
 				Title = StoredJson.String(root, "Title") ?? string.Empty,
-				UpdatedAt =
-					DateTimeOffset.TryParse(
-						StoredJson.String(root, "UpdatedAt"),
-						System.Globalization.CultureInfo.InvariantCulture,
-						System.Globalization.DateTimeStyles.RoundtripKind,
-						out DateTimeOffset updated) ? updated : null,
+				UpdatedAt = DateTimeOffset.TryParse(StoredJson.String(root, "UpdatedAt"),
+					System.Globalization.CultureInfo.InvariantCulture,
+					System.Globalization.DateTimeStyles.RoundtripKind,
+					out DateTimeOffset updated) ? updated : null,
 				Message = StoredJson.String(root, "Message") ?? string.Empty,
 				IsStale =
 					StoredJson.TryGet(root, "Stale", out JsonElement stale)

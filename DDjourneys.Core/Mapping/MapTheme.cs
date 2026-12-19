@@ -9,18 +9,8 @@ namespace DDjourneys.Core.Mapping;
 /// <see cref="Font"/> is the app's font face id (the page ships the same fonts) and <see cref="FontScale"/>
 /// the OS text size factor, so the map text follows the app's typography and accessibility settings.
 /// </summary>
-public sealed record MapTheme(
-	bool Dark,
-	string Bg,
-	string Surface,
-	string Raised,
-	string Outline,
-	string Ink,
-	string InkMuted,
-	string Accent,
-	string AccentSoft,
-	string Ok,
-	string Font = "opensans",
+public sealed record MapTheme(bool Dark, string Bg, string Surface, string Raised, string Outline, string Ink,
+	string InkMuted, string Accent, string AccentSoft, string Ok, string Font = "opensans",
 	double FontScale = 1)
 {
 	/// <summary>The JSON for <c>ddMapCall('theme', ...)</c>.</summary>
@@ -41,13 +31,8 @@ public sealed record MapTheme(
 	/// follows the scene, and the texts of the map's own controls (the last one names the note the Leaflet
 	/// engine shows while it serves the offline city tiles).
 	/// </summary>
-	public string ToInitJson(
-		string cartoKey,
-		bool autoFit,
-		string autoFitLabel,
-		string fitNowLabel,
-		string infoLabel,
-		string offlineTileLabel)
+	public string ToInitJson(string cartoKey, bool autoFit, string autoFitLabel, string fitNowLabel,
+		string infoLabel, string offlineTileLabel)
 	{
 		using var stream = new MemoryStream();
 

@@ -263,8 +263,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		_localization = LocalizationService.Current;
 
 		ListenToLocalization(_localization, OnLocalizationChanged);
-		Subscribe(
-			() => ModeColorSet.Changed += OnModeColorSetChanged,
+		Subscribe(() => ModeColorSet.Changed += OnModeColorSetChanged,
 			() => ModeColorSet.Changed -= OnModeColorSetChanged);
 
 		RefreshCommand = new AsyncCommand(RefreshAsync, null, ShowError);
@@ -673,10 +672,8 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 		return
 		[.. WatchOptions.RepeatChoices(ProviderTime.Local(departure).DayOfWeek)
-				.Select(day => new RepeatDay(
-					culture.DateTimeFormat.GetAbbreviatedDayName(day),
-					culture.DateTimeFormat.GetDayName(day),
-					picked?.Contains(day) == true,
+				.Select(day => new RepeatDay(culture.DateTimeFormat.GetAbbreviatedDayName(day),
+					culture.DateTimeFormat.GetDayName(day), picked?.Contains(day) == true,
 					new AsyncCommand(() => ToggleRepeatAsync(journey, day), null, ShowError)))];
 	}
 
@@ -785,9 +782,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 			for (int i = 0; i < sections.Count; i++)
 			{
-				CollectionSync.Merge(
-					Sections[i].Items,
-					sections[i].Rows,
+				CollectionSync.Merge(Sections[i].Items, sections[i].Rows,
 					static (shown, next) => shown.Signature == next.Signature);
 			}
 
@@ -1060,8 +1055,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 	}
 
 	/// <summary>"Automatic" plus every journey that can still be live (not completed, not paused).</summary>
-	private List<LiveOption> CreateLiveOptions(
-		IReadOnlyList<WatchedJourney> journeys,
+	private List<LiveOption> CreateLiveOptions(IReadOnlyList<WatchedJourney> journeys,
 		TrackingStrings strings)
 	{
 		if (!_tracker.HasLiveSurface)
@@ -1222,15 +1216,10 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 						IsHint = true,
 						Text =
 							hint.At is { } reaches
-								? string.Format(
-									CultureInfo.CurrentCulture,
-									strings.StayInVehicleAt,
-									journey.Destination,
-									Format.Time(reaches))
-								: string.Format(
-										CultureInfo.CurrentCulture,
-										strings.StayInVehicle,
-										journey.Destination)
+								? string.Format(CultureInfo.CurrentCulture, strings.StayInVehicleAt,
+									journey.Destination, Format.Time(reaches))
+								: string.Format(CultureInfo.CurrentCulture, strings.StayInVehicle,
+									journey.Destination)
 					});
 			}
 		}
@@ -1239,12 +1228,8 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 	}
 
 	private static string PlatformText(TrackedStop stop, TrackingStrings strings) =>
-		string.IsNullOrWhiteSpace(stop.Platform)
-			? string.Empty
-			: string.Format(
-				CultureInfo.CurrentCulture,
-				stop.PlatformIsTrack ? strings.CourseTrack : strings.CoursePlatform,
-				stop.Platform);
+		string.IsNullOrWhiteSpace(stop.Platform) ? string.Empty : string.Format(CultureInfo.CurrentCulture,
+				stop.PlatformIsTrack ? strings.CourseTrack : strings.CoursePlatform, stop.Platform);
 
 	/// <summary>"Walk to Hauptbahnhof, Platform 3 · 4 min".</summary>
 	private static string WalkText(TrackedSegment segment, TrackingStrings strings)

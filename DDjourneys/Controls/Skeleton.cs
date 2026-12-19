@@ -11,13 +11,8 @@ namespace DDjourneys.Controls;
 /// </summary>
 public sealed partial class Skeleton : ContentView
 {
-	public static readonly BindableProperty CountProperty =
-		BindableProperty.Create(
-			nameof(Count),
-			typeof(int),
-			typeof(Skeleton),
-			3,
-			propertyChanged: (bindable, _, _) => ((Skeleton)bindable).Build());
+	public static readonly BindableProperty CountProperty = BindableProperty.Create(nameof(Count),
+		typeof(int), typeof(Skeleton), 3, propertyChanged: (bindable, _, _) => ((Skeleton)bindable).Build());
 
 	private bool _running;
 

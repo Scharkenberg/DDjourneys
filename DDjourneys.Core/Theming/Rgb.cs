@@ -21,8 +21,7 @@ public readonly record struct Rgb(byte R, byte G, byte B)
 			throw new FormatException($"Expected RRGGBB, got '{hex}'.");
 		}
 
-		return new Rgb(
-			byte.Parse(span[0..2], NumberStyles.HexNumber, CultureInfo.InvariantCulture),
+		return new Rgb(byte.Parse(span[0..2], NumberStyles.HexNumber, CultureInfo.InvariantCulture),
 			byte.Parse(span[2..4], NumberStyles.HexNumber, CultureInfo.InvariantCulture),
 			byte.Parse(span[4..6], NumberStyles.HexNumber, CultureInfo.InvariantCulture));
 	}

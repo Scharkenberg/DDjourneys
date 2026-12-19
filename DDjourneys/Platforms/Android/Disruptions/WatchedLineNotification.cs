@@ -34,8 +34,7 @@ internal static class WatchedLineNotification
 		}
 
 		manager.CreateNotificationChannel(
-			new NotificationChannel(
-				ChannelId,
+			new NotificationChannel(ChannelId,
 				LocalizationService.Current.CurrentStrings.WatchedLines.ChannelWatched,
 				NotificationImportance.Default));
 	}
@@ -97,10 +96,7 @@ internal static class WatchedLineNotification
 				.SetData(global::Android.Net.Uri.Parse(ContractLinks.Disruptions().ToString()))!
 				.SetFlags(ActivityFlags.NewTask | ActivityFlags.SingleTop | ActivityFlags.ClearTop)!;
 
-		return PendingIntent.GetActivity(
-			context,
-			0,
-			target,
+		return PendingIntent.GetActivity(context, 0, target,
 			PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable)!;
 	}
 }

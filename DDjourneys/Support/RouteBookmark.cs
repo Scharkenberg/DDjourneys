@@ -22,11 +22,8 @@ public sealed partial class RouteBookmark : ObservableObject
 	/// <param name="route">The connection the page currently shows, or null while it has none.</param>
 	/// <param name="tell">Shows a message (used when there is nothing to bookmark yet).</param>
 	/// <param name="hideWhenUnavailable">Show no icon at all while there is no connection (pages that cannot get one).</param>
-	public RouteBookmark(
-		PlaceStore store,
-		Func<(Location From, Location To)?> route,
-		Func<string, Task>? tell = null,
-		bool hideWhenUnavailable = false)
+	public RouteBookmark(PlaceStore store, Func<(Location From, Location To)?> route,
+		Func<string, Task>? tell = null, bool hideWhenUnavailable = false)
 	{
 		ArgumentNullException.ThrowIfNull(store);
 		ArgumentNullException.ThrowIfNull(route);

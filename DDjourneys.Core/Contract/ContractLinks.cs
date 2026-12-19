@@ -10,25 +10,14 @@ namespace DDjourneys.Core.Contract;
 public static class ContractLinks
 {
 	/// <summary>A <c>plan</c> link: fills the planner and, with <paramref name="search"/>, searches.</summary>
-	public static Uri Plan(
-		ContractPlace? from,
-		ContractPlace? to,
-		DateTimeOffset? at = null,
-		JourneySearchMode? mode = null,
-		bool search = false,
-		string? reference = null,
+	public static Uri Plan(ContractPlace? from, ContractPlace? to, DateTimeOffset? at = null,
+		JourneySearchMode? mode = null, bool search = false, string? reference = null,
 		ContractPlace? via = null) =>
 		Build(ContractCommand.Plan, from, to, at, mode, search, reference, null, null, via);
 
 	/// <summary>A <c>pick</c> link: the user chooses a journey, which comes back to <paramref name="success"/>.</summary>
-	public static Uri Pick(
-		ContractPlace from,
-		ContractPlace to,
-		Uri success,
-		Uri? error = null,
-		DateTimeOffset? at = null,
-		JourneySearchMode? mode = null,
-		string? reference = null)
+	public static Uri Pick(ContractPlace from, ContractPlace to, Uri success, Uri? error = null,
+		DateTimeOffset? at = null, JourneySearchMode? mode = null, string? reference = null)
 	{
 		ArgumentNullException.ThrowIfNull(from);
 		ArgumentNullException.ThrowIfNull(to);
@@ -42,12 +31,8 @@ public static class ContractLinks
 	/// setting, else the device), now, with the search done. <paramref name="to"/> may be a name, a stop or
 	/// coordinates; <see cref="ContractKeywords"/> work as names (<c>@home</c>).
 	/// </summary>
-	public static Uri Go(
-		ContractPlace to,
-		ContractPlace? from = null,
-		DateTimeOffset? at = null,
-		JourneySearchMode? mode = null,
-		string? reference = null)
+	public static Uri Go(ContractPlace to, ContractPlace? from = null, DateTimeOffset? at = null,
+		JourneySearchMode? mode = null, string? reference = null)
 	{
 		ArgumentNullException.ThrowIfNull(to);
 
@@ -130,16 +115,8 @@ public static class ContractLinks
 		return Create(ContractCommand.Capabilities, pairs);
 	}
 
-	private static Uri Build(
-		ContractCommand command,
-		ContractPlace? from,
-		ContractPlace? to,
-		DateTimeOffset? at,
-		JourneySearchMode? mode,
-		bool search,
-		string? reference,
-		Uri? success,
-		Uri? error,
+	private static Uri Build(ContractCommand command, ContractPlace? from, ContractPlace? to,
+		DateTimeOffset? at, JourneySearchMode? mode, bool search, string? reference, Uri? success, Uri? error,
 		ContractPlace? via = null)
 	{
 		List<KeyValuePair<string, string>> pairs = [];

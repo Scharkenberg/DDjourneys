@@ -26,14 +26,8 @@ public static class NearbyBoards
 	/// keep only some of the answer, then the filter is applied client-side and the rows are cut to
 	/// <paramref name="keep"/> (see <see cref="Keep"/>).
 	/// </summary>
-	public static async Task<IReadOnlyList<Departure>> NextOfAsync(
-		DepartureService departures,
-		Location stop,
-		bool arrival,
-		int keep,
-		IReadOnlyList<string>? lines,
-		ModeFilter modes,
-		int timeoutSeconds,
+	public static async Task<IReadOnlyList<Departure>> NextOfAsync(DepartureService departures, Location stop,
+		bool arrival, int keep, IReadOnlyList<string>? lines, ModeFilter modes, int timeoutSeconds,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(departures);
@@ -56,9 +50,7 @@ public static class NearbyBoards
 	}
 
 	/// <summary>The client-side half of <see cref="NextOfAsync"/>: the line filter (when one is set) and the cut.</summary>
-	public static IReadOnlyList<Departure> Keep(
-		IReadOnlyList<Departure> board,
-		int keep,
+	public static IReadOnlyList<Departure> Keep(IReadOnlyList<Departure> board, int keep,
 		IReadOnlyList<string>? lines)
 	{
 		ArgumentNullException.ThrowIfNull(board);
@@ -80,15 +72,9 @@ public static class NearbyBoards
 	/// (<see cref="AtATime"/>), and a stop that fails answers empty (the pass as a whole still succeeds;
 	/// only cancellation ends it).
 	/// </summary>
-	public static async Task<IReadOnlyList<Departure>[]> LoadAsync(
-		DepartureService departures,
-		IReadOnlyList<Location> stops,
-		bool arrival,
-		int keep,
-		IReadOnlyList<string>? lines,
-		ModeFilter modes,
-		int timeoutSeconds,
-		CancellationToken cancellationToken = default)
+	public static async Task<IReadOnlyList<Departure>[]> LoadAsync(DepartureService departures,
+		IReadOnlyList<Location> stops, bool arrival, int keep, IReadOnlyList<string>? lines, ModeFilter modes,
+		int timeoutSeconds, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(departures);
 
@@ -132,9 +118,7 @@ public static class NearbyBoards
 	/// What a nearby row previews: the next <paramref name="count"/> departures that really leave (not
 	/// cancelled, not already gone), in the order the board gave them.
 	/// </summary>
-	public static IReadOnlyList<Departure> Previews(
-		IReadOnlyList<Departure> board,
-		int count,
+	public static IReadOnlyList<Departure> Previews(IReadOnlyList<Departure> board, int count,
 		DateTimeOffset now)
 	{
 		ArgumentNullException.ThrowIfNull(board);

@@ -16,9 +16,7 @@ public sealed class VvoDateTimeOffsetConverter
 {
 	private const string Prefix = "/Date(";
 
-	public override DateTimeOffset? Read(
-		ref Utf8JsonReader reader,
-		Type typeToConvert,
+	public override DateTimeOffset? Read(ref Utf8JsonReader reader, Type typeToConvert,
 		JsonSerializerOptions options)
 	{
 		if (reader.TokenType == JsonTokenType.Null)
@@ -50,11 +48,8 @@ public sealed class VvoDateTimeOffsetConverter
 
 		string millisecondsPart = timezoneIndex >= 0 ? inner[..timezoneIndex] : inner;
 
-		if (!long.TryParse(
-				millisecondsPart,
-				NumberStyles.Integer,
-				CultureInfo.InvariantCulture,
-				out long milliseconds))
+		if (!long.TryParse(millisecondsPart, NumberStyles.Integer, CultureInfo.InvariantCulture,
+			out long milliseconds))
 		{
 			throw new JsonException($"Invalid VVO timestamp: {value}");
 		}

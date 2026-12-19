@@ -10,9 +10,7 @@ namespace DDjourneys.Core.Providers.Vvo.Serialization;
 public sealed class VvoMapDataConverter
 	: JsonConverter<IReadOnlyList<string>>
 {
-	public override IReadOnlyList<string> Read(
-		ref Utf8JsonReader reader,
-		Type typeToConvert,
+	public override IReadOnlyList<string> Read(ref Utf8JsonReader reader, Type typeToConvert,
 		JsonSerializerOptions options)
 	{
 		switch (reader.TokenType)
@@ -52,9 +50,7 @@ public sealed class VvoMapDataConverter
 		throw new JsonException("Expected an array or a string of map data.");
 	}
 
-	public override void Write(
-		Utf8JsonWriter writer,
-		IReadOnlyList<string> value,
+	public override void Write(Utf8JsonWriter writer, IReadOnlyList<string> value,
 		JsonSerializerOptions options)
 	{
 		writer.WriteStartArray();

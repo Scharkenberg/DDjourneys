@@ -54,8 +54,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 		_mapKeyDraft = _settings.MapApiKey;
 
-		Subscribe(
-			() => MapAvailability.Changed += OnMapAvailabilityChanged,
+		Subscribe(() => MapAvailability.Changed += OnMapAvailabilityChanged,
 			() => MapAvailability.Changed -= OnMapAvailabilityChanged);
 	}
 
@@ -140,12 +139,9 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	}
 
 	/// <summary>The honest estimate shown BEFORE the download: the tile count times an average tile weight.</summary>
-	public string CityTilesEstimate =>
-		string.Format(
-			CultureInfo.CurrentCulture,
-			_localization.CurrentStrings.Settings.OfflineEstimate,
-			Math.Round(CityTiles.EstimateBytes() / (1024.0 * 1024.0), 1),
-			CityTiles.Count());
+	public string CityTilesEstimate => string.Format(CultureInfo.CurrentCulture,
+		_localization.CurrentStrings.Settings.OfflineEstimate,
+		Math.Round(CityTiles.EstimateBytes() / (1024.0 * 1024.0), 1), CityTiles.Count());
 
 	public bool CityTilesDownloading
 	{
@@ -214,11 +210,8 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 				{
 					CityTilesProgress = (double)settled / Math.Max(1, total);
 
-					CityTilesStatus = string.Format(
-						CultureInfo.CurrentCulture,
-						_localization.CurrentStrings.Settings.OfflineDownloading,
-						settled,
-						total);
+					CityTilesStatus = string.Format(CultureInfo.CurrentCulture,
+						_localization.CurrentStrings.Settings.OfflineDownloading, settled, total);
 				});
 
 		_cityTilesCancellation?.Cancel();
@@ -228,12 +221,8 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		{
 			SettingsStrings strings = _localization.CurrentStrings.Settings;
 
-			CityTilesDownload result =
-				await _cityTiles.PrefetchAsync(
-					progress,
-					_settings.CityTilesWifiOnly,
-					MapAvailability.Key,
-					_cityTilesCancellation.Token);
+			CityTilesDownload result = await _cityTiles.PrefetchAsync(progress, _settings.CityTilesWifiOnly,
+				MapAvailability.Key, _cityTilesCancellation.Token);
 
 			if (!result.Skipped && !result.Cancelled)
 			{
@@ -278,11 +267,8 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		CityTilesSizeText =
 			tiles == 0
 				? _localization.CurrentStrings.Settings.OfflineNone
-				: string.Format(
-					CultureInfo.CurrentCulture,
-					_localization.CurrentStrings.Settings.OfflineSize,
-					Math.Round(bytes / (1024.0 * 1024.0), 1),
-					tiles);
+				: string.Format(CultureInfo.CurrentCulture, _localization.CurrentStrings.Settings.OfflineSize,
+					Math.Round(bytes / (1024.0 * 1024.0), 1), tiles);
 	}
 
 	protected override void OnDisposing()
@@ -445,10 +431,8 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		}
 	}
 
-	public string LeadText =>
-		string.Format(
-			_localization.CurrentStrings.Settings.LeadMinutesDescription,
-			_settings.DefaultLeadMinutes);
+	public string LeadText => string.Format(_localization.CurrentStrings.Settings.LeadMinutesDescription,
+		_settings.DefaultLeadMinutes);
 
 	// B5 — ride companion: the get-off alarm (0/1/2/3 minutes, off at 0; a sound choice beside it).
 
@@ -476,8 +460,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	public string GetOffAlarmText =>
 		_settings.GetOffAlarmLeadMinutes <= GetOffAlarmFloor
 			? _localization.CurrentStrings.Settings.GetOffAlarmOff
-			: string.Format(
-				_localization.CurrentStrings.Settings.GetOffAlarmLead,
+			: string.Format(_localization.CurrentStrings.Settings.GetOffAlarmLead,
 				_settings.GetOffAlarmLeadMinutes);
 
 	public bool GetOffAlarmSound
@@ -512,8 +495,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	}
 
 	public string TimeoutText =>
-		string.Format(
-			_localization.CurrentStrings.Settings.RequestTimeoutDescription,
+		string.Format(_localization.CurrentStrings.Settings.RequestTimeoutDescription,
 			_settings.TimeoutSeconds);
 
 	public const double MinResults = AppSettings.MinResults;
@@ -734,8 +716,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	}
 
 	public string MinQueryLengthText =>
-		string.Format(
-			_localization.CurrentStrings.Settings.MinQueryLengthDescription,
+		string.Format(_localization.CurrentStrings.Settings.MinQueryLengthDescription,
 			_settings.MinQueryLength);
 
 	public const double MinQueryLengthFloor = AppSettings.MinQueryLengthFloor;
@@ -769,10 +750,8 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		{
 			try
 			{
-				return string.Format(
-					_localization.CurrentStrings.Settings.VersionPrefix,
-					AppInfo.Current.VersionString,
-					AppInfo.Current.BuildString);
+				return string.Format(_localization.CurrentStrings.Settings.VersionPrefix,
+					AppInfo.Current.VersionString, AppInfo.Current.BuildString);
 			}
 			catch (Exception)
 			{

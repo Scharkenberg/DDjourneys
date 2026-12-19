@@ -64,8 +64,7 @@ namespace DDjourneys.WinUI
 				WindowsNotificationHost.Initialize(app.Services);
 
 				// The Widgets Board: the class object it CoCreates, and the store and loader behind it.
-				WindowsWidgets.Initialize(
-					app.Services.GetRequiredService<Support.Widgets.IWidgetStore>(),
+				WindowsWidgets.Initialize(app.Services.GetRequiredService<Support.Widgets.IWidgetStore>(),
 					app.Services.GetRequiredService<Support.Widgets.WidgetLoader>());
 
 				_ = WindowsJumpList.UpdateAsync();

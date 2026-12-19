@@ -6,13 +6,8 @@ using DDjourneys.Core.Models;
 namespace DDjourneys.Support;
 
 /// <summary>One ride of a followed journey, as much of it as is needed to look its vehicle up again.</summary>
-public sealed record FollowedRide(
-	string Line,
-	TransitMode Mode,
-	string? Destination,
-	DateTimeOffset? Departure,
-	DateTimeOffset? Arrival,
-	Station From)
+public sealed record FollowedRide(string Line, TransitMode Mode, string? Destination,
+	DateTimeOffset? Departure, DateTimeOffset? Arrival, Station From)
 {
 	/// <summary>A leg for <c>LegRunResolver</c> (the stop it boards at, the line and the scheduled time).</summary>
 	public JourneyLeg ToLeg() =>

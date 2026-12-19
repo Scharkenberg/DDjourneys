@@ -94,17 +94,9 @@ public partial class MapPage : PanePage, IQueryAttributable
 	/// <summary>The provider the page last showed: a switch made while it was hidden (Settings over the tab) is caught up on return.</summary>
 	private string? _providerShown;
 
-	public MapPage(
-		StopAreaService areas,
-		DeviceLocator locator,
-		LocationService locations,
-		ProviderRegistry providers,
-		PlaceStore store,
-		PlannerLauncher planner,
-		NetworkService network,
-		ParkingService parking,
-		SharedMobilityService bikes,
-		VehicleStreamHub vehicleHub,
+	public MapPage(StopAreaService areas, DeviceLocator locator, LocationService locations,
+		ProviderRegistry providers, PlaceStore store, PlannerLauncher planner, NetworkService network,
+		ParkingService parking, SharedMobilityService bikes, VehicleStreamHub vehicleHub,
 		AppSettings settings)
 	{
 		InitializeComponent();
@@ -702,13 +694,9 @@ public partial class MapPage : PanePage, IQueryAttributable
 					? $" · {string.Format(CultureInfo.CurrentCulture, strings.ParkingUpdated, AgeText(liveAt))}"
 					: string.Empty);
 
-		string choice =
-			await DisplayActionSheetAsync(
-				title,
-				LocalizationService.Current.CurrentStrings.Common.Cancel,
-				null,
-				strings.MapStopDepartures,
-				strings.MapJourneyFromHere);
+		string choice = await DisplayActionSheetAsync(title,
+			LocalizationService.Current.CurrentStrings.Common.Cancel, null, strings.MapStopDepartures,
+			strings.MapJourneyFromHere);
 
 		if (choice == strings.MapStopDepartures)
 		{
@@ -836,13 +824,9 @@ public partial class MapPage : PanePage, IQueryAttributable
 					Fit = false,
 					MinZoom = SharedMinZoom,
 					Markers =
-						(List<MapMarker>)[.. vehicles.Select(vehicle => new MapMarker(
-							SharedKey(vehicle),
-							vehicle.Lat,
-							vehicle.Lon,
-							vehicle.Kind == SharedKind.Scooter ? "s" : "b",
-							MapMarkerKind.Shared,
-							MapScenes.SharedColor(vehicle.OperatorId),
+						(List<MapMarker>)[.. vehicles.Select(vehicle => new MapMarker(SharedKey(vehicle),
+							vehicle.Lat, vehicle.Lon, vehicle.Kind == SharedKind.Scooter ? "s" : "b",
+							MapMarkerKind.Shared, MapScenes.SharedColor(vehicle.OperatorId),
 							SharedText(vehicle)))]
 				};
 
@@ -941,15 +925,8 @@ public partial class MapPage : PanePage, IQueryAttributable
 			station.WebUri ?? station.Website);
 	}
 
-	private Task OfferSharedAsync(SharedVehicle vehicle) =>
-		OfferRentalAsync(
-			SharedText(vehicle),
-			vehicle.Lat,
-			vehicle.Lon,
-			vehicle.Operator,
-			vehicle.AppUri,
-			vehicle.AppPackage,
-			vehicle.WebUri ?? vehicle.Website);
+	private Task OfferSharedAsync(SharedVehicle vehicle) => OfferRentalAsync(SharedText(vehicle), vehicle.Lat,
+		vehicle.Lon, vehicle.Operator, vehicle.AppUri, vehicle.AppPackage, vehicle.WebUri ?? vehicle.Website);
 
 	private async Task OfferRentalAsync(string title, double latitude, double longitude, string operatorName, Uri? link, string? package, Uri? web)
 	{
@@ -962,12 +939,8 @@ public partial class MapPage : PanePage, IQueryAttributable
 			buttons.Add(rent);
 		}
 
-		string choice =
-			await DisplayActionSheetAsync(
-				title,
-				LocalizationService.Current.CurrentStrings.Common.Cancel,
-				null,
-				[.. buttons]);
+		string choice = await DisplayActionSheetAsync(title,
+			LocalizationService.Current.CurrentStrings.Common.Cancel, null, [.. buttons]);
 
 		if (choice == strings.MapJourneyToHere)
 		{
@@ -1004,11 +977,8 @@ public partial class MapPage : PanePage, IQueryAttributable
 		return place;
 	}
 
-	private Task NothingHereAsync() =>
-		DisplayAlertAsync(
-			Title,
-			Strings.MapNothingHere,
-			LocalizationService.Current.CurrentStrings.Common.Ok);
+	private Task NothingHereAsync() => DisplayAlertAsync(Title, Strings.MapNothingHere,
+		LocalizationService.Current.CurrentStrings.Common.Ok);
 
 	/// <summary>A stop the scene already draws is the same stop: its own markers count, the knots of a line course
 	/// as much as the stop rings of a journey (without the knots, a line map drew two spots on every stop).</summary>
@@ -1111,12 +1081,8 @@ public partial class MapPage : PanePage, IQueryAttributable
 			+ $"{string.Format(CultureInfo.CurrentCulture, strings.LiveRun, vehicle.Run)}: {delay} · "
 			+ string.Format(CultureInfo.CurrentCulture, strings.VehicleSeen, AgeText(vehicle.Time));
 
-		string choice =
-			await DisplayActionSheetAsync(
-				title,
-				LocalizationService.Current.CurrentStrings.Common.Cancel,
-				null,
-				strings.VehicleFollowLine);
+		string choice = await DisplayActionSheetAsync(title,
+			LocalizationService.Current.CurrentStrings.Common.Cancel, null, strings.VehicleFollowLine);
 
 		if (choice == strings.VehicleFollowLine)
 		{
@@ -1215,18 +1181,13 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 			if (place is null)
 			{
-				await DisplayAlertAsync(
-					Title,
-					Strings.MapNothingHere,
+				await DisplayAlertAsync(Title, Strings.MapNothingHere,
 					LocalizationService.Current.CurrentStrings.Common.Ok);
 
 				return;
 			}
 
-			if (await DisplayAlertAsync(
-				place.Name,
-				place.Place,
-				Strings.MapUsePlace,
+			if (await DisplayAlertAsync(place.Name, place.Place, Strings.MapUsePlace,
 				LocalizationService.Current.CurrentStrings.Common.Cancel))
 			{
 				await ReturnAsync(place);

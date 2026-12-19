@@ -91,11 +91,8 @@ public static class RunMatcher
 	private static (double X, double Y) Local(double latitude, double longitude, double originLatitude) =>
 		((longitude) * 111_320 * Math.Cos(originLatitude * Math.PI / 180), latitude * 110_540);
 
-	private static (double Distance, double Fraction) Project(
-		double latitude,
-		double longitude,
-		CoursePoint a,
-		CoursePoint b)
+	private static (double Distance, double Fraction) Project(double latitude, double longitude,
+		CoursePoint a, CoursePoint b)
 	{
 		(double px, double py) = Local(latitude, longitude, a.Latitude);
 		(double ax, double ay) = Local(a.Latitude, a.Longitude, a.Latitude);

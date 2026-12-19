@@ -121,9 +121,7 @@ public sealed record JourneyShareModel
 	/// <summary>Lines in riding order, for chips ("11", "62").</summary>
 	public IEnumerable<ShareStep> Rides => Steps.Where(step => step.Kind == ShareStepKind.Ride);
 
-	public static JourneyShareModel Create(
-		Journey journey,
-		IUiStrings strings,
+	public static JourneyShareModel Create(Journey journey, IUiStrings strings,
 		PassengerCategory passenger = PassengerCategory.Adult)
 	{
 		ArgumentNullException.ThrowIfNull(journey);

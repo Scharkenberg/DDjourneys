@@ -599,9 +599,7 @@ public static class MarkdownDocument
 
 			if (!afterSpace && !followedByMore && !insideWord && close > start + run)
 			{
-				return (
-					text[(start + run)..close],
-					run == 2 ? InlineStyle.Bold : InlineStyle.Italic,
+				return (text[(start + run)..close], run == 2 ? InlineStyle.Bold : InlineStyle.Italic,
 					close + run);
 			}
 

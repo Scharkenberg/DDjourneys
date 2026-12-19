@@ -200,8 +200,7 @@ public sealed class TriasVersioningTests
 
 		RunDetail run = TriasMapper.MapRun(response, "de:14612:2");
 
-		Assert.Equal(
-			[RunPosition.Previous, RunPosition.Current, RunPosition.Onward],
+		Assert.Equal([RunPosition.Previous, RunPosition.Current, RunPosition.Onward],
 			run.Stops.Select(stop => stop.Position));
 		Assert.Equal(51.0, run.Vehicle?.Latitude);
 		Assert.Equal(13.7, run.Vehicle?.Longitude);
@@ -230,8 +229,7 @@ public sealed class TriasVersioningTests
 
 	private sealed class StubHandler(Func<HttpRequestMessage, string, HttpResponseMessage> respond) : HttpMessageHandler
 	{
-		protected override async Task<HttpResponseMessage> SendAsync(
-			HttpRequestMessage request,
+		protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
 			CancellationToken cancellationToken)
 		{
 			string body =

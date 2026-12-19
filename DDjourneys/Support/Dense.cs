@@ -99,10 +99,8 @@ public static class Dense
 			return;
 		}
 
-		var scaled = new Thickness(
-			profile.PaddingHorizontal(authored.Left),
-			profile.PaddingVertical(authored.Top),
-			profile.PaddingHorizontal(authored.Right),
+		var scaled = new Thickness(profile.PaddingHorizontal(authored.Left),
+			profile.PaddingVertical(authored.Top), profile.PaddingHorizontal(authored.Right),
 			profile.PaddingVertical(authored.Bottom));
 
 		switch (bindable)

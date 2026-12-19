@@ -111,11 +111,8 @@ public static class UiDiagnostics
 		}
 	}
 
-	private static void Walk(
-		IVisualTreeElement element,
-		SortedDictionary<string, int> counts,
-		Dictionary<string, (int Count, VisualElement Sample)> fonts,
-		List<Entry> entries)
+	private static void Walk(IVisualTreeElement element, SortedDictionary<string, int> counts,
+		Dictionary<string, (int Count, VisualElement Sample)> fonts, List<Entry> entries)
 	{
 		if (element is VisualElement visual)
 		{

@@ -24,8 +24,7 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 
 		ListenToLocalization(_localization, OnLocalizationChanged);
 
-		Subscribe(
-			() => _providers.SelectionChanged += OnProviderChanged,
+		Subscribe(() => _providers.SelectionChanged += OnProviderChanged,
 			() => _providers.SelectionChanged -= OnProviderChanged);
 
 		Modes =

@@ -11,9 +11,7 @@ public sealed class NetworkService
 	private readonly ProviderRegistry? _registry;
 	private readonly LineIndex? _lineIndex;
 
-	public NetworkService(
-		IEnumerable<INetworkInfoProvider> providers,
-		ProviderRegistry? registry = null,
+	public NetworkService(IEnumerable<INetworkInfoProvider> providers, ProviderRegistry? registry = null,
 		LineIndex? lineIndex = null)
 	{
 		ArgumentNullException.ThrowIfNull(providers);
@@ -26,8 +24,7 @@ public sealed class NetworkService
 	private INetworkInfoProvider? Provider =>
 		_registry is null ? _providers.FirstOrDefault() : _providers.FirstOrDefault(_registry.IsSelected);
 
-	public Task<DisruptionReport> GetDisruptionsAsync(
-		bool exactShortTerm = false,
+	public Task<DisruptionReport> GetDisruptionsAsync(bool exactShortTerm = false,
 		CancellationToken cancellationToken = default) =>
 		Provider is { } provider
 			? provider.GetDisruptionsAsync(exactShortTerm, cancellationToken)
@@ -42,8 +39,7 @@ public sealed class NetworkService
 	// The lines of a stop change with the timetable, not while somebody reads: ten minutes are plenty.
 	private readonly TtlCache<IReadOnlyList<StopLine>> _stopLines = new(TimeSpan.FromMinutes(10));
 
-	public async Task<IReadOnlyList<StopLine>> GetStopLinesAsync(
-		Location stop,
+	public async Task<IReadOnlyList<StopLine>> GetStopLinesAsync(Location stop,
 		CancellationToken cancellationToken = default)
 	{
 		if (Provider is not { } provider)
@@ -73,9 +69,7 @@ public sealed class NetworkService
 
 			foreach (StopLine line in lines)
 			{
-				_lineIndex.Remember(
-					described.Info.Id,
-					new TransitLine { Name = line.Name, Mode = line.Mode },
+				_lineIndex.Remember(described.Info.Id, new TransitLine { Name = line.Name, Mode = line.Mode },
 					seenAt);
 			}
 		}
@@ -83,11 +77,8 @@ public sealed class NetworkService
 		return lines;
 	}
 
-	public Task<IReadOnlyList<NearbyStop>> GetNearbyStopsAsync(
-		double latitude,
-		double longitude,
-		int radiusMeters = 500,
-		CancellationToken cancellationToken = default) =>
+	public Task<IReadOnlyList<NearbyStop>> GetNearbyStopsAsync(double latitude, double longitude,
+		int radiusMeters = 500, CancellationToken cancellationToken = default) =>
 		Provider is { } provider
 			? provider.GetNearbyStopsAsync(latitude, longitude, radiusMeters, cancellationToken)
 			: Task.FromResult<IReadOnlyList<NearbyStop>>([]);
@@ -98,9 +89,7 @@ public sealed class NetworkService
 			? provider.GetTariffZonesAsync(cancellationToken)
 			: Task.FromResult<IReadOnlyList<TariffZoneShape>>([]);
 
-	public Task<TariffZone?> FindTariffZoneAsync(
-		double latitude,
-		double longitude,
+	public Task<TariffZone?> FindTariffZoneAsync(double latitude, double longitude,
 		CancellationToken cancellationToken = default) =>
 		Provider is { } provider
 			? provider.FindTariffZoneAsync(latitude, longitude, cancellationToken)

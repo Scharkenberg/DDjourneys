@@ -5,12 +5,7 @@ using DDjourneys.Core.Mapping;
 namespace DDjourneys.Support;
 
 /// <summary>How a city-map download went: what was fetched, what failed, why it stopped.</summary>
-public sealed record CityTilesDownload(
-	bool Skipped,
-	bool Cancelled,
-	int Fetched,
-	int Failed,
-	int Existing,
+public sealed record CityTilesDownload(bool Skipped, bool Cancelled, int Fetched, int Failed, int Existing,
 	int Total);
 
 /// <summary>
@@ -108,11 +103,8 @@ public sealed class CityTilesStore(ApiClient api)
 	/// <param name="progress">Reports how many tiles of the run are settled (fetched, failed or already there).</param>
 	/// <param name="wifiOnly">Skip the whole run when the connection is metered.</param>
 	/// <param name="cartoKey">The user's CARTO key, for the raster fallback source (may be empty).</param>
-	public async Task<CityTilesDownload> PrefetchAsync(
-		IProgress<int>? progress,
-		bool wifiOnly,
-		string cartoKey,
-		CancellationToken cancellationToken = default)
+	public async Task<CityTilesDownload> PrefetchAsync(IProgress<int>? progress, bool wifiOnly,
+		string cartoKey, CancellationToken cancellationToken = default)
 	{
 		if (wifiOnly && !Unmetered())
 		{
@@ -231,13 +223,8 @@ public sealed class CityTilesStore(ApiClient api)
 		}
 	}
 
-	private async Task FetchAsync(
-		(int Zoom, int X, int Y) tile,
-		bool keySet,
-		string cartoKey,
-		Counters counters,
-		IProgress<int>? progress,
-		CancellationToken cancellationToken)
+	private async Task FetchAsync((int Zoom, int X, int Y) tile, bool keySet, string cartoKey,
+		Counters counters, IProgress<int>? progress, CancellationToken cancellationToken)
 	{
 		string file = FileOf(tile.Zoom, tile.X, tile.Y);
 
@@ -316,12 +303,10 @@ public sealed class CityTilesStore(ApiClient api)
 		Connectivity.Current.NetworkAccess == NetworkAccess.Internet
 		&& Connectivity.Current.ConnectionProfiles.Any(profile => profile is ConnectionProfile.WiFi or ConnectionProfile.Ethernet);
 
-	private static string FileOf(int zoom, int x, int y) =>
-		Path.Combine(
-			Root,
-			zoom.ToString(System.Globalization.CultureInfo.InvariantCulture),
-			x.ToString(System.Globalization.CultureInfo.InvariantCulture),
-			y.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".png");
+	private static string FileOf(int zoom, int x, int y) => Path.Combine(Root,
+		zoom.ToString(System.Globalization.CultureInfo.InvariantCulture),
+		x.ToString(System.Globalization.CultureInfo.InvariantCulture),
+		y.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".png");
 
 	private sealed class Counters
 	{

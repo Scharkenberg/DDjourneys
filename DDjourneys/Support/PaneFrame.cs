@@ -112,8 +112,7 @@ internal sealed partial class PaneFrame : Grid
 
 		if (fold.Exists && fold.Vertical)
 		{
-			return Math.Min(
-				PaneRules.MaxPanes,
+			return Math.Min(PaneRules.MaxPanes,
 				PaneRules.Region(fold.Offset) + PaneRules.Region(width - fold.Offset - fold.Gap));
 		}
 

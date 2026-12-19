@@ -9,11 +9,7 @@ public class VehicleLayeringTests
 {
 	private static readonly DateTimeOffset Now = new(2026, 10, 5, 7, 20, 0, TimeSpan.FromHours(2));
 
-	private static LiveVehicle At(
-		double latitude,
-		double longitude,
-		int line = 8,
-		int minutesAgo = 0,
+	private static LiveVehicle At(double latitude, double longitude, int line = 8, int minutesAgo = 0,
 		int run = 1) =>
 		new()
 		{

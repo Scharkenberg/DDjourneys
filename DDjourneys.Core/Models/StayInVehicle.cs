@@ -27,12 +27,8 @@ public static class StayInVehicle
 	/// <param name="transferName">The name of the stop the plan transfers at.</param>
 	/// <param name="destinationId">The stop id of the journey's destination, when known.</param>
 	/// <param name="destinationName">The name of the journey's destination.</param>
-	public static Hint? After(
-		IReadOnlyList<CourseStop> run,
-		string? transferId,
-		string transferName,
-		string? destinationId,
-		string destinationName)
+	public static Hint? After(IReadOnlyList<CourseStop> run, string? transferId, string transferName,
+		string? destinationId, string destinationName)
 	{
 		ArgumentNullException.ThrowIfNull(run);
 

@@ -33,11 +33,8 @@ public partial class ResultsPage : PanePage
 			return Panes.GoToAsync(Routes.Journey, parameters, this);
 		};
 
-		vm.ShowError = message =>
-			DisplayAlertAsync(
-				_localization.CurrentStrings.Common.CouldNotOpenJourney,
-				message,
-				_localization.CurrentStrings.Common.Ok);
+		vm.ShowError = message => DisplayAlertAsync(_localization.CurrentStrings.Common.CouldNotOpenJourney,
+			message, _localization.CurrentStrings.Common.Ok);
 	}
 
 	protected override void OnAppearing()

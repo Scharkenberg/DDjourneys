@@ -14,9 +14,7 @@ public sealed class DepartureService
 	private readonly ProviderRegistry? _registry;
 	private readonly LineIndex? _lineIndex;
 
-	public DepartureService(
-		IEnumerable<IDepartureProvider> providers,
-		ProviderRegistry? registry = null,
+	public DepartureService(IEnumerable<IDepartureProvider> providers, ProviderRegistry? registry = null,
 		LineIndex? lineIndex = null)
 	{
 		ArgumentNullException.ThrowIfNull(providers);
@@ -35,8 +33,7 @@ public sealed class DepartureService
 	/// The board of the query's stop. Every board the app sees also says which lines exist, so it feeds the
 	/// line search's index (a side effect, never a request of its own).
 	/// </summary>
-	public async Task<DepartureBoard> GetDeparturesAsync(
-		DepartureQuery query,
+	public async Task<DepartureBoard> GetDeparturesAsync(DepartureQuery query,
 		CancellationToken cancellationToken = default)
 	{
 		if (Provider is not { } provider)
@@ -68,9 +65,7 @@ public sealed class DepartureService
 	/// past is asked there (timetable times; the real-time state of a departure that has gone is not kept anyway).
 	/// Null: not this case, or TRIAS has nothing to say - the provider's own answer stands.
 	/// </summary>
-	private async Task<DepartureBoard?> PastBoardAsync(
-		IDepartureProvider provider,
-		DepartureQuery query,
+	private async Task<DepartureBoard?> PastBoardAsync(IDepartureProvider provider, DepartureQuery query,
 		CancellationToken cancellationToken)
 	{
 		if (query.Time is not { } at
@@ -150,17 +145,13 @@ public sealed class DepartureService
 			? TriasProvider() ?? Provider
 			: Provider;
 
-	public Task<IReadOnlyList<RunStop>> GetRunAsync(
-		Departure departure,
-		int timeoutSeconds = 15,
+	public Task<IReadOnlyList<RunStop>> GetRunAsync(Departure departure, int timeoutSeconds = 15,
 		CancellationToken cancellationToken = default) =>
 		ProviderOf(departure) is { } provider
 			? provider.GetRunAsync(departure, timeoutSeconds, cancellationToken)
 			: Task.FromResult<IReadOnlyList<RunStop>>([]);
 
-	public Task<RunDetail> GetRunDetailAsync(
-		Departure departure,
-		int timeoutSeconds = 15,
+	public Task<RunDetail> GetRunDetailAsync(Departure departure, int timeoutSeconds = 15,
 		CancellationToken cancellationToken = default) =>
 		ProviderOf(departure) is { } provider
 			? provider.GetRunDetailAsync(departure, timeoutSeconds, cancellationToken)

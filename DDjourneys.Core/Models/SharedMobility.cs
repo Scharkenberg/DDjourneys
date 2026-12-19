@@ -25,25 +25,10 @@ public enum SharedKind
 /// <param name="EBikes">Of <paramref name="Bikes"/>, how many are electric (from vehicle_types_available).</param>
 /// <param name="AppPackage">The operator's Android app ("de.nextbike"): rental links open there.</param>
 /// <param name="CargoBikes">Of <paramref name="Bikes"/>, how many are cargo bikes.</param>
-public sealed record SharedStation(
-	string Operator,
-	string StationId,
-	string Name,
-	double Lat,
-	double Lon,
-	int Bikes,
-	int? Docks = null,
-	bool? IsRenting = null,
-	Uri? AppUri = null,
-	Uri? WebUri = null,
-	Uri? Website = null,
-	DateTimeOffset? UpdatedAt = null,
-	string OperatorId = "",
-	bool IsVirtual = false,
-	int? Capacity = null,
-	int EBikes = 0,
-	string? AppPackage = null,
-	int CargoBikes = 0)
+public sealed record SharedStation(string Operator, string StationId, string Name, double Lat, double Lon,
+	int Bikes, int? Docks = null, bool? IsRenting = null, Uri? AppUri = null, Uri? WebUri = null,
+	Uri? Website = null, DateTimeOffset? UpdatedAt = null, string OperatorId = "", bool IsVirtual = false,
+	int? Capacity = null, int EBikes = 0, string? AppPackage = null, int CargoBikes = 0)
 {
 	/// <summary>Whether the counts come from a live status (without one, 0 bikes means "unknown").</summary>
 	public bool HasStatus => IsRenting is not null || UpdatedAt is not null;
@@ -52,16 +37,6 @@ public sealed record SharedStation(
 /// <summary>A vehicle standing free (not at a station): a Lime e-bike, a MOBIbike left in the street.</summary>
 /// <param name="RangeMeters">How far its battery carries it, for electric vehicles that say.</param>
 /// <param name="AppPackage">The operator's Android app: renting opens there.</param>
-public sealed record SharedVehicle(
-	string OperatorId,
-	string Operator,
-	string Id,
-	double Lat,
-	double Lon,
-	SharedKind Kind,
-	int? RangeMeters = null,
-	Uri? AppUri = null,
-	Uri? WebUri = null,
-	Uri? Website = null,
-	string? AppPackage = null,
-	DateTimeOffset? UpdatedAt = null);
+public sealed record SharedVehicle(string OperatorId, string Operator, string Id, double Lat, double Lon,
+	SharedKind Kind, int? RangeMeters = null, Uri? AppUri = null, Uri? WebUri = null, Uri? Website = null,
+	string? AppPackage = null, DateTimeOffset? UpdatedAt = null);

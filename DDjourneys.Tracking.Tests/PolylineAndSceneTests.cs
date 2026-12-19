@@ -87,14 +87,8 @@ public sealed class PolylineAndSceneTests
 			{
 				Polygons =
 				[
-					new MapPolygon(
-						[(51.0, 13.0), (51.1, 13.0), (51.1, 13.1), (51.0, 13.1)],
-						"@Accent|#0b6e8a",
-						0.9,
-						"@Outline|#9e9e9e",
-						"10",
-						51.05,
-						13.05),
+					new MapPolygon([(51.0, 13.0), (51.1, 13.0), (51.1, 13.1), (51.0, 13.1)],
+						"@Accent|#0b6e8a", 0.9, "@Outline|#9e9e9e", "10", 51.05, 13.05),
 
 					// Two points are not an area: dropped.
 					new MapPolygon([(51.2, 13.2), (51.3, 13.3)], "#ff0000", 0.1)],

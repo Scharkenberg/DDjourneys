@@ -13,13 +13,9 @@ namespace DDjourneys.Controls;
 /// </summary>
 public sealed partial class NoticeView : ContentView
 {
-	public static readonly BindableProperty HtmlProperty =
-		BindableProperty.Create(
-			nameof(Html),
-			typeof(string),
-			typeof(NoticeView),
-			string.Empty,
-			propertyChanged: (view, _, _) => _ = ((NoticeView)view).PushHtmlAsync());
+	public static readonly BindableProperty HtmlProperty = BindableProperty.Create(nameof(Html),
+		typeof(string), typeof(NoticeView), string.Empty,
+		propertyChanged: (view, _, _) => _ = ((NoticeView)view).PushHtmlAsync());
 
 	private readonly HybridWebView _web;
 	private bool _ready;

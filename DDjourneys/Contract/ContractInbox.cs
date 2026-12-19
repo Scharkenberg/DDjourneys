@@ -34,10 +34,7 @@ public sealed class ContractInbox
 	private string? _lastFingerprint;
 	private DateTimeOffset _lastAt;
 
-	public ContractInbox(
-		ContractPlaceResolver resolver,
-		ContractSession session,
-		ContractResponder responder,
+	public ContractInbox(ContractPlaceResolver resolver, ContractSession session, ContractResponder responder,
 		TrackedJourneyNavigator navigator)
 	{
 		_resolver = resolver;
@@ -204,8 +201,7 @@ public sealed class ContractInbox
 				case ContractCommand.Live:
 					_session.End();
 
-					await ShowAsync(
-						Routes.Vehicles,
+					await ShowAsync(Routes.Vehicles,
 						new ShellNavigationQueryParameters { [Routes.Line] = request.Line! })
 						.ConfigureAwait(false);
 					break;

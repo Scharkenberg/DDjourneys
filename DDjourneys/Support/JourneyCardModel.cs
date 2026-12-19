@@ -271,12 +271,8 @@ public sealed partial class JourneyCardModel : ObservableObject
 
 	/// <summary>The feeder's compact track summary: kilometres, hills, riding time.</summary>
 	private static string BikeChipText(JourneyStrings strings, JourneyLeg leg) =>
-		string.Format(
-			CultureInfo.CurrentCulture,
-			strings.BikeSummary,
-			(leg.DistanceMeters ?? 0) / 1000.0,
-			leg.AscentMeters ?? 0,
-			leg.DescentMeters ?? 0,
+		string.Format(CultureInfo.CurrentCulture, strings.BikeSummary, (leg.DistanceMeters ?? 0) / 1000.0,
+			leg.AscentMeters ?? 0, leg.DescentMeters ?? 0,
 			Format.Duration(leg.EffectiveDeparture, leg.EffectiveArrival));
 
 	private void RebuildLocalizedValues()

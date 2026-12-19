@@ -323,14 +323,8 @@ public sealed partial class PdfPlanTiles : IPlanTiles
 
 		try
 		{
-			png = await _page.RenderPngAsync(
-				x0 / levelWidth,
-				y0 / levelHeight,
-				(x1 - x0) / levelWidth,
-				(y1 - y0) / levelHeight,
-				pixelWidth,
-				pixelHeight,
-				cancellationToken).ConfigureAwait(false);
+			png = await _page.RenderPngAsync(x0 / levelWidth, y0 / levelHeight, (x1 - x0) / levelWidth,
+				(y1 - y0) / levelHeight, pixelWidth, pixelHeight, cancellationToken).ConfigureAwait(false);
 		}
 		finally
 		{

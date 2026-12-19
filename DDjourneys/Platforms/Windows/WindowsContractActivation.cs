@@ -219,10 +219,8 @@ internal static class WindowsContractActivation
 		}
 	}
 
-	private static async Task RedirectAndExitAsync(
-		Microsoft.UI.Xaml.Application application,
-		AppInstance keyInstance,
-		AppActivationArguments args)
+	private static async Task RedirectAndExitAsync(Microsoft.UI.Xaml.Application application,
+		AppInstance keyInstance, AppActivationArguments args)
 	{
 		try
 		{

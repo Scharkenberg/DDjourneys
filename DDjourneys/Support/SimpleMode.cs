@@ -56,8 +56,7 @@ public sealed class SimpleMode : ObservableObject
 			// One change under one fade: the density goes with the text size, not after it as a second relayout.
 			string density = on ? DensityProfile.TouchId : DensityProfile.NormalId;
 
-			await Theme.SetTextSizeAsync(
-				on ? TextSizeProfile.LargestId : TextSizeProfile.NormalId,
+			await Theme.SetTextSizeAsync(on ? TextSizeProfile.LargestId : TextSizeProfile.NormalId,
 				alongside: () => Density.Set(density));
 		}
 		catch (Exception ex)

@@ -51,8 +51,7 @@ public sealed class CvdPaletteTests
 	[InlineData(ColourVisionSet.Deuteranopia, 12.0)]
 	[InlineData(ColourVisionSet.Protanopia, 12.0)]
 	[InlineData(ColourVisionSet.Tritanopia, 12.0)]
-	public void A_remap_keeps_every_pair_of_modes_distinct_under_its_deficiency(
-		ColourVisionSet set,
+	public void A_remap_keeps_every_pair_of_modes_distinct_under_its_deficiency(ColourVisionSet set,
 		double margin)
 	{
 		IReadOnlyList<Rgb> colors = ModeColorSets.ColorsOf(set);
@@ -102,8 +101,7 @@ public sealed class CvdPaletteTests
 	{
 		foreach (Rgb color in ModeColorSets.ColorsOf(set))
 		{
-			Assert.True(
-				ColourVisionMath.ContrastWithWhite(color) >= 4.5,
+			Assert.True(ColourVisionMath.ContrastWithWhite(color) >= 4.5,
 				$"{color.ToHex()} carries {ColourVisionMath.ContrastWithWhite(color):F2}:1 against white");
 		}
 	}

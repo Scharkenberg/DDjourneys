@@ -131,9 +131,7 @@ public sealed partial class JourneyViewModel
 	private Task OpenFollowedAsync() => Panes.GoToAsync(Routes.Tracked, [], this);
 
 	private void ShowTrackingError(Exception ex) =>
-		TrackingStatus =
-			string.Format(
-				CultureInfo.CurrentCulture,
-				_localization.CurrentStrings.Tracking.FollowFailed,
-				UserError.Text(ex, _settings.ShowTechnicalDetails));
+		TrackingStatus = string.Format(CultureInfo.CurrentCulture,
+			_localization.CurrentStrings.Tracking.FollowFailed,
+			UserError.Text(ex, _settings.ShowTechnicalDetails));
 }

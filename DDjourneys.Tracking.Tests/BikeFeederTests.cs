@@ -134,21 +134,18 @@ public sealed class BikeFeederTests
 		// A place without coordinates cannot be the start of a bike track.
 		Assert.False(
 			BikeFeeder.Applies(
-				Query(
-					from: Place("addr:1", "Somewhere", PlaceKind.Address),
+				Query(from: Place("addr:1", "Somewhere", PlaceKind.Address),
 					routing: new RoutingPreferences { BikeFeeder = true })));
 
 		// A stop needs no bike leg: the passenger boards there.
 		Assert.False(
 			BikeFeeder.Applies(
-				Query(
-					from: Place("33000742", "Postplatz", PlaceKind.Stop, 51.05, 13.72),
+				Query(from: Place("33000742", "Postplatz", PlaceKind.Stop, 51.05, 13.72),
 					routing: new RoutingPreferences { BikeFeeder = true })));
 
 		Assert.True(
 			BikeFeeder.Applies(
-				Query(
-					from: Place("addr:1", "Bautzner Landstra\u00dfe 1", PlaceKind.Address, 51.06, 13.79),
+				Query(from: Place("addr:1", "Bautzner Landstra\u00dfe 1", PlaceKind.Address, 51.06, 13.79),
 					routing: new RoutingPreferences { BikeFeeder = true })));
 	}
 
@@ -259,11 +256,8 @@ public sealed class BikeFeederTests
 				(lat, lon, radius, token) => Task.FromResult<IReadOnlyList<NearbyStop>>(
 					[new NearbyStop { Stop = boardingStop, DistanceMeters = 800 }]),
 				(lat, lon, toLat, toLon, token) => Task.FromResult<BikeRoute?>(Track(minutes: 10, ascent: 5)),
-				Query(
-					from: start,
-					routing: new RoutingPreferences { BikeFeeder = true },
-					mode: JourneySearchMode.Arrival,
-					time: Day.AddHours(11)),
+				Query(from: start, routing: new RoutingPreferences { BikeFeeder = true },
+					mode: JourneySearchMode.Arrival, time: Day.AddHours(11)),
 				TestContext.Current.CancellationToken);
 
 		Assert.Equal(BikeFeederOutcome.Composed, result.Outcome);
@@ -363,19 +357,11 @@ public sealed class BikeFeederTests
 			search(query, cancellationToken);
 	}
 
-	private static BikeRoute Track(int minutes, int ascent) =>
-		new(
-			1000,
-			TimeSpan.FromMinutes(minutes),
-			ascent,
-			Math.Max(0, ascent - 2),
-			[(51.06, 13.79), (51.05, 13.72)]);
+	private static BikeRoute Track(int minutes, int ascent) => new(1000, TimeSpan.FromMinutes(minutes),
+		ascent, Math.Max(0, ascent - 2), [(51.06, 13.79), (51.05, 13.72)]);
 
-	private static JourneyQuery Query(
-		Location? from = null,
-		Location? to = null,
-		RoutingPreferences? routing = null,
-		JourneySearchMode mode = JourneySearchMode.Departure,
+	private static JourneyQuery Query(Location? from = null, Location? to = null,
+		RoutingPreferences? routing = null, JourneySearchMode mode = JourneySearchMode.Departure,
 		DateTimeOffset? time = null) =>
 		new()
 		{

@@ -17,9 +17,7 @@ public static class PositionSnapping
 	/// The position snapped onto the path: the projection onto the nearest segment, clamped to that segment's
 	/// ends (a point beyond the last stop lands on it, never past it). Null when the path has no segment.
 	/// </summary>
-	public static (double Latitude, double Longitude)? Snap(
-		double latitude,
-		double longitude,
+	public static (double Latitude, double Longitude)? Snap(double latitude, double longitude,
 		IReadOnlyList<(double Latitude, double Longitude)> path)
 	{
 		ArgumentNullException.ThrowIfNull(path);

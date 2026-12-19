@@ -6,10 +6,6 @@ namespace DDjourneys.Core.Providers.Abstractions;
 public interface IStopAreaProvider
 {
 	/// <summary>Stops within <paramref name="radiusMeters"/> of a position, nearest first, at most <paramref name="limit"/>.</summary>
-	Task<IReadOnlyList<NearbyStop>> GetStopsAroundAsync(
-		double latitude,
-		double longitude,
-		int radiusMeters,
-		int limit,
-		CancellationToken cancellationToken = default);
+	Task<IReadOnlyList<NearbyStop>> GetStopsAroundAsync(double latitude, double longitude, int radiusMeters,
+		int limit, CancellationToken cancellationToken = default);
 }

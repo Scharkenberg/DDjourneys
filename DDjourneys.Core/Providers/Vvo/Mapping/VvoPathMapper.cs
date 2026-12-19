@@ -7,8 +7,7 @@ namespace DDjourneys.Core.Providers.Vvo.Mapping;
 /// </summary>
 public static class VvoPathMapper
 {
-	public static IReadOnlyList<(double Latitude, double Longitude)> MapPath(
-		VvoRoute route,
+	public static IReadOnlyList<(double Latitude, double Longitude)> MapPath(VvoRoute route,
 		VvoPartialRoute partialRoute)
 	{
 		int index = partialRoute.MapDataIndex;
@@ -68,20 +67,14 @@ public static class VvoPathMapper
 	i + 1 < values.Length;
 	i += 2)
 		{
-			if (!double.TryParse(
-				values[i],
-				System.Globalization.NumberStyles.Float,
-				System.Globalization.CultureInfo.InvariantCulture,
-				out double x))
+			if (!double.TryParse(values[i], System.Globalization.NumberStyles.Float,
+				System.Globalization.CultureInfo.InvariantCulture, out double x))
 			{
 				continue;
 			}
 
-			if (!double.TryParse(
-				values[i + 1],
-				System.Globalization.NumberStyles.Float,
-				System.Globalization.CultureInfo.InvariantCulture,
-				out double y))
+			if (!double.TryParse(values[i + 1], System.Globalization.NumberStyles.Float,
+				System.Globalization.CultureInfo.InvariantCulture, out double y))
 			{
 				continue;
 			}

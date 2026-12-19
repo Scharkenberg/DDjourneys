@@ -31,8 +31,7 @@ public sealed partial class VvoJourneyProvider :
 	}
 
 	/// <inheritdoc />
-	public async Task<JourneyResult> SearchAsync(
-		JourneyQuery query,
+	public async Task<JourneyResult> SearchAsync(JourneyQuery query,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(query);
@@ -189,11 +188,9 @@ public sealed partial class VvoJourneyProvider :
 			return Stale(stale, "the service lists no route");
 		}
 
-		IReadOnlyList<Journey> journeys =
-			VvoJourneyMapper.Map(
-				response,
-				target.Origin is { } o ? ToLocation(o) : null,
-				target.Destination is { } d ? ToLocation(d) : null);
+		IReadOnlyList<Journey> journeys = VvoJourneyMapper.Map(response,
+			target.Origin is { } o ? ToLocation(o) : null,
+			target.Destination is { } d ? ToLocation(d) : null);
 
 		int count = Math.Min(response.Routes.Count, journeys.Count);
 
@@ -257,35 +254,23 @@ public sealed partial class VvoJourneyProvider :
 	}
 
 	/// <inheritdoc />
-	public Task<JourneyResult> GetPreviousAsync(
-		JourneyQuery query,
-		Journey currentJourney,
-		int count = 5,
+	public Task<JourneyResult> GetPreviousAsync(JourneyQuery query, Journey currentJourney, int count = 5,
 		CancellationToken cancellationToken = default) =>
 		GetAdjacentAsync(query, currentJourney, previous: true, count, cancellationToken);
 
 	/// <inheritdoc />
-	public Task<JourneyResult> GetNextAsync(
-		JourneyQuery query,
-		Journey currentJourney,
-		int count = 5,
+	public Task<JourneyResult> GetNextAsync(JourneyQuery query, Journey currentJourney, int count = 5,
 		CancellationToken cancellationToken = default) =>
 		GetAdjacentAsync(query, currentJourney, previous: false, count, cancellationToken);
 
-	private async Task<JourneyResult> GetAdjacentAsync(
-		JourneyQuery query,
-		Journey currentJourney,
-		bool previous,
-		int count,
-		CancellationToken cancellationToken)
+	private async Task<JourneyResult> GetAdjacentAsync(JourneyQuery query, Journey currentJourney,
+		bool previous, int count, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(query);
 
 		ArgumentNullException.ThrowIfNull(currentJourney);
 
-		if (CheckEndpoints(
-			query.From,
-			query.To,
+		if (CheckEndpoints(query.From, query.To,
 			query.Via is { IsStation: false } ? null : query.Via) is { } unsuitable)
 		{
 			return unsuitable;
@@ -332,12 +317,8 @@ public sealed partial class VvoJourneyProvider :
 	}
 
 	/// <inheritdoc />
-	public async Task<JourneyResult> GetLegAlternativeAsync(
-		JourneyQuery query,
-		Journey journey,
-		int legIndex,
-		bool previous,
-		CancellationToken cancellationToken = default)
+	public async Task<JourneyResult> GetLegAlternativeAsync(JourneyQuery query, Journey journey, int legIndex,
+		bool previous, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(query);
 		ArgumentNullException.ThrowIfNull(journey);
@@ -397,16 +378,9 @@ public sealed partial class VvoJourneyProvider :
 			return null;
 		}
 
-		return VvoApiClient.BuildTripPdfUri(
-			journey.Id,
-			journey.Context,
-			query.From.Id!,
-			query.To.Id!,
-			query.DateTime,
-			query.SearchMode == JourneySearchMode.Arrival,
-			query.Via?.Id,
-			CreateStandardSettings(query.Routing),
-			CreateMobilitySettings(query.Routing));
+		return VvoApiClient.BuildTripPdfUri(journey.Id, journey.Context, query.From.Id!, query.To.Id!,
+			query.DateTime, query.SearchMode == JourneySearchMode.Arrival, query.Via?.Id,
+			CreateStandardSettings(query.Routing), CreateMobilitySettings(query.Routing));
 	}
 
 	// A VVO session id looks like "367417461:efa4".
@@ -414,9 +388,7 @@ public sealed partial class VvoJourneyProvider :
 	private static partial System.Text.RegularExpressions.Regex SessionShape();
 
 	/// <inheritdoc />
-	public async Task<JourneyDocument?> GetJourneyDocumentAsync(
-		JourneyQuery query,
-		Journey journey,
+	public async Task<JourneyDocument?> GetJourneyDocumentAsync(JourneyQuery query, Journey journey,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(query);
@@ -445,23 +417,13 @@ public sealed partial class VvoJourneyProvider :
 			return null;
 		}
 
-		var attempts =
-			VvoApiClient.BuildTripPdfAttempts(
-				journey.Id,
-				journey.Context,
-				query.From.Id!,
-				query.To.Id!,
-				query.DateTime,
-				query.SearchMode == JourneySearchMode.Arrival,
-				query.Via?.Id,
-				CreateStandardSettings(query.Routing),
-				CreateMobilitySettings(query.Routing));
+		var attempts = VvoApiClient.BuildTripPdfAttempts(journey.Id, journey.Context, query.From.Id!,
+			query.To.Id!, query.DateTime, query.SearchMode == JourneySearchMode.Arrival, query.Via?.Id,
+			CreateStandardSettings(query.Routing), CreateMobilitySettings(query.Routing));
 
 		byte[]? pdf =
 			await _apiClient
-				.DownloadTripPdfAsync(
-					attempts,
-					TimeSpan.FromSeconds(Math.Clamp(query.TimeoutSeconds, 5, 60)),
+				.DownloadTripPdfAsync(attempts, TimeSpan.FromSeconds(Math.Clamp(query.TimeoutSeconds, 5, 60)),
 					cancellationToken).ConfigureAwait(false);
 
 		return pdf is null ? null : new JourneyDocument(pdf, $"journey-{journey.Id}.pdf");
@@ -525,11 +487,8 @@ public sealed partial class VvoJourneyProvider :
 	/// otherwise the mapped journeys (everything offered unless <paramref name="limit"/> is given: the journey service
 	/// trims from the right end for the search mode).
 	/// </summary>
-	private static async Task<JourneyResult> TripsAsync(
-		JourneyQuery query,
-		Func<TimeSpan, Task<VvoTripResponse?>> request,
-		string what,
-		int? limit = null)
+	private static async Task<JourneyResult> TripsAsync(JourneyQuery query,
+		Func<TimeSpan, Task<VvoTripResponse?>> request, string what, int? limit = null)
 	{
 		try
 		{
@@ -663,10 +622,8 @@ public sealed partial class VvoJourneyProvider :
 					stopIndex < expectedLeg.Stops.Count;
 					stopIndex++)
 				{
-					if (!string.Equals(
-						expectedLeg.Stops[stopIndex].Station.Id,
-						actualLeg.Stops[stopIndex].Station.Id,
-						StringComparison.OrdinalIgnoreCase))
+					if (!string.Equals(expectedLeg.Stops[stopIndex].Station.Id,
+						actualLeg.Stops[stopIndex].Station.Id, StringComparison.OrdinalIgnoreCase))
 					{
 						return 0;
 					}

@@ -5,15 +5,8 @@ using DDjourneys.Core.Serialization;
 namespace DDjourneys.Core.Widgets;
 
 /// <summary>The words a card needs, localized by the caller at render time (the board may render before the app could switch languages).</summary>
-public sealed record WidgetCardStrings(
-	string Updated,
-	string Refresh,
-	string Open,
-	string SetUp,
-	string CouldNotRefresh,
-	string SetUpHint = "",
-	string InMinutes = "in {0} min",
-	string Now = "now");
+public sealed record WidgetCardStrings(string Updated, string Refresh, string Open, string SetUp,
+	string CouldNotRefresh, string SetUpHint = "", string InMinutes = "in {0} min", string Now = "now");
 
 /// <summary>The three sizes of the Widgets Board; the card is built for the one the board says.</summary>
 public enum WidgetCardSize
@@ -63,13 +56,9 @@ public static class WidgetCard
 	/// every size), and on every size one footer line - the time of the last update and the link into the app.
 	/// A tap on the card refreshes it; there are no buttons.
 	/// </summary>
-	public static WidgetCardPayload For(
-		WidgetSnapshot snapshot,
-		WidgetCardSize size,
-		WidgetCardStrings strings,
-		string? titleOverride = null,
-		Func<WidgetRow, WidgetChipImage?>? chips = null,
-		DateTimeOffset? now = null)
+	public static WidgetCardPayload For(WidgetSnapshot snapshot, WidgetCardSize size,
+		WidgetCardStrings strings, string? titleOverride = null,
+		Func<WidgetRow, WidgetChipImage?>? chips = null, DateTimeOffset? now = null)
 	{
 		ArgumentNullException.ThrowIfNull(snapshot);
 		ArgumentNullException.ThrowIfNull(strings);
@@ -151,9 +140,7 @@ public static class WidgetCard
 		}
 
 		return snapshot.UpdatedAt is { } updated
-			? string.Format(
-				CultureInfo.CurrentCulture,
-				strings.Updated,
+			? string.Format(CultureInfo.CurrentCulture, strings.Updated,
 				updated.ToLocalTime().ToString("HH:mm", CultureInfo.CurrentCulture))
 			: string.Empty;
 	}
@@ -399,14 +386,8 @@ public static class WidgetCard
 			["verb"] = verb
 		};
 
-	private static JsonObject Text(
-		string text,
-		string size = "default",
-		string weight = "default",
-		bool wrap = true,
-		string spacing = "default",
-		bool isSubtle = false,
-		string color = "default",
+	private static JsonObject Text(string text, string size = "default", string weight = "default",
+		bool wrap = true, string spacing = "default", bool isSubtle = false, string color = "default",
 		string align = "left")
 	{
 		var block =

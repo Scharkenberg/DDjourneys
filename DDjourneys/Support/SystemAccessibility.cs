@@ -38,11 +38,8 @@ public static class SystemAccessibility
 
 			scale = context.Resources?.Configuration?.FontScale ?? 1;
 
-			motion =
-				Android.Provider.Settings.Global.GetFloat(
-					context.ContentResolver,
-					Android.Provider.Settings.Global.AnimatorDurationScale,
-					1f) == 0f;
+			motion = Android.Provider.Settings.Global.GetFloat(context.ContentResolver,
+				Android.Provider.Settings.Global.AnimatorDurationScale, 1f) == 0f;
 
 			if (context.GetSystemService(Android.Content.Context.AccessibilityService)
 				is Android.Views.Accessibility.AccessibilityManager manager)

@@ -34,11 +34,8 @@ public static class FileSharing
 		global::Android.Content.Context context =
 			Platform.CurrentActivity ?? global::Android.App.Application.Context;
 
-		global::Android.Net.Uri uri =
-			AndroidX.Core.Content.FileProvider.GetUriForFile(
-				context,
-				$"{context.PackageName}.share",
-				new Java.IO.File(shared))!;
+		global::Android.Net.Uri uri = AndroidX.Core.Content.FileProvider.GetUriForFile(context,
+			$"{context.PackageName}.share", new Java.IO.File(shared))!;
 
 		var send = new global::Android.Content.Intent(global::Android.Content.Intent.ActionSend);
 		send.SetType(contentType);

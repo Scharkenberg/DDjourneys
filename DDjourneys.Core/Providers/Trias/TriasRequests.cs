@@ -36,19 +36,15 @@ internal static class TriasRequests
 	/// <summary>A DHID has three parts ("de:14612:28": stop place); more is a stop point (a platform).</summary>
 	private static bool IsStopPlace(string id) => id.Count(character => character == ':') <= 2;
 
-	private static XElement Position(double latitude, double longitude) =>
-		new(
-			T + "GeoPosition",
-			new XElement(T + "Longitude", Number(longitude)),
-			new XElement(T + "Latitude", Number(latitude)));
+	private static XElement Position(double latitude, double longitude) => new(T + "GeoPosition",
+		new XElement(T + "Longitude", Number(longitude)), new XElement(T + "Latitude", Number(latitude)));
 
 	/// <summary>The children of a location reference: a stop by id, anything else by position.</summary>
 	private static IEnumerable<XElement> LocationParts(Location place)
 	{
 		if (place.Kind == PlaceKind.Stop && !string.IsNullOrWhiteSpace(place.Id))
 		{
-			yield return new XElement(
-				T + (IsStopPlace(place.Id) ? "StopPlaceRef" : "StopPointRef"),
+			yield return new XElement(T + (IsStopPlace(place.Id) ? "StopPlaceRef" : "StopPointRef"),
 				place.Id);
 		}
 		else if (place.Latitude is { } latitude && place.Longitude is { } longitude)
@@ -91,29 +87,21 @@ internal static class TriasRequests
 		Add(ModeFilter.Ferry, "water");
 		Add(ModeFilter.HailedSharedTaxi, "taxi");
 
-		yield return new XElement(
-			T + "PtModeFilter",
-			new XElement(T + "Exclude", "false"),
+		yield return new XElement(T + "PtModeFilter", new XElement(T + "Exclude", "false"),
 			allowed.Select(mode => new XElement(T + "PtMode", mode)));
 	}
 
 	public static XDocument LocationByName(string name, PlaceKinds kinds, int limit, TriasDialect dialect) =>
 		Envelope(
-			new XElement(
-				T + "LocationInformationRequest",
+			new XElement(T + "LocationInformationRequest",
 				new XElement(T + "InitialInput", new XElement(T + "LocationName", name)),
 				Restrictions(kinds, limit, dialect)),
 			dialect);
 
-	public static XDocument LocationByPosition(
-		double latitude,
-		double longitude,
-		PlaceKinds kinds,
-		int limit,
+	public static XDocument LocationByPosition(double latitude, double longitude, PlaceKinds kinds, int limit,
 		TriasDialect dialect) =>
 		Envelope(
-			new XElement(
-				T + "LocationInformationRequest",
+			new XElement(T + "LocationInformationRequest",
 				new XElement(T + "InitialInput", Position(latitude, longitude)),
 				Restrictions(kinds, limit, dialect)),
 			dialect);
@@ -139,8 +127,7 @@ internal static class TriasRequests
 		Envelope(
 			new XElement(
 				T + "LocationInformationRequest",
-				new XElement(
-					T + "LocationRef",
+				new XElement(T + "LocationRef",
 					new XElement(T + (IsStopPlace(id) ? "StopPlaceRef" : "StopPointRef"), id)),
 				Restrictions(PlaceKinds.Stops, 1, dialect)),
 			dialect);
@@ -260,8 +247,7 @@ internal static class TriasRequests
 
 		// TripPolicyGroup: NumberOfResults, ..., InterchangeLimit, AlgorithmType
 		parameters.Add(
-			new XElement(
-				T + "NumberOfResults",
+			new XElement(T + "NumberOfResults",
 				Math.Clamp(query.MaxResults, 1, 10).ToString(CultureInfo.InvariantCulture)));
 
 		// A positive integer in the schema: "no transfers" cannot be asked for, the provider filters those out.
@@ -305,8 +291,7 @@ internal static class TriasRequests
 		if (dialect.HasMobilityAdditions && routing.Passenger != PassengerCategory.Adult)
 		{
 			parameters.Add(
-				new XElement(
-					T + "FaresParam",
+				new XElement(T + "FaresParam",
 					new XElement(T + "PassengerCategory", routing.Passenger.ToString())));
 		}
 
@@ -315,11 +300,8 @@ internal static class TriasRequests
 
 	public static XDocument StopEvents(DepartureQuery query, TriasDialect dialect)
 	{
-		var location =
-			new XElement(
-				T + "Location",
-				LocationRef(query.Stop),
-				new XElement(T + "DepArrTime", Stamp(query.Time ?? DateTimeOffset.Now)));
+		var location = new XElement(T + "Location", LocationRef(query.Stop),
+			new XElement(T + "DepArrTime", Stamp(query.Time ?? DateTimeOffset.Now)));
 
 		var parameters = new XElement(T + "Params");
 
@@ -344,11 +326,8 @@ internal static class TriasRequests
 	/// </summary>
 	public static XDocument TripInfo(string journeyRef, string operatingDayRef, TriasDialect dialect)
 	{
-		var request =
-			new XElement(
-				T + "TripInfoRequest",
-				new XElement(T + "JourneyRef", journeyRef),
-				new XElement(T + "OperatingDayRef", operatingDayRef));
+		var request = new XElement(T + "TripInfoRequest", new XElement(T + "JourneyRef", journeyRef),
+			new XElement(T + "OperatingDayRef", operatingDayRef));
 
 		var parameters = new XElement(T + "Params");
 

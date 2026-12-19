@@ -41,19 +41,13 @@ internal sealed class SchutzengelApi
 	private volatile string? _token;
 
 	internal SchutzengelApi(HttpClient http)
-		: this(
-			http,
-			static _ => Task.FromResult<string?>(null),
-			static (_, _) => Task.CompletedTask,
+		: this(http, static _ => Task.FromResult<string?>(null), static (_, _) => Task.CompletedTask,
 			static () => { })
 	{
 	}
 
-	internal SchutzengelApi(
-		HttpClient http,
-		Func<CancellationToken, Task<string?>> loadToken,
-		Func<string, CancellationToken, Task> saveToken,
-		Action removeToken)
+	internal SchutzengelApi(HttpClient http, Func<CancellationToken, Task<string?>> loadToken,
+		Func<string, CancellationToken, Task> saveToken, Action removeToken)
 	{
 		_http = http ?? throw new ArgumentNullException(nameof(http));
 		_loadToken = loadToken ?? throw new ArgumentNullException(nameof(loadToken));
@@ -140,13 +134,8 @@ internal sealed class SchutzengelApi
 
 	/// <summary>The stored raw connection and polyline of one plan.</summary>
 	public Task<JsonDocument> GetPlanAsync(string planId, CancellationToken cancellationToken) =>
-		SendJsonAsync(
-			HttpMethod.Get,
-			$"planRawData?plan_id={Uri.EscapeDataString(planId)}",
-			null,
-			cancellationToken,
-			planId: planId,
-			dataVersion: "1");
+		SendJsonAsync(HttpMethod.Get, $"planRawData?plan_id={Uri.EscapeDataString(planId)}", null,
+			cancellationToken, planId: planId, dataVersion: "1");
 
 	public Task<JsonDocument> ActivateAsync(string planId, CancellationToken cancellationToken) =>
 		SendJsonAsync(HttpMethod.Post, "activatePlan", Wire.Single("plan_id", planId), cancellationToken);
@@ -158,9 +147,7 @@ internal sealed class SchutzengelApi
 	/// The reference client posts the complete options object as <c>newOptions</c>
 	/// next to the plan id; the id alone changes nothing.
 	/// </summary>
-	public Task<JsonDocument> SetOptionsAsync(
-		string planId,
-		SchutzengelOptions options,
+	public Task<JsonDocument> SetOptionsAsync(string planId, SchutzengelOptions options,
 		CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(options);
@@ -185,36 +172,20 @@ internal sealed class SchutzengelApi
 	// ----- Trips -----
 
 	/// <summary>Status 201 means "unchanged since <paramref name="dataVersion"/>"; the body is then empty.</summary>
-	public Task<SchutzengelResponse> FetchRealtimeAsync(
-		string tripId,
-		string? dataVersion,
-		int? notificationCount,
-		CancellationToken cancellationToken) =>
-		SendAsync(
-			HttpMethod.Get,
-			"planRealtime" + TripQuery(tripId, dataVersion, notificationCount),
-			null,
-			cancellationToken,
-			tripId: tripId,
-			dataVersion: dataVersion,
+	public Task<SchutzengelResponse> FetchRealtimeAsync(string tripId, string? dataVersion,
+		int? notificationCount, CancellationToken cancellationToken) => SendAsync(HttpMethod.Get,
+			"planRealtime" + TripQuery(tripId, dataVersion, notificationCount), null, cancellationToken,
+			tripId: tripId, dataVersion: dataVersion,
 			notificationCount: notificationCount?.ToString(CultureInfo.InvariantCulture));
 
 	/// <summary>
 	/// Status 204 means "no new notifications". The service answers 404 (an HTML page) for a trip it keeps no
 	/// notifications for: that is an answer, returned like any other, not an exception per poll.
 	/// </summary>
-	public Task<SchutzengelResponse> FetchNotificationsAsync(
-		string tripId,
-		string? dataVersion,
-		int? notificationCount,
-		CancellationToken cancellationToken) =>
-		SendAsync(
-			HttpMethod.Get,
-			"notifications" + TripQuery(tripId, dataVersion, notificationCount),
-			null,
-			cancellationToken,
-			tripId: tripId,
-			dataVersion: dataVersion,
+	public Task<SchutzengelResponse> FetchNotificationsAsync(string tripId, string? dataVersion,
+		int? notificationCount, CancellationToken cancellationToken) => SendAsync(HttpMethod.Get,
+			"notifications" + TripQuery(tripId, dataVersion, notificationCount), null, cancellationToken,
+			tripId: tripId, dataVersion: dataVersion,
 			notificationCount: notificationCount?.ToString(CultureInfo.InvariantCulture),
 			answer: HttpStatusCode.NotFound);
 
@@ -242,22 +213,16 @@ internal sealed class SchutzengelApi
 	public Task<JsonDocument> GetRealtimeAsync(string tripId, CancellationToken cancellationToken) =>
 		GetRealtimeAsync(tripId, null, null, cancellationToken);
 
-	public async Task<JsonDocument> GetRealtimeAsync(
-		string tripId,
-		string? dataVersion,
-		int? notificationCount,
-		CancellationToken cancellationToken) =>
+	public async Task<JsonDocument> GetRealtimeAsync(string tripId, string? dataVersion,
+		int? notificationCount, CancellationToken cancellationToken) =>
 		(await FetchRealtimeAsync(tripId, dataVersion, notificationCount, cancellationToken)
 			.ConfigureAwait(false)).Json;
 
 	public Task<JsonDocument> GetNotificationsAsync(string tripId, CancellationToken cancellationToken) =>
 		GetNotificationsAsync(tripId, null, null, cancellationToken);
 
-	public async Task<JsonDocument> GetNotificationsAsync(
-		string tripId,
-		string? dataVersion,
-		int? notificationCount,
-		CancellationToken cancellationToken) =>
+	public async Task<JsonDocument> GetNotificationsAsync(string tripId, string? dataVersion,
+		int? notificationCount, CancellationToken cancellationToken) =>
 		(await FetchNotificationsAsync(tripId, dataVersion, notificationCount, cancellationToken)
 			.ConfigureAwait(false)).Json;
 
@@ -296,9 +261,7 @@ internal sealed class SchutzengelApi
 
 		if ((int)status is < 200 or > 299)
 		{
-			throw new HttpRequestException(
-				$"Schutzengel account creation HTTP {(int)status}: {body}",
-				null,
+			throw new HttpRequestException($"Schutzengel account creation HTTP {(int)status}: {body}", null,
 				status);
 		}
 
@@ -312,44 +275,27 @@ internal sealed class SchutzengelApi
 		return token;
 	}
 
-	private async Task<JsonDocument> SendJsonAsync(
-		HttpMethod method,
-		string path,
-		string? body,
-		CancellationToken cancellationToken,
-		string? planId = null,
-		string? tripId = null,
-		string? dataVersion = null,
-		string? notificationCount = null)
+	private async Task<JsonDocument> SendJsonAsync(HttpMethod method, string path, string? body,
+		CancellationToken cancellationToken, string? planId = null, string? tripId = null,
+		string? dataVersion = null, string? notificationCount = null)
 	{
-		SchutzengelResponse response =
-			await SendAsync(
-				method, path, body, cancellationToken,
-				planId, tripId, dataVersion, notificationCount).ConfigureAwait(false);
+		SchutzengelResponse response = await SendAsync(method, path, body, cancellationToken,
+			planId, tripId, dataVersion, notificationCount).ConfigureAwait(false);
 
 		return response.Json;
 	}
 
-	private async Task<SchutzengelResponse> SendAsync(
-		HttpMethod method,
-		string path,
-		string? body,
-		CancellationToken cancellationToken,
-		string? planId = null,
-		string? tripId = null,
-		string? dataVersion = null,
-		string? notificationCount = null,
-		HttpStatusCode? answer = null)
+	private async Task<SchutzengelResponse> SendAsync(HttpMethod method, string path, string? body,
+		CancellationToken cancellationToken, string? planId = null, string? tripId = null,
+		string? dataVersion = null, string? notificationCount = null, HttpStatusCode? answer = null)
 	{
 		await EnsureAuthenticatedAsync(cancellationToken).ConfigureAwait(false);
 
 		string token = _token
 			?? throw new InvalidOperationException("Schutzengel account has not been initialized.");
 
-		(HttpStatusCode Status, string Text) result =
-			await SendAuthenticatedAsync(
-				method, path, body, token,
-				planId, tripId, dataVersion, notificationCount, cancellationToken).ConfigureAwait(false);
+		(HttpStatusCode Status, string Text) result = await SendAuthenticatedAsync(method, path, body, token,
+			planId, tripId, dataVersion, notificationCount, cancellationToken).ConfigureAwait(false);
 
 		if (result.Status == HttpStatusCode.Unauthorized)
 		{
@@ -360,10 +306,8 @@ internal sealed class SchutzengelApi
 
 			await Task.Delay(TimeSpan.FromMilliseconds(800), cancellationToken).ConfigureAwait(false);
 
-			result =
-				await SendAuthenticatedAsync(
-					method, path, body, token,
-					planId, tripId, dataVersion, notificationCount, cancellationToken).ConfigureAwait(false);
+			result = await SendAuthenticatedAsync(method, path, body, token,
+				planId, tripId, dataVersion, notificationCount, cancellationToken).ConfigureAwait(false);
 		}
 
 		if (result.Status == HttpStatusCode.Unauthorized)
@@ -376,10 +320,8 @@ internal sealed class SchutzengelApi
 				?? throw new InvalidOperationException(
 					"Schutzengel authentication recovery did not produce a token.");
 
-			result =
-				await SendAuthenticatedAsync(
-					method, path, body, retryToken,
-					planId, tripId, dataVersion, notificationCount, cancellationToken).ConfigureAwait(false);
+			result = await SendAuthenticatedAsync(method, path, body, retryToken,
+				planId, tripId, dataVersion, notificationCount, cancellationToken).ConfigureAwait(false);
 		}
 
 		if ((int)result.Status is < 200 or >= 300 && result.Status != answer)
@@ -425,8 +367,7 @@ internal sealed class SchutzengelApi
 	private static JsonDocument AsString(string text) =>
 		JsonDocument.Parse(JsonValue.Create(text)!.ToJsonString());
 
-	private async Task RefreshAfterAuthenticationFailureAsync(
-		string failedToken,
+	private async Task RefreshAfterAuthenticationFailureAsync(string failedToken,
 		CancellationToken cancellationToken)
 	{
 		await AuthenticationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -466,16 +407,9 @@ internal sealed class SchutzengelApi
 		}
 	}
 
-	private async Task<(HttpStatusCode Status, string Text)> SendAuthenticatedAsync(
-		HttpMethod method,
-		string path,
-		string? body,
-		string token,
-		string? planId,
-		string? tripId,
-		string? dataVersion,
-		string? notificationCount,
-		CancellationToken cancellationToken)
+	private async Task<(HttpStatusCode Status, string Text)> SendAuthenticatedAsync(HttpMethod method,
+		string path, string? body, string token, string? planId, string? tripId, string? dataVersion,
+		string? notificationCount, CancellationToken cancellationToken)
 	{
 		using HttpRequestMessage request = CreateRequest(method, path);
 

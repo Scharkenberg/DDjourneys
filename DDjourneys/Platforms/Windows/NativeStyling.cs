@@ -26,10 +26,8 @@ internal static class NativeStyling
 		"TextControlBorderThemeThickness",
 		"TextControlBorderThemeThicknessFocused"];
 
-	public static void Install() =>
-		EntryHandler.Mapper.AppendToMapping(
-			"DDjourneysNoNativeFrame",
-			(handler, _) => RemoveFrame(handler.PlatformView));
+	public static void Install() => EntryHandler.Mapper.AppendToMapping("DDjourneysNoNativeFrame",
+		(handler, _) => RemoveFrame(handler.PlatformView));
 
 	private static void RemoveFrame(TextBox? box)
 	{

@@ -27,10 +27,8 @@ public sealed partial class DeparturesViewModel
 
 		try
 		{
-			IReadOnlyList<StopAccessibility> entries =
-				await _openData.GetStopAccessibilityAsync(
-					stop,
-					timeout: TimeSpan.FromSeconds(_settings.TimeoutSeconds));
+			IReadOnlyList<StopAccessibility> entries = await _openData.GetStopAccessibilityAsync(stop,
+				timeout: TimeSpan.FromSeconds(_settings.TimeoutSeconds));
 
 			if (!ReferenceEquals(Stop, stop) || IsDisposed)
 			{
@@ -90,11 +88,8 @@ public sealed partial class DeparturesViewModel
 
 		try
 		{
-			IReadOnlyList<ServicePoint> points =
-				await _openData.GetServicePointsAsync(
-					center.Latitude,
-					center.Longitude,
-					timeout: TimeSpan.FromSeconds(_settings.TimeoutSeconds));
+			IReadOnlyList<ServicePoint> points = await _openData.GetServicePointsAsync(center.Latitude,
+				center.Longitude, timeout: TimeSpan.FromSeconds(_settings.TimeoutSeconds));
 
 			if (IsDisposed || !ReferenceEquals(Stop, forStop))
 			{
@@ -132,8 +127,7 @@ public sealed partial class DeparturesViewModel
 	{
 		try
 		{
-			await MapScenes.OpenAsync(
-				MapScenes.FromStops(null, (Location[])[], (ServicePoint[])[row.Point]),
+			await MapScenes.OpenAsync(MapScenes.FromStops(null, (Location[])[], (ServicePoint[])[row.Point]),
 				row.Name);
 		}
 		catch (Exception ex)
@@ -150,9 +144,7 @@ public sealed partial class DeparturesViewModel
 
 			bool shown =
 				await MapScenes.OpenAsync(
-					MapScenes.FromStops(
-						Stop,
-						Nearby.Select(row => row.Stop),
+					MapScenes.FromStops(Stop, Nearby.Select(row => row.Stop),
 						ShowServicePoints ? ServicePoints.Select(row => row.Point) : []),
 					Stop?.Name ?? strings.MapStopTitle);
 
@@ -197,12 +189,8 @@ public sealed partial class DeparturesViewModel
 				if (!cts.IsCancellationRequested && ReferenceEquals(Stop, stop))
 				{
 					ZoneText =
-						zone is null
-							? null
-							: string.Format(
-								CultureInfo.CurrentCulture,
-								_localization.CurrentStrings.Departures.TariffZone,
-								zone);
+						zone is null ? null : string.Format(CultureInfo.CurrentCulture,
+								_localization.CurrentStrings.Departures.TariffZone, zone);
 				}
 			}
 		}

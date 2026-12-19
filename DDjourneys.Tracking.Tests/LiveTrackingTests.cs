@@ -36,8 +36,7 @@ public sealed class LiveTrackingTests
 		Assert.True(ride.IsCurrent);
 		Assert.False(ride.IsWalk);
 		Assert.Equal("11", ride.Line);
-		Assert.Equal(
-			[TrackedStopState.Passed, TrackedStopState.Current, TrackedStopState.Next],
+		Assert.Equal([TrackedStopState.Passed, TrackedStopState.Current, TrackedStopState.Next],
 			ride.Stops.Select(stop => stop.State));
 
 		Assert.All(trip.Segments.Skip(1), segment => Assert.False(segment.IsCurrent || segment.IsPassed));

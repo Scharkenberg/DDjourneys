@@ -12,10 +12,7 @@ namespace DDjourneys.Tracking.Schutzengel;
 /// </summary>
 internal static class SchutzengelNodeMapper
 {
-	internal static JsonObject NodeObject(
-		VvoStop stop,
-		JourneyLeg leg,
-		int stopIndex,
+	internal static JsonObject NodeObject(VvoStop stop, JourneyLeg leg, int stopIndex,
 		DateTimeOffset serverTime)
 	{
 		Station? station = FindStation(leg, stop, stopIndex);

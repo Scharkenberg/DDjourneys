@@ -21,14 +21,8 @@ internal static class SchutzengelLiveContent
 	/// line while the journey is still going. No line that counts stops or minutes: it changed the content at
 	/// every stop and every minute, and each change is a notification update.
 	/// </summary>
-	public static LiveJourneyContent Create(
-		string planId,
-		TripSnapshot snapshot,
-		TrackingPhase phase,
-		string? notice,
-		DateTimeOffset now,
-		TrackingStrings strings,
-		string? disruptionLine = null)
+	public static LiveJourneyContent Create(string planId, TripSnapshot snapshot, TrackingPhase phase,
+		string? notice, DateTimeOffset now, TrackingStrings strings, string? disruptionLine = null)
 	{
 		ArgumentNullException.ThrowIfNull(snapshot);
 		ArgumentNullException.ThrowIfNull(strings);
@@ -39,9 +33,7 @@ internal static class SchutzengelLiveContent
 
 		string? delay =
 			snapshot.Delay >= TimeSpan.FromMinutes(1)
-				? string.Format(
-					CultureInfo.CurrentCulture,
-					strings.NotifDelay,
+				? string.Format(CultureInfo.CurrentCulture, strings.NotifDelay,
 					(int)Math.Round(snapshot.Delay.TotalMinutes))
 				: null;
 
@@ -71,10 +63,8 @@ internal static class SchutzengelLiveContent
 				title = strings.NotifRiskTitle;
 				text =
 					snapshot.Risk is { } risk
-						? string.Format(
-							CultureInfo.CurrentCulture,
-							risk.Missed ? strings.NotifMissedText : strings.NotifTightText,
-							risk.Station)
+						? string.Format(CultureInfo.CurrentCulture,
+							risk.Missed ? strings.NotifMissedText : strings.NotifTightText, risk.Station)
 						: string.IsNullOrWhiteSpace(notice) ? route : notice;
 				shortText = "!";
 				position = snapshot.EpisodeStartPosition;
@@ -104,11 +94,8 @@ internal static class SchutzengelLiveContent
 				// Walks say from when until when; a walk to a ride adds where and when to board.
 				string? walkTimes =
 					walks && snapshot.EpisodeStart is { } walkStart && snapshot.EpisodeEnd is { } walkEnd
-						? string.Format(
-							CultureInfo.CurrentCulture,
-							strings.NotifWalkFromUntil,
-							Format.TimeOrDash(walkStart.Effective),
-							Format.TimeOrDash(walkEnd.Effective))
+						? string.Format(CultureInfo.CurrentCulture, strings.NotifWalkFromUntil,
+							Format.TimeOrDash(walkStart.Effective), Format.TimeOrDash(walkEnd.Effective))
 						: null;
 
 				text =
@@ -125,8 +112,7 @@ internal static class SchutzengelLiveContent
 				// The status chip of a live update: where to board next, when the service names a platform.
 				shortText =
 					ride is { From.Platform: { Length: > 0 } platform }
-						? string.Format(
-							CultureInfo.CurrentCulture,
+						? string.Format(CultureInfo.CurrentCulture,
 							ride.From.PlatformIsTrack ? strings.CourseTrack : strings.CoursePlatform,
 							platform)
 						: null;
@@ -143,9 +129,7 @@ internal static class SchutzengelLiveContent
 						: route;
 				text =
 					snapshot.EpisodeEnd is { Name.Length: > 0 } end
-						? string.Format(
-							CultureInfo.CurrentCulture,
-							strings.NotifGetOff,
+						? string.Format(CultureInfo.CurrentCulture, strings.NotifGetOff,
 							WithPlatform(end.Name, end.Platform, end.PlatformIsTrack, strings),
 							Format.TimeOrDash(end.Effective))
 						: route;
@@ -155,11 +139,8 @@ internal static class SchutzengelLiveContent
 				break;
 
 			default:
-				title =
-					string.Format(
-						CultureInfo.CurrentCulture,
-						strings.NotifStartsAt,
-						Format.TimeOrDash(snapshot.Start));
+				title = string.Format(CultureInfo.CurrentCulture, strings.NotifStartsAt,
+					Format.TimeOrDash(snapshot.Start));
 				text = route;
 				when = snapshot.Start;
 				break;
@@ -177,19 +158,8 @@ internal static class SchutzengelLiveContent
 		int[] segments = [.. snapshot.SegmentLengths.Select(length => Math.Max(1, length))];
 		int total = segments.Sum();
 
-		return new LiveJourneyContent(
-			planId,
-			title,
-			text,
-			delay,
-			shortText,
-			segments,
-			snapshot.SegmentIndividual,
-			Math.Clamp(position, 0, total),
-			phase,
-			ongoing,
-			when,
-			positionAt);
+		return new LiveJourneyContent(planId, title, text, delay, shortText, segments,
+			snapshot.SegmentIndividual, Math.Clamp(position, 0, total), phase, ongoing, when, positionAt);
 	}
 
 	/// <summary>Content for the service notification while journeys wait for their start.</summary>
@@ -200,14 +170,9 @@ internal static class SchutzengelLiveContent
 
 		return new LiveJourneyContent(
 			journey.PlanId,
-			string.Format(
-				CultureInfo.CurrentCulture,
-				strings.NotifStartsAt,
+			string.Format(CultureInfo.CurrentCulture, strings.NotifStartsAt,
 				Format.TimeOrDash(journey.Departure)),
-			string.Format(
-				CultureInfo.CurrentCulture,
-				strings.NotifRoute,
-				journey.Origin,
+			string.Format(CultureInfo.CurrentCulture, strings.NotifRoute, journey.Origin,
 				journey.Destination),
 			null,
 			null,
@@ -228,10 +193,7 @@ internal static class SchutzengelLiveContent
 		return new LiveJourneyContent(
 			journey.PlanId,
 			strings.SectionPaused,
-			string.Format(
-				CultureInfo.CurrentCulture,
-				strings.NotifRoute,
-				journey.Origin,
+			string.Format(CultureInfo.CurrentCulture, strings.NotifRoute, journey.Origin,
 				journey.Destination),
 			journey.Departure is { } departure
 				? string.Format(CultureInfo.CurrentCulture, strings.NotifStartsAt, Format.TimeOrDash(departure))
@@ -244,26 +206,14 @@ internal static class SchutzengelLiveContent
 			false);
 	}
 
-	public static LiveJourneyContent Monitoring(TrackingStrings strings) =>
-		new(
-			string.Empty,
-			strings.NotifMonitoring,
-			string.Empty,
-			null,
-			null,
-			[],
-			[],
-			0,
-			TrackingPhase.Planned,
-			true);
+	public static LiveJourneyContent Monitoring(TrackingStrings strings) => new(string.Empty,
+		strings.NotifMonitoring, string.Empty, null, null, [], [], 0, TrackingPhase.Planned, true);
 
 	private static string Boarding(TripEpisode ride, TrackingStrings strings)
 	{
 		string line = ride.MotName is { Length: > 0 } name ? name : ride.From.Name;
 
-		return string.Format(
-			CultureInfo.CurrentCulture,
-			strings.NotifBoard,
+		return string.Format(CultureInfo.CurrentCulture, strings.NotifBoard,
 			WithPlatform(line, ride.From.Platform, ride.From.PlatformIsTrack, strings),
 			Format.TimeOrDash(ride.From.Effective));
 	}

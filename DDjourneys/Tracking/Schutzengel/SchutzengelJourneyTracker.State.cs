@@ -241,15 +241,11 @@ internal sealed partial class SchutzengelJourneyTracker
 
 	private static TripWalks? ToTripWalks(FollowedWalk? walk) =>
 		walk is { IsEmpty: false }
-			? new TripWalks(
-				walk.LeadSeconds, walk.From, walk.FromLatitude, walk.FromLongitude,
+			? new TripWalks(walk.LeadSeconds, walk.From, walk.FromLatitude, walk.FromLongitude,
 				walk.TrailSeconds, walk.To, walk.ToLatitude, walk.ToLongitude)
 			: null;
 
-	private WatchedJourney Evaluate(
-		WatchEntry entry,
-		DateTimeOffset now,
-		TrackingStrings strings,
+	private WatchedJourney Evaluate(WatchEntry entry, DateTimeOffset now, TrackingStrings strings,
 		PendingEffects effects)
 	{
 		SchutzengelPlanInfo info = entry.Info;
@@ -388,32 +384,17 @@ internal sealed partial class SchutzengelJourneyTracker
 				.Select(item => new WatchedNotice(item.Time, item.Text, item.Severity != SchutzengelNoticeSeverity.Information))]);
 	}
 
-	private void RaiseTransitions(
-		WatchEntry entry,
-		WatchStatus status,
-		TrackingPhase phase,
-		TripSnapshot snapshot,
-		SchutzengelNotice? latest,
-		DateTimeOffset? start,
-		DateTimeOffset now,
-		TrackingStrings strings,
-		PendingEffects effects)
+	private void RaiseTransitions(WatchEntry entry, WatchStatus status, TrackingPhase phase,
+		TripSnapshot snapshot, SchutzengelNotice? latest, DateTimeOffset? start, DateTimeOffset now,
+		TrackingStrings strings, PendingEffects effects)
 	{
 		string planId = entry.Info.PlanId;
 		SchutzengelOptions options = entry.Info.Options;
 		bool alertable = status is WatchStatus.Planned or WatchStatus.Active;
 		bool problemAlerted = false;
 
-		LiveJourneyState State(string? message) =>
-			new(
-				planId,
-				phase,
-				snapshot.LegIndex,
-				snapshot.LegCount,
-				snapshot.PlannedArrival,
-				snapshot.Arrival,
-				message,
-				now);
+		LiveJourneyState State(string? message) => new(planId, phase, snapshot.LegIndex, snapshot.LegCount,
+			snapshot.PlannedArrival, snapshot.Arrival, message, now);
 
 		// New notices since the last look. The first load only seeds the counter.
 		if (entry.NoticesLoaded)
@@ -466,21 +447,15 @@ internal sealed partial class SchutzengelJourneyTracker
 		{
 			if (options.StartActive)
 			{
-				string text =
-					string.Format(
-						CultureInfo.CurrentCulture,
-						strings.NotifStartAlertText,
-						entry.Summary?.Origin ?? snapshot.Origin,
-						entry.Summary?.Destination ?? snapshot.Destination,
-						DDjourneys.Support.Format.TimeOrDash(start));
+				string text = string.Format(CultureInfo.CurrentCulture, strings.NotifStartAlertText,
+					entry.Summary?.Origin ?? snapshot.Origin,
+					entry.Summary?.Destination ?? snapshot.Destination,
+					DDjourneys.Support.Format.TimeOrDash(start));
 
 				effects.Actions.Add(
 					() => _surface.ShowAlert(
-						new JourneyAlert(
-						planId,
-						JourneyAlertKind.Start,
-						strings.NotifStartAlertTitle,
-						text)));
+						new JourneyAlert(planId, JourneyAlertKind.Start, strings.NotifStartAlertTitle,
+							text)));
 			}
 
 			effects.Events.Add(new JourneyTrackingEvent(JourneyTrackingEventKind.Started, State(null)));
@@ -505,23 +480,15 @@ internal sealed partial class SchutzengelJourneyTracker
 		{
 			entry.GetOffAlertedEpisode = snapshot.EpisodeIndex;
 
-			string alighting =
-				string.Format(
-					CultureInfo.CurrentCulture,
-					strings.NotifGetOff,
-					end.Name,
-					DDjourneys.Support.Format.TimeOrDash(end.Effective));
+			string alighting = string.Format(CultureInfo.CurrentCulture, strings.NotifGetOff, end.Name,
+				DDjourneys.Support.Format.TimeOrDash(end.Effective));
 
 			bool gentle = _getOffAlarmSound is { } sound ? !sound() : false;
 
 			effects.Actions.Add(
 				() => _surface.ShowAlert(
-					new JourneyAlert(
-					planId,
-					JourneyAlertKind.GetOff,
-					strings.NotifGetOffAlertTitle,
-					alighting,
-					gentle)));
+					new JourneyAlert(planId, JourneyAlertKind.GetOff, strings.NotifGetOffAlertTitle,
+						alighting, gentle)));
 		}
 
 		if (phase == entry.LastPhase)
@@ -535,21 +502,16 @@ internal sealed partial class SchutzengelJourneyTracker
 				{
 					string text =
 						snapshot.Risk is { } risk
-							? string.Format(
-								CultureInfo.CurrentCulture,
-								risk.Missed ? strings.NotifMissedText : strings.NotifTightText,
-								risk.Station)
+							? string.Format(CultureInfo.CurrentCulture,
+								risk.Missed ? strings.NotifMissedText : strings.NotifTightText, risk.Station)
 							: latest?.Text ?? string.Empty;
 
 					if (options.Problem && !problemAlerted)
 					{
 						effects.Actions.Add(
 							() => _surface.ShowAlert(
-								new JourneyAlert(
-								planId,
-								JourneyAlertKind.Problem,
-								strings.NotifRiskTitle,
-								text)));
+								new JourneyAlert(planId, JourneyAlertKind.Problem, strings.NotifRiskTitle,
+									text)));
 					}
 
 					effects.Events.Add(new JourneyTrackingEvent(JourneyTrackingEventKind.RiskChanged, State(text)));
@@ -567,11 +529,8 @@ internal sealed partial class SchutzengelJourneyTracker
 
 				effects.Actions.Add(
 					() => _surface.ShowAlert(
-						new JourneyAlert(
-						planId,
-						JourneyAlertKind.Arrived,
-						strings.NotifArrivedTitle,
-						destination)));
+						new JourneyAlert(planId, JourneyAlertKind.Arrived, strings.NotifArrivedTitle,
+							destination)));
 
 				effects.Events.Add(new JourneyTrackingEvent(JourneyTrackingEventKind.Arrived, State(destination)));
 				break;
@@ -585,15 +544,9 @@ internal sealed partial class SchutzengelJourneyTracker
 	}
 
 	/// <summary>Decides what the single live presentation shows (or that it should go away).</summary>
-	private void ScheduleLiveNotification(
-		WatchEntry? focus,
-		WatchedJourney? focusView,
-		WatchedJourney? waiting,
-		WatchedJourney? paused,
-		bool run,
-		DateTimeOffset now,
-		TrackingStrings strings,
-		PendingEffects effects)
+	private void ScheduleLiveNotification(WatchEntry? focus, WatchedJourney? focusView,
+		WatchedJourney? waiting, WatchedJourney? paused, bool run, DateTimeOffset now,
+		TrackingStrings strings, PendingEffects effects)
 	{
 		LiveJourneyContent? content = null;
 
@@ -691,12 +644,8 @@ internal sealed partial class SchutzengelJourneyTracker
 	/// The paused journey a surface keeps in view when nothing else is shown: the preferred one, else the
 	/// one departing first. Long-finished journeys are not worth a notification.
 	/// </summary>
-	private WatchedJourney? ChoosePaused(
-		IReadOnlyList<WatchedJourney> views,
-		WatchEntry? focus,
-		WatchedJourney? waiting,
-		bool run,
-		DateTimeOffset now)
+	private WatchedJourney? ChoosePaused(IReadOnlyList<WatchedJourney> views, WatchEntry? focus,
+		WatchedJourney? waiting, bool run, DateTimeOffset now)
 	{
 		if (focus is not null || waiting is not null || run || !_surface.ShowsPaused)
 		{

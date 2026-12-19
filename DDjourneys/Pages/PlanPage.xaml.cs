@@ -60,11 +60,8 @@ public partial class PlanPage : PanePage, IQueryAttributable
 		ToStop.Tapped += (_, _) => ToTapped(ToStop, new TappedEventArgs(null));
 		ViaStop.Tapped += (_, _) => vm.PickViaCommand.Execute(null);
 
-		vm.ShowError = message =>
-			DisplayAlertAsync(
-				_localization.CurrentStrings.Common.SomethingWentWrong,
-				message,
-				_localization.CurrentStrings.Common.Ok);
+		vm.ShowError = message => DisplayAlertAsync(_localization.CurrentStrings.Common.SomethingWentWrong,
+			message, _localization.CurrentStrings.Common.Ok);
 
 		// B4: the watched-lines banner leads to the disruptions page (beside this page in a wide window).
 		vm.OpenWatchedDisruptions = () => NavigateAsync(Routes.Disruptions, []);
@@ -263,9 +260,7 @@ public partial class PlanPage : PanePage, IQueryAttributable
 		{
 			DiagnosticLog.Write($"Navigation to '{route}' failed:\n{ex}");
 
-			await DisplayAlertAsync(
-				_localization.CurrentStrings.Common.NavigationError,
-				UserError.Text(ex),
+			await DisplayAlertAsync(_localization.CurrentStrings.Common.NavigationError, UserError.Text(ex),
 				_localization.CurrentStrings.Common.Ok);
 		}
 	}

@@ -12,13 +12,8 @@ namespace DDjourneys.Tracking.Schutzengel;
 /// </summary>
 internal static class SchutzengelTransitionMapper
 {
-	internal static IReadOnlyList<JsonObject> BuildTransitions(
-		VvoRoute route,
-		Journey journey,
-		int legIndex,
-		int nextLegIndex,
-		int rawIndex,
-		int? nextRawIndex)
+	internal static IReadOnlyList<JsonObject> BuildTransitions(VvoRoute route, Journey journey, int legIndex,
+		int nextLegIndex, int rawIndex, int? nextRawIndex)
 	{
 		List<VvoPartialRoute> transferParts = [];
 

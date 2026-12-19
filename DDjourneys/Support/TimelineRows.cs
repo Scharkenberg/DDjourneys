@@ -173,12 +173,8 @@ public sealed partial class LegRow : TimelineRow
 	public bool HasActions => CanShowLive || CanSwapRide;
 
 	/// <summary>The line is a plain number, so its vehicles can be looked up on the live page.</summary>
-	public bool CanShowLive =>
-		int.TryParse(
-			LineText.Trim(),
-			System.Globalization.NumberStyles.None,
-			System.Globalization.CultureInfo.InvariantCulture,
-			out _);
+	public bool CanShowLive => int.TryParse(LineText.Trim(), System.Globalization.NumberStyles.None,
+		System.Globalization.CultureInfo.InvariantCulture, out _);
 
 	public string LineNumber => LineText.Trim();
 
@@ -205,10 +201,8 @@ public sealed partial class LegRow : TimelineRow
 	public string StopsText =>
 		IsExpanded ? LocalizationService.Current.CurrentStrings.Journey.HideStops : Intermediates.Count == 1
 				? LocalizationService.Current.CurrentStrings.Journey.OneStop
-				: string.Format(
-					System.Globalization.CultureInfo.CurrentCulture,
-					LocalizationService.Current.CurrentStrings.Journey.MultipleStops,
-					Intermediates.Count);
+				: string.Format(System.Globalization.CultureInfo.CurrentCulture,
+					LocalizationService.Current.CurrentStrings.Journey.MultipleStops, Intermediates.Count);
 
 	/// <summary>Filled triangle: pointing down when collapsed, up when expanded.</summary>
 	public double ChevronRotation => IsExpanded ? 180 : 0;
@@ -411,11 +405,7 @@ public static class TimelineRowFactory
 				&& !WalkStaysInStop(items, 0, accessWalk))
 			{
 				rows.Add(
-					EndpointStop(
-						start.Name,
-						PlaceOf(start),
-						journey.Departure,
-						Colors.Transparent,
+					EndpointStop(start.Name, PlaceOf(start), journey.Departure, Colors.Transparent,
 						WalkColor()));
 			}
 		}
@@ -449,8 +439,7 @@ public static class TimelineRowFactory
 					if (options.ShowWalking)
 					{
 						string walkTime =
-							Format.Duration(
-								walk.EffectiveDeparture ?? walk.Leg.EffectiveDeparture,
+							Format.Duration(walk.EffectiveDeparture ?? walk.Leg.EffectiveDeparture,
 								walk.EffectiveArrival ?? walk.Leg.EffectiveArrival);
 
 						JourneyStrings strings = LocalizationService.Current.CurrentStrings.Journey;
@@ -463,11 +452,8 @@ public static class TimelineRowFactory
 						string? platforms =
 							insideStop
 								&& options.ShowPlatforms
-								? PlatformPair(
-									walk.Leg.DeparturePlatform,
-									walk.Leg.DeparturePlatformKind,
-									walk.Leg.ArrivalPlatform,
-									walk.Leg.ArrivalPlatformKind)
+								? PlatformPair(walk.Leg.DeparturePlatform, walk.Leg.DeparturePlatformKind,
+									walk.Leg.ArrivalPlatform, walk.Leg.ArrivalPlatformKind)
 								: null;
 
 						rows.Add(
@@ -517,11 +503,7 @@ public static class TimelineRowFactory
 			&& !WalkStaysInStop(items, items.Count - 1, egressWalk))
 		{
 			rows.Add(
-				EndpointStop(
-					egressWalk.At.Name,
-					PlaceOf(egressWalk.At),
-					journey.Arrival,
-					WalkColor(),
+				EndpointStop(egressWalk.At.Name, PlaceOf(egressWalk.At), journey.Arrival, WalkColor(),
 					Colors.Transparent));
 		}
 
@@ -533,12 +515,8 @@ public static class TimelineRowFactory
 		return rows;
 	}
 
-	private static void AddRide(
-		List<TimelineRow> rows,
-		IReadOnlyList<TimelineItem> items,
-		int i,
-		JourneyLeg leg,
-		TimelineOptions options)
+	private static void AddRide(List<TimelineRow> rows, IReadOnlyList<TimelineItem> items, int i,
+		JourneyLeg leg, TimelineOptions options)
 	{
 		Color color = ModeColors.For(leg.Mode);
 
@@ -584,10 +562,8 @@ public static class TimelineRowFactory
 						: $"\u2192 {leg.Line!.Destination}",
 				DurationText = Format.Duration(leg.EffectiveDeparture, leg.EffectiveArrival),
 				FeaturesText = Features(leg.Vehicle?.Accessibility),
-				OperatingText =
-					OperatingDaysText.Describe(
-						leg.OperatingDays,
-						LocalizationService.Current.CurrentStrings.Extras),
+				OperatingText = OperatingDaysText.Describe(leg.OperatingDays,
+					LocalizationService.Current.CurrentStrings.Extras),
 				Occupancy = legOccupancy,
 				OccupancyText = occupancyText,
 				IsCancelled = leg.IsCancelled,
@@ -668,14 +644,8 @@ public static class TimelineRowFactory
 	}
 
 	/// <summary>The stop row where a ride starts (<paramref name="departing"/>) or ends.</summary>
-	private static StopRow RideStop(
-		JourneyLeg leg,
-		bool departing,
-		Color color,
-		Color railTop,
-		Color railBottom,
-		TimelineOptions options,
-		JourneyStrings strings)
+	private static StopRow RideStop(JourneyLeg leg, bool departing, Color color, Color railTop,
+		Color railBottom, TimelineOptions options, JourneyStrings strings)
 	{
 		DateTimeOffset? time = departing ? leg.EffectiveDeparture : leg.EffectiveArrival;
 		TimeSpan? delayBy = departing ? leg.DepartureDelay : leg.ArrivalDelay;
@@ -710,12 +680,8 @@ public static class TimelineRowFactory
 		};
 	}
 
-	private static void AddBoundary(
-		List<TimelineRow> rows,
-		IReadOnlyList<TimelineItem> items,
-		int i,
-		BoundaryItem boundary,
-		TimelineOptions options)
+	private static void AddBoundary(List<TimelineRow> rows, IReadOnlyList<TimelineItem> items, int i,
+		BoundaryItem boundary, TimelineOptions options)
 	{
 		bool ridesAround =
 			i > 0 && i + 1 < items.Count && items[i - 1] is RideItem && items[i + 1] is RideItem;
@@ -747,10 +713,7 @@ public static class TimelineRowFactory
 				JoinText(
 					from.To.Name == to.From.Name ? null : $"{strings.ContinueFrom} {continueName}",
 					options.ShowPlatforms
-						? PlatformPair(
-							from.ArrivalPlatform,
-							from.ArrivalPlatformKind,
-							to.DeparturePlatform,
+						? PlatformPair(from.ArrivalPlatform, from.ArrivalPlatformKind, to.DeparturePlatform,
 							to.DeparturePlatformKind)
 						: null);
 
@@ -843,8 +806,7 @@ public static class TimelineRowFactory
 					RailTop = WalkColor(),
 					RailBottom = WalkColor(),
 					Description =
-						JoinText(
-							$"{walkText ?? strings.Walk} {strings.To} {StopLabel.Compose(to.From)}",
+						JoinText($"{walkText ?? strings.Walk} {strings.To} {StopLabel.Compose(to.From)}",
 							risk)!
 				});
 			}
@@ -901,9 +863,7 @@ public static class TimelineRowFactory
 	/// A walk before the first / after the last vehicle that begins or ends at the very stop the
 	/// vehicle uses (only the platform changes), so there is no separate point to draw.
 	/// </summary>
-	private static bool WalkStaysInStop(
-		IReadOnlyList<TimelineItem> items,
-		int index,
+	private static bool WalkStaysInStop(IReadOnlyList<TimelineItem> items, int index,
 		BoundaryItem boundary) =>
 		index == 0
 			? boundary.Origin is { } origin
@@ -916,13 +876,8 @@ public static class TimelineRowFactory
 	private static bool ShowsWalk(BoundaryItem boundary, TimelineOptions options) =>
 		options.ShowWalking && boundary.WalkTime is { } walk && walk > TimeSpan.Zero;
 
-	private static StopRow EndpointStop(
-		string name,
-		string? place,
-		DateTimeOffset? time,
-		Color top,
-		Color bottom,
-		string? platform = null) =>
+	private static StopRow EndpointStop(string name, string? place, DateTimeOffset? time, Color top,
+		Color bottom, string? platform = null) =>
 		new()
 		{
 			Place = place,
@@ -1043,14 +998,9 @@ public static class TimelineRowFactory
 	{
 		JourneyStrings strings = LocalizationService.Current.CurrentStrings.Journey;
 
-		string summary =
-			string.Format(
-				System.Globalization.CultureInfo.CurrentCulture,
-				strings.BikeSummary,
-				(leg.DistanceMeters ?? 0) / 1000.0,
-				leg.AscentMeters ?? 0,
-				leg.DescentMeters ?? 0,
-				Format.Duration(leg.EffectiveDeparture, leg.EffectiveArrival));
+		string summary = string.Format(System.Globalization.CultureInfo.CurrentCulture, strings.BikeSummary,
+			(leg.DistanceMeters ?? 0) / 1000.0, leg.AscentMeters ?? 0, leg.DescentMeters ?? 0,
+			Format.Duration(leg.EffectiveDeparture, leg.EffectiveArrival));
 
 		return
 			new WalkRow
@@ -1098,10 +1048,7 @@ public static class TimelineRowFactory
 				StringComparison.OrdinalIgnoreCase) ? platform : $"{label} {platform}";
 	}
 
-	private static string? PlatformPair(
-		string? arrival,
-		PlatformKind arrivalKind,
-		string? departure,
+	private static string? PlatformPair(string? arrival, PlatformKind arrivalKind, string? departure,
 		PlatformKind departureKind)
 	{
 		if (string.IsNullOrWhiteSpace(arrival) && string.IsNullOrWhiteSpace(departure))

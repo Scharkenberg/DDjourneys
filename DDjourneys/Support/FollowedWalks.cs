@@ -10,15 +10,8 @@ namespace DDjourneys.Support;
 /// is followed and dropped when it no longer is, and added to the live progress as footpaths (see <c>TripTimeline.SetWalks</c>).
 /// JSON by hand (no reflection).
 /// </summary>
-public sealed record FollowedWalk(
-	int LeadSeconds,
-	string? From,
-	double? FromLatitude,
-	double? FromLongitude,
-	int TrailSeconds,
-	string? To,
-	double? ToLatitude,
-	double? ToLongitude)
+public sealed record FollowedWalk(int LeadSeconds, string? From, double? FromLatitude, double? FromLongitude,
+	int TrailSeconds, string? To, double? ToLatitude, double? ToLongitude)
 {
 	public bool IsEmpty => LeadSeconds <= 0 && TrailSeconds <= 0;
 
@@ -63,15 +56,8 @@ public sealed record FollowedWalk(
 		Station? origin = journey.Origin ?? journey.From;
 		Station? destination = journey.Destination ?? journey.To;
 
-		return new FollowedWalk(
-			(int)Math.Round(lead),
-			origin?.Name,
-			origin?.Latitude,
-			origin?.Longitude,
-			(int)Math.Round(trail),
-			destination?.Name,
-			destination?.Latitude,
-			destination?.Longitude);
+		return new FollowedWalk((int)Math.Round(lead), origin?.Name, origin?.Latitude, origin?.Longitude,
+			(int)Math.Round(trail), destination?.Name, destination?.Latitude, destination?.Longitude);
 	}
 }
 
@@ -102,15 +88,10 @@ public static class FollowedWalks
 		try
 		{
 			return Store.Get(planId) is JsonObject item
-				? new FollowedWalk(
-					item["Lead"]?.GetValue<int>() ?? 0,
-					item["From"]?.GetValue<string>(),
-					item["FromLat"]?.GetValue<double>(),
-					item["FromLon"]?.GetValue<double>(),
-					item["Trail"]?.GetValue<int>() ?? 0,
-					item["To"]?.GetValue<string>(),
-					item["ToLat"]?.GetValue<double>(),
-					item["ToLon"]?.GetValue<double>())
+				? new FollowedWalk(item["Lead"]?.GetValue<int>() ?? 0, item["From"]?.GetValue<string>(),
+					item["FromLat"]?.GetValue<double>(), item["FromLon"]?.GetValue<double>(),
+					item["Trail"]?.GetValue<int>() ?? 0, item["To"]?.GetValue<string>(),
+					item["ToLat"]?.GetValue<double>(), item["ToLon"]?.GetValue<double>())
 				: null;
 		}
 		catch (Exception ex)

@@ -36,9 +36,7 @@ public static class VvoCoordinateConverter
 	/// Converts a WGS84 point to GK4 (the form the PointFinder coordinate query takes).
 	/// </summary>
 	/// <returns>False when the point is not finite or lies outside zone 4 (the result would be meaningless).</returns>
-	public static bool TryToGk4(
-		double latitude,
-		double longitude,
+	public static bool TryToGk4(double latitude, double longitude,
 		out (double Easting, double Northing) result)
 	{
 		result = default;
@@ -69,9 +67,7 @@ public static class VvoCoordinateConverter
 	/// magnitude anyway, so a swapped pair does not produce a point in the wrong place.
 	/// </summary>
 	/// <returns>False when the fields are empty, "0" or not a plausible GK4 point.</returns>
-	public static bool TryFromPointFields(
-		string? first,
-		string? second,
+	public static bool TryFromPointFields(string? first, string? second,
 		out (double Latitude, double Longitude) result)
 	{
 		result = default;

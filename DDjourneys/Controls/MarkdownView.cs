@@ -11,13 +11,9 @@ namespace DDjourneys.Controls;
 /// </summary>
 public sealed partial class MarkdownView : ContentView
 {
-	public static readonly BindableProperty MarkdownProperty =
-		BindableProperty.Create(
-			nameof(Markdown),
-			typeof(string),
-			typeof(MarkdownView),
-			string.Empty,
-			propertyChanged: (view, _, value) => ((MarkdownView)view).Render((string?)value));
+	public static readonly BindableProperty MarkdownProperty = BindableProperty.Create(nameof(Markdown),
+		typeof(string), typeof(MarkdownView), string.Empty,
+		propertyChanged: (view, _, value) => ((MarkdownView)view).Render((string?)value));
 
 	private readonly VerticalStackLayout _body =
 		new()

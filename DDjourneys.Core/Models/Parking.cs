@@ -6,13 +6,7 @@ namespace DDjourneys.Core.Models;
 /// <param name="Total">Spaces in total, when known; 0 means nothing is known.</param>
 /// <param name="Free">Spaces free right now, when known.</param>
 /// <param name="LiveAt">When the counts were taken; null means the counts are not trustworthy (shown without numbers).</param>
-public sealed record ParkingSite(
-	string Id,
-	string Name,
-	double Lat,
-	double Lon,
-	int Total,
-	int Free,
+public sealed record ParkingSite(string Id, string Name, double Lat, double Lon, int Total, int Free,
 	DateTimeOffset? LiveAt = null)
 {
 	/// <summary>Whether the counts are live: a site without a live count shows its place, not numbers.</summary>

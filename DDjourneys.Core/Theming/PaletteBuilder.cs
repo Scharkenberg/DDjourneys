@@ -1,19 +1,8 @@
 namespace DDjourneys.Core.Theming;
 
 /// <summary>The twelve colours of one theme (same keys the app's resource dictionary uses).</summary>
-public sealed record PaletteColors(
-	Rgb Bg,
-	Rgb Surface,
-	Rgb Raised,
-	Rgb Outline,
-	Rgb Ink,
-	Rgb InkMuted,
-	Rgb Accent,
-	Rgb OnAccent,
-	Rgb AccentSoft,
-	Rgb OnTime,
-	Rgb Delay,
-	Rgb Cancelled);
+public sealed record PaletteColors(Rgb Bg, Rgb Surface, Rgb Raised, Rgb Outline, Rgb Ink, Rgb InkMuted,
+	Rgb Accent, Rgb OnAccent, Rgb AccentSoft, Rgb OnTime, Rgb Delay, Rgb Cancelled);
 
 /// <summary>
 /// Derives a complete palette from one accent colour (e.g. the system accent).
@@ -85,10 +74,8 @@ public static class PaletteBuilder
 		Rgb accent = EnsureLegible(seed, bg, surface, dark);
 		Rgb onAccent = Rgb.Contrast(accent, Rgb.White) >= Rgb.Contrast(accent, Rgb.Black) ? Rgb.White : Rgb.Black;
 
-		return new PaletteColors(
-			bg, surface, raised, outline, n.Ink, n.InkMuted,
-			accent, onAccent, SoftTint(raised, accent, n.Ink, dark),
-			n.OnTime, n.Delay, n.Cancelled);
+		return new PaletteColors(bg, surface, raised, outline, n.Ink, n.InkMuted,
+			accent, onAccent, SoftTint(raised, accent, n.Ink, dark), n.OnTime, n.Delay, n.Cancelled);
 	}
 
 	private static Rgb EnsureLegible(Rgb seed, Rgb bg, Rgb surface, bool dark)
@@ -124,11 +111,9 @@ public static class PaletteBuilder
 	private sealed record Neutrals(
 		Rgb Bg, Rgb Surface, Rgb Raised, Rgb Outline, Rgb Ink, Rgb InkMuted, Rgb OnTime, Rgb Delay, Rgb Cancelled)
 	{
-		public Neutrals(
-			string bg, string surface, string raised, string outline, string ink, string muted,
+		public Neutrals(string bg, string surface, string raised, string outline, string ink, string muted,
 			string onTime, string delay, string cancelled)
-			: this(
-				Rgb.Parse(bg), Rgb.Parse(surface), Rgb.Parse(raised), Rgb.Parse(outline),
+			: this(Rgb.Parse(bg), Rgb.Parse(surface), Rgb.Parse(raised), Rgb.Parse(outline),
 				Rgb.Parse(ink), Rgb.Parse(muted), Rgb.Parse(onTime), Rgb.Parse(delay), Rgb.Parse(cancelled))
 		{
 		}

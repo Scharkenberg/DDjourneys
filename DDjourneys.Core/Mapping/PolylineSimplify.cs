@@ -88,12 +88,8 @@ public static class PolylineSimplify
 			: (List<(double Latitude, double Longitude)>)[.. simplified, simplified[0]];
 	}
 
-	private static void Mark(
-		IReadOnlyList<(double Latitude, double Longitude)> points,
-		int first,
-		int last,
-		double toleranceSquared,
-		bool[] keep)
+	private static void Mark(IReadOnlyList<(double Latitude, double Longitude)> points, int first, int last,
+		double toleranceSquared, bool[] keep)
 	{
 		if (last - first < 2)
 		{

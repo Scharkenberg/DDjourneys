@@ -13,12 +13,8 @@ namespace DDjourneys.Support.Widgets;
 /// (<see cref="ProviderRegistry.Override"/>). The device position comes from the platform's last known one;
 /// a widget cannot ask for a fresh fix in the background.
 /// </summary>
-public sealed class WidgetLoader(
-	JourneyService journeys,
-	DepartureService departures,
-	LocationService locations,
-	NetworkService network,
-	ProviderRegistry providers)
+public sealed class WidgetLoader(JourneyService journeys, DepartureService departures,
+	LocationService locations, NetworkService network, ProviderRegistry providers)
 {
 	private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
@@ -32,9 +28,7 @@ public sealed class WidgetLoader(
 	/// <param name="config">The widget's settings.</param>
 	/// <param name="fitting">The rows the widget's size shows (used when the settings say "as many as fit").</param>
 	/// <param name="locate">The device position when one is known (nearby widgets and "my location").</param>
-	public async Task<WidgetSnapshot> LoadAsync(
-		WidgetConfig config,
-		int fitting,
+	public async Task<WidgetSnapshot> LoadAsync(WidgetConfig config, int fitting,
 		Func<(double Latitude, double Longitude, DateTimeOffset At)?> locate,
 		CancellationToken cancellationToken)
 	{
@@ -62,11 +56,8 @@ public sealed class WidgetLoader(
 
 	// ---------- Route ----------
 
-	private async Task<WidgetSnapshot> RouteAsync(
-		WidgetConfig config,
-		int wanted,
-		Func<(double Latitude, double Longitude, DateTimeOffset At)?> locate,
-		WidgetStrings strings,
+	private async Task<WidgetSnapshot> RouteAsync(WidgetConfig config, int wanted,
+		Func<(double Latitude, double Longitude, DateTimeOffset At)?> locate, WidgetStrings strings,
 		CancellationToken cancellationToken)
 	{
 		IUiStrings all = LocalizationService.Current.CurrentStrings;
@@ -127,8 +118,7 @@ public sealed class WidgetLoader(
 		place is { IsHere: true } ? strings.Here : place?.Place?.Name ?? string.Empty;
 
 	/// <summary>A chosen place as it is; "my location" as the stop nearest to the last known position.</summary>
-	private async Task<Location?> ResolveAsync(
-		WidgetPlace? place,
+	private async Task<Location?> ResolveAsync(WidgetPlace? place,
 		Func<(double Latitude, double Longitude, DateTimeOffset At)?> locate,
 		CancellationToken cancellationToken)
 	{
@@ -157,12 +147,8 @@ public sealed class WidgetLoader(
 
 	// ---------- Departures and arrivals of one stop ----------
 
-	private async Task<WidgetSnapshot> BoardAsync(
-		WidgetConfig config,
-		int wanted,
-		bool arrival,
-		WidgetStrings strings,
-		CancellationToken cancellationToken)
+	private async Task<WidgetSnapshot> BoardAsync(WidgetConfig config, int wanted, bool arrival,
+		WidgetStrings strings, CancellationToken cancellationToken)
 	{
 		IUiStrings all = LocalizationService.Current.CurrentStrings;
 
@@ -174,16 +160,9 @@ public sealed class WidgetLoader(
 			};
 		}
 
-		IReadOnlyList<Departure> list =
-			await NearbyBoards.NextOfAsync(
-				departures,
-				stop,
-				arrival,
-				wanted + NearbyBoards.Spare,
-				config.LineFilter,
-				config.Modes,
-				(int)Timeout.TotalSeconds,
-				cancellationToken).ConfigureAwait(false);
+		IReadOnlyList<Departure> list = await NearbyBoards.NextOfAsync(departures, stop, arrival,
+			wanted + NearbyBoards.Spare, config.LineFilter, config.Modes, (int)Timeout.TotalSeconds,
+			cancellationToken).ConfigureAwait(false);
 
 			// The same cache the departures page reads (B7): a widget's successful board pass keeps this stop
 			// answering offline. A failed pass keeps the widget's own snapshot, as before.
@@ -205,13 +184,9 @@ public sealed class WidgetLoader(
 
 	// ---------- Around the device ----------
 
-	private async Task<WidgetSnapshot> NearbyAsync(
-		WidgetConfig config,
-		int wanted,
-		Func<(double Latitude, double Longitude, DateTimeOffset At)?> locate,
-		WidgetStrings strings,
-		bool withDepartures,
-		CancellationToken cancellationToken)
+	private async Task<WidgetSnapshot> NearbyAsync(WidgetConfig config, int wanted,
+		Func<(double Latitude, double Longitude, DateTimeOffset At)?> locate, WidgetStrings strings,
+		bool withDepartures, CancellationToken cancellationToken)
 	{
 		IUiStrings all = LocalizationService.Current.CurrentStrings;
 
@@ -252,16 +227,10 @@ public sealed class WidgetLoader(
 		// The nearest stops, each with its next departures (a few at a time: the provider is polite to its own servers).
 		NearbyStop[] chosen = [.. stops.Take(config.StopCount)];
 
-		IReadOnlyList<Departure>[] boards =
-			await NearbyBoards.LoadAsync(
-				departures,
-				(List<Location>)[.. chosen.Select(stop => stop.Stop)],
-				arrival: false,
-				config.PerStop,
-				config.LineFilter,
-				config.Modes,
-				(int)Timeout.TotalSeconds,
-				cancellationToken).ConfigureAwait(false);
+		IReadOnlyList<Departure>[] boards = await NearbyBoards.LoadAsync(departures,
+			(List<Location>)[.. chosen.Select(stop => stop.Stop)], arrival: false, config.PerStop,
+			config.LineFilter, config.Modes, (int)Timeout.TotalSeconds,
+			cancellationToken).ConfigureAwait(false);
 
 		List<WidgetRow> rows = [];
 
@@ -286,11 +255,8 @@ public sealed class WidgetLoader(
 	}
 
 	/// <summary>The provider's own nearby list where it has one, else the stop search around the position.</summary>
-	private async Task<IReadOnlyList<NearbyStop>> StopsAroundAsync(
-		double latitude,
-		double longitude,
-		int radius,
-		CancellationToken cancellationToken)
+	private async Task<IReadOnlyList<NearbyStop>> StopsAroundAsync(double latitude, double longitude,
+		int radius, CancellationToken cancellationToken)
 	{
 		IReadOnlyList<NearbyStop> found =
 			await network.GetNearbyStopsAsync(latitude, longitude, radius, cancellationToken)

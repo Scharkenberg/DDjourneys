@@ -198,10 +198,8 @@ public sealed class CoreFoundationsTests
 	[Fact]
 	public async Task When_every_provider_is_empty_the_result_is_an_empty_success()
 	{
-		JourneyResult result =
-			await Search(
-				new FakeProvider("alpha", JourneyResult.Success([])),
-				new FakeProvider("beta", JourneyResult.Success([])));
+		JourneyResult result = await Search(new FakeProvider("alpha", JourneyResult.Success([])),
+			new FakeProvider("beta", JourneyResult.Success([])));
 
 		Assert.Equal(JourneyOutcome.Empty, result.Outcome);
 		Assert.True(result.IsSuccessful);
@@ -309,8 +307,7 @@ public sealed class CoreFoundationsTests
 		public ProviderInfo Info { get; } =
 			new(providerId, providerId, providerId, "Test", "Test", ProviderCapabilities.Journeys);
 
-		public Task<JourneyResult> SearchAsync(
-			JourneyQuery query,
+		public Task<JourneyResult> SearchAsync(JourneyQuery query,
 			CancellationToken cancellationToken = default)
 		{
 			Calls++;
@@ -321,8 +318,7 @@ public sealed class CoreFoundationsTests
 
 	private sealed class StubHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
 	{
-		protected override Task<HttpResponseMessage> SendAsync(
-			HttpRequestMessage request,
+		protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
 			CancellationToken cancellationToken) => Task.FromResult(respond(request));
 	}
 }

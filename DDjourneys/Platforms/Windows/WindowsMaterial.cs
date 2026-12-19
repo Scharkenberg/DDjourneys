@@ -251,9 +251,6 @@ internal static class WindowsMaterial
 	}
 
 	private static WinColor ToWin(Microsoft.Maui.Graphics.Color color, float? alpha = null) =>
-		WinColor.FromArgb(
-			(byte)Math.Round((alpha ?? color.Alpha) * 255),
-			(byte)Math.Round(color.Red * 255),
-			(byte)Math.Round(color.Green * 255),
-			(byte)Math.Round(color.Blue * 255));
+		WinColor.FromArgb((byte)Math.Round((alpha ?? color.Alpha) * 255), (byte)Math.Round(color.Red * 255),
+			(byte)Math.Round(color.Green * 255), (byte)Math.Round(color.Blue * 255));
 }

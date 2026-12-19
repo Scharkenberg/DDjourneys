@@ -369,11 +369,8 @@ public sealed class SchutzengelTrackerContractTests
 		using var notifications =
 			await api.GetNotificationsAsync("trip 9", TestContext.Current.CancellationToken);
 
-		using var options =
-			await api.SetOptionsAsync(
-				"plan-9",
-				SchutzengelOptions.Default,
-				TestContext.Current.CancellationToken);
+		using var options = await api.SetOptionsAsync("plan-9", SchutzengelOptions.Default,
+			TestContext.Current.CancellationToken);
 
 		using var activated = await api.ActivateAsync("plan-9", TestContext.Current.CancellationToken);
 
@@ -442,8 +439,7 @@ public sealed class SchutzengelTrackerContractTests
 			HttpRequestMessage,
 			HttpResponseMessage> _responseFactory = responseFactory;
 
-		protected override async Task<HttpResponseMessage> SendAsync(
-			HttpRequestMessage request,
+		protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
 			CancellationToken cancellationToken)
 		{
 			Requests.Add(

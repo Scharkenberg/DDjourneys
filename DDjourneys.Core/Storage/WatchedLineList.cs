@@ -34,11 +34,8 @@ public static class WatchedLineList
 					&& LineCourseService.SameLine(line.Name, name));
 
 	/// <summary>The list with this line watched or forgotten (the same-line rule applies); never null.</summary>
-	public static IReadOnlyList<WatchedLine> With(
-		IReadOnlyList<WatchedLine> lines,
-		string providerId,
-		string name,
-		bool watched)
+	public static IReadOnlyList<WatchedLine> With(IReadOnlyList<WatchedLine> lines, string providerId,
+		string name, bool watched)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(providerId);
 		ArgumentException.ThrowIfNullOrWhiteSpace(name);

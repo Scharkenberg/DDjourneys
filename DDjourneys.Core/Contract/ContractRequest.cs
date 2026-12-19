@@ -67,13 +67,8 @@ public sealed record ContractRequest
 }
 
 /// <summary>Why a request was refused, with whatever could still be read to reply to the caller.</summary>
-public sealed record ContractFailure(
-	ContractErrorCode Code,
-	string Message,
-	string? Parameter = null,
-	ContractCommand? Command = null,
-	string? Reference = null,
-	ContractCallbacks? Callbacks = null);
+public sealed record ContractFailure(ContractErrorCode Code, string Message, string? Parameter = null,
+	ContractCommand? Command = null, string? Reference = null, ContractCallbacks? Callbacks = null);
 
 /// <summary>Outcome of parsing: exactly one of <see cref="Request"/> and <see cref="Failure"/> is set.</summary>
 public sealed class ContractParseResult

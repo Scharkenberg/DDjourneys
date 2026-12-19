@@ -468,14 +468,8 @@ public sealed class PlaceStore
 	// so the model can evolve without invalidating stored data.
 	// ProviderId is optional: entries written before it existed have none (see ToLocation).
 	// Property names stay PascalCase, as the first releases wrote them.
-	private sealed record Entry(
-		string? Id,
-		string Name,
-		string? Place,
-		double? Latitude,
-		double? Longitude,
-		string? ProviderId = null,
-		string? Kind = null);
+	private sealed record Entry(string? Id, string Name, string? Place, double? Latitude, double? Longitude,
+		string? ProviderId = null, string? Kind = null);
 
 	/// <summary>Stored shape of a connection: the two endpoints, nothing else.</summary>
 	private sealed record RouteEntry(Entry? From, Entry? To);
@@ -519,14 +513,9 @@ public sealed class PlaceStore
 			return null;
 		}
 
-		return new Entry(
-			StoredJson.String(element, "Id"),
-			name,
-			StoredJson.String(element, "Place"),
-			StoredJson.Number(element, "Latitude"),
-			StoredJson.Number(element, "Longitude"),
-			StoredJson.String(element, "ProviderId"),
-			StoredJson.String(element, "Kind"));
+		return new Entry(StoredJson.String(element, "Id"), name, StoredJson.String(element, "Place"),
+			StoredJson.Number(element, "Latitude"), StoredJson.Number(element, "Longitude"),
+			StoredJson.String(element, "ProviderId"), StoredJson.String(element, "Kind"));
 	}
 
 	private static RouteEntry? ParseRoute(JsonElement element)
@@ -570,21 +559,12 @@ public sealed class PlaceStore
 		[.. LoadList(RoutesKey, ParseRoute)
 			.Select(entry => new RoutePair(ToLocation(entry.From!), ToLocation(entry.To!))).Take(MaxRoutes)];
 
-	private void SaveRoutes() =>
-		SaveList(
-			RoutesKey,
-			_routes.Select(route => new RouteEntry(ToEntry(route.From), ToEntry(route.To))),
-			RouteNode);
+	private void SaveRoutes() => SaveList(RoutesKey,
+		_routes.Select(route => new RouteEntry(ToEntry(route.From), ToEntry(route.To))), RouteNode);
 
-	private static Entry ToEntry(Location place) =>
-		new(
-			place.Id,
-			place.Name,
-			place.Place,
-			place.Latitude,
-			place.Longitude,
-			string.IsNullOrWhiteSpace(place.ProviderId) ? null : place.ProviderId,
-			place.Kind == PlaceKind.Stop ? null : place.Kind.ToString());
+	private static Entry ToEntry(Location place) => new(place.Id, place.Name, place.Place, place.Latitude,
+		place.Longitude, string.IsNullOrWhiteSpace(place.ProviderId) ? null : place.ProviderId,
+		place.Kind == PlaceKind.Stop ? null : place.Kind.ToString());
 
 	/// <summary>
 	/// Before provider ids existed the app only spoke to VVO, so a stored stop without a provider

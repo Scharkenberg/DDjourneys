@@ -13,9 +13,7 @@ namespace DDjourneys.Core.Services;
 /// that matches is used - never a price for a different connection - and nothing is borrowed from the
 /// provider the journey came from, or when the journey already carries fares.
 /// </summary>
-public sealed class FareBorrower(
-	JourneyService journeys,
-	LocationService locations,
+public sealed class FareBorrower(JourneyService journeys, LocationService locations,
 	ProviderRegistry providers)
 {
 	/// <summary>The planned start of the first ride may differ by this much between the interfaces.</summary>
@@ -33,9 +31,7 @@ public sealed class FareBorrower(
 	}
 
 	/// <summary>The tickets of the same connection from the VVO WebAPI; empty when it cannot be told or found.</summary>
-	public async Task<IReadOnlyList<JourneyFare>> BorrowAsync(
-		Journey journey,
-		JourneyQuery? asked = null,
+	public async Task<IReadOnlyList<JourneyFare>> BorrowAsync(Journey journey, JourneyQuery? asked = null,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(journey);
@@ -131,11 +127,9 @@ public sealed class FareBorrower(
 	{
 		bool station = source.IsStation;
 
-		IReadOnlyList<Location> found =
-			await locations.SearchAsync(
-				source.Name,
-				kinds: station ? PlaceKinds.Stops : PlaceKinds.All,
-				cancellationToken: cancellationToken).ConfigureAwait(false);
+		IReadOnlyList<Location> found = await locations.SearchAsync(source.Name,
+			kinds: station ? PlaceKinds.Stops : PlaceKinds.All,
+			cancellationToken: cancellationToken).ConfigureAwait(false);
 
 		List<Location> fitting = [.. found.Where(place => !station || place.IsStation)];
 

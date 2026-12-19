@@ -24,10 +24,8 @@ public sealed class OpenDataService
 
 	private readonly TtlCache<IReadOnlyList<ServicePoint>> _servicePoints = new(TimeSpan.FromMinutes(10), 32);
 
-	public async Task<IReadOnlyList<StopAccessibility>> GetStopAccessibilityAsync(
-		Location stop,
-		TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default)
+	public async Task<IReadOnlyList<StopAccessibility>> GetStopAccessibilityAsync(Location stop,
+		TimeSpan? timeout = null, CancellationToken cancellationToken = default)
 	{
 		if (_provider is not { } provider)
 		{
@@ -52,12 +50,8 @@ public sealed class OpenDataService
 		return found;
 	}
 
-	public async Task<IReadOnlyList<ServicePoint>> GetServicePointsAsync(
-		double latitude,
-		double longitude,
-		int radiusMeters = 3000,
-		TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default)
+	public async Task<IReadOnlyList<ServicePoint>> GetServicePointsAsync(double latitude, double longitude,
+		int radiusMeters = 3000, TimeSpan? timeout = null, CancellationToken cancellationToken = default)
 	{
 		if (_provider is not { } provider)
 		{

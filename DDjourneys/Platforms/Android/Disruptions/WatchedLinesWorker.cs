@@ -18,8 +18,7 @@ namespace DDjourneys.Platforms.Android.Disruptions;
 /// is its baseline, not news). Failures propagate, so WorkManager retries with its own backoff. Scheduled
 /// and cancelled by <see cref="WatchedLinesScheduling"/>, which also drops the work when the list is empty.
 /// </summary>
-internal sealed class WatchedLinesWorker(
-	Context context,
+internal sealed class WatchedLinesWorker(Context context,
 	WorkerParameters parameters) : Worker(context, parameters)
 {
 	public override WorkResult DoWork()
@@ -98,10 +97,7 @@ internal sealed class WatchedLinesWorker(
 		WatchedLineNotification.Show(
 			changedLines.Count == 1
 				? string.Format(CultureInfo.CurrentCulture, strings.NotifChangedSingle, changedLines[0])
-				: string.Format(
-					CultureInfo.CurrentCulture,
-					strings.NotifChangedMany,
-					changedLines.Count,
+				: string.Format(CultureInfo.CurrentCulture, strings.NotifChangedMany, changedLines.Count,
 					string.Join(", ", changedLines)));
 	}
 }

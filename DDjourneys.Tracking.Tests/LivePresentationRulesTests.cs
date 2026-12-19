@@ -8,26 +8,11 @@ public sealed class LivePresentationRulesTests
 {
 	private static readonly DateTimeOffset Now = new(2026, 10, 3, 12, 0, 0, TimeSpan.Zero);
 
-	private static LiveJourneyContent Content(
-		string title = "T",
-		int position = 0,
-		IReadOnlyList<int>? segments = null,
-		DateTimeOffset? when = null,
-		TrackingPhase phase = TrackingPhase.InProgress,
-		bool ongoing = true,
-		string? subText = null) =>
-		new(
-			"plan",
-			title,
-			"text",
-			subText,
-			null,
-			segments ?? [10, 20, 10],
-			[false, true, false],
-			position,
-			phase,
-			ongoing,
-			when);
+	private static LiveJourneyContent Content(string title = "T", int position = 0,
+		IReadOnlyList<int>? segments = null, DateTimeOffset? when = null,
+		TrackingPhase phase = TrackingPhase.InProgress, bool ongoing = true, string? subText = null) =>
+		new("plan", title, "text", subText, null, segments ?? [10, 20, 10], [false, true, false], position,
+			phase, ongoing, when);
 
 	// ----- Layout key -----
 
@@ -71,10 +56,8 @@ public sealed class LivePresentationRulesTests
 		Assert.Null(LivePresentationRules.Remaining(Content(), Now));
 
 	[Fact]
-	public void Remaining_is_negative_after_the_target() =>
-		Assert.Equal(
-			TimeSpan.FromMinutes(-2),
-			LivePresentationRules.Remaining(Content(when: Now.AddMinutes(-2)), Now));
+	public void Remaining_is_negative_after_the_target() => Assert.Equal(TimeSpan.FromMinutes(-2),
+		LivePresentationRules.Remaining(Content(when: Now.AddMinutes(-2)), Now));
 
 	[Theory]
 	[InlineData(300, 5)]
@@ -112,8 +95,7 @@ public sealed class LivePresentationRulesTests
 		// Not clamped to the 1 s floor: the displayed minute must differ once the delay has passed.
 		if (delay > TimeSpan.FromSeconds(1) && delay < TimeSpan.FromSeconds(60))
 		{
-			Assert.NotEqual(
-				LivePresentationRules.Minutes(remaining),
+			Assert.NotEqual(LivePresentationRules.Minutes(remaining),
 				LivePresentationRules.Minutes(remaining - delay));
 		}
 	}

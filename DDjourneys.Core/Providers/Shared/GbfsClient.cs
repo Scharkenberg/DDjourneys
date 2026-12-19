@@ -30,11 +30,7 @@ public sealed class GbfsClient(ApiClient apiClient)
 	public Task<GbfsVehicleTypes?> GetVehicleTypesAsync(Uri url, TimeSpan? timeout = null, CancellationToken cancellationToken = default) =>
 		GetAsync(url, VvoJsonContext.Default.GbfsVehicleTypes, "vehicle_types", timeout, cancellationToken);
 
-	private async Task<T?> GetAsync<T>(
-		Uri url,
-		JsonTypeInfo<T> typeInfo,
-		string feed,
-		TimeSpan? timeout,
+	private async Task<T?> GetAsync<T>(Uri url, JsonTypeInfo<T> typeInfo, string feed, TimeSpan? timeout,
 		CancellationToken cancellationToken)
 		where T : class
 	{
@@ -86,14 +82,9 @@ public sealed class GbfsClient(ApiClient apiClient)
 	/// docks) and virtual ones (an area) are told apart; the e-bikes among the bikes are counted where the operator
 	/// says which types are electric.
 	/// </summary>
-	internal static IReadOnlyList<SharedStation> Join(
-		GbfsStationInformation? information,
-		GbfsStationStatus? status,
-		string operatorName,
-		Uri? website = null,
-		GbfsVehicleTypes? types = null,
-		string? operatorId = null,
-		string? appPackage = null)
+	internal static IReadOnlyList<SharedStation> Join(GbfsStationInformation? information,
+		GbfsStationStatus? status, string operatorName, Uri? website = null, GbfsVehicleTypes? types = null,
+		string? operatorId = null, string? appPackage = null)
 	{
 		if (information?.Data?.Stations is not { Count: > 0 } skeleton)
 		{
@@ -141,25 +132,13 @@ public sealed class GbfsClient(ApiClient apiClient)
 			bool isVirtual = station.IsVirtualStation ?? false;
 
 			joined.Add(
-				new SharedStation(
-					operatorName,
-					stationId,
-					station.Name ?? station.ShortName ?? stationId,
-					latitude,
-					longitude,
-					Math.Max(0, row?.NumBikesAvailable ?? 0),
-					isVirtual ? null : row?.NumDocksAvailable,
-					row?.IsRenting,
-					AbsoluteLink(station.RentalUris?.Android),
-					AbsoluteWeb(station.RentalUris?.Web),
-					website,
+				new SharedStation(operatorName, stationId, station.Name ?? station.ShortName ?? stationId,
+					latitude, longitude, Math.Max(0, row?.NumBikesAvailable ?? 0),
+					isVirtual ? null : row?.NumDocksAvailable, row?.IsRenting,
+					AbsoluteLink(station.RentalUris?.Android), AbsoluteWeb(station.RentalUris?.Web), website,
 					row?.LastReported is { } reportedAt ? FromPosix(reportedAt) : null,
-					operatorId ?? operatorName,
-					isVirtual,
-					isVirtual ? null : station.Capacity,
-					electric,
-					appPackage,
-					cargo));
+					operatorId ?? operatorName, isVirtual, isVirtual ? null : station.Capacity, electric,
+					appPackage, cargo));
 		}
 
 		return joined;
@@ -169,13 +148,8 @@ public sealed class GbfsClient(ApiClient apiClient)
 	/// The vehicles standing free: free_bike_status without the reserved, the disabled and those at a station (a
 	/// station counts its own). Their kind comes from vehicle_types, else from the operator's own word for it.
 	/// </summary>
-	internal static IReadOnlyList<SharedVehicle> Vehicles(
-		GbfsFreeBikeStatus? free,
-		GbfsVehicleTypes? types,
-		string operatorId,
-		string operatorName,
-		Uri? website = null,
-		string? appPackage = null)
+	internal static IReadOnlyList<SharedVehicle> Vehicles(GbfsFreeBikeStatus? free, GbfsVehicleTypes? types,
+		string operatorId, string operatorName, Uri? website = null, string? appPackage = null)
 	{
 		if (free?.Data?.Bikes is not { Count: > 0 } bikes)
 		{
@@ -203,19 +177,10 @@ public sealed class GbfsClient(ApiClient apiClient)
 					: KindOfWord(bike.VehicleType);
 
 			vehicles.Add(
-				new SharedVehicle(
-					operatorId,
-					operatorName,
-					id,
-					latitude,
-					longitude,
-					kind,
+				new SharedVehicle(operatorId, operatorName, id, latitude, longitude, kind,
 					bike.RangeMeters is { } range and > 0 ? (int)Math.Round(range) : null,
-					AbsoluteLink(bike.RentalUris?.Android),
-					AbsoluteWeb(bike.RentalUris?.Web),
-					website,
-					appPackage,
-					bike.LastReported is { } reportedAt ? FromPosix(reportedAt) : null));
+					AbsoluteLink(bike.RentalUris?.Android), AbsoluteWeb(bike.RentalUris?.Web), website,
+					appPackage, bike.LastReported is { } reportedAt ? FromPosix(reportedAt) : null));
 		}
 
 		return vehicles;

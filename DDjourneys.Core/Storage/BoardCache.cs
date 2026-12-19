@@ -11,11 +11,7 @@ namespace DDjourneys.Core.Storage;
 /// fails (offline), stamped with the moment it was fetched. Only boards asked for "now" are ever stored — a board
 /// for a chosen other time is not what the page should fall back to.
 /// </summary>
-public sealed record CachedBoard(
-	string ProviderId,
-	string StopId,
-	bool IsArrival,
-	DateTimeOffset Fetched,
+public sealed record CachedBoard(string ProviderId, string StopId, bool IsArrival, DateTimeOffset Fetched,
 	IReadOnlyList<Departure> Departures);
 
 /// <summary>
@@ -40,9 +36,7 @@ public static class BoardCacheList
 	/// The list with this board at the front and every older board of the same provider, stop and mode dropped, cut
 	/// to <paramref name="capacity"/> from the end (the boards fetched longest ago go first).
 	/// </summary>
-	public static IReadOnlyList<CachedBoard> Touch(
-		IReadOnlyList<CachedBoard> boards,
-		CachedBoard board,
+	public static IReadOnlyList<CachedBoard> Touch(IReadOnlyList<CachedBoard> boards, CachedBoard board,
 		int capacity = Capacity)
 	{
 		ArgumentNullException.ThrowIfNull(boards);
@@ -74,10 +68,7 @@ public static class BoardCacheList
 	}
 
 	/// <summary>The board of this stop for this provider and board mode; reading does not change the order.</summary>
-	public static CachedBoard? Find(
-		IReadOnlyList<CachedBoard> boards,
-		string providerId,
-		string stopId,
+	public static CachedBoard? Find(IReadOnlyList<CachedBoard> boards, string providerId, string stopId,
 		bool isArrival) => boards.FirstOrDefault(board => Matches(board, providerId, stopId, isArrival));
 
 	private static bool Matches(CachedBoard board, string providerId, string stopId, bool isArrival) =>
@@ -214,10 +205,6 @@ public static class BoardCacheList
 				.OfType<string>()];
 	}
 
-	private static DateTimeOffset? ReadTime(string? text) =>
-		DateTimeOffset.TryParse(
-			text,
-			CultureInfo.InvariantCulture,
-			DateTimeStyles.RoundtripKind,
-			out DateTimeOffset at) ? at : null;
+	private static DateTimeOffset? ReadTime(string? text) => DateTimeOffset.TryParse(text,
+		CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTimeOffset at) ? at : null;
 }

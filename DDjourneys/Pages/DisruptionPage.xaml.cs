@@ -62,12 +62,8 @@ public partial class DisruptionPage : ContentPage, IQueryAttributable
 
 		try
 		{
-			string? problem =
-				await NoticeLinks.OpenAsync(
-					uri,
-					Notice.ShowImageAsync,
-					LocalizationService.Current.CurrentStrings.Extras.NoticeLinkFailed,
-					cts.Token);
+			string? problem = await NoticeLinks.OpenAsync(uri, Notice.ShowImageAsync,
+				LocalizationService.Current.CurrentStrings.Extras.NoticeLinkFailed, cts.Token);
 
 			if (problem is not null && !cts.IsCancellationRequested)
 			{

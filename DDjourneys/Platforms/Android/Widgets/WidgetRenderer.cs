@@ -17,16 +17,8 @@ internal static class WidgetRenderer
 	private const int OpenCode = 1_000_000;
 	private const int ConfigureCode = 2_000_000;
 
-	public static RemoteViews Render(
-		Context context,
-		int widgetId,
-		WidgetKind kind,
-		WidgetConfig? config,
-		WidgetSnapshot? snapshot,
-		bool needsSetup,
-		bool refreshing,
-		double widthDp,
-		double heightDp)
+	public static RemoteViews Render(Context context, int widgetId, WidgetKind kind, WidgetConfig? config,
+		WidgetSnapshot? snapshot, bool needsSetup, bool refreshing, double widthDp, double heightDp)
 	{
 		WidgetStrings strings = LocalizationService.Current.CurrentStrings.Widgets;
 
@@ -102,13 +94,8 @@ internal static class WidgetRenderer
 				_ => strings.NameNearbyDepartures
 			};
 
-	private static void Header(
-		Context context,
-		RemoteViews views,
-		WidgetLayout layout,
-		WidgetSnapshot? snapshot,
-		bool refreshing,
-		WidgetStrings strings)
+	private static void Header(Context context, RemoteViews views, WidgetLayout layout,
+		WidgetSnapshot? snapshot, bool refreshing, WidgetStrings strings)
 	{
 		int updated = WidgetResources.Id(context, "w_updated");
 

@@ -65,10 +65,7 @@ if (preferredFont.ContainsGlyph(codepoint))
 
 		try
 		{
-			match = SKFontManager.Default.MatchCharacter(
-				preferred.FamilyName,
-				preferred.FontStyle,
-				null,
+			match = SKFontManager.Default.MatchCharacter(preferred.FamilyName, preferred.FontStyle, null,
 				codepoint);
 		}
 		catch (Exception ex)

@@ -473,8 +473,7 @@ public partial class PanePage : ContentPage
 		{
 			try
 			{
-				await Task.WhenAll(
-					slot.TranslateToAsync(PaneWidth(_capacity), 0, 220, Curves.Accelerate),
+				await Task.WhenAll(slot.TranslateToAsync(PaneWidth(_capacity), 0, 220, Curves.Accelerate),
 					slot.FadeToAsync(0, 180, Curves.Accelerate));
 			}
 			catch (Exception ex)
@@ -552,8 +551,7 @@ public partial class PanePage : ContentPage
 		{
 			PaneSlot slot = _slots[i];
 
-			slot.SetNavigation(
-				back: ReferenceEquals(slot, firstShown) && !titleBarBack,
+			slot.SetNavigation(back: ReferenceEquals(slot, firstShown) && !titleBarBack,
 				close: i == _slots.Count - 1);
 		}
 

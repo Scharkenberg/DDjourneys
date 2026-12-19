@@ -7,44 +7,20 @@ namespace DDjourneys.Controls;
 /// </summary>
 public sealed partial class RouteView : ContentView
 {
-	public static readonly BindableProperty FromProperty =
-		BindableProperty.Create(
-			nameof(From),
-			typeof(string),
-			typeof(RouteView),
-			string.Empty,
-			propertyChanged: OnChanged);
+	public static readonly BindableProperty FromProperty = BindableProperty.Create(nameof(From),
+		typeof(string), typeof(RouteView), string.Empty, propertyChanged: OnChanged);
 
-	public static readonly BindableProperty FromPlaceProperty =
-		BindableProperty.Create(
-			nameof(FromPlace),
-			typeof(string),
-			typeof(RouteView),
-			null,
-			propertyChanged: OnChanged);
+	public static readonly BindableProperty FromPlaceProperty = BindableProperty.Create(nameof(FromPlace),
+		typeof(string), typeof(RouteView), null, propertyChanged: OnChanged);
 
-	public static readonly BindableProperty ToProperty =
-		BindableProperty.Create(
-			nameof(To),
-			typeof(string),
-			typeof(RouteView),
-			string.Empty,
-			propertyChanged: OnChanged);
+	public static readonly BindableProperty ToProperty = BindableProperty.Create(nameof(To), typeof(string),
+		typeof(RouteView), string.Empty, propertyChanged: OnChanged);
 
-	public static readonly BindableProperty ToPlaceProperty =
-		BindableProperty.Create(
-			nameof(ToPlace),
-			typeof(string),
-			typeof(RouteView),
-			null,
-			propertyChanged: OnChanged);
+	public static readonly BindableProperty ToPlaceProperty = BindableProperty.Create(nameof(ToPlace),
+		typeof(string), typeof(RouteView), null, propertyChanged: OnChanged);
 
 	public static readonly BindableProperty NameFontSizeProperty =
-		BindableProperty.Create(
-			nameof(NameFontSize),
-			typeof(double),
-			typeof(RouteView),
-			20d,
+		BindableProperty.Create(nameof(NameFontSize), typeof(double), typeof(RouteView), 20d,
 			propertyChanged: OnChanged);
 
 	private readonly StopNameView _from = new();

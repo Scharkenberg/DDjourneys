@@ -15,13 +15,9 @@ public sealed partial class OccupancyIndicator : ContentView
 	private const double Hole = 3;
 	private const double Gap = 2;
 
-	public static readonly BindableProperty LevelProperty =
-		BindableProperty.Create(
-			nameof(Level),
-			typeof(OccupancyLevel),
-			typeof(OccupancyIndicator),
-			OccupancyLevel.Unknown,
-			propertyChanged: (bindable, _, _) => ((OccupancyIndicator)bindable).Rebuild());
+	public static readonly BindableProperty LevelProperty = BindableProperty.Create(nameof(Level),
+		typeof(OccupancyLevel), typeof(OccupancyIndicator), OccupancyLevel.Unknown,
+		propertyChanged: (bindable, _, _) => ((OccupancyIndicator)bindable).Rebuild());
 
 	public OccupancyIndicator()
 	{

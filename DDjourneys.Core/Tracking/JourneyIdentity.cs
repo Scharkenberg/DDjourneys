@@ -46,9 +46,7 @@ public sealed record JourneyIdentity
 		return identity.Key is null ? null : identity;
 	}
 
-	public static string? Compose(
-		long? departureMilliseconds,
-		long? arrivalMilliseconds,
+	public static string? Compose(long? departureMilliseconds, long? arrivalMilliseconds,
 		IEnumerable<string?> lines)
 	{
 		ArgumentNullException.ThrowIfNull(lines);
@@ -60,8 +58,7 @@ public sealed record JourneyIdentity
 
 		string joined = string.Join("|", lines.Select(Normalize));
 
-		return string.Create(
-			CultureInfo.InvariantCulture,
+		return string.Create(CultureInfo.InvariantCulture,
 			$"{departureMilliseconds}>{arrivalMilliseconds}#{joined}");
 	}
 
@@ -72,8 +69,7 @@ public sealed record JourneyIdentity
 		StopTime? first = ride.Stops.Count > 0 ? ride.Stops[0] : null;
 		StopTime? last = ride.Stops.Count > 0 ? ride.Stops[^1] : null;
 
-		return new RideIdentity(
-			Normalize(ride.Line?.Name),
+		return new RideIdentity(Normalize(ride.Line?.Name),
 			(first?.ScheduledDeparture ?? ride.ScheduledDeparture)?.ToUnixTimeMilliseconds(),
 			(last?.ScheduledArrival ?? ride.ScheduledArrival)?.ToUnixTimeMilliseconds());
 	}

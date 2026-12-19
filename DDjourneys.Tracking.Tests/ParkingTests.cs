@@ -172,17 +172,13 @@ public class ParkingTests
 	public void Timestamps_are_parsed_tolerantly()
 	{
 		// The file's own form, in Dresden time (summer: UTC+2, winter: UTC+1).
-		Assert.Equal(
-			DateTimeOffset.Parse("2026-10-11T00:37:19Z"),
+		Assert.Equal(DateTimeOffset.Parse("2026-10-11T00:37:19Z"),
 			VvoParkingProvider.ParseTimestamp("11.10.2026-02:37:19"));
-		Assert.Equal(
-			DateTimeOffset.Parse("2026-12-01T07:00:00Z"),
+		Assert.Equal(DateTimeOffset.Parse("2026-12-01T07:00:00Z"),
 			VvoParkingProvider.ParseTimestamp("01.12.2026-08:00:00"));
-		Assert.Equal(
-			DateTimeOffset.Parse("2026-10-05T07:41:00Z"),
+		Assert.Equal(DateTimeOffset.Parse("2026-10-05T07:41:00Z"),
 			VvoParkingProvider.ParseTimestamp("2026-10-05T07:41:00Z"));
-		Assert.Equal(
-			DateTimeOffset.FromUnixTimeMilliseconds(1512770460000),
+		Assert.Equal(DateTimeOffset.FromUnixTimeMilliseconds(1512770460000),
 			VvoParkingProvider.ParseTimestamp("/Date(1512770460000+0100)/"));
 		Assert.Null(VvoParkingProvider.ParseTimestamp("not a date"));
 		Assert.Null(VvoParkingProvider.ParseTimestamp(string.Empty));
@@ -234,8 +230,7 @@ public class ParkingTests
 	{
 		public int Calls { get; private set; }
 
-		public Task<IReadOnlyList<ParkingSite>> GetSitesAsync(
-			TimeSpan? timeout = null,
+		public Task<IReadOnlyList<ParkingSite>> GetSitesAsync(TimeSpan? timeout = null,
 			CancellationToken cancellationToken = default)
 		{
 			IReadOnlyList<ParkingSite> answer = answers[Math.Min(Calls, answers.Count - 1)];
@@ -250,8 +245,7 @@ public class ParkingTests
 	{
 		public int Calls { get; private set; }
 
-		public Task<IReadOnlyList<ParkingSite>> GetSitesAsync(
-			TimeSpan? timeout = null,
+		public Task<IReadOnlyList<ParkingSite>> GetSitesAsync(TimeSpan? timeout = null,
 			CancellationToken cancellationToken = default)
 		{
 			Calls++;

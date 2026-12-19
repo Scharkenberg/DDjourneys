@@ -30,17 +30,11 @@ public sealed partial class VehicleRow : ObservableObject
 
 	public LiveVehicle Vehicle { get; private set; }
 
-	public string LineText =>
-		string.Format(
-			CultureInfo.CurrentCulture,
-			LocalizationService.Current.CurrentStrings.Extras.LiveLine,
-			Vehicle.Line);
+	public string LineText => string.Format(CultureInfo.CurrentCulture,
+		LocalizationService.Current.CurrentStrings.Extras.LiveLine, Vehicle.Line);
 
-	public string RunText =>
-		string.Format(
-			CultureInfo.CurrentCulture,
-			LocalizationService.Current.CurrentStrings.Extras.LiveRun,
-			Vehicle.Run);
+	public string RunText => string.Format(CultureInfo.CurrentCulture,
+		LocalizationService.Current.CurrentStrings.Extras.LiveRun, Vehicle.Run);
 
 	public string DelayText
 	{
@@ -202,10 +196,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	private CancellationTokenSource? _positionLoop;
 	private (double Latitude, double Longitude)? _myPosition;
 
-	public VehiclesViewModel(
-		VehicleStreamHub hub,
-		ProviderRegistry providers,
-		LocationService locations,
+	public VehiclesViewModel(VehicleStreamHub hub, ProviderRegistry providers, LocationService locations,
 		LineCourseService lineCourses)
 	{
 		ArgumentNullException.ThrowIfNull(hub);
@@ -219,8 +210,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 		_lineCourses = lineCourses;
 
 		// Positions, lines and the followed run belong to one provider: a switch stops the stream and drops them.
-		Subscribe(
-			() => providers.SelectionChanged += OnProviderChanged,
+		Subscribe(() => providers.SelectionChanged += OnProviderChanged,
 			() => providers.SelectionChanged -= OnProviderChanged);
 
 		// The one shared stream tells the page where it stands; the page maps it to its own texts.
@@ -324,9 +314,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	public string CountText =>
 		Rows.Count == 0
 			? string.Empty
-			: string.Format(
-				CultureInfo.CurrentCulture,
-				_localization.CurrentStrings.Extras.LiveCount,
+			: string.Format(CultureInfo.CurrentCulture, _localization.CurrentStrings.Extras.LiveCount,
 				Rows.Count);
 
 	public string LineFilter
@@ -634,8 +622,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 		List<string> ignored = [];
 
 		foreach (string part in
-			text.Split(
-				[',', ';', ' '],
+			text.Split([',', ';', ' '],
 				StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
 		{
 			if (int.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out int line))

@@ -207,9 +207,7 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 		{
 			DiagnosticLog.Write($"Navigation to '{route}' failed:\n{ex}");
 
-			await DisplayAlertAsync(
-				_localization.CurrentStrings.Common.NavigationError,
-				UserError.Text(ex),
+			await DisplayAlertAsync(_localization.CurrentStrings.Common.NavigationError, UserError.Text(ex),
 				_localization.CurrentStrings.Common.Ok);
 		}
 	}

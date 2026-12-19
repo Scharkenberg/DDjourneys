@@ -131,15 +131,8 @@ public static class LegAlternatives
 			&& index + 1 < journey.Legs.Count
 			&& !Reaches(newArrival, journey, index, index + 1, journey.Legs[index + 1].EffectiveDeparture))
 		{
-			tail =
-				await PlanAsync(
-					search,
-					query,
-					AsLocation(ride.To),
-					query.To,
-					JourneySearchMode.Departure,
-					newArrival + MinimumChange,
-					cancellationToken).ConfigureAwait(false);
+			tail = await PlanAsync(search, query, AsLocation(ride.To), query.To, JourneySearchMode.Departure,
+				newArrival + MinimumChange, cancellationToken).ConfigureAwait(false);
 
 			replanned = true;
 		}
@@ -147,15 +140,9 @@ public static class LegAlternatives
 			&& index > 0
 			&& !Reaches(journey.Legs[index - 1].EffectiveArrival, journey, index - 1, index, newDeparture))
 		{
-			head =
-				await PlanAsync(
-					search,
-					query,
-					query.From,
-					AsLocation(ride.From),
-					JourneySearchMode.Arrival,
-					newDeparture - MinimumChange,
-					cancellationToken).ConfigureAwait(false);
+			head = await PlanAsync(search, query, query.From, AsLocation(ride.From),
+				JourneySearchMode.Arrival, newDeparture - MinimumChange,
+				cancellationToken).ConfigureAwait(false);
 
 			// The re-planned beginning ends at this stop by itself; the walk the old one led into the ride is gone.
 			own = new([], [.. own.Transfers.Where(transfer => transfer.PreviousLegIndex is not null)]);
@@ -268,11 +255,8 @@ public static class LegAlternatives
 	}
 
 	/// <summary>The nearest ride on the wanted side of the original; the same line wins over another one at the same stops.</summary>
-	private static JourneyLeg? Choose(
-		IReadOnlyList<JourneyLeg> rides,
-		JourneyLeg original,
-		DateTimeOffset departure,
-		bool previous)
+	private static JourneyLeg? Choose(IReadOnlyList<JourneyLeg> rides, JourneyLeg original,
+		DateTimeOffset departure, bool previous)
 	{
 		IEnumerable<JourneyLeg> onSide =
 			rides.Where(
@@ -330,11 +314,7 @@ public static class LegAlternatives
 	}
 
 	/// <summary>True when the vehicle that arrives at <paramref name="arrival"/> still reaches the next one (or, for an earlier ride, when the ride before it still reaches this one).</summary>
-	private static bool Reaches(
-		DateTimeOffset? arrival,
-		Journey journey,
-		int previousIndex,
-		int nextIndex,
+	private static bool Reaches(DateTimeOffset? arrival, Journey journey, int previousIndex, int nextIndex,
 		DateTimeOffset? departure)
 	{
 		if (arrival is not { } from || departure is not { } to)

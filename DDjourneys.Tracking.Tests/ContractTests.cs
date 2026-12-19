@@ -335,10 +335,8 @@ public sealed class ContractReplyTests
 	{
 		ContractRequest request = Request("ddjourneys://pick?from=A&to=B&x-success=myapp%3A%2F%2Fok");
 
-		ContractReply reply =
-			ContractReply.Success(
-				request,
-				[new("dep", "x"), new("journey", new string('j', ContractLimits.MaxReplyLength))]);
+		ContractReply reply = ContractReply.Success(request,
+			[new("dep", "x"), new("journey", new string('j', ContractLimits.MaxReplyLength))]);
 
 		Uri uri = reply.ToCallbackUri(request.Callbacks, "journey")!;
 

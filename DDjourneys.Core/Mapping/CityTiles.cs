@@ -104,8 +104,7 @@ public static class CityTiles
 		return x >= firstX && x <= lastX && y >= firstY && y <= lastY;
 	}
 
-	private static IEnumerable<(int Zoom, int FirstX, int LastX, int FirstY, int LastY)> Levels(
-		int minZoom,
+	private static IEnumerable<(int Zoom, int FirstX, int LastX, int FirstY, int LastY)> Levels(int minZoom,
 		int maxZoom)
 	{
 		int first = Math.Max(MinZoom, Math.Min(minZoom, maxZoom));

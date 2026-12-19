@@ -9,7 +9,6 @@ public interface ILiveVehicleProvider
 	/// Positions as they arrive, until <paramref name="cancellationToken"/> is cancelled or the
 	/// connection ends.
 	/// </summary>
-	IAsyncEnumerable<LiveVehicle> StreamAsync(
-		VehicleFilter filter,
+	IAsyncEnumerable<LiveVehicle> StreamAsync(VehicleFilter filter,
 		CancellationToken cancellationToken = default);
 }

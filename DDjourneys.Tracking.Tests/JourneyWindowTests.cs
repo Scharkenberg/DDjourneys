@@ -189,11 +189,8 @@ public sealed class JourneyWindowTests
 
 	// ----- Helpers -----
 
-	private static Task<IReadOnlyList<Journey>> Fill(
-		Timetable timetable,
-		DateTimeOffset time,
-		JourneySearchMode mode,
-		int wanted) => Search(timetable, Query(time, mode, wanted), wanted);
+	private static Task<IReadOnlyList<Journey>> Fill(Timetable timetable, DateTimeOffset time,
+		JourneySearchMode mode, int wanted) => Search(timetable, Query(time, mode, wanted), wanted);
 
 	private static async Task<IReadOnlyList<Journey>> Search(Timetable timetable, JourneyQuery query, int wanted)
 	{
@@ -202,17 +199,9 @@ public sealed class JourneyWindowTests
 		return await JourneyWindow.FillAsync(timetable.SearchAsync, query, first.Journeys, wanted);
 	}
 
-	private static Task<PageResult> Page(
-		Timetable timetable,
-		IReadOnlyList<Journey> shown,
-		bool previous,
-		int wanted,
-		JourneySearchMode mode = JourneySearchMode.Departure) =>
-		JourneyWindow.PageAsync(
-			timetable.SearchAsync,
-			Query(At(8, 0), mode, wanted),
-			shown,
-			previous,
+	private static Task<PageResult> Page(Timetable timetable, IReadOnlyList<Journey> shown, bool previous,
+		int wanted, JourneySearchMode mode = JourneySearchMode.Departure) =>
+		JourneyWindow.PageAsync(timetable.SearchAsync, Query(At(8, 0), mode, wanted), shown, previous,
 			wanted);
 
 	private static JourneyQuery Query(DateTimeOffset time, JourneySearchMode mode, int wanted) =>

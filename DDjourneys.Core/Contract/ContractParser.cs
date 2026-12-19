@@ -146,8 +146,7 @@ public static partial class ContractParser
 
 	// ----- Core -----
 
-	private static ContractParseResult Parse(
-		IReadOnlyDictionary<string, string?> parameters,
+	private static ContractParseResult Parse(IReadOnlyDictionary<string, string?> parameters,
 		List<string> warnings)
 	{
 		ArgumentNullException.ThrowIfNull(parameters);
@@ -221,23 +220,13 @@ public static partial class ContractParser
 		catch (Refusal refusal)
 		{
 			return ContractParseResult.Fail(
-				new ContractFailure(
-					refusal.Code,
-					refusal.Message,
-					refusal.Parameter,
-					command,
-					reference,
+				new ContractFailure(refusal.Code, refusal.Message, refusal.Parameter, command, reference,
 					callbacks));
 		}
 	}
 
-	private static ContractRequest Build(
-		ContractCommand command,
-		int version,
-		Dictionary<string, string> bag,
-		ContractCallbacks callbacks,
-		string? reference,
-		List<string> warnings)
+	private static ContractRequest Build(ContractCommand command, int version, Dictionary<string, string> bag,
+		ContractCallbacks callbacks, string? reference, List<string> warnings)
 	{
 		ContractPlace? from = null;
 		ContractPlace? to = null;
@@ -263,10 +252,8 @@ public static partial class ContractParser
 
 				if (from is null && to is null)
 				{
-					throw new Refusal(
-						ContractErrorCode.MissingParameter,
-						"Give at least a start or a destination.",
-						"to");
+					throw new Refusal(ContractErrorCode.MissingParameter,
+						"Give at least a start or a destination.", "to");
 				}
 
 				// Searching without a start is not an error: the start is where the user starts (the app's setting).
@@ -283,18 +270,15 @@ public static partial class ContractParser
 
 				if (search && (from is null || to is null))
 				{
-					throw new Refusal(
-						ContractErrorCode.MissingParameter,
+					throw new Refusal(ContractErrorCode.MissingParameter,
 						"Searching needs a destination (and, for a pick, a start).",
 						from is null ? "from" : "to");
 				}
 
 				if (command == ContractCommand.Pick && callbacks.Success is null)
 				{
-					throw new Refusal(
-						ContractErrorCode.MissingParameter,
-						"A pick needs 'x-success' to hand the journey back to.",
-						"x-success");
+					throw new Refusal(ContractErrorCode.MissingParameter,
+						"A pick needs 'x-success' to hand the journey back to.", "x-success");
 				}
 
 				break;
@@ -352,10 +336,8 @@ public static partial class ContractParser
 
 		if (value is not null && !ReferenceShape().IsMatch(value))
 		{
-			throw new Refusal(
-				ContractErrorCode.InvalidParameter,
-				"'ref' must be 1-64 printable ASCII characters without spaces.",
-				"ref");
+			throw new Refusal(ContractErrorCode.InvalidParameter,
+				"'ref' must be 1-64 printable ASCII characters without spaces.", "ref");
 		}
 
 		return value;
@@ -414,8 +396,7 @@ public static partial class ContractParser
 
 		if (lat.HasValue != lon.HasValue)
 		{
-			throw new Refusal(
-				ContractErrorCode.InvalidParameter,
+			throw new Refusal(ContractErrorCode.InvalidParameter,
 				$"'{prefix}.lat' and '{prefix}.lon' belong together.",
 				lat.HasValue ? $"{prefix}.lon" : $"{prefix}.lat");
 		}
@@ -424,8 +405,7 @@ public static partial class ContractParser
 		{
 			if (!StopKeyShape().IsMatch(stop))
 			{
-				throw new Refusal(
-					ContractErrorCode.InvalidParameter,
+				throw new Refusal(ContractErrorCode.InvalidParameter,
 					$"'{prefix}.stop' must look like 'provider:id', for example 'vvo:33000028'.",
 					$"{prefix}.stop");
 			}
@@ -462,30 +442,20 @@ public static partial class ContractParser
 			return new ContractTime(true, null, null);
 		}
 
-		if (DateTimeOffset.TryParseExact(
-				text,
-				OffsetFormats,
-				CultureInfo.InvariantCulture,
-				DateTimeStyles.AssumeUniversal,
-				out DateTimeOffset absolute))
+		if (DateTimeOffset.TryParseExact(text, OffsetFormats, CultureInfo.InvariantCulture,
+			DateTimeStyles.AssumeUniversal, out DateTimeOffset absolute))
 		{
 			return new ContractTime(false, absolute, null);
 		}
 
-		if (DateTime.TryParseExact(
-				text,
-				WallFormats,
-				CultureInfo.InvariantCulture,
-				DateTimeStyles.None,
-				out DateTime wall))
+		if (DateTime.TryParseExact(text, WallFormats, CultureInfo.InvariantCulture, DateTimeStyles.None,
+			out DateTime wall))
 		{
 			return new ContractTime(false, null, DateTime.SpecifyKind(wall, DateTimeKind.Unspecified));
 		}
 
-		throw new Refusal(
-			ContractErrorCode.InvalidParameter,
-			"'time' must be 'now', '2026-10-05T08:30' (provider time) or '2026-10-05T08:30+02:00'.",
-			"time");
+		throw new Refusal(ContractErrorCode.InvalidParameter,
+			"'time' must be 'now', '2026-10-05T08:30' (provider time) or '2026-10-05T08:30+02:00'.", "time");
 	}
 
 	private static JourneySearchMode? ReadMode(Dictionary<string, string> bag)
@@ -497,9 +467,7 @@ public static partial class ContractParser
 			null => null,
 			"dep" or "departure" => JourneySearchMode.Departure,
 			"arr" or "arrival" => JourneySearchMode.Arrival,
-			_ => throw new Refusal(
-				ContractErrorCode.InvalidParameter,
-				"'mode' must be 'dep' or 'arr'.",
+			_ => throw new Refusal(ContractErrorCode.InvalidParameter, "'mode' must be 'dep' or 'arr'.",
 				"mode")
 		};
 	}
@@ -526,11 +494,8 @@ public static partial class ContractParser
 			return null;
 		}
 
-		if (!double.TryParse(
-				text,
-				NumberStyles.Float,
-				CultureInfo.InvariantCulture,
-				out double value) || !double.IsFinite(value) || value < min || value > max)
+		if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture,
+			out double value) || !double.IsFinite(value) || value < min || value > max)
 		{
 			throw new Refusal(
 				ContractErrorCode.InvalidParameter,
@@ -551,17 +516,13 @@ public static partial class ContractParser
 
 		if (value.Length > maxLength)
 		{
-			throw new Refusal(
-				ContractErrorCode.InvalidParameter,
-				$"'{key}' is longer than {maxLength} characters.",
-				key);
+			throw new Refusal(ContractErrorCode.InvalidParameter,
+				$"'{key}' is longer than {maxLength} characters.", key);
 		}
 
 		if (value.Any(char.IsControl))
 		{
-			throw new Refusal(
-				ContractErrorCode.InvalidParameter,
-				$"'{key}' contains control characters.",
+			throw new Refusal(ContractErrorCode.InvalidParameter, $"'{key}' contains control characters.",
 				key);
 		}
 

@@ -19,11 +19,8 @@ public static class TrackTargets
 		CoursePoint[] stops =
 			[.. leg.Stops.Where(stop => Valid(stop.Station.Latitude, stop.Station.Longitude))
 				.Select(
-					stop => new CoursePoint(
-						stop.Station.Latitude!.Value,
-						stop.Station.Longitude!.Value,
-						stop.EffectiveDeparture ?? stop.EffectiveArrival,
-						stop.Station.Name))];
+					stop => new CoursePoint(stop.Station.Latitude!.Value, stop.Station.Longitude!.Value,
+						stop.EffectiveDeparture ?? stop.EffectiveArrival, stop.Station.Name))];
 
 		TrackTarget Make(IReadOnlyList<CoursePoint> course) =>
 			new()
@@ -91,9 +88,7 @@ public static class TrackTargets
 		for (int index = 0; index < path.Length; index++)
 		{
 			course.Add(
-				new CoursePoint(
-					path[index].Latitude,
-					path[index].Longitude,
+				new CoursePoint(path[index].Latitude, path[index].Longitude,
 					departure + ((arrival - departure) * (distances[index] / total)),
 					index == 0 ? leg.From.Name : index == path.Length - 1 ? leg.To.Name : null));
 		}

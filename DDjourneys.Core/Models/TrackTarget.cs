@@ -1,11 +1,7 @@
 namespace DDjourneys.Core.Models;
 
 /// <summary>One point of a course: where a vehicle should be, and when.</summary>
-public sealed record CoursePoint(
-	double Latitude,
-	double Longitude,
-	DateTimeOffset? Time,
-	string? Name = null,
+public sealed record CoursePoint(double Latitude, double Longitude, DateTimeOffset? Time, string? Name = null,
 	string? Id = null);
 
 /// <summary>
@@ -48,12 +44,8 @@ public sealed class TrackTarget
 	public IReadOnlyList<(double Latitude, double Longitude)>? Path { get; init; }
 
 	/// <summary>The line number the live positions use, when the line is a plain number.</summary>
-	public int? LineNumber =>
-		int.TryParse(
-			Line.Trim(),
-			System.Globalization.NumberStyles.None,
-			System.Globalization.CultureInfo.InvariantCulture,
-			out int number) ? number : null;
+	public int? LineNumber => int.TryParse(Line.Trim(), System.Globalization.NumberStyles.None,
+		System.Globalization.CultureInfo.InvariantCulture, out int number) ? number : null;
 
 	/// <summary>
 	/// Usable as soon as the course has two positioned points: the map draws the line and its stops from that alone.

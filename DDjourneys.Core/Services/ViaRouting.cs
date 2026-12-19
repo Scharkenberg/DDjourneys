@@ -167,8 +167,7 @@ public static class ViaRouting
 			.ConfigureAwait(false);
 
 		List<Journey> result =
-			JourneyWindow.Order(
-				joined.OfType<Journey>().DistinctBy(JourneyWindow.IdentityOf),
+			JourneyWindow.Order(joined.OfType<Journey>().DistinctBy(JourneyWindow.IdentityOf),
 				query.SearchMode);
 
 		DiagnosticLog.Write($"[Via] {result.Count} journey(s) built through {via.Name} from {anchors.Count} first part(s)");
@@ -224,22 +223,13 @@ public static class ViaRouting
 		return next is null ? null : Join(anchor, next);
 	}
 
-	private static Journey Join(Journey head, Journey tail) =>
-		JourneySplice.Assemble(
-			head,
-			[JourneySegment.Of(head), JourneySegment.Of(tail)],
-			keepFares: false,
-			notices: [.. head.Notices.Concat(tail.Notices).Distinct()],
-			destination: tail.Destination,
-			parts: [head, tail]);
+	private static Journey Join(Journey head, Journey tail) => JourneySplice.Assemble(head,
+		[JourneySegment.Of(head), JourneySegment.Of(tail)], keepFares: false,
+		notices: [.. head.Notices.Concat(tail.Notices).Distinct()], destination: tail.Destination,
+		parts: [head, tail]);
 
-	private static JourneyQuery Sub(
-		JourneyQuery query,
-		Location from,
-		Location to,
-		JourneySearchMode mode,
-		DateTimeOffset time,
-		int results) =>
+	private static JourneyQuery Sub(JourneyQuery query, Location from, Location to, JourneySearchMode mode,
+		DateTimeOffset time, int results) =>
 		new()
 		{
 			From = from,

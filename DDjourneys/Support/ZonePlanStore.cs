@@ -57,11 +57,8 @@ public sealed class ZonePlanStore(ApiClient api)
 		return new ZonePlan(kind, tiles, edition.pins, edition.fresh);
 	}
 
-	private async Task<(string, IReadOnlyList<VvoPlanPin>, bool)> FetchAsync(
-		VvoZonePlanKind kind,
-		string name,
-		string pointer,
-		CancellationToken cancellationToken)
+	private async Task<(string, IReadOnlyList<VvoPlanPin>, bool)> FetchAsync(VvoZonePlanKind kind,
+		string name, string pointer, CancellationToken cancellationToken)
 	{
 		(byte[] pinsJson, _) = await api
 			.GetBytesAsync(VvoZonePlans.PinsAddress(kind), "application/json", Timeout, cancellationToken: cancellationToken)

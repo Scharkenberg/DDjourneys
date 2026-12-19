@@ -43,9 +43,7 @@ public class NearbyBoardsTests
 	[Fact]
 	public void Without_a_line_filter_only_the_first_rows_are_kept()
 	{
-		IReadOnlyList<Departure> kept = NearbyBoards.Keep(
-			[Dep("11", 0), Dep("66", 5), Dep("8", 9)],
-			keep: 2,
+		IReadOnlyList<Departure> kept = NearbyBoards.Keep([Dep("11", 0), Dep("66", 5), Dep("8", 9)], keep: 2,
 			lines: null);
 
 		Assert.Equal(["11-0", "66-5"], [.. kept.Select(departure => departure.Id)]);
@@ -66,9 +64,7 @@ public class NearbyBoardsTests
 	public void A_line_filter_matches_like_the_board_filter()
 	{
 		// "S 1" and "s1" are the same line; a part of a name is not.
-		IReadOnlyList<Departure> kept = NearbyBoards.Keep(
-			[Dep("S 1", 0), Dep("1", 5), Dep("S1", 9)],
-			keep: 5,
+		IReadOnlyList<Departure> kept = NearbyBoards.Keep([Dep("S 1", 0), Dep("1", 5), Dep("S1", 9)], keep: 5,
 			lines: ["s1"]);
 
 		Assert.Equal(["S 1-0", "S1-9"], [.. kept.Select(departure => departure.Id)]);
@@ -79,13 +75,8 @@ public class NearbyBoardsTests
 	{
 		FakeBoards provider = new((_, _) => Task.FromResult<IReadOnlyList<Departure>>([Dep("11", 0), Dep("66", 5)]));
 
-		await NearbyBoards.NextOfAsync(
-			new DepartureService([provider]),
-			Stop("Postplatz"),
-			arrival: false,
-			keep: 2,
-			lines: ["11"],
-			modes: ModeFilter.All,
+		await NearbyBoards.NextOfAsync(new DepartureService([provider]), Stop("Postplatz"), arrival: false,
+			keep: 2, lines: ["11"], modes: ModeFilter.All,
 			timeoutSeconds: 15, TestContext.Current.CancellationToken);
 
 		Assert.Equal(6, provider.Queries[0].Limit);
@@ -96,13 +87,8 @@ public class NearbyBoardsTests
 	{
 		FakeBoards provider = new((_, _) => Task.FromResult<IReadOnlyList<Departure>>([Dep("11", 0)]));
 
-		await NearbyBoards.NextOfAsync(
-			new DepartureService([provider]),
-			Stop("Postplatz"),
-			arrival: true,
-			keep: 4,
-			lines: null,
-			modes: ModeFilter.Tram,
+		await NearbyBoards.NextOfAsync(new DepartureService([provider]), Stop("Postplatz"), arrival: true,
+			keep: 4, lines: null, modes: ModeFilter.Tram,
 			timeoutSeconds: 15, TestContext.Current.CancellationToken);
 
 		Assert.Equal(4, provider.Queries[0].Limit);
@@ -116,14 +102,9 @@ public class NearbyBoardsTests
 		FakeBoards provider = new(
 			(stop, _) => Task.FromResult<IReadOnlyList<Departure>>([Dep(stop.Name, 0)]));
 
-		IReadOnlyList<Departure>[] boards = await NearbyBoards.LoadAsync(
-			new DepartureService([provider]),
-			[Stop("Postplatz"), Stop("Altmarkt"), Stop("Helgoland")],
-			arrival: false,
-			keep: 1,
-			lines: null,
-			modes: ModeFilter.All,
-			timeoutSeconds: 15, TestContext.Current.CancellationToken);
+		IReadOnlyList<Departure>[] boards = await NearbyBoards.LoadAsync(new DepartureService([provider]),
+			[Stop("Postplatz"), Stop("Altmarkt"), Stop("Helgoland")], arrival: false, keep: 1, lines: null,
+			modes: ModeFilter.All, timeoutSeconds: 15, TestContext.Current.CancellationToken);
 
 		Assert.Equal(3, boards.Length);
 		Assert.Equal("Postplatz-0", boards[0][0].Id);
@@ -139,14 +120,9 @@ public class NearbyBoardsTests
 				? throw new InvalidOperationException("no answer")
 				: Task.FromResult<IReadOnlyList<Departure>>([Dep(stop.Name, 0)]));
 
-		IReadOnlyList<Departure>[] boards = await NearbyBoards.LoadAsync(
-			new DepartureService([provider]),
-			[Stop("Postplatz"), Stop("Altmarkt"), Stop("Helgoland")],
-			arrival: false,
-			keep: 1,
-			lines: null,
-			modes: ModeFilter.All,
-			timeoutSeconds: 15, TestContext.Current.CancellationToken);
+		IReadOnlyList<Departure>[] boards = await NearbyBoards.LoadAsync(new DepartureService([provider]),
+			[Stop("Postplatz"), Stop("Altmarkt"), Stop("Helgoland")], arrival: false, keep: 1, lines: null,
+			modes: ModeFilter.All, timeoutSeconds: 15, TestContext.Current.CancellationToken);
 
 		Assert.Equal(3, boards.Length);
 		Assert.Single(boards[0]);
@@ -178,14 +154,9 @@ public class NearbyBoardsTests
 				return [Dep("11", 0)];
 			});
 
-		await NearbyBoards.LoadAsync(
-			new DepartureService([provider]),
-			[Stop("a"), Stop("b"), Stop("c"), Stop("d"), Stop("e")],
-			arrival: false,
-			keep: 1,
-			lines: null,
-			modes: ModeFilter.All,
-			timeoutSeconds: 15, TestContext.Current.CancellationToken);
+		await NearbyBoards.LoadAsync(new DepartureService([provider]),
+			[Stop("a"), Stop("b"), Stop("c"), Stop("d"), Stop("e")], arrival: false, keep: 1, lines: null,
+			modes: ModeFilter.All, timeoutSeconds: 15, TestContext.Current.CancellationToken);
 
 		Assert.InRange(busiest, 2, NearbyBoards.AtATime);
 	}
@@ -211,9 +182,7 @@ public class NearbyBoardsTests
 	[Fact]
 	public void A_departure_that_just_left_is_still_a_preview()
 	{
-		IReadOnlyList<Departure> previews = NearbyBoards.Previews(
-			[Dep("11", 0)],
-			count: 3,
+		IReadOnlyList<Departure> previews = NearbyBoards.Previews([Dep("11", 0)], count: 3,
 			now: At.AddSeconds(30));
 
 		Assert.Single(previews);
@@ -230,13 +199,8 @@ public class NearbyBoardsTests
 	{
 		FakeBoards provider = new((_, _) => Task.FromResult<IReadOnlyList<Departure>>([Dep("11", 0)]));
 
-		IReadOnlyList<Departure>[] boards = await NearbyBoards.LoadAsync(
-			new DepartureService([provider]),
-			[],
-			arrival: false,
-			keep: 1,
-			lines: null,
-			modes: ModeFilter.All,
+		IReadOnlyList<Departure>[] boards = await NearbyBoards.LoadAsync(new DepartureService([provider]), [],
+			arrival: false, keep: 1, lines: null, modes: ModeFilter.All,
 			timeoutSeconds: 15, TestContext.Current.CancellationToken);
 
 		Assert.Empty(boards);
@@ -249,8 +213,7 @@ public class NearbyBoardsTests
 	{
 		public List<DepartureQuery> Queries { get; } = [];
 
-		public async Task<DepartureBoard> GetDeparturesAsync(
-			DepartureQuery query,
+		public async Task<DepartureBoard> GetDeparturesAsync(DepartureQuery query,
 			CancellationToken cancellationToken = default)
 		{
 			Queries.Add(query);
@@ -262,9 +225,7 @@ public class NearbyBoardsTests
 			};
 		}
 
-		public Task<IReadOnlyList<RunStop>> GetRunAsync(
-			Departure departure,
-			int timeoutSeconds = 15,
+		public Task<IReadOnlyList<RunStop>> GetRunAsync(Departure departure, int timeoutSeconds = 15,
 			CancellationToken cancellationToken = default) =>
 			throw new InvalidOperationException("No run is asked for in these tests.");
 	}

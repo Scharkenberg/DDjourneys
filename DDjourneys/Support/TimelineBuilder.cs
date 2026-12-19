@@ -7,9 +7,7 @@ public closed record TimelineItem;
 
 public sealed record RideItem(JourneyLeg Leg) : TimelineItem;
 
-public sealed record WalkItem(
-	JourneyLeg Leg,
-	DateTimeOffset? EffectiveDeparture = null,
+public sealed record WalkItem(JourneyLeg Leg, DateTimeOffset? EffectiveDeparture = null,
 	DateTimeOffset? EffectiveArrival = null) : TimelineItem;
 
 /// <summary>A leg ridden by bike (the feeder to the boarding stop): a leg of its own, never a ride.</summary>
@@ -19,14 +17,8 @@ public sealed record BikeItem(JourneyLeg Leg) : TimelineItem;
 /// The boundary between two journey legs, or a terminal walking transfer
 /// at the beginning or end of the journey.
 /// </summary>
-public sealed record BoundaryItem(
-	Station At,
-	TimeSpan Wait,
-	IReadOnlyList<string> Notes,
-	bool ShowWait,
-	bool Endangered = false,
-	TimeSpan? WalkTime = null,
-	Station? Origin = null,
+public sealed record BoundaryItem(Station At, TimeSpan Wait, IReadOnlyList<string> Notes, bool ShowWait,
+	bool Endangered = false, TimeSpan? WalkTime = null, Station? Origin = null,
 	bool Ensured = false) : TimelineItem;
 
 /// <summary>
@@ -110,13 +102,8 @@ public static class TimelineBuilder
 			if (transfers.Length > 0 || isInterchange)
 			{
 				items.Add(
-					CreateBoundary(
-						leg.To,
-						transfers,
-						showWait: isInterchange,
-						nextLeg: next,
-						previousArrival: previousEffectiveArrival,
-						previousLeg: leg));
+					CreateBoundary(leg.To, transfers, showWait: isInterchange, nextLeg: next,
+						previousArrival: previousEffectiveArrival, previousLeg: leg));
 			}
 		}
 
@@ -147,12 +134,8 @@ public static class TimelineBuilder
 		return new WalkItem(leg, departure, arrival);
 	}
 
-	private static BoundaryItem CreateBoundary(
-		Station location,
-		IReadOnlyList<JourneyTransfer> transfers,
-		bool showWait,
-		JourneyLeg? nextLeg = null,
-		DateTimeOffset? previousArrival = null,
+	private static BoundaryItem CreateBoundary(Station location, IReadOnlyList<JourneyTransfer> transfers,
+		bool showWait, JourneyLeg? nextLeg = null, DateTimeOffset? previousArrival = null,
 		JourneyLeg? previousLeg = null)
 	{
 		TimeSpan? walkTime = GetWalkingDuration(transfers);
@@ -198,11 +181,8 @@ public static class TimelineBuilder
 	/// and departure wins, because the provider's own waiting time is based
 	/// on the timetable and goes stale as soon as a vehicle is late.
 	/// </summary>
-	private static TimeSpan DetermineWait(
-		IReadOnlyList<JourneyTransfer> transfers,
-		DateTimeOffset? previousArrival,
-		DateTimeOffset? nextDeparture,
-		TimeSpan? walkTime)
+	private static TimeSpan DetermineWait(IReadOnlyList<JourneyTransfer> transfers,
+		DateTimeOffset? previousArrival, DateTimeOffset? nextDeparture, TimeSpan? walkTime)
 	{
 		if (previousArrival is { } arrives && nextDeparture is { } departs)
 		{
@@ -242,9 +222,7 @@ public static class TimelineBuilder
 		return total > TimeSpan.Zero ? total : null;
 	}
 
-	private static JourneyTransfer[] GetTransfers(
-		Journey journey,
-		int? previousLegIndex,
+	private static JourneyTransfer[] GetTransfers(Journey journey, int? previousLegIndex,
 		int? nextLegIndex) =>
 		[.. journey.Transfers
 			.Where(

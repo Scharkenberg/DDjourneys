@@ -158,10 +158,8 @@ public static class DiagnosticLog
 
 		try
 		{
-			string line =
-				string.Create(
-					CultureInfo.InvariantCulture,
-					$"{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss.fff} {message}");
+			string line = string.Create(CultureInfo.InvariantCulture,
+				$"{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss.fff} {message}");
 
 			lock (Gate)
 			{

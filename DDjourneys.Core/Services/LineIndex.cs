@@ -4,11 +4,7 @@ using DDjourneys.Core.Models;
 namespace DDjourneys.Core.Services;
 
 /// <summary>One line the index knows, and where the app last saw it.</summary>
-public sealed record IndexedLine(
-	string ProviderId,
-	string Name,
-	TransitMode Mode,
-	Station SeenAt,
+public sealed record IndexedLine(string ProviderId, string Name, TransitMode Mode, Station SeenAt,
 	DateTimeOffset LastSeenUtc);
 
 /// <summary>

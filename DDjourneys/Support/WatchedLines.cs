@@ -66,8 +66,7 @@ public static class WatchedLines
 
 		try
 		{
-			Preferences.Default.Set(
-				ListKey,
+			Preferences.Default.Set(ListKey,
 				WatchedLineList.Write(WatchedLineList.With(Load(), providerId, lineName, watched)));
 			_list = null;
 		}
@@ -92,9 +91,7 @@ public static class WatchedLines
 	/// this: they have their own check and their own, unstored state (<see cref="CheckTrackedAsync"/>), so
 	/// neither check can use up the other's news.
 	/// </summary>
-	public static async Task<WatchedLineCheckResult> CheckAsync(
-		NetworkService network,
-		string providerId,
+	public static async Task<WatchedLineCheckResult> CheckAsync(NetworkService network, string providerId,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(network);
@@ -131,11 +128,8 @@ public static class WatchedLines
 	/// lines and their state are left alone - their news belongs to <see cref="CheckAsync"/> and its callers.
 	/// Null when no check ran (nothing to check, or another check holds the gate).
 	/// </summary>
-	public static async Task<IReadOnlyList<LineDisruptionChange>?> CheckTrackedAsync(
-		NetworkService network,
-		string providerId,
-		IReadOnlyList<string> rideLines,
-		CancellationToken cancellationToken = default)
+	public static async Task<IReadOnlyList<LineDisruptionChange>?> CheckTrackedAsync(NetworkService network,
+		string providerId, IReadOnlyList<string> rideLines, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(network);
 		ArgumentNullException.ThrowIfNull(rideLines);
@@ -188,11 +182,8 @@ public static class WatchedLines
 		return (List<LineDisruptionChange>)[.. changes.Where(change => change.Kind == LineDisruptionChangeKind.Changed)];
 	}
 
-	private static WatchedLineCheckResult Evaluate(
-		string providerId,
-		IReadOnlyList<string> watchSet,
-		DisruptionReport report,
-		DateTimeOffset now)
+	private static WatchedLineCheckResult Evaluate(string providerId, IReadOnlyList<string> watchSet,
+		DisruptionReport report, DateTimeOffset now)
 	{
 		IReadOnlyList<LineDisruptionReport> lines = LineDisruptions.Report(watchSet, report.Changes, now);
 

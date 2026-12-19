@@ -11,9 +11,7 @@ public static class JourneyFingerprint
 {
 	public static string? Of(Journey journey) => JourneyIdentity.Of(journey)?.Key;
 
-	public static string? Compose(
-		long? departureMilliseconds,
-		long? arrivalMilliseconds,
+	public static string? Compose(long? departureMilliseconds, long? arrivalMilliseconds,
 		IEnumerable<string?> lines) =>
 		JourneyIdentity.Compose(departureMilliseconds, arrivalMilliseconds, lines);
 }

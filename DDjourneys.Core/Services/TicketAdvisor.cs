@@ -98,9 +98,7 @@ public static partial class TicketAdvisor
 	private const decimal BahnCard25Share = 0.25m;
 
 	/// <summary>What the quoted fares say about the zones, the tickets and the Deutschlandticket of one journey.</summary>
-	public static TicketAdvice Advise(
-		Journey journey,
-		IReadOnlyList<JourneyFare> fares,
+	public static TicketAdvice Advise(Journey journey, IReadOnlyList<JourneyFare> fares,
 		PassengerCategory passenger)
 	{
 		ArgumentNullException.ThrowIfNull(journey);
@@ -111,8 +109,7 @@ public static partial class TicketAdvisor
 			DeutschlandTicketPriceOn(
 				DateOnly.FromDateTime(ProviderTime.Local(journey.Departure ?? DateTimeOffset.UtcNow).DateTime));
 
-		JourneyFare? single = FareChoice.Preferred(
-			fares.Where(fare => fare.Kind == FareKind.Single),
+		JourneyFare? single = FareChoice.Preferred(fares.Where(fare => fare.Kind == FareKind.Single),
 			passenger);
 
 		JourneyFare? day = FareChoice.Preferred(fares.Where(fare => fare.Kind == FareKind.Day), passenger);

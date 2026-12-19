@@ -46,12 +46,8 @@ public static class NoticePolicy
 	/// <param name="time">When the notice was issued; null if unknown (then it never ages out).</param>
 	/// <param name="journeyOver">Arrived, or no longer followed.</param>
 	/// <param name="liveRisk">The real-time check currently finds an unreachable change.</param>
-	public static NoticeVisibility Evaluate(
-		NoticeKind kind,
-		DateTimeOffset? time,
-		bool journeyOver,
-		bool liveRisk,
-		DateTimeOffset now)
+	public static NoticeVisibility Evaluate(NoticeKind kind, DateTimeOffset? time, bool journeyOver,
+		bool liveRisk, DateTimeOffset now)
 	{
 		if (journeyOver)
 		{

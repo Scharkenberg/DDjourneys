@@ -12,12 +12,8 @@ namespace DDjourneys.Tracking.Tests;
 /// </summary>
 public sealed class TicketAdvisorTests
 {
-	private static JourneyFare Fare(
-		decimal price,
-		FareKind kind = FareKind.Single,
-		string? zones = null,
-		string? description = null,
-		params PassengerCategory[] passengers) =>
+	private static JourneyFare Fare(decimal price, FareKind kind = FareKind.Single, string? zones = null,
+		string? description = null, params PassengerCategory[] passengers) =>
 		new()
 		{
 			Name = "Fare",
@@ -61,24 +57,18 @@ public sealed class TicketAdvisorTests
 		// A day ticket at exactly the price of two singles still needs the third ride to win.
 		Assert.Equal(
 			3,
-			TicketAdvisor.Advise(
-				JourneyOf(TransitMode.Tram),
-				[Fare(3.40m), Fare(6.80m, FareKind.Day)],
+			TicketAdvisor.Advise(JourneyOf(TransitMode.Tram), [Fare(3.40m), Fare(6.80m, FareKind.Day)],
 				PassengerCategory.Adult).DayWinsFromRide);
 
 		// A day ticket cheaper than a single wins from the first ride.
 		Assert.Equal(
 			1,
-			TicketAdvisor.Advise(
-				JourneyOf(TransitMode.Tram),
-				[Fare(7.00m), Fare(6.80m, FareKind.Day)],
+			TicketAdvisor.Advise(JourneyOf(TransitMode.Tram), [Fare(7.00m), Fare(6.80m, FareKind.Day)],
 				PassengerCategory.Adult).DayWinsFromRide);
 
 		// Without both prices there is no comparison.
 		Assert.Null(
-			TicketAdvisor.Advise(
-				JourneyOf(TransitMode.Tram),
-				[Fare(3.10m)],
+			TicketAdvisor.Advise(JourneyOf(TransitMode.Tram), [Fare(3.10m)],
 				PassengerCategory.Adult).DayWinsFromRide);
 	}
 
@@ -108,11 +98,8 @@ public sealed class TicketAdvisorTests
 	[Fact]
 	public void The_zones_come_from_the_fares_the_provider_quotes()
 	{
-		TicketAdvice advice =
-			TicketAdvisor.Advise(
-				JourneyOf(TransitMode.Tram),
-				[Fare(3.10m, zones: "Dresden, Radebeul, Coswig")],
-				PassengerCategory.Adult);
+		TicketAdvice advice = TicketAdvisor.Advise(JourneyOf(TransitMode.Tram),
+			[Fare(3.10m, zones: "Dresden, Radebeul, Coswig")], PassengerCategory.Adult);
 
 		Assert.Equal(3, advice.ZoneCount);
 		Assert.Equal(TicketCoverage.WithinVerbund, advice.Coverage);
@@ -120,17 +107,13 @@ public sealed class TicketAdvisorTests
 		// The provider's own count as words, when it names no zones.
 		Assert.Equal(
 			1,
-			TicketAdvisor.Advise(
-				JourneyOf(TransitMode.Tram),
-				[Fare(3.10m, description: "1 Tarifzone")],
+			TicketAdvisor.Advise(JourneyOf(TransitMode.Tram), [Fare(3.10m, description: "1 Tarifzone")],
 				PassengerCategory.Adult).ZoneCount);
 
 		// A tariff level or a validity is not a zone count.
 		Assert.Null(
-			TicketAdvisor.Advise(
-				JourneyOf(TransitMode.Tram),
-				[Fare(3.10m, description: "Preisstufe 2 · P1D")],
-				PassengerCategory.Adult).ZoneCount);
+			TicketAdvisor.Advise(JourneyOf(TransitMode.Tram),
+				[Fare(3.10m, description: "Preisstufe 2 · P1D")], PassengerCategory.Adult).ZoneCount);
 	}
 
 	[Fact]
@@ -164,33 +147,24 @@ public sealed class TicketAdvisorTests
 	[Fact]
 	public void The_bahncard_estimate_is_three_quarters_of_the_passengers_single_fare()
 	{
-		TicketAdvice adult =
-			TicketAdvisor.Advise(
-				JourneyOf(TransitMode.Tram),
-				[Fare(2.70m, zones: "Dresden")],
-				PassengerCategory.Adult);
+		TicketAdvice adult = TicketAdvisor.Advise(JourneyOf(TransitMode.Tram),
+			[Fare(2.70m, zones: "Dresden")], PassengerCategory.Adult);
 
 		Assert.Equal(2.03m, adult.BahnCard25Estimate);
 		Assert.Equal(TicketCoverage.WithinVerbund, adult.Coverage);
 
 		Assert.Equal(
 			2.03m,
-			TicketAdvisor.Advise(
-				JourneyOf(TransitMode.Tram),
-				[Fare(2.70m, zones: "Dresden")],
+			TicketAdvisor.Advise(JourneyOf(TransitMode.Tram), [Fare(2.70m, zones: "Dresden")],
 				PassengerCategory.Senior).BahnCard25Estimate);
 
 		// No estimate for passengers a BahnCard 25 is not sold to, and none without a single fare.
 		Assert.Null(
-			TicketAdvisor.Advise(
-				JourneyOf(TransitMode.Tram),
-				[Fare(2.70m, zones: "Dresden")],
+			TicketAdvisor.Advise(JourneyOf(TransitMode.Tram), [Fare(2.70m, zones: "Dresden")],
 				PassengerCategory.Child).BahnCard25Estimate);
 
 		Assert.Null(
-			TicketAdvisor.Advise(
-				JourneyOf(TransitMode.Tram),
-				[Fare(6.80m, FareKind.Day, zones: "Dresden")],
+			TicketAdvisor.Advise(JourneyOf(TransitMode.Tram), [Fare(6.80m, FareKind.Day, zones: "Dresden")],
 				PassengerCategory.Adult).BahnCard25Estimate);
 
 		// The passenger's own price is the one the estimate is made from.
@@ -234,8 +208,7 @@ public sealed class TicketAdvisorTests
 			};
 
 		// The two named tickets are the two prices: the fares stay exactly the two.
-		Assert.Equal(
-			[FareKind.Single, FareKind.Day],
+		Assert.Equal([FareKind.Single, FareKind.Day],
 			VvoFareMapper.Map(nothingBeyond).Select(fare => fare.Kind));
 
 		var withWeek =

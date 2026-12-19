@@ -90,10 +90,8 @@ public sealed partial class DisruptionRow : ObservableObject
 	{
 		get
 		{
-			string text =
-				string.Join(
-					" ",
-					Description.Split(['\r', '\n', '\t', ' '], StringSplitOptions.RemoveEmptyEntries));
+			string text = string.Join(" ",
+				Description.Split(['\r', '\n', '\t', ' '], StringSplitOptions.RemoveEmptyEntries));
 
 			return text.Length <= ExcerptLength ? text : text[..ExcerptLength].TrimEnd() + "…";
 		}
@@ -178,8 +176,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 		_providerId = providers.SelectedId;
 
 		// Messages and line ids belong to one provider: a switch drops them and loads the new provider's.
-		Subscribe(
-			() => providers.SelectionChanged += OnProviderChanged,
+		Subscribe(() => providers.SelectionChanged += OnProviderChanged,
 			() => providers.SelectionChanged -= OnProviderChanged);
 
 		RefreshCommand = new AsyncCommand(LoadAsync);
@@ -434,10 +431,8 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 				}
 			}
 
-			string[] names =
-				Filter.Split(
-					[',', ';', ' '],
-					StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+			string[] names = Filter.Split([',', ';', ' '],
+				StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
 			IEnumerable<Disruption> source = _changes;
 

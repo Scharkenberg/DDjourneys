@@ -52,12 +52,9 @@ internal static class TriasXml
 		string.Equals(element.Text(), "true", StringComparison.OrdinalIgnoreCase);
 
 	/// <summary>A time without an offset is taken as UTC (TRIAS sends offsets or "Z").</summary>
-	public static DateTimeOffset? Time(this XElement? element) =>
-		DateTimeOffset.TryParse(
-			element.Text(),
-			CultureInfo.InvariantCulture,
-			DateTimeStyles.AssumeUniversal,
-			out DateTimeOffset value) ? value : null;
+	public static DateTimeOffset? Time(this XElement? element) => DateTimeOffset.TryParse(element.Text(),
+		CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal,
+		out DateTimeOffset value) ? value : null;
 
 	public static TimeSpan? Duration(this XElement? element)
 	{

@@ -56,13 +56,8 @@ public static class MapScenes
 		// but quiet wash) and the outline (solid, so the borders stand out on the vector and the raster map alike).
 		string hue = (dark ? ZoneHuesDark : ZoneHuesLight)[Math.Abs(index) % ZoneHuesLight.Length];
 
-		return new(
-			PolylineSimplify.SimplifyRing(shape.Ring, maxPoints),
-			hue,
-			dark ? 0.26 : 0.20,
-			hue,
-			shape.Number.ToString(System.Globalization.CultureInfo.InvariantCulture),
-			shape.CenterLat,
+		return new(PolylineSimplify.SimplifyRing(shape.Ring, maxPoints), hue, dark ? 0.26 : 0.20, hue,
+			shape.Number.ToString(System.Globalization.CultureInfo.InvariantCulture), shape.CenterLat,
 			shape.CenterLon);
 	}
 
@@ -80,10 +75,7 @@ public static class MapScenes
 	/// <paramref name="notice"/> is shown by the map page as its note (the diversions of a line course, see
 	/// <c>LineCourseNotices</c>); null or empty shows nothing.
 	/// </summary>
-	public static async Task<bool> OpenAsync(
-		MapScene scene,
-		string title,
-		object? from = null,
+	public static async Task<bool> OpenAsync(MapScene scene, string title, object? from = null,
 		string? notice = null)
 	{
 		ArgumentNullException.ThrowIfNull(scene);
@@ -174,8 +166,7 @@ public static class MapScenes
 	}
 
 	/// <summary>The vertex of the line that is closest to a stop: where a split lands.</summary>
-	private static int Nearest(
-		IReadOnlyList<(double Latitude, double Longitude)> path,
+	private static int Nearest(IReadOnlyList<(double Latitude, double Longitude)> path,
 		(double Latitude, double Longitude) at)
 	{
 		int best = 0;
@@ -197,8 +188,7 @@ public static class MapScenes
 
 	/// <summary>Squared distance of two points, close enough over a city: longitudes are closer together
 	/// than latitudes.</summary>
-	private static double SquareMeters(
-		(double Latitude, double Longitude) one,
+	private static double SquareMeters((double Latitude, double Longitude) one,
 		(double Latitude, double Longitude) other)
 	{
 		const double LongitudeScale = 0.63;
@@ -216,9 +206,7 @@ public static class MapScenes
 	/// platform the provider names for the first (last) leg, not the stop's centre point the search returned;
 	/// when it is an address or a point of interest, it is that place and the walk leads from there.
 	/// </summary>
-	private static (double Latitude, double Longitude)? Terminal(
-		Station? searched,
-		Station? legStation,
+	private static (double Latitude, double Longitude)? Terminal(Station? searched, Station? legStation,
 		(double Latitude, double Longitude)? fallback)
 	{
 		bool isStop =
@@ -258,10 +246,7 @@ public static class MapScenes
 			if (points.Count >= 2)
 			{
 				lines.Add(
-					new MapLine(
-						points,
-						ModeColor(leg.Mode),
-						leg.Mode == TransitMode.Walk,
+					new MapLine(points, ModeColor(leg.Mode), leg.Mode == TransitMode.Walk,
 						leg.Mode == TransitMode.Walk ? 5 : 6));
 			}
 
@@ -291,28 +276,16 @@ public static class MapScenes
 			if (index > 0 && (Position(leg.From) ?? FirstOf(points)) is { } board)
 			{
 				markers.Add(
-					new MapMarker(
-						$"leg{index}-from",
-						board.Latitude,
-						board.Longitude,
-						string.Empty,
-						MapMarkerKind.Stop,
-						ModeColor(leg.Mode),
-						leg.From.Name,
+					new MapMarker($"leg{index}-from", board.Latitude, board.Longitude, string.Empty,
+						MapMarkerKind.Stop, ModeColor(leg.Mode), leg.From.Name,
 						$"{lineName} · {Format.TimeOrDash(leg.EffectiveDeparture)}"));
 			}
 
 			if (index < journey.Legs.Count - 1 && (Position(leg.To) ?? LastOf(points)) is { } alight)
 			{
 				markers.Add(
-					new MapMarker(
-						$"leg{index}-to",
-						alight.Latitude,
-						alight.Longitude,
-						string.Empty,
-						MapMarkerKind.Stop,
-						ModeColor(leg.Mode),
-						leg.To.Name,
+					new MapMarker($"leg{index}-to", alight.Latitude, alight.Longitude, string.Empty,
+						MapMarkerKind.Stop, ModeColor(leg.Mode), leg.To.Name,
 						$"{lineName} · {Format.TimeOrDash(leg.EffectiveArrival)}"));
 			}
 		}
@@ -372,27 +345,15 @@ public static class MapScenes
 		if (startPoint is { } startAt)
 		{
 			markers.Add(
-				new MapMarker(
-					"start",
-					startAt.Latitude,
-					startAt.Longitude,
-					string.Empty,
-					MapMarkerKind.Start,
-					null,
-					origin?.Name ?? first?.From.Name,
+				new MapMarker("start", startAt.Latitude, startAt.Longitude, string.Empty, MapMarkerKind.Start,
+					null, origin?.Name ?? first?.From.Name,
 					$"{Strings.MapStart} · {Format.TimeOrDash(journey.Departure)}"));
 		}
 
 		if (endPoint is { } endAt)
 		{
 			markers.Add(
-				new MapMarker(
-					"end",
-					endAt.Latitude,
-					endAt.Longitude,
-					string.Empty,
-					MapMarkerKind.End,
-					null,
+				new MapMarker("end", endAt.Latitude, endAt.Longitude, string.Empty, MapMarkerKind.End, null,
 					destination?.Name ?? last?.To.Name,
 					$"{Strings.MapEnd} · {Format.TimeOrDash(journey.Arrival)}"));
 		}
@@ -407,12 +368,8 @@ public static class MapScenes
 
 	// ----- Run of a vehicle -----
 
-	public static MapScene FromRun(
-		IReadOnlyList<RunStop> stops,
-		TransitMode mode,
-		int vehicleIndex = -1,
-		GeoPosition? vehicle = null,
-		string? lineText = null,
+	public static MapScene FromRun(IReadOnlyList<RunStop> stops, TransitMode mode, int vehicleIndex = -1,
+		GeoPosition? vehicle = null, string? lineText = null,
 		IReadOnlyList<(double Latitude, double Longitude)>? path = null)
 	{
 		ArgumentNullException.ThrowIfNull(stops);
@@ -463,15 +420,8 @@ public static class MapScenes
 		if (vehicle is not null && Position(vehicle.Latitude, vehicle.Longitude) is { } reported)
 		{
 			markers.Add(
-				new MapMarker(
-					"vehicle",
-					reported.Latitude,
-					reported.Longitude,
-					lineText ?? string.Empty,
-					MapMarkerKind.Vehicle,
-					color,
-					Strings.VehicleReported,
-					null));
+				new MapMarker("vehicle", reported.Latitude, reported.Longitude, lineText ?? string.Empty,
+					MapMarkerKind.Vehicle, color, Strings.VehicleReported, null));
 		}
 
 		return new MapScene
@@ -525,22 +475,13 @@ public static class MapScenes
 				RunStop to = located[^1];
 
 				markers.Add(
-					new MapMarker(
-						$"line{index}-start",
-						from.Station.Latitude!.Value,
-						from.Station.Longitude!.Value,
-						course.FirstTerminus ?? from.Station.Name,
-						MapMarkerKind.Start,
-						color));
+					new MapMarker($"line{index}-start", from.Station.Latitude!.Value,
+						from.Station.Longitude!.Value, course.FirstTerminus ?? from.Station.Name,
+						MapMarkerKind.Start, color));
 
 				markers.Add(
-					new MapMarker(
-						$"line{index}-end",
-						to.Station.Latitude!.Value,
-						to.Station.Longitude!.Value,
-						course.LastTerminus ?? to.Station.Name,
-						MapMarkerKind.End,
-						color));
+					new MapMarker($"line{index}-end", to.Station.Latitude!.Value, to.Station.Longitude!.Value,
+						course.LastTerminus ?? to.Station.Name, MapMarkerKind.End, color));
 			}
 
 			// The stops in between: quiet knots whose popup names the stop and its time. A stop the run window
@@ -570,13 +511,8 @@ public static class MapScenes
 						&& Position(vehicle.Latitude, vehicle.Longitude) is { } reported)
 				{
 					markers.Add(
-						new MapMarker(
-							"vehicle",
-							reported.Latitude,
-							reported.Longitude,
-							course.LineName,
-							MapMarkerKind.Vehicle,
-							color,
+						new MapMarker("vehicle", reported.Latitude, reported.Longitude, course.LineName,
+							MapMarkerKind.Vehicle, color,
 							string.Format(CultureInfo.CurrentCulture, Strings.LiveLine, course.LineName),
 							Strings.VehicleReported));
 				}
@@ -681,11 +617,8 @@ public static class MapScenes
 	/// The optional <paramref name="you"/> (B5) adds the "you are probably here" dot - the caller's snapped
 	/// device position, drawn only where no fresh vehicle position says where the run is.
 	/// </summary>
-	public static MapScene FromTracks(
-		IReadOnlyList<TrackTarget> targets,
-		IReadOnlyList<LiveVehicle?> vehicles,
-		bool fit,
-		(double Latitude, double Longitude)? you = null)
+	public static MapScene FromTracks(IReadOnlyList<TrackTarget> targets,
+		IReadOnlyList<LiveVehicle?> vehicles, bool fit, (double Latitude, double Longitude)? you = null)
 	{
 		ArgumentNullException.ThrowIfNull(targets);
 		ArgumentNullException.ThrowIfNull(vehicles);
@@ -702,15 +635,8 @@ public static class MapScenes
 		if (you is { } here && Position(here.Latitude, here.Longitude) is { } mine)
 		{
 			markers.Add(
-				new MapMarker(
-					"you",
-					mine.Latitude,
-					mine.Longitude,
-					string.Empty,
-					MapMarkerKind.Current,
-					AccentColor,
-					Strings.YouAreHere,
-					null));
+				new MapMarker("you", mine.Latitude, mine.Longitude, string.Empty, MapMarkerKind.Current,
+					AccentColor, Strings.YouAreHere, null));
 		}
 
 		return new MapScene
@@ -721,12 +647,8 @@ public static class MapScenes
 		};
 	}
 
-	private static void AddTrack(
-		TrackTarget target,
-		LiveVehicle? vehicle,
-		int number,
-		List<MapMarker> markers,
-		List<MapLine> lines)
+	private static void AddTrack(TrackTarget target, LiveVehicle? vehicle, int number,
+		List<MapMarker> markers, List<MapLine> lines)
 	{
 		string color = ModeColor(target.Mode);
 		ExtrasStrings strings = Strings;
@@ -747,11 +669,9 @@ public static class MapScenes
 		{
 			// The real line of the route when the provider has it, clipped to the itinerary; straight
 			// between the stops otherwise.
-			IReadOnlyList<(double Latitude, double Longitude)> course =
-				Stretch(
-					path: target.Path,
-					first: (points[0].Latitude, points[0].Longitude),
-					last: (points[^1].Latitude, points[^1].Longitude))
+			IReadOnlyList<(double Latitude, double Longitude)> course = Stretch(path: target.Path,
+				first: (points[0].Latitude, points[0].Longitude),
+				last: (points[^1].Latitude, points[^1].Longitude))
 				?? points.Select(point => (point.Latitude, point.Longitude)).ToList();
 
 			lines.Add(new MapLine(course, color, false, 5, 0.4));
@@ -762,14 +682,8 @@ public static class MapScenes
 			CoursePoint point = points[index];
 
 			markers.Add(
-				new MapMarker(
-					$"trk{number}_{index}",
-					point.Latitude,
-					point.Longitude,
-					string.Empty,
-					MapMarkerKind.Stop,
-					Ride(index) ? color : DullColor,
-					point.Name,
+				new MapMarker($"trk{number}_{index}", point.Latitude, point.Longitude, string.Empty,
+					MapMarkerKind.Stop, Ride(index) ? color : DullColor, point.Name,
 					point.Time is { } time ? Format.Time(time) : null));
 		}
 
@@ -799,9 +713,7 @@ public static class MapScenes
 
 	// ----- Stops and places -----
 
-	public static MapScene FromStops(
-		Location? stop,
-		IEnumerable<Location> nearby,
+	public static MapScene FromStops(Location? stop, IEnumerable<Location> nearby,
 		IEnumerable<ServicePoint> servicePoints)
 	{
 		ArgumentNullException.ThrowIfNull(nearby);
@@ -812,15 +724,8 @@ public static class MapScenes
 		if (stop is not null && Position(stop.Latitude, stop.Longitude) is { } here)
 		{
 			markers.Add(
-				new MapMarker(
-					"stop",
-					here.Latitude,
-					here.Longitude,
-					string.Empty,
-					MapMarkerKind.Current,
-					AccentColor,
-					stop.Name,
-					stop.Place));
+				new MapMarker("stop", here.Latitude, here.Longitude, string.Empty, MapMarkerKind.Current,
+					AccentColor, stop.Name, stop.Place));
 		}
 
 		int index = 0;
@@ -830,15 +735,8 @@ public static class MapScenes
 			if (Position(other.Latitude, other.Longitude) is { } position)
 			{
 				markers.Add(
-					new MapMarker(
-						$"near{index++}",
-						position.Latitude,
-						position.Longitude,
-						string.Empty,
-						MapMarkerKind.Stop,
-						AccentColor,
-						other.Name,
-						other.Place));
+					new MapMarker($"near{index++}", position.Latitude, position.Longitude, string.Empty,
+						MapMarkerKind.Stop, AccentColor, other.Name, other.Place));
 			}
 		}
 
@@ -849,14 +747,8 @@ public static class MapScenes
 			if (Position(point.Latitude, point.Longitude) is { } position)
 			{
 				markers.Add(
-					new MapMarker(
-						$"service{index++}",
-						position.Latitude,
-						position.Longitude,
-						string.Empty,
-						MapMarkerKind.Poi,
-						null,
-						point.Name));
+					new MapMarker($"service{index++}", position.Latitude, position.Longitude, string.Empty,
+						MapMarkerKind.Poi, null, point.Name));
 			}
 		}
 

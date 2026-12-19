@@ -25,12 +25,8 @@ public static class VvoJourneyMapper
 	public static bool TryGetConnection(Journey journey, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out VvoConnection? connection) =>
 		Connections.TryGetValue(journey, out connection);
 
-	public static IReadOnlyList<Journey> Map(
-	VvoTripResponse response,
-	Location? origin = null,
-	Location? destination = null,
-	DateTimeOffset? requested = null,
-	bool arrival = false)
+	public static IReadOnlyList<Journey> Map(VvoTripResponse response, Location? origin = null,
+		Location? destination = null, DateTimeOffset? requested = null, bool arrival = false)
 	{
 		ArgumentNullException.ThrowIfNull(response);
 
@@ -68,13 +64,8 @@ public static class VvoJourneyMapper
 		return journeys;
 	}
 
-	private static Journey? MapJourney(
-		VvoRoute route,
-		string? sessionId,
-		Station? origin,
-		Station? destination,
-		DateTimeOffset? requested,
-		bool arrival)
+	private static Journey? MapJourney(VvoRoute route, string? sessionId, Station? origin,
+		Station? destination, DateTimeOffset? requested, bool arrival)
 	{
 		VvoDebug.DumpRoute(route);
 
@@ -109,13 +100,8 @@ public static class VvoJourneyMapper
 
 			var path = VvoPathMapper.MapPath(route, partialRoute);
 
-			JourneyLeg leg =
-				VvoLegMapper.MapLeg(
-					partialRoute,
-					legs.LastOrDefault()?.To,
-					VvoStopMapper.GetFirstStation(partialRoute),
-					route.RouteCancelled,
-					path);
+			JourneyLeg leg = VvoLegMapper.MapLeg(partialRoute, legs.LastOrDefault()?.To,
+				VvoStopMapper.GetFirstStation(partialRoute), route.RouteCancelled, path);
 
 			int legIndex = legs.Count;
 
@@ -207,12 +193,7 @@ public static class VvoJourneyMapper
 			}
 
 			transfers.Add(
-	VvoTransferMapper.MapTransfer(
-		partRoute,
-		previousLeg,
-		previousLegIndex,
-		nextLeg,
-		nextLegIndex,
+	VvoTransferMapper.MapTransfer(partRoute, previousLeg, previousLegIndex, nextLeg, nextLegIndex,
 		VvoPathMapper.MapPath(route, partRoute)));
 		}
 
@@ -262,12 +243,8 @@ public static class VvoJourneyMapper
 	/// built from what is known: the searched places (or the stops the route lists), the route's duration and
 	/// the time that was asked for.
 	/// </summary>
-	private static JourneyLeg? WalkOnly(
-		VvoRoute route,
-		Station? origin,
-		Station? destination,
-		DateTimeOffset? requested,
-		bool arrival)
+	private static JourneyLeg? WalkOnly(VvoRoute route, Station? origin, Station? destination,
+		DateTimeOffset? requested, bool arrival)
 	{
 		VvoPartialRoute[] parts = [.. route.PartialRoutes];
 

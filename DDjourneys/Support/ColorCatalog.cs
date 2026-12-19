@@ -7,16 +7,8 @@ namespace DDjourneys.Support;
 /// light and/or dark palette in <see cref="ThemeCatalog"/> use those; a missing variant (and the
 /// two system-accent sets) is derived with <see cref="PaletteBuilder"/>, which guarantees legible contrast.
 /// </summary>
-public sealed record ColorOption(
-	string Id,
-	string Name,
-	string NameDe,
-	string Description,
-	string DescriptionDe,
-	ThemeDef? Light,
-	ThemeDef? Dark,
-	Color Seed,
-	bool Solarized,
+public sealed record ColorOption(string Id, string Name, string NameDe, string Description,
+	string DescriptionDe, ThemeDef? Light, ThemeDef? Dark, Color Seed, bool Solarized,
 	bool FollowsSystemAccent);
 
 public static class ColorCatalog
@@ -155,8 +147,7 @@ public static class ColorCatalog
 				_ => (first.Description, first.DescriptionDe)
 			};
 
-			list.Add(new ColorOption(
-				family, name, GermanName(name), en, de, l, d,
+			list.Add(new ColorOption(family, name, GermanName(name), en, de, l, d,
 				(l ?? d)!.Accent, solarized, false));
 		}
 

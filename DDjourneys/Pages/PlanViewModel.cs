@@ -102,11 +102,9 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	}
 
 	/// <summary>"2 of your lines are affected by disruptions." — what the banner says (also its description).</summary>
-	public string WatchedBannerText =>
-		string.Format(
-			CultureInfo.CurrentCulture,
-			_localization.CurrentStrings.WatchedLines.BannerAffected,
-			WatchedLineStatus.BannerLines(_providers.SelectedId).Count);
+	public string WatchedBannerText => string.Format(CultureInfo.CurrentCulture,
+		_localization.CurrentStrings.WatchedLines.BannerAffected,
+		WatchedLineStatus.BannerLines(_providers.SelectedId).Count);
 
 	/// <summary>Sends the banner away for this session (it returns when a disruption appears that was not dismissed).</summary>
 	public Command DismissWatchedBannerCommand { get; }
@@ -114,14 +112,8 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	/// <summary>Opens the disruptions page (the banner and the settings row lead there).</summary>
 	public Command OpenWatchedDisruptionsCommand { get; }
 
-	public PlanViewModel(
-		PlaceStore store,
-		AppSettings settings,
-		Lazy<IJourneyTracker> tracker,
-		ProviderRegistry providers,
-		LocationService locations,
-		DeviceLocator locator,
-		NetworkService network)
+	public PlanViewModel(PlaceStore store, AppSettings settings, Lazy<IJourneyTracker> tracker,
+		ProviderRegistry providers, LocationService locations, DeviceLocator locator, NetworkService network)
 	{
 		ArgumentNullException.ThrowIfNull(store);
 		ArgumentNullException.ThrowIfNull(network);
@@ -146,8 +138,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		Subscribe(() => _store.Changed += OnStoreChanged, () => _store.Changed -= OnStoreChanged);
 
 		// Simple mode hides "add a stop-over" (a stop-over already set stays, so it can be cleared).
-		Subscribe(
-			() => SimpleMode.Changed += OnSimpleModeChanged,
+		Subscribe(() => SimpleMode.Changed += OnSimpleModeChanged,
 			() => SimpleMode.Changed -= OnSimpleModeChanged);
 
 		ListenToLocalization(_localization, OnLocalizationChanged);
@@ -217,11 +208,9 @@ public sealed partial class PlanViewModel : DisposableViewModel
 					}),
 				() => !IsLocating);
 
-		Bookmark =
-			new RouteBookmark(
-				_store,
-				() => From is { } start && To is { } end && !SamePlace(start, end) ? (start, end) : null,
-				TellAsync);
+		Bookmark = new RouteBookmark(_store,
+			() => From is { } start && To is { } end && !SamePlace(start, end) ? (start, end) : null,
+			TellAsync);
 
 		UseLineCommand =
 			new AsyncCommand<RouteLine>(
@@ -456,9 +445,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	public string RoutesToggleText =>
 		ShowAllRoutes
 			? _localization.CurrentStrings.Plan.ShowFewer
-			: string.Format(
-				CultureInfo.CurrentCulture,
-				_localization.CurrentStrings.Plan.ShowAllSearches,
+			: string.Format(CultureInfo.CurrentCulture, _localization.CurrentStrings.Plan.ShowAllSearches,
 				_store.RecentRoutes.Count);
 
 	public bool NoFrom => From is null;
@@ -494,8 +481,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		{
 			if (!_syncing)
 			{
-				SetWhen(
-					_when.Date + TimeSpan.FromMinutes(Math.Floor(value.TotalMinutes)),
+				SetWhen(_when.Date + TimeSpan.FromMinutes(Math.Floor(value.TotalMinutes)),
 					fromTimeOfDay: true);
 			}
 		}
@@ -820,15 +806,8 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 		try
 		{
-			_when =
-				new DateTime(
-					value.Year,
-					value.Month,
-					value.Day,
-					value.Hour,
-					value.Minute,
-					0,
-					DateTimeKind.Unspecified);
+			_when = new DateTime(value.Year, value.Month, value.Day, value.Hour, value.Minute, 0,
+				DateTimeKind.Unspecified);
 
 			OnPropertyChanged(nameof(Date));
 

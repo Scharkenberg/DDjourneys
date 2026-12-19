@@ -18,8 +18,7 @@ namespace DDjourneys.Core.Providers.Parking;
 /// </summary>
 public sealed partial class VvoParkingProvider(ApiClient apiClient) : IParkingProvider
 {
-	public async Task<IReadOnlyList<ParkingSite>> GetSitesAsync(
-		TimeSpan? timeout = null,
+	public async Task<IReadOnlyList<ParkingSite>> GetSitesAsync(TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default)
 	{
 		string json =
@@ -52,9 +51,8 @@ public sealed partial class VvoParkingProvider(ApiClient apiClient) : IParkingPr
 
 		for (int index = 0; index < sites.Length; index++)
 		{
-			if (MapSite(
-					sites[index],
-					live is { Length: > 0 } list && index < list.Length ? list[index] : null) is { } site)
+			if (MapSite(sites[index],
+				live is { Length: > 0 } list && index < list.Length ? list[index] : null) is { } site)
 			{
 				mapped.Add(site);
 			}
@@ -101,14 +99,8 @@ public sealed partial class VvoParkingProvider(ApiClient apiClient) : IParkingPr
 			return new ParkingSite(id, name, latitude, longitude, total, 0, null);
 		}
 
-		return new ParkingSite(
-			id,
-			name,
-			latitude,
-			longitude,
-			site.Total ?? usable.Count,
-			usable.Count(sensor => sensor.Status == 0),
-			at);
+		return new ParkingSite(id, name, latitude, longitude, site.Total ?? usable.Count,
+			usable.Count(sensor => sensor.Status == 0), at);
 	}
 
 	/// <summary>
@@ -123,23 +115,16 @@ public sealed partial class VvoParkingProvider(ApiClient apiClient) : IParkingPr
 			return null;
 		}
 
-		if (DateTime.TryParseExact(
-				dtg.Trim(),
-				GermanFormats,
-				CultureInfo.InvariantCulture,
-				DateTimeStyles.None,
-				out DateTime local))
+		if (DateTime.TryParseExact(dtg.Trim(), GermanFormats, CultureInfo.InvariantCulture,
+			DateTimeStyles.None, out DateTime local))
 		{
 			TimeZoneInfo zone = ProviderTime.Zone;
 
 			return new DateTimeOffset(local, zone.GetUtcOffset(local));
 		}
 
-		if (DateTimeOffset.TryParse(
-				dtg,
-				CultureInfo.InvariantCulture,
-				DateTimeStyles.None,
-				out DateTimeOffset iso))
+		if (DateTimeOffset.TryParse(dtg, CultureInfo.InvariantCulture, DateTimeStyles.None,
+			out DateTimeOffset iso))
 		{
 			return iso;
 		}

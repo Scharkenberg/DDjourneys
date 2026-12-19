@@ -5,9 +5,7 @@ using DDjourneys.Core.Storage;
 namespace DDjourneys.Core.Services;
 
 /// <summary>What one watched line currently has: its fingerprint and the disruptions that are active now.</summary>
-public sealed record LineDisruptionReport(
-	string LineName,
-	string Fingerprint,
+public sealed record LineDisruptionReport(string LineName, string Fingerprint,
 	IReadOnlyList<Disruption> Active)
 {
 	public bool HasActive => Active.Count > 0;
@@ -23,14 +21,11 @@ public enum LineDisruptionChangeKind
 }
 
 /// <summary>One line whose disruption state moved on since the last check.</summary>
-public sealed record LineDisruptionChange(
-	string LineName,
-	LineDisruptionChangeKind Kind,
+public sealed record LineDisruptionChange(string LineName, LineDisruptionChangeKind Kind,
 	IReadOnlyList<Disruption> Active);
 
 /// <summary>What a check of the watched lines answered: the lines with active disruptions and the ones that changed.</summary>
-public sealed record WatchedLineCheckResult(
-	IReadOnlyList<LineDisruptionReport> Affected,
+public sealed record WatchedLineCheckResult(IReadOnlyList<LineDisruptionReport> Affected,
 	IReadOnlyList<LineDisruptionChange> Changed);
 
 /// <summary>
@@ -46,10 +41,8 @@ public static class LineDisruptions
 	/// Lines without any active disruption are reported too (with their empty fingerprint): a line that goes
 	/// quiet is a change like any other.
 	/// </summary>
-	public static IReadOnlyList<LineDisruptionReport> Report(
-		IReadOnlyList<string> lineNames,
-		IReadOnlyList<Disruption> changes,
-		DateTimeOffset now)
+	public static IReadOnlyList<LineDisruptionReport> Report(IReadOnlyList<string> lineNames,
+		IReadOnlyList<Disruption> changes, DateTimeOffset now)
 	{
 		ArgumentNullException.ThrowIfNull(lineNames);
 		ArgumentNullException.ThrowIfNull(changes);
@@ -105,10 +98,8 @@ public static class LineDisruptions
 	/// line whose fingerprint is the same produces nothing. States of lines that are no longer watched are not
 	/// reported either: forgetting a line is not disruption news.
 	/// </summary>
-	public static IReadOnlyList<LineDisruptionChange> Diff(
-		IReadOnlyList<WatchedLineState> previous,
-		string providerId,
-		IReadOnlyList<LineDisruptionReport> current)
+	public static IReadOnlyList<LineDisruptionChange> Diff(IReadOnlyList<WatchedLineState> previous,
+		string providerId, IReadOnlyList<LineDisruptionReport> current)
 	{
 		ArgumentNullException.ThrowIfNull(previous);
 		ArgumentException.ThrowIfNullOrWhiteSpace(providerId);
@@ -142,9 +133,7 @@ public static class LineDisruptions
 	/// The union of the stored watched lines of one provider and the ephemeral lines (the rides of a followed
 	/// journey under way — watched for the check, never stored): normalized once, without doubles, ordered.
 	/// </summary>
-	public static IReadOnlyList<string> WatchSet(
-		IReadOnlyList<WatchedLine> watched,
-		string providerId,
+	public static IReadOnlyList<string> WatchSet(IReadOnlyList<WatchedLine> watched, string providerId,
 		IReadOnlyList<string> ephemeralLines)
 	{
 		ArgumentNullException.ThrowIfNull(watched);

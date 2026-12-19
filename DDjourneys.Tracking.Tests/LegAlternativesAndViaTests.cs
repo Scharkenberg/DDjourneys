@@ -136,10 +136,8 @@ public sealed class LegAlternativesAndViaTests
 			]
 		};
 
-		Journey joined =
-			JourneySplice.Assemble(
-				journey,
-				[JourneySplice.Slice(journey, 0, 1), JourneySplice.Slice(journey, 1, 2)]);
+		Journey joined = JourneySplice.Assemble(journey,
+			[JourneySplice.Slice(journey, 0, 1), JourneySplice.Slice(journey, 1, 2)]);
 
 		Assert.Equal(3, joined.Transfers.Count);
 		Assert.Contains(joined.Transfers, item => item.PreviousLegIndex is null && item.NextLegIndex == 0);

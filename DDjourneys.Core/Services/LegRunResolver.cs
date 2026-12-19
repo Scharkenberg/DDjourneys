@@ -19,10 +19,7 @@ public sealed class LegRunResolver(DepartureService departures)
 	private static readonly TimeSpan SpanTolerance = TimeSpan.FromSeconds(180);
 
 	/// <returns>The target with the full run, or null when no matching departure or no usable run was found.</returns>
-	public async Task<TrackTarget?> ResolveAsync(
-		JourneyLeg leg,
-		string line,
-		int timeoutSeconds,
+	public async Task<TrackTarget?> ResolveAsync(JourneyLeg leg, string line, int timeoutSeconds,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(leg);
@@ -98,12 +95,8 @@ public sealed class LegRunResolver(DepartureService departures)
 	}
 
 	/// <summary>The target from a run's stops: those with a position, in travel order, with their real-time times.</summary>
-	public static TrackTarget? FromRun(
-		IReadOnlyList<RunStop> stops,
-		Departure departure,
-		JourneyLeg leg,
-		string line,
-		IReadOnlyList<(double Latitude, double Longitude)>? path = null)
+	public static TrackTarget? FromRun(IReadOnlyList<RunStop> stops, Departure departure, JourneyLeg leg,
+		string line, IReadOnlyList<(double Latitude, double Longitude)>? path = null)
 	{
 		ArgumentNullException.ThrowIfNull(stops);
 		ArgumentNullException.ThrowIfNull(departure);
@@ -118,12 +111,8 @@ public sealed class LegRunResolver(DepartureService departures)
 						&& stop.Station.Longitude is { } lon
 						&& !(lat == 0 && lon == 0))
 				.Select(
-					stop => new CoursePoint(
-						stop.Station.Latitude!.Value,
-						stop.Station.Longitude!.Value,
-						stop.Effective,
-						stop.Station.Name,
-						stop.Station.Id))];
+					stop => new CoursePoint(stop.Station.Latitude!.Value, stop.Station.Longitude!.Value,
+						stop.Effective, stop.Station.Name, stop.Station.Id))];
 
 		IReadOnlyList<CoursePoint> course = PointsOf(RunCourse.Isolate(stops, departure.Scheduled));
 
@@ -170,10 +159,7 @@ public sealed class LegRunResolver(DepartureService departures)
 	/// anchor's own minute. Without a time to compare, or when none matches, the first occurrence at all
 	/// (a loop may pass a stop twice).
 	/// </summary>
-	private static int Occurrence(
-		IReadOnlyList<CoursePoint> points,
-		Station stop,
-		DateTimeOffset? time,
+	private static int Occurrence(IReadOnlyList<CoursePoint> points, Station stop, DateTimeOffset? time,
 		int start)
 	{
 		int first = -1;

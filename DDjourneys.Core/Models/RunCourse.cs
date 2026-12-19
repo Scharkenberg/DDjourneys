@@ -21,8 +21,7 @@ public static class RunCourse
 	/// carries no stop pattern at its seam, only the depot layover before the vehicle's next trip).
 	/// Returns the list unchanged when the anchor cannot be found.
 	/// </summary>
-	public static IReadOnlyList<RunStop> Isolate(
-		IReadOnlyList<RunStop> stops,
+	public static IReadOnlyList<RunStop> Isolate(IReadOnlyList<RunStop> stops,
 		DateTimeOffset? scheduledAtStop)
 	{
 		ArgumentNullException.ThrowIfNull(stops);

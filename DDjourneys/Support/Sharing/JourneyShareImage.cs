@@ -107,17 +107,8 @@ public static class JourneyShareImage
 	private sealed record Geometry(float Height, float CardTop, float CardBottom);
 
 	/// <summary>The colours of the picture, taken from the palette in effect when sharing.</summary>
-	private sealed record SharePalette(
-		SKColor Page,
-		SKColor Card,
-		SKColor Raised,
-		SKColor Outline,
-		SKColor Ink,
-		SKColor Muted,
-		SKColor Accent,
-		SKColor OnTime,
-		SKColor Delay,
-		SKColor Cancelled,
+	private sealed record SharePalette(SKColor Page, SKColor Card, SKColor Raised, SKColor Outline,
+		SKColor Ink, SKColor Muted, SKColor Accent, SKColor OnTime, SKColor Delay, SKColor Cancelled,
 		IReadOnlyDictionary<TransitMode, SKColor> Modes,
 		IReadOnlyDictionary<TransitMode, CornerRadius> Shapes)
 	{
@@ -134,27 +125,19 @@ public static class JourneyShareImage
 				shapes[mode] = ModeChips.For(mode).Corners;
 			}
 
-			return new SharePalette(
-				Sk(Theme.ColorOf("Bg", Color.FromArgb("#F2F4F5"))),
+			return new SharePalette(Sk(Theme.ColorOf("Bg", Color.FromArgb("#F2F4F5"))),
 				Sk(Theme.ColorOf("Surface", Colors.White)),
 				Sk(Theme.ColorOf("Raised", Color.FromArgb("#DFE6E9"))),
 				Sk(Theme.ColorOf("Outline", Color.FromArgb("#B4C1C7"))),
 				Sk(Theme.ColorOf("Ink", Color.FromArgb("#0F1A1F"))),
-				Sk(Theme.ColorOf("InkMuted", Color.FromArgb("#4A5960"))),
-				Sk(accent),
+				Sk(Theme.ColorOf("InkMuted", Color.FromArgb("#4A5960"))), Sk(accent),
 				Sk(Theme.ColorOf("OnTime", Color.FromArgb("#15803D"))),
 				Sk(Theme.ColorOf("Delay", Color.FromArgb("#9A5B00"))),
-				Sk(Theme.ColorOf("Cancelled", Color.FromArgb("#B91C1C"))),
-				modes,
-				shapes);
+				Sk(Theme.ColorOf("Cancelled", Color.FromArgb("#B91C1C"))), modes, shapes);
 		}
 
-		private static SKColor Sk(Color c) =>
-			new(
-				(byte)Math.Round(c.Red * 255),
-				(byte)Math.Round(c.Green * 255),
-				(byte)Math.Round(c.Blue * 255),
-				(byte)Math.Round(c.Alpha * 255));
+		private static SKColor Sk(Color c) => new((byte)Math.Round(c.Red * 255),
+			(byte)Math.Round(c.Green * 255), (byte)Math.Round(c.Blue * 255), (byte)Math.Round(c.Alpha * 255));
 	}
 
 	/// <summary>One layout pass. Without a canvas it only measures.</summary>
@@ -267,15 +250,8 @@ public static class JourneyShareImage
 			return height;
 		}
 
-		private float Ride(
-			ShareStep step,
-			JourneyStrings text,
-			float left,
-			float timeColumn,
-			float rail,
-			float content,
-			float contentWidth,
-			float y)
+		private float Ride(ShareStep step, JourneyStrings text, float left, float timeColumn, float rail,
+			float content, float contentWidth, float y)
 		{
 			SKColor line = step.IsCancelled ? p.Cancelled : p.Modes.GetValueOrDefault(step.Mode, p.Accent);
 			float top = y;
@@ -434,15 +410,8 @@ public static class JourneyShareImage
 		}
 
 		/// <summary>The starting point or the destination: a ring on the rail, the place in the content colour.</summary>
-		private float Endpoint(
-			ShareStep step,
-			string caption,
-			float left,
-			float timeColumn,
-			float rail,
-			float content,
-			float contentWidth,
-			float y)
+		private float Endpoint(ShareStep step, string caption, float left, float timeColumn, float rail,
+			float content, float contentWidth, float y)
 		{
 			// The place in the content style, what it is (start, destination) small and quiet under it.
 			float height = Text(step.To, content, y, contentWidth, SzBody, fonts.Semibold, p.Ink, 3);
@@ -609,17 +578,8 @@ public static class JourneyShareImage
 		private static float LineHeight(float size) => size * LineFactor;
 
 		/// <summary>Wrapped text with at most <paramref name="maxLines"/> lines; returns its height.</summary>
-		private float Text(
-			string value,
-			float x,
-			float y,
-			float width,
-			float size,
-			SKTypeface face,
-			SKColor color,
-			int maxLines,
-			SKTextAlign align = SKTextAlign.Left,
-			float spacing = 0,
+		private float Text(string value, float x, float y, float width, float size, SKTypeface face,
+			SKColor color, int maxLines, SKTextAlign align = SKTextAlign.Left, float spacing = 0,
 			bool measureOnly = false)
 		{
 			List<string> lines = Wrap(value, face, size, width, maxLines, spacing);

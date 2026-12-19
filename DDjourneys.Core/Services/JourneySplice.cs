@@ -67,9 +67,7 @@ public static class JourneySplice
 			}
 
 			transfers.Add(
-				Reindex(
-					transfer,
-					transfer.PreviousLegIndex is { } p && p >= from ? p - from : null,
+				Reindex(transfer, transfer.PreviousLegIndex is { } p && p >= from ? p - from : null,
 					transfer.NextLegIndex is { } n ? n - from : null));
 		}
 
@@ -81,14 +79,9 @@ public static class JourneySplice
 	/// that leads out of a run to the first leg after it. Use <see cref="Renewed"/> on a run whose neighbours were
 	/// replaced, so that the provider's "ensured" flag and waiting time of the old pair are not kept.
 	/// </summary>
-	public static Journey Assemble(
-		Journey template,
-		IReadOnlyList<JourneySegment> segments,
-		bool keepFares = false,
-		IReadOnlyList<string>? notices = null,
-		Station? origin = null,
-		Station? destination = null,
-		IReadOnlyList<Journey>? parts = null)
+	public static Journey Assemble(Journey template, IReadOnlyList<JourneySegment> segments,
+		bool keepFares = false, IReadOnlyList<string>? notices = null, Station? origin = null,
+		Station? destination = null, IReadOnlyList<Journey>? parts = null)
 	{
 		ArgumentNullException.ThrowIfNull(template);
 		ArgumentNullException.ThrowIfNull(segments);
@@ -141,10 +134,7 @@ public static class JourneySplice
 	/// A copy of the transfer for new neighbours: the planned waiting time and the provider's guarantee flags described
 	/// the old pair of legs, so they are reset when <paramref name="changed"/> (the legs next to it were replaced).
 	/// </summary>
-	public static JourneyTransfer Reindex(
-		JourneyTransfer transfer,
-		int? previous,
-		int? next,
+	public static JourneyTransfer Reindex(JourneyTransfer transfer, int? previous, int? next,
 		bool changed = false) =>
 		new()
 		{

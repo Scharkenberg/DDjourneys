@@ -15,29 +15,14 @@ public sealed partial class Icon : Shapes.Shape
 	private const double GridSize = 24;
 	private const double Thickness = 2;
 
-	public static readonly BindableProperty GlyphProperty =
-		BindableProperty.Create(
-			nameof(Glyph),
-			typeof(IconGlyph),
-			typeof(Icon),
-			IconGlyph.None,
-			propertyChanged: OnGlyphChanged);
+	public static readonly BindableProperty GlyphProperty = BindableProperty.Create(nameof(Glyph),
+		typeof(IconGlyph), typeof(Icon), IconGlyph.None, propertyChanged: OnGlyphChanged);
 
-	public static readonly BindableProperty ColorProperty =
-		BindableProperty.Create(
-			nameof(Color),
-			typeof(Color),
-			typeof(Icon),
-			null,
-			propertyChanged: OnPaintChanged);
+	public static readonly BindableProperty ColorProperty = BindableProperty.Create(nameof(Color),
+		typeof(Color), typeof(Icon), null, propertyChanged: OnPaintChanged);
 
-	public static readonly BindableProperty SizeProperty =
-		BindableProperty.Create(
-			nameof(Size),
-			typeof(double),
-			typeof(Icon),
-			22d,
-			propertyChanged: OnSizeChanged);
+	public static readonly BindableProperty SizeProperty = BindableProperty.Create(nameof(Size),
+		typeof(double), typeof(Icon), 22d, propertyChanged: OnSizeChanged);
 
 	private Shapes.Geometry? _geometry;
 	private float _scale = 1;

@@ -26,8 +26,7 @@ public sealed class PlannerLauncher(DeviceLocator locator, LocationService locat
 
 		Location? here = await NearMeAsync();
 
-		await OpenAsync(
-			new ResolvedPlan(here, destination, null, true, null, here is not null),
+		await OpenAsync(new ResolvedPlan(here, destination, null, true, null, here is not null),
 			askFor: here is null ? Ask.Start : Ask.None);
 	}
 
@@ -81,15 +80,8 @@ public sealed class PlannerLauncher(DeviceLocator locator, LocationService locat
 		}
 
 		page.ApplyContract(
-			new ResolvedPlan(
-				from,
-				to,
-				When: null,
-				IsNow: true,
-				Mode: JourneySearchMode.Departure,
-				Search: from is not null,
-				Via: via,
-				AskMissing: from is null));
+			new ResolvedPlan(from, to, When: null, IsNow: true, Mode: JourneySearchMode.Departure,
+				Search: from is not null, Via: via, AskMissing: from is null));
 
 		return true;
 	}

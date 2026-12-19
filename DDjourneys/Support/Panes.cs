@@ -28,9 +28,7 @@ public static class Panes
 	/// Opens <paramref name="route"/>. <paramref name="from"/> is the page or view model asking: it decides which pane
 	/// the new page stands beside. Without it the navigation is always a Shell push.
 	/// </summary>
-	public static async Task GoToAsync(
-		string route,
-		ShellNavigationQueryParameters parameters,
+	public static async Task GoToAsync(string route, ShellNavigationQueryParameters parameters,
 		object? from = null)
 	{
 		ArgumentNullException.ThrowIfNull(parameters);

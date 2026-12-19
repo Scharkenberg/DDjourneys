@@ -574,11 +574,8 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 
 		if (data is not null)
 		{
-			AppNotificationProgressResult result =
-				await AppNotificationManager.Default.UpdateAsync(
-					data,
-					LiveTag,
-					WindowsNotificationHost.LiveGroup);
+			AppNotificationProgressResult result = await AppNotificationManager.Default.UpdateAsync(data,
+				LiveTag, WindowsNotificationHost.LiveGroup);
 
 			if (result == AppNotificationProgressResult.AppNotificationNotFound)
 			{

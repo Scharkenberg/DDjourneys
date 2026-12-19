@@ -14,13 +14,8 @@ public sealed class BoardCacheTests
 {
 	private static readonly DateTimeOffset At = new(2026, 10, 12, 18, 42, 0, TimeSpan.FromHours(2));
 
-	private static Departure Dep(
-		string line,
-		int minutes,
-		string platform = "4",
-		DepartureState state = DepartureState.InTime,
-		TimeSpan? realtime = null,
-		string[]? changes = null) =>
+	private static Departure Dep(string line, int minutes, string platform = "4",
+		DepartureState state = DepartureState.InTime, TimeSpan? realtime = null, string[]? changes = null) =>
 		new()
 		{
 			Id = $"{line}-{minutes}",
@@ -40,16 +35,8 @@ public sealed class BoardCacheTests
 			RouteChangeIds = changes ?? []
 		};
 
-	private static CachedBoard Board(
-		string stop,
-		bool arrival = false,
-		int minutes = 0,
-		params Departure[] departures) =>
-		new(
-			"vvo",
-			$"de:14612:{stop}",
-			arrival,
-			At,
+	private static CachedBoard Board(string stop, bool arrival = false, int minutes = 0,
+		params Departure[] departures) => new("vvo", $"de:14612:{stop}", arrival, At,
 			departures.Length > 0 ? departures : [Dep("11", minutes)]);
 
 	[Fact]
@@ -206,13 +193,9 @@ public sealed class BoardCacheTests
 		Assert.Contains("as of {0}", english, StringComparison.Ordinal);
 		Assert.Contains("{0}", german, StringComparison.Ordinal);
 
-		Assert.Contains(
-			"18:42",
-			string.Format(CultureInfo.CurrentCulture, english, "18:42"),
+		Assert.Contains("18:42", string.Format(CultureInfo.CurrentCulture, english, "18:42"),
 			StringComparison.Ordinal);
-		Assert.Contains(
-			"18:42",
-			string.Format(CultureInfo.CurrentCulture, german, "18:42"),
+		Assert.Contains("18:42", string.Format(CultureInfo.CurrentCulture, german, "18:42"),
 			StringComparison.Ordinal);
 	}
 }

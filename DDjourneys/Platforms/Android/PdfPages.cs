@@ -52,14 +52,8 @@ public static partial class PdfPages
 
 		public double Aspect => page.Height > 0 ? (double)page.Width / page.Height : 1;
 
-		public Task<byte[]> RenderPngAsync(
-			double left,
-			double top,
-			double width,
-			double height,
-			int pixelWidth,
-			int pixelHeight,
-			CancellationToken cancellationToken) =>
+		public Task<byte[]> RenderPngAsync(double left, double top, double width, double height,
+			int pixelWidth, int pixelHeight, CancellationToken cancellationToken) =>
 			Task.Run(
 				() =>
 				{

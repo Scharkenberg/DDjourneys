@@ -9,7 +9,6 @@ namespace DDjourneys.Core.Providers.Abstractions;
 public interface IParkingProvider
 {
 	/// <summary>All sites the source knows, with their current free counts.</summary>
-	Task<IReadOnlyList<ParkingSite>> GetSitesAsync(
-		TimeSpan? timeout = null,
+	Task<IReadOnlyList<ParkingSite>> GetSitesAsync(TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default);
 }

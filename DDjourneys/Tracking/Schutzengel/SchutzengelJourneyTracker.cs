@@ -148,21 +148,12 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	private bool _serviceStoppedBySystem;
 	private bool _disposed;
 
-	public SchutzengelJourneyTracker(
-		IJourneyProvider journeyProvider,
-		TrackingCallbackBridge bridge,
-		ILiveJourneySurface surface,
-		ITrackingRuntime runtime,
-		INotificationAccess access,
-		HttpClient? http = null,
-		Func<int>? defaultLeadMinutes = null,
-		LocationService? locations = null,
-		PlannerLauncher? planner = null,
-		TrackedJourneyNavigator? navigator = null,
-		NetworkService? network = null,
-		ProviderRegistry? providers = null,
-		Func<int>? getOffLeadMinutes = null,
-		Func<bool>? getOffAlarmSound = null)
+	public SchutzengelJourneyTracker(IJourneyProvider journeyProvider, TrackingCallbackBridge bridge,
+		ILiveJourneySurface surface, ITrackingRuntime runtime, INotificationAccess access,
+		HttpClient? http = null, Func<int>? defaultLeadMinutes = null, LocationService? locations = null,
+		PlannerLauncher? planner = null, TrackedJourneyNavigator? navigator = null,
+		NetworkService? network = null, ProviderRegistry? providers = null,
+		Func<int>? getOffLeadMinutes = null, Func<bool>? getOffAlarmSound = null)
 	{
 		_defaultLeadMinutes = defaultLeadMinutes;
 		_getOffLeadMinutes = getOffLeadMinutes;
@@ -181,12 +172,8 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		// A client this class created is also this class's to dispose.
 		_ownedHttp = http is null ? new HttpClient(ApiClient.CreateHandler(), disposeHandler: true) : null;
 
-		_api =
-			new SchutzengelApi(
-				http ?? _ownedHttp!,
-				SchutzengelTokenStore.GetAsync,
-				SchutzengelTokenStore.SetAsync,
-				SchutzengelTokenStore.RemoveToken);
+		_api = new SchutzengelApi(http ?? _ownedHttp!, SchutzengelTokenStore.GetAsync,
+			SchutzengelTokenStore.SetAsync, SchutzengelTokenStore.RemoveToken);
 
 		// Platform components that DI does not create reach the tracker through the bridge.
 		_bridge.Attach(this);
@@ -279,9 +266,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 	// ----- Commands -----
 
-	public async Task<WatchedJourney> FollowAsync(
-		Journey journey,
-		string? replacesPlanId = null,
+	public async Task<WatchedJourney> FollowAsync(Journey journey, string? replacesPlanId = null,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(journey);
@@ -635,11 +620,8 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 				"The selected connection is no longer offered by the timetable service.");
 
 		System.Text.Json.Nodes.JsonObject rawData =
-			SchutzengelRawDataTranslator.Translate(
-				connection.Value.Route,
-				journey,
-				connection.Value.SessionId,
-				connection.Value.Status);
+			SchutzengelRawDataTranslator.Translate(connection.Value.Route, journey,
+				connection.Value.SessionId, connection.Value.Status);
 
 		string plan =
 			SchutzengelPlanTranslator.Serialize(

@@ -76,15 +76,8 @@ public sealed record MapCenter(string Name, double Latitude, double Longitude, i
 /// <param name="Capabilities">What the provider supports.</param>
 /// <param name="IsExperimental">Works, but not to the standard of the others; the UI says so.</param>
 /// <param name="Center">The central city of the area served: where a map without any other hint starts.</param>
-public sealed record ProviderInfo(
-	string Id,
-	string Name,
-	string FullName,
-	string Region,
-	string Coverage,
-	ProviderCapabilities Capabilities,
-	bool IsExperimental = false,
-	MapCenter? Center = null)
+public sealed record ProviderInfo(string Id, string Name, string FullName, string Region, string Coverage,
+	ProviderCapabilities Capabilities, bool IsExperimental = false, MapCenter? Center = null)
 {
 	public bool Supports(ProviderCapabilities capability) => (Capabilities & capability) == capability;
 }

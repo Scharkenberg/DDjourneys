@@ -17,11 +17,8 @@ internal static partial class SchutzengelTariffMapper
 			return 0;
 		}
 
-		return int.TryParse(
-			price.Replace(",", string.Empty, StringComparison.Ordinal),
-			NumberStyles.Integer,
-			CultureInfo.InvariantCulture,
-			out int value) ? value : 0;
+		return int.TryParse(price.Replace(",", string.Empty, StringComparison.Ordinal), NumberStyles.Integer,
+			CultureInfo.InvariantCulture, out int value) ? value : 0;
 	}
 
 	internal static string[] ZoneStrings(string? value)

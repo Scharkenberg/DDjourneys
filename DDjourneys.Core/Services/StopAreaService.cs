@@ -9,19 +9,14 @@ namespace DDjourneys.Core.Services;
 /// The stops in the area a map shows, from the selected provider. A provider that cannot list an area is asked
 /// for the stops around the centre instead (what the location search gives), so every provider has some answer.
 /// </summary>
-public sealed class StopAreaService(
-	IEnumerable<IStopAreaProvider> providers,
-	LocationService locations,
+public sealed class StopAreaService(IEnumerable<IStopAreaProvider> providers, LocationService locations,
 	ProviderRegistry registry)
 {
 	/// <summary>Most stops a map shows at once (the map page culls what is out of view); the cap only guards against a runaway answer.</summary>
 	public const int MaxStops = 300;
 
-	public async Task<IReadOnlyList<NearbyStop>> GetStopsAsync(
-		double latitude,
-		double longitude,
-		int radiusMeters,
-		CancellationToken cancellationToken = default)
+	public async Task<IReadOnlyList<NearbyStop>> GetStopsAsync(double latitude, double longitude,
+		int radiusMeters, CancellationToken cancellationToken = default)
 	{
 		IStopAreaProvider? provider = providers.FirstOrDefault(registry.IsSelected);
 

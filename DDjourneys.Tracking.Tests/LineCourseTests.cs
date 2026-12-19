@@ -13,11 +13,7 @@ public class LineCourseTests
 {
 	private static readonly DateTimeOffset At = new(2026, 10, 5, 7, 20, 0, TimeSpan.FromHours(2));
 
-	private static RunStop Stop(
-		string id,
-		string name,
-		double latitude,
-		double longitude,
+	private static RunStop Stop(string id, string name, double latitude, double longitude,
 		int minutesFromStart = 0) =>
 		new()
 		{
@@ -31,11 +27,7 @@ public class LineCourseTests
 			Scheduled = At.AddMinutes(minutesFromStart)
 		};
 
-	private static Departure Dep(
-		string line,
-		string directionId,
-		string destination,
-		string id,
+	private static Departure Dep(string line, string directionId, string destination, string id,
 		string stateless = "") =>
 		new()
 		{
@@ -114,9 +106,7 @@ public class LineCourseTests
 	[Fact]
 	public void A_run_detail_becomes_a_course_with_the_window_s_termini()
 	{
-		RunDetail window = Window(
-			Stop("a", "Prohlis", 51.00, 13.75),
-			Stop("b", "Waschplan", 51.02, 13.76, 3),
+		RunDetail window = Window(Stop("a", "Prohlis", 51.00, 13.75), Stop("b", "Waschplan", 51.02, 13.76, 3),
 			Stop("c", "Bühlau", 51.05, 13.80, 9));
 		window = window with { Vehicle = new GeoPosition { Latitude = 51.01, Longitude = 13.76 } };
 
@@ -156,8 +146,7 @@ public class LineCourseTests
 		LineCourseService service = new(new DepartureService([provider]));
 
 		IReadOnlyList<LineCourse> courses =
-			await service.BothDirectionsAsync(
-				new TransitLine { Name = "8", Mode = TransitMode.Tram },
+			await service.BothDirectionsAsync(new TransitLine { Name = "8", Mode = TransitMode.Tram },
 				new Station { Id = "33000028", Name = "Postplatz" },
 				cancellationToken: TestContext.Current.CancellationToken);
 
@@ -176,8 +165,7 @@ public class LineCourseTests
 		LineCourseService service = new(new DepartureService([provider]));
 
 		IReadOnlyList<LineCourse> courses =
-			await service.BothDirectionsAsync(
-				new TransitLine { Name = "8", Mode = TransitMode.Tram },
+			await service.BothDirectionsAsync(new TransitLine { Name = "8", Mode = TransitMode.Tram },
 				new Station { Id = "33000028", Name = "Postplatz" },
 				cancellationToken: TestContext.Current.CancellationToken);
 
@@ -193,8 +181,7 @@ public class LineCourseTests
 		LineCourseService service = new(new DepartureService([provider]));
 
 		IReadOnlyList<LineCourse> courses =
-			await service.BothDirectionsAsync(
-				new TransitLine { Name = "8", Mode = TransitMode.Tram },
+			await service.BothDirectionsAsync(new TransitLine { Name = "8", Mode = TransitMode.Tram },
 				new Station { Id = "33000028", Name = "Postplatz" },
 				cancellationToken: TestContext.Current.CancellationToken);
 
@@ -209,8 +196,7 @@ public class LineCourseTests
 
 		public List<string> RequestedRuns { get; } = [];
 
-		public Task<DepartureBoard> GetDeparturesAsync(
-			DepartureQuery query,
+		public Task<DepartureBoard> GetDeparturesAsync(DepartureQuery query,
 			CancellationToken cancellationToken = default)
 		{
 			LastQuery = query;
@@ -223,9 +209,7 @@ public class LineCourseTests
 				});
 		}
 
-		public Task<IReadOnlyList<RunStop>> GetRunAsync(
-			Departure departure,
-			int timeoutSeconds = 15,
+		public Task<IReadOnlyList<RunStop>> GetRunAsync(Departure departure, int timeoutSeconds = 15,
 			CancellationToken cancellationToken = default)
 		{
 			RequestedRuns.Add(departure.Id);
@@ -237,17 +221,13 @@ public class LineCourseTests
 				Stop("c", "Bühlau", 51.05, 13.80, 9)]);
 		}
 
-		public Task<RunDetail> GetRunDetailAsync(
-			Departure departure,
-			int timeoutSeconds = 15,
+		public Task<RunDetail> GetRunDetailAsync(Departure departure, int timeoutSeconds = 15,
 			CancellationToken cancellationToken = default)
 		{
 			RequestedRuns.Add(departure.Id);
 
-			RunDetail detail = Window(
-				Stop("a", "Prohlis", 51.00, 13.75),
-				Stop("b", "Waschplan", 51.02, 13.76, 3),
-				Stop("c", "Bühlau", 51.05, 13.80, 9));
+			RunDetail detail = Window(Stop("a", "Prohlis", 51.00, 13.75),
+				Stop("b", "Waschplan", 51.02, 13.76, 3), Stop("c", "Bühlau", 51.05, 13.80, 9));
 
 			return Task.FromResult(detail);
 		}

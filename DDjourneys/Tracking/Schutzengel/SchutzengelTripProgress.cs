@@ -4,14 +4,8 @@ using DDjourneys.Core.Tracking;
 
 namespace DDjourneys.Tracking.Schutzengel;
 
-internal sealed record TripStop(
-	string Name,
-	DateTimeOffset? Scheduled,
-	DateTimeOffset? Realtime,
-	double? Latitude,
-	double? Longitude,
-	string? Platform = null,
-	bool PlatformIsTrack = false)
+internal sealed record TripStop(string Name, DateTimeOffset? Scheduled, DateTimeOffset? Realtime,
+	double? Latitude, double? Longitude, string? Platform = null, bool PlatformIsTrack = false)
 {
 	public DateTimeOffset? Effective => Realtime ?? Scheduled;
 
@@ -21,15 +15,8 @@ internal sealed record TripStop(
 
 internal sealed record TripPoint(double Latitude, double Longitude);
 
-internal sealed record TripEpisode(
-	bool IsIndividual,
-	string? Id,
-	string? MotName,
-	string? Direction,
-	TripStop From,
-	TripStop To,
-	IReadOnlyList<TripStop> Stops,
-	IReadOnlyList<TripPoint> Polyline,
+internal sealed record TripEpisode(bool IsIndividual, string? Id, string? MotName, string? Direction,
+	TripStop From, TripStop To, IReadOnlyList<TripStop> Stops, IReadOnlyList<TripPoint> Polyline,
 	TimeSpan? RequiredTime)
 {
 	/// <summary>
@@ -58,11 +45,7 @@ internal sealed record TripEpisode(
 }
 
 /// <summary>A change that is endangered (<see cref="Missed"/> false) or already lost.</summary>
-internal sealed record ConnectionRisk(
-	int EpisodeIndex,
-	bool Missed,
-	TimeSpan Slack,
-	string Station,
+internal sealed record ConnectionRisk(int EpisodeIndex, bool Missed, TimeSpan Slack, string Station,
 	string? NextLine);
 
 /// <summary>
@@ -70,15 +53,8 @@ internal sealed record ConnectionRisk(
 /// stop to the destination. They come from the journey the traveller followed and are added to the timeline as
 /// footpaths, so the journey starts when the walking starts and ends when the destination is reached.
 /// </summary>
-internal sealed record TripWalks(
-	int LeadSeconds,
-	string? From,
-	double? FromLatitude,
-	double? FromLongitude,
-	int TrailSeconds,
-	string? To,
-	double? ToLatitude,
-	double? ToLongitude)
+internal sealed record TripWalks(int LeadSeconds, string? From, double? FromLatitude, double? FromLongitude,
+	int TrailSeconds, string? To, double? ToLatitude, double? ToLongitude)
 {
 	public bool IsEmpty => LeadSeconds <= 0 && TrailSeconds <= 0;
 }
@@ -91,28 +67,11 @@ internal enum TripStage
 	Arrived
 }
 
-internal sealed record TripSnapshot(
-	TripStage Stage,
-	TrackingPhase Phase,
-	int EpisodeIndex,
-	int LegIndex,
-	int LegCount,
-	IReadOnlyList<int> SegmentLengths,
-	IReadOnlyList<bool> SegmentIndividual,
-	int Position,
-	double Progress,
-	string? MotName,
-	string? Direction,
-	string? CurrentStop,
-	string? NextStop,
-	DateTimeOffset? NextStopTime,
-	string? Origin,
-	string? Destination,
-	DateTimeOffset? Start,
-	DateTimeOffset? Arrival,
-	DateTimeOffset? PlannedArrival,
-	TimeSpan Delay,
-	ConnectionRisk? Risk,
+internal sealed record TripSnapshot(TripStage Stage, TrackingPhase Phase, int EpisodeIndex, int LegIndex,
+	int LegCount, IReadOnlyList<int> SegmentLengths, IReadOnlyList<bool> SegmentIndividual, int Position,
+	double Progress, string? MotName, string? Direction, string? CurrentStop, string? NextStop,
+	DateTimeOffset? NextStopTime, string? Origin, string? Destination, DateTimeOffset? Start,
+	DateTimeOffset? Arrival, DateTimeOffset? PlannedArrival, TimeSpan Delay, ConnectionRisk? Risk,
 	TripPoint? Location)
 {
 	public int Length => SegmentLengths.Sum();
@@ -132,13 +91,8 @@ internal sealed record TripSnapshot(
 	/// <summary>The current walk is the last part of the journey: on to the destination itself.</summary>
 	public bool IsFinalWalk { get; init; }
 
-	public static TripSnapshot Empty { get; } =
-		new(
-			TripStage.NotStarted, TrackingPhase.Planned, -1, 0, 0,
-			[], [], 0, 0,
-			null, null, null, null, null,
-			null, null, null, null, null,
-			TimeSpan.Zero, null, null);
+	public static TripSnapshot Empty { get; } = new(TripStage.NotStarted, TrackingPhase.Planned, -1, 0, 0,
+		[], [], 0, 0, null, null, null, null, null, null, null, null, null, null, TimeSpan.Zero, null, null);
 }
 
 /// <summary>
@@ -188,12 +142,8 @@ internal sealed class TripTimeline
 					0,
 					new TripEpisode(
 						true, null, null, null,
-						new TripStop(
-							walks.From ?? boarding.Name,
-							boarding.Scheduled - walk,
-							boarding.Realtime - walk,
-							walks.FromLatitude,
-							walks.FromLongitude),
+						new TripStop(walks.From ?? boarding.Name, boarding.Scheduled - walk,
+							boarding.Realtime - walk, walks.FromLatitude, walks.FromLongitude),
 						boarding,
 						(List<TripStop>)[],
 						(List<TripPoint>)[],
@@ -209,12 +159,8 @@ internal sealed class TripTimeline
 					new TripEpisode(
 						true, null, null, null,
 						alighting,
-						new TripStop(
-							walks.To ?? alighting.Name,
-							alighting.Scheduled + walk,
-							alighting.Realtime + walk,
-							walks.ToLatitude,
-							walks.ToLongitude),
+						new TripStop(walks.To ?? alighting.Name, alighting.Scheduled + walk,
+							alighting.Realtime + walk, walks.ToLatitude, walks.ToLongitude),
 						(List<TripStop>)[],
 						(List<TripPoint>)[],
 						walk));
@@ -363,34 +309,20 @@ internal sealed class TripTimeline
 		string origin = Episodes[0].From.Name;
 		string destination = Episodes[^1].To.Name;
 
-		TripSnapshot Build(
-			TripStage stage,
-			TrackingPhase phase,
-			int episodeIndex,
-			int legIndex,
-			int position,
-			string? mot,
-			string? direction,
-			TripStop? recent,
-			TripStop? next,
-			ConnectionRisk? risk,
-			TripPoint? location) =>
-			new(
-				stage, phase, episodeIndex, legIndex, legCount,
+		TripSnapshot Build(TripStage stage, TrackingPhase phase, int episodeIndex, int legIndex, int position,
+			string? mot, string? direction, TripStop? recent, TripStop? next, ConnectionRisk? risk,
+			TripPoint? location) => new(stage, phase, episodeIndex, legIndex, legCount,
 				lengths, individual, position,
 				totalLength == 0 ? 0 : Math.Clamp((double)position / totalLength, 0, 1),
 				mot, direction, recent?.Name, next?.Name, next?.Effective,
-				origin, destination, start, end, plannedEnd,
-				delay, risk, location);
+				origin, destination, start, end, plannedEnd, delay, risk, location);
 
 		if (end is { } finish && finish < now)
 		{
 			TripStop last = Episodes[^1].To;
 
-			return Build(
-				TripStage.Arrived, TrackingPhase.Arrived,
-				Episodes.Count - 1, legCount - 1, totalLength,
-				Episodes[^1].MotName, Episodes[^1].Direction,
+			return Build(TripStage.Arrived, TrackingPhase.Arrived,
+				Episodes.Count - 1, legCount - 1, totalLength, Episodes[^1].MotName, Episodes[^1].Direction,
 				last, null, null,
 				last.HasCoordinates ? new TripPoint(last.Latitude!.Value, last.Longitude!.Value) : null);
 		}
@@ -407,11 +339,8 @@ internal sealed class TripTimeline
 
 		if (current < 0)
 		{
-			return Build(
-				TripStage.NotStarted, TrackingPhase.Planned,
-				-1, 0, 0,
-				Episodes[0].MotName, Episodes[0].Direction,
-				null, Episodes[0].From, FindRisk(now), null);
+			return Build(TripStage.NotStarted, TrackingPhase.Planned, -1, 0, 0,
+				Episodes[0].MotName, Episodes[0].Direction, null, Episodes[0].From, FindRisk(now), null);
 		}
 
 		TripEpisode episode = Episodes[current];
@@ -468,9 +397,7 @@ internal sealed class TripTimeline
 				? Episodes.Skip(current + 1).FirstOrDefault(item => !item.IsIndividual)
 				: null;
 
-		return Build(
-			stage, phase, current, legIndex, position,
-			episode.MotName, episode.Direction,
+		return Build(stage, phase, current, legIndex, position, episode.MotName, episode.Direction,
 			recent, next, risk,
 			episode.IsIndividual ? null : EstimateLocation(now, episode.Polyline, recent, next))
 			with
@@ -548,14 +475,8 @@ internal sealed class TripTimeline
 			}
 
 			segments.Add(
-				new TrackedSegment(
-					episode.IsIndividual,
-					episode.MotName,
-					episode.Direction,
-					stops,
-					passed,
-					isCurrent,
-					WalkTime(i)));
+				new TrackedSegment(episode.IsIndividual, episode.MotName, episode.Direction, stops, passed,
+					isCurrent, WalkTime(i)));
 		}
 
 		return new TrackedTrip(planId, segments, now);
@@ -759,9 +680,7 @@ internal sealed class TripTimeline
 		return Math.Max(30, (int)Math.Round(duration.TotalSeconds));
 	}
 
-	private static bool TryParseEpisode(
-		JsonElement element,
-		IReadOnlyList<TripPoint>? fallbackPolyline,
+	private static bool TryParseEpisode(JsonElement element, IReadOnlyList<TripPoint>? fallbackPolyline,
 		out TripEpisode episode)
 	{
 		episode = null!;
@@ -771,11 +690,8 @@ internal sealed class TripTimeline
 			return false;
 		}
 
-		bool individual =
-			string.Equals(
-				SchutzengelPlanList.ReadString(element, "type"),
-				"individual",
-				StringComparison.OrdinalIgnoreCase);
+		bool individual = string.Equals(SchutzengelPlanList.ReadString(element, "type"), "individual",
+			StringComparison.OrdinalIgnoreCase);
 
 		string? motName = null;
 		string? direction = null;
@@ -841,16 +757,8 @@ internal sealed class TripTimeline
 			required = TimeSpan.FromMilliseconds(milliseconds);
 		}
 
-		episode = new TripEpisode(
-			individual,
-			SchutzengelPlanList.ReadString(element, "id"),
-			motName,
-			direction,
-			fromStop,
-			toStop,
-			stops,
-			polyline,
-			required);
+		episode = new TripEpisode(individual, SchutzengelPlanList.ReadString(element, "id"), motName,
+			direction, fromStop, toStop, stops, polyline, required);
 
 		return true;
 	}
@@ -883,13 +791,9 @@ internal sealed class TripTimeline
 
 		(string? platform, bool isTrack) = ReadPlatform(element);
 
-		stop = new TripStop(
-			SchutzengelPlanList.ReadString(element, "name") ?? string.Empty,
-			SchutzengelTime.Read(scheduled),
-			SchutzengelTime.Read(realtime),
-			latitude ?? ReadDouble(element, "lat"),
-			longitude ?? ReadDouble(element, "lon"),
-			platform,
+		stop = new TripStop(SchutzengelPlanList.ReadString(element, "name") ?? string.Empty,
+			SchutzengelTime.Read(scheduled), SchutzengelTime.Read(realtime),
+			latitude ?? ReadDouble(element, "lat"), longitude ?? ReadDouble(element, "lon"), platform,
 			isTrack);
 
 		return true;
@@ -965,11 +869,8 @@ internal sealed class TripTimeline
 	/// Linear between the last and the next stop, then snapped to the nearest point of the
 	/// route line (the reference client does the same).
 	/// </summary>
-	private static TripPoint? EstimateLocation(
-		DateTimeOffset now,
-		IReadOnlyList<TripPoint> polyline,
-		TripStop? recent,
-		TripStop? next)
+	private static TripPoint? EstimateLocation(DateTimeOffset now, IReadOnlyList<TripPoint> polyline,
+		TripStop? recent, TripStop? next)
 	{
 		if (recent is not { HasCoordinates: true }
 			|| next is not { HasCoordinates: true }
@@ -981,13 +882,10 @@ internal sealed class TripTimeline
 		}
 
 		double ratio =
-			Math.Clamp(
-				(now - recentTime).TotalMilliseconds / (nextTime - recentTime).TotalMilliseconds,
-				0,
+			Math.Clamp((now - recentTime).TotalMilliseconds / (nextTime - recentTime).TotalMilliseconds, 0,
 				1);
 
-		var linear = new TripPoint(
-			recent.Latitude!.Value * (1 - ratio) + next.Latitude!.Value * ratio,
+		var linear = new TripPoint(recent.Latitude!.Value * (1 - ratio) + next.Latitude!.Value * ratio,
 			recent.Longitude!.Value * (1 - ratio) + next.Longitude!.Value * ratio);
 
 		if (polyline.Count < 2)

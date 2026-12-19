@@ -107,13 +107,8 @@ public sealed class LineDisruptionsTests
 {
 	private static readonly DateTimeOffset Now = new(2026, 10, 5, 12, 0, 0, TimeSpan.FromHours(2));
 
-	private static Disruption Change(
-		string id,
-		string line,
-		string? title = null,
-		DateTimeOffset? published = null,
-		DateTimeOffset? begin = null,
-		DateTimeOffset? end = null) =>
+	private static Disruption Change(string id, string line, string? title = null,
+		DateTimeOffset? published = null, DateTimeOffset? begin = null, DateTimeOffset? end = null) =>
 		new()
 		{
 			Id = id,
@@ -182,11 +177,8 @@ public sealed class LineDisruptionsTests
 		Assert.Empty(LineDisruptions.Diff(state, "vvo", before));
 
 		// The disruptions moved on: a change.
-		IReadOnlyList<LineDisruptionReport> after =
-			LineDisruptions.Report(
-			["11"],
-			[Change("a", "11", published: Now), Change("b", "11", published: Now)],
-			Now);
+		IReadOnlyList<LineDisruptionReport> after = LineDisruptions.Report(["11"],
+			[Change("a", "11", published: Now), Change("b", "11", published: Now)], Now);
 
 		LineDisruptionChange changed = Assert.Single(LineDisruptions.Diff(state, "vvo", after));
 		Assert.Equal(LineDisruptionChangeKind.Changed, changed.Kind);

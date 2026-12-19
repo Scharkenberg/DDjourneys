@@ -204,13 +204,9 @@ public class GbfsTests
 	[Fact]
 	public void Boolean_flags_virtual_stations_and_e_bikes_are_read()
 	{
-		IReadOnlyList<SharedStation> joined = GbfsClient.Join(
-			Read<GbfsStationInformation>(LiveInformation),
-			Read<GbfsStationStatus>(LiveStatus),
-			"MOBIbike",
-			types: Read<GbfsVehicleTypes>(LiveTypes),
-			operatorId: "nextbike",
-			appPackage: "de.nextbike");
+		IReadOnlyList<SharedStation> joined = GbfsClient.Join(Read<GbfsStationInformation>(LiveInformation),
+			Read<GbfsStationStatus>(LiveStatus), "MOBIbike", types: Read<GbfsVehicleTypes>(LiveTypes),
+			operatorId: "nextbike", appPackage: "de.nextbike");
 
 		Assert.Equal(2, joined.Count);
 
@@ -235,12 +231,8 @@ public class GbfsTests
 	[Fact]
 	public void Free_vehicles_leave_out_the_docked_the_reserved_and_the_disabled()
 	{
-		IReadOnlyList<SharedVehicle> vehicles = GbfsClient.Vehicles(
-			Read<GbfsFreeBikeStatus>(LiveFree),
-			Read<GbfsVehicleTypes>(LiveTypes),
-			"lime",
-			"Lime",
-			appPackage: "com.limebike");
+		IReadOnlyList<SharedVehicle> vehicles = GbfsClient.Vehicles(Read<GbfsFreeBikeStatus>(LiveFree),
+			Read<GbfsVehicleTypes>(LiveTypes), "lime", "Lime", appPackage: "com.limebike");
 
 		Assert.Equal(new[] { "free-1", "free-2" }, vehicles.Select(vehicle => vehicle.Id));
 
@@ -254,11 +246,9 @@ public class GbfsTests
 	[Fact]
 	public void Posix_timestamps_are_told_apart_by_their_size()
 	{
-		Assert.Equal(
-			DateTimeOffset.FromUnixTimeMilliseconds(1696512050000L),
+		Assert.Equal(DateTimeOffset.FromUnixTimeMilliseconds(1696512050000L),
 			GbfsClient.FromPosix(1696512050L));
-		Assert.Equal(
-			DateTimeOffset.FromUnixTimeMilliseconds(1762255220000L),
+		Assert.Equal(DateTimeOffset.FromUnixTimeMilliseconds(1762255220000L),
 			GbfsClient.FromPosix(1762255220000L));
 	}
 }

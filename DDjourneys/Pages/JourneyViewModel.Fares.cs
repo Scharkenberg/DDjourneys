@@ -114,17 +114,13 @@ public sealed partial class JourneyViewModel
 				? Format.Price(best, preferred.Currency)
 				: string.Empty;
 
-		string zones =
-			string.Join(
-				", ",
-				quoted.Select(fare => fare.Zones).Where(text => !string.IsNullOrWhiteSpace(text)).Distinct());
+		string zones = string.Join(", ",
+			quoted.Select(fare => fare.Zones).Where(text => !string.IsNullOrWhiteSpace(text)).Distinct());
 
 		FaresZonesText = zones.Length > 0 ? $"{strings.FareZones}: {zones}" : null;
 
-		string notes =
-			string.Join(
-				" ",
-				quoted.Select(fare => fare.Notes).Where(text => !string.IsNullOrWhiteSpace(text)).Distinct());
+		string notes = string.Join(" ",
+			quoted.Select(fare => fare.Notes).Where(text => !string.IsNullOrWhiteSpace(text)).Distinct());
 
 		FaresNotesText = notes.Length > 0 ? notes : null;
 
@@ -148,18 +144,14 @@ public sealed partial class JourneyViewModel
 
 		string? single =
 			advice.SinglePrice is { } one
-				? string.Format(
-						CultureInfo.CurrentCulture,
-						ticket.Single,
-						Format.Price(one, advice.SingleCurrency ?? "EUR"))
+				? string.Format(CultureInfo.CurrentCulture, ticket.Single,
+					Format.Price(one, advice.SingleCurrency ?? "EUR"))
 				: null;
 
 		string? day =
 			advice.DayPrice is { } all
-				? string.Format(
-						CultureInfo.CurrentCulture,
-						ticket.Day,
-						Format.Price(all, advice.DayCurrency ?? "EUR"))
+				? string.Format(CultureInfo.CurrentCulture, ticket.Day,
+					Format.Price(all, advice.DayCurrency ?? "EUR"))
 				: null;
 
 		string? comparison =
@@ -182,11 +174,8 @@ public sealed partial class JourneyViewModel
 
 		TicketAdviceAmortization =
 			advice.DeutschlandTicketRides is { } rides
-				? string.Format(
-						CultureInfo.CurrentCulture,
-						ticket.Amortize,
-						Format.Price(advice.DeutschlandTicketPrice),
-						rides)
+				? string.Format(CultureInfo.CurrentCulture, ticket.Amortize,
+					Format.Price(advice.DeutschlandTicketPrice), rides)
 				: null;
 	}
 

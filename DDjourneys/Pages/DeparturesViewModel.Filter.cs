@@ -135,16 +135,10 @@ public sealed partial class DeparturesViewModel
 					return;
 				}
 
-				IReadOnlyList<Departure> board =
-					await NearbyBoards.NextOfAsync(
-						_departures,
-						row.Stop,
-						arrival: false,
-						keep: NearbyPreviewRows + NearbyBoards.Spare,
-						lines: null,
-						modes: ModeFilter.All,
-						timeoutSeconds: _settings.TimeoutSeconds,
-						cancellationToken: cts.Token);
+				IReadOnlyList<Departure> board = await NearbyBoards.NextOfAsync(_departures, row.Stop,
+					arrival: false, keep: NearbyPreviewRows + NearbyBoards.Spare, lines: null,
+					modes: ModeFilter.All, timeoutSeconds: _settings.TimeoutSeconds,
+					cancellationToken: cts.Token);
 
 				if (cts.IsCancellationRequested || IsDisposed)
 				{

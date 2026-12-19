@@ -25,8 +25,7 @@ public static class FollowedEndpointList
 		StoredJson.Write(endpoints, ToNode);
 
 	/// <summary>The list without the entry of this plan (the same list when it had none).</summary>
-	public static IReadOnlyList<FollowedEndpoint> Without(
-		IReadOnlyList<FollowedEndpoint> endpoints,
+	public static IReadOnlyList<FollowedEndpoint> Without(IReadOnlyList<FollowedEndpoint> endpoints,
 		string planId) =>
 		[.. endpoints.Where(endpoint => !string.Equals(endpoint.PlanId, planId, StringComparison.Ordinal))];
 

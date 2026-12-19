@@ -184,9 +184,7 @@ public sealed record NearbyPreview(Departure Departure)
 
 			return minutes < 1
 				? strings.NowShort
-				: string.Format(
-					CultureInfo.CurrentCulture,
-					strings.InMinutesShort,
+				: string.Format(CultureInfo.CurrentCulture, strings.InMinutesShort,
 					(int)Math.Ceiling(minutes));
 		}
 	}
@@ -206,11 +204,8 @@ public sealed partial class NearbyRow(NearbyStop nearby) : ObservableObject
 
 	public string? Place => StopLabel.PlaceFor(nearby.Stop.Name, nearby.Stop.Place);
 
-	public string DistanceText =>
-		string.Format(
-			CultureInfo.CurrentCulture,
-			LocalizationService.Current.CurrentStrings.Departures.Metres,
-			nearby.DistanceMeters);
+	public string DistanceText => string.Format(CultureInfo.CurrentCulture,
+		LocalizationService.Current.CurrentStrings.Departures.Metres, nearby.DistanceMeters);
 
 	/// <summary>Up to three next departures, once the row's board has arrived (one request per row, staggered).</summary>
 	public IReadOnlyList<NearbyPreview> Preview
@@ -297,10 +292,7 @@ public sealed partial class StopLineRow(StopLine line) : ObservableObject
 }
 
 /// <summary>One line of the filter chip row above the board: a tap toggles it, a long press keeps only it.</summary>
-public sealed partial class LineFilterChip(
-	string name,
-	string key,
-	Action<LineFilterChip> toggle,
+public sealed partial class LineFilterChip(string name, string key, Action<LineFilterChip> toggle,
 	Action<LineFilterChip> only) : ObservableObject
 {
 	// Windows raises the tap on release even after a long press (Android's detector does not): the tap that ends
@@ -336,11 +328,8 @@ public sealed partial class LineFilterChip(
 	public string Key => key;
 
 	/// <summary>"Line 11": what the chip says to a screen reader.</summary>
-	public string Description =>
-		string.Format(
-			CultureInfo.CurrentCulture,
-			LocalizationService.Current.CurrentStrings.Departures.LineChipDescription,
-			name);
+	public string Description => string.Format(CultureInfo.CurrentCulture,
+		LocalizationService.Current.CurrentStrings.Departures.LineChipDescription, name);
 
 	public bool IsSelected
 	{
@@ -393,9 +382,6 @@ public sealed record ServicePointRow(ServicePoint Point)
 
 	public bool HasDetails => Details.Length > 0;
 
-	public string DistanceText =>
-		string.Format(
-			CultureInfo.CurrentCulture,
-			LocalizationService.Current.CurrentStrings.Departures.Metres,
-			Point.DistanceMeters);
+	public string DistanceText => string.Format(CultureInfo.CurrentCulture,
+		LocalizationService.Current.CurrentStrings.Departures.Metres, Point.DistanceMeters);
 }

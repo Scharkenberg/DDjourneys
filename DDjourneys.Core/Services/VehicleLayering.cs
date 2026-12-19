@@ -15,12 +15,8 @@ public static class VehicleLayering
 	/// direction, so vehicles just outside the frame slide in instead of popping; the cap keeps the payload
 	/// small by keeping the vehicles nearest the centre.
 	/// </summary>
-	public static IReadOnlyList<LiveVehicle> Within(
-		MapViewport viewport,
-		IEnumerable<LiveVehicle> vehicles,
-		int cap = 250,
-		TimeSpan maxAge = default,
-		DateTimeOffset? now = null)
+	public static IReadOnlyList<LiveVehicle> Within(MapViewport viewport, IEnumerable<LiveVehicle> vehicles,
+		int cap = 250, TimeSpan maxAge = default, DateTimeOffset? now = null)
 	{
 		ArgumentNullException.ThrowIfNull(viewport);
 		ArgumentNullException.ThrowIfNull(vehicles);

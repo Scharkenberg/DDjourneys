@@ -11,73 +11,35 @@ namespace DDjourneys.Controls;
 /// </summary>
 public sealed partial class StopNameView : ContentView
 {
-	public static readonly BindableProperty StopProperty =
-		BindableProperty.Create(
-			nameof(Stop),
-			typeof(string),
-			typeof(StopNameView),
-			string.Empty,
-			propertyChanged: OnContentChanged);
+	public static readonly BindableProperty StopProperty = BindableProperty.Create(nameof(Stop),
+		typeof(string), typeof(StopNameView), string.Empty, propertyChanged: OnContentChanged);
 
-	public static readonly BindableProperty PlaceProperty =
-		BindableProperty.Create(
-			nameof(Place),
-			typeof(string),
-			typeof(StopNameView),
-			null,
-			propertyChanged: OnContentChanged);
+	public static readonly BindableProperty PlaceProperty = BindableProperty.Create(nameof(Place),
+		typeof(string), typeof(StopNameView), null, propertyChanged: OnContentChanged);
 
-	public static readonly BindableProperty PrefixProperty =
-		BindableProperty.Create(
-			nameof(Prefix),
-			typeof(string),
-			typeof(StopNameView),
-			null,
-			propertyChanged: OnContentChanged);
+	public static readonly BindableProperty PrefixProperty = BindableProperty.Create(nameof(Prefix),
+		typeof(string), typeof(StopNameView), null, propertyChanged: OnContentChanged);
 
-	public static readonly BindableProperty CompactProperty =
-		BindableProperty.Create(
-			nameof(Compact),
-			typeof(bool),
-			typeof(StopNameView),
-			false,
-			propertyChanged: OnLookChanged);
+	public static readonly BindableProperty CompactProperty = BindableProperty.Create(nameof(Compact),
+		typeof(bool), typeof(StopNameView), false, propertyChanged: OnLookChanged);
 
-	public static readonly BindableProperty MutedProperty =
-		BindableProperty.Create(
-			nameof(Muted),
-			typeof(bool),
-			typeof(StopNameView),
-			false,
-			propertyChanged: OnLookChanged);
+	public static readonly BindableProperty MutedProperty = BindableProperty.Create(nameof(Muted),
+		typeof(bool), typeof(StopNameView), false, propertyChanged: OnLookChanged);
 
 	public static readonly BindableProperty NameFontSizeProperty =
-		BindableProperty.Create(
-			nameof(NameFontSize),
-			typeof(double),
-			typeof(StopNameView),
-			0d,
+		BindableProperty.Create(nameof(NameFontSize), typeof(double), typeof(StopNameView), 0d,
 			propertyChanged: OnLookChanged);
 
 	/// <summary>
 	/// One line each, never wrapped or cut: a long name scrolls sideways (like the chip strips). For start, stop-over
 	/// and destination wherever they are a heading or a card endpoint.
 	/// </summary>
-	public static readonly BindableProperty SingleLineProperty =
-		BindableProperty.Create(
-			nameof(SingleLine),
-			typeof(bool),
-			typeof(StopNameView),
-			false,
-			propertyChanged: (bindable, _, _) => ((StopNameView)bindable).ApplyLayout());
+	public static readonly BindableProperty SingleLineProperty = BindableProperty.Create(nameof(SingleLine),
+		typeof(bool), typeof(StopNameView), false,
+		propertyChanged: (bindable, _, _) => ((StopNameView)bindable).ApplyLayout());
 
-	public static readonly BindableProperty AlignmentProperty =
-		BindableProperty.Create(
-			nameof(Alignment),
-			typeof(TextAlignment),
-			typeof(StopNameView),
-			TextAlignment.Start,
-			propertyChanged: OnLookChanged);
+	public static readonly BindableProperty AlignmentProperty = BindableProperty.Create(nameof(Alignment),
+		typeof(TextAlignment), typeof(StopNameView), TextAlignment.Start, propertyChanged: OnLookChanged);
 
 	private readonly Label _name =
 		new()

@@ -14,14 +14,8 @@ public interface IPdfPage : IDisposable
 	/// Renders a part of the page, given as fractions of it (0..1, inside the page), stretched to exactly
 	/// <paramref name="pixelWidth"/> by <paramref name="pixelHeight"/> pixels on white paper, as PNG.
 	/// </summary>
-	Task<byte[]> RenderPngAsync(
-		double left,
-		double top,
-		double width,
-		double height,
-		int pixelWidth,
-		int pixelHeight,
-		CancellationToken cancellationToken);
+	Task<byte[]> RenderPngAsync(double left, double top, double width, double height, int pixelWidth,
+		int pixelHeight, CancellationToken cancellationToken);
 }
 
 /// <summary>Opens PDF pages with the platform renderer (Platforms/Android and Platforms/Windows).</summary>

@@ -29,13 +29,8 @@ public enum InterfaceKind
 /// </param>
 /// <param name="Endpoint">Where it is, for external interfaces; empty otherwise.</param>
 /// <param name="Notes">What the version covers, in one line.</param>
-public sealed record InterfaceSchema(
-	string Id,
-	InterfaceKind Kind,
-	string Name,
-	string Version,
-	string Endpoint,
-	string Notes);
+public sealed record InterfaceSchema(string Id, InterfaceKind Kind, string Name, string Version,
+	string Endpoint, string Notes);
 
 /// <summary>
 /// The versioned list of every interface the app depends on, the same idea as the storage schema
@@ -116,26 +111,16 @@ public static class InterfaceSchemas
 	/// <summary>Interfaces that exist in the core library; the app adds its own (see <c>AppInterfaces</c>).</summary>
 	public static IReadOnlyList<InterfaceSchema> Core { get; } =
 	[
-		new(
-			"vvo-webapi", InterfaceKind.External, "VVO WebAPI",
-			R(Revision.VvoWebApi), VvoWebApiUrl,
+		new("vvo-webapi", InterfaceKind.External, "VVO WebAPI", R(Revision.VvoWebApi), VvoWebApiUrl,
 			"unversioned by the provider; DTOs in VvoJsonContext, mapping in Providers/Vvo"),
-		new(
-			"trias", InterfaceKind.External, "TRIAS (VDV 431-2)",
-			"1.4", TriasUrl,
+		new("trias", InterfaceKind.External, "TRIAS (VDV 431-2)", "1.4", TriasUrl,
 			"requests are written for 1.4 and step down to 1.3, 1.2, 1.1 when the server rejects them"),
-		new(
-			"schutzengel", InterfaceKind.External, "DVB Schutzengel",
-			R(Revision.Schutzengel), SchutzengelUrl,
+		new("schutzengel", InterfaceKind.External, "DVB Schutzengel", R(Revision.Schutzengel), SchutzengelUrl,
 			"followed journeys; the service numbers its own data (data_version)"),
-		new(
-			"tlms", InterfaceKind.External, "TLMS live positions",
-			R(Revision.Tlms), TlmsUrl,
+		new("tlms", InterfaceKind.External, "TLMS live positions", R(Revision.Tlms), TlmsUrl,
 			"WebSocket, JSON objects, filter sent after connecting"),
-		new(
-			"opendata-dresden", InterfaceKind.External, "Open data Dresden",
-			R(Revision.OpenData), OpenDataUrl,
-			"OGC API Features: stop accessibility and service points"),
+		new("opendata-dresden", InterfaceKind.External, "Open data Dresden",
+			R(Revision.OpenData), OpenDataUrl, "OGC API Features: stop accessibility and service points"),
 		new(
 			"carto", InterfaceKind.External, "CARTO basemap styles",
 			R(Revision.Carto), CartoUrl,
@@ -164,8 +149,7 @@ public static class InterfaceSchemas
 			"brouter", InterfaceKind.External, "BRouter bike routes",
 			R(Revision.Brouter), BrouterUrl,
 			"one GET with lonlats (lon first, pipe-separated), profile trekking; the GeoJSON track answer is read for track-length, filtered ascend and total-time, and for the [lon, lat, elevation] coordinates (the path and the hills of the feeder leg)"),
-		new(
-			"storage-lists", InterfaceKind.Internal, "Stored lists (places, routes)",
+		new("storage-lists", InterfaceKind.Internal, "Stored lists (places, routes)",
 			Number(StoredJson.CurrentVersion), string.Empty,
 			"versioned envelope; unreadable entries are skipped one by one"),
 		new(
@@ -189,8 +173,7 @@ public static class InterfaceSchemas
 			Number(ContractVersion.Current) + " (oldest answered: " + Number(ContractVersion.Oldest) + ")",
 			ContractVersion.Scheme + "://",
 			"commands, parameters and reply keys; Android action " + ContractVersion.AndroidAction),
-		new(
-			"contract-journey", InterfaceKind.Contract, "Journey in a pick reply",
+		new("contract-journey", InterfaceKind.Contract, "Journey in a pick reply",
 			Number(JourneyPayload.SchemaVersion), string.Empty,
 			"the JSON document in the journey key of a pick reply")];
 

@@ -6,9 +6,7 @@ using DDjourneys.Support;
 namespace DDjourneys.Pages;
 
 /// <summary>One provider as the list shows it.</summary>
-public sealed partial class ProviderRow(
-	ProviderInfo info,
-	IReadOnlyList<string> capabilities,
+public sealed partial class ProviderRow(ProviderInfo info, IReadOnlyList<string> capabilities,
 	Command select) : ObservableObject
 {
 	public ProviderInfo Info { get; } = info;

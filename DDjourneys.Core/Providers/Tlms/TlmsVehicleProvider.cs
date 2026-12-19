@@ -37,8 +37,7 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 	private const int MaxEmptySessions = 3;
 
 	/// <inheritdoc />
-	public async IAsyncEnumerable<LiveVehicle> StreamAsync(
-		VehicleFilter filter,
+	public async IAsyncEnumerable<LiveVehicle> StreamAsync(VehicleFilter filter,
 		[EnumeratorCancellation] CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(filter);
@@ -89,8 +88,7 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 	}
 
 	/// <summary>One connection: opened, the filter sent, the messages read until it ends.</summary>
-	private static async IAsyncEnumerable<LiveVehicle> Session(
-		VehicleFilter filter,
+	private static async IAsyncEnumerable<LiveVehicle> Session(VehicleFilter filter,
 		[EnumeratorCancellation] CancellationToken cancellationToken)
 	{
 		using var socket = new ClientWebSocket();
@@ -215,9 +213,7 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 	}
 
 	/// <summary>One complete text message, or null when the server closed the connection.</summary>
-	private static async Task<string?> ReadMessageAsync(
-		ClientWebSocket socket,
-		byte[] buffer,
+	private static async Task<string?> ReadMessageAsync(ClientWebSocket socket, byte[] buffer,
 		CancellationToken cancellationToken)
 	{
 		using var message = new MemoryStream();
@@ -348,10 +344,8 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 		return property.ValueKind switch
 		{
 			JsonValueKind.Number => property.TryGetDouble(out value),
-			JsonValueKind.String => double.TryParse(
-				property.GetString(),
-				System.Globalization.NumberStyles.Float,
-				System.Globalization.CultureInfo.InvariantCulture,
+			JsonValueKind.String => double.TryParse(property.GetString(),
+				System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture,
 				out value),
 			_ => false
 		};

@@ -31,13 +31,8 @@ public static class Themed
 	public static readonly BindableProperty DisabledTextProperty = Key("DisabledText");
 
 	/// <summary>Switches every channel to its "On…" key (where one is given).</summary>
-	public static readonly BindableProperty IsOnProperty =
-		BindableProperty.CreateAttached(
-			"IsOn",
-			typeof(bool),
-			typeof(Themed),
-			false,
-			propertyChanged: (bindable, _, _) => Update(bindable));
+	public static readonly BindableProperty IsOnProperty = BindableProperty.CreateAttached("IsOn",
+		typeof(bool), typeof(Themed), false, propertyChanged: (bindable, _, _) => Update(bindable));
 
 	private static readonly BindableProperty HookedProperty =
 		BindableProperty.CreateAttached("Hooked", typeof(bool), typeof(Themed), false);
@@ -68,13 +63,8 @@ public static class Themed
 	public static bool GetIsOn(BindableObject b) => (bool)b.GetValue(IsOnProperty);
 	public static void SetIsOn(BindableObject b, bool v) => b.SetValue(IsOnProperty, v);
 
-	private static BindableProperty Key(string name) =>
-		BindableProperty.CreateAttached(
-			name,
-			typeof(string),
-			typeof(Themed),
-			null,
-			propertyChanged: (bindable, _, _) => Update(bindable));
+	private static BindableProperty Key(string name) => BindableProperty.CreateAttached(name, typeof(string),
+		typeof(Themed), null, propertyChanged: (bindable, _, _) => Update(bindable));
 
 	private static void Update(BindableObject bindable)
 	{
@@ -94,13 +84,8 @@ public static class Themed
 		Apply(element, FontTarget(element), Pick(element, enabled, on, FontProperty, OnFontProperty, null));
 	}
 
-	private static string? Pick(
-		BindableObject element,
-		bool enabled,
-		bool on,
-		BindableProperty normal,
-		BindableProperty onKey,
-		BindableProperty? disabled)
+	private static string? Pick(BindableObject element, bool enabled, bool on, BindableProperty normal,
+		BindableProperty onKey, BindableProperty? disabled)
 	{
 		if (!enabled && disabled is not null && element.GetValue(disabled) is string { Length: > 0 } off)
 		{

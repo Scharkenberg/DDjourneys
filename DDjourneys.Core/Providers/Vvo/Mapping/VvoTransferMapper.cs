@@ -62,10 +62,7 @@ public static class VvoTransferMapper
 			previousLeg?.To ?? nextLeg?.From
 			?? throw new InvalidOperationException("VVO transfer has no identifiable location.");
 
-		DebugTransfer(
-			route,
-			departureStop ?? FirstStopOf(nextLeg),
-			arrivalStop ?? LastStopOf(previousLeg),
+		DebugTransfer(route, departureStop ?? FirstStopOf(nextLeg), arrivalStop ?? LastStopOf(previousLeg),
 			path.Count);
 
 		return new JourneyTransfer
@@ -95,9 +92,7 @@ public static class VvoTransferMapper
 		};
 	}
 
-	public static TimeSpan? DetermineWaitingTime(
-		VvoPartialRoute route,
-		StopTime? arrival,
+	public static TimeSpan? DetermineWaitingTime(VvoPartialRoute route, StopTime? arrival,
 		StopTime? departure)
 	{
 		if (!string.Equals(route.Mot?.Type, "StayForConnection", StringComparison.OrdinalIgnoreCase))
@@ -115,9 +110,7 @@ public static class VvoTransferMapper
 		return null;
 	}
 
-	public static TransferKind DetermineTransferKind(
-		VvoPartialRoute route,
-		StopTime? arrival,
+	public static TransferKind DetermineTransferKind(VvoPartialRoute route, StopTime? arrival,
 		StopTime? departure)
 	{
 		string? type = route.Mot?.Type;
@@ -162,11 +155,8 @@ public static class VvoTransferMapper
 		return TransferKind.SameStop;
 	}
 
-	public static void DebugTransfer(
-	VvoPartialRoute route,
-	StopTime? departureStop,
-	StopTime? arrivalStop,
-	int pathCount)
+	public static void DebugTransfer(VvoPartialRoute route, StopTime? departureStop, StopTime? arrivalStop,
+		int pathCount)
 	{
 		DiagnosticLog.Write(
 			$"""

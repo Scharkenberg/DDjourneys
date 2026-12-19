@@ -46,12 +46,8 @@ public sealed partial class ResultsViewModel :
 	private StatusKind _statusKind;
 	private string? _statusDetail;
 
-	public ResultsViewModel(
-		JourneyService journeys,
-		AppSettings settings,
-		PlaceStore places,
-		IJourneyTracker tracker,
-		ProviderRegistry providers)
+	public ResultsViewModel(JourneyService journeys, AppSettings settings, PlaceStore places,
+		IJourneyTracker tracker, ProviderRegistry providers)
 	{
 		ArgumentNullException.ThrowIfNull(journeys);
 
@@ -65,28 +61,21 @@ public sealed partial class ResultsViewModel :
 		_tracker = tracker ?? throw new ArgumentNullException(nameof(tracker));
 		_providers = providers ?? throw new ArgumentNullException(nameof(providers));
 
-		Bookmark =
-			new RouteBookmark(
-				places,
-				() => _query is { } asked ? (asked.From, asked.To) : null,
-				message => ShowError?.Invoke(message) ?? Task.CompletedTask,
-				hideWhenUnavailable: true);
+		Bookmark = new RouteBookmark(places, () => _query is { } asked ? (asked.From, asked.To) : null,
+			message => ShowError?.Invoke(message) ?? Task.CompletedTask, hideWhenUnavailable: true);
 
 		ListenToLocalization(_localization, OnLocalizationChanged);
 
 		// B11: the line colours are baked into the chips, so a new colour set rebuilds them.
-		Subscribe(
-			() => ModeColorSet.Changed += OnModeColorSetChanged,
+		Subscribe(() => ModeColorSet.Changed += OnModeColorSetChanged,
 			() => ModeColorSet.Changed -= OnModeColorSetChanged);
 
 		// The bell of every card follows the watchlist (followed here, on the journey page or stopped elsewhere).
-		Subscribe(
-			() => _tracker.WatchedChanged += OnWatchedChanged,
+		Subscribe(() => _tracker.WatchedChanged += OnWatchedChanged,
 			() => _tracker.WatchedChanged -= OnWatchedChanged);
 
 		// Simple mode switches the shape of every card on screen.
-		Subscribe(
-			() => SimpleMode.Changed += OnSimpleModeChanged,
+		Subscribe(() => SimpleMode.Changed += OnSimpleModeChanged,
 			() => SimpleMode.Changed -= OnSimpleModeChanged);
 
 		RefreshCommand = new Command(() => _ = LoadAsync(pulled: true));
@@ -468,11 +457,8 @@ public sealed partial class ResultsViewModel :
 
 		try
 		{
-			more =
-				await _journeys.TopUpAsync(
-					query,
-					(Journey[])[.. Items.Select(item => item.Journey)],
-					cts.Token);
+			more = await _journeys.TopUpAsync(query, (Journey[])[.. Items.Select(item => item.Journey)],
+				cts.Token);
 		}
 		catch (OperationCanceledException)
 		{
@@ -720,8 +706,7 @@ public sealed partial class ResultsViewModel :
 						: JourneyFollowing.StopAsync(_tracker, journey),
 					null,
 					ex => ShowError?.Invoke(
-						string.Format(
-							CultureInfo.CurrentCulture,
+						string.Format(CultureInfo.CurrentCulture,
 							_localization.CurrentStrings.Tracking.FollowFailed,
 							UserError.Text(ex, _settings.ShowTechnicalDetails)))),
 			CanFollow = true

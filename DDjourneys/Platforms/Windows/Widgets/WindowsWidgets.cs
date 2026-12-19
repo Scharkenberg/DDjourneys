@@ -384,11 +384,7 @@ internal static partial class WindowsWidgets
 	// net11.0 and net11.0-windows projects), and the signature is fully blittable anyway.
 #pragma warning disable SYSLIB1054 // LibraryImport needs its generator, which does not run in this head
 	[DllImport("ole32.dll")]
-	private static extern int CoCreateInstance(
-		ref Guid clsid,
-		nint outer,
-		uint context,
-		ref Guid iid,
+	private static extern int CoCreateInstance(ref Guid clsid, nint outer, uint context, ref Guid iid,
 		out nint instance);
 #pragma warning restore SYSLIB1054
 
@@ -416,11 +412,8 @@ internal static partial class WindowsWidgets
 	}
 
 	[DllImport("ole32.dll")]
-	private static extern int CoRegisterClassObject(
-		[MarshalAs(UnmanagedType.LPStruct)] Guid rclsid,
-		[MarshalAs(UnmanagedType.IUnknown)] object pUnk,
-		uint dwClsContext,
-		uint flags,
+	private static extern int CoRegisterClassObject([MarshalAs(UnmanagedType.LPStruct)] Guid rclsid,
+		[MarshalAs(UnmanagedType.IUnknown)] object pUnk, uint dwClsContext, uint flags,
 		out uint lpdwRegister);
 
 	/// <summary>The IClassFactory of the docs' FactoryHelper, handed out for CoCreateInstance.</summary>

@@ -113,8 +113,7 @@ public sealed class DeviceLocator
 		{
 			Preferences.Default.Set(
 				LastFixKey,
-				string.Create(
-					System.Globalization.CultureInfo.InvariantCulture,
+				string.Create(System.Globalization.CultureInfo.InvariantCulture,
 					$"{latitude:R};{longitude:R};{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}"));
 		}
 		catch (Exception ex)

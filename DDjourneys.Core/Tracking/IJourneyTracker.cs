@@ -31,9 +31,7 @@ public interface IJourneyTracker
 	/// <paramref name="replacesPlanId"/>: the followed plan this journey is an alternative to (a changed leg). The
 	/// service links the two (<c>trip_reference</c>) and the original is no longer listed, as in the reference client.
 	/// </summary>
-	Task<WatchedJourney> FollowAsync(
-		Journey journey,
-		string? replacesPlanId = null,
+	Task<WatchedJourney> FollowAsync(Journey journey, string? replacesPlanId = null,
 		CancellationToken cancellationToken = default);
 
 	/// <summary>Reloads the watchlist from the provider (an explicit refresh: clock and plan list are asked again too).</summary>
@@ -96,14 +94,8 @@ public enum TrackingPhase
 	Paused
 }
 
-public sealed record LiveJourneyState(
-	string JourneyId,
-	TrackingPhase Phase,
-	int CurrentLegIndex,
-	int LegCount,
-	DateTimeOffset? PlannedArrival,
-	DateTimeOffset? EstimatedArrival,
-	string? Message,
+public sealed record LiveJourneyState(string JourneyId, TrackingPhase Phase, int CurrentLegIndex,
+	int LegCount, DateTimeOffset? PlannedArrival, DateTimeOffset? EstimatedArrival, string? Message,
 	DateTimeOffset UpdatedAt);
 
 public enum JourneyTrackingEventKind

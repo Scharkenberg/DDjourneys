@@ -20,8 +20,7 @@ public sealed class ParkingService
 
 	public bool IsAvailable => _provider is not null;
 
-	public async Task<IReadOnlyList<ParkingSite>> GetSitesAsync(
-		TimeSpan? timeout = null,
+	public async Task<IReadOnlyList<ParkingSite>> GetSitesAsync(TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default)
 	{
 		if (_provider is not { } provider)

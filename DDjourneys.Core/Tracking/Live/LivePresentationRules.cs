@@ -8,17 +8,9 @@ public static class LivePresentationRules
 	private static readonly TimeSpan Margin = TimeSpan.FromMilliseconds(50);
 
 	/// <summary>Everything a bound update cannot change; when it differs, the notification must be replaced.</summary>
-	public static string LayoutKey(LiveJourneyContent content) =>
-		string.Join(
-			'|',
-			content.PlanId,
-			content.Title,
-			content.Text,
-			content.SubText,
-			content.ShortText,
-			content.Phase,
-			content.Ongoing,
-			string.Join(',', content.Segments));
+	public static string LayoutKey(LiveJourneyContent content) => string.Join('|', content.PlanId,
+		content.Title, content.Text, content.SubText, content.ShortText, content.Phase, content.Ongoing,
+		string.Join(',', content.Segments));
 
 	/// <summary>Time until the next event; negative once it has passed. Null without a target.</summary>
 	public static TimeSpan? Remaining(LiveJourneyContent content, DateTimeOffset now) =>

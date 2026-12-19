@@ -11,18 +11,12 @@ public interface IJourneyContinuationProvider
 	/// <summary>
 	/// Gets earlier journeys than the supplied one.
 	/// </summary>
-	Task<JourneyResult> GetPreviousAsync(
-		JourneyQuery query,
-		Journey currentJourney,
-		int count = 5,
+	Task<JourneyResult> GetPreviousAsync(JourneyQuery query, Journey currentJourney, int count = 5,
 		CancellationToken cancellationToken = default);
 
 	/// <summary>
 	/// Gets later journeys than the supplied one.
 	/// </summary>
-	Task<JourneyResult> GetNextAsync(
-		JourneyQuery query,
-		Journey currentJourney,
-		int count = 5,
+	Task<JourneyResult> GetNextAsync(JourneyQuery query, Journey currentJourney, int count = 5,
 		CancellationToken cancellationToken = default);
 }

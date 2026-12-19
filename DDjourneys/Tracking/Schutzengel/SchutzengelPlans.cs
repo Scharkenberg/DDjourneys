@@ -13,13 +13,8 @@ namespace DDjourneys.Tracking.Schutzengel;
 /// repeats, but that check is in its page, not seen in the service calls: whether the service takes a
 /// repeating plan from an account without a login is not verified - a refusal is shown as one.
 /// </summary>
-internal sealed record SchutzengelOptions(
-	string Type,
-	IReadOnlyList<string>? Weekdays,
-	bool StartActive,
-	int StartLeadSeconds,
-	bool Change,
-	bool Problem)
+internal sealed record SchutzengelOptions(string Type, IReadOnlyList<string>? Weekdays, bool StartActive,
+	int StartLeadSeconds, bool Change, bool Problem)
 {
 	public static SchutzengelOptions Default { get; } = new("static", null, true, 300, true, true);
 
@@ -146,12 +141,8 @@ internal sealed record SchutzengelOptions(
 }
 
 /// <summary>One entry of <c>plansMinimal</c>.</summary>
-internal sealed record SchutzengelPlanInfo(
-	string PlanId,
-	string? ActiveTripId,
-	string? TripReference,
-	bool Deactivated,
-	SchutzengelOptions Options);
+internal sealed record SchutzengelPlanInfo(string PlanId, string? ActiveTripId, string? TripReference,
+	bool Deactivated, SchutzengelOptions Options);
 
 internal static class SchutzengelPlanList
 {
@@ -350,21 +341,15 @@ internal static class SchutzengelTime
 					string inner = text[6..^2];
 					int zone = inner.IndexOfAny(['+', '-'], 1);
 
-					if (long.TryParse(
-						zone > 0 ? inner[..zone] : inner,
-						NumberStyles.Integer,
-						CultureInfo.InvariantCulture,
-						out long wcfEpoch))
+					if (long.TryParse(zone > 0 ? inner[..zone] : inner, NumberStyles.Integer,
+						CultureInfo.InvariantCulture, out long wcfEpoch))
 					{
 						return FromEpoch(wcfEpoch);
 					}
 				}
 
-				return DateTimeOffset.TryParse(
-					text,
-					CultureInfo.InvariantCulture,
-					DateTimeStyles.AssumeUniversal,
-					out DateTimeOffset parsed) ? parsed : null;
+				return DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture,
+					DateTimeStyles.AssumeUniversal, out DateTimeOffset parsed) ? parsed : null;
 
 			default:
 				return null;
@@ -405,13 +390,8 @@ internal static class SchutzengelTime
 }
 
 /// <summary>What the overview page shows about a plan, taken from its stored raw connection.</summary>
-internal sealed record SchutzengelRawSummary(
-	string Origin,
-	string Destination,
-	DateTimeOffset? Departure,
-	DateTimeOffset? Arrival,
-	IReadOnlyList<string> Lines,
-	string? Fingerprint,
+internal sealed record SchutzengelRawSummary(string Origin, string Destination, DateTimeOffset? Departure,
+	DateTimeOffset? Arrival, IReadOnlyList<string> Lines, string? Fingerprint,
 	IReadOnlyList<bool>? EnsuredChanges = null);
 
 internal static class SchutzengelRawSummaryParser
@@ -557,11 +537,9 @@ internal static class SchutzengelRawSummaryParser
 		}
 
 		return new SchutzengelRawSummary(
-			DDjourneys.Core.Models.StopLabel.Compose(
-				SchutzengelPlanList.ReadString(firstNode, "name"),
+			DDjourneys.Core.Models.StopLabel.Compose(SchutzengelPlanList.ReadString(firstNode, "name"),
 				SchutzengelPlanList.ReadString(firstNode, "city")),
-			DDjourneys.Core.Models.StopLabel.Compose(
-				SchutzengelPlanList.ReadString(lastNode, "name"),
+			DDjourneys.Core.Models.StopLabel.Compose(SchutzengelPlanList.ReadString(lastNode, "name"),
 				SchutzengelPlanList.ReadString(lastNode, "city")),
 			ReadTime(firstNode, "departureDateTime") ?? ReadTime(firstNode, "arrivalDateTime"),
 			ReadTime(lastNode, "arrivalDateTime") ?? ReadTime(lastNode, "departureDateTime"),

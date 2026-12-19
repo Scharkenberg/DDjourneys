@@ -35,14 +35,8 @@ public static partial class PdfPages
 		/// </summary>
 		private static double s_scale = 1;
 
-		public async Task<byte[]> RenderPngAsync(
-			double left,
-			double top,
-			double width,
-			double height,
-			int pixelWidth,
-			int pixelHeight,
-			CancellationToken cancellationToken)
+		public async Task<byte[]> RenderPngAsync(double left, double top, double width, double height,
+			int pixelWidth, int pixelHeight, CancellationToken cancellationToken)
 		{
 			int askedWidth = Ask(pixelWidth);
 			int askedHeight = Ask(pixelHeight);
@@ -79,23 +73,14 @@ public static partial class PdfPages
 
 		private static int Ask(int pixels) => Math.Max(1, (int)Math.Round(pixels / s_scale));
 
-		private async Task<byte[]> DrawAsync(
-			double left,
-			double top,
-			double width,
-			double height,
-			int pixelWidth,
-			int pixelHeight,
-			CancellationToken cancellationToken)
+		private async Task<byte[]> DrawAsync(double left, double top, double width, double height,
+			int pixelWidth, int pixelHeight, CancellationToken cancellationToken)
 		{
 			var options =
 				new PdfPageRenderOptions
 				{
-					SourceRect = new Windows.Foundation.Rect(
-						_box.X + left * _box.Width,
-						_box.Y + top * _box.Height,
-						width * _box.Width,
-						height * _box.Height),
+					SourceRect = new Windows.Foundation.Rect(_box.X + left * _box.Width,
+						_box.Y + top * _box.Height, width * _box.Width, height * _box.Height),
 					DestinationWidth = (uint)pixelWidth,
 					DestinationHeight = (uint)pixelHeight,
 					BackgroundColor = Microsoft.UI.Colors.White

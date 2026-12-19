@@ -46,14 +46,8 @@ public sealed partial class JourneyViewModel :
 	/// <summary>Saves (and removes) the connection this journey belongs to; empty when it was opened without a search.</summary>
 	public RouteBookmark Bookmark { get; }
 
-	public JourneyViewModel(
-		AppSettings settings,
-		IJourneyTracker tracker,
-		ProviderRegistry providers,
-		ContractSession contract,
-		JourneyService journeys,
-		PlaceStore places,
-		LegRunResolver runs,
+	public JourneyViewModel(AppSettings settings, IJourneyTracker tracker, ProviderRegistry providers,
+		ContractSession contract, JourneyService journeys, PlaceStore places, LegRunResolver runs,
 		FareBorrower fareBorrower)
 	{
 		ArgumentNullException.ThrowIfNull(places);
@@ -61,11 +55,8 @@ public sealed partial class JourneyViewModel :
 		_runs = runs ?? throw new ArgumentNullException(nameof(runs));
 		_fareBorrower = fareBorrower ?? throw new ArgumentNullException(nameof(fareBorrower));
 
-		Bookmark =
-			new RouteBookmark(
-				places,
-				() => _query is { } asked ? (asked.From, asked.To) : null,
-				hideWhenUnavailable: true);
+		Bookmark = new RouteBookmark(places, () => _query is { } asked ? (asked.From, asked.To) : null,
+			hideWhenUnavailable: true);
 
 		_journeys = journeys ?? throw new ArgumentNullException(nameof(journeys));
 
@@ -81,8 +72,7 @@ public sealed partial class JourneyViewModel :
 
 		ListenToLocalization(_localization, OnLocalizationChanged);
 
-		Subscribe(
-			() => SimpleMode.Changed += OnSimpleModeChanged,
+		Subscribe(() => SimpleMode.Changed += OnSimpleModeChanged,
 			() => SimpleMode.Changed -= OnSimpleModeChanged);
 
 		ToggleStopsCommand = new Command<LegRow>(ToggleStops);
@@ -615,8 +605,7 @@ public sealed partial class JourneyViewModel :
 			new ShellNavigationQueryParameters
 			{
 				[Routes.ZonePlanTarget] =
-					new ZonePlanTarget(
-						new ZonePlanStopRef(from.Id, from.Name, from.Place),
+					new ZonePlanTarget(new ZonePlanStopRef(from.Id, from.Name, from.Place),
 						new ZonePlanStopRef(to.Id, to.Name, to.Place))
 			});
 	}
@@ -1177,9 +1166,7 @@ public sealed partial class JourneyViewModel :
 			string? choice =
 				ChooseShareFormat is null
 					? text.ShareAsText
-					: await ChooseShareFormat(
-						text.ShareTitle,
-						strings.Common.Cancel,
+					: await ChooseShareFormat(text.ShareTitle, strings.Common.Cancel,
 						[text.ShareAsText, text.ShareAsImage, text.ShareAsCalendar]);
 
 			if (choice == text.ShareAsImage)
@@ -1190,13 +1177,9 @@ public sealed partial class JourneyViewModel :
 			}
 			else if (choice == text.ShareAsCalendar)
 			{
-				string? file =
-					JourneyCalendar.Build(
-						_journey,
-						$"{model.Origin} \u2192 {model.Destination}",
-						JourneyShareText.Build(model, strings),
-						_settings.DefaultLeadMinutes,
-						DateTimeOffset.UtcNow);
+				string? file = JourneyCalendar.Build(_journey, $"{model.Origin} \u2192 {model.Destination}",
+					JourneyShareText.Build(model, strings), _settings.DefaultLeadMinutes,
+					DateTimeOffset.UtcNow);
 
 				if (file is null)
 				{

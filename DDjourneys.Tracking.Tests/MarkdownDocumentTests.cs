@@ -62,8 +62,7 @@ public sealed class MarkdownDocumentTests
 		Assert.Contains(runs, run => run is { Text: "slanted", Style: InlineStyle.Italic });
 		Assert.Contains(runs, run => run is { Text: "code", Style: InlineStyle.Code });
 		Assert.Contains(runs, run => run is { Text: "a link", Style: InlineStyle.Link, Url: "https://example.org/x" });
-		Assert.Equal(
-			"a bold and slanted word, code, and a link.",
+		Assert.Equal("a bold and slanted word, code, and a link.",
 			string.Concat(runs.Select(run => run.Text)));
 	}
 
@@ -259,8 +258,7 @@ public sealed class ReadmeTests
 	{
 		foreach (MarkdownParagraph paragraph in Read().OfType<MarkdownParagraph>())
 		{
-			Assert.DoesNotContain(
-				paragraph.Content,
+			Assert.DoesNotContain(paragraph.Content,
 				run => run.Style.HasFlag(InlineStyle.Bold) || run.Style.HasFlag(InlineStyle.Italic));
 		}
 	}
@@ -334,8 +332,7 @@ public sealed class ReadmeLanguagesTests
 
 		foreach (MarkdownParagraph paragraph in german.OfType<MarkdownParagraph>())
 		{
-			Assert.DoesNotContain(
-				paragraph.Content,
+			Assert.DoesNotContain(paragraph.Content,
 				run => run.Style.HasFlag(InlineStyle.Bold) || run.Style.HasFlag(InlineStyle.Italic));
 		}
 	}

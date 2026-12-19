@@ -137,9 +137,7 @@ public sealed partial class LocalizationService : INotifyPropertyChanged
 		string neutral = CultureInfo.GetCultureInfo(normalized).TwoLetterISOLanguageName;
 
 		LocalizationPack? neutralPack = _packs.Values.FirstOrDefault(
-			pack => string.Equals(
-				CultureInfo.GetCultureInfo(pack.Code).TwoLetterISOLanguageName,
-				neutral,
+			pack => string.Equals(CultureInfo.GetCultureInfo(pack.Code).TwoLetterISOLanguageName, neutral,
 				StringComparison.OrdinalIgnoreCase));
 
 		if (neutralPack is not null)
@@ -165,9 +163,7 @@ public sealed partial class LocalizationService : INotifyPropertyChanged
 
 	private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
 	{
-		_weakEventManager.HandleEvent(
-			this,
-			new PropertyChangedEventArgs(propertyName),
+		_weakEventManager.HandleEvent(this, new PropertyChangedEventArgs(propertyName),
 			nameof(PropertyChanged));
 	}
 }

@@ -21,13 +21,9 @@ public static class LineCourseNotices
 	{
 		Core.Models.LineCourse first = courses[0];
 
-		string title =
-			string.Format(
-				System.Globalization.CultureInfo.CurrentCulture,
-				Localization.LocalizationService.Current.CurrentStrings.Extras.LineCourseTitle,
-				first.LineName,
-				first.FirstTerminus ?? string.Empty,
-				first.LastTerminus ?? string.Empty);
+		string title = string.Format(System.Globalization.CultureInfo.CurrentCulture,
+			Localization.LocalizationService.Current.CurrentStrings.Extras.LineCourseTitle, first.LineName,
+			first.FirstTerminus ?? string.Empty, first.LastTerminus ?? string.Empty);
 
 		await MapScenes.OpenAsync(MapScenes.FromLineCourses(courses), title, from, await OfLineAsync(network, first.LineName));
 	}
@@ -37,10 +33,8 @@ public static class LineCourseNotices
 	/// null when the line has none. A failed fetch answers null: the map opens without the note, never without
 	/// the course.
 	/// </summary>
-	public static async Task<string?> OfLineAsync(
-			NetworkService network,
-			string? lineName,
-			CancellationToken cancellationToken = default)
+	public static async Task<string?> OfLineAsync(NetworkService network, string? lineName,
+		CancellationToken cancellationToken = default)
 	{
 			ArgumentNullException.ThrowIfNull(network);
 

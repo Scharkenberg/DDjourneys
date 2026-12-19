@@ -34,11 +34,7 @@ public static class WebBridge
 	}
 
 	/// <summary>Calls <c>function(command, json)</c> in the page; failures are logged, never thrown.</summary>
-	public static async Task CallAsync(
-		HybridWebView web,
-		string function,
-		string command,
-		string? json,
+	public static async Task CallAsync(HybridWebView web, string function, string command, string? json,
 		string log)
 	{
 		ArgumentNullException.ThrowIfNull(web);
@@ -46,10 +42,7 @@ public static class WebBridge
 		try
 		{
 			await MainThread.InvokeOnMainThreadAsync(
-				() => web.InvokeJavaScriptAsync<string>(
-					function,
-					StringInfo,
-					[command, json],
+				() => web.InvokeJavaScriptAsync<string>(function, StringInfo, [command, json],
 					[StringInfo, StringInfo]));
 		}
 		catch (Exception ex)
@@ -59,13 +52,8 @@ public static class WebBridge
 	}
 
 	/// <summary>The form with an argument between the command and the json (the map's layer command: id and payload).</summary>
-	public static async Task CallAsync(
-		HybridWebView web,
-		string function,
-		string command,
-		string argument,
-		string? json,
-		string log)
+	public static async Task CallAsync(HybridWebView web, string function, string command, string argument,
+		string? json, string log)
 	{
 		ArgumentNullException.ThrowIfNull(web);
 		ArgumentNullException.ThrowIfNull(argument);
@@ -73,10 +61,7 @@ public static class WebBridge
 		try
 		{
 			await MainThread.InvokeOnMainThreadAsync(
-				() => web.InvokeJavaScriptAsync<string>(
-					function,
-					StringInfo,
-					[command, argument, json],
+				() => web.InvokeJavaScriptAsync<string>(function, StringInfo, [command, argument, json],
 					[StringInfo, StringInfo, StringInfo]));
 		}
 		catch (Exception ex)

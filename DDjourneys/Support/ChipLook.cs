@@ -45,15 +45,8 @@ public sealed partial class ChipLook : System.ComponentModel.INotifyPropertyChan
 			}
 		};
 
-	public ChipLook(
-		Color fill,
-		Color text,
-		Color stroke,
-		double strokeThickness,
-		CornerRadius corners,
-		bool dashed,
-		string? themeKey = null,
-		string? strokeKey = null)
+	public ChipLook(Color fill, Color text, Color stroke, double strokeThickness, CornerRadius corners,
+		bool dashed, string? themeKey = null, string? strokeKey = null)
 	{
 		Fill = fill;
 		_text = text;
@@ -150,15 +143,8 @@ public static class ModeChips
 	{
 		ChipLook look = For(mode);
 
-		return new ChipLook(
-			look.Fill,
-			look.Text,
-			Colors.White,
-			Math.Max(2.5, look.StrokeThickness),
-			look.Corners,
-			false,
-			themeKey: look.ThemeKey,
-			strokeKey: "Accent");
+		return new ChipLook(look.Fill, look.Text, Colors.White, Math.Max(2.5, look.StrokeThickness),
+			look.Corners, false, themeKey: look.ThemeKey, strokeKey: "Accent");
 	}
 
 	private static ChipLook Solid(Color fill, CornerRadius corners, double rim = 1) =>

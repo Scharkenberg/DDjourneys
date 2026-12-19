@@ -20,7 +20,6 @@ public partial class StopSharePopup : ContentView
 	private readonly StopSharePayload _share;
 	private readonly string _text;
 
-
 	private StopSharePopup(Location stop)
 	{
 		ArgumentNullException.ThrowIfNull(stop);

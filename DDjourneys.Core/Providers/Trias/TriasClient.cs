@@ -104,11 +104,8 @@ public sealed class TriasClient
 		return TriasDialect.Latest;
 	}
 
-	internal async Task<XDocument> SendAsync(
-		TriasRequestKind kind,
-		Func<TriasDialect, XDocument> build,
-		CancellationToken cancellationToken,
-		TimeSpan? timeout = null)
+	internal async Task<XDocument> SendAsync(TriasRequestKind kind, Func<TriasDialect, XDocument> build,
+		CancellationToken cancellationToken, TimeSpan? timeout = null)
 	{
 		ArgumentNullException.ThrowIfNull(build);
 
@@ -227,17 +224,12 @@ public sealed class TriasClient
 		return false;
 	}
 
-	private async Task<XDocument> PostAsync(
-		XDocument request,
-		TimeSpan? timeout,
+	private async Task<XDocument> PostAsync(XDocument request, TimeSpan? timeout,
 		CancellationToken cancellationToken)
 	{
 		string response =
 			await _apiClient
-				.PostXmlAsync(
-					Endpoint,
-					request.Declaration + Environment.NewLine + request.Root,
-					timeout,
+				.PostXmlAsync(Endpoint, request.Declaration + Environment.NewLine + request.Root, timeout,
 					cancellationToken).ConfigureAwait(false);
 
 		try

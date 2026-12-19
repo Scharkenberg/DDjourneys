@@ -30,10 +30,8 @@ public sealed class DresdenOpenDataProvider : IOpenDataProvider
 	}
 
 	/// <inheritdoc />
-	public async Task<IReadOnlyList<StopAccessibility>> GetStopAccessibilityAsync(
-		Location stop,
-		TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default)
+	public async Task<IReadOnlyList<StopAccessibility>> GetStopAccessibilityAsync(Location stop,
+		TimeSpan? timeout = null, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(stop);
 
@@ -63,12 +61,8 @@ public sealed class DresdenOpenDataProvider : IOpenDataProvider
 	}
 
 	/// <inheritdoc />
-	public async Task<IReadOnlyList<ServicePoint>> GetServicePointsAsync(
-		double latitude,
-		double longitude,
-		int radiusMeters = 3000,
-		TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default)
+	public async Task<IReadOnlyList<ServicePoint>> GetServicePointsAsync(double latitude, double longitude,
+		int radiusMeters = 3000, TimeSpan? timeout = null, CancellationToken cancellationToken = default)
 	{
 		IReadOnlyList<Feature> features =
 			await QueryAsync(ServicePointLayer, latitude, longitude, radiusMeters, timeout, cancellationToken)
@@ -95,10 +89,7 @@ public sealed class DresdenOpenDataProvider : IOpenDataProvider
 							Longitude = feature.Longitude!.Value,
 							DistanceMeters =
 								(int)Math.Round(
-									GeoMath.DistanceMeters(
-										latitude,
-										longitude,
-										feature.Latitude!.Value,
+									GeoMath.DistanceMeters(latitude, longitude, feature.Latitude!.Value,
 										feature.Longitude!.Value))
 						};
 					}).Where(point => point.DistanceMeters <= radiusMeters * 1.25)
@@ -141,13 +132,8 @@ public sealed class DresdenOpenDataProvider : IOpenDataProvider
 		string.Concat(text.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant));
 
 	/// <summary>Features inside a box of <paramref name="radiusMeters"/> around a position.</summary>
-	private async Task<IReadOnlyList<Feature>> QueryAsync(
-		string layer,
-		double latitude,
-		double longitude,
-		int radiusMeters,
-		TimeSpan? timeout,
-		CancellationToken cancellationToken)
+	private async Task<IReadOnlyList<Feature>> QueryAsync(string layer, double latitude, double longitude,
+		int radiusMeters, TimeSpan? timeout, CancellationToken cancellationToken)
 	{
 		double dLatitude = radiusMeters / 111_320.0;
 		double dLongitude = radiusMeters / (111_320.0 * Math.Cos(latitude * Math.PI / 180));
@@ -247,8 +233,6 @@ public sealed class DresdenOpenDataProvider : IOpenDataProvider
 		return null;
 	}
 
-	internal sealed record Feature(
-		IReadOnlyDictionary<string, string> Properties,
-		double? Latitude,
+	internal sealed record Feature(IReadOnlyDictionary<string, string> Properties, double? Latitude,
 		double? Longitude);
 }

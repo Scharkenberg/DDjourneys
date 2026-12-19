@@ -16,11 +16,7 @@ public static class JourneyCalendar
 	public const string MediaType = "text/calendar";
 
 	/// <summary>Null when the journey has no start or arrival time.</summary>
-	public static string? Build(
-		Journey journey,
-		string summary,
-		string description,
-		int reminderMinutes,
+	public static string? Build(Journey journey, string summary, string description, int reminderMinutes,
 		DateTimeOffset stamp)
 	{
 		ArgumentNullException.ThrowIfNull(journey);

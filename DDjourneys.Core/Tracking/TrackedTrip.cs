@@ -16,13 +16,8 @@ public enum TrackedStopState
 }
 
 /// <summary>One stop of a followed journey with planned and real-time time.</summary>
-public sealed record TrackedStop(
-	string Name,
-	DateTimeOffset? Scheduled,
-	DateTimeOffset? Realtime,
-	TrackedStopState State,
-	string? Platform = null,
-	bool PlatformIsTrack = false)
+public sealed record TrackedStop(string Name, DateTimeOffset? Scheduled, DateTimeOffset? Realtime,
+	TrackedStopState State, string? Platform = null, bool PlatformIsTrack = false)
 {
 	public DateTimeOffset? Effective => Realtime ?? Scheduled;
 
@@ -31,14 +26,8 @@ public sealed record TrackedStop(
 }
 
 /// <summary>A ride or a walk of a followed journey. A walk has only its two ends as stops.</summary>
-public sealed record TrackedSegment(
-	bool IsWalk,
-	string? Line,
-	string? Direction,
-	IReadOnlyList<TrackedStop> Stops,
-	bool IsPassed,
-	bool IsCurrent,
-	TimeSpan? Duration = null)
+public sealed record TrackedSegment(bool IsWalk, string? Line, string? Direction,
+	IReadOnlyList<TrackedStop> Stops, bool IsPassed, bool IsCurrent, TimeSpan? Duration = null)
 {
 	public TrackedStop? From => Stops.Count > 0 ? Stops[0] : null;
 

@@ -29,8 +29,7 @@ public static class SunTimes
 		double ha = Math.Acos(cosHa) / Degrees;
 		double eqTime = EquationOfTime(date);
 
-		return (
-			Instant(date, 720 - 4 * (longitude + ha) - eqTime),
+		return (Instant(date, 720 - 4 * (longitude + ha) - eqTime),
 			Instant(date, 720 - 4 * (longitude - ha) - eqTime));
 	}
 
@@ -82,8 +81,7 @@ public static class SunTimes
 	}
 
 	private static DateTimeOffset Instant(DateOnly date, double minutesUtc) =>
-		new(
-			DateTime.SpecifyKind(date.ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc).AddMinutes(minutesUtc),
+		new(DateTime.SpecifyKind(date.ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc).AddMinutes(minutesUtc),
 			TimeSpan.Zero);
 
 	/// <summary>The solar declination in radians (NOAA coefficients on the fractional year).</summary>
