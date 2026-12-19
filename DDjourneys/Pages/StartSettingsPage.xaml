@@ -71,23 +71,10 @@
 			</Border>
 
 			<Border Padding="0" StyleClass="Card">
-				<Grid
-					support:Dense.Padding="12,8"
-					ColumnDefinitions="*,Auto"
-					ColumnSpacing="{DynamicResource SpaceM}"
-					support:Dense.MinHeight="{StaticResource HitRow}">
-
-					<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-						<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.StartInputMode}" />
-						<Label StyleClass="Caption" Text="{localization:Tr Settings.StartInputModeDescription}" />
-					</VerticalStackLayout>
-
-					<Switch
-						Grid.Column="1"
-						IsToggled="{Binding InputMode}"
-						SemanticProperties.Description="{localization:Tr Settings.StartInputMode}"
-						VerticalOptions="Center" />
-				</Grid>
+				<controls:SwitchRow
+					Title="{localization:Tr Settings.StartInputMode}"
+					Description="{localization:Tr Settings.StartInputModeDescription}"
+					IsToggled="{Binding InputMode}" />
 			</Border>
 
 			<Label

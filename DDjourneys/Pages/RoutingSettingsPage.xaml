@@ -19,26 +19,10 @@
 					<VerticalStackLayout BindableLayout.ItemsSource="{Binding Modes}">
 						<BindableLayout.ItemTemplate>
 							<DataTemplate x:DataType="support:ToggleOption">
-								<Grid
-									support:Dense.Padding="12,8"
-									ColumnDefinitions="*,Auto"
-									ColumnSpacing="{DynamicResource SpaceM}"
-									support:Dense.MinHeight="{StaticResource HitRow}">
-
-									<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-										<Label FontFamily="{DynamicResource FontSemibold}" Text="{Binding Title}" />
-										<Label
-											IsVisible="{Binding HasDescription}"
-											StyleClass="Caption"
-											Text="{Binding Description}" />
-									</VerticalStackLayout>
-
-									<Switch
-										Grid.Column="1"
-										IsToggled="{Binding IsOn}"
-										SemanticProperties.Description="{Binding Title}"
-										VerticalOptions="Center" />
-								</Grid>
+								<controls:SwitchRow
+									Title="{Binding Title}"
+									Description="{Binding Description}"
+									IsToggled="{Binding IsOn}" />
 							</DataTemplate>
 						</BindableLayout.ItemTemplate>
 					</VerticalStackLayout>
@@ -158,26 +142,10 @@
 						<VerticalStackLayout BindableLayout.ItemsSource="{Binding Walking}">
 							<BindableLayout.ItemTemplate>
 								<DataTemplate x:DataType="support:ToggleOption">
-									<Grid
-										support:Dense.Padding="12,8"
-										ColumnDefinitions="*,Auto"
-										ColumnSpacing="{DynamicResource SpaceM}"
-										support:Dense.MinHeight="{StaticResource HitRow}">
-
-										<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-											<Label FontFamily="{DynamicResource FontSemibold}" Text="{Binding Title}" />
-											<Label
-												IsVisible="{Binding HasDescription}"
-												StyleClass="Caption"
-												Text="{Binding Description}" />
-										</VerticalStackLayout>
-
-										<Switch
-											Grid.Column="1"
-											IsToggled="{Binding IsOn}"
-											SemanticProperties.Description="{Binding Title}"
-											VerticalOptions="Center" />
-									</Grid>
+									<controls:SwitchRow
+										Title="{Binding Title}"
+										Description="{Binding Description}"
+										IsToggled="{Binding IsOn}" />
 								</DataTemplate>
 							</BindableLayout.ItemTemplate>
 						</VerticalStackLayout>
@@ -190,21 +158,10 @@
 			<!--  Bike to the stop: the feeder is off by default; the radius only matters while it is on  -->
 			<Border Padding="0" StyleClass="Card">
 				<VerticalStackLayout>
-					<Grid
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}"
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8">
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Routing.BikeFeeder}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Routing.BikeFeederPrivacy}" />
-						</VerticalStackLayout>
-						<Switch
-							Grid.Column="1"
-							IsToggled="{Binding BikeFeeder}"
-							SemanticProperties.Description="{localization:Tr Routing.BikeFeeder}"
-							VerticalOptions="Center" />
-					</Grid>
+					<controls:SwitchRow
+						Title="{localization:Tr Routing.BikeFeeder}"
+						Description="{localization:Tr Routing.BikeFeederPrivacy}"
+						IsToggled="{Binding BikeFeeder}" />
 					<BoxView IsVisible="{Binding ShowBikeRadius}" StyleClass="Divider" />
 					<VerticalStackLayout
 						IsVisible="{Binding ShowBikeRadius}"
@@ -430,26 +387,10 @@
 					<VerticalStackLayout BindableLayout.ItemsSource="{Binding More}">
 						<BindableLayout.ItemTemplate>
 							<DataTemplate x:DataType="support:ToggleOption">
-								<Grid
-									support:Dense.Padding="12,8"
-									ColumnDefinitions="*,Auto"
-									ColumnSpacing="{DynamicResource SpaceM}"
-									support:Dense.MinHeight="{StaticResource HitRow}">
-
-									<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-										<Label FontFamily="{DynamicResource FontSemibold}" Text="{Binding Title}" />
-										<Label
-											IsVisible="{Binding HasDescription}"
-											StyleClass="Caption"
-											Text="{Binding Description}" />
-									</VerticalStackLayout>
-
-									<Switch
-										Grid.Column="1"
-										IsToggled="{Binding IsOn}"
-										SemanticProperties.Description="{Binding Title}"
-										VerticalOptions="Center" />
-								</Grid>
+								<controls:SwitchRow
+									Title="{Binding Title}"
+									Description="{Binding Description}"
+									IsToggled="{Binding IsOn}" />
 							</DataTemplate>
 						</BindableLayout.ItemTemplate>
 					</VerticalStackLayout>

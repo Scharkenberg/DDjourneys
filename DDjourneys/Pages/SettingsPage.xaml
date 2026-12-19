@@ -83,43 +83,17 @@
 			<Border Padding="0" StyleClass="Card">
 				<VerticalStackLayout>
 
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.Animations}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Settings.AnimationsDescription}" />
-						</VerticalStackLayout>
-
-						<Switch
-							Grid.Column="1"
-							IsToggled="{Binding Animations}"
-							SemanticProperties.Description="{localization:Tr Settings.Animations}"
-							VerticalOptions="Center" />
-					</Grid>
+					<controls:SwitchRow
+						Title="{localization:Tr Settings.Animations}"
+						Description="{localization:Tr Settings.AnimationsDescription}"
+						IsToggled="{Binding Animations}" />
 
 					<BoxView StyleClass="Divider" />
 
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.TechnicalDetails}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Settings.TechnicalDetailsDescription}" />
-						</VerticalStackLayout>
-
-						<Switch
-							Grid.Column="1"
-							IsToggled="{Binding ShowTechnicalDetails}"
-							SemanticProperties.Description="{localization:Tr Settings.TechnicalDetails}"
-							VerticalOptions="Center" />
-					</Grid>
+					<controls:SwitchRow
+						Title="{localization:Tr Settings.TechnicalDetails}"
+						Description="{localization:Tr Settings.TechnicalDetailsDescription}"
+						IsToggled="{Binding ShowTechnicalDetails}" />
 
 				</VerticalStackLayout>
 			</Border>
@@ -336,23 +310,10 @@
 
 					<BoxView StyleClass="Divider" />
 
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.OfflineWifiOnly}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Settings.OfflineWifiOnlyDescription}" />
-						</VerticalStackLayout>
-
-						<Switch
-							Grid.Column="1"
-							IsToggled="{Binding CityTilesWifiOnly}"
-							SemanticProperties.Description="{localization:Tr Settings.OfflineWifiOnly}"
-							VerticalOptions="Center" />
-					</Grid>
+					<controls:SwitchRow
+						Title="{localization:Tr Settings.OfflineWifiOnly}"
+						Description="{localization:Tr Settings.OfflineWifiOnlyDescription}"
+						IsToggled="{Binding CityTilesWifiOnly}" />
 
 					<BoxView StyleClass="Divider" />
 
@@ -494,23 +455,10 @@
 					<BoxView StyleClass="Divider" />
 
 					<!--  B5: the get-off alarm's sound (the alerts channel with sound, or gentle without)  -->
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.GetOffAlarmSound}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Settings.GetOffAlarmSoundDescription}" />
-						</VerticalStackLayout>
-
-						<Switch
-							Grid.Column="1"
-							IsToggled="{Binding GetOffAlarmSound}"
-							SemanticProperties.Description="{localization:Tr Settings.GetOffAlarmSound}"
-							VerticalOptions="Center" />
-					</Grid>
+					<controls:SwitchRow
+						Title="{localization:Tr Settings.GetOffAlarmSound}"
+						Description="{localization:Tr Settings.GetOffAlarmSoundDescription}"
+						IsToggled="{Binding GetOffAlarmSound}" />
 
 					<BoxView StyleClass="Divider" />
 
@@ -528,63 +476,24 @@
 
 					<BoxView StyleClass="Divider" />
 
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.ArriveBy}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Settings.ArriveByDescription}" />
-						</VerticalStackLayout>
-
-						<Switch
-							Grid.Column="1"
-							IsToggled="{Binding DefaultArrival}"
-							SemanticProperties.Description="{localization:Tr Settings.ArriveBy}"
-							VerticalOptions="Center" />
-					</Grid>
+					<controls:SwitchRow
+						Title="{localization:Tr Settings.ArriveBy}"
+						Description="{localization:Tr Settings.ArriveByDescription}"
+						IsToggled="{Binding DefaultArrival}" />
 
 					<BoxView StyleClass="Divider" />
 
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.WalkingLegs}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Settings.WalkingLegsDescription}" />
-						</VerticalStackLayout>
-
-						<Switch
-							Grid.Column="1"
-							IsToggled="{Binding ShowWalkingLegs}"
-							SemanticProperties.Description="{localization:Tr Settings.WalkingLegs}"
-							VerticalOptions="Center" />
-					</Grid>
+					<controls:SwitchRow
+						Title="{localization:Tr Settings.WalkingLegs}"
+						Description="{localization:Tr Settings.WalkingLegsDescription}"
+						IsToggled="{Binding ShowWalkingLegs}" />
 
 					<BoxView StyleClass="Divider" />
 
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.ExpandNotices}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Settings.ExpandNoticesDescription}" />
-						</VerticalStackLayout>
-
-						<Switch
-							Grid.Column="1"
-							IsToggled="{Binding ExpandNotices}"
-							SemanticProperties.Description="{localization:Tr Settings.ExpandNotices}"
-							VerticalOptions="Center" />
-					</Grid>
+					<controls:SwitchRow
+						Title="{localization:Tr Settings.ExpandNotices}"
+						Description="{localization:Tr Settings.ExpandNoticesDescription}"
+						IsToggled="{Binding ExpandNotices}" />
 
 					<BoxView StyleClass="Divider" />
 
@@ -644,63 +553,24 @@
 			<Border Padding="0" StyleClass="Card">
 				<VerticalStackLayout>
 
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Extras.SearchAddresses}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Extras.SearchAddressesDescription}" />
-						</VerticalStackLayout>
-
-						<Switch
-							Grid.Column="1"
-							IsToggled="{Binding SearchAddresses}"
-							SemanticProperties.Description="{localization:Tr Extras.SearchAddresses}"
-							VerticalOptions="Center" />
-					</Grid>
+					<controls:SwitchRow
+						Title="{localization:Tr Extras.SearchAddresses}"
+						Description="{localization:Tr Extras.SearchAddressesDescription}"
+						IsToggled="{Binding SearchAddresses}" />
 
 					<BoxView StyleClass="Divider" />
 
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Extras.SearchPois}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Extras.SearchPoisDescription}" />
-						</VerticalStackLayout>
-
-						<Switch
-							Grid.Column="1"
-							IsToggled="{Binding SearchPois}"
-							SemanticProperties.Description="{localization:Tr Extras.SearchPois}"
-							VerticalOptions="Center" />
-					</Grid>
+					<controls:SwitchRow
+						Title="{localization:Tr Extras.SearchPois}"
+						Description="{localization:Tr Extras.SearchPoisDescription}"
+						IsToggled="{Binding SearchPois}" />
 
 					<BoxView StyleClass="Divider" />
 
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Extras.ExactPosition}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Extras.ExactPositionDescription}" />
-						</VerticalStackLayout>
-
-						<Switch
-							Grid.Column="1"
-							IsToggled="{Binding ExactPosition}"
-							SemanticProperties.Description="{localization:Tr Extras.ExactPosition}"
-							VerticalOptions="Center" />
-					</Grid>
+					<controls:SwitchRow
+						Title="{localization:Tr Extras.ExactPosition}"
+						Description="{localization:Tr Extras.ExactPositionDescription}"
+						IsToggled="{Binding ExactPosition}" />
 				</VerticalStackLayout>
 			</Border>
 
@@ -711,63 +581,24 @@
 
 					<BoxView StyleClass="Divider" />
 
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.Occupancy}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Settings.OccupancyDescription}" />
-						</VerticalStackLayout>
-
-						<Switch
-							Grid.Column="1"
-							IsToggled="{Binding ShowOccupancy}"
-							SemanticProperties.Description="{localization:Tr Settings.Occupancy}"
-							VerticalOptions="Center" />
-					</Grid>
+					<controls:SwitchRow
+						Title="{localization:Tr Settings.Occupancy}"
+						Description="{localization:Tr Settings.OccupancyDescription}"
+						IsToggled="{Binding ShowOccupancy}" />
 
 					<BoxView StyleClass="Divider" />
 
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.Platforms}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Settings.PlatformsDescription}" />
-						</VerticalStackLayout>
-
-						<Switch
-							Grid.Column="1"
-							IsToggled="{Binding ShowPlatforms}"
-							SemanticProperties.Description="{localization:Tr Settings.Platforms}"
-							VerticalOptions="Center" />
-					</Grid>
+					<controls:SwitchRow
+						Title="{localization:Tr Settings.Platforms}"
+						Description="{localization:Tr Settings.PlatformsDescription}"
+						IsToggled="{Binding ShowPlatforms}" />
 
 					<BoxView StyleClass="Divider" />
 
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.ExpandStops}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Settings.ExpandStopsDescription}" />
-						</VerticalStackLayout>
-
-						<Switch
-							Grid.Column="1"
-							IsToggled="{Binding ExpandStops}"
-							SemanticProperties.Description="{localization:Tr Settings.ExpandStops}"
-							VerticalOptions="Center" />
-					</Grid>
+					<controls:SwitchRow
+						Title="{localization:Tr Settings.ExpandStops}"
+						Description="{localization:Tr Settings.ExpandStopsDescription}"
+						IsToggled="{Binding ExpandStops}" />
 
 				</VerticalStackLayout>
 			</Border>
@@ -815,65 +646,26 @@
 			<Border Padding="0" StyleClass="Card">
 				<VerticalStackLayout>
 
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.DeveloperOptions}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Settings.DeveloperOptionsDescription}" />
-						</VerticalStackLayout>
-
-						<Switch
-							Grid.Column="1"
-							IsToggled="{Binding DeveloperOptions}"
-							SemanticProperties.Description="{localization:Tr Settings.DeveloperOptions}"
-							VerticalOptions="Center" />
-					</Grid>
+					<controls:SwitchRow
+						Title="{localization:Tr Settings.DeveloperOptions}"
+						Description="{localization:Tr Settings.DeveloperOptionsDescription}"
+						IsToggled="{Binding DeveloperOptions}" />
 
 					<VerticalStackLayout IsVisible="{Binding DeveloperOptions}">
 
 						<BoxView StyleClass="Divider" />
 
-						<Grid
-							support:Dense.MinHeight="{StaticResource HitRow}"
-							support:Dense.Padding="12,8"
-							ColumnDefinitions="*,Auto"
-							ColumnSpacing="{DynamicResource SpaceM}">
-
-							<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-								<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.ExpertView}" />
-								<Label StyleClass="Caption" Text="{localization:Tr Settings.ExpertViewDescription}" />
-							</VerticalStackLayout>
-
-							<Switch
-								Grid.Column="1"
-								IsToggled="{Binding ExpertView}"
-								SemanticProperties.Description="{localization:Tr Settings.ExpertView}"
-								VerticalOptions="Center" />
-						</Grid>
+						<controls:SwitchRow
+							Title="{localization:Tr Settings.ExpertView}"
+							Description="{localization:Tr Settings.ExpertViewDescription}"
+							IsToggled="{Binding ExpertView}" />
 
 						<BoxView StyleClass="Divider" />
 
-						<Grid
-							support:Dense.MinHeight="{StaticResource HitRow}"
-							support:Dense.Padding="12,8"
-							ColumnDefinitions="*,Auto"
-							ColumnSpacing="{DynamicResource SpaceM}">
-
-							<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-								<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.LogToFile}" />
-								<Label StyleClass="Caption" Text="{localization:Tr Settings.LogToFileDescription}" />
-							</VerticalStackLayout>
-
-							<Switch
-								Grid.Column="1"
-								IsToggled="{Binding LogToFile}"
-								SemanticProperties.Description="{localization:Tr Settings.LogToFile}"
-								VerticalOptions="Center" />
-						</Grid>
+						<controls:SwitchRow
+							Title="{localization:Tr Settings.LogToFile}"
+							Description="{localization:Tr Settings.LogToFileDescription}"
+							IsToggled="{Binding LogToFile}" />
 
 						<VerticalStackLayout IsVisible="{Binding HasLog}">
 							<BoxView StyleClass="Divider" />
