@@ -23,10 +23,7 @@ public static class NativeTheme
 
 	private static void OnFollowChanged(BindableObject bindable, object oldValue, object newValue)
 	{
-		if (bindable is not VisualElement element || newValue is not true)
-		{
-			return;
-		}
+		if (bindable is not VisualElement element || newValue is not true) return;
 
 		if (!_subscribed)
 		{

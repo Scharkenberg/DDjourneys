@@ -239,10 +239,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 	{
 		MainThread.BeginInvokeOnMainThread(() =>
 		{
-			if (IsDisposed)
-			{
-				return;
-			}
+			if (IsDisposed) return;
 
 			_providerId = providerId;
 
@@ -335,10 +332,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 
 			foreach (Location? place in (Location?[])[home, .. _store.Favourites, .. _store.Recents])
 			{
-				if (known.Count >= MaxKnown)
-				{
-					break;
-				}
+				if (known.Count >= MaxKnown) break;
 
 				if (place?.Name is not { Length: > 0 } name
 					|| (stopsOnly && !place.IsStation)
@@ -395,10 +389,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 			{
 				// Cancelled by the next keystroke; only the last text of a burst reaches the endpoint. A cancelled
 				// wait ends quietly (no exception per keystroke).
-				if (!await Quietly.DelayAsync(Debounce, token))
-				{
-					return;
-				}
+				if (!await Quietly.DelayAsync(Debounce, token)) return;
 
 				IsSearching = true;
 
@@ -408,10 +399,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 				Remember(key, found);
 			}
 
-			if (token.IsCancellationRequested || !ReferenceEquals(_search, cts))
-			{
-				return;
-			}
+			if (token.IsCancellationRequested || !ReferenceEquals(_search, cts)) return;
 
 			// Typing on mostly returns the same places: the rows that stay are kept instead of every row being
 			// taken down and built again on each answer. The known places stay on top.
@@ -517,10 +505,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 	/// <summary>Opens the course of the whole line, the same map the departures page's line rows open.</summary>
 	private async Task SelectLineAsync(LineRow row)
 	{
-		if (row is null || _openingLine)
-		{
-			return;
-		}
+		if (row is null || _openingLine) return;
 
 		_openingLine = true;
 
@@ -552,10 +537,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 
 	private async Task SelectPlaceAsync(Location place)
 	{
-		if (_isNavigating)
-		{
-			return;
-		}
+		if (_isNavigating) return;
 
 		_isNavigating = true;
 
@@ -597,10 +579,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 	{
 		MainThread.BeginInvokeOnMainThread(() =>
 		{
-			if (IsDisposed)
-			{
-				return;
-			}
+			if (IsDisposed) return;
 
 			ApplyLocalizedMessage();
 			RefreshState();
@@ -623,10 +602,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 
 	private void ApplyLocalizedMessage()
 	{
-		if (_messageKind == MessageKind.None)
-		{
-			return;
-		}
+		if (_messageKind == MessageKind.None) return;
 
 		SetMessage(_messageKind);
 	}

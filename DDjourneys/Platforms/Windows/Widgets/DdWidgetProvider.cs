@@ -40,10 +40,7 @@ public sealed partial class DdWidgetProvider : IWidgetProvider
 
 	public void CreateWidget(WidgetContext widgetContext)
 	{
-		if (widgetContext?.Id is not { Length: > 0 } id)
-		{
-			return;
-		}
+		if (widgetContext?.Id is not { Length: > 0 } id) return;
 
 		_active[id] = false;
 
@@ -99,10 +96,7 @@ public sealed partial class DdWidgetProvider : IWidgetProvider
 
 	public void Activate(WidgetContext widgetContext)
 	{
-		if (widgetContext?.Id is not { Length: > 0 } id)
-		{
-			return;
-		}
+		if (widgetContext?.Id is not { Length: > 0 } id) return;
 
 		WindowsTrace.Write($"[Widgets] Activate {id}");
 
@@ -139,10 +133,7 @@ public sealed partial class DdWidgetProvider : IWidgetProvider
 	{
 		string? id = actionInvokedArgs?.WidgetContext?.Id;
 
-		if (id is null)
-		{
-			return;
-		}
+		if (id is null) return;
 
 		WindowsTrace.Write($"[Widgets] action '{actionInvokedArgs!.Verb}' on {id}");
 

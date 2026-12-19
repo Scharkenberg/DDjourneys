@@ -8,15 +8,9 @@ public static class VvoModeMapper
 {
 	public static TransitMode MapMode(VvoMot? mot)
 	{
-		if (mot is null)
-		{
-			return TransitMode.Unknown;
-		}
+		if (mot is null) return TransitMode.Unknown;
 
-		if (string.Equals(mot.Type, "Footpath", StringComparison.OrdinalIgnoreCase))
-		{
-			return TransitMode.Walk;
-		}
+		if (string.Equals(mot.Type, "Footpath", StringComparison.OrdinalIgnoreCase)) return TransitMode.Walk;
 
 		// An on-demand run (Anruf-Linien-Bus, the DVB brand alita): the VVO marks it by its mot type,
 		// the same marker the other apps of the region read. A taxi said by the line name alone stays a taxi.
@@ -31,15 +25,9 @@ public static class VvoModeMapper
 
 		string value = $"{mot.Type} {mot.Name}".ToLowerInvariant();
 
-		if (value.Contains("tram"))
-		{
-			return TransitMode.Tram;
-		}
+		if (value.Contains("tram")) return TransitMode.Tram;
 
-		if (value.Contains("bus"))
-		{
-			return TransitMode.Bus;
-		}
+		if (value.Contains("bus")) return TransitMode.Bus;
 
 		if (value.Contains("s-bahn")
 			|| value.Contains("suburban")
@@ -53,30 +41,21 @@ public static class VvoModeMapper
 			return TransitMode.RegionalTrain;
 		}
 
-		if (value.Contains("ferry"))
-		{
-			return TransitMode.Ferry;
-		}
+		if (value.Contains("ferry")) return TransitMode.Ferry;
 
 		if (value.Contains("cableway") || value.Contains("cablecar") || value.Contains("cable car"))
 		{
 			return TransitMode.CableCar;
 		}
 
-		if (value.Contains("taxi"))
-		{
-			return TransitMode.Taxi;
-		}
+		if (value.Contains("taxi")) return TransitMode.Taxi;
 
 		return TransitMode.Unknown;
 	}
 
 	public static OccupancyLevel MapOccupancy(string? occupancy)
 	{
-		if (string.IsNullOrWhiteSpace(occupancy))
-		{
-			return OccupancyLevel.Unknown;
-		}
+		if (string.IsNullOrWhiteSpace(occupancy)) return OccupancyLevel.Unknown;
 
 		return occupancy.Trim().ToLowerInvariant()
 			switch

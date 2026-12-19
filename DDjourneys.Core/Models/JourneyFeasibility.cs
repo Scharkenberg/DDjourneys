@@ -38,17 +38,11 @@ public static class JourneyFeasibility
 		{
 			JourneyLeg leg = journey.Legs[i];
 
-			if (!leg.IsRide)
-			{
-				continue;
-			}
+			if (!leg.IsRide) continue;
 
 			string? line = leg.Line?.Name;
 
-			if (leg.IsCancelled)
-			{
-				return new JourneyBlock(JourneyBlockKind.RideCancelled, i, leg.From, line);
-			}
+			if (leg.IsCancelled) return new JourneyBlock(JourneyBlockKind.RideCancelled, i, leg.From, line);
 
 			if (leg.Stops.Count > 0 && leg.Stops[0].CannotBoard)
 			{
@@ -139,10 +133,7 @@ public static class JourneyFeasibility
 	/// <param name="wait">The time left to change once the quoted walk is subtracted (the change's own wait).</param>
 	public static bool IsTightAtPace(TimeSpan? quotedWalk, TimeSpan wait, WalkingPace pace)
 	{
-		if (quotedWalk is not { } walk || walk <= TimeSpan.Zero || PaceFactor(pace) <= 1.0)
-		{
-			return false;
-		}
+		if (quotedWalk is not { } walk || walk <= TimeSpan.Zero || PaceFactor(pace) <= 1.0) return false;
 
 		// The window the walk may use is the wait plus the quoted walk itself; at the user's pace the walk needs more.
 		return WalkAtPace(walk, pace) > wait + walk + TimeSpan.FromSeconds(30);

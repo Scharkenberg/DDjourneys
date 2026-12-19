@@ -44,10 +44,7 @@ internal sealed record SchutzengelOptions(string Type, IReadOnlyList<string>? We
 
 	private List<DayOfWeek>? RepeatDays()
 	{
-		if (!IsPeriodic || Weekdays is null)
-		{
-			return null;
-		}
+		if (!IsPeriodic || Weekdays is null) return null;
 
 		List<DayOfWeek> days = [];
 
@@ -77,10 +74,7 @@ internal sealed record SchutzengelOptions(string Type, IReadOnlyList<string>? We
 
 	public static SchutzengelOptions Parse(JsonElement element)
 	{
-		if (element.ValueKind != JsonValueKind.Object)
-		{
-			return Default;
-		}
+		if (element.ValueKind != JsonValueKind.Object) return Default;
 
 		bool startActive = Default.StartActive;
 		int lead = Default.StartLeadSeconds;
@@ -156,10 +150,7 @@ internal static class SchutzengelPlanList
 			root = nested;
 		}
 
-		if (root.ValueKind != JsonValueKind.Array)
-		{
-			return [];
-		}
+		if (root.ValueKind != JsonValueKind.Array) return [];
 
 		List<SchutzengelPlanInfo> result = [];
 
@@ -191,10 +182,7 @@ internal static class SchutzengelPlanList
 	{
 		foreach (string name in new[] { "planId", "plan_id", "id" })
 		{
-			if (ReadString(created, name) is { Length: > 0 } direct)
-			{
-				return direct;
-			}
+			if (ReadString(created, name) is { Length: > 0 } direct) return direct;
 
 			if (created.ValueKind == JsonValueKind.Object
 				&& created.TryGetProperty("data", out JsonElement data)
@@ -268,27 +256,18 @@ internal static class SchutzengelNotices
 	/// <summary>Chronological; entries without a usable shape are skipped.</summary>
 	public static IReadOnlyList<SchutzengelNotice> Parse(JsonElement root)
 	{
-		if (root.ValueKind != JsonValueKind.Array)
-		{
-			return [];
-		}
+		if (root.ValueKind != JsonValueKind.Array) return [];
 
 		List<SchutzengelNotice> result = [];
 
 		foreach (JsonElement item in root.EnumerateArray())
 		{
-			if (item.ValueKind != JsonValueKind.Object)
-			{
-				continue;
-			}
+			if (item.ValueKind != JsonValueKind.Object) continue;
 
 			string title = SchutzengelPlanList.ReadString(item, "title") ?? string.Empty;
 			string message = SchutzengelPlanList.ReadString(item, "message") ?? string.Empty;
 
-			if (title.Length == 0 && message.Length == 0)
-			{
-				continue;
-			}
+			if (title.Length == 0 && message.Length == 0) continue;
 
 			item.TryGetProperty("notificationTime", out JsonElement time);
 
@@ -311,10 +290,7 @@ internal static class SchutzengelTime
 		switch (value.ValueKind)
 		{
 			case JsonValueKind.Number:
-				if (value.TryGetInt64(out long epoch))
-				{
-					return FromEpoch(epoch);
-				}
+				if (value.TryGetInt64(out long epoch)) return FromEpoch(epoch);
 
 				return value.TryGetDouble(out double fractional) ? FromEpoch((long)fractional) : null;
 
@@ -461,18 +437,12 @@ internal static class SchutzengelRawSummaryParser
 				}
 			}
 
-			if (category != TransportationCategoryMot)
-			{
-				continue;
-			}
+			if (category != TransportationCategoryMot) continue;
 
 			movements.Add((partial, nodes, !IndividualMotTypes.Contains(type)));
 		}
 
-		if (movements.Count == 0)
-		{
-			return null;
-		}
+		if (movements.Count == 0) return null;
 
 		JsonElement firstNode = movements[0].Nodes[0];
 		JsonElement lastNodes = movements[^1].Nodes;

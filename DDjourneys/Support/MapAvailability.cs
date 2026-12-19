@@ -93,10 +93,7 @@ public static class MapAvailability
 	{
 		string key = Key;
 
-		if (key.Length == 0 || string.Equals(_rejectedKey, key, StringComparison.Ordinal))
-		{
-			return;
-		}
+		if (key.Length == 0 || string.Equals(_rejectedKey, key, StringComparison.Ordinal)) return;
 
 		_rejectedKey = key;
 		Changed?.Invoke(null, EventArgs.Empty);

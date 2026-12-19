@@ -49,10 +49,7 @@ public sealed partial class RemotePlanTiles : IPlanTiles
 
 	public async Task<Stream?> OpenTileAsync(PlanTile tile, CancellationToken cancellationToken)
 	{
-		if (!Exists(tile.Level, tile.X, tile.Y))
-		{
-			return new MemoryStream(Blank, writable: false);
-		}
+		if (!Exists(tile.Level, tile.X, tile.Y)) return new MemoryStream(Blank, writable: false);
 
 		byte[]? png = await GetAsync(tile.Level, tile.X, tile.Y, _page, cancellationToken).ConfigureAwait(false);
 
@@ -65,10 +62,7 @@ public sealed partial class RemotePlanTiles : IPlanTiles
 	/// </summary>
 	public void Prefetch()
 	{
-		if (Interlocked.Exchange(ref _prefetching, 1) == 1)
-		{
-			return;
-		}
+		if (Interlocked.Exchange(ref _prefetching, 1) == 1) return;
 
 		bool unmetered =
 			Connectivity.Current.NetworkAccess == NetworkAccess.Internet
@@ -127,10 +121,7 @@ public sealed partial class RemotePlanTiles : IPlanTiles
 				return await File.ReadAllBytesAsync(file, cancellationToken).ConfigureAwait(false);
 			}
 
-			if (File.Exists(MissingOf(level, x, y)))
-			{
-				return Blank;
-			}
+			if (File.Exists(MissingOf(level, x, y))) return Blank;
 
 			// One download per tile, whoever asks.
 			return await _running
@@ -203,10 +194,7 @@ public sealed partial class RemotePlanTiles : IPlanTiles
 
 	private bool Exists(int level, int x, int y)
 	{
-		if (level < Spec.MinNativeLevel || level >= Spec.Scales.Count || x < 0 || y < 0)
-		{
-			return false;
-		}
+		if (level < Spec.MinNativeLevel || level >= Spec.Scales.Count || x < 0 || y < 0) return false;
 
 		(int columns, int rows) = Grid(level);
 

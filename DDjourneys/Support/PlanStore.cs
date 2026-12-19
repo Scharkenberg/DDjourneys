@@ -34,10 +34,7 @@ public sealed class PlanStore(string key, string what, Action<string>? changed =
 			"Remembering",
 			all =>
 			{
-				if (value is null)
-				{
-					return all.Remove(planId);
-				}
+				if (value is null) return all.Remove(planId);
 
 				all[planId] = value;
 				return true;

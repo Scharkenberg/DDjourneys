@@ -61,17 +61,11 @@ public sealed class PlannerLauncher(DeviceLocator locator, LocationService locat
 
 	private static async Task<bool> TryRecoverAsync(Location? from, Location to, Location? via)
 	{
-		if (Shell.Current is not { CurrentPage: not null } shell)
-		{
-			return false;
-		}
+		if (Shell.Current is not { CurrentPage: not null } shell) return false;
 
 		await Panes.ToStartAsync(shell);
 
-		if (shell.CurrentPage is not PlanPage page)
-		{
-			return false;
-		}
+		if (shell.CurrentPage is not PlanPage page) return false;
 
 		page.ApplyContract(
 			new ResolvedPlan(from, to, When: null, IsNow: true, Mode: JourneySearchMode.Departure,
@@ -94,10 +88,7 @@ public sealed class PlannerLauncher(DeviceLocator locator, LocationService locat
 				position = (last.Latitude, last.Longitude);
 			}
 
-			if (position is not { } here)
-			{
-				return null;
-			}
+			if (position is not { } here) return null;
 
 			IReadOnlyList<Location> stops =
 				await locations.SearchByCoordinatesAsync(here.Latitude, here.Longitude, timeout: Wait);
@@ -121,17 +112,11 @@ public sealed class PlannerLauncher(DeviceLocator locator, LocationService locat
 
 	private static async Task OpenAsync(ResolvedPlan plan, Ask askFor)
 	{
-		if (Shell.Current is not { } shell)
-		{
-			return;
-		}
+		if (Shell.Current is not { } shell) return;
 
 		await Panes.ToStartAsync(shell);
 
-		if (shell.CurrentPage is not PlanPage page)
-		{
-			return;
-		}
+		if (shell.CurrentPage is not PlanPage page) return;
 
 		page.ApplyContract(plan);
 

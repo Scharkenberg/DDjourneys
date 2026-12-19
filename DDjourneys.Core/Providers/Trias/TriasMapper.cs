@@ -62,10 +62,7 @@ internal static partial class TriasMapper
 
 		name ??= location.ChildLabel("LocationName");
 
-		if (string.IsNullOrWhiteSpace(name))
-		{
-			return null;
-		}
+		if (string.IsNullOrWhiteSpace(name)) return null;
 
 		XElement? position = location.Child("GeoPosition");
 
@@ -90,10 +87,7 @@ internal static partial class TriasMapper
 	/// </summary>
 	internal static string StationId(string? reference)
 	{
-		if (string.IsNullOrWhiteSpace(reference))
-		{
-			return string.Empty;
-		}
+		if (string.IsNullOrWhiteSpace(reference)) return string.Empty;
 
 		string[] parts = reference.Split(':');
 
@@ -132,10 +126,7 @@ internal static partial class TriasMapper
 
 		TransitMode result = FromPtMode(pt, submode);
 
-		if (result != TransitMode.Unknown)
-		{
-			return result;
-		}
+		if (result != TransitMode.Unknown) return result;
 
 		// No usable PtMode: the name of the submode element ("TramSubmode", "MetroSubmode", ...) says it too.
 		foreach (XElement child in mode?.Elements() ?? [])
@@ -161,10 +152,7 @@ internal static partial class TriasMapper
 					_ => null
 				}, child.Value.Trim());
 
-				if (result != TransitMode.Unknown)
-				{
-					return result;
-				}
+				if (result != TransitMode.Unknown) return result;
 			}
 		}
 
@@ -179,10 +167,7 @@ internal static partial class TriasMapper
 		{
 			result = FromText(text);
 
-			if (result != TransitMode.Unknown)
-			{
-				return result;
-			}
+			if (result != TransitMode.Unknown) return result;
 		}
 
 		return TransitMode.Unknown;
@@ -190,10 +175,7 @@ internal static partial class TriasMapper
 
 	private static TransitMode FromPtMode(string? pt, string submode)
 	{
-		if (string.IsNullOrWhiteSpace(pt))
-		{
-			return TransitMode.Unknown;
-		}
+		if (string.IsNullOrWhiteSpace(pt)) return TransitMode.Unknown;
 
 		return pt.Trim() switch
 		{
@@ -227,10 +209,7 @@ internal static partial class TriasMapper
 	/// <summary>Vehicle type from a human-readable text or a line name ("S1", "RE 15", "Straßenbahn").</summary>
 	private static TransitMode FromText(string? text)
 	{
-		if (string.IsNullOrWhiteSpace(text))
-		{
-			return TransitMode.Unknown;
-		}
+		if (string.IsNullOrWhiteSpace(text)) return TransitMode.Unknown;
 
 		string value = text.Trim();
 
@@ -241,10 +220,7 @@ internal static partial class TriasMapper
 			return TransitMode.Tram;
 		}
 
-		if (value.Contains("bus", StringComparison.OrdinalIgnoreCase))
-		{
-			return TransitMode.Bus;
-		}
+		if (value.Contains("bus", StringComparison.OrdinalIgnoreCase)) return TransitMode.Bus;
 
 		if (value.Contains("s-bahn", StringComparison.OrdinalIgnoreCase)
 			|| value.Contains("stadtbahn", StringComparison.OrdinalIgnoreCase)
@@ -253,10 +229,7 @@ internal static partial class TriasMapper
 			return TransitMode.SuburbanRail;
 		}
 
-		if (value.Contains("u-bahn", StringComparison.OrdinalIgnoreCase))
-		{
-			return TransitMode.Subway;
-		}
+		if (value.Contains("u-bahn", StringComparison.OrdinalIgnoreCase)) return TransitMode.Subway;
 
 		if (value.Contains("fähre", StringComparison.OrdinalIgnoreCase)
 			|| value.Contains("faehre", StringComparison.OrdinalIgnoreCase)
@@ -272,10 +245,7 @@ internal static partial class TriasMapper
 			return TransitMode.CableCar;
 		}
 
-		if (LongDistanceLine().IsMatch(value))
-		{
-			return TransitMode.LongDistanceTrain;
-		}
+		if (LongDistanceLine().IsMatch(value)) return TransitMode.LongDistanceTrain;
 
 		if (RegionalLine().IsMatch(value)
 			|| value.Contains("regional", StringComparison.OrdinalIgnoreCase)
@@ -323,10 +293,7 @@ internal static partial class TriasMapper
 	/// <summary>"ddb:11011: :H" is not a name; the last meaningful token is the best guess.</summary>
 	private static string? ShortRef(string? reference)
 	{
-		if (string.IsNullOrWhiteSpace(reference))
-		{
-			return null;
-		}
+		if (string.IsNullOrWhiteSpace(reference)) return null;
 
 		string[] parts = reference.Split(':', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
@@ -390,15 +357,9 @@ internal static partial class TriasMapper
 
 	private static DepartureState StateOf(DateTimeOffset? planned, DateTimeOffset? estimated, bool cancelled)
 	{
-		if (cancelled)
-		{
-			return DepartureState.Cancelled;
-		}
+		if (cancelled) return DepartureState.Cancelled;
 
-		if (estimated is not { } real)
-		{
-			return DepartureState.Unknown;
-		}
+		if (estimated is not { } real) return DepartureState.Unknown;
 
 		return planned is { } plan && real - plan >= TimeSpan.FromMinutes(1)
 			? DepartureState.Delayed
@@ -496,10 +457,7 @@ internal static partial class TriasMapper
 	{
 		XElement? trip = result.Child("Trip");
 
-		if (trip is null)
-		{
-			return null;
-		}
+		if (trip is null) return null;
 
 		List<JourneyLeg> legs = [];
 		List<JourneyTransfer> transfers = [];
@@ -529,10 +487,7 @@ internal static partial class TriasMapper
 			}
 		}
 
-		if (legs.Count == 0)
-		{
-			return null;
-		}
+		if (legs.Count == 0) return null;
 
 		foreach (XElement walk in pending)
 		{
@@ -763,10 +718,7 @@ internal static partial class TriasMapper
 			{
 				string? name = ticket.ChildText("TicketName") ?? ticket.ChildText("TicketId");
 
-				if (name is null)
-				{
-					continue;
-				}
+				if (name is null) continue;
 
 				string? level = ticket.ChildLabel("TariffLevelLabel") ?? ticket.ChildText("TariffLevel");
 				string? validity = ticket.ChildLabel("ValidityDurationText");
@@ -796,10 +748,7 @@ internal static partial class TriasMapper
 		{
 			string? name = product.ChildLabel("FareProductName") ?? product.ChildText("FareProductId");
 
-			if (name is null)
-			{
-				continue;
-			}
+			if (name is null) continue;
 
 			fares.Add(
 				new JourneyFare
@@ -828,10 +777,7 @@ internal static partial class TriasMapper
 			XElement? stopEvent = result.Child("StopEvent") ?? result;
 			XElement? thisCall = stopEvent.Child("ThisCall")?.Child("CallAtStop") ?? stopEvent.Child("ThisCall");
 
-			if (thisCall is null)
-			{
-				continue;
-			}
+			if (thisCall is null) continue;
 
 			name ??= thisCall.ChildLabel("StopPointName");
 
@@ -841,10 +787,7 @@ internal static partial class TriasMapper
 			(DateTimeOffset? planned, DateTimeOffset? estimated) =
 				Times(thisCall, arrival ? "ServiceArrival" : "ServiceDeparture");
 
-			if (planned is not { } scheduled)
-			{
-				continue;
-			}
+			if (planned is not { } scheduled) continue;
 
 			string? bay = thisCall.ChildLabel("EstimatedBay") ?? thisCall.ChildLabel("PlannedBay");
 			bool cancelled = IsCancelled(service) || thisCall.Child("NotServicedStop").Flag();
@@ -923,10 +866,7 @@ internal static partial class TriasMapper
 		XElement? days = owner.Child("OperatingDays");
 		string? description = owner.ChildLabel("OperatingDaysDescription");
 
-		if (days is null && description is null)
-		{
-			return null;
-		}
+		if (days is null && description is null) return null;
 
 		return new OperatingDays
 		{
@@ -954,10 +894,7 @@ internal static partial class TriasMapper
 	{
 		XElement? result = document.Deep("TripInfoResult").FirstOrDefault();
 
-		if (result is null)
-		{
-			return new RunDetail([]);
-		}
+		if (result is null) return new RunDetail([]);
 
 		XElement? service = result.Child("Service");
 		TransitMode mode = MapMode(Properties(service).Child("Mode"), Properties(service));
@@ -974,10 +911,7 @@ internal static partial class TriasMapper
 					_ => null
 				};
 
-			if (position is not { } kind)
-			{
-				continue;
-			}
+			if (position is not { } kind) continue;
 
 			XElement call = element.Child("CallAtStop") ?? element;
 			RunStop stop = MapRunStop(call, kind, mode);
@@ -1015,10 +949,7 @@ internal static partial class TriasMapper
 	{
 		XElement? error = document.Deep("ErrorMessage").FirstOrDefault();
 
-		if (error is null)
-		{
-			return null;
-		}
+		if (error is null) return null;
 
 		return (error.ChildText("Code"), error.ChildLabel("Text") ?? error.Label());
 	}

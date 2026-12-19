@@ -20,10 +20,7 @@ public sealed partial class PlanViewModel
 	/// </summary>
 	private async Task<Location?> FindStopNearMeAsync(bool quiet = false)
 	{
-		if (IsLocating)
-		{
-			return null;
-		}
+		if (IsLocating) return null;
 
 		IsLocating = true;
 
@@ -78,10 +75,7 @@ public sealed partial class PlanViewModel
 
 	private async Task UseLocationAsync(bool isFrom)
 	{
-		if (await FindStopNearMeAsync() is not { } stop)
-		{
-			return;
-		}
+		if (await FindStopNearMeAsync() is not { } stop) return;
 
 		if (isFrom)
 		{
@@ -119,10 +113,7 @@ public sealed partial class PlanViewModel
 	{
 		try
 		{
-			if (OpenPlaceSearch is null)
-			{
-				return;
-			}
+			if (OpenPlaceSearch is null) return;
 
 			if (_settings.StartFrom == StartFromKind.Place && _settings.StartFromPlace is { } chosen)
 			{
@@ -162,10 +153,7 @@ public sealed partial class PlanViewModel
 
 		try
 		{
-			if (OpenPlaceSearch is null)
-			{
-				return;
-			}
+			if (OpenPlaceSearch is null) return;
 
 			if (step == InputStep.Start && pickedFrom && To is null)
 			{
@@ -235,10 +223,7 @@ public sealed partial class PlanViewModel
 				return;
 			}
 
-			if (await FindStopNearMeAsync() is not { } here)
-			{
-				return;
-			}
+			if (await FindStopNearMeAsync() is not { } here) return;
 
 			From = here;
 			To = home;
@@ -268,10 +253,7 @@ public sealed partial class PlanViewModel
 
 	private async Task UseSavedRouteAsync(SavedRoute? route)
 	{
-		if (route is null)
-		{
-			return;
-		}
+		if (route is null) return;
 
 		From = route.From;
 		To = route.To;

@@ -100,10 +100,7 @@ public sealed class AppSettings
 	{
 		try
 		{
-			if (_prefs.ContainsKey("themeMode"))
-			{
-				return;
-			}
+			if (_prefs.ContainsKey("themeMode")) return;
 
 			string legacy = Read("themeId", string.Empty);
 
@@ -647,10 +644,7 @@ public sealed class AppSettings
 	/// <summary>The stored text of a key, null when nothing is stored (a legacy typed value throws, see Read).</summary>
 	private string? StoredText(string key)
 	{
-		if (_shared && Stored.TryGetValue(key, out string? cached))
-		{
-			return cached;
-		}
+		if (_shared && Stored.TryGetValue(key, out string? cached)) return cached;
 
 		string? raw = _prefs.ContainsKey(key) ? _prefs.Get(key, string.Empty) : null;
 

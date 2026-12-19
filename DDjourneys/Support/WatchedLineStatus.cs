@@ -128,10 +128,7 @@ public static class WatchedLineStatus
 	public static async Task RefreshAsync(NetworkService network, string providerId,
 		CancellationToken cancellationToken = default)
 	{
-		if (!Due(providerId))
-		{
-			return;
-		}
+		if (!Due(providerId)) return;
 
 		try
 		{

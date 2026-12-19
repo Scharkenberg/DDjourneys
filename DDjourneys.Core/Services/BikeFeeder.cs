@@ -96,10 +96,7 @@ public static class BikeFeeder
 		JourneyQuery query,
 		CancellationToken cancellationToken = default)
 	{
-		if (!Applies(query))
-		{
-			return new BikeFeederResult([], BikeFeederOutcome.NotApplicable, null);
-		}
+		if (!Applies(query)) return new BikeFeederResult([], BikeFeederOutcome.NotApplicable, null);
 
 		Location from = query.From;
 		int radius = RadiusMeters(query.Routing);
@@ -258,18 +255,12 @@ public static class BikeFeeder
 	private static Journey? Compose(JourneyQuery query, Location from, Location boarding, BikeRoute track,
 		Journey transit)
 	{
-		if (transit.Legs.Count == 0 || JourneyWindow.PlannedStart(transit) is not { } boards)
-		{
-			return null;
-		}
+		if (transit.Legs.Count == 0 || JourneyWindow.PlannedStart(transit) is not { } boards) return null;
 
 		DateTimeOffset arrivesAtStop = boards - BoardingBuffer;
 		DateTimeOffset leaves = arrivesAtStop - track.Duration;
 
-		if (query.SearchMode == JourneySearchMode.Departure && leaves < query.DateTime)
-		{
-			return null;
-		}
+		if (query.SearchMode == JourneySearchMode.Departure && leaves < query.DateTime) return null;
 
 		JourneyLeg bike =
 			new()

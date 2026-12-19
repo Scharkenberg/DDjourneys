@@ -25,10 +25,7 @@ public sealed class OpenDataService
 	public async Task<IReadOnlyList<StopAccessibility>> GetStopAccessibilityAsync(Location stop,
 		TimeSpan? timeout = null, CancellationToken cancellationToken = default)
 	{
-		if (_provider is not { } provider)
-		{
-			return [];
-		}
+		if (_provider is not { } provider) return [];
 
 		string? key = string.IsNullOrWhiteSpace(stop.Id) ? null : $"{stop.Id}|{stop.Name}";
 
@@ -40,10 +37,7 @@ public sealed class OpenDataService
 	public async Task<IReadOnlyList<ServicePoint>> GetServicePointsAsync(double latitude, double longitude,
 		int radiusMeters = 3000, TimeSpan? timeout = null, CancellationToken cancellationToken = default)
 	{
-		if (_provider is not { } provider)
-		{
-			return [];
-		}
+		if (_provider is not { } provider) return [];
 
 		// The position rounded to about 100 m: the same view of the map asks once.
 		string key = string.Create(CultureInfo.InvariantCulture, $"{latitude:F3}|{longitude:F3}|{radiusMeters}");

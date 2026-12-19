@@ -123,10 +123,7 @@ public sealed partial class Icon : Shapes.Shape
 
 	private void ApplyPaint()
 	{
-		if (IconPaths.For(Glyph) is not { } def)
-		{
-			return;
-		}
+		if (IconPaths.For(Glyph) is not { } def) return;
 
 		RemoveDynamicResource(Shapes.Shape.StrokeProperty);
 		RemoveDynamicResource(Shapes.Shape.FillProperty);
@@ -158,10 +155,7 @@ public sealed partial class Icon : Shapes.Shape
 	{
 		lock (GeometryGate)
 		{
-			if (Geometries.GetValueOrDefault(data) is { } cached)
-			{
-				return cached;
-			}
+			if (Geometries.GetValueOrDefault(data) is { } cached) return cached;
 
 			if (new Shapes.PathGeometryConverter().ConvertFromInvariantString(data) is Shapes.Geometry parsed)
 			{

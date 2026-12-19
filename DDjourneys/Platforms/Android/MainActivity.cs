@@ -62,16 +62,10 @@ public class MainActivity : MauiAppCompatActivity
 	/// </summary>
 	private void WarmUpWebView()
 	{
-		if (StartupGuard.IsSafeStart || MapAvailability.Engine != MapEngine.Leaflet)
-		{
-			return;
-		}
+		if (StartupGuard.IsSafeStart || MapAvailability.Engine != MapEngine.Leaflet) return;
 
 		global::Android.OS.Looper? looper = global::Android.OS.Looper.MainLooper;
-		if (looper is null)
-		{
-			return;
-		}
+		if (looper is null) return;
 
 		var handler = new global::Android.OS.Handler(looper);
 		handler.PostDelayed(() =>
@@ -175,10 +169,7 @@ public class MainActivity : MauiAppCompatActivity
 	/// </summary>
 	private static void Accept(Intent? intent)
 	{
-		if (intent is null || (intent.Flags & ActivityFlags.LaunchedFromHistory) != 0)
-		{
-			return;
-		}
+		if (intent is null || (intent.Flags & ActivityFlags.LaunchedFromHistory) != 0) return;
 
 		// Long press on the app icon: "take me home", "departures from here".
 		if (intent.Action == AppShortcuts.AndroidAction)

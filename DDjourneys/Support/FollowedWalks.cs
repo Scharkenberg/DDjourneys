@@ -33,10 +33,7 @@ public sealed record FollowedWalk(int LeadSeconds, string? From, double? FromLat
 			}
 		}
 
-		if (first < 0)
-		{
-			return null;
-		}
+		if (first < 0) return null;
 
 		static double Seconds(JourneyLeg leg) =>
 			leg.ScheduledDeparture is { } start && leg.ScheduledArrival is { } end && end > start

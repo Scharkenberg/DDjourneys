@@ -38,15 +38,9 @@ public static class MaterialProfile
 	/// <summary>Opacity (0..255) of a palette role under a material. Opaque when there is no material.</summary>
 	public static byte Alpha(string material, string coverage, string role, bool dark)
 	{
-		if (NormalizeMaterial(material) == None)
-		{
-			return 255;
-		}
+		if (NormalizeMaterial(material) == None) return 255;
 
-		if (role == "Bg")
-		{
-			return 0;
-		}
+		if (role == "Bg") return 0;
 
 		bool acrylic = NormalizeMaterial(material) == Acrylic;
 
@@ -112,10 +106,7 @@ public static class MaterialProfile
 		Rgb mixed = background.Mix(accent, Clamp(mix) * damp);
 		double have = mixed.Luminance;
 
-		if (have < 1e-6)
-		{
-			return mixed;
-		}
+		if (have < 1e-6) return mixed;
 
 		double scale = background.Luminance / have;
 

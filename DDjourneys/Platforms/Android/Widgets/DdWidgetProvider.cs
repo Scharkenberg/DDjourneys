@@ -49,10 +49,7 @@ public abstract class DdWidgetProvider : AppWidgetProvider
 
 	private void Run(Context? context, int[]? ids, WidgetUpdateReason reason)
 	{
-		if (context is null || ids is null || ids.Length == 0)
-		{
-			return;
-		}
+		if (context is null || ids is null || ids.Length == 0) return;
 
 		PendingResult? pending = GoAsync();
 

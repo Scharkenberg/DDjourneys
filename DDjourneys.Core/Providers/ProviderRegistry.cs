@@ -42,10 +42,7 @@ public sealed class ProviderRegistry
 	{
 		get
 		{
-			if (_override.Value is { } forced && Find(forced) is { } known)
-			{
-				return known.Id;
-			}
+			if (_override.Value is { } forced && Find(forced) is { } known) return known.Id;
 
 			_selectedId ??= _load?.Invoke();
 

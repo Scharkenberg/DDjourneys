@@ -178,10 +178,7 @@ public sealed partial class JourneyViewModel
 	{
 		_borrowing?.Cancel();
 
-		if (!_fareBorrower.Wants(journey))
-		{
-			return;
-		}
+		if (!_fareBorrower.Wants(journey)) return;
 
 		var cancel = new CancellationTokenSource();
 

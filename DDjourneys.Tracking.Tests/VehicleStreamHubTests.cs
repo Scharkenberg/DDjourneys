@@ -255,10 +255,7 @@ public class VehicleStreamHubTests
 
 		while (DateTimeOffset.UtcNow < until)
 		{
-			if (condition())
-			{
-				return;
-			}
+			if (condition()) return;
 
 			await Task.Delay(20);
 		}

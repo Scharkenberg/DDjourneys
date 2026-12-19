@@ -27,10 +27,7 @@ public static partial class VvoNetworkMapper
 	{
 		DateTimeOffset? scheduled = departure.ScheduledTime ?? departure.RealTime;
 
-		if (scheduled is not { } plan || string.IsNullOrWhiteSpace(departure.Id))
-		{
-			return null;
-		}
+		if (scheduled is not { } plan || string.IsNullOrWhiteSpace(departure.Id)) return null;
 
 		return new Departure
 		{
@@ -136,10 +133,7 @@ public static partial class VvoNetworkMapper
 
 	public static DisruptionLine? MapLine(VvoChangedLine line)
 	{
-		if (string.IsNullOrWhiteSpace(line.Id) || string.IsNullOrWhiteSpace(line.Name))
-		{
-			return null;
-		}
+		if (string.IsNullOrWhiteSpace(line.Id) || string.IsNullOrWhiteSpace(line.Name)) return null;
 
 		return new DisruptionLine
 		{
@@ -203,10 +197,7 @@ public static partial class VvoNetworkMapper
 	/// <summary>The provider sends HTML in titles and descriptions; the app shows text.</summary>
 	public static string PlainText(string? html)
 	{
-		if (string.IsNullOrWhiteSpace(html))
-		{
-			return string.Empty;
-		}
+		if (string.IsNullOrWhiteSpace(html)) return string.Empty;
 
 		string text = LineBreaksRx().Replace(html, "\n");
 

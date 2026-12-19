@@ -27,10 +27,7 @@ internal sealed record TripEpisode(bool IsIndividual, string? Id, string? MotNam
 	{
 		get
 		{
-			if (!IsIndividual || RequiredTime is not { } required)
-			{
-				return TimeSpan.Zero;
-			}
+			if (!IsIndividual || RequiredTime is not { } required) return TimeSpan.Zero;
 
 			if (From.Scheduled is { } start
 				&& To.Scheduled is { } end
@@ -122,10 +119,7 @@ internal sealed class TripTimeline
 	/// </summary>
 	public void SetWalks(TripWalks? walks)
 	{
-		if (Equals(_walks, walks))
-		{
-			return;
-		}
+		if (Equals(_walks, walks)) return;
 
 		_walks = walks;
 
@@ -182,10 +176,7 @@ internal sealed class TripTimeline
 	{
 		int rides = Episodes.Count(episode => !episode.IsIndividual);
 
-		if (_ensured.Count == 0 || _ensured.Count != rides - 1)
-		{
-			return false;
-		}
+		if (_ensured.Count == 0 || _ensured.Count != rides - 1) return false;
 
 		int before = Episodes.Take(episodeIndex).Count(episode => !episode.IsIndividual) - 1;
 
@@ -199,22 +190,13 @@ internal sealed class TripTimeline
 	/// </summary>
 	public bool CoversEnsuredChange(string? text)
 	{
-		if (string.IsNullOrWhiteSpace(text))
-		{
-			return false;
-		}
+		if (string.IsNullOrWhiteSpace(text)) return false;
 
 		TripEpisode[] rides = [.. Episodes.Where(episode => !episode.IsIndividual)];
 
-		if (rides.Length < 2 || _ensured.Count != rides.Length - 1)
-		{
-			return false;
-		}
+		if (rides.Length < 2 || _ensured.Count != rides.Length - 1) return false;
 
-		if (_ensured.All(flag => flag))
-		{
-			return true;
-		}
+		if (_ensured.All(flag => flag)) return true;
 
 		for (int i = 0; i < _ensured.Count; i++)
 		{
@@ -275,10 +257,7 @@ internal sealed class TripTimeline
 			index++;
 		}
 
-		if (episodes.Count == 0)
-		{
-			return false;
-		}
+		if (episodes.Count == 0) return false;
 
 		timeline =
 			new TripTimeline(ReadInt(root, "data_version"), Normalize(episodes))
@@ -290,10 +269,7 @@ internal sealed class TripTimeline
 
 	public TripSnapshot Calculate(DateTimeOffset now)
 	{
-		if (Episodes.Count == 0)
-		{
-			return TripSnapshot.Empty;
-		}
+		if (Episodes.Count == 0) return TripSnapshot.Empty;
 
 		int[] lengths = [.. Episodes.Select(SegmentLength)];
 		bool[] individual = [.. Episodes.Select(episode => episode.IsIndividual)];
@@ -491,10 +467,7 @@ internal sealed class TripTimeline
 	{
 		TripEpisode episode = Episodes[index];
 
-		if (!episode.IsIndividual)
-		{
-			return episode.RequiredTime;
-		}
+		if (!episode.IsIndividual) return episode.RequiredTime;
 
 		bool between =
 			index > 0
@@ -502,10 +475,7 @@ internal sealed class TripTimeline
 			&& !Episodes[index - 1].IsIndividual
 			&& !Episodes[index + 1].IsIndividual;
 
-		if (!between)
-		{
-			return episode.RequiredTime;
-		}
+		if (!between) return episode.RequiredTime;
 
 		TimeSpan walk = episode.MinimumTransfer;
 
@@ -526,10 +496,7 @@ internal sealed class TripTimeline
 			TripEpisode after = Episodes[i + 1];
 
 			// An ensured connection waits for the arriving vehicle; it is neither at risk nor lost.
-			if (IsEnsuredChange(i))
-			{
-				continue;
-			}
+			if (IsEnsuredChange(i)) continue;
 
 			if (!change.IsIndividual
 				|| before.IsIndividual
@@ -543,10 +510,7 @@ internal sealed class TripTimeline
 
 			TimeSpan slack = departure - arrival - change.MinimumTransfer;
 
-			if (slack >= TimeSpan.Zero)
-			{
-				continue;
-			}
+			if (slack >= TimeSpan.Zero) continue;
 
 			return new ConnectionRisk(i, departure < arrival, slack, change.To.Name, after.MotName);
 		}
@@ -563,10 +527,7 @@ internal sealed class TripTimeline
 	/// </summary>
 	private static TripEpisode CarryDelay(TripEpisode episode)
 	{
-		if (episode.IsIndividual)
-		{
-			return episode;
-		}
+		if (episode.IsIndividual) return episode;
 
 		TimeSpan? delay = null;
 
@@ -606,10 +567,7 @@ internal sealed class TripTimeline
 		{
 			TripEpisode episode = episodes[i];
 
-			if (!episode.IsIndividual)
-			{
-				continue;
-			}
+			if (!episode.IsIndividual) continue;
 
 			TripEpisode? previous = i > 0 ? episodes[i - 1] : null;
 			TripEpisode? next = i < episodes.Count - 1 ? episodes[i + 1] : null;
@@ -685,10 +643,7 @@ internal sealed class TripTimeline
 	{
 		episode = null!;
 
-		if (element.ValueKind != JsonValueKind.Object)
-		{
-			return false;
-		}
+		if (element.ValueKind != JsonValueKind.Object) return false;
 
 		bool individual = string.Equals(SchutzengelPlanList.ReadString(element, "type"), "individual",
 			StringComparison.OrdinalIgnoreCase);
@@ -734,10 +689,7 @@ internal sealed class TripTimeline
 		fromStop ??= stops.FirstOrDefault();
 		toStop ??= stops.LastOrDefault();
 
-		if (fromStop is null || toStop is null)
-		{
-			return false;
-		}
+		if (fromStop is null || toStop is null) return false;
 
 		List<TripPoint> polyline = ParsePolyline(element);
 
@@ -772,10 +724,7 @@ internal sealed class TripTimeline
 	{
 		stop = null!;
 
-		if (element.ValueKind != JsonValueKind.Object)
-		{
-			return false;
-		}
+		if (element.ValueKind != JsonValueKind.Object) return false;
 
 		element.TryGetProperty("scheduledTime", out JsonElement scheduled);
 		element.TryGetProperty("realtime", out JsonElement realtime);
@@ -805,20 +754,11 @@ internal sealed class TripTimeline
 	/// </summary>
 	private static (string? Name, bool IsTrack) ReadPlatform(JsonElement stop)
 	{
-		if (!stop.TryGetProperty("platform", out JsonElement platform))
-		{
-			return (null, false);
-		}
+		if (!stop.TryGetProperty("platform", out JsonElement platform)) return (null, false);
 
-		if (platform.ValueKind == JsonValueKind.String)
-		{
-			return (Clean(platform.GetString()), false);
-		}
+		if (platform.ValueKind == JsonValueKind.String) return (Clean(platform.GetString()), false);
 
-		if (platform.ValueKind != JsonValueKind.Object)
-		{
-			return (null, false);
-		}
+		if (platform.ValueKind != JsonValueKind.Object) return (null, false);
 
 		string? name = Clean(SchutzengelPlanList.ReadString(platform, "name"));
 		bool isTrack = false;
@@ -888,10 +828,7 @@ internal sealed class TripTimeline
 		var linear = new TripPoint(recent.Latitude!.Value * (1 - ratio) + next.Latitude!.Value * ratio,
 			recent.Longitude!.Value * (1 - ratio) + next.Longitude!.Value * ratio);
 
-		if (polyline.Count < 2)
-		{
-			return linear;
-		}
+		if (polyline.Count < 2) return linear;
 
 		TripPoint best = linear;
 		double bestDistance = double.MaxValue;
@@ -933,15 +870,9 @@ internal sealed class TripTimeline
 
 	private static double? ReadDouble(JsonElement element, string name)
 	{
-		if (!element.TryGetProperty(name, out JsonElement value))
-		{
-			return null;
-		}
+		if (!element.TryGetProperty(name, out JsonElement value)) return null;
 
-		if (value.ValueKind == JsonValueKind.Number && value.TryGetDouble(out double number))
-		{
-			return number;
-		}
+		if (value.ValueKind == JsonValueKind.Number && value.TryGetDouble(out double number)) return number;
 
 		if (value.ValueKind == JsonValueKind.String
 			&& double.TryParse(value.GetString(), NumberStyles.Float, CultureInfo.InvariantCulture,
@@ -955,15 +886,9 @@ internal sealed class TripTimeline
 
 	private static int? ReadInt(JsonElement element, string name)
 	{
-		if (!element.TryGetProperty(name, out JsonElement value))
-		{
-			return null;
-		}
+		if (!element.TryGetProperty(name, out JsonElement value)) return null;
 
-		if (value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int number))
-		{
-			return number;
-		}
+		if (value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int number)) return number;
 
 		if (value.ValueKind == JsonValueKind.String
 			&& int.TryParse(value.GetString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed))

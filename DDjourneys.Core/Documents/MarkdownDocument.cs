@@ -201,10 +201,7 @@ public static class MarkdownDocument
 				{
 					string next = lines[i];
 
-					if (next.Trim().Length == 0)
-					{
-						break;
-					}
+					if (next.Trim().Length == 0) break;
 
 					if (ListMarkerOf(next) is { } another && another.Ordered == first.Ordered)
 					{
@@ -286,10 +283,7 @@ public static class MarkdownDocument
 			level++;
 		}
 
-		if (level is < 1 or > 6 || level >= trimmed.Length || trimmed[level] != ' ')
-		{
-			return null;
-		}
+		if (level is < 1 or > 6 || level >= trimmed.Length || trimmed[level] != ' ') return null;
 
 		string title = trimmed[(level + 1)..].Trim();
 		int end = title.Length;
@@ -450,10 +444,7 @@ public static class MarkdownDocument
 
 		foreach (MarkdownInline inline in inlines)
 		{
-			if (inline.Text.Length == 0)
-			{
-				continue;
-			}
+			if (inline.Text.Length == 0) continue;
 
 			if (merged.Count > 0 && merged[^1].Style == inline.Style && merged[^1].Url == inline.Url)
 			{
@@ -490,17 +481,11 @@ public static class MarkdownDocument
 			}
 		}
 
-		if (labelEnd < 0 || labelEnd + 1 >= text.Length || text[labelEnd + 1] != '(')
-		{
-			return null;
-		}
+		if (labelEnd < 0 || labelEnd + 1 >= text.Length || text[labelEnd + 1] != '(') return null;
 
 		int close = text.IndexOf(')', labelEnd + 2);
 
-		if (close < 0)
-		{
-			return null;
-		}
+		if (close < 0) return null;
 
 		string target = text[(labelEnd + 2)..close].Trim();
 
@@ -521,10 +506,7 @@ public static class MarkdownDocument
 	{
 		int close = text.IndexOf('>', start + 1);
 
-		if (close < 0)
-		{
-			return null;
-		}
+		if (close < 0) return null;
 
 		string inner = text[(start + 1)..close];
 
@@ -570,16 +552,10 @@ public static class MarkdownDocument
 			run++;
 		}
 
-		if (run > 2 || start + run >= text.Length || char.IsWhiteSpace(text[start + run]))
-		{
-			return null;
-		}
+		if (run > 2 || start + run >= text.Length || char.IsWhiteSpace(text[start + run])) return null;
 
 		// An underscore inside a word is just an underscore (snake_case).
-		if (mark == '_' && start > 0 && char.IsLetterOrDigit(text[start - 1]))
-		{
-			return null;
-		}
+		if (mark == '_' && start > 0 && char.IsLetterOrDigit(text[start - 1])) return null;
 
 		string closing = new(mark, run);
 		int from = start + run;
@@ -588,10 +564,7 @@ public static class MarkdownDocument
 		{
 			int close = text.IndexOf(closing, from, StringComparison.Ordinal);
 
-			if (close < 0)
-			{
-				return null;
-			}
+			if (close < 0) return null;
 
 			bool followedByMore = close + run < text.Length && text[close + run] == mark;
 			bool afterSpace = char.IsWhiteSpace(text[close - 1]);

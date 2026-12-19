@@ -28,10 +28,7 @@ public static class VehicleLayering
 
 		foreach (LiveVehicle vehicle in vehicles)
 		{
-			if (at - vehicle.Time > age)
-			{
-				continue;
-			}
+			if (at - vehicle.Time > age) continue;
 
 			if (vehicle.Latitude > viewport.North + latMargin
 					|| vehicle.Latitude < viewport.South - latMargin
@@ -44,10 +41,7 @@ public static class VehicleLayering
 			kept.Add(vehicle);
 		}
 
-		if (kept.Count <= cap)
-		{
-			return kept;
-		}
+		if (kept.Count <= cap) return kept;
 
 		// Too many: the ones nearest the centre of the viewport are the ones the user is looking at.
 		List<LiveVehicle> nearest =

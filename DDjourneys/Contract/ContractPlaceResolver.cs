@@ -96,10 +96,7 @@ public sealed class ContractPlaceResolver(LocationService locations, ProviderReg
 
 	private async Task<Location?> ResolveAsync(ContractPlace? place, string key, CancellationToken cancellationToken)
 	{
-		if (place is null)
-		{
-			return null;
-		}
+		if (place is null) return null;
 
 		if (ContractKeywords.IsKnown(place.Name) && place.StopKey is null && !place.HasCoordinates)
 		{

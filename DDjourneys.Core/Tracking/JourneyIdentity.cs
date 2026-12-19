@@ -30,10 +30,7 @@ public sealed record JourneyIdentity
 	{
 		List<JourneyLeg> rides = [.. journey.Rides];
 
-		if (rides.Count == 0)
-		{
-			return null;
-		}
+		if (rides.Count == 0) return null;
 
 		var identity = new JourneyIdentity { Rides = [.. rides.Select(ToRide)] };
 
@@ -43,10 +40,7 @@ public sealed record JourneyIdentity
 	public static string? Compose(long? departureMilliseconds, long? arrivalMilliseconds,
 		IEnumerable<string?> lines)
 	{
-		if (departureMilliseconds is null || arrivalMilliseconds is null)
-		{
-			return null;
-		}
+		if (departureMilliseconds is null || arrivalMilliseconds is null) return null;
 
 		string joined = string.Join("|", lines.Select(Normalize));
 

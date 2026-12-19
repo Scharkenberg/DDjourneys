@@ -40,10 +40,7 @@ public static class RunCourse
 
 		for (int i = 0; i < stops.Count; i++)
 		{
-			if (stops[i].Position != RunPosition.Current)
-			{
-				continue;
-			}
+			if (stops[i].Position != RunPosition.Current) continue;
 
 			if (anchor < 0)
 			{
@@ -60,10 +57,7 @@ public static class RunCourse
 			}
 		}
 
-		if (anchor < 0)
-		{
-			return null;
-		}
+		if (anchor < 0) return null;
 
 		DateTimeOffset? TimeOf(int i) => stops[i].Scheduled ?? stops[i].Realtime;
 
@@ -80,10 +74,7 @@ public static class RunCourse
 				}
 			}
 
-			if (gaps.Count == 0)
-			{
-				return null;
-			}
+			if (gaps.Count == 0) return null;
 
 			gaps.Sort();
 

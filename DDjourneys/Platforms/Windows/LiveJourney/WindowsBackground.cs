@@ -59,10 +59,7 @@ internal static class WindowsBackground
 	{
 		lock (Gate)
 		{
-			if (ReferenceEquals(_window, window))
-			{
-				return;
-			}
+			if (ReferenceEquals(_window, window)) return;
 
 			_window = window;
 		}
@@ -94,10 +91,7 @@ internal static class WindowsBackground
 		{
 			KeepAliveReason next = keep ? _keep | reason : _keep & ~reason;
 
-			if (next == _keep)
-			{
-				return;
-			}
+			if (next == _keep) return;
 
 			_keep = next;
 			none = next == KeepAliveReason.None;
@@ -130,10 +124,7 @@ internal static class WindowsBackground
 			{
 				await Task.Delay(ExitGrace);
 
-				if (token != Volatile.Read(ref _exitToken))
-				{
-					return;
-				}
+				if (token != Volatile.Read(ref _exitToken)) return;
 
 				bool quit;
 
@@ -180,10 +171,7 @@ internal static class WindowsBackground
 			{
 				bool done = await MainThread.InvokeOnMainThreadAsync(Reveal);
 
-				if (done)
-				{
-					return;
-				}
+				if (done) return;
 			}
 			catch (InvalidOperationException)
 			{
@@ -215,10 +203,7 @@ internal static class WindowsBackground
 
 		Interlocked.Increment(ref _exitToken);
 
-		if (window is null)
-		{
-			return false;
-		}
+		if (window is null) return false;
 
 		window.AppWindow.Show();
 		window.Activate();
@@ -240,10 +225,7 @@ internal static class WindowsBackground
 			hide = KeepsAlive && !_quitting;
 		}
 
-		if (!hide)
-		{
-			return;
-		}
+		if (!hide) return;
 
 		args.Cancel = true;
 		sender.Hide();
@@ -273,10 +255,7 @@ internal static class WindowsBackground
 
 	private static bool IsHiddenLocked()
 	{
-		if (_stealth || _window is null)
-		{
-			return true;
-		}
+		if (_stealth || _window is null) return true;
 
 		try
 		{

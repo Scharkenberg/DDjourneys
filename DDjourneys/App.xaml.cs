@@ -38,10 +38,7 @@ public partial class App : Application
 	/// </summary>
 	private void StartUi()
 	{
-		if (_uiStarted)
-		{
-			return;
-		}
+		if (_uiStarted) return;
 
 		_uiStarted = true;
 
@@ -73,10 +70,7 @@ public partial class App : Application
 		DateTimeOffset now = DateTimeOffset.UtcNow;
 
 		// Resume raises Resumed and Activated together: one pass is enough (the next activation runs it again).
-		if (now - _lastSystemRefresh < TimeSpan.FromSeconds(1))
-		{
-			return;
-		}
+		if (now - _lastSystemRefresh < TimeSpan.FromSeconds(1)) return;
 
 		_lastSystemRefresh = now;
 
@@ -89,10 +83,7 @@ public partial class App : Application
 	/// <summary>The DVB plans are part of the offline set: once a week, a while after the start, on the connection the offline switch allows.</summary>
 	private void ScheduleNetworkMapUpkeep()
 	{
-		if (_upkeepScheduled || StartupGuard.IsSafeStart)
-		{
-			return;
-		}
+		if (_upkeepScheduled || StartupGuard.IsSafeStart) return;
 
 		_upkeepScheduled = true;
 

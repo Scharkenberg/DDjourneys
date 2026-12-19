@@ -49,10 +49,7 @@ public static class NoticePolicy
 	public static NoticeVisibility Evaluate(NoticeKind kind, DateTimeOffset? time, bool journeyOver,
 		bool liveRisk, DateTimeOffset now)
 	{
-		if (journeyOver)
-		{
-			return NoticeVisibility.Hidden;
-		}
+		if (journeyOver) return NoticeVisibility.Hidden;
 
 		switch (kind)
 		{
@@ -60,10 +57,7 @@ public static class NoticePolicy
 				return new NoticeVisibility(true, null);
 
 			case NoticeKind.ConnectionRisk:
-				if (liveRisk)
-				{
-					return new NoticeVisibility(true, null);
-				}
+				if (liveRisk) return new NoticeVisibility(true, null);
 
 				return WithAge(time, RiskAge, now);
 
@@ -77,10 +71,7 @@ public static class NoticePolicy
 
 	private static NoticeVisibility WithAge(DateTimeOffset? time, TimeSpan age, DateTimeOffset now)
 	{
-		if (time is not { } issued)
-		{
-			return new NoticeVisibility(true, null);
-		}
+		if (time is not { } issued) return new NoticeVisibility(true, null);
 
 		DateTimeOffset expires = issued + age;
 

@@ -21,10 +21,7 @@ public static class TabRoots
 	/// </summary>
 	public static async Task OpenAsync(string route)
 	{
-		if (Shell.Current is not { } shell)
-		{
-			return;
-		}
+		if (Shell.Current is not { } shell) return;
 
 		try
 		{

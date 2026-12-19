@@ -19,10 +19,7 @@ public sealed class VvoDateTimeOffsetConverter
 	public override DateTimeOffset? Read(ref Utf8JsonReader reader, Type typeToConvert,
 		JsonSerializerOptions options)
 	{
-		if (reader.TokenType == JsonTokenType.Null)
-		{
-			return null;
-		}
+		if (reader.TokenType == JsonTokenType.Null) return null;
 
 		if (reader.TokenType != JsonTokenType.String)
 		{
@@ -31,10 +28,7 @@ public sealed class VvoDateTimeOffsetConverter
 
 		string? value = reader.GetString();
 
-		if (string.IsNullOrWhiteSpace(value))
-		{
-			return null;
-		}
+		if (string.IsNullOrWhiteSpace(value)) return null;
 
 		if (!value.StartsWith(Prefix, StringComparison.Ordinal) ||
 			!value.EndsWith(")/", StringComparison.Ordinal))

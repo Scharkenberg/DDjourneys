@@ -139,20 +139,14 @@ public static partial class VvoNoticeParser
 
 	public static IReadOnlyList<string> Parse(IEnumerable<string>? notices)
 	{
-		if (notices is null)
-		{
-			return [];
-		}
+		if (notices is null) return [];
 
 		return [.. notices.Select(Parse).Where(static value => !string.IsNullOrWhiteSpace(value))];
 	}
 
 	public static string Parse(string? notice)
 	{
-		if (string.IsNullOrWhiteSpace(notice))
-		{
-			return string.Empty;
-		}
+		if (string.IsNullOrWhiteSpace(notice)) return string.Empty;
 
 		string normalized = NormalizeLineEndings(notice);
 
@@ -321,10 +315,7 @@ public static partial class VvoNoticeParser
 		{
 			if (tag.IsClosing)
 			{
-				if (anchors.Count == 0)
-				{
-					return;
-				}
+				if (anchors.Count == 0) return;
 
 				AnchorContext anchor = anchors.Pop();
 
@@ -467,10 +458,7 @@ public static partial class VvoNoticeParser
 
 	private static void AppendText(StringBuilder output, Stack<AnchorContext> anchors, string value)
 	{
-		if (value.Length == 0)
-		{
-			return;
-		}
+		if (value.Length == 0) return;
 
 		value = WebUtility.HtmlDecode(value);
 
@@ -481,10 +469,7 @@ public static partial class VvoNoticeParser
 	{
 		StringBuilder target = CurrentTarget(output, anchors);
 
-		if (target.Length == 0 || target[^1] == '\n')
-		{
-			return;
-		}
+		if (target.Length == 0 || target[^1] == '\n') return;
 
 		target.Append('\n');
 	}
@@ -511,15 +496,9 @@ public static partial class VvoNoticeParser
 
 		string cleanHref = CleanInlineText(href);
 
-		if (cleanLabel.Length == 0)
-		{
-			return cleanHref;
-		}
+		if (cleanLabel.Length == 0) return cleanHref;
 
-		if (cleanHref.Length == 0)
-		{
-			return cleanLabel;
-		}
+		if (cleanHref.Length == 0) return cleanLabel;
 
 		if (string.Equals(NormalizeUrlForComparison(cleanLabel), NormalizeUrlForComparison(cleanHref),
 			StringComparison.OrdinalIgnoreCase))
@@ -532,10 +511,7 @@ public static partial class VvoNoticeParser
 
 	private static string CleanInlineText(string? value)
 	{
-		if (string.IsNullOrWhiteSpace(value))
-		{
-			return string.Empty;
-		}
+		if (string.IsNullOrWhiteSpace(value)) return string.Empty;
 
 		string text =
 			WebUtility.HtmlDecode(value).Replace('\u00A0', ' ').Replace('\uFEFF', ' ').Replace('\r', ' ')
@@ -551,10 +527,7 @@ public static partial class VvoNoticeParser
 
 	private static string NormalizeUrlForComparison(string value)
 	{
-		if (!Uri.TryCreate(value, UriKind.Absolute, out Uri? uri))
-		{
-			return value.TrimEnd('/');
-		}
+		if (!Uri.TryCreate(value, UriKind.Absolute, out Uri? uri)) return value.TrimEnd('/');
 
 		return uri.GetComponents(
 				UriComponents.SchemeAndServer
@@ -569,20 +542,11 @@ public static partial class VvoNoticeParser
 		{
 			string name = match.Groups["name"].Value;
 
-			if (!name.Equals(wantedName, StringComparison.OrdinalIgnoreCase))
-			{
-				continue;
-			}
+			if (!name.Equals(wantedName, StringComparison.OrdinalIgnoreCase)) continue;
 
-			if (match.Groups["double"].Success)
-			{
-				return match.Groups["double"].Value;
-			}
+			if (match.Groups["double"].Success) return match.Groups["double"].Value;
 
-			if (match.Groups["single"].Success)
-			{
-				return match.Groups["single"].Value;
-			}
+			if (match.Groups["single"].Success) return match.Groups["single"].Value;
 
 			return match.Groups["bare"].Value;
 		}
@@ -594,17 +558,11 @@ public static partial class VvoNoticeParser
 	{
 		tag = null;
 
-		if (raw.Length < 3 || raw[0] != '<' || raw[^1] != '>')
-		{
-			return false;
-		}
+		if (raw.Length < 3 || raw[0] != '<' || raw[^1] != '>') return false;
 
 		string inner = raw[1..^1].Trim();
 
-		if (inner.Length == 0 || inner[0] == '!' || inner[0] == '?')
-		{
-			return false;
-		}
+		if (inner.Length == 0 || inner[0] == '!' || inner[0] == '?') return false;
 
 		bool closing = inner.Length > 0 && inner[0] == '/';
 
@@ -629,10 +587,7 @@ public static partial class VvoNoticeParser
 			nameLength++;
 		}
 
-		if (nameLength == 0)
-		{
-			return false;
-		}
+		if (nameLength == 0) return false;
 
 		string name = inner[..nameLength];
 
@@ -704,10 +659,7 @@ public static partial class VvoNoticeParser
 	{
 		url = null;
 
-		if (raw.Length < 3 || raw[0] != '<' || raw[^1] != '>')
-		{
-			return false;
-		}
+		if (raw.Length < 3 || raw[0] != '<' || raw[^1] != '>') return false;
 
 		string candidate = raw[1..^1].Trim();
 
@@ -733,10 +685,7 @@ public static partial class VvoNoticeParser
 
 		int index = text.IndexOf(closing, start, StringComparison.OrdinalIgnoreCase);
 
-		if (index < 0)
-		{
-			return text.Length;
-		}
+		if (index < 0) return text.Length;
 
 		int end = text.IndexOf('>', index);
 
@@ -752,10 +701,7 @@ public static partial class VvoNoticeParser
 
 	private static string NormalizeOutput(string value)
 	{
-		if (string.IsNullOrEmpty(value))
-		{
-			return string.Empty;
-		}
+		if (string.IsNullOrEmpty(value)) return string.Empty;
 
 		value =
 			value.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Replace('\u00A0', ' ')
@@ -779,10 +725,7 @@ public static partial class VvoNoticeParser
 			last--;
 		}
 
-		if (first > last)
-		{
-			return string.Empty;
-		}
+		if (first > last) return string.Empty;
 
 		var output = new StringBuilder(value.Length);
 
@@ -798,10 +741,7 @@ public static partial class VvoNoticeParser
 
 			// Allow a maximum of one completely blank line between
 			// paragraphs/sections.
-			if (blank && previousBlank)
-			{
-				continue;
-			}
+			if (blank && previousBlank) continue;
 
 			if (output.Length > 0)
 			{

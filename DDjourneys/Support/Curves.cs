@@ -32,15 +32,9 @@ public static class Curves
 
 	private static double Solve(double t, double x1, double y1, double x2, double y2)
 	{
-		if (t <= 0)
-		{
-			return 0;
-		}
+		if (t <= 0) return 0;
 
-		if (t >= 1)
-		{
-			return 1;
-		}
+		if (t >= 1) return 1;
 
 		// Newton's method on x(s) = t, which converges in a few steps for these curves ...
 		double s = t;
@@ -49,17 +43,11 @@ public static class Curves
 		{
 			double error = Sample(s, x1, x2) - t;
 
-			if (Math.Abs(error) < 1e-5)
-			{
-				return Sample(s, y1, y2);
-			}
+			if (Math.Abs(error) < 1e-5) return Sample(s, y1, y2);
 
 			double slope = Slope(s, x1, x2);
 
-			if (Math.Abs(slope) < 1e-6)
-			{
-				break;
-			}
+			if (Math.Abs(slope) < 1e-6) break;
 
 			s -= error / slope;
 		}
@@ -73,10 +61,7 @@ public static class Curves
 		{
 			double x = Sample(s, x1, x2);
 
-			if (Math.Abs(x - t) < 1e-5)
-			{
-				break;
-			}
+			if (Math.Abs(x - t) < 1e-5) break;
 
 			if (x < t)
 			{

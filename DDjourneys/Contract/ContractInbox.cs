@@ -76,10 +76,7 @@ public sealed class ContractInbox
 	{
 		lock (_gate)
 		{
-			if (_delivering || _queue.Count == 0)
-			{
-				return;
-			}
+			if (_delivering || _queue.Count == 0) return;
 
 			_delivering = true;
 		}
@@ -302,10 +299,7 @@ public sealed class ContractInbox
 		RetryUntilReadyAsync(
 			async () =>
 			{
-				if (Shell.Current is not { CurrentPage: not null } shell)
-				{
-					return false;
-				}
+				if (Shell.Current is not { CurrentPage: not null } shell) return false;
 
 				// The map without a place to centre on is the phone's map tab: switching there unwinds that tab
 				// too. Everywhere else, and every parameterized page (a stop's board, a line's vehicles), is pushed
@@ -330,10 +324,7 @@ public sealed class ContractInbox
 		{
 			try
 			{
-				if (await MainThread.InvokeOnMainThreadAsync(attempt).ConfigureAwait(false))
-				{
-					return;
-				}
+				if (await MainThread.InvokeOnMainThreadAsync(attempt).ConfigureAwait(false)) return;
 			}
 			catch (Exception ex)
 			{
@@ -347,17 +338,11 @@ public sealed class ContractInbox
 	/// <summary>Shows the planner (unwinding any pushed pages) and fills it; false while the shell is not ready.</summary>
 	private static async Task<bool> TryApplyAsync(ResolvedPlan plan)
 	{
-		if (Shell.Current is not { CurrentPage: not null } shell)
-		{
-			return false;
-		}
+		if (Shell.Current is not { CurrentPage: not null } shell) return false;
 
 		await Panes.ToStartAsync(shell);
 
-		if (shell.CurrentPage is not PlanPage page)
-		{
-			return false;
-		}
+		if (shell.CurrentPage is not PlanPage page) return false;
 
 		page.ApplyContract(plan);
 
@@ -452,10 +437,7 @@ public static class ContractEntry
 	{
 		lock (Gate)
 		{
-			if (_inbox is not null)
-			{
-				return;
-			}
+			if (_inbox is not null) return;
 		}
 
 		try

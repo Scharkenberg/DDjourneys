@@ -30,10 +30,7 @@ internal static class ContractIntentReader
 				return ContractIntents.FromGeo(geo.SchemeSpecificPart);
 			}
 
-			if (intent.Action != ContractVersion.AndroidAction)
-			{
-				return null;
-			}
+			if (intent.Action != ContractVersion.AndroidAction) return null;
 
 			Dictionary<string, string?> bag = [with(StringComparer.OrdinalIgnoreCase)];
 
@@ -42,10 +39,7 @@ internal static class ContractIntentReader
 				foreach (string key in extras.KeySet() ?? [])
 				{
 					// Only strings are part of the contract; anything else reads as null and is skipped.
-					if (bag.Count > ContractLimits.MaxKeys)
-					{
-						break;
-					}
+					if (bag.Count > ContractLimits.MaxKeys) break;
 
 					bag[key] = extras.GetString(key);
 				}

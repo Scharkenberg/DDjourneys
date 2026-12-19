@@ -121,10 +121,7 @@ public sealed partial class Skeleton : ContentView
 
 	private void OnLoaded(object? sender, EventArgs e)
 	{
-		if (_running)
-		{
-			return;
-		}
+		if (_running) return;
 
 		_running = true;
 		_ = BreatheAsync();

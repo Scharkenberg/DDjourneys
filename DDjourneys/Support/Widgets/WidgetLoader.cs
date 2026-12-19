@@ -119,20 +119,11 @@ public sealed class WidgetLoader(JourneyService journeys, DepartureService depar
 		Func<(double Latitude, double Longitude, DateTimeOffset At)?> locate,
 		CancellationToken cancellationToken)
 	{
-		if (place is null)
-		{
-			return null;
-		}
+		if (place is null) return null;
 
-		if (!place.IsHere)
-		{
-			return place.Place;
-		}
+		if (!place.IsHere) return place.Place;
 
-		if (locate() is not { } here)
-		{
-			return null;
-		}
+		if (locate() is not { } here) return null;
 
 		IReadOnlyList<Location> stops =
 			await locations
@@ -233,10 +224,7 @@ public sealed class WidgetLoader(JourneyService journeys, DepartureService depar
 
 		for (int index = 0; index < chosen.Length; index++)
 		{
-			if (boards[index].Count == 0)
-			{
-				continue;
-			}
+			if (boards[index].Count == 0) continue;
 
 			rows.Add(WidgetSnapshots.ForHeader(chosen[index], strings));
 			rows.AddRange(boards[index].Select(departure => WidgetSnapshots.ForDeparture(departure, all)));

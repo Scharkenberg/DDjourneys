@@ -7,10 +7,7 @@ internal static class VvoDebug
 {
 	public static void DumpRoute(VvoRoute route)
 	{
-		if (!DiagnosticLog.Enabled)
-		{
-			return;
-		}
+		if (!DiagnosticLog.Enabled) return;
 
 		DiagnosticLog.Write($"========== VVO ROUTE Duration={route.Duration} ==========");
 

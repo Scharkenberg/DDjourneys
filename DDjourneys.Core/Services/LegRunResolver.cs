@@ -53,10 +53,7 @@ public sealed class LegRunResolver(DepartureService departures)
 					},
 					cancellationToken).ConfigureAwait(false);
 
-		if (Pick(board.Departures, leg, line) is not { } departure)
-		{
-			return null;
-		}
+		if (Pick(board.Departures, leg, line) is not { } departure) return null;
 
 		RunDetail detail =
 			await departures.GetRunDetailAsync(departure, timeoutSeconds, cancellationToken)
@@ -71,10 +68,7 @@ public sealed class LegRunResolver(DepartureService departures)
 	/// </summary>
 	public static Departure? Pick(IReadOnlyList<Departure> candidates, JourneyLeg leg, string line)
 	{
-		if (leg.ScheduledDeparture is not { } planned)
-		{
-			return null;
-		}
+		if (leg.ScheduledDeparture is not { } planned) return null;
 
 		string wanted = Normalize(line);
 		string? destination = leg.Line?.Destination;
@@ -135,10 +129,7 @@ public sealed class LegRunResolver(DepartureService departures)
 	{
 		int board = Occurrence(points, leg.From, leg.ScheduledDeparture, 0);
 
-		if (board < 0)
-		{
-			return null;
-		}
+		if (board < 0) return null;
 
 		int alight = Occurrence(points, leg.To, leg.ScheduledArrival, board + 1);
 
@@ -159,10 +150,7 @@ public sealed class LegRunResolver(DepartureService departures)
 		{
 			CoursePoint point = points[index];
 
-			if (!SameStop(point, stop))
-			{
-				continue;
-			}
+			if (!SameStop(point, stop)) continue;
 
 			first = first < 0 ? index : first;
 

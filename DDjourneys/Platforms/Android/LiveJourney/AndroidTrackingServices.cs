@@ -53,10 +53,7 @@ internal sealed class AndroidNotificationAccess : INotificationAccess
 
 	public async Task RequestAsync()
 	{
-		if (!OperatingSystem.IsAndroidVersionAtLeast(33))
-		{
-			return;
-		}
+		if (!OperatingSystem.IsAndroidVersionAtLeast(33)) return;
 
 		try
 		{

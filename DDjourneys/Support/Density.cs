@@ -39,10 +39,7 @@ public static class Density
 	{
 		DensityProfile profile = DensityProfile.Find(id);
 
-		if (profile == Profile)
-		{
-			return;
-		}
+		if (profile == Profile) return;
 
 		Profile = profile;
 		_settings?.UiDensity = profile.Id;
@@ -76,18 +73,12 @@ public static class Density
 	/// </summary>
 	public static void Revalidate(Page page)
 	{
-		if (Stamps.TryGetValue(page, out StampBox? box) && box.Version == _version)
-		{
-			return;
-		}
+		if (Stamps.TryGetValue(page, out StampBox? box) && box.Version == _version) return;
 
 		Stamps.Remove(page);
 		Stamps.Add(page, new StampBox(_version));
 
-		if (_version == 0 || Current.Count == 0)
-		{
-			return;
-		}
+		if (_version == 0 || Current.Count == 0) return;
 
 		try
 		{
@@ -111,10 +102,7 @@ public static class Density
 
 	private static void WriteTokens()
 	{
-		if (_app is null)
-		{
-			return;
-		}
+		if (_app is null) return;
 
 		DensityProfile p = Profile;
 		ResourceDictionary resources = _app.Resources;

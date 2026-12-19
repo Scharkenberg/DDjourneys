@@ -998,10 +998,7 @@ public static class TimelineRowFactory
 	/// </summary>
 	private static string? PlatformText(string? platform, PlatformKind kind)
 	{
-		if (string.IsNullOrWhiteSpace(platform))
-		{
-			return null;
-		}
+		if (string.IsNullOrWhiteSpace(platform)) return null;
 
 		platform = platform.Trim();
 
@@ -1023,20 +1020,11 @@ public static class TimelineRowFactory
 	private static string? PlatformPair(string? arrival, PlatformKind arrivalKind, string? departure,
 		PlatformKind departureKind)
 	{
-		if (string.IsNullOrWhiteSpace(arrival) && string.IsNullOrWhiteSpace(departure))
-		{
-			return null;
-		}
+		if (string.IsNullOrWhiteSpace(arrival) && string.IsNullOrWhiteSpace(departure)) return null;
 
-		if (string.IsNullOrWhiteSpace(arrival))
-		{
-			return PlatformText(departure, departureKind);
-		}
+		if (string.IsNullOrWhiteSpace(arrival)) return PlatformText(departure, departureKind);
 
-		if (string.IsNullOrWhiteSpace(departure))
-		{
-			return PlatformText(arrival, arrivalKind);
-		}
+		if (string.IsNullOrWhiteSpace(departure)) return PlatformText(arrival, arrivalKind);
 
 		bool sameKind =
 			arrivalKind == departureKind
@@ -1053,10 +1041,7 @@ public static class TimelineRowFactory
 
 	private static string? Features(AccessibilityInfo? info)
 	{
-		if (info is null)
-		{
-			return null;
-		}
+		if (info is null) return null;
 
 		JourneyStrings strings = LocalizationService.Current.CurrentStrings.Journey;
 
@@ -1082,10 +1067,7 @@ public static class TimelineRowFactory
 
 	private static string? FormatOccupancy(OccupancyLevel? occupancy)
 	{
-		if (occupancy is null || occupancy == OccupancyLevel.Unknown)
-		{
-			return null;
-		}
+		if (occupancy is null || occupancy == OccupancyLevel.Unknown) return null;
 
 		JourneyStrings strings = LocalizationService.Current.CurrentStrings.Journey;
 

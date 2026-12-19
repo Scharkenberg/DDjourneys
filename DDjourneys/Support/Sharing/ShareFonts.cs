@@ -44,10 +44,7 @@ internal sealed class ShareFonts
 	/// <summary>The face that can draw <paramref name="codepoint"/>: the preferred one, or a matching system face.</summary>
 	public SKTypeface For(SKTypeface preferred, int codepoint)
 	{
-		if (codepoint < 0x80)
-		{
-			return preferred;
-		}
+		if (codepoint < 0x80) return preferred;
 
 		using SKFont preferredFont = new(preferred);
 
@@ -56,10 +53,7 @@ if (preferredFont.ContainsGlyph(codepoint))
 			return preferred;
 		}
 
-		if (_fallbacks.TryGetValue((preferred, codepoint), out SKTypeface? known))
-		{
-			return known;
-		}
+		if (_fallbacks.TryGetValue((preferred, codepoint), out SKTypeface? known)) return known;
 
 		SKTypeface? match = null;
 
@@ -81,19 +75,13 @@ if (preferredFont.ContainsGlyph(codepoint))
 
 	private static async Task<SKTypeface?> FromPackageAsync(string? file)
 	{
-		if (file is null)
-		{
-			return null;
-		}
+		if (file is null) return null;
 
 		await Gate.WaitAsync();
 
 		try
 		{
-			if (Loaded.TryGetValue(file, out SKTypeface? cached))
-			{
-				return cached;
-			}
+			if (Loaded.TryGetValue(file, out SKTypeface? cached)) return cached;
 
 			// MauiFont files are part of the app package and can be opened by file name.
 			await using Stream stream = await FileSystem.Current.OpenAppPackageFileAsync(file);

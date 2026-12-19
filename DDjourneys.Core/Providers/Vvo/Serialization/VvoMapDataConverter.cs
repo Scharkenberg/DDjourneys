@@ -27,10 +27,7 @@ public sealed class VvoMapDataConverter
 
 				while (reader.Read())
 				{
-					if (reader.TokenType == JsonTokenType.EndArray)
-					{
-						return values;
-					}
+					if (reader.TokenType == JsonTokenType.EndArray) return values;
 
 					if (reader.TokenType != JsonTokenType.String)
 					{

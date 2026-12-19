@@ -33,10 +33,7 @@ public sealed partial class LocalizationService : INotifyPropertyChanged
 		get;
 		private set
 		{
-			if (field == value)
-			{
-				return;
-			}
+			if (field == value) return;
 
 			field = value;
 			OnPropertyChanged();
@@ -68,10 +65,7 @@ public sealed partial class LocalizationService : INotifyPropertyChanged
 
 	public bool Contains(string languageCode)
 	{
-		if (string.IsNullOrWhiteSpace(languageCode))
-		{
-			return false;
-		}
+		if (string.IsNullOrWhiteSpace(languageCode)) return false;
 
 		return _packs.ContainsKey(Normalize(languageCode));
 	}
@@ -108,10 +102,7 @@ public sealed partial class LocalizationService : INotifyPropertyChanged
 
 	public bool TrySetLanguage(string languageCode)
 	{
-		if (string.IsNullOrWhiteSpace(languageCode))
-		{
-			return false;
-		}
+		if (string.IsNullOrWhiteSpace(languageCode)) return false;
 
 		try
 		{
@@ -128,10 +119,7 @@ public sealed partial class LocalizationService : INotifyPropertyChanged
 	{
 		string normalized = Normalize(languageCode);
 
-		if (_packs.TryGetValue(normalized, out LocalizationPack? exact))
-		{
-			return exact;
-		}
+		if (_packs.TryGetValue(normalized, out LocalizationPack? exact)) return exact;
 
 		string neutral = CultureInfo.GetCultureInfo(normalized).TwoLetterISOLanguageName;
 
@@ -139,21 +127,12 @@ public sealed partial class LocalizationService : INotifyPropertyChanged
 			pack => string.Equals(CultureInfo.GetCultureInfo(pack.Code).TwoLetterISOLanguageName, neutral,
 				StringComparison.OrdinalIgnoreCase));
 
-		if (neutralPack is not null)
-		{
-			return neutralPack;
-		}
+		if (neutralPack is not null) return neutralPack;
 
 		// An unsupported language falls back to English (by name, "Čeština" would sort first).
-		if (_packs.TryGetValue("en", out LocalizationPack? english))
-		{
-			return english;
-		}
+		if (_packs.TryGetValue("en", out LocalizationPack? english)) return english;
 
-		if (_packs.Count > 0)
-		{
-			return _packs.Values.First();
-		}
+		if (_packs.Count > 0) return _packs.Values.First();
 
 		throw new InvalidOperationException("No UI languages have been registered.");
 	}

@@ -111,10 +111,7 @@ public sealed class SharedMobilityService(GbfsClient client)
 	{
 		GbfsDiscovery? discovery = await DiscoveryAsync(op, timeout, cancellationToken).ConfigureAwait(false);
 
-		if (GbfsClient.FeedUrl(discovery, "station_information") is not { } informationUrl)
-		{
-			return [];
-		}
+		if (GbfsClient.FeedUrl(discovery, "station_information") is not { } informationUrl) return [];
 
 		GbfsStationInformation? information =
 			await FeedAsync(op, "station_information", informationUrl, StaticLife, _client.GetInformationAsync, item => item.Ttl, timeout, cancellationToken).ConfigureAwait(false);
@@ -153,18 +150,12 @@ public sealed class SharedMobilityService(GbfsClient client)
 	{
 		GbfsDiscovery? discovery = await DiscoveryAsync(op, timeout, cancellationToken).ConfigureAwait(false);
 
-		if (GbfsClient.FeedUrl(discovery, "free_bike_status") is not { } freeUrl)
-		{
-			return [];
-		}
+		if (GbfsClient.FeedUrl(discovery, "free_bike_status") is not { } freeUrl) return [];
 
 		GbfsFreeBikeStatus? free =
 			await FeedAsync(op, "free_bike_status", freeUrl, LiveMax, _client.GetFreeBikesAsync, item => item.Ttl, timeout, cancellationToken).ConfigureAwait(false);
 
-		if (free is null)
-		{
-			return _vehicles.TryGetValue(op.Id, out var stale) ? stale.Value : [];
-		}
+		if (free is null) return _vehicles.TryGetValue(op.Id, out var stale) ? stale.Value : [];
 
 		GbfsVehicleTypes? types = await TypesAsync(op, discovery, timeout, cancellationToken).ConfigureAwait(false);
 

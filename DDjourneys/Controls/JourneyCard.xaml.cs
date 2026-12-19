@@ -110,10 +110,7 @@ public partial class JourneyCard : ContentView
 		// Scroller and line may both report the same tap.
 		long now = Environment.TickCount64;
 
-		if (now - _lastTap < 400)
-		{
-			return;
-		}
+		if (now - _lastTap < 400) return;
 
 		_lastTap = now;
 		EndpointTapped?.Invoke(this, new TappedEventArgs(null));

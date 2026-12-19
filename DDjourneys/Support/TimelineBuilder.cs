@@ -29,10 +29,7 @@ public static class TimelineBuilder
 {
 	public static IReadOnlyList<TimelineItem> Build(Journey journey)
 	{
-		if (journey.Legs.Count == 0)
-		{
-			return (TimelineItem[])[];
-		}
+		if (journey.Legs.Count == 0) return (TimelineItem[])[];
 
 		var items = new List<TimelineItem>(journey.Legs.Count * 2 + 2);
 
@@ -209,10 +206,7 @@ public static class TimelineBuilder
 
 		foreach (JourneyTransfer transfer in transfers)
 		{
-			if (transfer.Kind != TransferKind.Walk || transfer.Duration <= TimeSpan.Zero)
-			{
-				continue;
-			}
+			if (transfer.Kind != TransferKind.Walk || transfer.Duration <= TimeSpan.Zero) continue;
 
 			total += transfer.Duration;
 		}

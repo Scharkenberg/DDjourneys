@@ -698,10 +698,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 	private void Nudge(string? minutes)
 	{
-		if (!int.TryParse(minutes, NumberStyles.Integer, CultureInfo.InvariantCulture, out int delta))
-		{
-			return;
-		}
+		if (!int.TryParse(minutes, NumberStyles.Integer, CultureInfo.InvariantCulture, out int delta)) return;
 
 		DateTime basis = IsNow ? Format.NowLocal() : _when;
 
@@ -729,10 +726,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 		_clockSeen = minute;
 
-		if (_when >= minute)
-		{
-			return;
-		}
+		if (_when >= minute) return;
 
 		if (IsNow || _when >= seen)
 		{
@@ -778,15 +772,9 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 	private async Task SearchAsync()
 	{
-		if (!CanSearch || OpenResults is null)
-		{
-			return;
-		}
+		if (!CanSearch || OpenResults is null) return;
 
-		if (!TryBuildQuery(out JourneyQuery query))
-		{
-			return;
-		}
+		if (!TryBuildQuery(out JourneyQuery query)) return;
 
 		_store.AddRecent(query.To);
 		_store.AddRecent(query.From);
@@ -799,10 +787,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	{
 		query = default!;
 
-		if (From is null || To is null)
-		{
-			return false;
-		}
+		if (From is null || To is null) return false;
 
 		DateTime now = Format.NowLocal();
 		DateTime target = IsNow ? now : _when;
@@ -892,10 +877,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 	private async Task UseRouteAsync(RouteRow? row)
 	{
-		if (row is null)
-		{
-			return;
-		}
+		if (row is null) return;
 
 		From = row.Route.From;
 		To = row.Route.To;

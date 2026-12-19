@@ -91,10 +91,7 @@ public static partial class PdfPages
 		{
 			lock (_gate)
 			{
-				if (_disposed)
-				{
-					return;
-				}
+				if (_disposed) return;
 
 				_disposed = true;
 

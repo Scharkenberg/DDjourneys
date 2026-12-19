@@ -168,10 +168,7 @@ public sealed partial class StopNameView : ContentView
 	{
 		(bool, bool, double, TextAlignment) look = (Compact, Muted, NameFontSize, Alignment);
 
-		if (_look is { } lastLook && lastLook == look)
-		{
-			return;
-		}
+		if (_look is { } lastLook && lastLook == look) return;
 
 		_look = look;
 		_text = null;
@@ -213,10 +210,7 @@ public sealed partial class StopNameView : ContentView
 	{
 		(string?, string?, string?) shown = (Stop, Place, Prefix);
 
-		if (_text is { } lastText && lastText == shown)
-		{
-			return;
-		}
+		if (_text is { } lastText && lastText == shown) return;
 
 		_text = shown;
 

@@ -30,10 +30,7 @@ public sealed partial class VvoJourneyProvider :
 	public async Task<JourneyResult> SearchAsync(JourneyQuery query,
 		CancellationToken cancellationToken = default)
 	{
-		if (CheckEndpoints(query.From, query.To, query.Via) is { } unsuitable)
-		{
-			return unsuitable;
-		}
+		if (CheckEndpoints(query.From, query.To, query.Via) is { } unsuitable) return unsuitable;
 
 		Location? viaStop = await ResolveViaStopAsync(query, cancellationToken).ConfigureAwait(false);
 		if (query.Via is not null && viaStop is null)
@@ -60,15 +57,9 @@ public sealed partial class VvoJourneyProvider :
 
 	private async Task<Location?> ResolveViaStopAsync(JourneyQuery query, CancellationToken cancellationToken)
 	{
-		if (query.Via is not { } via)
-		{
-			return null;
-		}
+		if (query.Via is not { } via) return null;
 
-		if (via.IsStation)
-		{
-			return via;
-		}
+		if (via.IsStation) return via;
 
 		if (via.Latitude is not { } latitude || via.Longitude is not { } longitude
 			|| !VvoCoordinateConverter.TryToGk4(latitude, longitude, out (double Easting, double Northing) gk4))
@@ -126,15 +117,9 @@ public sealed partial class VvoJourneyProvider :
 		(VvoRoute Route, string? SessionId, VvoStatus? Status)?>
 		GetSchutzengelConnectionAsync(Journey target, CancellationToken cancellationToken = default)
 	{
-		if (string.IsNullOrWhiteSpace(target.From.Id))
-		{
-			return null;
-		}
+		if (string.IsNullOrWhiteSpace(target.From.Id)) return null;
 
-		if (string.IsNullOrWhiteSpace(target.To.Id))
-		{
-			return null;
-		}
+		if (string.IsNullOrWhiteSpace(target.To.Id)) return null;
 
 		// A journey this process mapped from a VVO route: that route is what the service needs, no requery.
 		// Only a recent one: an old search's session and real-time state are not what a new follow should hand over.
@@ -173,10 +158,7 @@ public sealed partial class VvoJourneyProvider :
 			await _apiClient.GetTripsAsync(request, TimeSpan.FromSeconds(15), cancellationToken)
 			.ConfigureAwait(false);
 
-		if (response is null || response.Routes.Count == 0)
-		{
-			return Stale(stale, "the service lists no route");
-		}
+		if (response is null || response.Routes.Count == 0) return Stale(stale, "the service lists no route");
 
 		IReadOnlyList<Journey> journeys = VvoJourneyMapper.Map(response,
 			target.Origin is { } o ? ToLocation(o) : null,
@@ -201,10 +183,7 @@ public sealed partial class VvoJourneyProvider :
 
 				double delta = GetScheduledTimeDeltaSeconds(target, candidate);
 
-				if (score <= 0 || (!strict && delta > 300 * Math.Max(1, target.Legs.Count)))
-				{
-					continue;
-				}
+				if (score <= 0 || (!strict && delta > 300 * Math.Max(1, target.Legs.Count))) continue;
 
 				candidates.Add((Index: i, Score: score, TimeDeltaSeconds: delta));
 			}
@@ -294,10 +273,7 @@ public sealed partial class VvoJourneyProvider :
 	public async Task<JourneyResult> GetLegAlternativeAsync(JourneyQuery query, Journey journey, int legIndex,
 		bool previous, CancellationToken cancellationToken = default)
 	{
-		if (CheckEndpoints(query.From, query.To, query.Via) is { } unsuitable)
-		{
-			return unsuitable;
-		}
+		if (CheckEndpoints(query.From, query.To, query.Via) is { } unsuitable) return unsuitable;
 
 		if (!IsVvoJourney(journey)
 			|| string.IsNullOrWhiteSpace(journey.Context)
@@ -407,10 +383,7 @@ public sealed partial class VvoJourneyProvider :
 	{
 		if (via is not null)
 		{
-			if (!IsIssuedByVvo(via))
-			{
-				return JourneyResult.NotSuitable("vvo_endpoint_other_provider");
-			}
+			if (!IsIssuedByVvo(via)) return JourneyResult.NotSuitable("vvo_endpoint_other_provider");
 
 			if (!via.IsRoutable || string.IsNullOrWhiteSpace(via.Id))
 			{
@@ -454,15 +427,9 @@ public sealed partial class VvoJourneyProvider :
 			VvoTripResponse? response =
 				await request(TimeSpan.FromSeconds(Math.Clamp(query.TimeoutSeconds, 5, 60))).ConfigureAwait(false);
 
-			if (response is null)
-			{
-				return JourneyResult.Failure("vvo_no_response");
-			}
+			if (response is null) return JourneyResult.Failure("vvo_no_response");
 
-			if (response.Routes.Count == 0)
-			{
-				return JourneyResult.Success([]);
-			}
+			if (response.Routes.Count == 0) return JourneyResult.Success([]);
 
 			IReadOnlyList<Journey> journeys =
 				VvoJourneyMapper.Map(response, query.From, query.To, query.DateTime, query.SearchMode == JourneySearchMode.Arrival);
@@ -669,10 +636,7 @@ public sealed partial class VvoJourneyProvider :
 
 	private static IReadOnlyList<Journey> LimitResults(IReadOnlyList<Journey> journeys, int maximum)
 	{
-		if (maximum <= 0 || journeys.Count <= maximum)
-		{
-			return journeys;
-		}
+		if (maximum <= 0 || journeys.Count <= maximum) return journeys;
 
 		return [.. journeys.Take(maximum)];
 	}

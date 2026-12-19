@@ -51,10 +51,7 @@ public static partial class ContractIntents
 		{
 			int equals = pair.IndexOf('=');
 
-			if (equals <= 0 || !pair[..equals].Equals("q", StringComparison.OrdinalIgnoreCase))
-			{
-				continue;
-			}
+			if (equals <= 0 || !pair[..equals].Equals("q", StringComparison.OrdinalIgnoreCase)) continue;
 
 			string value = Uri.UnescapeDataString(pair[(equals + 1)..].Replace('+', ' ')).Trim();
 
@@ -68,10 +65,7 @@ public static partial class ContractIntents
 			name = value.Length == 0 ? null : value;
 		}
 
-		if (point is null && name is null)
-		{
-			return null;
-		}
+		if (point is null && name is null) return null;
 
 		var bag = new Dictionary<string, string?> { ["command"] = "go" };
 

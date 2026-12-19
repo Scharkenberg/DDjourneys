@@ -20,10 +20,7 @@ public static class PositionSnapping
 	public static (double Latitude, double Longitude)? Snap(double latitude, double longitude,
 		IReadOnlyList<(double Latitude, double Longitude)> path)
 	{
-		if (path.Count < 2)
-		{
-			return null;
-		}
+		if (path.Count < 2) return null;
 
 		(double Latitude, double Longitude)? best = null;
 		double bestDistance = double.MaxValue;

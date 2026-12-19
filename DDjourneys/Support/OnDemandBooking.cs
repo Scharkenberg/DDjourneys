@@ -43,10 +43,7 @@ public static class OnDemandBooking
 				return web;
 			}
 
-			if (DigitsOf(text) is { Length: >= 6 } digits)
-			{
-				return new Uri("tel:" + digits);
-			}
+			if (DigitsOf(text) is { Length: >= 6 } digits) return new Uri("tel:" + digits);
 		}
 
 		return InfoUrl;
@@ -58,10 +55,7 @@ public static class OnDemandBooking
 	/// </summary>
 	public static string? LabelOf(string? contact)
 	{
-		if (ContactText(contact) is not { } text)
-		{
-			return null;
-		}
+		if (ContactText(contact) is not { } text) return null;
 
 		if (text.StartsWith("tel:", StringComparison.OrdinalIgnoreCase))
 		{

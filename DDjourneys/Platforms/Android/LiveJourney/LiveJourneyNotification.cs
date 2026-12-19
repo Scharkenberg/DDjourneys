@@ -402,10 +402,7 @@ internal static class LiveJourneyNotification
 	{
 		NotificationManager? manager = Manager;
 
-		if (manager is null)
-		{
-			return;
-		}
+		if (manager is null) return;
 
 		foreach (JourneyAlertKind kind in Enum.GetValues<JourneyAlertKind>())
 		{
@@ -423,10 +420,7 @@ internal static class LiveJourneyNotification
 	{
 		try
 		{
-			if (Manager is not { } manager)
-			{
-				return;
-			}
+			if (Manager is not { } manager) return;
 
 			List<StatusBarNotification> alerts = [];
 
@@ -506,10 +500,7 @@ internal static class LiveJourneyNotification
 
 	private static void EnsureChannels()
 	{
-		if (!OperatingSystem.IsAndroidVersionAtLeast(26) || Manager is not { } manager)
-		{
-			return;
-		}
+		if (!OperatingSystem.IsAndroidVersionAtLeast(26) || Manager is not { } manager) return;
 
 		TrackingStrings strings = Strings;
 
@@ -546,10 +537,7 @@ internal static class LiveJourneyNotification
 	{
 		Intent? launch = context.PackageManager?.GetLaunchIntentForPackage(context.PackageName ?? string.Empty);
 
-		if (launch is null)
-		{
-			return null;
-		}
+		if (launch is null) return null;
 
 		launch.SetFlags(ActivityFlags.NewTask | ActivityFlags.ResetTaskIfNeeded);
 

@@ -101,17 +101,11 @@ internal sealed partial class SchutzengelJourneyTracker
 	/// </summary>
 	private async Task CheckWatchedLinesAsync(CancellationToken cancellationToken)
 	{
-		if (_network is null || _providers is null)
-		{
-			return;
-		}
+		if (_network is null || _providers is null) return;
 
 		DateTimeOffset now = DateTimeOffset.UtcNow;
 
-		if (now - _watchedLinesCheckedAt < WatchedLinesInterval)
-		{
-			return;
-		}
+		if (now - _watchedLinesCheckedAt < WatchedLinesInterval) return;
 
 		string? planId = _livePlanId;
 
@@ -285,10 +279,7 @@ internal sealed partial class SchutzengelJourneyTracker
 
 	private async Task LoadSummaryAsync(WatchEntry entry, CancellationToken cancellationToken)
 	{
-		if (entry.SummaryLoaded)
-		{
-			return;
-		}
+		if (entry.SummaryLoaded) return;
 
 		try
 		{
@@ -310,10 +301,7 @@ internal sealed partial class SchutzengelJourneyTracker
 	{
 		SchutzengelPlanInfo info = entry.Info;
 
-		if (info.Deactivated || info.ActiveTripId is not { Length: > 0 } tripId)
-		{
-			return;
-		}
+		if (info.Deactivated || info.ActiveTripId is not { Length: > 0 } tripId) return;
 
 		// A journey that is over needs no more answers - once an answer has said so. An end that only the clock
 		// reached (offline across the planned arrival) is asked about a while longer: a late delay may still show.

@@ -68,10 +68,7 @@ internal static class NativeStyling
 		picker.SetMinimumHeight(0);
 		picker.SetEndIconTintList(ColorStateList.ValueOf(new global::Android.Graphics.Color(AccentArgb())));
 
-		if (picker.InputEditText is not { } edit)
-		{
-			return;
-		}
+		if (picker.InputEditText is not { } edit) return;
 
 		float density = picker.Resources?.DisplayMetrics?.Density ?? 1f;
 		int vertical = (int)Math.Round(6 * density);
@@ -118,10 +115,7 @@ internal static class NativeStyling
 	{
 		global::Android.Views.View? decor = activity.Window?.DecorView;
 
-		if (decor?.ViewTreeObserver is not { IsAlive: true } observer)
-		{
-			return;
-		}
+		if (decor?.ViewTreeObserver is not { IsAlive: true } observer) return;
 
 		_sweeper ??= new FrameSweeper();
 		observer.RemoveOnGlobalLayoutListener(_sweeper);
@@ -158,10 +152,7 @@ internal static class NativeStyling
 			}
 
 			// Off the window (a page under another one): nothing to see, nothing to do.
-			if (!view.IsAttachedToWindow)
-			{
-				continue;
-			}
+			if (!view.IsAttachedToWindow) continue;
 
 			StripBox(view);
 
@@ -181,17 +172,11 @@ internal static class NativeStyling
 	/// </summary>
 	private static void Tint(global::Android.Widget.EditText edit)
 	{
-		if (!OperatingSystem.IsAndroidVersionAtLeast(29))
-		{
-			return;
-		}
+		if (!OperatingSystem.IsAndroidVersionAtLeast(29)) return;
 
 		int argb = AccentArgb();
 
-		if (Carets.TryGetValue(edit, out object? last) && last is int known && known == argb)
-		{
-			return;
-		}
+		if (Carets.TryGetValue(edit, out object? last) && last is int known && known == argb) return;
 
 		Carets.Remove(edit);
 		Carets.Add(edit, argb);
@@ -205,10 +190,7 @@ internal static class NativeStyling
 
 	private static global::Android.Graphics.Drawables.Drawable? Tinted(global::Android.Graphics.Drawables.Drawable? source, int argb)
 	{
-		if (source is null)
-		{
-			return null;
-		}
+		if (source is null) return null;
 
 		global::Android.Graphics.Drawables.Drawable copy = source.GetConstantState()?.NewDrawable()?.Mutate() ?? source.Mutate();
 
@@ -232,10 +214,7 @@ internal static class NativeStyling
 
 		public static void Sweep(global::Android.Views.View? view)
 		{
-			if (view is null)
-			{
-				return;
-			}
+			if (view is null) return;
 
 			if (view is global::Android.Widget.EditText edit)
 			{
@@ -274,10 +253,7 @@ internal static class NativeStyling
 	/// </summary>
 	private static void ClearFrame(global::Android.Views.View? view)
 	{
-		if (view is null)
-		{
-			return;
-		}
+		if (view is null) return;
 
 		ClearUnderline(view);
 		view.Background = null;
@@ -310,10 +286,7 @@ internal static class NativeStyling
 				Strip(layout);
 			}
 
-			if (parent is not global::Android.Views.View)
-			{
-				break;
-			}
+			if (parent is not global::Android.Views.View) break;
 		}
 
 		if (view is global::Android.Views.ViewGroup group)
@@ -358,10 +331,7 @@ internal static class NativeStyling
 
 	private static void ClearUnderline(global::Android.Views.View? view)
 	{
-		if (view is null)
-		{
-			return;
-		}
+		if (view is null) return;
 
 		view.BackgroundTintList = ColorStateList.ValueOf(global::Android.Graphics.Color.Transparent);
 	}

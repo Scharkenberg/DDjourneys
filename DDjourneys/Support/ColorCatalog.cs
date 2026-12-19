@@ -116,10 +116,7 @@ public static class ColorCatalog
 
 		foreach (ThemeDef t in ThemeCatalog.All)
 		{
-			if (t.Id == ThemeCatalog.AmoledId || t.Id.EndsWith("-amoled", StringComparison.Ordinal))
-			{
-				continue;
-			}
+			if (t.Id == ThemeCatalog.AmoledId || t.Id.EndsWith("-amoled", StringComparison.Ordinal)) continue;
 
 			string family = FamilyOf(t.Id);
 
@@ -169,10 +166,7 @@ public static class ColorCatalog
 	{
 		foreach (string suffix in (string[])[" Dark", " Light"])
 		{
-			if (themeName.EndsWith(suffix, StringComparison.Ordinal))
-			{
-				return themeName[..^suffix.Length];
-			}
+			if (themeName.EndsWith(suffix, StringComparison.Ordinal)) return themeName[..^suffix.Length];
 		}
 
 		return themeName;

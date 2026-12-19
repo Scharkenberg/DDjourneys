@@ -147,10 +147,7 @@ public sealed class VehicleStreamHub : IDisposable
 				_lingerTimer = null;
 			}
 
-			if (_channels.Count > 0)
-			{
-				return;
-			}
+			if (_channels.Count > 0) return;
 
 			_session?.Cancel();
 		}
@@ -172,10 +169,7 @@ public sealed class VehicleStreamHub : IDisposable
 				await foreach (LiveVehicle vehicle in
 					_provider!.StreamAsync(new VehicleFilter(), token))
 				{
-					if (token.IsCancellationRequested)
-					{
-						break;
-					}
+					if (token.IsCancellationRequested) break;
 
 					delivered = true;
 					SetState(VehicleStreamState.Live);
@@ -194,10 +188,7 @@ public sealed class VehicleStreamHub : IDisposable
 				DiagnosticLog.Write($"Live vehicles failed: {ex}");
 			}
 
-			if (token.IsCancellationRequested)
-			{
-				break;
-			}
+			if (token.IsCancellationRequested) break;
 
 			// The stream ended without anybody asking: reconnect after a pause. A stream that carried
 			// positions gets another go at once; a stream nobody watches keeps trying with a pause.
@@ -236,10 +227,7 @@ public sealed class VehicleStreamHub : IDisposable
 
 		lock (_gate)
 		{
-			if (!ReferenceEquals(_session, session))
-			{
-				return false;
-			}
+			if (!ReferenceEquals(_session, session)) return false;
 
 			rest = [.. _channels];
 			_channels.Clear();
@@ -261,10 +249,7 @@ public sealed class VehicleStreamHub : IDisposable
 
 		lock (_gate)
 		{
-			if (_state == next)
-			{
-				return;
-			}
+			if (_state == next) return;
 
 			_state = next;
 			fire = StateChanged;

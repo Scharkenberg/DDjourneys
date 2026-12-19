@@ -152,10 +152,7 @@ public static class ContractLinks
 
 	private static void AddPlace(List<KeyValuePair<string, string>> pairs, string prefix, ContractPlace? place)
 	{
-		if (place is null)
-		{
-			return;
-		}
+		if (place is null) return;
 
 		if (place.Name is not null)
 		{

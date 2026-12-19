@@ -34,10 +34,7 @@ public sealed record DepartureRow(Departure Departure) : System.ComponentModel.I
 	{
 		string? now = InTextOf(Departure);
 
-		if (now == _in)
-		{
-			return;
-		}
+		if (now == _in) return;
 
 		bool had = _in is not null;
 
@@ -90,17 +87,11 @@ public sealed record DepartureRow(Departure Departure) : System.ComponentModel.I
 
 	private static string? InTextOf(Departure departure)
 	{
-		if (departure.IsCancelled)
-		{
-			return null;
-		}
+		if (departure.IsCancelled) return null;
 
 		double minutes = (departure.Effective - Format.Now()).TotalMinutes;
 
-		if (minutes is < -1 or > 60)
-		{
-			return null;
-		}
+		if (minutes is < -1 or > 60) return null;
 
 		TrackingStrings strings = LocalizationService.Current.CurrentStrings.Tracking;
 
@@ -126,10 +117,7 @@ public sealed record DepartureRow(Departure Departure) : System.ComponentModel.I
 	{
 		get
 		{
-			if (string.IsNullOrWhiteSpace(Departure.Platform))
-			{
-				return null;
-			}
+			if (string.IsNullOrWhiteSpace(Departure.Platform)) return null;
 
 			TrackingStrings strings = LocalizationService.Current.CurrentStrings.Tracking;
 

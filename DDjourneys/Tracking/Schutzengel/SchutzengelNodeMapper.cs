@@ -64,16 +64,10 @@ internal static class SchutzengelNodeMapper
 						station =>
 							string.Equals(station.Id, stop.DataId, StringComparison.OrdinalIgnoreCase));
 
-			if (byId is not null)
-			{
-				return byId;
-			}
+			if (byId is not null) return byId;
 		}
 
-		if (stopIndex >= 0 && stopIndex < leg.Stops.Count)
-		{
-			return leg.Stops[stopIndex].Station;
-		}
+		if (stopIndex >= 0 && stopIndex < leg.Stops.Count) return leg.Stops[stopIndex].Station;
 
 		return null;
 	}

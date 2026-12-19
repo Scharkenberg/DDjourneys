@@ -20,10 +20,7 @@ internal sealed class JourneyNotificationActionReceiver : BroadcastReceiver
 		string? action = intent?.Action;
 		string? planId = intent?.GetStringExtra(LiveJourneyNotification.ExtraPlanId);
 
-		if (string.IsNullOrEmpty(action) || string.IsNullOrEmpty(planId))
-		{
-			return;
-		}
+		if (string.IsNullOrEmpty(action) || string.IsNullOrEmpty(planId)) return;
 
 		PendingResult? pending = GoAsync();
 

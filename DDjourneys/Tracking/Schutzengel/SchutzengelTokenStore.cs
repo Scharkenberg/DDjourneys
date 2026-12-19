@@ -44,10 +44,7 @@ internal static class SchutzengelTokenStore
 
 		string? fallback = ReadFallback();
 
-		if (fallback is null)
-		{
-			return null;
-		}
+		if (fallback is null) return null;
 
 		// Heal the secure copy so the next start reads it normally.
 		try

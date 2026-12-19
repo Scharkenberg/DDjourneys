@@ -200,20 +200,11 @@ public sealed class TriasClient
 	{
 		reason = null;
 
-		if (ResultElements.Any(name => response.Deep(name).Any()))
-		{
-			return true;
-		}
+		if (ResultElements.Any(name => response.Deep(name).Any())) return true;
 
-		if (TriasMapper.Error(response) is not { } error)
-		{
-			return true;
-		}
+		if (TriasMapper.Error(response) is not { } error) return true;
 
-		if (TriasMapper.IsNoResult(error.Code))
-		{
-			return true;
-		}
+		if (TriasMapper.IsNoResult(error.Code)) return true;
 
 		reason = $"{error.Code}: {error.Text}";
 

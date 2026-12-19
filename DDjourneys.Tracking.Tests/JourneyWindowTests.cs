@@ -239,10 +239,7 @@ public sealed class JourneyWindowTests
 		{
 			Calls++;
 
-			if (Fail)
-			{
-				return Task.FromResult(JourneyResult.Failure("down"));
-			}
+			if (Fail) return Task.FromResult(JourneyResult.Failure("down"));
 
 			IEnumerable<DateTimeOffset> all =
 				Enumerable.Range(0, 114).Select(i => Day.AddHours(5).AddMinutes(i * 10));
@@ -300,10 +297,7 @@ public sealed class JourneyWindowTests
 		public Task<JourneyResult> GetAdjacentAsync(JourneyQuery query, Journey currentJourney, bool previous, int count,
 			CancellationToken cancellationToken = default)
 		{
-			if (previous)
-			{
-				return Task.FromResult(JourneyResult.Success([]));
-			}
+			if (previous) return Task.FromResult(JourneyResult.Success([]));
 
 			ContinuationCalls++;
 			return Task.FromResult(JourneyResult.Success([.. Enumerable.Range(1, count).Select(i => Timetable.BuildForTest(At(8, 30).AddMinutes((i - 1) * 10)))]));

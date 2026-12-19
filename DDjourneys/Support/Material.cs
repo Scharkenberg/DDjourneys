@@ -49,10 +49,7 @@ public static class Material
 	{
 		string value = MaterialProfile.NormalizeMaterial(id);
 
-		if (value == Id)
-		{
-			return false;
-		}
+		if (value == Id) return false;
 
 		Id = value;
 		_settings?.WindowMaterial = value;
@@ -65,10 +62,7 @@ public static class Material
 	{
 		string value = MaterialProfile.NormalizeCoverage(id);
 
-		if (value == Surfaces)
-		{
-			return false;
-		}
+		if (value == Surfaces) return false;
 
 		Surfaces = value;
 		_settings?.MaterialSurfaces = value;
@@ -91,10 +85,7 @@ public static class Material
 	/// <summary>The palette colour with the opacity its role gets under the current material.</summary>
 	internal static Color Tint(string role, Color color, bool dark)
 	{
-		if (!Active || role is not ("Bg" or "Surface" or "Raised"))
-		{
-			return color;
-		}
+		if (!Active || role is not ("Bg" or "Surface" or "Raised")) return color;
 
 		byte alpha = MaterialProfile.Alpha(Id, Surfaces, role, dark);
 

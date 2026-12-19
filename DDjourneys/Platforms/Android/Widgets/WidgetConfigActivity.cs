@@ -207,17 +207,11 @@ public sealed class WidgetConfigActivity : Activity
 		spinner.ItemSelected +=
 			(_, e) =>
 			{
-				if (e.Position < 0 || e.Position >= providers.Count)
-				{
-					return;
-				}
+				if (e.Position < 0 || e.Position >= providers.Count) return;
 
 				string id = providers[e.Position].Id;
 
-				if (string.Equals(id, _config.ProviderId, StringComparison.OrdinalIgnoreCase))
-				{
-					return;
-				}
+				if (string.Equals(id, _config.ProviderId, StringComparison.OrdinalIgnoreCase)) return;
 
 				// Keep what was typed, drop what belongs to the old provider, and ask again.
 				_config =
@@ -341,10 +335,7 @@ public sealed class WidgetConfigActivity : Activity
 		AddSection();
 		AddHint(_strings.LocationHint);
 
-		if (AndroidWidgetLocation.IsAllowed(this))
-		{
-			return;
-		}
+		if (AndroidWidgetLocation.IsAllowed(this)) return;
 
 		var allow = new Button(this) { Text = LocalizationService.Current.CurrentStrings.Departures.UseMyLocation };
 		allow.Click +=
@@ -395,10 +386,7 @@ public sealed class WidgetConfigActivity : Activity
 	{
 		base.OnRequestPermissionsResult(requestCode, permissions, grantResults);
 
-		if (requestCode != LocationRequest)
-		{
-			return;
-		}
+		if (requestCode != LocationRequest) return;
 
 		// What was typed so far is kept across the rebuild, as the provider choice does it.
 		_config = _config with { Lines = _lines?.Text?.Trim() ?? _config.Lines, Title = _title?.Text?.Trim() ?? _config.Title };

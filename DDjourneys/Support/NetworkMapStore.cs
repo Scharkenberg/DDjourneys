@@ -55,10 +55,7 @@ public sealed class NetworkMapStore(ApiClient api)
 
 		try
 		{
-			if (!force && Cached(path) is { } file)
-			{
-				return new NetworkMapFile(file, Fresh: true);
-			}
+			if (!force && Cached(path) is { } file) return new NetworkMapFile(file, Fresh: true);
 
 			try
 			{
@@ -174,10 +171,7 @@ public sealed class NetworkMapStore(ApiClient api)
 
 			foreach (VvoNetworkMapKind kind in Synced)
 			{
-				if (catalog.Of(kind)?.Pdf is not { } link)
-				{
-					continue;
-				}
+				if (catalog.Of(kind)?.Pdf is not { } link) continue;
 
 				string key = "networkMapLink." + kind;
 				string path = PdfPath(kind);

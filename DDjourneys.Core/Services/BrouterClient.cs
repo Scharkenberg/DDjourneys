@@ -95,10 +95,7 @@ public sealed class BrouterClient(ApiClient apiClient)
 			}
 
 			// The hills need the height of both ends; a track without them cannot say what it climbs.
-			if (firstElevation is not { } from || lastElevation is not { } to)
-			{
-				return null;
-			}
+			if (firstElevation is not { } from || lastElevation is not { } to) return null;
 
 			int descent = Math.Max(0, ascent - (int)Math.Round(to - from));
 
@@ -119,10 +116,7 @@ public sealed class BrouterClient(ApiClient apiClient)
 	{
 		string key = $"track|{Point(fromLatitude, fromLongitude)}|{Point(toLatitude, toLongitude)}";
 
-		if (_routes.TryGet(key, out BikeRoute? cached))
-		{
-			return cached;
-		}
+		if (_routes.TryGet(key, out BikeRoute? cached)) return cached;
 
 		string url = $"{InterfaceSchemas.BrouterUrl}?{Query(fromLatitude, fromLongitude, toLatitude, toLongitude)}";
 
@@ -180,10 +174,7 @@ public sealed class BrouterClient(ApiClient apiClient)
 	{
 		value = 0;
 
-		if (node is null)
-		{
-			return false;
-		}
+		if (node is null) return false;
 
 		if (node.GetValueKind() == JsonValueKind.Number)
 		{

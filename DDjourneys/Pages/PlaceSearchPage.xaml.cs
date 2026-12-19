@@ -37,10 +37,7 @@ public partial class PlaceSearchPage : ContentPage
 	{
 		try
 		{
-			if (!IsLoaded || QueryEntry.IsFocused)
-			{
-				return;
-			}
+			if (!IsLoaded || QueryEntry.IsFocused) return;
 
 			QueryEntry.Focus();
 			await QueryEntry.ShowSoftInputAsync(CancellationToken.None);

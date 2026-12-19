@@ -30,17 +30,11 @@ public static class UiDiagnostics
 	/// <summary>Describes <paramref name="page"/> about a second from now (the layout has settled; bursts count once).</summary>
 	public static void Page(Page page, string reason)
 	{
-		if (!DiagnosticLog.Enabled)
-		{
-			return;
-		}
+		if (!DiagnosticLog.Enabled) return;
 
 		lock (Gate)
 		{
-			if (_pending is not null && Environment.TickCount64 - _lastTicks < 1500)
-			{
-				return;
-			}
+			if (_pending is not null && Environment.TickCount64 - _lastTicks < 1500) return;
 
 			_pending = page;
 			_lastTicks = Environment.TickCount64;
@@ -161,10 +155,7 @@ public static class UiDiagnostics
 	{
 		lock (Gate)
 		{
-			if (_fontsLogged)
-			{
-				return;
-			}
+			if (_fontsLogged) return;
 
 			_fontsLogged = true;
 		}
@@ -175,10 +166,7 @@ public static class UiDiagnostics
 
 			foreach (string alias in new[] { "InterTightRegular", "InterTightSemiBold", "OpenSansRegular", "OpenSansSemibold", regular, semibold }.Distinct())
 			{
-				if (string.IsNullOrEmpty(alias))
-				{
-					continue;
-				}
+				if (string.IsNullOrEmpty(alias)) continue;
 
 				string? path = null;
 
@@ -216,10 +204,7 @@ public static class UiDiagnostics
 	{
 		try
 		{
-			if (element.Handler?.PlatformView is not { } native)
-			{
-				return "no native view";
-			}
+			if (element.Handler?.PlatformView is not { } native) return "no native view";
 
 			ITextStyle? style = element as ITextStyle;
 			IServiceProvider? services = element.Handler.MauiContext?.Services;
@@ -264,10 +249,7 @@ public static class UiDiagnostics
 	{
 		try
 		{
-			if (entry.Handler?.PlatformView is not { } native)
-			{
-				return "no native view";
-			}
+			if (entry.Handler?.PlatformView is not { } native) return "no native view";
 
 			var text = new StringBuilder($"native {native.GetType().Name}, font: {Native(entry)}");
 
@@ -291,10 +273,7 @@ public static class UiDiagnostics
 						text.Append($"[box mode {layout.BoxBackgroundMode}, stroke {layout.BoxStrokeWidth}/{layout.BoxStrokeWidthFocused}, background {layout.Background?.GetType().Name ?? "none"}]");
 					}
 
-					if (parent is not global::Android.Views.View)
-					{
-						break;
-					}
+					if (parent is not global::Android.Views.View) break;
 				}
 
 				if (view is global::Android.Views.ViewGroup group)

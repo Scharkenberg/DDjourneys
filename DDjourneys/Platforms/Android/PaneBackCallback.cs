@@ -34,10 +34,7 @@ internal sealed class PaneBackCallback : OnBackPressedCallback
 
 	public override void HandleOnBackPressed()
 	{
-		if (Panes.GoBack())
-		{
-			return;
-		}
+		if (Panes.GoBack()) return;
 
 		// Nothing to close after all: hand this press on to the next callback (MAUI's).
 		Enabled = false;

@@ -43,15 +43,9 @@ public static partial class PdfPages
 
 			byte[] png = await DrawAsync(left, top, width, height, askedWidth, askedHeight, cancellationToken).ConfigureAwait(false);
 
-			if (SizeOf(png) is not { } size)
-			{
-				return png;
-			}
+			if (SizeOf(png) is not { } size) return png;
 
-			if (size.Width == pixelWidth && size.Height == pixelHeight)
-			{
-				return png;
-			}
+			if (size.Width == pixelWidth && size.Height == pixelHeight) return png;
 
 			// The renderer's factor: its answer per pixel asked for (not multiplied again and again - it is a property
 			// of the display, so it is SET from the answer; a sliver rounds too coarsely to tell).
@@ -114,17 +108,11 @@ public static partial class PdfPages
 		{
 			using SKBitmap? source = SKBitmap.Decode(png);
 
-			if (source is null || (source.Width == pixelWidth && source.Height == pixelHeight))
-			{
-				return png;
-			}
+			if (source is null || (source.Width == pixelWidth && source.Height == pixelHeight)) return png;
 
 			using SKBitmap? scaled = source.Resize(new SKImageInfo(pixelWidth, pixelHeight, source.ColorType, source.AlphaType), new SKSamplingOptions(SKCubicResampler.Mitchell));
 
-			if (scaled is null)
-			{
-				return png;
-			}
+			if (scaled is null) return png;
 
 			using SKData encoded = scaled.Encode(SKEncodedImageFormat.Png, 100);
 

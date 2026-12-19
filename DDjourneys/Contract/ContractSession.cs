@@ -81,10 +81,7 @@ public sealed class ContractSession(ContractResponder responder)
 	/// <summary>Sends <paramref name="journey"/> to the caller's <c>x-success</c> and ends the pick on success.</summary>
 	public async Task<HandOffResult> HandOffAsync(Journey journey)
 	{
-		if (Active is not { } request)
-		{
-			return HandOffResult.Expired;
-		}
+		if (Active is not { } request) return HandOffResult.Expired;
 
 		List<KeyValuePair<string, string>> values = [.. JourneyPayload.Flat(journey), new("journey", JourneyPayload.Json(journey))];
 

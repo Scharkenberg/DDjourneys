@@ -98,10 +98,7 @@ public static class DiagnosticLog
 
 		public void AppendFormatted<T>(T value, string? format)
 		{
-			if (_builder is null)
-			{
-				return;
-			}
+			if (_builder is null) return;
 
 			_ = value is IFormattable formattable
 				? _builder.Append(formattable.ToString(format, CultureInfo.CurrentCulture))
@@ -112,10 +109,7 @@ public static class DiagnosticLog
 
 		public void AppendFormatted<T>(T value, int alignment, string? format)
 		{
-			if (_builder is null)
-			{
-				return;
-			}
+			if (_builder is null) return;
 
 			int start = _builder.Length;
 
@@ -137,10 +131,7 @@ public static class DiagnosticLog
 
 	public static void Write(string message)
 	{
-		if (!Enabled)
-		{
-			return;
-		}
+		if (!Enabled) return;
 
 		try
 		{
@@ -151,10 +142,7 @@ public static class DiagnosticLog
 			// A sink that fails must not stop the file.
 		}
 
-		if (FilePath is not { Length: > 0 } path)
-		{
-			return;
-		}
+		if (FilePath is not { Length: > 0 } path) return;
 
 		try
 		{
@@ -211,10 +199,7 @@ public static class DiagnosticLog
 	/// <summary>One external API exchange: who, what, and the (clipped) text that went over the wire.</summary>
 	public static void Api(string source, string operation, string? body)
 	{
-		if (!Enabled)
-		{
-			return;
-		}
+		if (!Enabled) return;
 
 		string text = (body ?? string.Empty).ReplaceLineEndings(" ");
 
@@ -229,10 +214,7 @@ public static class DiagnosticLog
 	/// <summary>Removes the log file (switching logging off, or the developer options off).</summary>
 	public static void Delete()
 	{
-		if (FilePath is not { Length: > 0 } path)
-		{
-			return;
-		}
+		if (FilePath is not { Length: > 0 } path) return;
 
 		try
 		{

@@ -18,10 +18,7 @@ internal static class WindowsJumpList
 	{
 		try
 		{
-			if (!JumpList.IsSupported())
-			{
-				return;
-			}
+			if (!JumpList.IsSupported()) return;
 
 			JumpList list = await JumpList.LoadCurrentAsync();
 

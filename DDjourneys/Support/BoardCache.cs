@@ -29,10 +29,7 @@ public static class BoardCache
 	public static void Store(string providerId, Location stop, bool isArrival,
 		IReadOnlyList<Departure> departures)
 	{
-		if (departures.Count == 0 || string.IsNullOrWhiteSpace(stop.Id))
-		{
-			return;
-		}
+		if (departures.Count == 0 || string.IsNullOrWhiteSpace(stop.Id)) return;
 
 		string slot = $"{providerId}|{stop.Id}|{isArrival}";
 
@@ -91,18 +88,12 @@ public static class BoardCache
 	{
 		try
 		{
-			if (File.Exists(FilePath))
-			{
-				return BoardCacheList.Parse(File.ReadAllText(FilePath));
-			}
+			if (File.Exists(FilePath)) return BoardCacheList.Parse(File.ReadAllText(FilePath));
 
 			// Older builds kept the list in the preferences, which Windows limits to a few KB: it moves to the file.
 			string old = Preferences.Default.Get(Key, string.Empty);
 
-			if (old.Length == 0)
-			{
-				return [];
-			}
+			if (old.Length == 0) return [];
 
 			IReadOnlyList<CachedBoard> migrated = BoardCacheList.Parse(old);
 

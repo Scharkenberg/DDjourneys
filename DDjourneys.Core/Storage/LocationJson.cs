@@ -48,10 +48,7 @@ public static class LocationJson
 
 	public static Location? FromJson(string? json)
 	{
-		if (string.IsNullOrWhiteSpace(json))
-		{
-			return null;
-		}
+		if (string.IsNullOrWhiteSpace(json)) return null;
 
 		try
 		{

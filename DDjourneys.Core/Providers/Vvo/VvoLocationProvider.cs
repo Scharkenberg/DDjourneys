@@ -38,10 +38,7 @@ public sealed class VvoLocationProvider(VvoApiClient apiClient) : ILocationProvi
 			new VvoPointFinderOptions { StopsOnly = !places }, timeout,
 			cancellationToken).ConfigureAwait(false);
 
-		if (response is null)
-		{
-			return [];
-		}
+		if (response is null) return [];
 
 		cancellationToken.ThrowIfCancellationRequested();
 
@@ -66,10 +63,7 @@ public sealed class VvoLocationProvider(VvoApiClient apiClient) : ILocationProvi
 		VvoPointResponse? response = await _apiClient.FindPointsByCoordinatesAsync(gk4.Easting, gk4.Northing,
 			timeout, cancellationToken).ConfigureAwait(false);
 
-		if (response is null)
-		{
-			return [];
-		}
+		if (response is null) return [];
 
 		cancellationToken.ThrowIfCancellationRequested();
 

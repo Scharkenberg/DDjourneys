@@ -249,10 +249,7 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 			{
 				ModeFilter next = value ? _settings.Modes | mode : _settings.Modes & ~mode;
 
-				if (next == ModeFilter.None)
-				{
-					return false;
-				}
+				if (next == ModeFilter.None) return false;
 
 				_settings.Modes = next;
 				return true;

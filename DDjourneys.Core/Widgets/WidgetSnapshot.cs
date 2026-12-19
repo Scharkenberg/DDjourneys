@@ -100,10 +100,7 @@ public sealed record WidgetSnapshot
 				continue;
 			}
 
-			if (row.At is { } at && at < now - TimeSpan.FromMinutes(1))
-			{
-				continue;
-			}
+			if (row.At is { } at && at < now - TimeSpan.FromMinutes(1)) continue;
 
 			if (header is not null)
 			{
@@ -147,10 +144,7 @@ public sealed record WidgetSnapshot
 
 	public static WidgetSnapshot? FromJson(string? json)
 	{
-		if (string.IsNullOrWhiteSpace(json))
-		{
-			return null;
-		}
+		if (string.IsNullOrWhiteSpace(json)) return null;
 
 		try
 		{
@@ -158,10 +152,7 @@ public sealed record WidgetSnapshot
 
 			JsonElement root = document.RootElement;
 
-			if (root.ValueKind != JsonValueKind.Object)
-			{
-				return null;
-			}
+			if (root.ValueKind != JsonValueKind.Object) return null;
 
 			List<WidgetRow> rows = [];
 

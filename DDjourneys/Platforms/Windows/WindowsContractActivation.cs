@@ -197,10 +197,7 @@ internal static class WindowsContractActivation
 				{
 					try
 					{
-						if (other.Id == own.Id || other.SessionId != own.SessionId)
-						{
-							continue;
-						}
+						if (other.Id == own.Id || other.SessionId != own.SessionId) continue;
 
 						other.Kill();
 						other.WaitForExit(3000);

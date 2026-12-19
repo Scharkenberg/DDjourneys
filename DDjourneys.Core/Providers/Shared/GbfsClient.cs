@@ -55,10 +55,7 @@ public sealed class GbfsClient(ApiClient apiClient)
 	/// <summary>The absolute URL of one feed, whatever language bucket carries it; null when the discovery names none.</summary>
 	internal static Uri? FeedUrl(GbfsDiscovery? discovery, string name)
 	{
-		if (discovery?.Data is not { Count: > 0 } buckets)
-		{
-			return null;
-		}
+		if (discovery?.Data is not { Count: > 0 } buckets) return null;
 
 		foreach (GbfsLanguage bucket in buckets.Values)
 		{
@@ -86,10 +83,7 @@ public sealed class GbfsClient(ApiClient apiClient)
 		GbfsStationStatus? status, string operatorName, Uri? website = null, GbfsVehicleTypes? types = null,
 		string? operatorId = null, string? appPackage = null)
 	{
-		if (information?.Data?.Stations is not { Count: > 0 } skeleton)
-		{
-			return [];
-		}
+		if (information?.Data?.Stations is not { Count: > 0 } skeleton) return [];
 
 		Dictionary<string, GbfsStationStatusRow>? rows = null;
 
@@ -121,10 +115,7 @@ public sealed class GbfsClient(ApiClient apiClient)
 			GbfsStationStatusRow? row = rows?.TryGetValue(stationId, out GbfsStationStatusRow? found) == true ? found : null;
 
 			// A station that is not installed is not there.
-			if (row?.IsInstalled is false)
-			{
-				continue;
-			}
+			if (row?.IsInstalled is false) continue;
 
 			int electric = CountOf(row, kinds, SharedKind.EBike, SharedKind.Scooter);
 			int cargo = CountOf(row, kinds, SharedKind.CargoBike);
@@ -151,10 +142,7 @@ public sealed class GbfsClient(ApiClient apiClient)
 	internal static IReadOnlyList<SharedVehicle> Vehicles(GbfsFreeBikeStatus? free, GbfsVehicleTypes? types,
 		string operatorId, string operatorName, Uri? website = null, string? appPackage = null)
 	{
-		if (free?.Data?.Bikes is not { Count: > 0 } bikes)
-		{
-			return [];
-		}
+		if (free?.Data?.Bikes is not { Count: > 0 } bikes) return [];
 
 		Dictionary<string, SharedKind> kinds = Kinds(types);
 		List<SharedVehicle> vehicles = new(bikes.Count);

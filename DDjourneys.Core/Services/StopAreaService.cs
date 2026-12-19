@@ -29,10 +29,7 @@ public sealed class StopAreaService(IEnumerable<IStopAreaProvider> providers, Lo
 						.GetStopsAroundAsync(latitude, longitude, radiusMeters, MaxStops, cancellationToken)
 						.ConfigureAwait(false);
 
-				if (found.Count > 0)
-				{
-					return found;
-				}
+				if (found.Count > 0) return found;
 
 				DiagnosticLog.Write($"[Stops] the provider's area query found nothing at {latitude:F5},{longitude:F5} radius {radiusMeters} m: the stops around the centre instead");
 			}

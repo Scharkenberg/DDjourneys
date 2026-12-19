@@ -352,10 +352,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 	/// <summary>Opens one followed journey with its course and brings it into view.</summary>
 	public void Focus(string? planId)
 	{
-		if (string.IsNullOrWhiteSpace(planId))
-		{
-			return;
-		}
+		if (string.IsNullOrWhiteSpace(planId)) return;
 
 		_focused = planId;
 		_expanded.Add(planId);
@@ -370,10 +367,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 	public void StartObserving()
 	{
-		if (_observation is not null)
-		{
-			return;
-		}
+		if (_observation is not null) return;
 
 		_observation = new CancellationTokenSource();
 
@@ -392,10 +386,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		{
 			while (!cancellationToken.IsCancellationRequested)
 			{
-				if (!await Quietly.DelayAsync(CourseTick, cancellationToken))
-				{
-					return;
-				}
+				if (!await Quietly.DelayAsync(CourseTick, cancellationToken)) return;
 
 				if (AppVisibility.IsShown && !IsDisposed && (_courses.Count > 0 || NeedsClock()))
 				{
@@ -438,10 +429,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 				NotificationsBlocked = !await _tracker.CanNotifyAsync(cancellationToken);
 
-				if (!await Quietly.DelayAsync(NextRefreshDelay(), cancellationToken))
-				{
-					return;
-				}
+				if (!await Quietly.DelayAsync(NextRefreshDelay(), cancellationToken)) return;
 			}
 		}
 		catch (OperationCanceledException)
@@ -452,10 +440,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 	/// <summary>How long until the next fetch: short while something is under way or about to start.</summary>
 	private TimeSpan NextRefreshDelay()
 	{
-		if (ErrorText is not null)
-		{
-			return RetryRefresh;
-		}
+		if (ErrorText is not null) return RetryRefresh;
 
 		DateTimeOffset now = DateTimeOffset.UtcNow;
 		TimeSpan delay = IdleRefresh;
@@ -464,10 +449,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		{
 			WatchedJourney current = Reconcile(journey, now);
 
-			if (current.Status == WatchStatus.Deactivated || current.Status == WatchStatus.Recent)
-			{
-				continue;
-			}
+			if (current.Status == WatchStatus.Deactivated || current.Status == WatchStatus.Recent) continue;
 
 			if (current.Phase is TrackingPhase.InProgress or TrackingPhase.AtInterchange or TrackingPhase.AtRisk)
 			{
@@ -525,10 +507,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			};
 		}
 
-		if (now < departure)
-		{
-			return journey;
-		}
+		if (now < departure) return journey;
 
 		double elapsed =
 			_progressBase.TryGetValue(journey.PlanId, out (double Progress, DateTimeOffset At) known)
@@ -602,10 +581,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 	{
 		TrackingStrings strings = _localization.CurrentStrings.Tracking;
 
-		if (Confirm is not null && !await Confirm(strings.DeleteAll, strings.DeleteAllMessage))
-		{
-			return;
-		}
+		if (Confirm is not null && !await Confirm(strings.DeleteAll, strings.DeleteAllMessage)) return;
 
 		await _tracker.DeleteAllAsync();
 
@@ -617,10 +593,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 	{
 		TrackingStrings strings = _localization.CurrentStrings.Tracking;
 
-		if (Confirm is not null && !await Confirm(strings.DeleteTitle, strings.DeleteMessage))
-		{
-			return;
-		}
+		if (Confirm is not null && !await Confirm(strings.DeleteTitle, strings.DeleteMessage)) return;
 
 		_expanded.Remove(journey.PlanId);
 		_courses.Remove(journey.PlanId);
@@ -663,10 +636,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 	/// <summary>The day chips of an open card: the days this journey's timetable day allows.</summary>
 	private List<RepeatDay> RepeatDaysOf(WatchedJourney journey, CultureInfo culture)
 	{
-		if (journey.Departure is not { } departure)
-		{
-			return [];
-		}
+		if (journey.Departure is not { } departure) return [];
 
 		IReadOnlyList<DayOfWeek>? picked = journey.Options.Weekdays;
 
@@ -881,10 +851,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		ErrorText = null;
 
 		// The page was left while the runs were looked up: nothing is opened on whatever is in front now.
-		if (IsDisposed)
-		{
-			return;
-		}
+		if (IsDisposed) return;
 
 		await Shell.Current.GoToAsync(Routes.Vehicles,
 			new ShellNavigationQueryParameters { [Routes.TrackSet] = (IReadOnlyList<TrackTarget>)targets });
@@ -894,10 +861,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 	private TrackedRow RowOf(WatchedJourney journey, TrackingStrings strings)
 	{
 		// An open course follows the clock and the trip data, so it is always built again.
-		if (_courses.Contains(journey.PlanId))
-		{
-			return CreateRow(journey, strings);
-		}
+		if (_courses.Contains(journey.PlanId)) return CreateRow(journey, strings);
 
 		// What a row shows besides the journey itself: folded or not, focus, the live choice, and the day (its label).
 		string state =
@@ -1021,10 +985,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 	private List<LiveOption> CreateLiveOptions(IReadOnlyList<WatchedJourney> journeys,
 		TrackingStrings strings)
 	{
-		if (!_tracker.HasLiveSurface)
-		{
-			return [];
-		}
+		if (!_tracker.HasLiveSurface) return [];
 
 		List<WatchedJourney> candidates =
 			[.. journeys.Where(item => item.Status is WatchStatus.Active or WatchStatus.Planned)];
@@ -1071,10 +1032,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 	/// <summary>The course as flat rows: a heading per ride or walk, then its stops.</summary>
 	private List<CourseRow> CreateCourse(WatchedJourney journey, TrackingStrings strings)
 	{
-		if (_tracker.GetTrip(journey.PlanId) is not { IsEmpty: false } trip)
-		{
-			return [];
-		}
+		if (_tracker.GetTrip(journey.PlanId) is not { IsEmpty: false } trip) return [];
 
 		List<CourseRow> rows = [];
 
@@ -1091,10 +1049,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			if (segment.IsWalk)
 			{
 				// A change within the same stop and platform needs no walk row.
-				if (segment.IsInPlaceChange)
-				{
-					continue;
-				}
+				if (segment.IsInPlaceChange) continue;
 
 				rows.Add(
 					new CourseRow
@@ -1215,10 +1170,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 	private static string EtaText(TrackedStop stop, DateTimeOffset now, TrackingStrings strings)
 	{
-		if (stop.Effective is not { } time)
-		{
-			return string.Empty;
-		}
+		if (stop.Effective is not { } time) return string.Empty;
 
 		int minutes = (int)Math.Ceiling((time - now).TotalMinutes);
 
@@ -1233,10 +1185,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 		foreach (int choice in choices)
 		{
-			if (choice > current)
-			{
-				return choice;
-			}
+			if (choice > current) return choice;
 		}
 
 		return choices[0];

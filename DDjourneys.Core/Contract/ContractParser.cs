@@ -104,10 +104,7 @@ public static partial class ContractParser
 				string key = Decode(equals < 0 ? pair : pair[..equals]).Trim().ToLowerInvariant();
 				string value = equals < 0 ? string.Empty : Decode(pair[(equals + 1)..]);
 
-				if (key.Length == 0)
-				{
-					continue;
-				}
+				if (key.Length == 0) continue;
 
 				if (bag.TryGetValue(key, out string? existing))
 				{
@@ -158,10 +155,7 @@ public static partial class ContractParser
 		{
 			string key = rawKey.Trim().ToLowerInvariant();
 
-			if (key.Length == 0 || rawValue is null)
-			{
-				continue;
-			}
+			if (key.Length == 0 || rawValue is null) continue;
 
 			if (!bag.TryAdd(key, rawValue.Trim()))
 			{
@@ -351,10 +345,7 @@ public static partial class ContractParser
 
 	private static Uri? Callback(Dictionary<string, string> bag, string key)
 	{
-		if (!bag.TryGetValue(key, out string? text) || text.Length == 0)
-		{
-			return null;
-		}
+		if (!bag.TryGetValue(key, out string? text) || text.Length == 0) return null;
 
 		if (!ContractCallbackPolicy.TryParse(text, out Uri? uri))
 		{
@@ -369,10 +360,7 @@ public static partial class ContractParser
 
 	private static int ReadVersion(Dictionary<string, string> bag)
 	{
-		if (!bag.TryGetValue("v", out string? text) || text.Length == 0)
-		{
-			return ContractVersion.Current;
-		}
+		if (!bag.TryGetValue("v", out string? text) || text.Length == 0) return ContractVersion.Current;
 
 		if (!int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out int version)
 			|| version < 1)
@@ -428,15 +416,9 @@ public static partial class ContractParser
 	{
 		string? text = Text(bag, "time", ContractLimits.MaxValueLength);
 
-		if (text is null)
-		{
-			return new ContractTime(true, null, null);
-		}
+		if (text is null) return new ContractTime(true, null, null);
 
-		if (text.Equals("now", StringComparison.OrdinalIgnoreCase))
-		{
-			return new ContractTime(true, null, null);
-		}
+		if (text.Equals("now", StringComparison.OrdinalIgnoreCase)) return new ContractTime(true, null, null);
 
 		if (DateTimeOffset.TryParseExact(text, OffsetFormats, CultureInfo.InvariantCulture,
 			DateTimeStyles.AssumeUniversal, out DateTimeOffset absolute))
@@ -485,10 +467,7 @@ public static partial class ContractParser
 	{
 		string? text = Text(bag, key, 32);
 
-		if (text is null)
-		{
-			return null;
-		}
+		if (text is null) return null;
 
 		if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture,
 			out double value) || !double.IsFinite(value) || value < min || value > max)
@@ -505,10 +484,7 @@ public static partial class ContractParser
 	/// <summary>A trimmed, control-character-free value; null when absent or empty.</summary>
 	private static string? Text(Dictionary<string, string> bag, string key, int maxLength)
 	{
-		if (!bag.TryGetValue(key, out string? value) || value.Length == 0)
-		{
-			return null;
-		}
+		if (!bag.TryGetValue(key, out string? value) || value.Length == 0) return null;
 
 		if (value.Length > maxLength)
 		{
@@ -530,10 +506,7 @@ public static partial class ContractParser
 	{
 		string? text = Text(bag, "line", ContractLimits.MaxValueLength);
 
-		if (text is null)
-		{
-			return null;
-		}
+		if (text is null) return null;
 
 		if (!LineShape().IsMatch(text) || (numbersOnly && !NumbersShape().IsMatch(text)))
 		{

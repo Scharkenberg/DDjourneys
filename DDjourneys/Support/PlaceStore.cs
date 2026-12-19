@@ -212,10 +212,7 @@ public sealed class PlaceStore
 		{
 			string key = RouteKeyOf(route.From, route.To);
 
-			if (_routes.RemoveAll(item => RouteKeyOf(item.From, item.To) == key) == 0)
-			{
-				return;
-			}
+			if (_routes.RemoveAll(item => RouteKeyOf(item.From, item.To) == key) == 0) return;
 
 			SaveRoutes();
 		}
@@ -227,10 +224,7 @@ public sealed class PlaceStore
 	{
 		lock (_gate)
 		{
-			if (_routes.Count == 0)
-			{
-				return;
-			}
+			if (_routes.Count == 0) return;
 
 			_routes.Clear();
 			SaveRoutes();
@@ -288,10 +282,7 @@ public sealed class PlaceStore
 	{
 		lock (_gate)
 		{
-			if (_savedRoutes.RemoveAll(r => SameName(r, route)) == 0)
-			{
-				return;
-			}
+			if (_savedRoutes.RemoveAll(r => SameName(r, route)) == 0) return;
 
 			SaveSavedRoutes();
 		}
@@ -327,10 +318,7 @@ public sealed class PlaceStore
 	{
 		lock (_gate)
 		{
-			if (_recents.Count == 0)
-			{
-				return;
-			}
+			if (_recents.Count == 0) return;
 
 			_recents.Clear();
 
@@ -358,10 +346,7 @@ public sealed class PlaceStore
 
 			bool exists = _favourites.Any(p => KeyOf(p) == key);
 
-			if (exists == isFavourite)
-			{
-				return;
-			}
+			if (exists == isFavourite) return;
 
 			if (isFavourite)
 			{
@@ -474,10 +459,7 @@ public sealed class PlaceStore
 	{
 		string? name = StoredJson.String(element, "Name");
 
-		if (string.IsNullOrWhiteSpace(name))
-		{
-			return null;
-		}
+		if (string.IsNullOrWhiteSpace(name)) return null;
 
 		return new Entry(StoredJson.String(element, "Id"), name, StoredJson.String(element, "Place"),
 			StoredJson.Number(element, "Latitude"), StoredJson.Number(element, "Longitude"),
@@ -580,10 +562,7 @@ public sealed class PlaceStore
 			{
 				string? text = _store.Get(candidate);
 
-				if (string.IsNullOrWhiteSpace(text))
-				{
-					continue;
-				}
+				if (string.IsNullOrWhiteSpace(text)) continue;
 
 				StoredRead<T> read = StoredJson.Read(text, parse);
 
@@ -601,10 +580,7 @@ public sealed class PlaceStore
 						$"PlaceStore '{candidate}': {read.Dropped} unreadable entries skipped");
 				}
 
-				if (read.Items.Count > 0 || candidate == key)
-				{
-					return [.. read.Items];
-				}
+				if (read.Items.Count > 0 || candidate == key) return [.. read.Items];
 			}
 			catch (Exception ex)
 			{

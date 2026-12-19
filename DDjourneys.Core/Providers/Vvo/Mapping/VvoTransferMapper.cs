@@ -14,17 +14,11 @@ public static class VvoTransferMapper
 	{
 		string? type = route.Mot?.Type;
 
-		if (string.Equals(type, "StayForConnection", StringComparison.OrdinalIgnoreCase))
-		{
-			return true;
-		}
+		if (string.Equals(type, "StayForConnection", StringComparison.OrdinalIgnoreCase)) return true;
 
 		// A Footpath without regular stops is a transfer instruction.
 		// It is represented by JourneyTransfer rather than JourneyLeg.
-		if (string.Equals(type, "Footpath", StringComparison.OrdinalIgnoreCase))
-		{
-			return true;
-		}
+		if (string.Equals(type, "Footpath", StringComparison.OrdinalIgnoreCase)) return true;
 
 		// Mobility instructions describe accessibility movement
 		// inside a transfer, not passenger transport.
@@ -114,10 +108,7 @@ public static class VvoTransferMapper
 	{
 		string? type = route.Mot?.Type;
 
-		if (string.Equals(type, "Footpath", StringComparison.OrdinalIgnoreCase))
-		{
-			return TransferKind.Walk;
-		}
+		if (string.Equals(type, "Footpath", StringComparison.OrdinalIgnoreCase)) return TransferKind.Walk;
 
 		if (type?.StartsWith("Mobility", StringComparison.OrdinalIgnoreCase) == true)
 		{

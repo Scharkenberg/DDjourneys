@@ -18,10 +18,7 @@ public static class WindowPlacement
 
 	public static void Attach(Window window)
 	{
-		if (DeviceInfo.Idiom != DeviceIdiom.Desktop)
-		{
-			return;
-		}
+		if (DeviceInfo.Idiom != DeviceIdiom.Desktop) return;
 
 		window.MinimumWidth = MinWidth;
 		window.MinimumHeight = MinHeight;
@@ -46,10 +43,7 @@ public static class WindowPlacement
 	{
 		IDispatcherTimer? timer = window.Dispatcher?.CreateTimer();
 
-		if (timer is null)
-		{
-			return null;
-		}
+		if (timer is null) return null;
 
 		timer.Interval = TimeSpan.FromMilliseconds(600);
 		timer.IsRepeating = false;

@@ -75,10 +75,7 @@ public static class FollowedRides
 	{
 		lock (CacheGate)
 		{
-			if (RidesByPlan.TryGetValue(planId, out IReadOnlyList<FollowedRide>? cached))
-			{
-				return cached;
-			}
+			if (RidesByPlan.TryGetValue(planId, out IReadOnlyList<FollowedRide>? cached)) return cached;
 		}
 
 		IReadOnlyList<FollowedRide> rides = ParseRides(planId);
@@ -95,10 +92,7 @@ public static class FollowedRides
 	{
 		try
 		{
-			if (Store.Get(planId) is not JsonArray rides)
-			{
-				return [];
-			}
+			if (Store.Get(planId) is not JsonArray rides) return [];
 
 			List<FollowedRide> result = [];
 

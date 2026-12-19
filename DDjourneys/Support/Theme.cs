@@ -59,10 +59,7 @@ public static class Theme
 	/// <summary>Follows <see cref="Changed"/> while <paramref name="on"/>: one subscription at most, however often it is asked.</summary>
 	public static void Follow(EventHandler handler, ref bool following, bool on)
 	{
-		if (following == on)
-		{
-			return;
-		}
+		if (following == on) return;
 
 		if (on)
 		{
@@ -165,10 +162,7 @@ public static class Theme
 		return ChangeAsync(
 			() =>
 			{
-				if (value == Mode)
-				{
-					return false;
-				}
+				if (value == Mode) return false;
 
 				Mode = value;
 				_settings?.ThemeMode = value;
@@ -184,10 +178,7 @@ public static class Theme
 		return ChangeAsync(
 			() =>
 			{
-				if (value == ColorId)
-				{
-					return false;
-				}
+				if (value == ColorId) return false;
 
 				ColorId = value;
 				_settings?.ThemeColor = value;
@@ -200,10 +191,7 @@ public static class Theme
 		ChangeAsync(
 			() =>
 			{
-				if (pureBlack == PureBlack)
-				{
-					return false;
-				}
+				if (pureBlack == PureBlack) return false;
 
 				PureBlack = pureBlack;
 				_settings?.ThemePureBlack = pureBlack;
@@ -243,10 +231,7 @@ public static class Theme
 		return ChangeAsync(
 			() =>
 			{
-				if (value == Font)
-				{
-					return false;
-				}
+				if (value == Font) return false;
 
 				Font = value;
 				_settings?.FontFace = value;
@@ -264,10 +249,7 @@ public static class Theme
 		return ChangeAsync(
 			() =>
 			{
-				if (value == TextSize)
-				{
-					return false;
-				}
+				if (value == TextSize) return false;
 
 				TextSize = value;
 				_settings?.TextSize = value;
@@ -321,10 +303,7 @@ public static class Theme
 	{
 		Track(root);
 
-		if (Stamps.TryGetValue(root, out StampBox? box) && box.Version == _version)
-		{
-			return;
-		}
+		if (Stamps.TryGetValue(root, out StampBox? box) && box.Version == _version) return;
 
 		Stamps.Remove(root);
 		Stamps.Add(root, new StampBox(_version));
@@ -349,19 +328,13 @@ public static class Theme
 		string[] keys = [.. ChangedKeys];
 		ChangedKeys.Clear();
 
-		if (keys.Length == 0)
-		{
-			return;
-		}
+		if (keys.Length == 0) return;
 
 		List<VisualElement> roots = [];
 
 		foreach (Window window in _app.Windows)
 		{
-			if (window.Page is not { } root)
-			{
-				continue;
-			}
+			if (window.Page is not { } root) continue;
 
 			roots.Add(root);
 
@@ -413,10 +386,7 @@ public static class Theme
 	/// </summary>
 	private static int Repaint(Element element, HashSet<Element> visited)
 	{
-		if (!visited.Add(element))
-		{
-			return 0;
-		}
+		if (!visited.Add(element)) return 0;
 
 		int repaired = 0;
 
@@ -473,10 +443,7 @@ public static class Theme
 
 	private static void Retire(string key, object? old)
 	{
-		if (Normalize(old) is not { } value)
-		{
-			return;
-		}
+		if (Normalize(old) is not { } value) return;
 
 		if (!Retired.TryGetValue(key, out HashSet<object>? set))
 		{
@@ -519,10 +486,7 @@ public static class Theme
 	/// </summary>
 	private static void Announce(VisualElement root, IEnumerable<string> keys)
 	{
-		if (Current.Count == 0)
-		{
-			return;
-		}
+		if (Current.Count == 0) return;
 
 		try
 		{
@@ -564,10 +528,7 @@ public static class Theme
 	/// </summary>
 	private static bool SunIsDark()
 	{
-		if (SunCenter?.Invoke() is not { } center)
-		{
-			return _app?.PlatformAppTheme == AppTheme.Dark;
-		}
+		if (SunCenter?.Invoke() is not { } center) return _app?.PlatformAppTheme == AppTheme.Dark;
 
 		return !SunTimes.IsDaylight(center.Latitude, center.Longitude, DateTimeOffset.Now, TwilightOffset);
 	}
@@ -671,10 +632,7 @@ public static class Theme
 
 	private static void Apply()
 	{
-		if (_app is null || _applying)
-		{
-			return;
-		}
+		if (_app is null || _applying) return;
 
 		_applying = true;
 
@@ -763,10 +721,7 @@ public static class Theme
 			bool darkChanged = IsDark != dark;
 			IsDark = dark;
 
-			if (!changed && !darkChanged)
-			{
-				return;
-			}
+			if (!changed && !darkChanged) return;
 
 			_version++;
 
@@ -829,10 +784,7 @@ public static class Theme
 
 	private static bool SetText(ResourceDictionary resources, string key, string value)
 	{
-		if (Current.TryGetValue(key, out object? old) && old is string text && text == value)
-		{
-			return false;
-		}
+		if (Current.TryGetValue(key, out object? old) && old is string text && text == value) return false;
 
 		Retire(key, old);
 		Current[key] = value;

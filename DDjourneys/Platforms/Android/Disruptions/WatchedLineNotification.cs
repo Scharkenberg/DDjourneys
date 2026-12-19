@@ -28,10 +28,7 @@ internal static class WatchedLineNotification
 	/// <summary>Creates the channel (idempotent, beside the tracking channels of the live notification).</summary>
 	public static void EnsureChannel()
 	{
-		if (!OperatingSystem.IsAndroidVersionAtLeast(26) || Manager is not { } manager)
-		{
-			return;
-		}
+		if (!OperatingSystem.IsAndroidVersionAtLeast(26) || Manager is not { } manager) return;
 
 		manager.CreateNotificationChannel(
 			new NotificationChannel(ChannelId,

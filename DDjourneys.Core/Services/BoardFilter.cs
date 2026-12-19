@@ -27,10 +27,7 @@ public static class BoardFilter
 	{
 		HashSet<string>? picked = lines is { Count: > 0 } ? [.. lines.Select(LineKey)] : null;
 
-		if (picked is null && showCancelled)
-		{
-			return board;
-		}
+		if (picked is null && showCancelled) return board;
 
 		return
 			(List<Departure>)

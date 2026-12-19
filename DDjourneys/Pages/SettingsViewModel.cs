@@ -176,10 +176,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 	private async Task DownloadCityTilesAsync()
 	{
-		if (CityTilesDownloading)
-		{
-			return;
-		}
+		if (CityTilesDownloading) return;
 
 		CityTilesDownloading = true;
 		CityTilesProgress = 0;
@@ -637,10 +634,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 	private void SelectLanguage(string? languageCode)
 	{
-		if (string.IsNullOrWhiteSpace(languageCode))
-		{
-			return;
-		}
+		if (string.IsNullOrWhiteSpace(languageCode)) return;
 
 		try
 		{

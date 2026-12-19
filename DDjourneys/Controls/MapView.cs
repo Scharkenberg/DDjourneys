@@ -392,10 +392,7 @@ public sealed partial class MapView : ContentView
 	/// <summary>The chin moved this far down since the drag began (negative: up).</summary>
 	private void MoveHeightDrag(double distance)
 	{
-		if (!_draggingHeight)
-		{
-			return;
-		}
+		if (!_draggingHeight) return;
 
 		HeightRequest = Math.Clamp(_pressHeight + distance, MinHeight, HeightCeiling());
 	}
@@ -403,10 +400,7 @@ public sealed partial class MapView : ContentView
 	/// <summary>The chin drag ended: the height the user chose stays for the next time.</summary>
 	private void EndHeightDrag()
 	{
-		if (!_draggingHeight)
-		{
-			return;
-		}
+		if (!_draggingHeight) return;
 
 		_draggingHeight = false;
 
@@ -492,10 +486,7 @@ public sealed partial class MapView : ContentView
 	private void OnNativeMessage(Platforms.Android.NativeMapView sender, string message)
 	{
 		// A native map that was replaced may still say something.
-		if (!ReferenceEquals(sender, _native))
-		{
-			return;
-		}
+		if (!ReferenceEquals(sender, _native)) return;
 
 		// The first frame the native map rendered: the device runs it, the start can no longer end the app.
 		if (message == "drawn")
@@ -731,10 +722,7 @@ public sealed partial class MapView : ContentView
 
 				ApplyAvailability();
 
-				if (!_pageReady || !_ready || !keyChanged)
-				{
-					return;
-				}
+				if (!_pageReady || !_ready || !keyChanged) return;
 
 				// A different key: the map draws the basemap again with it (or without one: the key-less style).
 				_sentKey = key;
@@ -885,10 +873,7 @@ public sealed partial class MapView : ContentView
 			WebBridge.PaintBackground(_web);
 		}
 
-		if (!_ready)
-		{
-			return;
-		}
+		if (!_ready) return;
 
 		try
 		{
@@ -946,10 +931,7 @@ public sealed partial class MapView : ContentView
 
 	private async Task PushLayerAsync(string id)
 	{
-		if (!_ready || !_layers.TryGetValue(id, out MapScene? layer))
-		{
-			return;
-		}
+		if (!_ready || !_layers.TryGetValue(id, out MapScene? layer)) return;
 
 		await CallAsync("layer", id, layer.ToJson(Theme.IsDark, MapScenes.Resolve));
 	}
@@ -966,10 +948,7 @@ public sealed partial class MapView : ContentView
 
 	private async Task PushModeAsync()
 	{
-		if (!_ready || _mode is not { } mode)
-		{
-			return;
-		}
+		if (!_ready || _mode is not { } mode) return;
 
 		string center =
 			mode.Latitude is { } lat && mode.Longitude is { } lon
@@ -987,10 +966,7 @@ public sealed partial class MapView : ContentView
 
 	private async Task PushSceneAsync()
 	{
-		if (!_ready || _scene is not { } scene)
-		{
-			return;
-		}
+		if (!_ready || _scene is not { } scene) return;
 
 		await CallAsync("set", scene.ToJson(Theme.IsDark, MapScenes.Resolve));
 	}
@@ -1031,10 +1007,7 @@ public sealed partial class MapView : ContentView
 	// the page cannot pan it away while the height follows the pointer.
 	private void AttachChin(Microsoft.UI.Xaml.UIElement? view)
 	{
-		if (ReferenceEquals(view, _chinView))
-		{
-			return;
-		}
+		if (ReferenceEquals(view, _chinView)) return;
 
 		if (_chinView is not null)
 		{
@@ -1046,10 +1019,7 @@ public sealed partial class MapView : ContentView
 
 		_chinView = view;
 
-		if (view is null)
-		{
-			return;
-		}
+		if (view is null) return;
 
 		view.PointerPressed += OnChinPressed;
 		view.PointerMoved += OnChinMoved;
@@ -1080,10 +1050,7 @@ public sealed partial class MapView : ContentView
 
 	private void OnChinMoved(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
 	{
-		if (_chinView is null || !_draggingHeight)
-		{
-			return;
-		}
+		if (_chinView is null || !_draggingHeight) return;
 
 		e.Handled = true;
 
@@ -1092,10 +1059,7 @@ public sealed partial class MapView : ContentView
 
 	private void OnChinReleased(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
 	{
-		if (_chinView is not { } view || !_draggingHeight)
-		{
-			return;
-		}
+		if (_chinView is not { } view || !_draggingHeight) return;
 
 		e.Handled = true;
 
@@ -1125,10 +1089,7 @@ public sealed partial class MapView : ContentView
 
 		public bool OnTouch(Android.Views.View? view, Android.Views.MotionEvent? motion)
 		{
-			if (view is null || motion is null || !_map.ResizableByGrip)
-			{
-				return false;
-			}
+			if (view is null || motion is null || !_map.ResizableByGrip) return false;
 
 			switch (motion.ActionMasked)
 			{

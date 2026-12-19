@@ -239,10 +239,7 @@ public sealed class ApiClient : IDisposable
 	private static void LogExchange(string method, string requestUri, string? requestBody,
 		HttpResponseMessage response, string responseBody, long started, int attempt)
 	{
-		if (!DiagnosticLog.Enabled)
-		{
-			return;
-		}
+		if (!DiagnosticLog.Enabled) return;
 
 		DiagnosticLog.Write(
 			$"[HTTP] {method} {requestUri} attempt {attempt} -> {(int)response.StatusCode} in {Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms");
@@ -292,10 +289,7 @@ public sealed class ApiClient : IDisposable
 
 	private static void EnsureSuccess(HttpResponseMessage response, string responseBody)
 	{
-		if (response.IsSuccessStatusCode)
-		{
-			return;
-		}
+		if (response.IsSuccessStatusCode) return;
 
 		int statusCode = (int)response.StatusCode;
 
@@ -316,15 +310,9 @@ public sealed class ApiClient : IDisposable
 	/// <summary>Retry-After comes either as seconds or as an absolute date.</summary>
 	private static TimeSpan? ReadRetryAfter(HttpResponseMessage response)
 	{
-		if (response.Headers.RetryAfter is not { } header)
-		{
-			return null;
-		}
+		if (response.Headers.RetryAfter is not { } header) return null;
 
-		if (header.Delta is { } delta)
-		{
-			return delta;
-		}
+		if (header.Delta is { } delta) return delta;
 
 		return header.Date is { } date ? date - DateTimeOffset.UtcNow : null;
 	}

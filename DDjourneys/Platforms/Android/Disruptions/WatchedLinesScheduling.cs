@@ -23,10 +23,7 @@ internal static class WatchedLinesScheduling
 	/// <summary>Subscribes to the watch list (the Support hook, once per process) and syncs right away.</summary>
 	public static void Attach()
 	{
-		if (_attached)
-		{
-			return;
-		}
+		if (_attached) return;
 
 		_attached = true;
 

@@ -18,10 +18,7 @@ internal static class SystemBars
 {
 	public static void Apply(Activity? activity, bool isDark)
 	{
-		if (activity?.Window is null)
-		{
-			return;
-		}
+		if (activity?.Window is null) return;
 
 		if (MainThread.IsMainThread)
 		{
@@ -35,10 +32,7 @@ internal static class SystemBars
 
 	private static void ApplyNow(Activity activity, bool isDark)
 	{
-		if (activity.Window is not { } window)
-		{
-			return;
-		}
+		if (activity.Window is not { } window) return;
 
 		Color color = Support.Theme.BarColor;
 		global::Android.Graphics.Color native = color.ToPlatform();

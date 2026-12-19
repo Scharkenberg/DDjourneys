@@ -162,10 +162,7 @@ public sealed class MapScene
 			{
 				var points = line.Points.Where(point => IsValid(point.Latitude, point.Longitude)).ToArray();
 
-				if (points.Length < 2)
-				{
-					continue;
-				}
+				if (points.Length < 2) continue;
 
 				writer.WriteStartObject();
 				writer.WriteString("color", color is null ? line.Color : color(line.Color));
@@ -197,10 +194,7 @@ public sealed class MapScene
 					polygon.Points.Where(point => IsValid(point.Latitude, point.Longitude)).ToArray();
 
 				// Fewer than three distinct points draw nothing.
-				if (points.Distinct().Count() < 3)
-				{
-					continue;
-				}
+				if (points.Distinct().Count() < 3) continue;
 
 				writer.WriteStartObject();
 				writer.WriteString("color", color is null ? polygon.Color : color(polygon.Color));

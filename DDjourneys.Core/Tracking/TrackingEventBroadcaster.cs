@@ -19,10 +19,7 @@ public sealed class TrackingEventBroadcaster<T> : IDisposable
 
 		lock (_gate)
 		{
-			if (_disposed)
-			{
-				return;
-			}
+			if (_disposed) return;
 
 			snapshot = [.. _subscribers];
 		}
@@ -85,10 +82,7 @@ public sealed class TrackingEventBroadcaster<T> : IDisposable
 
 		lock (_gate)
 		{
-			if (_disposed)
-			{
-				return;
-			}
+			if (_disposed) return;
 
 			_disposed = true;
 			snapshot = [.. _subscribers];

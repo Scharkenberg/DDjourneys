@@ -76,10 +76,7 @@ public sealed class JourneyService
 	{
 		int missing = Math.Max(1, query.MaxResults) - shown.Count;
 
-		if (missing <= 0 || shown.Count == 0)
-		{
-			return [];
-		}
+		if (missing <= 0 || shown.Count == 0) return [];
 
 		// The same path as earlier/later: the provider's own continuation first (VVO tr/prevnext, one round
 		// trip for the next journeys of the session), time windows only for what it does not bring.
@@ -202,10 +199,7 @@ public sealed class JourneyService
 				await JourneyWindow.PageAsync((next, token) => SearchWithFeederAsync(provider, next, token),
 					query, shown, previous, count, cancellationToken).ConfigureAwait(false);
 
-			if (page.Journeys.Count > 0)
-			{
-				return JourneyResult.Success(page.Journeys);
-			}
+			if (page.Journeys.Count > 0) return JourneyResult.Success(page.Journeys);
 
 			outcomes.Add(page.Failure ?? JourneyResult.Success([]));
 		}
@@ -226,10 +220,7 @@ public sealed class JourneyService
 			Providers.FirstOrDefault(
 				candidate => IsSuitable(candidate, journey) && IsSuitable(candidate, query.From, query.To));
 
-		if (issuer is null)
-		{
-			return JourneyResult.NotSuitable("no_leg_alternatives");
-		}
+		if (issuer is null) return JourneyResult.NotSuitable("no_leg_alternatives");
 
 		JourneyResult? native = null;
 
@@ -265,10 +256,7 @@ public sealed class JourneyService
 				.ComposeAsync(issuer.SearchAsync, query, journey, legIndex, previous, cancellationToken)
 				.ConfigureAwait(false);
 
-		if (composed is not null)
-		{
-			return JourneyResult.Success([composed]);
-		}
+		if (composed is not null) return JourneyResult.Success([composed]);
 
 		return native is { Outcome: JourneyOutcome.Failed } ? native : JourneyResult.Success([]);
 	}
@@ -379,10 +367,7 @@ public sealed class JourneyService
 					Journey[] passing = [.. direct.Journeys.Where(journey => ViaRouting.Passes(journey, via)
 							&& ViaRouting.KeepsDwell(journey, via, query.Routing.ViaMinutes))];
 
-			if (passing.Length > 0)
-			{
-				return JourneyResult.Success(passing, direct.Notices);
-			}
+			if (passing.Length > 0) return JourneyResult.Success(passing, direct.Notices);
 
 			DiagnosticLog.Write($"[Via] {direct.Journeys.Count} journey(s) came back, none passes {via.Name}; building them from two searches");
 		}
@@ -399,10 +384,7 @@ public sealed class JourneyService
 		{
 			Journey[] waiting = [.. built.Where(journey => ViaRouting.KeepsDwell(journey, via, query.Routing.ViaMinutes))];
 
-			if (waiting.Length > 0)
-			{
-				return JourneyResult.Success(waiting);
-			}
+			if (waiting.Length > 0) return JourneyResult.Success(waiting);
 		}
 
 		// Nothing either way: what the provider said about the stop-over is the answer (a failure stays a failure).

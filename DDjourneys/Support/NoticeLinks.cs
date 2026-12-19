@@ -165,10 +165,7 @@ public static class NoticeLinks
 	{
 		string name = (fileName ?? path).Trim('"').ToLowerInvariant();
 
-		if (name.EndsWith(".pdf", StringComparison.Ordinal))
-		{
-			return NoticeLinkKind.Pdf;
-		}
+		if (name.EndsWith(".pdf", StringComparison.Ordinal)) return NoticeLinkKind.Pdf;
 
 		return name.EndsWith(".png", StringComparison.Ordinal)
 			|| name.EndsWith(".jpg", StringComparison.Ordinal)
@@ -184,10 +181,7 @@ public static class NoticeLinks
 		static bool Starts(byte[] data, params ReadOnlySpan<byte> prefix) =>
 			data.Length >= prefix.Length && data.AsSpan(0, prefix.Length).SequenceEqual(prefix);
 
-		if (Starts(bytes, "%PDF-"u8))
-		{
-			return NoticeLinkKind.Pdf;
-		}
+		if (Starts(bytes, "%PDF-"u8)) return NoticeLinkKind.Pdf;
 
 		if (Starts(bytes, 0x89, 0x50, 0x4E, 0x47)
 			|| Starts(bytes, 0xFF, 0xD8, 0xFF)

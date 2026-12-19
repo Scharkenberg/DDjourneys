@@ -15,10 +15,7 @@ public static class AppVisibility
 
 	public static void Set(bool shown)
 	{
-		if (IsShown == shown)
-		{
-			return;
-		}
+		if (IsShown == shown) return;
 
 		IsShown = shown;
 		Changed?.Invoke(null, EventArgs.Empty);

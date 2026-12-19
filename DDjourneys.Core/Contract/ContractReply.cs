@@ -101,10 +101,7 @@ public sealed class ContractReply
 	{
 		Uri? target = IsSuccess ? callbacks.Success : callbacks.Error;
 
-		if (target is null)
-		{
-			return null;
-		}
+		if (target is null) return null;
 
 		string built = Append(target.OriginalString, Pairs());
 

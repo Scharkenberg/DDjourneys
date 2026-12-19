@@ -84,10 +84,7 @@ public static class PlanAddress
 
 		string path = uri.AbsolutePath;
 
-		if (!path.StartsWith(Prefix, StringComparison.Ordinal))
-		{
-			return false;
-		}
+		if (!path.StartsWith(Prefix, StringComparison.Ordinal)) return false;
 
 		string[] parts = path[Prefix.Length..].Split('/');
 
@@ -123,10 +120,7 @@ public static class PlanAddress
 
 		int at = query.IndexOf(Name, StringComparison.Ordinal);
 
-		if (at < 0)
-		{
-			return 1;
-		}
+		if (at < 0) return 1;
 
 		int end = query.IndexOf('&', at);
 		string value = end < 0 ? query[(at + Name.Length)..] : query[(at + Name.Length)..end];

@@ -23,10 +23,7 @@ internal sealed class WatchedLinesWorker(Context context,
 {
 	public override WorkResult DoWork()
 	{
-		if (IsStopped)
-		{
-			return WorkResult.InvokeSuccess()!;
-		}
+		if (IsStopped) return WorkResult.InvokeSuccess()!;
 
 		try
 		{
@@ -89,10 +86,7 @@ internal sealed class WatchedLinesWorker(Context context,
 			}
 		}
 
-		if (changedLines.Count == 0)
-		{
-			return;
-		}
+		if (changedLines.Count == 0) return;
 
 		WatchedLineNotification.Show(
 			changedLines.Count == 1

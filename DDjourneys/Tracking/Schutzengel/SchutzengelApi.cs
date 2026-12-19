@@ -60,19 +60,13 @@ internal sealed class SchutzengelApi
 	/// <summary>Uses a stored token if there is one; creates an anonymous account otherwise.</summary>
 	public async Task EnsureAuthenticatedAsync(CancellationToken cancellationToken)
 	{
-		if (!string.IsNullOrWhiteSpace(_token))
-		{
-			return;
-		}
+		if (!string.IsNullOrWhiteSpace(_token)) return;
 
 		await AuthenticationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
 
 		try
 		{
-			if (!string.IsNullOrWhiteSpace(_token))
-			{
-				return;
-			}
+			if (!string.IsNullOrWhiteSpace(_token)) return;
 
 			string? stored = await _loadToken(cancellationToken).ConfigureAwait(false);
 
@@ -99,17 +93,11 @@ internal sealed class SchutzengelApi
 	/// <summary>True if a token is already known locally. Never creates an account.</summary>
 	public async Task<bool> HasAccountAsync(CancellationToken cancellationToken)
 	{
-		if (!string.IsNullOrWhiteSpace(_token))
-		{
-			return true;
-		}
+		if (!string.IsNullOrWhiteSpace(_token)) return true;
 
 		string? stored = await _loadToken(cancellationToken).ConfigureAwait(false);
 
-		if (string.IsNullOrWhiteSpace(stored))
-		{
-			return false;
-		}
+		if (string.IsNullOrWhiteSpace(stored)) return false;
 
 		_token = stored.Trim();
 		return true;
@@ -335,10 +323,7 @@ internal sealed class SchutzengelApi
 	{
 		string trimmed = body.Trim();
 
-		if (trimmed.Length == 0)
-		{
-			return JsonDocument.Parse("{}");
-		}
+		if (trimmed.Length == 0) return JsonDocument.Parse("{}");
 
 		// An HTML or plain-text page (error answers) is no JSON: wrapped as a string at once, not parsed and caught.
 		if (trimmed[0] is not ('{' or '[' or '"' or '-' or (>= '0' and <= '9') or 't' or 'f' or 'n'))
@@ -471,10 +456,7 @@ internal sealed class SchutzengelApi
 		const int Limit = 1500;
 
 		// Built only while logging is on (a body copy per request otherwise).
-		if (!DiagnosticLog.Enabled)
-		{
-			return;
-		}
+		if (!DiagnosticLog.Enabled) return;
 
 		string preview =
 			body is null ? "-" : body.Length <= Limit

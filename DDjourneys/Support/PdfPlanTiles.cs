@@ -91,10 +91,7 @@ public sealed partial class PdfPlanTiles : IPlanTiles
 
 	public async Task<Stream?> OpenTileAsync(PlanTile tile, CancellationToken cancellationToken)
 	{
-		if (tile.Level < 0 || tile.Level >= Levels.Length || tile.X < 0 || tile.Y < 0)
-		{
-			return null;
-		}
+		if (tile.Level < 0 || tile.Level >= Levels.Length || tile.X < 0 || tile.Y < 0) return null;
 
 		string file = Path.Combine(_directory, $"{tile.Level}_{tile.X}_{tile.Y}@{tile.Ratio}.png");
 
@@ -102,10 +99,7 @@ public sealed partial class PdfPlanTiles : IPlanTiles
 
 		try
 		{
-			if (File.Exists(file))
-			{
-				return File.OpenRead(file);
-			}
+			if (File.Exists(file)) return File.OpenRead(file);
 
 			// One drawing per tile, however often the page asks for it.
 			byte[]? png = await _running
@@ -161,10 +155,7 @@ public sealed partial class PdfPlanTiles : IPlanTiles
 	/// </summary>
 	private void StartPrefetch(int ratio)
 	{
-		if (Interlocked.Exchange(ref _prefetching, 1) != 0)
-		{
-			return;
-		}
+		if (Interlocked.Exchange(ref _prefetching, 1) != 0) return;
 
 		_ = Task.Run(() => PrefetchAsync(ratio));
 	}
@@ -176,10 +167,7 @@ public sealed partial class PdfPlanTiles : IPlanTiles
 		try
 		{
 			// What is on screen first.
-			if (!await Quietly.DelayAsync(TimeSpan.FromSeconds(2), _life.Token).ConfigureAwait(false))
-			{
-				return;
-			}
+			if (!await Quietly.DelayAsync(TimeSpan.FromSeconds(2), _life.Token).ConfigureAwait(false)) return;
 
 			for (int level = 0; level <= deepest; level++)
 			{
@@ -192,18 +180,12 @@ public sealed partial class PdfPlanTiles : IPlanTiles
 				{
 					for (int x = 0; x < columns; x++)
 					{
-						if (_life.Token.IsCancellationRequested)
-						{
-							return;
-						}
+						if (_life.Token.IsCancellationRequested) return;
 
 						var tile = new PlanTile(level, x, y, ratio);
 						string file = Path.Combine(_directory, $"{level}_{x}_{y}@{ratio}.png");
 
-						if (File.Exists(file))
-						{
-							continue;
-						}
+						if (File.Exists(file)) continue;
 
 						await _running
 							.GetOrAdd(file, path => new Lazy<Task<byte[]?>>(() => DrawAsync(tile, path, low: true)))
@@ -248,10 +230,7 @@ public sealed partial class PdfPlanTiles : IPlanTiles
 				_waiting.AddFirst(job);
 			}
 
-			if (_working)
-			{
-				return;
-			}
+			if (_working) return;
 
 			_working = true;
 		}
@@ -308,10 +287,7 @@ public sealed partial class PdfPlanTiles : IPlanTiles
 		double x1 = Math.Min(x0 + size, levelWidth);
 		double y1 = Math.Min(y0 + size, levelHeight);
 
-		if (x1 <= x0 || y1 <= y0)
-		{
-			return null;
-		}
+		if (x1 <= x0 || y1 <= y0) return null;
 
 		int full = size * tile.Ratio;
 		int pixelWidth = Math.Max(1, (int)Math.Round((x1 - x0) * tile.Ratio));
@@ -383,10 +359,7 @@ public sealed partial class PdfPlanTiles : IPlanTiles
 
 			foreach (FileInfo file in files.OrderBy(file => file.LastWriteTimeUtc))
 			{
-				if (total <= MaxCacheBytes)
-				{
-					break;
-				}
+				if (total <= MaxCacheBytes) break;
 
 				total -= file.Length;
 				file.Delete();
@@ -404,10 +377,7 @@ public sealed partial class PdfPlanTiles : IPlanTiles
 
 		lock (_gate)
 		{
-			if (_disposed)
-			{
-				return;
-			}
+			if (_disposed) return;
 
 			_disposed = true;
 			waiting = [.. _waiting];

@@ -84,10 +84,7 @@ public static class PointerLight
 
 	private static void Install(View view, LightState state)
 	{
-		if (state.Overlay is not null || state.Blocked)
-		{
-			return;
-		}
+		if (state.Overlay is not null || state.Blocked) return;
 
 		var overlay =
 			new BoxView
@@ -131,10 +128,7 @@ public static class PointerLight
 
 	private static void Shine(View view, LightState state, PointerEventArgs args)
 	{
-		if (!Motion.Enabled)
-		{
-			return;
-		}
+		if (!Motion.Enabled) return;
 
 		long now = Environment.TickCount64;
 
@@ -150,10 +144,7 @@ public static class PointerLight
 		{
 			state.LastTicks = now;
 
-			if (state.Overlay is not { } overlay)
-			{
-				return;
-			}
+			if (state.Overlay is not { } overlay) return;
 
 			Color glow = Theme.IsDark ? Colors.White : Theme.ColorOf("Accent", Colors.White);
 

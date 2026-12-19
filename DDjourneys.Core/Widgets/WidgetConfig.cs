@@ -149,10 +149,7 @@ public sealed record WidgetConfig
 	/// <summary>Reads a stored configuration; null when the text is not one.</summary>
 	public static WidgetConfig? FromJson(string? json)
 	{
-		if (string.IsNullOrWhiteSpace(json))
-		{
-			return null;
-		}
+		if (string.IsNullOrWhiteSpace(json)) return null;
 
 		try
 		{
@@ -160,10 +157,7 @@ public sealed record WidgetConfig
 
 			JsonElement root = document.RootElement;
 
-			if (root.ValueKind != JsonValueKind.Object)
-			{
-				return null;
-			}
+			if (root.ValueKind != JsonValueKind.Object) return null;
 
 			var fallback = new WidgetConfig();
 

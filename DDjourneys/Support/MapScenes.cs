@@ -27,10 +27,7 @@ public static class MapScenes
 	/// <summary>A scene colour as it is drawn now: theme references resolved, plain colours unchanged.</summary>
 	public static string Resolve(string color)
 	{
-		if (color.Length < 2 || color[0] != '@')
-		{
-			return color;
-		}
+		if (color.Length < 2 || color[0] != '@') return color;
 
 		int bar = color.IndexOf('|', StringComparison.Ordinal);
 		string key = bar > 1 ? color[1..bar] : color[1..];
@@ -78,10 +75,7 @@ public static class MapScenes
 	public static async Task<bool> OpenAsync(MapScene scene, string title, object? from = null,
 		string? notice = null)
 	{
-		if (scene.IsEmpty)
-		{
-			return false;
-		}
+		if (scene.IsEmpty) return false;
 
 		var parameters =
 			new ShellNavigationQueryParameters { [Routes.MapScene] = scene, [Routes.MapTitle] = title };
@@ -115,19 +109,13 @@ public static class MapScenes
 
 	private static IReadOnlyList<(double Latitude, double Longitude)> LegPoints(JourneyLeg leg)
 	{
-		if (leg.Path.Count >= 2)
-		{
-			return leg.Path;
-		}
+		if (leg.Path.Count >= 2) return leg.Path;
 
 		(double Latitude, double Longitude)[] stops =
 			[.. leg.Stops.Select(stop => Position(stop.Station))
 				.OfType<(double Latitude, double Longitude)>()];
 
-		if (stops.Length >= 2)
-		{
-			return stops;
-		}
+		if (stops.Length >= 2) return stops;
 
 		return
 			(List<(double Latitude, double Longitude)>)
@@ -143,10 +131,7 @@ public static class MapScenes
 		(double Latitude, double Longitude) first,
 		(double Latitude, double Longitude) last)
 	{
-		if (path is not { Count: >= 2 })
-		{
-			return null;
-		}
+		if (path is not { Count: >= 2 }) return null;
 
 		int start = Nearest(path, first);
 		int end = Nearest(path, last);
@@ -291,10 +276,7 @@ public static class MapScenes
 
 		foreach (JourneyTransfer transfer in journey.Transfers)
 		{
-			if (transfer.Path.Count < 2)
-			{
-				continue;
-			}
+			if (transfer.Path.Count < 2) continue;
 
 			lines.Add(new MapLine(transfer.Path, WalkColor, true, 4));
 
@@ -309,18 +291,12 @@ public static class MapScenes
 
 		for (int index = 0; index < journey.Legs.Count - 1; index++)
 		{
-			if (covered[index])
-			{
-				continue;
-			}
+			if (covered[index]) continue;
 
 			Station alight = journey.Legs[index].To;
 			Station board = journey.Legs[index + 1].From;
 
-			if (string.Equals(alight.Id, board.Id, StringComparison.OrdinalIgnoreCase))
-			{
-				continue;
-			}
+			if (string.Equals(alight.Id, board.Id, StringComparison.OrdinalIgnoreCase)) continue;
 
 			if (Position(alight) is { } alightAt && Position(board) is { } boardAt)
 			{

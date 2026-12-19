@@ -80,10 +80,7 @@ public sealed class QrCodeTests
 			{
 				bool dark = y is 0 or 6 || x is 0 or 6 || (y is >= 2 and <= 4 && x is >= 2 and <= 4);
 
-				if (qr.Modules[top + y, left + x] != dark)
-				{
-					return false;
-				}
+				if (qr.Modules[top + y, left + x] != dark) return false;
 			}
 		}
 

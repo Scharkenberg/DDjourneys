@@ -49,10 +49,7 @@ public static class StayInVehicle
 		}
 
 		// The run does not even serve the stop the plan transfers at: no statement.
-		if (at < 0)
-		{
-			return null;
-		}
+		if (at < 0) return null;
 
 		for (int i = at + 1; i < run.Count; i++)
 		{

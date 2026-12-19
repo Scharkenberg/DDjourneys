@@ -17,10 +17,7 @@ public static class PolylineSimplify
 		IReadOnlyList<(double Latitude, double Longitude)> points,
 		double toleranceMeters)
 	{
-		if (points.Count <= 2 || toleranceMeters <= 0)
-		{
-			return points;
-		}
+		if (points.Count <= 2 || toleranceMeters <= 0) return points;
 
 		var keep = new bool[points.Count];
 
@@ -50,10 +47,7 @@ public static class PolylineSimplify
 		{
 			result = Simplify(points, tolerance);
 
-			if (result.Count <= maxPoints || tolerance >= 400)
-			{
-				return result;
-			}
+			if (result.Count <= maxPoints || tolerance >= 400) return result;
 
 			tolerance *= 2;
 		}
@@ -69,10 +63,7 @@ public static class PolylineSimplify
 		int maxPoints = 256,
 		double startToleranceMeters = 25)
 	{
-		if (ring.Count <= 3)
-		{
-			return ring;
-		}
+		if (ring.Count <= 3) return ring;
 
 		bool closed = ring[0].Latitude == ring[^1].Latitude && ring[0].Longitude == ring[^1].Longitude;
 
@@ -91,10 +82,7 @@ public static class PolylineSimplify
 	private static void Mark(IReadOnlyList<(double Latitude, double Longitude)> points, int first, int last,
 		double toleranceSquared, bool[] keep)
 	{
-		if (last - first < 2)
-		{
-			return;
-		}
+		if (last - first < 2) return;
 
 		(double latA, double lonA) = points[first];
 		(double latB, double lonB) = points[last];
@@ -137,10 +125,7 @@ public static class PolylineSimplify
 			}
 		}
 
-		if (furthest < 0)
-		{
-			return;
-		}
+		if (furthest < 0) return;
 
 		keep[furthest] = true;
 

@@ -130,10 +130,7 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 	/// </summary>
 	private void Abandon(CancellationTokenSource cancel)
 	{
-		if (!ReferenceEquals(_load, cancel))
-		{
-			return;
-		}
+		if (!ReferenceEquals(_load, cancel)) return;
 
 		_loaded = false;
 		Busy.IsRunning = false;
@@ -166,10 +163,7 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 
 	private void Switch(Choice choice)
 	{
-		if (choice == _choice && _loaded)
-		{
-			return;
-		}
+		if (choice == _choice && _loaded) return;
 
 		_choice = choice;
 		Preferences.Default.Set(KindPreference, choice.ToString());
@@ -367,15 +361,9 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 
 	private async Task WatchAsync(CancellationTokenSource watch)
 	{
-		if (!await Quietly.DelayAsync(WatchPlan, watch.Token))
-		{
-			return;
-		}
+		if (!await Quietly.DelayAsync(WatchPlan, watch.Token)) return;
 
-		if (!_awaiting || !ReferenceEquals(_await, watch))
-		{
-			return;
-		}
+		if (!_awaiting || !ReferenceEquals(_await, watch)) return;
 
 		DiagnosticLog.Write("[Network map] the view stayed silent; showing the JPG instead");
 
@@ -494,10 +482,7 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 
 	private async void PlanStopTapped(object? sender, string id)
 	{
-		if (_busy || !_pins.TryGetValue(id, out VvoPlanPin? pin))
-		{
-			return;
-		}
+		if (_busy || !_pins.TryGetValue(id, out VvoPlanPin? pin)) return;
 
 		_busy = true;
 
@@ -505,10 +490,7 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 		{
 			StopAction action = await StopActions.AskAsync(this, pin.Title);
 
-			if (action == StopAction.None)
-			{
-				return;
-			}
+			if (action == StopAction.None) return;
 
 			if (await LocationOfAsync(pin) is not { } stop)
 			{
@@ -690,10 +672,7 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 	{
 		string query = VvoZonePlans.Fold(text);
 
-		if (query.Length < 2)
-		{
-			return [];
-		}
+		if (query.Length < 2) return [];
 
 		string[] words = (text ?? string.Empty)
 			.Split([' ', ',', '-', '/'], StringSplitOptions.RemoveEmptyEntries).Select(VvoZonePlans.Fold)
@@ -707,10 +686,7 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 				.Split([' ', ',', '-', '/', '.'], StringSplitOptions.RemoveEmptyEntries)
 				.Select(VvoZonePlans.Fold).ToArray();
 
-			if (name.StartsWith(query, StringComparison.Ordinal))
-			{
-				return 0;
-			}
+			if (name.StartsWith(query, StringComparison.Ordinal)) return 0;
 
 			if (words.All(word => parts.Any(part => part.StartsWith(word, StringComparison.Ordinal))))
 			{
@@ -796,10 +772,7 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 		ToastLabel.Text = text;
 		Toast.IsVisible = true;
 
-		if (sticky)
-		{
-			return;
-		}
+		if (sticky) return;
 
 		if (await Quietly.DelayAsync(ToastTime, cancel.Token))
 		{

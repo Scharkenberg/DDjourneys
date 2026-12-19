@@ -34,10 +34,7 @@ public sealed class DepartureService
 	public async Task<DepartureBoard> GetDeparturesAsync(DepartureQuery query,
 		CancellationToken cancellationToken = default)
 	{
-		if (Provider is not { } provider)
-		{
-			return DepartureBoard.Empty;
-		}
+		if (Provider is not { } provider) return DepartureBoard.Empty;
 
 		DepartureBoard? past = await PastBoardAsync(provider, query, cancellationToken).ConfigureAwait(false);
 
@@ -116,10 +113,7 @@ public sealed class DepartureService
 	/// <summary>"33000013" is the stop "de:14612:13" (Dresden); a DHID stays as it is, a platform part is dropped.</summary>
 	private static string? DhidOf(string? stopId)
 	{
-		if (string.IsNullOrWhiteSpace(stopId))
-		{
-			return null;
-		}
+		if (string.IsNullOrWhiteSpace(stopId)) return null;
 
 		string id = stopId.Trim();
 

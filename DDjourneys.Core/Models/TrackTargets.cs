@@ -24,10 +24,7 @@ public static class TrackTargets
 
 		TrackTarget fromStops = Make(stops);
 
-		if (fromStops.IsUsable)
-		{
-			return fromStops;
-		}
+		if (fromStops.IsUsable) return fromStops;
 
 		TrackTarget fromPath = Make(AlongPath(leg));
 
@@ -67,10 +64,7 @@ public static class TrackTargets
 
 		double total = distances[^1];
 
-		if (total <= 0)
-		{
-			return [];
-		}
+		if (total <= 0) return [];
 
 		List<CoursePoint> course = [with(capacity: path.Length)];
 

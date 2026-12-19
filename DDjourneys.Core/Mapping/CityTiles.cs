@@ -94,10 +94,7 @@ public static class CityTiles
 	/// </summary>
 	public static bool Within(int zoom, int x, int y)
 	{
-		if (zoom is < MinZoom or > MaxZoom)
-		{
-			return false;
-		}
+		if (zoom is < MinZoom or > MaxZoom) return false;
 
 		(int _, int firstX, int lastX, int firstY, int lastY) = Level(zoom);
 

@@ -50,10 +50,7 @@ public static class NearbyBoards
 	public static IReadOnlyList<Departure> Keep(IReadOnlyList<Departure> board, int keep,
 		IReadOnlyList<string>? lines)
 	{
-		if (lines is not { Count: > 0 })
-		{
-			return [.. board.Take(keep)];
-		}
+		if (lines is not { Count: > 0 }) return [.. board.Take(keep)];
 
 		// The board filter's rule: "S 1" and "s1" are the same line.
 		HashSet<string> keys = [.. lines.Select(BoardFilter.LineKey)];
@@ -73,10 +70,7 @@ public static class NearbyBoards
 	{
 		var boards = new IReadOnlyList<Departure>[stops.Count];
 
-		if (stops.Count == 0)
-		{
-			return boards;
-		}
+		if (stops.Count == 0) return boards;
 
 		using var gate = new SemaphoreSlim(AtATime);
 

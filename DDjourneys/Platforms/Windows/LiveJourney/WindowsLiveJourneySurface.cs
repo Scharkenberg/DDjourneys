@@ -59,10 +59,7 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 		{
 			lock (_gate)
 			{
-				if (_disposed)
-				{
-					return;
-				}
+				if (_disposed) return;
 
 				DateTimeOffset now = DateTimeOffset.UtcNow;
 				string key = LayoutKeyOf(content);
@@ -223,10 +220,7 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 	{
 		lock (_gate)
 		{
-			if (_disposed)
-			{
-				return;
-			}
+			if (_disposed) return;
 
 			_disposed = true;
 		}
@@ -369,10 +363,7 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 	{
 		int total = content.Segments.Sum();
 
-		if (total <= 0)
-		{
-			return 0;
-		}
+		if (total <= 0) return 0;
 
 		double position = content.Position;
 
@@ -411,10 +402,7 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 
 	private void EnsureLoopLocked()
 	{
-		if (_loopStarted)
-		{
-			return;
-		}
+		if (_loopStarted) return;
 
 		_loopStarted = true;
 
@@ -445,10 +433,7 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 
 		lock (_gate)
 		{
-			if (_content is null)
-			{
-				return;
-			}
+			if (_content is null) return;
 
 			_live = false;
 			_dismissAt = null;
@@ -496,10 +481,7 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 
 		lock (_gate)
 		{
-			if (_content is not { } content)
-			{
-				return Timeout.InfiniteTimeSpan;
-			}
+			if (_content is not { } content) return Timeout.InfiniteTimeSpan;
 
 			generation = _generation;
 

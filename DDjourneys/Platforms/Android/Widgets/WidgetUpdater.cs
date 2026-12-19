@@ -58,10 +58,7 @@ internal static class WidgetUpdater
 		WidgetConfig? config = WidgetStore.LoadConfig(id);
 		WidgetKind? kind = config?.Kind ?? WidgetNames.KindOf(manager.GetAppWidgetInfo(id)?.Provider?.ClassName);
 
-		if (kind is not { } known)
-		{
-			return;
-		}
+		if (kind is not { } known) return;
 
 		(double width, double height) = Size(context, manager, id);
 
@@ -86,10 +83,7 @@ internal static class WidgetUpdater
 		SemaphoreSlim gate = Gates.GetOrAdd(id, _ => new SemaphoreSlim(1, 1));
 
 		// A second refresh of the same widget while one is running would only repeat the same requests.
-		if (!await gate.WaitAsync(0).ConfigureAwait(false))
-		{
-			return;
-		}
+		if (!await gate.WaitAsync(0).ConfigureAwait(false)) return;
 
 		try
 		{

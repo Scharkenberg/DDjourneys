@@ -48,17 +48,11 @@ public static partial class VvoFareMapper
 		// the observed answer - leaves the fares exactly the two.
 		foreach (VvoTicket ticket in route.Tickets)
 		{
-			if (string.IsNullOrWhiteSpace(ticket.Name) || ParsePrice(ticket.Price) is not { } price)
-			{
-				continue;
-			}
+			if (string.IsNullOrWhiteSpace(ticket.Name) || ParsePrice(ticket.Price) is not { } price) continue;
 
 			FareKind kind = KindOf(ticket.Name);
 
-			if (fares.Any(fare => fare.Kind == kind && fare.Price == price))
-			{
-				continue;
-			}
+			if (fares.Any(fare => fare.Kind == kind && fare.Price == price)) continue;
 
 			fares.Add(
 				new JourneyFare
@@ -87,10 +81,7 @@ public static partial class VvoFareMapper
 	/// <summary>"2,70" or "2.70" (also "2,70 €"): the decimal, or null when there is no usable price.</summary>
 	public static decimal? ParsePrice(string? text)
 	{
-		if (string.IsNullOrWhiteSpace(text))
-		{
-			return null;
-		}
+		if (string.IsNullOrWhiteSpace(text)) return null;
 
 		string number =
 			new string([.. text.Where(character => char.IsAsciiDigit(character) || character is ',' or '.')])
@@ -111,10 +102,7 @@ public static partial class VvoFareMapper
 
 	private static string? CleanZones(string? text)
 	{
-		if (string.IsNullOrWhiteSpace(text))
-		{
-			return null;
-		}
+		if (string.IsNullOrWhiteSpace(text)) return null;
 
 		string[] zones =
 			[.. text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)

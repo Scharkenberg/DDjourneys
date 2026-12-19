@@ -34,10 +34,7 @@ public sealed partial class LiveVehicleLayer(VehicleStreamHub hub) : IDisposable
 	/// <summary>Attach to the stream (again); nothing is cleared - the last positions may still be worth showing.</summary>
 	public void Start()
 	{
-		if (_disposed || _subscription is not null)
-		{
-			return;
-		}
+		if (_disposed || _subscription is not null) return;
 
 		_subscription = _hub.Subscribe();
 		_ = PumpAsync(_subscription);
@@ -83,10 +80,7 @@ public sealed partial class LiveVehicleLayer(VehicleStreamHub hub) : IDisposable
 	/// </summary>
 	public MapScene? Publish(MapViewport? viewport, bool dark)
 	{
-		if (viewport is null || viewport.Zoom < MinZoom)
-		{
-			return null;
-		}
+		if (viewport is null || viewport.Zoom < MinZoom) return null;
 
 		DateTimeOffset now = DateTimeOffset.UtcNow;
 
@@ -99,10 +93,7 @@ public sealed partial class LiveVehicleLayer(VehicleStreamHub hub) : IDisposable
 			}
 		}
 
-		if (!_dirty)
-		{
-			return null;
-		}
+		if (!_dirty) return null;
 
 		_dirty = false;
 
@@ -111,10 +102,7 @@ public sealed partial class LiveVehicleLayer(VehicleStreamHub hub) : IDisposable
 		if (inView.Count == 0)
 		{
 			// Nothing worth showing any more: clear the layer once, then stay quiet.
-			if (_lastSent is null)
-			{
-				return null;
-			}
+			if (_lastSent is null) return null;
 
 			_lastSent = null;
 
@@ -139,10 +127,7 @@ public sealed partial class LiveVehicleLayer(VehicleStreamHub hub) : IDisposable
 
 		int sent = key.ToHashCode();
 
-		if (sent == _lastSent)
-		{
-			return null;
-		}
+		if (sent == _lastSent) return null;
 
 		_lastSent = sent;
 
@@ -162,10 +147,7 @@ public sealed partial class LiveVehicleLayer(VehicleStreamHub hub) : IDisposable
 		// Off the UI thread: the city-wide stream only fills a concurrent table here; the page's tick reads it.
 		await foreach (LiveVehicle vehicle in subscription.Reader.ReadAllAsync().ConfigureAwait(false))
 		{
-			if (_disposed)
-			{
-				return;
-			}
+			if (_disposed) return;
 
 			_latest[vehicle.Key] = vehicle;
 			_dirty = true;

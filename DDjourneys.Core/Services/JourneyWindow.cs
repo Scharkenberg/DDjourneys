@@ -29,10 +29,7 @@ public static class JourneyWindow
 	/// <summary>Planned start: first planned departure, including a walk before the first vehicle.</summary>
 	public static DateTimeOffset? PlannedStart(Journey journey)
 	{
-		if (journey.Legs.Count == 0)
-		{
-			return null;
-		}
+		if (journey.Legs.Count == 0) return null;
 
 		JourneyLeg first = journey.Legs[0];
 
@@ -42,10 +39,7 @@ public static class JourneyWindow
 	/// <summary>Planned end: last planned arrival, including a walk after the last vehicle.</summary>
 	public static DateTimeOffset? PlannedEnd(Journey journey)
 	{
-		if (journey.Legs.Count == 0)
-		{
-			return null;
-		}
+		if (journey.Legs.Count == 0) return null;
 
 		JourneyLeg last = journey.Legs[^1];
 
@@ -121,10 +115,7 @@ public static class JourneyWindow
 		DateTimeOffset? cursor =
 			edge is null ? query.DateTime : previous ? PlannedEnd(edge) : PlannedStart(edge);
 
-		if (boundary is null || cursor is null)
-		{
-			return new PageResult([], null);
-		}
+		if (boundary is null || cursor is null) return new PageResult([], null);
 
 		HashSet<string> seen = [with(StringComparer.Ordinal), .. shown.Select(IdentityOf)];
 		List<Journey> found = [];
@@ -146,10 +137,7 @@ public static class JourneyWindow
 				break;
 			}
 
-			if (result.Journeys.Count == 0)
-			{
-				break;
-			}
+			if (result.Journeys.Count == 0) break;
 
 			foreach (Journey journey in result.Journeys)
 			{
@@ -224,10 +212,7 @@ public static class JourneyWindow
 
 	private static List<Journey> Trim(List<Journey> ordered, JourneySearchMode mode, int wanted)
 	{
-		if (ordered.Count <= wanted)
-		{
-			return ordered;
-		}
+		if (ordered.Count <= wanted) return ordered;
 
 		// Departures: the first ones after the requested time. Arrive by: the last ones before it.
 		return mode == JourneySearchMode.Arrival

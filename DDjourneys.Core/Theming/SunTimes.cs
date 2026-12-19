@@ -21,10 +21,7 @@ public static class SunTimes
 			Math.Cos(ZenithDegrees * Degrees) / (Math.Cos(latRad) * Math.Cos(declination))
 			- Math.Tan(latRad) * Math.Tan(declination);
 
-		if (cosHa is < -1 or > 1)
-		{
-			return (null, null);
-		}
+		if (cosHa is < -1 or > 1) return (null, null);
 
 		double ha = Math.Acos(cosHa) / Degrees;
 		double eqTime = EquationOfTime(date);
@@ -51,10 +48,7 @@ public static class SunTimes
 				return sunset + margin is { } down && down > utc && down < up ? down : up;
 			}
 
-			if (sunset + margin is { } dusk && dusk > utc)
-			{
-				return dusk;
-			}
+			if (sunset + margin is { } dusk && dusk > utc) return dusk;
 		}
 
 		return null;
@@ -69,10 +63,7 @@ public static class SunTimes
 		DateTimeOffset utc = at.ToUniversalTime();
 		(DateTimeOffset? sunrise, DateTimeOffset? sunset) = For(latitude, longitude, DateOnly.FromDateTime(utc.UtcDateTime));
 
-		if (sunrise is { } up && sunset is { } down)
-		{
-			return utc >= up - margin && utc <= down + margin;
-		}
+		if (sunrise is { } up && sunset is { } down) return utc >= up - margin && utc <= down + margin;
 
 		// Polar day or night: the sun is up all day when the declination points at this hemisphere.
 		double declination = Declination(DateOnly.FromDateTime(utc.UtcDateTime));

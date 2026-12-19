@@ -35,22 +35,13 @@ internal static class SchutzengelRawDataTranslator
 			// instruction - also for a ride without stops (an on-demand run), which is no movement for the
 			// service but still has its leg. Counting only the movements paired every later part with the leg
 			// before its own.
-			if (DDjourneys.Core.Providers.Vvo.Mapping.VvoTransferMapper.IsTransfer(partialRoute))
-			{
-				continue;
-			}
+			if (DDjourneys.Core.Providers.Vvo.Mapping.VvoTransferMapper.IsTransfer(partialRoute)) continue;
 
-			if (legIndex >= journey.Legs.Count)
-			{
-				break;
-			}
+			if (legIndex >= journey.Legs.Count) break;
 
 			int ownLegIndex = legIndex++;
 
-			if (!IsMovement(partialRoute))
-			{
-				continue;
-			}
+			if (!IsMovement(partialRoute)) continue;
 
 			movementParts.Add((rawIndex, partialRoute, journey.Legs[ownLegIndex], ownLegIndex));
 		}
@@ -169,10 +160,7 @@ internal static class SchutzengelRawDataTranslator
 
 	private static bool IsRealtimeControlled(VvoPartialRoute route)
 	{
-		if (route.RegularStops.Count == 0)
-		{
-			return false;
-		}
+		if (route.RegularStops.Count == 0) return false;
 
 		VvoStop first = route.RegularStops[0];
 

@@ -55,10 +55,7 @@ public static class StopShare
 	/// </summary>
 	public static string? GeoLink(Location stop)
 	{
-		if (stop is not { Latitude: { }, Longitude: { } })
-		{
-			return null;
-		}
+		if (stop is not { Latitude: { }, Longitude: { } }) return null;
 
 		string name = StopLabel.NameFor(stop.Name, stop.Place);
 		string position =

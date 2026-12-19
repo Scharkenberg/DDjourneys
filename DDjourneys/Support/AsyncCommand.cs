@@ -32,10 +32,7 @@ public sealed partial class AsyncCommand : ICommand
 
 	public async Task ExecuteAsync()
 	{
-		if (!CanExecute(null))
-		{
-			return;
-		}
+		if (!CanExecute(null)) return;
 
 		_running = true;
 		RaiseCanExecuteChanged();
@@ -98,10 +95,7 @@ public sealed partial class AsyncCommand<T> : ICommand
 	// Total try/catch: async void is safe here because nothing can escape.
 	public async void Execute(object? parameter)
 	{
-		if (!CanExecute(parameter) || parameter is not T value)
-		{
-			return;
-		}
+		if (!CanExecute(parameter) || parameter is not T value) return;
 
 		_running = true;
 		RaiseCanExecuteChanged();

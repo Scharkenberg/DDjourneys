@@ -168,10 +168,7 @@ public sealed partial class ResultsViewModel :
 		get;
 		private set
 		{
-			if (field == value)
-			{
-				return;
-			}
+			if (field == value) return;
 
 			field = value;
 
@@ -308,10 +305,7 @@ public sealed partial class ResultsViewModel :
 			// The first answer is shown at once; what is missing up to the wanted count follows below.
 			JourneyResult result = await _journeys.SearchFirstAsync(query, cts.Token);
 
-			if (cts.IsCancellationRequested)
-			{
-				return;
-			}
+			if (cts.IsCancellationRequested) return;
 
 			if (!result.IsSuccessful)
 			{
@@ -443,10 +437,7 @@ public sealed partial class ResultsViewModel :
 			return;
 		}
 
-		if (cts.IsCancellationRequested || more.Count == 0)
-		{
-			return;
-		}
+		if (cts.IsCancellationRequested || more.Count == 0) return;
 
 		bool front = query.SearchMode == JourneySearchMode.Arrival;
 
@@ -497,10 +488,7 @@ public sealed partial class ResultsViewModel :
 	{
 		JourneyQuery? query = _query;
 
-		if (query is null || Items.Count == 0 || IsPaging)
-		{
-			return;
-		}
+		if (query is null || Items.Count == 0 || IsPaging) return;
 
 		Journey[] shown = [.. Items.Select(item => item.Journey)];
 
@@ -515,10 +503,7 @@ public sealed partial class ResultsViewModel :
 			JourneyResult result =
 				await _journeys.PageAsync(query, shown, previous, QueryMaxResults(), cts.Token);
 
-			if (cts.IsCancellationRequested)
-			{
-				return;
-			}
+			if (cts.IsCancellationRequested) return;
 
 			if (!result.IsSuccessful)
 			{
@@ -550,10 +535,7 @@ public sealed partial class ResultsViewModel :
 
 			// Nothing new in that direction: keep what is on screen instead of
 			// replacing the list with an empty one.
-			if (replacement.Count == 0 && skipped == 0)
-			{
-				return;
-			}
+			if (replacement.Count == 0 && skipped == 0) return;
 
 			Items.Clear();
 
@@ -659,10 +641,7 @@ public sealed partial class ResultsViewModel :
 	/// <summary>The bell of a result card: follow or stop following without opening the journey.</summary>
 	private JourneyActions? FollowActions(Journey journey)
 	{
-		if (!_tracker.IsAvailable || !_providers.Supports(ProviderCapabilities.Tracking))
-		{
-			return null;
-		}
+		if (!_tracker.IsAvailable || !_providers.Supports(ProviderCapabilities.Tracking)) return null;
 
 		var actions = new JourneyActions
 		{

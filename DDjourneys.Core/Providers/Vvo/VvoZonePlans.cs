@@ -72,10 +72,7 @@ public static class VvoZonePlans
 		{
 			var reader = new Utf8JsonReader(json);
 
-			if (!reader.Read() || reader.TokenType != JsonTokenType.StartArray)
-			{
-				return pins;
-			}
+			if (!reader.Read() || reader.TokenType != JsonTokenType.StartArray) return pins;
 
 			while (reader.Read() && reader.TokenType == JsonTokenType.String)
 			{
@@ -111,10 +108,7 @@ public static class VvoZonePlans
 	/// </summary>
 	public static string? VvoIdOf(string? stopId)
 	{
-		if (string.IsNullOrWhiteSpace(stopId))
-		{
-			return null;
-		}
+		if (string.IsNullOrWhiteSpace(stopId)) return null;
 
 		string id = stopId.Trim();
 
@@ -137,10 +131,7 @@ public static class VvoZonePlans
 	/// </summary>
 	public static string Fold(string? text)
 	{
-		if (string.IsNullOrWhiteSpace(text))
-		{
-			return string.Empty;
-		}
+		if (string.IsNullOrWhiteSpace(text)) return string.Empty;
 
 		string lower = text.ToLowerInvariant().Replace("ä", "ae", StringComparison.Ordinal)
 			.Replace("ö", "oe", StringComparison.Ordinal).Replace("ü", "ue", StringComparison.Ordinal)

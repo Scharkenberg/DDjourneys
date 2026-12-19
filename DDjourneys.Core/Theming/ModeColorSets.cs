@@ -150,10 +150,7 @@ public static class ColourVisionMath
 				_ => null
 			};
 
-		if (m is null)
-		{
-			return (color.R / 255.0, color.G / 255.0, color.B / 255.0);
-		}
+		if (m is null) return (color.R / 255.0, color.G / 255.0, color.B / 255.0);
 
 		double r = Linear(color.R / 255.0), g = Linear(color.G / 255.0), b = Linear(color.B / 255.0);
 

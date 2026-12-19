@@ -26,10 +26,7 @@ public sealed class DresdenOpenDataProvider(ApiClient apiClient) : IOpenDataProv
 	public async Task<IReadOnlyList<StopAccessibility>> GetStopAccessibilityAsync(Location stop,
 		TimeSpan? timeout = null, CancellationToken cancellationToken = default)
 	{
-		if (stop.Latitude is not { } latitude || stop.Longitude is not { } longitude)
-		{
-			return [];
-		}
+		if (stop.Latitude is not { } latitude || stop.Longitude is not { } longitude) return [];
 
 		IReadOnlyList<Feature> features =
 			await QueryAsync(AccessibilityLayer, latitude, longitude, 150, timeout, cancellationToken)
@@ -201,10 +198,7 @@ public sealed class DresdenOpenDataProvider(ApiClient apiClient) : IOpenDataProv
 	/// <summary>[lon, lat] of a point, or of the first vertex of a (multi)line / polygon.</summary>
 	private static (double Latitude, double Longitude)? FirstPosition(JsonElement coordinates)
 	{
-		if (coordinates.ValueKind != JsonValueKind.Array)
-		{
-			return null;
-		}
+		if (coordinates.ValueKind != JsonValueKind.Array) return null;
 
 		if (coordinates.GetArrayLength() >= 2
 			&& coordinates[0].ValueKind == JsonValueKind.Number
@@ -215,10 +209,7 @@ public sealed class DresdenOpenDataProvider(ApiClient apiClient) : IOpenDataProv
 
 		foreach (JsonElement child in coordinates.EnumerateArray())
 		{
-			if (FirstPosition(child) is { } position)
-			{
-				return position;
-			}
+			if (FirstPosition(child) is { } position) return position;
 		}
 
 		return null;

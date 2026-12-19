@@ -30,10 +30,7 @@ public sealed class SimpleMode : ObservableObject
 
 		set
 		{
-			if (value == field)
-			{
-				return;
-			}
+			if (value == field) return;
 
 			field = value;
 			Settings.SimpleCards = value;

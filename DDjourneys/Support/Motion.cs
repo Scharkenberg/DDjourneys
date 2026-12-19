@@ -59,10 +59,7 @@ public static class Motion
 		get;
 		private set
 		{
-			if (field == value)
-			{
-				return;
-			}
+			if (field == value) return;
 
 			field = value;
 			DiagnosticLog.Write($"[Motion] animations {(value ? "on" : "off")} (setting {_settingOn}, system remove-animations {SystemAccessibility.ReduceMotion})");
@@ -127,10 +124,7 @@ public static class Motion
 	/// <summary>False for a view that is hidden, not loaded, or on a page that is not the one the user sees.</summary>
 	internal static bool IsShowing(VisualElement view)
 	{
-		if (!view.IsVisible || !view.IsLoaded || !AppVisibility.IsShown)
-		{
-			return false;
-		}
+		if (!view.IsVisible || !view.IsLoaded || !AppVisibility.IsShown) return false;
 
 		Element? parent = view;
 
@@ -224,10 +218,7 @@ public static class Motion
 
 	private static void OnFeedbackChanged(BindableObject bindable, object oldValue, object newValue)
 	{
-		if (bindable is not View view || newValue is not true || oldValue is true)
-		{
-			return;
-		}
+		if (bindable is not View view || newValue is not true || oldValue is true) return;
 
 		var tap = new TapGestureRecognizer();
 
@@ -251,10 +242,7 @@ public static class Motion
 
 	private static void OnEnterChanged(BindableObject bindable, object oldValue, object newValue)
 	{
-		if (bindable is not VisualElement view)
-		{
-			return;
-		}
+		if (bindable is not VisualElement view) return;
 
 		view.Loaded -= EnterLoaded;
 
@@ -300,10 +288,7 @@ public static class Motion
 
 	private static void OnOnShowChanged(BindableObject bindable, object oldValue, object newValue)
 	{
-		if (bindable is not VisualElement view || newValue is not true || oldValue is true)
-		{
-			return;
-		}
+		if (bindable is not VisualElement view || newValue is not true || oldValue is true) return;
 
 		Quiet quiet = QuietOf(view);
 
@@ -324,10 +309,7 @@ public static class Motion
 
 	private static void OnPulseChanged(BindableObject bindable, object oldValue, object newValue)
 	{
-		if (bindable is not Label label || newValue is not true || oldValue is true)
-		{
-			return;
-		}
+		if (bindable is not Label label || newValue is not true || oldValue is true) return;
 
 		Quiet quiet = QuietOf(label);
 
@@ -335,10 +317,7 @@ public static class Motion
 
 		label.PropertyChanged += (_, e) =>
 		{
-			if (e.PropertyName != Label.TextProperty.PropertyName)
-			{
-				return;
-			}
+			if (e.PropertyName != Label.TextProperty.PropertyName) return;
 
 			string? previous = quiet.Text;
 
@@ -359,10 +338,7 @@ public static class Motion
 
 	private static void OnBreatheChanged(BindableObject bindable, object oldValue, object newValue)
 	{
-		if (bindable is not VisualElement view)
-		{
-			return;
-		}
+		if (bindable is not VisualElement view) return;
 
 		view.Loaded -= BreatheLoaded;
 
@@ -382,10 +358,7 @@ public static class Motion
 
 	private static void OnTurnChanged(BindableObject bindable, object oldValue, object newValue)
 	{
-		if (bindable is not VisualElement view)
-		{
-			return;
-		}
+		if (bindable is not VisualElement view) return;
 
 		double to = (double)newValue;
 
@@ -408,10 +381,7 @@ public static class Motion
 
 	private static Quiet QuietOf(VisualElement view)
 	{
-		if (Quiets.TryGetValue(view, out Quiet? existing))
-		{
-			return existing;
-		}
+		if (Quiets.TryGetValue(view, out Quiet? existing)) return existing;
 
 		var quiet = new Quiet { Until = Environment.TickCount64 + 800 };
 
@@ -454,19 +424,13 @@ public static class Motion
 	/// <summary>Position among the visible siblings of the same layout (0 for anything not in a layout).</summary>
 	private static int VisibleIndex(VisualElement view)
 	{
-		if (view.Parent is not Layout layout)
-		{
-			return 0;
-		}
+		if (view.Parent is not Layout layout) return 0;
 
 		int index = 0;
 
 		foreach (IView sibling in layout.Children)
 		{
-			if (ReferenceEquals(sibling, view))
-			{
-				return index;
-			}
+			if (ReferenceEquals(sibling, view)) return index;
 
 			if (sibling is VisualElement { IsVisible: true })
 			{
@@ -487,10 +451,7 @@ public static class Motion
 	private static async Task PlayAsync(VisualElement view, double fromX, double fromY, double fromScale,
 		int delayMs, uint duration, Easing curve)
 	{
-		if (!Enabled || !Playing.TryAdd(view, Marker))
-		{
-			return;
-		}
+		if (!Enabled || !Playing.TryAdd(view, Marker)) return;
 
 		double rest = view.Opacity > 0 ? view.Opacity : 1;
 
@@ -554,10 +515,7 @@ public static class Motion
 
 	public static Task RevealAsync(VisualElement view, int delayMs = 0, uint duration = 300, double rise = 10)
 	{
-		if (IsQuiet)
-		{
-			return Task.CompletedTask;
-		}
+		if (IsQuiet) return Task.CompletedTask;
 
 		return PlayAsync(view, 0, rise, 0.985, delayMs, duration, Curves.Decelerate);
 	}
@@ -565,10 +523,7 @@ public static class Motion
 	/// <summary>Reveals views one after another (a short wave instead of one big pop).</summary>
 	public static void Cascade(IEnumerable<IView> views, int stepMs = 45, uint duration = 260, double rise = 12, bool page = false)
 	{
-		if (!Enabled)
-		{
-			return;
-		}
+		if (!Enabled) return;
 
 		try
 		{
@@ -607,10 +562,7 @@ public static class Motion
 
 	private static async Task GrowAsync(VisualElement view, int delayMs)
 	{
-		if (!Enabled || !Playing.TryAdd(view, Marker))
-		{
-			return;
-		}
+		if (!Enabled || !Playing.TryAdd(view, Marker)) return;
 
 		try
 		{
@@ -622,10 +574,7 @@ public static class Motion
 				await Task.Delay(delayMs);
 			}
 
-			if (view.Handler is null)
-			{
-				return;
-			}
+			if (view.Handler is null) return;
 
 			await TweenAsync(view, "Grow", 0, 1, 560, Curves.Emphasized, value => view.ScaleX = value);
 		}
@@ -643,10 +592,7 @@ public static class Motion
 	/// <summary>A value that changed: the old one dips out, the new one rises in.</summary>
 	private static async Task TickAsync(VisualElement view)
 	{
-		if (!Enabled || !Playing.TryAdd(view, Marker))
-		{
-			return;
-		}
+		if (!Enabled || !Playing.TryAdd(view, Marker)) return;
 
 		double rest = view.Opacity > 0 ? view.Opacity : 1;
 
@@ -721,10 +667,7 @@ public static class Motion
 
 	private static async Task HoverAsync(VisualElement view, bool over)
 	{
-		if (!Enabled || Playing.TryGetValue(view, out _))
-		{
-			return;
-		}
+		if (!Enabled || Playing.TryGetValue(view, out _)) return;
 
 		// Hover never scales: a larger element pushes its text past the clipping edge of its pane or card.
 		// The highlight comes from the pointer light; a view left scaled by an older build returns to 1.
@@ -744,10 +687,7 @@ public static class Motion
 	/// <summary>One full turn (a refresh icon after it was pressed).</summary>
 	public static async Task SpinAsync(VisualElement view)
 	{
-		if (!Enabled)
-		{
-			return;
-		}
+		if (!Enabled) return;
 
 		try
 		{
@@ -774,16 +714,10 @@ public static class Motion
 	/// <summary>Quick press feedback (press in, springy release). Fire and forget.</summary>
 	public static async Task TapAsync(VisualElement view)
 	{
-		if (!Enabled)
-		{
-			return;
-		}
+		if (!Enabled) return;
 
 		// A state-layer dip (Material/Fluent pressed state), never a scale: a shrinking card moves its title.
-		if (!Playing.TryAdd(view, Marker))
-		{
-			return;
-		}
+		if (!Playing.TryAdd(view, Marker)) return;
 
 		double rest = view.Opacity > 0 ? view.Opacity : 1;
 
@@ -829,10 +763,7 @@ public static class Motion
 		Theme.Born(page);
 		Density.Born(page);
 
-		if (!Enabled || page.Content is not VisualElement content)
-		{
-			return;
-		}
+		if (!Enabled || page.Content is not VisualElement content) return;
 
 		content.Opacity = 0;
 
@@ -909,10 +840,7 @@ public static class Motion
 
 		// A page lent to a pane has no entrance of its own (its content sits in the host's frame and moves with the
 		// panes), and it must not use up the navigation its host is about to enter with.
-		if (page is PanePage { IsLent: true } || page.Content is not VisualElement content)
-		{
-			return;
-		}
+		if (page is PanePage { IsLent: true } || page.Content is not VisualElement content) return;
 
 		bool first = !Entered.TryGetValue(page, out _);
 		bool navigated = _navigating;

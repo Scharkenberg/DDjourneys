@@ -61,10 +61,7 @@ public sealed partial class JourneyViewModel
 
 	private async Task FollowJourneyAsync()
 	{
-		if (_journey is null)
-		{
-			return;
-		}
+		if (_journey is null) return;
 
 		TrackingStrings strings = _localization.CurrentStrings.Tracking;
 
@@ -86,10 +83,7 @@ public sealed partial class JourneyViewModel
 
 	private async Task SetPausedAsync(bool paused)
 	{
-		if (_followed is null)
-		{
-			return;
-		}
+		if (_followed is null) return;
 
 		foreach (string planId in FollowedPlanIds())
 		{
@@ -101,10 +95,7 @@ public sealed partial class JourneyViewModel
 
 	private async Task StopFollowingAsync()
 	{
-		if (_followed is null)
-		{
-			return;
-		}
+		if (_followed is null) return;
 
 		foreach (string planId in FollowedPlanIds())
 		{

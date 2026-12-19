@@ -135,10 +135,7 @@ public static class Format
 	/// </summary>
 	public static string? Delay(TimeSpan? value)
 	{
-		if (value is not { } delay)
-		{
-			return null;
-		}
+		if (value is not { } delay) return null;
 
 		int minutes = (int)Math.Round(delay.TotalMinutes);
 

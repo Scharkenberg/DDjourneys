@@ -27,10 +27,7 @@ public sealed class ContractResponder(ICallbackLauncher launcher, Func<Uri, Task
 		{
 			Uri? uri = reply.ToCallbackUri(callbacks, []);
 
-			if (uri is null || !ContractCallbackPolicy.IsAllowed(uri))
-			{
-				return false;
-			}
+			if (uri is null || !ContractCallbackPolicy.IsAllowed(uri)) return false;
 
 			if (!ContractCallbackPolicy.IsCompanion(uri) && !await confirm(uri).ConfigureAwait(false))
 			{
@@ -54,10 +51,7 @@ public sealed class ContractResponder(ICallbackLauncher launcher, Func<Uri, Task
 		MainThread.InvokeOnMainThreadAsync(
 			async () =>
 			{
-				if (Shell.Current?.CurrentPage is not { } page)
-				{
-					return false;
-				}
+				if (Shell.Current?.CurrentPage is not { } page) return false;
 
 				DDjourneys.Localization.IUiStrings strings = DDjourneys.Localization.LocalizationService.Current.CurrentStrings;
 
@@ -80,10 +74,7 @@ public sealed class ContractResponder(ICallbackLauncher launcher, Func<Uri, Task
 			Uri? uri = reply.ToCallbackUri(callbacks, droppable);
 
 			// The policy ran at parse time; running it again costs nothing and guards the boundary.
-			if (uri is null || !ContractCallbackPolicy.IsAllowed(uri))
-			{
-				return false;
-			}
+			if (uri is null || !ContractCallbackPolicy.IsAllowed(uri)) return false;
 
 			return await MainThread.InvokeOnMainThreadAsync(() => launcher.OpenAsync(uri));
 		}

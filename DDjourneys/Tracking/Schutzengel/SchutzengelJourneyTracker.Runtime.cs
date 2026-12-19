@@ -23,10 +23,7 @@ internal sealed partial class SchutzengelJourneyTracker
 	{
 		lock (_runtimeGate)
 		{
-			if (_disposed)
-			{
-				return;
-			}
+			if (_disposed) return;
 
 			_runWanted = run;
 
@@ -166,10 +163,7 @@ internal sealed partial class SchutzengelJourneyTracker
 
 		lock (_runtimeGate)
 		{
-			if (_disposed)
-			{
-				return;
-			}
+			if (_disposed) return;
 
 			_disposed = true;
 			_runWanted = false;

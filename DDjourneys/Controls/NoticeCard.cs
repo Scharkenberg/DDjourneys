@@ -99,10 +99,7 @@ public sealed partial class NoticeCard : ContentView
 		// Texts wins over Text, so Text only counts without them.
 		var state = (Texts, Texts is { Count: > 0 } ? null : Text, Expanded, Technical);
 
-		if (!force && _built == state)
-		{
-			return;
-		}
+		if (!force && _built == state) return;
 
 		_built = state;
 
@@ -139,10 +136,7 @@ public sealed partial class NoticeCard : ContentView
 			}
 		}
 
-		if (items.Count == 0)
-		{
-			return null;
-		}
+		if (items.Count == 0) return null;
 
 		bool anyWarning = items.Any(item => item.Warning);
 
@@ -326,10 +320,7 @@ public sealed partial class NoticeCard : ContentView
 	{
 		Label label = TextView(block.Spans, maxLines);
 
-		if (!block.IsBullet)
-		{
-			return label;
-		}
+		if (!block.IsBullet) return label;
 
 		var dot = new Label { Text = "\u2022", VerticalOptions = LayoutOptions.Start };
 

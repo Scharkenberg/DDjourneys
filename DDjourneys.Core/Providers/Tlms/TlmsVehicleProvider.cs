@@ -59,10 +59,7 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 				yield return vehicle;
 			}
 
-			if (cancellationToken.IsCancellationRequested)
-			{
-				break;
-			}
+			if (cancellationToken.IsCancellationRequested) break;
 
 			if (delivered)
 			{
@@ -73,10 +70,7 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 				empty++;
 			}
 
-			if (empty >= MaxEmptySessions)
-			{
-				break;
-			}
+			if (empty >= MaxEmptySessions) break;
 
 			await Task.Delay(
 				delivered ? TimeSpan.FromSeconds(1) : empty == 1
@@ -222,10 +216,7 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 			WebSocketReceiveResult result =
 				await socket.ReceiveAsync(buffer, cancellationToken).ConfigureAwait(false);
 
-			if (result.MessageType == WebSocketMessageType.Close)
-			{
-				return null;
-			}
+			if (result.MessageType == WebSocketMessageType.Close) return null;
 
 			message.Write(buffer, 0, result.Count);
 
@@ -248,10 +239,7 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 	{
 		List<LiveVehicle> found = [];
 
-		if (string.IsNullOrWhiteSpace(json))
-		{
-			return found;
-		}
+		if (string.IsNullOrWhiteSpace(json)) return found;
 
 		try
 		{
@@ -335,10 +323,7 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 	{
 		value = 0;
 
-		if (!item.TryGetProperty(name, out JsonElement property))
-		{
-			return false;
-		}
+		if (!item.TryGetProperty(name, out JsonElement property)) return false;
 
 		return property.ValueKind switch
 		{

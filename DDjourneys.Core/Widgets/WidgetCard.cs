@@ -123,10 +123,7 @@ public static class WidgetCard
 
 	private static string Stamp(WidgetSnapshot snapshot, WidgetCardStrings strings)
 	{
-		if (snapshot.IsStale)
-		{
-			return strings.CouldNotRefresh;
-		}
+		if (snapshot.IsStale) return strings.CouldNotRefresh;
 
 		return snapshot.UpdatedAt is { } updated
 			? string.Format(CultureInfo.CurrentCulture, strings.Updated,
@@ -273,10 +270,7 @@ public static class WidgetCard
 	/// <summary>The second line on the right of a departure: the delay in the host's colour, then the countdown, subtle.</summary>
 	private static JsonObject? Detail(WidgetRow row, string? countdown)
 	{
-		if (row.Delay.Length == 0 && countdown is null)
-		{
-			return null;
-		}
+		if (row.Delay.Length == 0 && countdown is null) return null;
 
 		if (row.Delay.Length == 0)
 		{
@@ -315,17 +309,11 @@ public static class WidgetCard
 	/// <summary>"in 4 min", "now" - from the moment the card is drawn (the app draws it again every minute while it is seen); null when it is further away than an hour or has no time.</summary>
 	private static string? Countdown(WidgetRow row, DateTimeOffset now, WidgetCardStrings strings)
 	{
-		if (row.At is not { } at || row.DelayLevel == WidgetDelay.Cancelled)
-		{
-			return null;
-		}
+		if (row.At is not { } at || row.DelayLevel == WidgetDelay.Cancelled) return null;
 
 		TimeSpan until = at - now;
 
-		if (until > CountdownLimit)
-		{
-			return null;
-		}
+		if (until > CountdownLimit) return null;
 
 		int minutes = (int)Math.Ceiling(until.TotalMinutes);
 

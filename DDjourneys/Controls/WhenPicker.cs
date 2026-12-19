@@ -171,10 +171,7 @@ public sealed partial class WhenPicker : ContentView
 
 	private void BuildStrip()
 	{
-		if (_strip is null)
-		{
-			return;
-		}
+		if (_strip is null) return;
 
 		// The network's day, not the device's (see Format): abroad the two differ around midnight.
 		DateTime start = Support.Format.NowLocal().Date;
@@ -202,10 +199,7 @@ public sealed partial class WhenPicker : ContentView
 		{
 			DateTime day = _stripStart.AddDays(i);
 
-			if (day < MinimumDate.Date || day > MaximumDate.Date)
-			{
-				continue;
-			}
+			if (day < MinimumDate.Date || day > MaximumDate.Date) continue;
 
 			string text =
 				i switch

@@ -94,10 +94,7 @@ public static class Dense
 
 		Thickness authored = GetPadding(bindable);
 
-		if (double.IsNaN(authored.Left))
-		{
-			return;
-		}
+		if (double.IsNaN(authored.Left)) return;
 
 		var scaled = new Thickness(profile.PaddingHorizontal(authored.Left),
 			profile.PaddingVertical(authored.Top), profile.PaddingHorizontal(authored.Right),

@@ -10,10 +10,7 @@ public static class VvoPathMapper
 	{
 		int index = partialRoute.MapDataIndex;
 
-		if (index < 0 || index >= route.MapData.Count)
-		{
-			return [];
-		}
+		if (index < 0 || index >= route.MapData.Count) return [];
 
 		return Parse(route.MapData[index]);
 	}
@@ -28,10 +25,7 @@ public static class VvoPathMapper
 
 		// The wire form may be an absent member or an explicit null; a null that slipped past the
 		// converter (the serializer handles nulls itself) must not reach the caller's loop.
-		if (response.MapData is not { Count: > 0 })
-		{
-			return [];
-		}
+		if (response.MapData is not { Count: > 0 }) return [];
 
 		List<(double Latitude, double Longitude)> path = [];
 
@@ -46,17 +40,11 @@ public static class VvoPathMapper
 	/// <summary>One map data entry ("Tram|5660211|4630082|…"): the mode prefix, then GK4 pairs.</summary>
 	private static List<(double Latitude, double Longitude)> Parse(string? mapData)
 	{
-		if (string.IsNullOrWhiteSpace(mapData))
-		{
-			return [];
-		}
+		if (string.IsNullOrWhiteSpace(mapData)) return [];
 
 		string[] values = mapData.Split('|', StringSplitOptions.RemoveEmptyEntries);
 
-		if (values.Length < 3)
-		{
-			return [];
-		}
+		if (values.Length < 3) return [];
 
 		var path = new List<(double Latitude, double Longitude)>((values.Length - 1) / 2);
 
@@ -78,10 +66,7 @@ public static class VvoPathMapper
 
 			// A pair outside the grid the VVO uses (an empty "0|0", a cut-off value) is no point of the path: it
 			// would land far outside Saxony and drag the map's fit out to it (the range VvoStopMapper checks).
-			if (x is < 3_000_000 or >= 7_000_000 || y is < 3_000_000 or >= 7_000_000)
-			{
-				continue;
-			}
+			if (x is < 3_000_000 or >= 7_000_000 || y is < 3_000_000 or >= 7_000_000) continue;
 
 			path.Add(VvoCoordinateConverter.FromGk4(y, x));
 		}

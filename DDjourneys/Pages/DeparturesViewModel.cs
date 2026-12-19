@@ -272,10 +272,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 
 		set
 		{
-			if (_syncing || value.Date == _when.Date)
-			{
-				return;
-			}
+			if (_syncing || value.Date == _when.Date) return;
 
 			_when = value.Date + _when.TimeOfDay;
 			WhenChanged();
@@ -288,10 +285,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 
 		set
 		{
-			if (_syncing || (value.Hours == _when.Hour && value.Minutes == _when.Minute))
-			{
-				return;
-			}
+			if (_syncing || (value.Hours == _when.Hour && value.Minutes == _when.Minute)) return;
 
 			_when = _when.Date + new TimeSpan(value.Hours, value.Minutes, 0);
 			WhenChanged();
@@ -437,10 +431,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	/// directions when they can be told apart, as one map.</summary>
 	private async Task OpenLineMapAsync(StopLineRow row)
 	{
-		if (Stop is not { } stop)
-		{
-			return;
-		}
+		if (Stop is not { } stop) return;
 
 		try
 		{
@@ -512,10 +503,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	/// <summary>Called by the page after a place search for this page.</summary>
 	public void SetStop(Location stop)
 	{
-		if (!stop.IsStation)
-		{
-			return;
-		}
+		if (!stop.IsStation) return;
 
 		try
 		{
@@ -577,10 +565,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		// A quiet pass while the board is being fetched anyway would only cancel that fetch and ask again (opening
 		// a stop did exactly that: the page's appearance followed the stop's own load, and the kept-board preview
 		// of the first request was dropped with it).
-		if (silent && (IsBusy || Environment.TickCount64 - _refreshAt < 3000))
-		{
-			return;
-		}
+		if (silent && (IsBusy || Environment.TickCount64 - _refreshAt < 3000)) return;
 
 		_refreshAt = Environment.TickCount64;
 
@@ -619,10 +604,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 					},
 					cts.Token);
 
-			if (cts.IsCancellationRequested || IsDisposed)
-			{
-				return;
-			}
+			if (cts.IsCancellationRequested || IsDisposed) return;
 
 			_current = board.Departures;
 			RebuildRows();
@@ -650,10 +632,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 
 			// A request that another one has replaced (another stop, another time) has nothing to say
 			// anymore, whatever it failed with: its error or its stop's kept board would land on the new one.
-			if (cts.IsCancellationRequested || IsDisposed)
-			{
-				return;
-			}
+			if (cts.IsCancellationRequested || IsDisposed) return;
 
 			// Offline, or the provider is down: the last board of this stop still answers, stamped with
 			// when it was fetched (B7). Only when nothing is on screen — a silent pass keeps the rows it
@@ -739,10 +718,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		DateTimeOffset gone = DateTimeOffset.UtcNow.AddMinutes(-1);
 		List<Departure> upcoming = [.. kept.Departures.Where(departure => departure.Effective >= gone)];
 
-		if (upcoming.Count == 0)
-		{
-			return;
-		}
+		if (upcoming.Count == 0) return;
 
 		_previewFor = fetch;
 		_current = upcoming;
@@ -758,10 +734,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	/// <summary>Stops near the device; the nearest becomes the stop when none is chosen yet.</summary>
 	private async Task LocateAsync()
 	{
-		if (IsLocating)
-		{
-			return;
-		}
+		if (IsLocating) return;
 
 		IsLocating = true;
 
@@ -773,10 +746,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		{
 			(double Latitude, double Longitude)? position = await _locator.LocateAsync();
 
-			if (IsDisposed || provider != _providers.SelectedId)
-			{
-				return;
-			}
+			if (IsDisposed || provider != _providers.SelectedId) return;
 
 			if (position is not { } here)
 			{
@@ -815,10 +785,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 								})];
 			}
 
-			if (IsDisposed || provider != _providers.SelectedId)
-			{
-				return;
-			}
+			if (IsDisposed || provider != _providers.SelectedId) return;
 
 			Nearby.Clear();
 
@@ -880,10 +847,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 
 	private void SetMode(bool arrival)
 	{
-		if (IsArrival == arrival)
-		{
-			return;
-		}
+		if (IsArrival == arrival) return;
 
 		IsArrival = arrival;
 		_ = RefreshAsync();
@@ -947,10 +911,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 				picks.Add(place);
 			}
 
-			if (picks.Count >= 8)
-			{
-				break;
-			}
+			if (picks.Count >= 8) break;
 		}
 
 		// Called on every appearance: the same picks keep their chips.

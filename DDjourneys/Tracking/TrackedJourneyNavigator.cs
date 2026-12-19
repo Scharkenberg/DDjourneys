@@ -34,10 +34,7 @@ public sealed class TrackedJourneyNavigator
 	{
 		lock (_gate)
 		{
-			if (_delivering || _pending is null)
-			{
-				return;
-			}
+			if (_delivering || _pending is null) return;
 
 			_delivering = true;
 		}
@@ -54,10 +51,7 @@ public sealed class TrackedJourneyNavigator
 					planId = _pending;
 				}
 
-				if (planId is null)
-				{
-					return;
-				}
+				if (planId is null) return;
 
 				bool delivered;
 
@@ -99,10 +93,7 @@ public sealed class TrackedJourneyNavigator
 	}
 	private static async Task<bool> TryNavigateAsync(string planId)
 	{
-		if (Shell.Current is not { CurrentPage: { } current } shell)
-		{
-			return false;
-		}
+		if (Shell.Current is not { CurrentPage: { } current } shell) return false;
 
 		string? focus = planId.Length == 0 ? null : planId;
 

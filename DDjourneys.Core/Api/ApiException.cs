@@ -55,10 +55,7 @@ public class ApiException(string message, int? statusCode = null, bool isTransie
 	/// <summary>Collapses whitespace runs (error pages are often multi-line) and shortens to a limit.</summary>
 	private static string Condense(string? text, int maxCharacters)
 	{
-		if (string.IsNullOrWhiteSpace(text))
-		{
-			return string.Empty;
-		}
+		if (string.IsNullOrWhiteSpace(text)) return string.Empty;
 
 		var builder = new StringBuilder(Math.Min(text.Length, maxCharacters + 1));
 		bool pendingSpace = false;

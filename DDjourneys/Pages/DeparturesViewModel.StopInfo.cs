@@ -30,10 +30,7 @@ public sealed partial class DeparturesViewModel
 			IReadOnlyList<StopAccessibility> entries = await _openData.GetStopAccessibilityAsync(stop,
 				timeout: TimeSpan.FromSeconds(_settings.TimeoutSeconds));
 
-			if (!ReferenceEquals(Stop, stop) || IsDisposed)
-			{
-				return;
-			}
+			if (!ReferenceEquals(Stop, stop) || IsDisposed) return;
 
 			_accessibilityFor = stop;
 			Accessibility.Clear();
@@ -51,10 +48,7 @@ public sealed partial class DeparturesViewModel
 			DiagnosticLog.Write($"Accessibility failed: {ex.Message}");
 
 			// A late failure for a stop that is no longer shown says nothing about the one that is.
-			if (IsDisposed || !ReferenceEquals(Stop, stop))
-			{
-				return;
-			}
+			if (IsDisposed || !ReferenceEquals(Stop, stop)) return;
 
 			AccessibilityMessage = UserError.Text(ex, _settings.ShowTechnicalDetails);
 		}
@@ -91,10 +85,7 @@ public sealed partial class DeparturesViewModel
 			IReadOnlyList<ServicePoint> points = await _openData.GetServicePointsAsync(center.Latitude,
 				center.Longitude, timeout: TimeSpan.FromSeconds(_settings.TimeoutSeconds));
 
-			if (IsDisposed || !ReferenceEquals(Stop, forStop))
-			{
-				return;
-			}
+			if (IsDisposed || !ReferenceEquals(Stop, forStop)) return;
 
 			ServicePoints.Clear();
 
@@ -114,10 +105,7 @@ public sealed partial class DeparturesViewModel
 		{
 			DiagnosticLog.Write($"Service points failed: {ex.Message}");
 
-			if (IsDisposed || !ReferenceEquals(Stop, forStop))
-			{
-				return;
-			}
+			if (IsDisposed || !ReferenceEquals(Stop, forStop)) return;
 
 			ServicePointsMessage = UserError.Text(ex, _settings.ShowTechnicalDetails);
 		}
@@ -210,10 +198,7 @@ public sealed partial class DeparturesViewModel
 		{
 			IReadOnlyList<StopLine> lines = await _network.GetStopLinesAsync(stop);
 
-			if (!ReferenceEquals(Stop, stop) || IsDisposed)
-			{
-				return;
-			}
+			if (!ReferenceEquals(Stop, stop) || IsDisposed) return;
 
 			Lines.Clear();
 

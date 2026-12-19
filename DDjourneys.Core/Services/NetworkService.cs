@@ -40,10 +40,7 @@ public sealed class NetworkService
 	public async Task<IReadOnlyList<StopLine>> GetStopLinesAsync(Location stop,
 		CancellationToken cancellationToken = default)
 	{
-		if (Provider is not { } provider)
-		{
-			return [];
-		}
+		if (Provider is not { } provider) return [];
 
 		// Per provider (its ids mean something else elsewhere); a stop without an id is not cached.
 		string? key = string.IsNullOrWhiteSpace(stop.Id) ? null : $"{provider.GetType().FullName}|{stop.Id}";

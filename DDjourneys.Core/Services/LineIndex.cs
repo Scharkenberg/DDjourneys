@@ -42,10 +42,7 @@ public sealed partial class LineIndex
 	{
 		ArgumentNullException.ThrowIfNull(line);
 
-		if (string.IsNullOrWhiteSpace(providerId) || string.IsNullOrWhiteSpace(line.Name))
-		{
-			return;
-		}
+		if (string.IsNullOrWhiteSpace(providerId) || string.IsNullOrWhiteSpace(line.Name)) return;
 
 		string key = BoardFilter.LineKey(line.Name);
 
@@ -82,10 +79,7 @@ public sealed partial class LineIndex
 	/// </summary>
 	public IReadOnlyList<IndexedLine> Search(string providerId, string query, int limit = 4)
 	{
-		if (string.IsNullOrWhiteSpace(providerId) || string.IsNullOrWhiteSpace(query))
-		{
-			return [];
-		}
+		if (string.IsNullOrWhiteSpace(providerId) || string.IsNullOrWhiteSpace(query)) return [];
 
 		string key = BoardFilter.LineKey(query);
 
@@ -93,10 +87,7 @@ public sealed partial class LineIndex
 
 		lock (_gate)
 		{
-			if (!_lines.TryGetValue(providerId, out Dictionary<string, IndexedLine>? bucket))
-			{
-				return [];
-			}
+			if (!_lines.TryGetValue(providerId, out Dictionary<string, IndexedLine>? bucket)) return [];
 
 			return
 				[.. bucket.Values.Select(line => (Line: line, Key: BoardFilter.LineKey(line.Name)))
@@ -114,10 +105,7 @@ public sealed partial class LineIndex
 		{
 			foreach (Dictionary<string, IndexedLine> bucket in _lines.Values)
 			{
-				if (bucket.Count == 0)
-				{
-					continue;
-				}
+				if (bucket.Count == 0) continue;
 
 				foreach (string aged in bucket.Where(entry => nowUtc - entry.Value.LastSeenUtc >= _lifetime)
 					.Select(entry => entry.Key).ToArray())
@@ -156,10 +144,7 @@ public sealed partial class LineIndex
 	/// </summary>
 	public static bool IsLineQuery(string text)
 	{
-		if (string.IsNullOrWhiteSpace(text))
-		{
-			return false;
-		}
+		if (string.IsNullOrWhiteSpace(text)) return false;
 
 		string compact = text.Trim().Replace(" ", string.Empty, StringComparison.Ordinal);
 

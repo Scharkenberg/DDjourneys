@@ -243,15 +243,9 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 	/// <summary>A widget by its title, else its stop or route, else "Widget n".</summary>
 	private static string Describe(WidgetConfig? config, int number)
 	{
-		if (config is null)
-		{
-			return string.Format(CultureInfo.CurrentCulture, Strings.EditorFor, number);
-		}
+		if (config is null) return string.Format(CultureInfo.CurrentCulture, Strings.EditorFor, number);
 
-		if (config.Title.Length > 0)
-		{
-			return config.Title;
-		}
+		if (config.Title.Length > 0) return config.Title;
 
 		return config.Kind switch
 		{
@@ -388,10 +382,7 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 
 	private void OnKindDepartures(object? sender, EventArgs e)
 	{
-		if (_kind is WidgetKind.Departures)
-		{
-			return;
-		}
+		if (_kind is WidgetKind.Departures) return;
 
 		_kind = WidgetKind.Departures;
 		ApplyKind();
@@ -399,10 +390,7 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 
 	private void OnKindRoute(object? sender, EventArgs e)
 	{
-		if (_kind is WidgetKind.Route)
-		{
-			return;
-		}
+		if (_kind is WidgetKind.Route) return;
 
 		_kind = WidgetKind.Route;
 		ApplyKind();
@@ -453,10 +441,7 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 
 		try
 		{
-			if (!await Quietly.DelayAsync(SearchDelay, cancel.Token))
-			{
-				return;
-			}
+			if (!await Quietly.DelayAsync(SearchDelay, cancel.Token)) return;
 
 			Searching.IsVisible = true;
 			Searching.IsRunning = true;
@@ -477,10 +462,7 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 				found = await _locations.SearchAsync(query, kinds: PlaceKinds.Stops, cancellationToken: cancel.Token);
 			}
 
-			if (cancel.IsCancellationRequested)
-			{
-				return;
-			}
+			if (cancel.IsCancellationRequested) return;
 
 			Results.Children.Clear();
 
@@ -590,17 +572,11 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 
 	private void OnTitleChanged(object? sender, TextChangedEventArgs e)
 	{
-		if (_loading)
-		{
-			return;
-		}
+		if (_loading) return;
 
 		string title = e.NewTextValue?.Trim() ?? string.Empty;
 
-		if (string.Equals(title, _title, StringComparison.Ordinal))
-		{
-			return;
-		}
+		if (string.Equals(title, _title, StringComparison.Ordinal)) return;
 
 		_title = title;
 
@@ -618,10 +594,7 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 	/// <summary>Something was changed: it is saved a moment after the last change, once the widget is complete.</summary>
 	private async void Changed()
 	{
-		if (_loading)
-		{
-			return;
-		}
+		if (_loading) return;
 
 		_dirty = true;
 
@@ -631,10 +604,7 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 
 		_save = cancel;
 
-		if (!await Quietly.DelayAsync(SaveDelay, cancel.Token))
-		{
-			return;
-		}
+		if (!await Quietly.DelayAsync(SaveDelay, cancel.Token)) return;
 
 		SaveNow();
 	}
@@ -643,10 +613,7 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 	{
 		_save?.Cancel();
 
-		if (!_dirty || _id is not { Length: > 0 } id || !IsComplete)
-		{
-			return;
-		}
+		if (!_dirty || _id is not { Length: > 0 } id || !IsComplete) return;
 
 		_dirty = false;
 

@@ -255,10 +255,7 @@ public static class ExpertReport
 
 		foreach (JsonPropertyInfo property in typeInfo.Properties)
 		{
-			if (property.Get is null)
-			{
-				continue;
-			}
+			if (property.Get is null) continue;
 
 			string name = property.Name;
 
@@ -328,10 +325,7 @@ public static class ExpertReport
 		{
 			string text = leaf.Value.Trim();
 
-			if (text.Length == 0)
-			{
-				continue;
-			}
+			if (text.Length == 0) continue;
 
 			string path =
 				string.Join(

@@ -10,10 +10,7 @@ public sealed partial class DeparturesViewModel
 
 	private void ToggleWatchLine(StopLineRow? row)
 	{
-		if (row is null || Stop is not { } stop || string.IsNullOrWhiteSpace(stop.ProviderId))
-		{
-			return;
-		}
+		if (row is null || Stop is not { } stop || string.IsNullOrWhiteSpace(stop.ProviderId)) return;
 
 		try
 		{

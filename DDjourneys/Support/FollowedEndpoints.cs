@@ -15,10 +15,7 @@ public static class FollowedEndpoints
 
 	public static void Save(string planId, Location? from, Location? to, Location? via)
 	{
-		if (from is null && to is null && via is null)
-		{
-			return;
-		}
+		if (from is null && to is null && via is null) return;
 
 		try
 		{

@@ -22,10 +22,7 @@ public static class StoredJson
 	public static StoredRead<T> Read<T>(string? json, Func<JsonElement, T?> parse)
 		where T : class
 	{
-		if (string.IsNullOrWhiteSpace(json))
-		{
-			return new StoredRead<T>([], 0, true, CurrentVersion);
-		}
+		if (string.IsNullOrWhiteSpace(json)) return new StoredRead<T>([], 0, true, CurrentVersion);
 
 		try
 		{
@@ -102,10 +99,7 @@ public static class StoredJson
 
 	public static string? String(JsonElement element, string name)
 	{
-		if (!TryGet(element, name, out JsonElement value))
-		{
-			return null;
-		}
+		if (!TryGet(element, name, out JsonElement value)) return null;
 
 		return value.ValueKind switch
 		{
@@ -119,10 +113,7 @@ public static class StoredJson
 
 	public static double? Number(JsonElement element, string name)
 	{
-		if (!TryGet(element, name, out JsonElement value))
-		{
-			return null;
-		}
+		if (!TryGet(element, name, out JsonElement value)) return null;
 
 		if (value.ValueKind == JsonValueKind.Number && value.TryGetDouble(out double number))
 		{
@@ -139,10 +130,7 @@ public static class StoredJson
 	{
 		value = default;
 
-		if (element.ValueKind != JsonValueKind.Object)
-		{
-			return false;
-		}
+		if (element.ValueKind != JsonValueKind.Object) return false;
 
 		foreach (JsonProperty property in element.EnumerateObject())
 		{

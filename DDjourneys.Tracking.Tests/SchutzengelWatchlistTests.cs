@@ -327,10 +327,7 @@ public sealed class SchutzengelWatchlistTests
 			{
 				items.Add(item);
 
-				if (items.Count == 2)
-				{
-					break;
-				}
+				if (items.Count == 2) break;
 			}
 
 			return items;

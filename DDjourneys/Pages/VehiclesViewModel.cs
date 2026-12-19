@@ -38,10 +38,7 @@ public sealed partial class VehicleRow : ObservableObject
 	{
 		get
 		{
-			if (Vehicle.Delay is not { } delay)
-			{
-				return string.Empty;
-			}
+			if (Vehicle.Delay is not { } delay) return string.Empty;
 
 			return Format.Delay(delay) ?? LocalizationService.Current.CurrentStrings.Extras.LiveOnTime;
 		}
@@ -82,10 +79,7 @@ public sealed partial class VehicleRow : ObservableObject
 
 	public void Update(LiveVehicle vehicle)
 	{
-		if (vehicle.Time < Vehicle.Time)
-		{
-			return;
-		}
+		if (vehicle.Time < Vehicle.Time) return;
 
 		Vehicle = vehicle;
 		Refresh();
@@ -98,10 +92,7 @@ public sealed partial class VehicleRow : ObservableObject
 		// notifications a row meant five bindings read and five texts set again whether or not anything changed.
 		(string? Delay, bool HasDelay, string? Source, string? Age) now = (DelayText, HasDelay, SourceText, AgeText);
 
-		if (now == _shown)
-		{
-			return;
-		}
+		if (now == _shown) return;
 
 		(string? Delay, bool HasDelay, string? Source, string? Age) before = _shown;
 
@@ -422,10 +413,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 			Status = strings.LiveWaiting;
 		}
 
-		if (!IsStreaming || !HasStatus || Status == strings.LiveError)
-		{
-			return;
-		}
+		if (!IsStreaming || !HasStatus || Status == strings.LiveError) return;
 
 		if (_target is null)
 		{
@@ -440,10 +428,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 		// The followed trips decide how long waiting is honest: while any of them may still be under way
 		// (its last stop plus a grace), the vehicle may report yet — a layover at a stop sends nothing for
 		// minutes. Only when all of them are over is "no position" more than impatience.
-		if (_slots.All(slot => slot.Matched is not null))
-		{
-			return;
-		}
+		if (_slots.All(slot => slot.Matched is not null)) return;
 
 		if (_slots.All(slot => Over(slot.Target)))
 		{
@@ -523,10 +508,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	/// next to it carries the line's departure board, and the board carries the course (both directions).</summary>
 	private void LoadCourse()
 	{
-		if (_courseTried || _target is not null || _activeLines.Count == 0 || Rows.Count == 0)
-		{
-			return;
-		}
+		if (_courseTried || _target is not null || _activeLines.Count == 0 || Rows.Count == 0) return;
 
 		_courseTried = true;
 
@@ -548,20 +530,14 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 			{
 				VehicleRow? standing = Rows.FirstOrDefault(row => row.Vehicle.Line == line);
 
-				if (standing is null)
-				{
-					continue;
-				}
+				if (standing is null) continue;
 
 				IReadOnlyList<Location> near = await _locations
 					.SearchByCoordinatesAsync(standing.Vehicle.Latitude, standing.Vehicle.Longitude, TimeSpan.FromSeconds(8));
 
 				Location? at = near.FirstOrDefault(place => place.IsStation) ?? (near.Count > 0 ? near[0] : null);
 
-				if (at is null)
-				{
-					continue;
-				}
+				if (at is null) continue;
 
 				IReadOnlyList<LineCourse> courses = await _lineCourses
 					.BothDirectionsAsync(
@@ -577,10 +553,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 						},
 						15);
 
-				if (courses.Count == 0)
-				{
-					continue;
-				}
+				if (courses.Count == 0) continue;
 
 				MapScene course = MapScenes.FromLineCourses(courses, fit: false);
 
@@ -631,10 +604,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	{
 		Stop();
 
-		if (IsDisposed)
-		{
-			return;
-		}
+		if (IsDisposed) return;
 
 		var cts = new CancellationTokenSource();
 		_stream = cts;
@@ -697,10 +667,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 		{
 			await foreach (LiveVehicle vehicle in subscription.Reader.ReadAllAsync(cts.Token))
 			{
-				if (cts.IsCancellationRequested || IsDisposed)
-				{
-					return;
-				}
+				if (cts.IsCancellationRequested || IsDisposed) return;
 
 				if (_slots.Count > 0)
 				{
@@ -709,10 +676,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 					continue;
 				}
 
-				if (lines.Count > 0 && !lines.Contains(vehicle.Line))
-				{
-					continue;
-				}
+				if (lines.Count > 0 && !lines.Contains(vehicle.Line)) continue;
 
 				if (HasStatus)
 				{
@@ -789,10 +753,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 			return;
 		}
 
-		if (score is not { } value)
-		{
-			return;
-		}
+		if (score is not { } value) return;
 
 		bool stale =
 			slot.Matched is null
@@ -853,10 +814,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 			return;
 		}
 
-		if (Rows.Count >= MaxRows)
-		{
-			return;
-		}
+		if (Rows.Count >= MaxRows) return;
 
 		row = new VehicleRow(vehicle) { Owner = this };
 		_byKey[row.Key] = row;
@@ -894,10 +852,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 			MainThread.BeginInvokeOnMainThread(
 					() =>
 					{
-						if (IsDisposed || !IsStreaming)
-						{
-							return;
-						}
+						if (IsDisposed || !IsStreaming) return;
 
 						ExtrasStrings strings = _localization.CurrentStrings.Extras;
 
@@ -921,10 +876,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	/// </summary>
 	private async Task StartMyPositionAsync()
 	{
-		if (IsDisposed)
-		{
-			return;
-		}
+		if (IsDisposed) return;
 
 		PermissionStatus status;
 
@@ -988,10 +940,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 					DiagnosticLog.Write($"[Live] the device position failed: {ex.Message}");
 				}
 
-				if (!await Quietly.DelayAsync(TimeSpan.FromSeconds(20), cancellationToken))
-				{
-					return;
-				}
+				if (!await Quietly.DelayAsync(TimeSpan.FromSeconds(20), cancellationToken)) return;
 			}
 		}
 		catch (OperationCanceledException)
@@ -1026,10 +975,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 		_positionLoop?.Cancel();
 		_positionLoop = null;
 
-		if (!IsStreaming)
-		{
-			return;
-		}
+		if (!IsStreaming) return;
 
 		_stream?.Cancel();
 		_stream = null;
@@ -1043,10 +989,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 			_ = StartMyPositionAsync();
 		}
 
-		if (!IsStreaming || _stream is not null || IsDisposed)
-		{
-			return;
-		}
+		if (!IsStreaming || _stream is not null || IsDisposed) return;
 
 		CancellationTokenSource cts = new();
 		_stream = cts;

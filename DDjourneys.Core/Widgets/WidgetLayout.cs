@@ -62,10 +62,7 @@ public sealed record WidgetLayout(int Rows, WidgetDetail Detail, bool ShowUpdate
 	/// </summary>
 	public static double RowPadding(double heightDp, int shownRows, WidgetDetail detail, double fontScale = 1, bool message = false)
 	{
-		if (shownRows <= 0)
-		{
-			return 0;
-		}
+		if (shownRows <= 0) return 0;
 
 		double scale = Math.Max(1, fontScale);
 		double used = Padding + HeaderHeight(scale) + (message ? (11 * 1.17 * scale) + 3 : 0) + (shownRows * RowHeight(detail, scale));

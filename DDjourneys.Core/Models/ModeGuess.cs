@@ -13,40 +13,19 @@ public static partial class ModeGuess
 	{
 		string name = (line ?? string.Empty).Trim();
 
-		if (name.Length == 0)
-		{
-			return TransitMode.Bus;
-		}
+		if (name.Length == 0) return TransitMode.Bus;
 
-		if (SuburbanPattern().IsMatch(name))
-		{
-			return TransitMode.SuburbanRail;
-		}
+		if (SuburbanPattern().IsMatch(name)) return TransitMode.SuburbanRail;
 
-		if (RegionalPattern().IsMatch(name))
-		{
-			return TransitMode.RegionalTrain;
-		}
+		if (RegionalPattern().IsMatch(name)) return TransitMode.RegionalTrain;
 
-		if (LongDistancePattern().IsMatch(name))
-		{
-			return TransitMode.LongDistanceTrain;
-		}
+		if (LongDistancePattern().IsMatch(name)) return TransitMode.LongDistanceTrain;
 
-		if (SubwayPattern().IsMatch(name))
-		{
-			return TransitMode.Subway;
-		}
+		if (SubwayPattern().IsMatch(name)) return TransitMode.Subway;
 
-		if (FerryPattern().IsMatch(name))
-		{
-			return TransitMode.Ferry;
-		}
+		if (FerryPattern().IsMatch(name)) return TransitMode.Ferry;
 
-		if (name is "Standseilbahn" or "Schwebebahn" or "SB" or "SWB")
-		{
-			return TransitMode.CableCar;
-		}
+		if (name is "Standseilbahn" or "Schwebebahn" or "SB" or "SWB") return TransitMode.CableCar;
 
 		return int.TryParse(name, out int number) && number is >= 1 and <= 13
 			? TransitMode.Tram

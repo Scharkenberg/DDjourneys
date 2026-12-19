@@ -106,10 +106,7 @@ public static class MapSupport
 			string summary = $"API {api}, OpenGL ES {glMajor}.x, web view Chromium {(chromium > 0 ? chromium.ToString(System.Globalization.CultureInfo.InvariantCulture) : "unknown")}";
 
 			// The device reports the highest OpenGL ES it offers; the native map (MapLibre Native 11+) needs ES 3.0. 0 = could not be read: do not block.
-			if (glMajor is > 0 and < 3)
-			{
-				return (false, $"{summary}: the vector map needs OpenGL ES 3.0");
-			}
+			if (glMajor is > 0 and < 3) return (false, $"{summary}: the vector map needs OpenGL ES 3.0");
 
 			// The vector map on Android is native: the web view's Chromium matters only for the Leaflet page, which needs no check.
 			return (true, summary);
@@ -147,10 +144,7 @@ public static class MapSupport
 					// Not installed.
 				}
 
-				if (version is not null)
-				{
-					break;
-				}
+				if (version is not null) break;
 			}
 		}
 

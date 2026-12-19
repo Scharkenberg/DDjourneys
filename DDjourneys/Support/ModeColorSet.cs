@@ -31,10 +31,7 @@ public static class ModeColorSet
 	{
 		ColourVisionSet next = ModeColorSets.Of(id);
 
-		if (next == _current)
-		{
-			return;
-		}
+		if (next == _current) return;
 
 		_current = next;
 		settings.ModeColourSet = ModeColorSets.IdOf(next);

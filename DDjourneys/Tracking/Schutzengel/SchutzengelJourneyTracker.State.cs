@@ -146,15 +146,9 @@ internal sealed partial class SchutzengelJourneyTracker
 	/// </summary>
 	private static bool IsOutrankedByGuarantee(WatchEntry entry, SchutzengelNotice notice)
 	{
-		if (notice.Severity != SchutzengelNoticeSeverity.ConnectionRisk)
-		{
-			return false;
-		}
+		if (notice.Severity != SchutzengelNoticeSeverity.ConnectionRisk) return false;
 
-		if (entry.Timeline?.CoversEnsuredChange(notice.Text) == true)
-		{
-			return true;
-		}
+		if (entry.Timeline?.CoversEnsuredChange(notice.Text) == true) return true;
 
 		// Before the timeline is loaded, the summary alone decides: every change of the trip is ensured.
 		return entry.Summary?.EnsuredChanges is { Count: > 0 } changes && changes.All(flag => flag);
@@ -187,10 +181,7 @@ internal sealed partial class SchutzengelJourneyTracker
 
 	private string? DismissedNoticeKey(string planId)
 	{
-		if (_dismissedNotices.TryGetValue(planId, out string? key))
-		{
-			return key;
-		}
+		if (_dismissedNotices.TryGetValue(planId, out string? key)) return key;
 
 		try
 		{
@@ -408,17 +399,11 @@ internal sealed partial class SchutzengelJourneyTracker
 			{
 				foreach (SchutzengelNotice notice in entry.Notices.Skip(entry.AlertedNotices))
 				{
-					if (IsOutrankedByGuarantee(entry, notice))
-					{
-						continue;
-					}
+					if (IsOutrankedByGuarantee(entry, notice)) continue;
 
 					bool problem = notice.Severity != SchutzengelNoticeSeverity.Information;
 
-					if (!alertable || !(problem ? options.Problem : options.Change))
-					{
-						continue;
-					}
+					if (!alertable || !(problem ? options.Problem : options.Change)) continue;
 
 					problemAlerted |= problem;
 
@@ -438,10 +423,7 @@ internal sealed partial class SchutzengelJourneyTracker
 			}
 		}
 
-		if (!entry.Seen)
-		{
-			return;
-		}
+		if (!entry.Seen) return;
 
 		if (entry.LastStatus == WatchStatus.Planned && status == WatchStatus.Active)
 		{
@@ -490,10 +472,7 @@ internal sealed partial class SchutzengelJourneyTracker
 						alighting, gentle)));
 		}
 
-		if (phase == entry.LastPhase)
-		{
-			return;
-		}
+		if (phase == entry.LastPhase) return;
 
 		switch (phase)
 		{
@@ -629,10 +608,7 @@ internal sealed partial class SchutzengelJourneyTracker
 
 		string key = content.Key;
 
-		if (key == _liveKey)
-		{
-			return;
-		}
+		if (key == _liveKey) return;
 
 		_liveKey = key;
 
@@ -646,10 +622,7 @@ internal sealed partial class SchutzengelJourneyTracker
 	private WatchedJourney? ChoosePaused(IReadOnlyList<WatchedJourney> views, WatchEntry? focus,
 		WatchedJourney? waiting, bool run, DateTimeOffset now)
 	{
-		if (focus is not null || waiting is not null || run || !_surface.ShowsPaused)
-		{
-			return null;
-		}
+		if (focus is not null || waiting is not null || run || !_surface.ShowsPaused) return null;
 
 		List<WatchedJourney> candidates =
 			[.. views.Where(
@@ -669,10 +642,7 @@ internal sealed partial class SchutzengelJourneyTracker
 	{
 		int byStatus = Rank(left.Status).CompareTo(Rank(right.Status));
 
-		if (byStatus != 0)
-		{
-			return byStatus;
-		}
+		if (byStatus != 0) return byStatus;
 
 		int byTime =
 			(left.Departure ?? DateTimeOffset.MaxValue).CompareTo(right.Departure ?? DateTimeOffset.MaxValue);
@@ -692,10 +662,7 @@ internal sealed partial class SchutzengelJourneyTracker
 
 	private static bool SameWatchlist(IReadOnlyList<WatchedJourney> left, List<WatchedJourney> right)
 	{
-		if (left.Count != right.Count)
-		{
-			return false;
-		}
+		if (left.Count != right.Count) return false;
 
 		for (int i = 0; i < left.Count; i++)
 		{
@@ -722,10 +689,7 @@ internal sealed partial class SchutzengelJourneyTracker
 				&& a.Lines.SequenceEqual(b.Lines)
 				&& (a.EnsuredChanges ?? []).SequenceEqual(b.EnsuredChanges ?? []);
 
-			if (!same)
-			{
-				return false;
-			}
+			if (!same) return false;
 		}
 
 		return true;

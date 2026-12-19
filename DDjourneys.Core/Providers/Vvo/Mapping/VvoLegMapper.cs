@@ -63,10 +63,7 @@ public static class VvoLegMapper
 
 	public static TransitLine? MapLine(VvoPartialRoute route)
 	{
-		if (route.Mot is null)
-		{
-			return null;
-		}
+		if (route.Mot is null) return null;
 
 		return new TransitLine
 		{
@@ -80,10 +77,7 @@ public static class VvoLegMapper
 
 	public static Vehicle? MapVehicle(VvoPartialRoute route)
 	{
-		if (route.Mot is null)
-		{
-			return null;
-		}
+		if (route.Mot is null) return null;
 
 		return new Vehicle
 		{

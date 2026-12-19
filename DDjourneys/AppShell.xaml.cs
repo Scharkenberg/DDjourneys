@@ -84,20 +84,14 @@ public partial class AppShell : Shell
 	private void OnNavigating(object? sender, ShellNavigatingEventArgs e)
 	{
 		// Pages moving between the Shell stack and panes (the window width changed) are no navigation the user made.
-		if (Panes.IsRearranging)
-		{
-			return;
-		}
+		if (Panes.IsRearranging) return;
 
 		try
 		{
 			bool back = e.Source is ShellNavigationSource.Pop or ShellNavigationSource.PopToRoot;
 			bool forward = e.Source is ShellNavigationSource.Push;
 
-			if (!Motion.Enabled || e.Cancelled)
-			{
-				return;
-			}
+			if (!Motion.Enabled || e.Cancelled) return;
 
 			// A tab switch has no direction: the tab's page fades in, nothing glides and nothing is faded out
 			// (the page left stays as it is on its tab).
@@ -107,10 +101,7 @@ public partial class AppShell : Shell
 				return;
 			}
 
-			if (!(back || forward))
-			{
-				return;
-			}
+			if (!(back || forward)) return;
 
 			// Back at a root raises a Pop that pops nothing (the app is about to close): no exit animation.
 			if (back && (CurrentItem?.CurrentItem?.Stack.Count ?? 0) <= 1 && Navigation.ModalStack.Count == 0)
@@ -120,10 +111,7 @@ public partial class AppShell : Shell
 
 			Motion.NavigationStarting(back);
 
-			if (CurrentPage is not ContentPage leaving)
-			{
-				return;
-			}
+			if (CurrentPage is not ContentPage leaving) return;
 
 			_ = Motion.ExitPageAsync(leaving, back);
 

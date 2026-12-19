@@ -74,10 +74,7 @@ public sealed class TriasProvider :
 				journeys = [.. journeys.Where(journey => journey.Legs.Count <= 1)];
 			}
 
-			if (journeys.Count > 0)
-			{
-				return JourneyResult.Success(journeys);
-			}
+			if (journeys.Count > 0) return JourneyResult.Success(journeys);
 
 			if (TriasMapper.Error(response) is { } error && !TriasMapper.IsNoResult(error.Code))
 			{
@@ -351,10 +348,7 @@ public sealed class TriasProvider :
 	public async Task<DepartureBoard> GetDeparturesAsync(DepartureQuery query,
 		CancellationToken cancellationToken = default)
 	{
-		if (!IsOurs(query.Stop) || !IsUsable(query.Stop))
-		{
-			return DepartureBoard.Empty;
-		}
+		if (!IsOurs(query.Stop) || !IsUsable(query.Stop)) return DepartureBoard.Empty;
 
 		XDocument response =
 			await _client
@@ -481,18 +475,12 @@ public sealed class TriasProvider :
 	private async Task<RunDetail> LoadRunDetailAsync(Departure departure, int timeoutSeconds,
 		CancellationToken cancellationToken)
 	{
-		if (departure.ProviderData is not TriasRunData run)
-		{
-			return new RunDetail([]);
-		}
+		if (departure.ProviderData is not TriasRunData run) return new RunDetail([]);
 
 		// What the stop event itself carried: the calls as they were then and the operating days.
 		var known = new RunDetail(run.Stops) { OperatingDays = run.OperatingDays };
 
-		if (run.JourneyRef is not { } journeyRef)
-		{
-			return known;
-		}
+		if (run.JourneyRef is not { } journeyRef) return known;
 
 		// TripInfo has the current estimates and, when the server knows it, where the vehicle is.
 		string day =

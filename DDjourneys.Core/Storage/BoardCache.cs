@@ -48,15 +48,9 @@ public static class BoardCacheList
 
 		foreach (CachedBoard existing in boards)
 		{
-			if (touched.Count >= capacity)
-			{
-				break;
-			}
+			if (touched.Count >= capacity) break;
 
-			if (Matches(existing, board.ProviderId, board.StopId, board.IsArrival))
-			{
-				continue;
-			}
+			if (Matches(existing, board.ProviderId, board.StopId, board.IsArrival)) continue;
 
 			touched.Add(existing);
 		}
@@ -156,10 +150,7 @@ public static class BoardCacheList
 		}
 
 		// Without a scheduled time a departure says nothing worth showing offline.
-		if (ReadTime(StoredJson.String(element, "Scheduled")) is not { } scheduled)
-		{
-			return null;
-		}
+		if (ReadTime(StoredJson.String(element, "Scheduled")) is not { } scheduled) return null;
 
 		TransitLine line =
 			StoredJson.TryGet(element, "Line", out JsonElement lineNode) && lineNode.ValueKind == JsonValueKind.Object

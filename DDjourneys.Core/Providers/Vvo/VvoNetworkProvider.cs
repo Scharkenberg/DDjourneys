@@ -38,10 +38,7 @@ public sealed class VvoNetworkProvider :
 	public async Task<DepartureBoard> GetDeparturesAsync(DepartureQuery query,
 		CancellationToken cancellationToken = default)
 	{
-		if (string.IsNullOrWhiteSpace(query.Stop.Id))
-		{
-			return DepartureBoard.Empty;
-		}
+		if (string.IsNullOrWhiteSpace(query.Stop.Id)) return DepartureBoard.Empty;
 
 		// The time of the board, in the forms the service reads: ISO in UTC first, the Microsoft date second.
 		// A board that starts long before the wanted time means the service ignored the time (it answers for
@@ -87,10 +84,7 @@ public sealed class VvoNetworkProvider :
 
 			best = board;
 
-			if (query.Time is not { } at)
-			{
-				break;
-			}
+			if (query.Time is not { } at) break;
 
 			bool past = at < DateTimeOffset.Now - TimeSpan.FromMinutes(2);
 
@@ -100,10 +94,7 @@ public sealed class VvoNetworkProvider :
 			{
 				DiagnosticLog.Write($"[VVO] board for {at:dd.MM. HH:mm} asked as '{form}': empty{(past ? ", trying the other form" : string.Empty)}");
 
-				if (!past)
-				{
-					break;
-				}
+				if (!past) break;
 
 				continue;
 			}
@@ -158,10 +149,7 @@ public sealed class VvoNetworkProvider :
 	private async Task<VvoRunResponse?> GetRunResponseAsync(Departure departure, int timeoutSeconds,
 		CancellationToken cancellationToken)
 	{
-		if (string.IsNullOrWhiteSpace(departure.StopId))
-		{
-			return null;
-		}
+		if (string.IsNullOrWhiteSpace(departure.StopId)) return null;
 
 		// tripid names the line's course, not one run (kiliankoe's webapi.md, "Run identity"): the run is the
 		// next real-time departure at stopid at or after time. So the time is the run's own real-time
@@ -220,10 +208,7 @@ public sealed class VvoNetworkProvider :
 		Task<VvoRouteChangesResponse?> plannedOnly = AskRouteChangesAsync(false, cancellationToken);
 		await Task.WhenAll(full, plannedOnly).ConfigureAwait(false);
 
-		if (full.Result is not { } all)
-		{
-			return DisruptionReport.Empty;
-		}
+		if (full.Result is not { } all) return DisruptionReport.Empty;
 
 		if (plannedOnly.Result is not { } withoutShortTerm)
 		{
@@ -258,10 +243,7 @@ public sealed class VvoNetworkProvider :
 	public async Task<IReadOnlyList<StopLine>> GetStopLinesAsync(Location stop,
 		CancellationToken cancellationToken = default)
 	{
-		if (string.IsNullOrWhiteSpace(stop.Id))
-		{
-			return [];
-		}
+		if (string.IsNullOrWhiteSpace(stop.Id)) return [];
 
 		VvoStopLinesResponse? response =
 			await _apiClient.GetStopLinesAsync(stop.Id, cancellationToken: cancellationToken)
@@ -364,10 +346,7 @@ public sealed class VvoNetworkProvider :
 	{
 		string[] fields = pin.Split('|');
 
-		if (fields.Length < 6 || !IsStopId(fields[0]))
-		{
-			return null;
-		}
+		if (fields.Length < 6 || !IsStopId(fields[0])) return null;
 
 		string type = fields[1].Trim();
 
@@ -437,19 +416,13 @@ public sealed class VvoNetworkProvider :
 
 	private async Task<IReadOnlyList<ZonePolygon>> LoadZonesAsync(CancellationToken cancellationToken)
 	{
-		if (_zones is { } cached && DateTimeOffset.UtcNow < _zonesExpire)
-		{
-			return cached;
-		}
+		if (_zones is { } cached && DateTimeOffset.UtcNow < _zonesExpire) return cached;
 
 		await _zoneGate.WaitAsync(cancellationToken).ConfigureAwait(false);
 
 		try
 		{
-			if (_zones is { } again && DateTimeOffset.UtcNow < _zonesExpire)
-			{
-				return again;
-			}
+			if (_zones is { } again && DateTimeOffset.UtcNow < _zonesExpire) return again;
 
 			VvoMapPolygonsResponse? response =
 				await _apiClient.GetTariffPolygonsAsync(cancellationToken: cancellationToken)
@@ -460,10 +433,7 @@ public sealed class VvoNetworkProvider :
 
 			// An answer without zones is a bad answer, not a network without zones: it is not kept, so the next
 			// ask tries again (the rule of every cache here - empty answers and failures are never cached).
-			if (zones.Count == 0)
-			{
-				return zones;
-			}
+			if (zones.Count == 0) return zones;
 
 			DateTimeOffset now = DateTimeOffset.UtcNow;
 			DateTimeOffset expires = response?.ExpirationTime ?? now + MaxZoneAge;
@@ -549,10 +519,7 @@ public sealed class VvoNetworkProvider :
 		{
 			string[] fields = raw.Split('|');
 
-			if (fields.Length < 11 || string.IsNullOrWhiteSpace(fields[0]))
-			{
-				return null;
-			}
+			if (fields.Length < 11 || string.IsNullOrWhiteSpace(fields[0])) return null;
 
 			double[] numbers =
 				[.. fields.Skip(3)
@@ -568,10 +535,7 @@ public sealed class VvoNetworkProvider :
 				double first = numbers[i];
 				double second = numbers[i + 1];
 
-				if (double.IsNaN(first) || double.IsNaN(second))
-				{
-					continue;
-				}
+				if (double.IsNaN(first) || double.IsNaN(second)) continue;
 
 				if (first < 1000)
 				{
@@ -606,10 +570,7 @@ public sealed class VvoNetworkProvider :
 				}
 			}
 
-			if (ring.Count < 3)
-			{
-				return null;
-			}
+			if (ring.Count < 3) return null;
 
 			return new ZonePolygon(
 				new TariffZone

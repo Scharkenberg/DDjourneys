@@ -28,10 +28,7 @@ public sealed partial class VvoParkingProvider(ApiClient apiClient) : IParkingPr
 		VvoParkingSite[]? sites =
 			JsonSerializer.Deserialize(json, VvoJsonContext.Default.VvoParkingSiteArray);
 
-		if (sites is null || sites.Length == 0)
-		{
-			return [];
-		}
+		if (sites is null || sites.Length == 0) return [];
 
 		// Only when a site has no count of its own does the sensor list have to be read.
 		VvoParkingSiteLive[]? live = null;
@@ -94,10 +91,7 @@ public sealed partial class VvoParkingProvider(ApiClient apiClient) : IParkingPr
 				!string.Equals(sensor.Tag, "disabled", StringComparison.OrdinalIgnoreCase)
 				&& sensor.Status != -1)];
 
-		if (usable.Count == 0)
-		{
-			return new ParkingSite(id, name, latitude, longitude, total, 0, null);
-		}
+		if (usable.Count == 0) return new ParkingSite(id, name, latitude, longitude, total, 0, null);
 
 		return new ParkingSite(id, name, latitude, longitude, site.Total ?? usable.Count,
 			usable.Count(sensor => sensor.Status == 0), at);
@@ -110,10 +104,7 @@ public sealed partial class VvoParkingProvider(ApiClient apiClient) : IParkingPr
 	/// </summary>
 	internal static DateTimeOffset? ParseTimestamp(string? dtg)
 	{
-		if (string.IsNullOrWhiteSpace(dtg))
-		{
-			return null;
-		}
+		if (string.IsNullOrWhiteSpace(dtg)) return null;
 
 		if (DateTime.TryParseExact(dtg.Trim(), GermanFormats, CultureInfo.InvariantCulture,
 			DateTimeStyles.None, out DateTime local))
@@ -143,10 +134,7 @@ public sealed partial class VvoParkingProvider(ApiClient apiClient) : IParkingPr
 	{
 		foreach (string? value in values)
 		{
-			if (!string.IsNullOrWhiteSpace(value))
-			{
-				return value;
-			}
+			if (!string.IsNullOrWhiteSpace(value)) return value;
 		}
 
 		return null;

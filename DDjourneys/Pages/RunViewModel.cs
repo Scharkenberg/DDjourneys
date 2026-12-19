@@ -241,10 +241,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 	/// <summary>The star in the header: watches or forgets the run's line (the provider of this run owns it).</summary>
 	private void ToggleWatch()
 	{
-		if (_providerId.Length == 0 || string.IsNullOrWhiteSpace(Title))
-		{
-			return;
-		}
+		if (_providerId.Length == 0 || string.IsNullOrWhiteSpace(Title)) return;
 
 		try
 		{
@@ -258,10 +255,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 
 	private async Task OpenMapAsync()
 	{
-		if (_departure is not { } departure)
-		{
-			return;
-		}
+		if (_departure is not { } departure) return;
 
 		// A position the provider reported beats the live lookup by line number; the static map shows it.
 		if (CanShowLive && _vehicle is null)
@@ -294,28 +288,19 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 	/// <summary>The whole line: the run's window, already loaded, drawn as the line's course.</summary>
 	private async Task OpenLineMapAsync()
 	{
-		if (_departure is not { } departure)
-		{
-			return;
-		}
+		if (_departure is not { } departure) return;
 
 		LineCourse? course = LineCourseService.FromDetail(departure,
 			new RunDetail(_window) { Vehicle = _vehicle, Path = _routePath });
 
-		if (course is null)
-		{
-			return;
-		}
+		if (course is null) return;
 
 		await LineCourseNotices.OpenAsync(_network, (List<LineCourse>)[course], this);
 	}
 
 	private async Task ShowLiveAsync()
 	{
-		if (!CanShowLive)
-		{
-			return;
-		}
+		if (!CanShowLive) return;
 
 		try
 		{
@@ -399,18 +384,12 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 				continue;
 			}
 
-			if (_tracker.GetTrip(journey.PlanId) is not { } trip)
-			{
-				continue;
-			}
+			if (_tracker.GetTrip(journey.PlanId) is not { } trip) continue;
 
 			TrackedSegment? ride =
 				trip.Segments.FirstOrDefault(segment => segment.IsCurrent && !segment.IsWalk);
 
-			if (ride is null || ride.Stops.Count == 0 || ride.Stops[0].Effective is not { } boarded)
-			{
-				continue;
-			}
+			if (ride is null || ride.Stops.Count == 0 || ride.Stops[0].Effective is not { } boarded) continue;
 
 			// This run must really be the ride under way: it serves the boarding stop at the ride's own time.
 			if (!Rows.Any(
@@ -453,10 +432,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 	/// <summary>Line names with or without spaces are the same line (the boards' rule).</summary>
 	private static bool SameLine(string? one, string? two)
 	{
-		if (one is null || two is null)
-		{
-			return false;
-		}
+		if (one is null || two is null) return false;
 
 		return string.Equals(one.Replace(" ", string.Empty, StringComparison.Ordinal).Trim(),
 			two.Replace(" ", string.Empty, StringComparison.Ordinal).Trim(),
@@ -465,10 +441,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 
 	private async Task LoadAsync()
 	{
-		if (_departure is not { } departure || IsDisposed)
-		{
-			return;
-		}
+		if (_departure is not { } departure || IsDisposed) return;
 
 		_load?.Cancel();
 
@@ -483,10 +456,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 
 			IReadOnlyList<RunStop> stops = detail.Stops;
 
-			if (cts.IsCancellationRequested || IsDisposed)
-			{
-				return;
-			}
+			if (cts.IsCancellationRequested || IsDisposed) return;
 
 			// One journey, and the vehicle where its times say it is (not at the stop the search started from).
 			IReadOnlyList<RunStop> course = RunCourse.Isolate(stops, departure.Scheduled);

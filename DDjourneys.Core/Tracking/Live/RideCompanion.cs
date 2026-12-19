@@ -18,10 +18,7 @@ public static class GetOffAlarm
 	/// </summary>
 	public static bool Due(DateTimeOffset? alightingAt, int leadMinutes, DateTimeOffset now)
 	{
-		if (leadMinutes <= 0 || alightingAt is not { } at)
-		{
-			return false;
-		}
+		if (leadMinutes <= 0 || alightingAt is not { } at) return false;
 
 		return at - now <= TimeSpan.FromMinutes(Lead(leadMinutes));
 	}

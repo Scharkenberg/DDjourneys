@@ -97,10 +97,7 @@ public partial class TrackedJourneysPage : PanePage
 	/// <summary>The rows are rebuilt and laid out asynchronously; scroll once they exist.</summary>
 	private void ScheduleScroll()
 	{
-		if (_scrollTarget is null)
-		{
-			return;
-		}
+		if (_scrollTarget is null) return;
 
 		_ = ScrollToTargetAsync(MaxScrollAttempts);
 	}
@@ -109,10 +106,7 @@ public partial class TrackedJourneysPage : PanePage
 	{
 		string? target = _scrollTarget;
 
-		if (target is null)
-		{
-			return;
-		}
+		if (target is null) return;
 
 		if (!IsLoaded)
 		{

@@ -34,10 +34,7 @@ public abstract class DisposableViewModel : ObservableObject, IDisposable
 	/// <summary>Attaches now and detaches on dispose.</summary>
 	protected void Subscribe(Action attach, Action detach)
 	{
-		if (_disposed)
-		{
-			return;
-		}
+		if (_disposed) return;
 
 		attach();
 		Own(detach);
@@ -62,10 +59,7 @@ public abstract class DisposableViewModel : ObservableObject, IDisposable
 	{
 		GC.SuppressFinalize(this);
 
-		if (_disposed)
-		{
-			return;
-		}
+		if (_disposed) return;
 
 		_disposed = true;
 

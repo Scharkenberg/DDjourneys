@@ -28,10 +28,7 @@ public static class UserError
 				? strings.CouldNotReachService
 				: strings.SomethingWentWrong;
 
-		if (!technical)
-		{
-			return text;
-		}
+		if (!technical) return text;
 
 		string detail = exception is ApiException api ? api.Detail : exception.Message;
 

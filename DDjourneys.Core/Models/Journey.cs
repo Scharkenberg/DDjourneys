@@ -57,10 +57,7 @@ public sealed class Journey
 	{
 		get
 		{
-			if (Legs.Count == 0 || Legs[0].EffectiveDeparture is not { } departure)
-			{
-				return null;
-			}
+			if (Legs.Count == 0 || Legs[0].EffectiveDeparture is not { } departure) return null;
 
 			TimeSpan accessDuration = TerminalTransferDuration(previousLegIndex: null, nextLegIndex: 0);
 
@@ -76,10 +73,7 @@ public sealed class Journey
 	{
 		get
 		{
-			if (Legs.Count == 0 || FinalLegArrival() is not { } arrival)
-			{
-				return null;
-			}
+			if (Legs.Count == 0 || FinalLegArrival() is not { } arrival) return null;
 
 			TimeSpan accessDuration =
 				TerminalTransferDuration(previousLegIndex: Legs.Count - 1, nextLegIndex: null);
@@ -162,10 +156,7 @@ public sealed class Journey
 
 	private TimeSpan TerminalTransferDuration(int? previousLegIndex, int? nextLegIndex)
 	{
-		if (Transfers.Count == 0)
-		{
-			return TimeSpan.Zero;
-		}
+		if (Transfers.Count == 0) return TimeSpan.Zero;
 
 		TimeSpan total = TimeSpan.Zero;
 

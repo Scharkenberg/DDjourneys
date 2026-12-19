@@ -43,10 +43,7 @@ public static class LegAlternatives
 		{
 			foreach (JourneyLeg leg in candidate.Legs.Where(leg => leg.IsRide && SameService(leg, ride) && SameStop(leg.From, ride.From)))
 			{
-				if (PlannedDeparture(leg) is not { } moved)
-				{
-					continue;
-				}
+				if (PlannedDeparture(leg) is not { } moved) continue;
 
 				TimeSpan distance = previous ? start - moved : moved - start;
 
@@ -138,10 +135,7 @@ public static class LegAlternatives
 			replanned = true;
 		}
 
-		if (replanned && (previous ? head : tail).Legs.Count == 0)
-		{
-			return null;
-		}
+		if (replanned && (previous ? head : tail).Legs.Count == 0) return null;
 
 		// The connections next to the new ride are judged by the timeline's own arithmetic, not by the old pair's flags.
 		JourneySegment middle = new([swapped], JourneySplice.Renewed(own).Transfers);
@@ -188,10 +182,7 @@ public static class LegAlternatives
 		{
 			JourneyResult result = await search(sub, cancellationToken).ConfigureAwait(false);
 
-			if (result.Journeys.Count == 0)
-			{
-				break;
-			}
+			if (result.Journeys.Count == 0) break;
 
 			foreach (Journey found in result.Journeys)
 			{
@@ -213,10 +204,7 @@ public static class LegAlternatives
 
 			JourneyLeg? chosen = Choose(rides, ride, departure, previous);
 
-			if (chosen is not null)
-			{
-				return chosen;
-			}
+			if (chosen is not null) return chosen;
 
 			// Nothing on the wanted side yet: look further out, from the far end of what was seen.
 			DateTimeOffset? edge =

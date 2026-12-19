@@ -103,10 +103,7 @@ public sealed partial class PillScroll : ScrollView
 
 	private void Adopt()
 	{
-		if (Content is not Label label || ReferenceEquals(label, _label))
-		{
-			return;
-		}
+		if (Content is not Label label || ReferenceEquals(label, _label)) return;
 
 		if (_label is not null)
 		{
@@ -146,10 +143,7 @@ public sealed partial class PillScroll : ScrollView
 
 	private void Remeasure()
 	{
-		if (_label is null)
-		{
-			return;
-		}
+		if (_label is null) return;
 
 		_label.InvalidateMeasure();
 
@@ -196,10 +190,7 @@ public sealed partial class PillScroll : ScrollView
 	/// <summary>Width the text area may take, or 0 for no limit.</summary>
 	private double Cap()
 	{
-		if (Fraction <= 0 || _host is null || _host.Width <= 0)
-		{
-			return 0;
-		}
+		if (Fraction <= 0 || _host is null || _host.Width <= 0) return 0;
 
 		double chrome = 0;
 
@@ -213,10 +204,7 @@ public sealed partial class PillScroll : ScrollView
 
 	private void Reveal(bool animate)
 	{
-		if (_shown || Pill is not { } pill)
-		{
-			return;
-		}
+		if (_shown || Pill is not { } pill) return;
 
 		_shown = true;
 
@@ -252,10 +240,7 @@ public sealed partial class PillScroll : ScrollView
 	/// <summary>Scrolls an overflowing pill to its end and back once, so it is visible that it scrolls.</summary>
 	private async Task HintAsync()
 	{
-		if (_hinted || !Motion.Enabled)
-		{
-			return;
-		}
+		if (_hinted || !Motion.Enabled) return;
 
 		_hinted = true;
 
@@ -265,10 +250,7 @@ public sealed partial class PillScroll : ScrollView
 
 			double room = ContentSize.Width - Width;
 
-			if (Handler is null || room <= 1 || ScrollX > 1)
-			{
-				return;
-			}
+			if (Handler is null || room <= 1 || ScrollX > 1) return;
 
 			await ScrollToAsync(room, 0, true);
 			await Task.Delay(650);
@@ -302,10 +284,7 @@ public sealed partial class PillScroll : ScrollView
 
 	private void AttachViewer(Microsoft.UI.Xaml.Controls.ScrollViewer? viewer)
 	{
-		if (ReferenceEquals(viewer, _viewer))
-		{
-			return;
-		}
+		if (ReferenceEquals(viewer, _viewer)) return;
 
 		if (_viewer is not null)
 		{
@@ -318,10 +297,7 @@ public sealed partial class PillScroll : ScrollView
 
 		_viewer = viewer;
 
-		if (viewer is null)
-		{
-			return;
-		}
+		if (viewer is null) return;
 
 		viewer.PointerWheelChanged += OnWheel;
 		viewer.PointerPressed += OnPressed;
@@ -346,10 +322,7 @@ public sealed partial class PillScroll : ScrollView
 
 		target = Math.Clamp(target, 0, viewer.ScrollableWidth);
 
-		if (Math.Abs(target - viewer.HorizontalOffset) < 0.5)
-		{
-			return;
-		}
+		if (Math.Abs(target - viewer.HorizontalOffset) < 0.5) return;
 
 		viewer.ChangeView(target, null, null);
 		e.Handled = true;
@@ -382,10 +355,7 @@ public sealed partial class PillScroll : ScrollView
 
 		if (!_dragging)
 		{
-			if (Math.Abs(moved) < DragThreshold)
-			{
-				return;
-			}
+			if (Math.Abs(moved) < DragThreshold) return;
 
 			// Capture only once it is a drag, so a plain click still reaches whatever is under the pill.
 			_dragging = viewer.CapturePointer(e.Pointer);

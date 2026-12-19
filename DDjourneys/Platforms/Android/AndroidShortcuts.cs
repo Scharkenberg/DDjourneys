@@ -31,10 +31,7 @@ internal static class AndroidShortcuts
 			// Publishing is a call into the system every time: only when the labels or the app changed.
 			string signature = $"{AppInfo.Current.BuildString}|{strings.ShortcutHome}|{strings.ShortcutDepartures}";
 
-			if (Preferences.Default.Get(SignatureKey, string.Empty) == signature)
-			{
-				return;
-			}
+			if (Preferences.Default.Get(SignatureKey, string.Empty) == signature) return;
 
 			manager.SetDynamicShortcuts(
 			[

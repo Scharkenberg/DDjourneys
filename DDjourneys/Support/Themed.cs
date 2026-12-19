@@ -68,10 +68,7 @@ public static class Themed
 
 	private static void Update(BindableObject bindable)
 	{
-		if (bindable is not VisualElement element)
-		{
-			return;
-		}
+		if (bindable is not VisualElement element) return;
 
 		Hook(element);
 
@@ -92,10 +89,7 @@ public static class Themed
 			return off;
 		}
 
-		if (on && element.GetValue(onKey) is string { Length: > 0 } active)
-		{
-			return active;
-		}
+		if (on && element.GetValue(onKey) is string { Length: > 0 } active) return active;
 
 		return element.GetValue(normal) as string is { Length: > 0 } key ? key : null;
 	}
@@ -104,20 +98,14 @@ public static class Themed
 	{
 		// No key for this channel: leave the property to its style (never remove a registration here,
 		// that would hit the same single-slot problem this class works around).
-		if (target is null || key is null)
-		{
-			return;
-		}
+		if (target is null || key is null) return;
 
 		element.SetDynamicResource(target, key);
 	}
 
 	private static void Hook(VisualElement element)
 	{
-		if ((bool)element.GetValue(HookedProperty))
-		{
-			return;
-		}
+		if ((bool)element.GetValue(HookedProperty)) return;
 
 		element.SetValue(HookedProperty, true);
 		element.PropertyChanged += OnElementPropertyChanged;

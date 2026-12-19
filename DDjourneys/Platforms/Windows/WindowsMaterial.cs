@@ -151,10 +151,7 @@ internal static class WindowsMaterial
 
 	private static void OnFirstActivated(object sender, WindowActivatedEventArgs args)
 	{
-		if (sender is not Window window)
-		{
-			return;
-		}
+		if (sender is not Window window) return;
 
 		window.Activated -= OnFirstActivated;
 		Apply(window);
@@ -206,10 +203,7 @@ internal static class WindowsMaterial
 
 	private static void StyleTitleBar(Window window, bool materialShown)
 	{
-		if (!AppWindowTitleBar.IsCustomizationSupported())
-		{
-			return;
-		}
+		if (!AppWindowTitleBar.IsCustomizationSupported()) return;
 
 		AppWindowTitleBar bar = window.AppWindow.TitleBar;
 

@@ -413,10 +413,7 @@ public sealed class VvoApiClient(ApiClient apiClient)
 
 	private static void EnsureProviderSuccess(VvoStatus? status)
 	{
-		if (status is null || status.IsSuccess() || status.IsNoData())
-		{
-			return;
-		}
+		if (status is null || status.IsSuccess() || status.IsNoData()) return;
 
 		string? message = status.Message;
 

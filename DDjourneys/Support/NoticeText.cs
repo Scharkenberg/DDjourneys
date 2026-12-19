@@ -41,10 +41,7 @@ public static partial class NoticeText
 
 	public static IReadOnlyList<NoticeBlock> Parse(string? text, bool technical = false)
 	{
-		if (string.IsNullOrWhiteSpace(text))
-		{
-			return [];
-		}
+		if (string.IsNullOrWhiteSpace(text)) return [];
 
 		List<NoticeBlock> blocks = [];
 
@@ -52,10 +49,7 @@ public static partial class NoticeText
 		{
 			string line = raw.Trim();
 
-			if (line.Length == 0)
-			{
-				continue;
-			}
+			if (line.Length == 0) continue;
 
 			bool bullet = false;
 
@@ -80,10 +74,7 @@ public static partial class NoticeText
 
 	public static NoticeSeverity SeverityOf(string? text)
 	{
-		if (string.IsNullOrEmpty(text))
-		{
-			return NoticeSeverity.Info;
-		}
+		if (string.IsNullOrEmpty(text)) return NoticeSeverity.Info;
 
 		try
 		{
@@ -166,15 +157,9 @@ public static partial class NoticeText
 	/// <summary>"https://www.dvb.de/de/foo/bar?x=1" → "dvb.de/de/foo/bar…"</summary>
 	private static string Shorten(string url)
 	{
-		if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? uri))
-		{
-			return url;
-		}
+		if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? uri)) return url;
 
-		if (uri.Scheme is "mailto" or "tel")
-		{
-			return uri.AbsolutePath;
-		}
+		if (uri.Scheme is "mailto" or "tel") return uri.AbsolutePath;
 
 		string host = uri.Host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? uri.Host[4..] : uri.Host;
 		string path = uri.AbsolutePath == "/" ? string.Empty : uri.AbsolutePath.TrimEnd('/');

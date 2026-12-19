@@ -31,10 +31,7 @@ public static class Panes
 	public static async Task GoToAsync(string route, ShellNavigationQueryParameters parameters,
 		object? from = null)
 	{
-		if (Shell.Current is not { } shell)
-		{
-			return;
-		}
+		if (Shell.Current is not { } shell) return;
 
 		if (from is not null
 			&& !IsRearranging
@@ -72,18 +69,12 @@ public static class Panes
 	/// </summary>
 	internal static async Task GatherAsync(PanePage top)
 	{
-		if (IsRearranging || Shell.Current is not { } shell)
-		{
-			return;
-		}
+		if (IsRearranging || Shell.Current is not { } shell) return;
 
 		List<Page?> stack = StackOf(shell);
 		int last = stack.Count - 1;
 
-		if (last < 1 || !ReferenceEquals(stack[last], top))
-		{
-			return;
-		}
+		if (last < 1 || !ReferenceEquals(stack[last], top)) return;
 
 		int first = last;
 
@@ -95,10 +86,7 @@ public static class Panes
 			first--;
 		}
 
-		if (first == last || stack[first] is not PanePage host)
-		{
-			return;
-		}
+		if (first == last || stack[first] is not PanePage host) return;
 
 		List<PanePage> moving = [.. stack.Skip(first + 1).OfType<PanePage>()];
 		List<PanePage> panes = [];
@@ -140,17 +128,11 @@ public static class Panes
 	/// <summary>Wide to narrow: the panes become pages on the Shell stack again (new instances, same view models), in order.</summary>
 	internal static async Task SpreadAsync(PanePage host)
 	{
-		if (IsRearranging || Shell.Current is not { } shell)
-		{
-			return;
-		}
+		if (IsRearranging || Shell.Current is not { } shell) return;
 
 		List<PanePage> moving = host.Spread();
 
-		if (moving.Count == 0)
-		{
-			return;
-		}
+		if (moving.Count == 0) return;
 
 		int pushed = 0;
 
@@ -204,10 +186,7 @@ public static class Panes
 	/// <summary>The current Shell stack; Shell keeps its root as null, so it is filled in.</summary>
 	private static List<Page?> StackOf(Shell shell)
 	{
-		if (shell.CurrentItem?.CurrentItem is not ShellSection section)
-		{
-			return [];
-		}
+		if (shell.CurrentItem?.CurrentItem is not ShellSection section) return [];
 
 		List<Page?> stack = [.. section.Stack];
 
@@ -230,19 +209,13 @@ public static class Panes
 
 		ShellItem? item = shell.CurrentItem;
 
-		if (item?.Items is not { Count: > 1 } sections)
-		{
-			return pages;
-		}
+		if (item?.Items is not { Count: > 1 } sections) return pages;
 
 		ShellSection? current = item.CurrentItem;
 
 		foreach (ShellSection section in sections)
 		{
-			if (ReferenceEquals(section, current))
-			{
-				continue;
-			}
+			if (ReferenceEquals(section, current)) continue;
 
 			List<Page?> stack = [.. section.Stack];
 

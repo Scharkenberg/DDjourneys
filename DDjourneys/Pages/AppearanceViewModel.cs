@@ -108,10 +108,7 @@ public sealed partial class AppearanceViewModel : DisposableViewModel
 		get => Theme.PureBlack;
 		set
 		{
-			if (value == Theme.PureBlack)
-			{
-				return;
-			}
+			if (value == Theme.PureBlack) return;
 
 			_ = ApplyAsync(() => Theme.SetPureBlackAsync(value));
 		}

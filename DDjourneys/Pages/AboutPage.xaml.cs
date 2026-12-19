@@ -34,10 +34,7 @@ public partial class AboutPage : ContentPage
 
 		string preferredName = ResourceFor(LocalizationService.Current.LanguageCode);
 
-		if (string.Equals(_loadedName, preferredName, StringComparison.Ordinal))
-		{
-			return;
-		}
+		if (string.Equals(_loadedName, preferredName, StringComparison.Ordinal)) return;
 
 		try
 		{

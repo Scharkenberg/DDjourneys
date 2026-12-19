@@ -38,27 +38,18 @@ public static class PageTeardown
 	{
 		try
 		{
-			if (Shell.Current is not { } shell)
-			{
-				return false;
-			}
+			if (Shell.Current is not { } shell) return false;
 
 			foreach (ShellItem item in shell.Items)
 			{
 				foreach (ShellSection section in item.Items)
 				{
-					if (section.Stack.Contains(page))
-					{
-						return true;
-					}
+					if (section.Stack.Contains(page)) return true;
 
 					foreach (ShellContent content in section.Items)
 					{
 						// The cached page only: asking must never create a tab's page.
-						if (ReferenceEquals(((IShellContentController)content).Page, page))
-						{
-							return true;
-						}
+						if (ReferenceEquals(((IShellContentController)content).Page, page)) return true;
 					}
 				}
 			}

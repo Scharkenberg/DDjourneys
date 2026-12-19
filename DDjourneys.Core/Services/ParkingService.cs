@@ -23,24 +23,15 @@ public sealed class ParkingService
 	public async Task<IReadOnlyList<ParkingSite>> GetSitesAsync(TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default)
 	{
-		if (_provider is not { } provider)
-		{
-			return [];
-		}
+		if (_provider is not { } provider) return [];
 
-		if (_cache.TryGet(Key, out IReadOnlyList<ParkingSite>? cached))
-		{
-			return cached;
-		}
+		if (_cache.TryGet(Key, out IReadOnlyList<ParkingSite>? cached)) return cached;
 
 		await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
 
 		try
 		{
-			if (_cache.TryGet(Key, out cached))
-			{
-				return cached;
-			}
+			if (_cache.TryGet(Key, out cached)) return cached;
 
 			IReadOnlyList<ParkingSite> sites =
 				await provider.GetSitesAsync(timeout, cancellationToken).ConfigureAwait(false);

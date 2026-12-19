@@ -34,10 +34,7 @@ internal static class TriasXml
 	/// </summary>
 	public static string? Label(this XElement? element)
 	{
-		if (element is null)
-		{
-			return null;
-		}
+		if (element is null) return null;
 
 		XElement? leaf =
 			element.DescendantsAndSelf()
@@ -60,10 +57,7 @@ internal static class TriasXml
 	{
 		string? text = element.Text();
 
-		if (text is null)
-		{
-			return null;
-		}
+		if (text is null) return null;
 
 		try
 		{

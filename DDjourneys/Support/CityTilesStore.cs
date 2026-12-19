@@ -43,10 +43,7 @@ public sealed class CityTilesStore(ApiClient api)
 	/// <summary>The bytes of a tile, or null when the cache holds none. Only tiles of the Dresden set are kept.</summary>
 	public async Task<byte[]?> ReadAsync(int zoom, int x, int y, CancellationToken cancellationToken = default)
 	{
-		if (!CityTiles.Within(zoom, x, y))
-		{
-			return null;
-		}
+		if (!CityTiles.Within(zoom, x, y)) return null;
 
 		try
 		{
@@ -71,10 +68,7 @@ public sealed class CityTilesStore(ApiClient api)
 		try
 		{
 			// Nothing downloaded yet is an empty cache, not a failure worth a log line.
-			if (!Directory.Exists(Root))
-			{
-				return (0, 0);
-			}
+			if (!Directory.Exists(Root)) return (0, 0);
 
 			foreach (string file in Directory.EnumerateFiles(Root, "*.png", SearchOption.AllDirectories))
 			{
@@ -191,10 +185,7 @@ public sealed class CityTilesStore(ApiClient api)
 			{
 				string level = Path.Combine(Root, zoom.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
-				if (!Directory.Exists(level))
-				{
-					continue;
-				}
+				if (!Directory.Exists(level)) continue;
 
 				foreach (string file in Directory.EnumerateFiles(level, "*.png", SearchOption.AllDirectories))
 				{

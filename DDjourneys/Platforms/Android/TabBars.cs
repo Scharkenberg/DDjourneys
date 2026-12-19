@@ -53,20 +53,14 @@ internal static class TabBars
 		}
 
 		// Only the phone has tabs: elsewhere the search would walk the whole window after every navigation.
-		if (DeviceInfo.Current.Idiom != DeviceIdiom.Phone)
-		{
-			return;
-		}
+		if (DeviceInfo.Current.Idiom != DeviceIdiom.Phone) return;
 
 		try
 		{
 			// The bar is found once and kept while it stays in the window: this runs after every navigation now.
 			if (!LastBar.TryGetTarget(out BottomNavigationView? bar) || bar.Handle == IntPtr.Zero || !bar.IsAttachedToWindow)
 			{
-				if (Find(activity?.Window?.DecorView) is not { } found)
-				{
-					return;
-				}
+				if (Find(activity?.Window?.DecorView) is not { } found) return;
 
 				bar = found;
 				LastBar.SetTarget(bar);
@@ -89,19 +83,13 @@ internal static class TabBars
 
 	private static BottomNavigationView? Find(global::Android.Views.View? view)
 	{
-		if (view is BottomNavigationView bar)
-		{
-			return bar;
-		}
+		if (view is BottomNavigationView bar) return bar;
 
 		if (view is ViewGroup group)
 		{
 			for (int i = 0; i < group.ChildCount; i++)
 			{
-				if (Find(group.GetChildAt(i)) is { } found)
-				{
-					return found;
-				}
+				if (Find(group.GetChildAt(i)) is { } found) return found;
 			}
 		}
 

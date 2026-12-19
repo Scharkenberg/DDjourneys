@@ -47,10 +47,7 @@ internal static partial class WindowsWidgets
 	/// <summary>Notes the size from a context the board sent; true when it differs from what was known.</summary>
 	internal static bool RememberSize(WidgetContext? context)
 	{
-		if (context?.Id is not { Length: > 0 } id)
-		{
-			return false;
-		}
+		if (context?.Id is not { Length: > 0 } id) return false;
 
 		WidgetCardSize size =
 			context.Size switch
@@ -122,10 +119,7 @@ internal static partial class WindowsWidgets
 	/// </summary>
 	internal static void RegisterClassObject()
 	{
-		if (Interlocked.Exchange(ref _registered, 1) == 1)
-		{
-			return;
-		}
+		if (Interlocked.Exchange(ref _registered, 1) == 1) return;
 
 		try
 		{
@@ -281,10 +275,7 @@ internal static partial class WindowsWidgets
 			id = _pendingSetup;
 		}
 
-		if (id is null)
-		{
-			return;
-		}
+		if (id is null) return;
 
 		// Like the quick actions: carry it out as soon as the shell is there, retrying quietly.
 		for (int tries = 0; tries < 40; tries++)
@@ -295,10 +286,7 @@ internal static partial class WindowsWidgets
 					await MainThread.InvokeOnMainThreadAsync(
 						() =>
 						{
-							if (App.Current is not { } app || app.Windows.Count == 0)
-							{
-								return false;
-							}
+							if (App.Current is not { } app || app.Windows.Count == 0) return false;
 
 							lock (Gate)
 							{
@@ -313,10 +301,7 @@ internal static partial class WindowsWidgets
 							return true;
 						}).ConfigureAwait(false);
 
-				if (delivered)
-				{
-					return;
-				}
+				if (delivered) return;
 			}
 			catch (Exception ex)
 			{

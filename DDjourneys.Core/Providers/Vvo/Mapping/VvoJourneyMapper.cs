@@ -133,10 +133,7 @@ public static class VvoJourneyMapper
 		{
 			JourneyLeg? walk = WalkOnly(route, origin, destination, requested, arrival);
 
-			if (walk is null)
-			{
-				return null;
-			}
+			if (walk is null) return null;
 
 			legs.Add(walk);
 			walkOnly = true;
@@ -150,10 +147,7 @@ public static class VvoJourneyMapper
 		{
 			var (partRoute, _, _) = mappedParts[i];
 
-			if (!VvoTransferMapper.IsTransfer(partRoute))
-			{
-				continue;
-			}
+			if (!VvoTransferMapper.IsTransfer(partRoute)) continue;
 
 			JourneyLeg? previousLeg = null;
 			int? previousLegIndex = null;
@@ -192,10 +186,7 @@ public static class VvoJourneyMapper
 		VvoPathMapper.MapPath(route, partRoute)));
 		}
 
-		if (legs.Count == 0)
-		{
-			return null;
-		}
+		if (legs.Count == 0) return null;
 
 		DiagnosticLog.Write(
 	$"""
@@ -246,20 +237,14 @@ public static class VvoJourneyMapper
 			parts.FirstOrDefault(
 				part => string.Equals(part.Mot?.Type, "Footpath", StringComparison.OrdinalIgnoreCase));
 
-		if (footpath is null || parts.Any(part => !VvoTransferMapper.IsTransfer(part)))
-		{
-			return null;
-		}
+		if (footpath is null || parts.Any(part => !VvoTransferMapper.IsTransfer(part))) return null;
 
 		StopTime[] listed = [.. parts.SelectMany(part => part.RegularStops).Select(VvoStopMapper.MapStop)];
 
 		Station? from = origin ?? listed.FirstOrDefault()?.Station;
 		Station? to = destination ?? listed.LastOrDefault()?.Station;
 
-		if (from is null || to is null)
-		{
-			return null;
-		}
+		if (from is null || to is null) return null;
 
 		int minutes = parts.Sum(part => Math.Max(0, part.Duration));
 

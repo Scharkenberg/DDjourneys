@@ -41,10 +41,7 @@ public static class JourneySplice
 		from = Math.Clamp(from, 0, journey.Legs.Count);
 		to = Math.Clamp(to, from, journey.Legs.Count);
 
-		if (from == to)
-		{
-			return JourneySegment.Empty;
-		}
+		if (from == to) return JourneySegment.Empty;
 
 		List<JourneyTransfer> transfers = [];
 
@@ -55,10 +52,7 @@ public static class JourneySplice
 					? next >= from && next < to
 					: transfer.PreviousLegIndex is { } previous && previous >= from && previous < to;
 
-			if (!belongs)
-			{
-				continue;
-			}
+			if (!belongs) continue;
 
 			transfers.Add(
 				Reindex(transfer, transfer.PreviousLegIndex is { } p && p >= from ? p - from : null,

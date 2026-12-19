@@ -44,10 +44,7 @@ public sealed partial class LineCourseService(DepartureService departures)
 		List<Departure> sameLine =
 			[.. board.Departures.Where(candidate => SameLine(candidate.Line.Name, line.Name))];
 
-		if (sameLine.Count == 0)
-		{
-			return [];
-		}
+		if (sameLine.Count == 0) return [];
 
 		Departure first = sameLine.FirstOrDefault(candidate => !candidate.IsCancelled) ?? sameLine[0];
 		string? firstDirection = DirectionOf(first);
@@ -65,15 +62,9 @@ public sealed partial class LineCourseService(DepartureService departures)
 
 		LineCourse? firstCourse = await ForDepartureAsync(first, timeoutSeconds, cancellationToken);
 
-		if (firstCourse is null)
-		{
-			return [];
-		}
+		if (firstCourse is null) return [];
 
-		if (second is null)
-		{
-			return [firstCourse];
-		}
+		if (second is null) return [firstCourse];
 
 		LineCourse? secondCourse = await ForDepartureAsync(second, timeoutSeconds, cancellationToken);
 
@@ -85,19 +76,13 @@ public sealed partial class LineCourseService(DepartureService departures)
 	{
 		IReadOnlyList<RunStop> stops = detail.Stops;
 
-		if (stops.Count == 0)
-		{
-			return null;
-		}
+		if (stops.Count == 0) return null;
 
 		bool positioned =
 			stops.Any(stop => stop.Station.Latitude is not null && stop.Station.Longitude is not null);
 		bool path = detail.Path is { Count: > 1 };
 
-		if (!positioned && !path)
-		{
-			return null;
-		}
+		if (!positioned && !path) return null;
 
 		return new LineCourse(departure.Line.Name, departure.Line.Mode, DirectionOf(departure),
 			Deduplicate(stops), detail.Path, stops[0].Station.Name, stops[^1].Station.Name)
@@ -112,10 +97,7 @@ public sealed partial class LineCourseService(DepartureService departures)
 	/// </summary>
 	internal static IReadOnlyList<RunStop> Deduplicate(IReadOnlyList<RunStop> stops)
 	{
-		if (stops.Count < 2)
-		{
-			return stops;
-		}
+		if (stops.Count < 2) return stops;
 
 		HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
 		List<RunStop> kept = new(stops.Count);
@@ -133,10 +115,7 @@ public sealed partial class LineCourseService(DepartureService departures)
 
 	private static string KeyOf(Station station)
 	{
-		if (!string.IsNullOrWhiteSpace(station.Id))
-		{
-			return station.Id;
-		}
+		if (!string.IsNullOrWhiteSpace(station.Id)) return station.Id;
 
 		return station.Latitude is { } latitude && station.Longitude is { } longitude
 			? $"{station.Name.Trim()}|{latitude:F5}|{longitude:F5}"
@@ -153,10 +132,7 @@ public sealed partial class LineCourseService(DepartureService departures)
 		{
 			Match letter = StatelessDirection().Match(stateless);
 
-			if (letter.Success)
-			{
-				return letter.Groups[1].Value;
-			}
+			if (letter.Success) return letter.Groups[1].Value;
 		}
 
 		return string.IsNullOrWhiteSpace(departure.Line.DirectionId) ? null : departure.Line.DirectionId;
@@ -165,10 +141,7 @@ public sealed partial class LineCourseService(DepartureService departures)
 	/// <summary>Line names with or without spaces are the same line ("S 1" and "S1").</summary>
 	public static bool SameLine(string? one, string? other)
 	{
-		if (one is null || other is null)
-		{
-			return false;
-		}
+		if (one is null || other is null) return false;
 
 		return string.Equals(Normalize(one), Normalize(other), StringComparison.OrdinalIgnoreCase);
 

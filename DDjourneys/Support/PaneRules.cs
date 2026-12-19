@@ -61,10 +61,7 @@ public static class PaneRules
 	{
 		foreach ((string route, Type page) in PageTypes)
 		{
-			if (page == type)
-			{
-				return route;
-			}
+			if (page == type) return route;
 		}
 
 		return null;

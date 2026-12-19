@@ -65,10 +65,7 @@ public sealed class VvoPoint
 	{
 		get
 		{
-			if (IsStop)
-			{
-				return PlaceKind.Stop;
-			}
+			if (IsStop) return PlaceKind.Stop;
 
 			if (Id.StartsWith("streetID", StringComparison.OrdinalIgnoreCase)
 				|| Id.StartsWith("addressID", StringComparison.OrdinalIgnoreCase)
@@ -77,15 +74,9 @@ public sealed class VvoPoint
 				return PlaceKind.Address;
 			}
 
-			if (Id.StartsWith("poiID", StringComparison.OrdinalIgnoreCase))
-			{
-				return PlaceKind.Poi;
-			}
+			if (Id.StartsWith("poiID", StringComparison.OrdinalIgnoreCase)) return PlaceKind.Poi;
 
-			if (Id.StartsWith("coord", StringComparison.OrdinalIgnoreCase))
-			{
-				return PlaceKind.Coordinate;
-			}
+			if (Id.StartsWith("coord", StringComparison.OrdinalIgnoreCase)) return PlaceKind.Coordinate;
 
 			if (Id.StartsWith("suburbID", StringComparison.OrdinalIgnoreCase)
 				|| Id.StartsWith("placeID", StringComparison.OrdinalIgnoreCase))

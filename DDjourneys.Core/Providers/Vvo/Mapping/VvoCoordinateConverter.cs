@@ -70,10 +70,7 @@ public static class VvoCoordinateConverter
 	{
 		result = default;
 
-		if (!TryParse(first, out double a) || !TryParse(second, out double b))
-		{
-			return false;
-		}
+		if (!TryParse(first, out double a) || !TryParse(second, out double b)) return false;
 
 		(double northing, double easting) = a >= MinNorthing ? (a, b) : (b, a);
 

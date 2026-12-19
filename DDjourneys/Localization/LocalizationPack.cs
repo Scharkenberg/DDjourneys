@@ -28,10 +28,7 @@ public sealed partial class LocalizationPack : INotifyPropertyChanged
 		get;
 		internal set
 		{
-			if (field == value)
-			{
-				return;
-			}
+			if (field == value) return;
 
 			field = value;
 			OnPropertyChanged();

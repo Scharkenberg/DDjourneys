@@ -38,10 +38,7 @@ internal sealed class TtlCache<T>(TimeSpan lifetime, int capacity = 128)
 	/// <summary>The kept answer, else <paramref name="fetch"/>'s, kept when <paramref name="keep"/> says so (a null key keeps nothing).</summary>
 	public async Task<T> GetOrFetchAsync(string? key, Func<Task<T>> fetch, Func<T, bool> keep)
 	{
-		if (key is not null && TryGet(key, out T cached))
-		{
-			return cached;
-		}
+		if (key is not null && TryGet(key, out T cached)) return cached;
 
 		T found = await fetch().ConfigureAwait(false);
 

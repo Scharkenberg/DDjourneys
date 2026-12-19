@@ -16,10 +16,7 @@ public static class RentalApps
 		try
 		{
 #if ANDROID
-			if (!string.IsNullOrEmpty(androidPackage) && OpenOnAndroid(link, androidPackage))
-			{
-				return;
-			}
+			if (!string.IsNullOrEmpty(androidPackage) && OpenOnAndroid(link, androidPackage)) return;
 #endif
 			Uri? page = link is { Scheme: "http" or "https" } ? link : web;
 
@@ -44,10 +41,7 @@ public static class RentalApps
 	{
 		Android.Content.Context context = Microsoft.Maui.ApplicationModel.Platform.CurrentActivity ?? Android.App.Application.Context;
 
-		if (context.PackageManager is not { } packages)
-		{
-			return false;
-		}
+		if (context.PackageManager is not { } packages) return false;
 
 		Android.Content.Intent? launch = packages.GetLaunchIntentForPackage(package);
 

@@ -192,10 +192,7 @@ public sealed partial class IconButton : ContentView
 			DiagnosticLog.Write($"Icon button feedback skipped: {ex.Message}");
 		}
 
-		if (!IsEnabled)
-		{
-			return;
-		}
+		if (!IsEnabled) return;
 
 		Clicked?.Invoke(this, EventArgs.Empty);
 

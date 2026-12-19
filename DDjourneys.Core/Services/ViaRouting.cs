@@ -28,10 +28,7 @@ public static class ViaRouting
 	/// <summary>True when the journey goes through the place.</summary>
 	public static bool Passes(Journey journey, Location via)
 	{
-		if (Matches(journey.From, via) || Matches(journey.To, via))
-		{
-			return true;
-		}
+		if (Matches(journey.From, via) || Matches(journey.To, via)) return true;
 
 		foreach (JourneyLeg leg in journey.Legs)
 		{
@@ -57,10 +54,7 @@ public static class ViaRouting
 	/// </summary>
 	public static TimeSpan? DwellOf(Journey journey, Location via)
 	{
-		if (Matches(journey.From, via) || Matches(journey.To, via))
-		{
-			return null;
-		}
+		if (Matches(journey.From, via) || Matches(journey.To, via)) return null;
 
 		for (int i = 0; i < journey.Legs.Count; i++)
 		{
@@ -121,10 +115,7 @@ public static class ViaRouting
 		JourneyQuery query,
 		CancellationToken cancellationToken = default)
 	{
-		if (query.Via is not { } via)
-		{
-			return [];
-		}
+		if (query.Via is not { } via) return [];
 
 		bool arrival = query.SearchMode == JourneySearchMode.Arrival;
 		int wanted = Math.Clamp(query.MaxResults, 1, Candidates);
@@ -173,10 +164,7 @@ public static class ViaRouting
 		if (arrival)
 		{
 			// anchor: stop-over -> destination; fit the beginning to arrive at the stop-over in time.
-			if (JourneyWindow.PlannedStart(anchor) is not { } departs)
-			{
-				return null;
-			}
+			if (JourneyWindow.PlannedStart(anchor) is not { } departs) return null;
 
 			JourneyResult head =
 				await search(
@@ -192,10 +180,7 @@ public static class ViaRouting
 		}
 
 		// anchor: start -> stop-over; fit the rest to leave the stop-over after arriving.
-		if (JourneyWindow.PlannedEnd(anchor) is not { } arrives)
-		{
-			return null;
-		}
+		if (JourneyWindow.PlannedEnd(anchor) is not { } arrives) return null;
 
 		JourneyResult tail =
 			await search(
@@ -230,10 +215,7 @@ public static class ViaRouting
 
 	private static bool Matches(Station? station, Location via)
 	{
-		if (station is null)
-		{
-			return false;
-		}
+		if (station is null) return false;
 
 		if (!string.IsNullOrWhiteSpace(station.Id)
 			&& string.Equals(station.Id, via.Id, StringComparison.Ordinal)

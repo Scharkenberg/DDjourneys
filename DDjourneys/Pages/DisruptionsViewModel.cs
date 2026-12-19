@@ -102,10 +102,7 @@ public sealed partial class DisruptionRow : ObservableObject
 		{
 			DisruptionPeriod? period = _change is { Periods: [var first, ..] } ? first : null;
 
-			if (period is null)
-			{
-				return null;
-			}
+			if (period is null) return null;
 
 			DisruptionsStrings strings = LocalizationService.Current.CurrentStrings.Disruptions;
 
@@ -129,10 +126,7 @@ public sealed partial class DisruptionRow : ObservableObject
 
 	private static string HtmlOf(string html, string plain)
 	{
-		if (!string.IsNullOrWhiteSpace(html))
-		{
-			return html;
-		}
+		if (!string.IsNullOrWhiteSpace(html)) return html;
 
 		return string.Concat(
 			plain.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -307,10 +301,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 
 	private async Task LoadAsync()
 	{
-		if (IsDisposed)
-		{
-			return;
-		}
+		if (IsDisposed) return;
 
 		_load?.Cancel();
 
@@ -322,10 +313,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 		{
 			DisruptionReport report = await _network.GetDisruptionsAsync(ShortTermOnly, cts.Token);
 
-			if (cts.IsCancellationRequested || IsDisposed)
-			{
-				return;
-			}
+			if (cts.IsCancellationRequested || IsDisposed) return;
 
 			_changes = report.Changes;
 			_loaded = true;
@@ -407,10 +395,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 		{
 			if (debounce)
 			{
-				if (!await Quietly.DelayAsync(TimeSpan.FromMilliseconds(250), cts.Token))
-				{
-					return;
-				}
+				if (!await Quietly.DelayAsync(TimeSpan.FromMilliseconds(250), cts.Token)) return;
 			}
 
 			string[] names = Filter.Split([',', ';', ' '],
@@ -445,10 +430,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 
 			for (int i = 0; i < entries.Length; i += BatchSize)
 			{
-				if (cts.Token.IsCancellationRequested)
-				{
-					return;
-				}
+				if (cts.Token.IsCancellationRequested) return;
 
 				foreach (DisruptionRow row in entries.Skip(i).Take(BatchSize))
 				{
@@ -457,10 +439,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 
 				if (i + BatchSize < entries.Length)
 				{
-					if (!await Quietly.DelayAsync(TimeSpan.FromMilliseconds(16), cts.Token))
-					{
-						return;
-					}
+					if (!await Quietly.DelayAsync(TimeSpan.FromMilliseconds(16), cts.Token)) return;
 				}
 			}
 
@@ -474,10 +453,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 
 	private async Task OpenAsync(DisruptionRow row)
 	{
-		if (row is null)
-		{
-			return;
-		}
+		if (row is null) return;
 
 		try
 		{

@@ -364,10 +364,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		RunAsync(
 			async () =>
 			{
-				if (!await _api.HasAccountAsync(cancellationToken).ConfigureAwait(false))
-				{
-					return Recompute();
-				}
+				if (!await _api.HasAccountAsync(cancellationToken).ConfigureAwait(false)) return Recompute();
 
 				return await SyncAsync(force, cancellationToken).ConfigureAwait(false);
 			},
@@ -403,10 +400,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		return RunAsync(
 			async () =>
 			{
-				if (!_entries.TryGetValue(planId, out WatchEntry? entry))
-				{
-					return Recompute();
-				}
+				if (!_entries.TryGetValue(planId, out WatchEntry? entry)) return Recompute();
 
 				SchutzengelOptions updated = entry.Info.Options.With(options);
 
@@ -581,10 +575,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	/// <summary>A stop by its name, the exact station first, then any station (the tolerant matching of the contract).</summary>
 	private async Task<Location?> ResolveStopAsync(string? name)
 	{
-		if (_locations is null || string.IsNullOrWhiteSpace(name))
-		{
-			return null;
-		}
+		if (_locations is null || string.IsNullOrWhiteSpace(name)) return null;
 
 		try
 		{

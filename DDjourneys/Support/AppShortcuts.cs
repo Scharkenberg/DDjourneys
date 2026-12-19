@@ -65,10 +65,7 @@ public static class AppShortcuts
 	/// <summary>Reads <c>shortcut=home</c> out of a launch argument string (other arguments are ignored).</summary>
 	public static AppShortcut? ParseArguments(string? arguments)
 	{
-		if (string.IsNullOrWhiteSpace(arguments))
-		{
-			return null;
-		}
+		if (string.IsNullOrWhiteSpace(arguments)) return null;
 
 		foreach (string part in arguments.Split([' ', ';', '&'], StringSplitOptions.RemoveEmptyEntries))
 		{
@@ -86,10 +83,7 @@ public static class AppShortcuts
 	/// <summary>Queues a quick action and carries it out as soon as the shell is ready. Never throws.</summary>
 	public static void Submit(AppShortcut? shortcut)
 	{
-		if (shortcut is null)
-		{
-			return;
-		}
+		if (shortcut is null) return;
 
 		lock (Gate)
 		{
@@ -103,10 +97,7 @@ public static class AppShortcuts
 	{
 		lock (Gate)
 		{
-			if (_delivering || _pending is null)
-			{
-				return;
-			}
+			if (_delivering || _pending is null) return;
 
 			_delivering = true;
 		}
@@ -144,10 +135,7 @@ public static class AppShortcuts
 						DiagnosticLog.Write($"Quick action {next} failed: {ex.Message}");
 					}
 
-					if (done)
-					{
-						break;
-					}
+					if (done) break;
 
 					await Task.Delay(RetryDelay).ConfigureAwait(false);
 				}
@@ -165,19 +153,13 @@ public static class AppShortcuts
 	/// <summary>Shows the planner or the departures and starts the action; false while the shell is not ready.</summary>
 	private static async Task<bool> TryApplyAsync(AppShortcut shortcut)
 	{
-		if (Shell.Current is not { CurrentPage: not null } shell)
-		{
-			return false;
-		}
+		if (Shell.Current is not { CurrentPage: not null } shell) return false;
 
 		if (shortcut == AppShortcut.Home)
 		{
 			await Panes.ToStartAsync(shell);
 
-			if (shell.CurrentPage is not PlanPage plan)
-			{
-				return false;
-			}
+			if (shell.CurrentPage is not PlanPage plan) return false;
 
 			_ = plan.TakeMeHomeAsync();
 
@@ -196,10 +178,7 @@ public static class AppShortcuts
 			await shell.GoToAsync(Routes.Departures);
 		}
 
-		if (shell.CurrentPage is not DeparturesPage departures)
-		{
-			return false;
-		}
+		if (shell.CurrentPage is not DeparturesPage departures) return false;
 
 		departures.StartHere();
 

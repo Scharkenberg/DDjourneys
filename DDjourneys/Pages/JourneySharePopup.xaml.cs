@@ -40,10 +40,7 @@ public partial class JourneySharePopup : ContentView
 	/// <summary>Closes once: a second tap while the sheet animates away would close a popup that is gone.</summary>
 	private async void Close(string? choice)
 	{
-		if (_closing)
-		{
-			return;
-		}
+		if (_closing) return;
 
 		_closing = true;
 

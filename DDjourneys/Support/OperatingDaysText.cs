@@ -13,15 +13,9 @@ public static class OperatingDaysText
 	/// </summary>
 	public static string? Describe(OperatingDays? days, ExtrasStrings strings, CultureInfo? culture = null)
 	{
-		if (days is null)
-		{
-			return null;
-		}
+		if (days is null) return null;
 
-		if (!string.IsNullOrWhiteSpace(days.Description))
-		{
-			return days.Description.Trim();
-		}
+		if (!string.IsNullOrWhiteSpace(days.Description)) return days.Description.Trim();
 
 		IReadOnlyList<DayOfWeek> weekdays = days.Weekdays;
 

@@ -190,10 +190,7 @@ public partial class PanePage : ContentPage
 
 	internal void LeaveForGood()
 	{
-		if (_gone)
-		{
-			return;
-		}
+		if (_gone) return;
 
 		_gone = true;
 
@@ -207,10 +204,7 @@ public partial class PanePage : ContentPage
 
 	internal void Retire()
 	{
-		if (_gone)
-		{
-			return;
-		}
+		if (_gone) return;
 
 		_gone = true;
 		OnRetired();
@@ -219,10 +213,7 @@ public partial class PanePage : ContentPage
 	/// <summary>A lent page is told when it becomes visible or hidden, as if it were a page of its own.</summary>
 	private void SetShownAsPane(bool shown)
 	{
-		if (_shownAsPane == shown)
-		{
-			return;
-		}
+		if (_shownAsPane == shown) return;
 
 		_shownAsPane = shown;
 
@@ -259,10 +250,7 @@ public partial class PanePage : ContentPage
 
 	internal void QueueEvaluation()
 	{
-		if (_host is not null || _gone || _evaluationQueued)
-		{
-			return;
-		}
+		if (_host is not null || _gone || _evaluationQueued) return;
 
 		_evaluationQueued = true;
 
@@ -318,19 +306,13 @@ public partial class PanePage : ContentPage
 	/// <summary>Position of <paramref name="source"/> (a page or its view model) in the chain: 0 is this page, -1 not found.</summary>
 	internal int IndexOf(object source)
 	{
-		if (ReferenceEquals(source, this) || ReferenceEquals(source, BindingContext))
-		{
-			return 0;
-		}
+		if (ReferenceEquals(source, this) || ReferenceEquals(source, BindingContext)) return 0;
 
 		for (int i = 0; i < _slots.Count; i++)
 		{
 			PanePage page = _slots[i].Page;
 
-			if (ReferenceEquals(source, page) || ReferenceEquals(source, page.BindingContext))
-			{
-				return i + 1;
-			}
+			if (ReferenceEquals(source, page) || ReferenceEquals(source, page.BindingContext)) return i + 1;
 		}
 
 		return -1;
@@ -353,10 +335,7 @@ public partial class PanePage : ContentPage
 	/// <summary>Closes the right-most pane (animated). False when there is none.</summary>
 	internal bool ClosePane()
 	{
-		if (_slots.Count == 0)
-		{
-			return false;
-		}
+		if (_slots.Count == 0) return false;
 
 		PaneSlot slot = _slots[^1];
 		_slots.RemoveAt(_slots.Count - 1);
@@ -371,10 +350,7 @@ public partial class PanePage : ContentPage
 	/// <summary>Closes every pane at once (the app goes back to the start).</summary>
 	internal void CloseAllPanes()
 	{
-		if (_slots.Count == 0)
-		{
-			return;
-		}
+		if (_slots.Count == 0) return;
 
 		while (_slots.Count > 0)
 		{
@@ -504,10 +480,7 @@ public partial class PanePage : ContentPage
 
 		chain.AddRange(_slots);
 
-		if (chain.Count == 0)
-		{
-			return;
-		}
+		if (chain.Count == 0) return;
 
 		int shown = _slots.Count == 0 ? 1 : Math.Clamp(_capacity, 1, chain.Count);
 		List<View> visible = chain.GetRange(chain.Count - shown, shown);
@@ -616,10 +589,7 @@ public partial class PanePage : ContentPage
 	{
 		FinishMotion();
 
-		if (items.Count == 0)
-		{
-			return;
-		}
+		if (items.Count == 0) return;
 
 		Motion.QuietEntrances(MoveDuration + 200);
 

@@ -23,10 +23,7 @@ internal static class SchutzengelTransitionMapper
 			{
 				VvoPartialRoute candidate = route.PartialRoutes[i];
 
-				if (IsMovement(candidate))
-				{
-					break;
-				}
+				if (IsMovement(candidate)) break;
 
 				transferParts.Add(candidate);
 			}
@@ -111,10 +108,7 @@ internal static class SchutzengelTransitionMapper
 			(next.Stops.Count > 0 ? next.Stops[0] : null)?.RealtimeDeparture
 			?? (next.Stops.Count > 0 ? next.Stops[0] : null)?.ScheduledDeparture ?? next.EffectiveDeparture;
 
-		if (previousTime is not { } previousValue || nextTime is not { } nextValue)
-		{
-			return 0;
-		}
+		if (previousTime is not { } previousValue || nextTime is not { } nextValue) return 0;
 
 		return Math.Max(0, (int) Math.Truncate((nextValue - previousValue).TotalMinutes));
 	}

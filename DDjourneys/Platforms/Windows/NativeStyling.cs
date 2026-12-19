@@ -31,10 +31,7 @@ internal static class NativeStyling
 
 	private static void RemoveFrame(TextBox? box)
 	{
-		if (box is null)
-		{
-			return;
-		}
+		if (box is null) return;
 
 		foreach (string key in BrushKeys)
 		{

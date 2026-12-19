@@ -341,10 +341,7 @@ public sealed partial class PlanView : ContentView
 	/// <summary>The marks in the order they were placed: the end state is that of placing them one by one.</summary>
 	private async Task PushMarksAsync()
 	{
-		if (_marks is null)
-		{
-			return;
-		}
+		if (_marks is null) return;
 
 		// A copy: a mark placed while these are sent would change the collection under the loop.
 		foreach (KeyValuePair<PlanMark, (string? Id, string? Title, PlanFit Fit)> placed in (KeyValuePair<PlanMark, (string? Id, string? Title, PlanFit Fit)>[])[.. _marks])

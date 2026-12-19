@@ -21,10 +21,7 @@ internal sealed class TabBackCallback : OnBackPressedCallback
 
 	public static void Register(ComponentActivity activity)
 	{
-		if (!TabRoots.Enabled)
-		{
-			return;
-		}
+		if (!TabRoots.Enabled) return;
 
 		var callback = new TabBackCallback(activity);
 

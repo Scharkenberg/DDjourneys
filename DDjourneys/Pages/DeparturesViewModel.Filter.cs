@@ -117,10 +117,7 @@ public sealed partial class DeparturesViewModel
 
 		NearbyRow[] rows = [.. Nearby.Take(NearbyPreviewStops)];
 
-		if (rows.Length == 0)
-		{
-			return;
-		}
+		if (rows.Length == 0) return;
 
 		var cts = new CancellationTokenSource();
 		_previews = cts;
@@ -129,20 +126,14 @@ public sealed partial class DeparturesViewModel
 		{
 			foreach (NearbyRow row in rows)
 			{
-				if (cts.IsCancellationRequested || IsDisposed)
-				{
-					return;
-				}
+				if (cts.IsCancellationRequested || IsDisposed) return;
 
 				IReadOnlyList<Departure> board = await NearbyBoards.NextOfAsync(_departures, row.Stop,
 					arrival: false, keep: NearbyPreviewRows + NearbyBoards.Spare, lines: null,
 					modes: ModeFilter.All, timeoutSeconds: _settings.TimeoutSeconds,
 					cancellationToken: cts.Token);
 
-				if (cts.IsCancellationRequested || IsDisposed)
-				{
-					return;
-				}
+				if (cts.IsCancellationRequested || IsDisposed) return;
 
 				row.Adopt(
 					(List<NearbyPreview>)[.. NearbyBoards.Previews(board, NearbyPreviewRows, Format.Now())

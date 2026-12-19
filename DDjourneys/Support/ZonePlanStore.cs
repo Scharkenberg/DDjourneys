@@ -112,18 +112,12 @@ public sealed class ZonePlanStore(ApiClient api)
 	{
 		try
 		{
-			if (!File.Exists(pointer))
-			{
-				return null;
-			}
+			if (!File.Exists(pointer)) return null;
 
 			string key = (await File.ReadAllTextAsync(pointer, cancellationToken).ConfigureAwait(false)).Trim();
 			string pinsFile = Path.Combine(Root, key, "pins.json");
 
-			if (key.Length == 0 || !File.Exists(pinsFile))
-			{
-				return null;
-			}
+			if (key.Length == 0 || !File.Exists(pinsFile)) return null;
 
 			IReadOnlyList<VvoPlanPin> pins = VvoZonePlans.ParsePins(await File.ReadAllBytesAsync(pinsFile, cancellationToken).ConfigureAwait(false));
 

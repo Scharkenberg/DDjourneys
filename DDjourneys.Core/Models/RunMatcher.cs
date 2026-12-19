@@ -20,17 +20,11 @@ public static class RunMatcher
 	{
 		ArgumentNullException.ThrowIfNull(target);
 
-		if (target.LineNumber is { } line && vehicle.Line != line)
-		{
-			return null;
-		}
+		if (target.LineNumber is { } line && vehicle.Line != line) return null;
 
 		CoursePoint[] course = [.. target.Course];
 
-		if (course.Length < 2)
-		{
-			return null;
-		}
+		if (course.Length < 2) return null;
 
 		double bestDistance = double.MaxValue;
 		double bestSeconds = double.MaxValue;
@@ -43,10 +37,7 @@ public static class RunMatcher
 
 			(double distance, double fraction) = Project(vehicle.Latitude, vehicle.Longitude, a, b);
 
-			if (distance > MaxOffCourseMeters || a.Time is not { } ta || b.Time is not { } tb)
-			{
-				continue;
-			}
+			if (distance > MaxOffCourseMeters || a.Time is not { } ta || b.Time is not { } tb) continue;
 
 			DateTimeOffset expected = ta + (tb - ta) * fraction;
 
@@ -61,10 +52,7 @@ public static class RunMatcher
 			}
 		}
 
-		if (bestDistance == double.MaxValue || bestSeconds > MaxTimeDifference.TotalSeconds)
-		{
-			return null;
-		}
+		if (bestDistance == double.MaxValue || bestSeconds > MaxTimeDifference.TotalSeconds) return null;
 
 		if (previous is not null
 			&& !double.IsNaN(bestBearing)
@@ -76,10 +64,7 @@ public static class RunMatcher
 			double turn = Math.Abs(((heading - bestBearing + 540) % 360) - 180);
 
 			// A tram on a curve may be 60° off the chord of the segment; the other direction is about 180°.
-			if (turn > 110)
-			{
-				return null;
-			}
+			if (turn > 110) return null;
 		}
 
 		return bestSeconds + bestDistance * 0.5;

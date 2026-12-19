@@ -86,10 +86,7 @@ public static class VvoStopMapper
 	public static (double? Latitude, double? Longitude)
 MapCoordinates(VvoStop stop)
 	{
-		if (stop.Latitude <= 0 || stop.Longitude <= 0)
-		{
-			return (null, null);
-		}
+		if (stop.Latitude <= 0 || stop.Longitude <= 0) return (null, null);
 
 		(double latitude, double longitude) = VvoCoordinateConverter.FromGk4(stop.Longitude, stop.Latitude);
 

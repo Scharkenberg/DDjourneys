@@ -70,10 +70,7 @@ public static class LivePlanSelector
 	/// <param name="eligible">Eligible plans in automatic priority order (first = automatic choice).</param>
 	public static string? Choose(string? preferred, IReadOnlyList<string> eligible)
 	{
-		if (preferred is not null && eligible.Contains(preferred, StringComparer.Ordinal))
-		{
-			return preferred;
-		}
+		if (preferred is not null && eligible.Contains(preferred, StringComparer.Ordinal)) return preferred;
 
 		return eligible.Count > 0 ? eligible[0] : null;
 	}

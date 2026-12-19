@@ -256,10 +256,7 @@ public sealed partial class JourneyViewModel :
 
 	private async Task HandOffAsync()
 	{
-		if (_journey is null)
-		{
-			return;
-		}
+		if (_journey is null) return;
 
 		HandOffStatus = string.Empty;
 
@@ -308,10 +305,7 @@ public sealed partial class JourneyViewModel :
 	/// <summary>Starts listening for watchlist changes while the page is visible.</summary>
 	public void StartObservingTracking()
 	{
-		if (_trackingObservation is not null || !_tracker.IsAvailable)
-		{
-			return;
-		}
+		if (_trackingObservation is not null || !_tracker.IsAvailable) return;
 
 		_trackingObservation = new CancellationTokenSource();
 
@@ -551,10 +545,7 @@ public sealed partial class JourneyViewModel :
 	/// <summary>The fare zone plan with the journey's ends marked: where the first ride boards and the last one alights.</summary>
 	private Task ShowZonePlanAsync()
 	{
-		if (_journey is not { } journey)
-		{
-			return Task.CompletedTask;
-		}
+		if (_journey is not { } journey) return Task.CompletedTask;
 
 		List<JourneyLeg> rides = [.. journey.Rides];
 		Station from = rides.Count > 0 ? rides[0].From : journey.From;
@@ -588,10 +579,7 @@ public sealed partial class JourneyViewModel :
 
 	private async Task ShowAlternativeAsync(LegRow row, bool previous)
 	{
-		if (row?.Source is not { } leg || _journey is not { } journey || _query is not { } query)
-		{
-			return;
-		}
+		if (row?.Source is not { } leg || _journey is not { } journey || _query is not { } query) return;
 
 		int index = -1;
 
@@ -605,10 +593,7 @@ public sealed partial class JourneyViewModel :
 			}
 		}
 
-		if (index < 0)
-		{
-			return;
-		}
+		if (index < 0) return;
 
 		CancellationTokenSource? earlier = _alternative;
 
@@ -626,10 +611,7 @@ public sealed partial class JourneyViewModel :
 			JourneyResult result =
 				await _journeys.GetLegAlternativeAsync(query, journey, index, previous, cts.Token);
 
-			if (cts.IsCancellationRequested || IsDisposed)
-			{
-				return;
-			}
+			if (cts.IsCancellationRequested || IsDisposed) return;
 
 			if (result.Outcome == JourneyOutcome.Failed)
 			{
@@ -674,10 +656,7 @@ public sealed partial class JourneyViewModel :
 
 	private async Task ShowLiveAsync(LegRow row)
 	{
-		if (!row.CanShowLive)
-		{
-			return;
-		}
+		if (!row.CanShowLive) return;
 
 		try
 		{
@@ -705,10 +684,7 @@ public sealed partial class JourneyViewModel :
 				}
 
 				// The page was left while the run was looked up: nothing is opened on whatever is in front now.
-				if (IsDisposed)
-				{
-					return;
-				}
+				if (IsDisposed) return;
 
 				bool fromRun = target is not null;
 
@@ -746,10 +722,7 @@ public sealed partial class JourneyViewModel :
 
 	private async Task RefreshAsync()
 	{
-		if (_journey is not { } current || _query is not { } query)
-		{
-			return;
-		}
+		if (_journey is not { } current || _query is not { } query) return;
 
 		IsRefreshing = true;
 
@@ -776,10 +749,7 @@ public sealed partial class JourneyViewModel :
 					});
 
 			// The page was left, or Earlier/Later replaced the journey meanwhile: this answer is stale.
-			if (IsDisposed || !ReferenceEquals(_journey, current))
-			{
-				return;
-			}
+			if (IsDisposed || !ReferenceEquals(_journey, current)) return;
 
 			Journey? fresh =
 				result.Journeys.FirstOrDefault(item => JourneyWindow.IdentityOf(item) == key)
@@ -814,10 +784,7 @@ public sealed partial class JourneyViewModel :
 
 	private async Task OpenMapAsync()
 	{
-		if (_journey is not { } journey)
-		{
-			return;
-		}
+		if (_journey is not { } journey) return;
 
 		try
 		{
@@ -838,10 +805,7 @@ public sealed partial class JourneyViewModel :
 
 	private async Task OpenDocumentAsync()
 	{
-		if (_query is not { } query || _journey is not { } journey)
-		{
-			return;
-		}
+		if (_query is not { } query || _journey is not { } journey) return;
 
 		try
 		{
@@ -898,10 +862,7 @@ public sealed partial class JourneyViewModel :
 
 	private void Load(Journey journey)
 	{
-		if (ReferenceEquals(_journey, journey))
-		{
-			return;
-		}
+		if (ReferenceEquals(_journey, journey)) return;
 
 		try
 		{
@@ -1027,10 +988,7 @@ public sealed partial class JourneyViewModel :
 
 	private void RefreshLocalizedDisplay()
 	{
-		if (_journey is null)
-		{
-			return;
-		}
+		if (_journey is null) return;
 
 		try
 		{
@@ -1051,10 +1009,7 @@ public sealed partial class JourneyViewModel :
 		{
 			int at = leg is null ? -1 : Rows.IndexOf(leg);
 
-			if (leg is null || at < 0 || !leg.HasIntermediates)
-			{
-				return;
-			}
+			if (leg is null || at < 0 || !leg.HasIntermediates) return;
 
 			if (leg.IsExpanded)
 			{
@@ -1095,10 +1050,7 @@ public sealed partial class JourneyViewModel :
 	/// <summary>Text for messengers, or a rendered picture of the journey.</summary>
 	private async Task ShareAsync()
 	{
-		if (_journey is null)
-		{
-			return;
-		}
+		if (_journey is null) return;
 
 		IUiStrings strings = _localization.CurrentStrings;
 		JourneyStrings text = strings.Journey;

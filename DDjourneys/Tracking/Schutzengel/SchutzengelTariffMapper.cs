@@ -10,10 +10,7 @@ internal static partial class SchutzengelTariffMapper
 {
 	internal static int ParsePrice(string? price)
 	{
-		if (string.IsNullOrWhiteSpace(price))
-		{
-			return 0;
-		}
+		if (string.IsNullOrWhiteSpace(price)) return 0;
 
 		return int.TryParse(price.Replace(",", string.Empty, StringComparison.Ordinal), NumberStyles.Integer,
 			CultureInfo.InvariantCulture, out int value) ? value : 0;

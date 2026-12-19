@@ -156,20 +156,14 @@ public static partial class TicketAdvisor
 	/// </summary>
 	private static int? ZoneCountOf(JourneyFare? fare)
 	{
-		if (fare is null)
-		{
-			return null;
-		}
+		if (fare is null) return null;
 
 		string[] names =
 			[.. (fare.Zones ?? string.Empty)
 				.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
 				.Where(zone => zone.Length > 0).Distinct()];
 
-		if (names.Length > 0)
-		{
-			return names.Length;
-		}
+		if (names.Length > 0) return names.Length;
 
 		Match count = ZoneWords().Match(fare.Description ?? string.Empty);
 

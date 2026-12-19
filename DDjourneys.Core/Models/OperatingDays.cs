@@ -20,10 +20,7 @@ public sealed record OperatingDays
 	{
 		get
 		{
-			if (From is not { } start || Pattern.Length == 0)
-			{
-				return [];
-			}
+			if (From is not { } start || Pattern.Length == 0) return [];
 
 			HashSet<DayOfWeek> days = [];
 
@@ -42,10 +39,7 @@ public sealed record OperatingDays
 	/// <summary>True when the pattern says the service runs on <paramref name="day"/>; null when it cannot say.</summary>
 	public bool? RunsOn(DateOnly day)
 	{
-		if (From is not { } start || Pattern.Length == 0)
-		{
-			return null;
-		}
+		if (From is not { } start || Pattern.Length == 0) return null;
 
 		int index = day.DayNumber - start.DayNumber;
 

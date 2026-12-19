@@ -69,10 +69,7 @@ internal static class TitleFont
 		// shows; on a page without one the title sat at the top of the header row. MAUI sets Top again whenever it
 		// places the toolbar (RootNavigationView.UpdateToolbarPlacement), at times after this ran - so the border is
 		// watched, and centred whenever anything moves it.
-		if (title.Parent is not Microsoft.UI.Xaml.Controls.Border border)
-		{
-			return;
-		}
+		if (title.Parent is not Microsoft.UI.Xaml.Controls.Border border) return;
 
 		border.VerticalAlignment = Microsoft.UI.Xaml.VerticalAlignment.Center;
 
@@ -101,10 +98,7 @@ internal static class TitleFont
 
 		for (int i = 0; i < count; i++)
 		{
-			if (Find(VisualTreeHelper.GetChild(element, i)) is { } found)
-			{
-				return found;
-			}
+			if (Find(VisualTreeHelper.GetChild(element, i)) is { } found) return found;
 		}
 
 		return null;

@@ -173,10 +173,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 	private void TryStartExploring()
 	{
-		if (!_wantsExplore || _exploring)
-		{
-			return;
-		}
+		if (!_wantsExplore || _exploring) return;
 
 		_exploring = true;
 
@@ -261,10 +258,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	private async Task<(double Latitude, double Longitude, int Zoom, bool Me)> FindCentreAsync()
 	{
 		// Asked for a place (by another app, or a place the user is looking at): there first.
-		if (_at is { Latitude: { } atLat, Longitude: { } atLon })
-		{
-			return (atLat, atLon, 16, false);
-		}
+		if (_at is { Latitude: { } atLat, Longitude: { } atLon }) return (atLat, atLon, 16, false);
 
 		try
 		{
@@ -288,10 +282,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 			return (last.Latitude!.Value, last.Longitude!.Value, 16, false);
 		}
 
-		if (_providers.Selected?.Center is { } city)
-		{
-			return (city.Latitude, city.Longitude, city.Zoom, false);
-		}
+		if (_providers.Selected?.Center is { } city) return (city.Latitude, city.Longitude, city.Zoom, false);
 
 		return (51.0504, 13.7373, 12, false);
 	}
@@ -357,10 +348,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 			IReadOnlyList<NearbyStop> found =
 				await _areas.GetStopsAsync(viewport.Latitude, viewport.Longitude, (int)Math.Ceiling(asked), cancel.Token);
 
-			if (cancel.IsCancellationRequested)
-			{
-				return;
-			}
+			if (cancel.IsCancellationRequested) return;
 
 			// A capped answer does not hold every stop of its area: it covers nothing but itself.
 			_stopsCover = found.Count < StopAreaService.MaxStops ? (viewport.Latitude, viewport.Longitude, asked) : null;
@@ -482,10 +470,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	/// </summary>
 	private async Task PrepareLayersAsync()
 	{
-		if (_zonesPrepared || !_wantsExplore)
-		{
-			return;
-		}
+		if (_zonesPrepared || !_wantsExplore) return;
 
 		_zonesPrepared = true;
 
@@ -538,10 +523,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	/// <summary>The zones layer: sent when the switch is on, cleared when it is off - never on pan or zoom.</summary>
 	private void SendZones()
 	{
-		if (!_zonesPrepared || _zoneShapes.Count == 0)
-		{
-			return;
-		}
+		if (!_zonesPrepared || _zoneShapes.Count == 0) return;
 
 		if (!_settings.MapZones)
 		{
@@ -579,10 +561,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	/// </summary>
 	private async Task SendParkingAsync()
 	{
-		if (!_wantsExplore)
-		{
-			return;
-		}
+		if (!_wantsExplore) return;
 
 		if (!_settings.MapParking)
 		{
@@ -678,10 +657,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	/// </summary>
 	private async Task SendBikesAsync()
 	{
-		if (!_wantsExplore)
-		{
-			return;
-		}
+		if (!_wantsExplore) return;
 
 		if (!_settings.MapBikes)
 		{
@@ -731,10 +707,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 				IReadOnlyList<T> items = await fetch();
 				bool dark = Theme.IsDark;
 
-				if (ReferenceEquals(items, _source) && dark == _dark)
-				{
-					return;
-				}
+				if (ReferenceEquals(items, _source) && dark == _dark) return;
 
 				MapScene layer =
 					new() { Fit = false, MinZoom = minZoom, Markers = (List<MapMarker>)[.. items.Select(marker)] };
@@ -766,10 +739,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	{
 		ExtrasStrings strings = Strings;
 
-		if (!station.HasStatus)
-		{
-			return strings.LiveCountMissing;
-		}
+		if (!station.HasStatus) return strings.LiveCountMissing;
 
 		var parts = new List<string>
 		{
@@ -963,10 +933,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	/// <summary>The live vehicles layer's tick: publish when something new arrived and the map is looked at.</summary>
 	private void OnVehicleTick(object? sender, EventArgs e)
 	{
-		if (!AppVisibility.IsShown || !IsOwnVisible)
-		{
-			return;
-		}
+		if (!AppVisibility.IsShown || !IsOwnVisible) return;
 
 		if (_vehicleLayer.Publish(_viewport, Theme.IsDark) is { } scene)
 		{
@@ -1004,10 +971,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 	private async void OnMarkerTapped(object? sender, string id)
 	{
-		if (_busy)
-		{
-			return;
-		}
+		if (_busy) return;
 
 		_busy = true;
 
@@ -1061,10 +1025,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	/// <summary>Pick mode: a point on the map becomes an address (journeys) or the nearest stop, and is confirmed once.</summary>
 	private async void OnPointTapped(object? sender, (double Latitude, double Longitude) point)
 	{
-		if (!_pick || _busy)
-		{
-			return;
-		}
+		if (!_pick || _busy) return;
 
 		_busy = true;
 

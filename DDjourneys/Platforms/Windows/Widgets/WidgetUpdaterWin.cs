@@ -46,10 +46,7 @@ public static class WidgetUpdaterWin
 
 		lock (Gate)
 		{
-			if (_cycleSource is not null)
-			{
-				return;
-			}
+			if (_cycleSource is not null) return;
 
 			_cycleSource = new CancellationTokenSource();
 			token = _cycleSource.Token;
@@ -105,10 +102,7 @@ public static class WidgetUpdaterWin
 
 		lock (Gate)
 		{
-			if (InFlight.TryGetValue(id, out bool busy) && busy)
-			{
-				return;
-			}
+			if (InFlight.TryGetValue(id, out bool busy) && busy) return;
 
 			InFlight[id] = true;
 		}
@@ -209,10 +203,7 @@ public static class WidgetUpdaterWin
 	{
 		while (!cancellation.IsCancellationRequested)
 		{
-			if (!await Quietly.DelayAsync(Cycle, cancellation).ConfigureAwait(false))
-			{
-				return;
-			}
+			if (!await Quietly.DelayAsync(Cycle, cancellation).ConfigureAwait(false)) return;
 
 			string[] pinned = WindowsWidgets.PinnedIds();
 
@@ -255,10 +246,7 @@ public static class WidgetUpdaterWin
 
 	private static void Tick(string id)
 	{
-		if (WindowsWidgets.Store is not { } store || store.LoadConfig(id) is not { } config)
-		{
-			return;
-		}
+		if (WindowsWidgets.Store is not { } store || store.LoadConfig(id) is not { } config) return;
 
 		WidgetSnapshot? snapshot = store.LoadSnapshot(id);
 

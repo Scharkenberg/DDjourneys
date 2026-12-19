@@ -103,10 +103,7 @@ internal sealed partial class PaneFrame : Grid
 	{
 		double width = Width;
 
-		if (width <= 0)
-		{
-			return 1;
-		}
+		if (width <= 0) return 1;
 
 		FoldLayout fold = Fold;
 
@@ -137,10 +134,7 @@ internal sealed partial class PaneFrame : Grid
 	/// <summary>Left edge of the cell of visible pane <paramref name="index"/> in the current layout (for motion).</summary>
 	public double LeftOf(int index)
 	{
-		if (index < 0 || index >= _lefts.Length)
-		{
-			return 0;
-		}
+		if (index < 0 || index >= _lefts.Length) return 0;
 
 		double width = Width;
 
@@ -151,10 +145,7 @@ internal sealed partial class PaneFrame : Grid
 	{
 		Size size = base.MeasureOverride(widthConstraint, heightConstraint);
 
-		if (_probe is null)
-		{
-			return size;
-		}
+		if (_probe is null) return size;
 
 		FoldLayout fold = ReadFold(_probe);
 
@@ -202,10 +193,7 @@ internal sealed partial class PaneFrame : Grid
 	{
 		int count = _visible.Count;
 
-		if (count == 0)
-		{
-			return;
-		}
+		if (count == 0) return;
 
 		double width = Width;
 		FoldLayout fold = Fold;

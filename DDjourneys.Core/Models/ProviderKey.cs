@@ -12,10 +12,7 @@ public static class ProviderKey
 	/// <summary>"vvo:33000028"; null when there is no stop id.</summary>
 	public static string? Compose(string? providerId, string? id)
 	{
-		if (string.IsNullOrWhiteSpace(id))
-		{
-			return null;
-		}
+		if (string.IsNullOrWhiteSpace(id)) return null;
 
 		string provider =
 			string.IsNullOrWhiteSpace(providerId) ? UnknownProvider : providerId.Trim().ToLowerInvariant();

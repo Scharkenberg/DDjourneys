@@ -40,10 +40,7 @@ internal static class WindowsNotificationHost
 	/// <summary>Called first thing in the process: a notification click must find a registered app.</summary>
 	public static void Register()
 	{
-		if (Interlocked.Exchange(ref _registered, 1) == 1)
-		{
-			return;
-		}
+		if (Interlocked.Exchange(ref _registered, 1) == 1) return;
 
 		Embedded =
 			Environment.GetCommandLineArgs().Any(
@@ -68,10 +65,7 @@ internal static class WindowsNotificationHost
 	/// <summary>Called when the services exist.</summary>
 	public static void Initialize(IServiceProvider services)
 	{
-		if (Interlocked.Exchange(ref _initialized, 1) == 1)
-		{
-			return;
-		}
+		if (Interlocked.Exchange(ref _initialized, 1) == 1) return;
 
 		_services = services;
 

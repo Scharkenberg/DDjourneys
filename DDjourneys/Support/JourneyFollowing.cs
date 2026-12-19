@@ -28,10 +28,7 @@ internal static class JourneyFollowing
 		{
 			WatchedJourney? plan = index == 0 ? watched : tracker.Find(pieces[index]);
 
-			if (plan is null)
-			{
-				continue;
-			}
+			if (plan is null) continue;
 
 			// The followed journey's map (and its vehicles) needs the rides with their boarding stops.
 			FollowedRides.Save(plan.PlanId, pieces[index]);
