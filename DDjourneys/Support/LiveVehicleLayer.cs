@@ -11,7 +11,7 @@ namespace DDjourneys.Support;
 /// the point of it. While the switch is on it stays subscribed even below the publishing zoom; the last
 /// positions age out quietly when the stream dies (the Vehicles page stays the place for connection detail).
 /// </summary>
-public sealed partial class LiveVehicleLayer : IDisposable
+public sealed partial class LiveVehicleLayer(VehicleStreamHub hub) : IDisposable
 {
 	private const string IdPrefix = "v:";
 
@@ -21,17 +21,12 @@ public sealed partial class LiveVehicleLayer : IDisposable
 	/// <summary>Below this zoom a full-vehicle map is noise; the subscription stays, the publish waits.</summary>
 	public const double MinZoom = 13;
 
-	private readonly VehicleStreamHub _hub;
+	private readonly VehicleStreamHub _hub = hub;
 	private readonly ConcurrentDictionary<string, LiveVehicle> _latest = new(StringComparer.Ordinal);
 	private VehicleStreamSubscription? _subscription;
 	private int? _lastSent;
 	private volatile bool _dirty;
 	private bool _disposed;
-
-	public LiveVehicleLayer(VehicleStreamHub hub)
-	{
-		_hub = hub;
-	}
 
 	/// <summary>Whether the layer is receiving positions right now.</summary>
 	public bool IsRunning => _subscription is not null;

@@ -12,7 +12,7 @@ namespace DDjourneys.Core.Providers.OpenData;
 /// The Dresden open data portal (OGC API Features, GeoJSON in WGS84, no key):
 /// <c>L1233</c> stops with accessibility data, <c>L1087</c> DVB service points.
 /// </summary>
-public sealed class DresdenOpenDataProvider : IOpenDataProvider
+public sealed class DresdenOpenDataProvider(ApiClient apiClient) : IOpenDataProvider
 {
 	private const string Base = InterfaceSchemas.OpenDataUrl;
 
@@ -20,12 +20,7 @@ public sealed class DresdenOpenDataProvider : IOpenDataProvider
 
 	private const string ServicePointLayer = "L1087";
 
-	private readonly ApiClient _apiClient;
-
-	public DresdenOpenDataProvider(ApiClient apiClient)
-	{
-		_apiClient = apiClient;
-	}
+	private readonly ApiClient _apiClient = apiClient;
 
 	/// <inheritdoc />
 	public async Task<IReadOnlyList<StopAccessibility>> GetStopAccessibilityAsync(Location stop,

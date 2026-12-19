@@ -11,17 +11,12 @@ namespace DDjourneys.Core.Providers.Vvo;
 /// <summary>
 /// Provides location search using the VVO WebAPI.
 /// </summary>
-public sealed class VvoLocationProvider : ILocationProvider, IProviderDescriptor
+public sealed class VvoLocationProvider(VvoApiClient apiClient) : ILocationProvider, IProviderDescriptor
 {
-	private readonly VvoApiClient _apiClient;
+	private readonly VvoApiClient _apiClient = apiClient;
 
 	/// <inheritdoc />
 	public ProviderInfo Info => VvoProviderInfo.Value;
-
-	public VvoLocationProvider(VvoApiClient apiClient)
-	{
-		_apiClient = apiClient;
-	}
 
 	/// <inheritdoc />
 	public Task<IReadOnlyList<Location>> SearchAsync(string query, TimeSpan? timeout = null,

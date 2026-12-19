@@ -19,7 +19,7 @@ namespace DDjourneys.Core.Services;
 /// Dresden but publishes no open feed for it (its German GBFS on MobiData BW covers Baden-Württemberg only; its own
 /// feeds need a token); Bolt and RideMovi likewise. An operator joins the list here once a feed exists.
 /// </remarks>
-public sealed class SharedMobilityService
+public sealed class SharedMobilityService(GbfsClient client)
 {
 	private static readonly TimeSpan LiveMax = TimeSpan.FromSeconds(60);
 	private static readonly TimeSpan StaticLife = TimeSpan.FromHours(1);
@@ -34,7 +34,7 @@ public sealed class SharedMobilityService
 		new("lime", "Lime", new Uri(InterfaceSchemas.LimeGbfsUrl), new Uri("https://www.li.me/"), "com.limebike", Stations: false, FreeVehicles: true)
 	];
 
-	private readonly GbfsClient _client;
+	private readonly GbfsClient _client = client;
 	private readonly SemaphoreSlim _gate = new(1, 1);
 	private readonly Dictionary<string, (DateTimeOffset Until, object Value)> _feeds = new(StringComparer.Ordinal);
 
@@ -45,11 +45,6 @@ public sealed class SharedMobilityService
 	private IReadOnlyList<SharedStation> _stationsMerged = [];
 	private IReadOnlyList<IReadOnlyList<SharedVehicle>> _vehicleParts = [];
 	private IReadOnlyList<SharedVehicle> _vehiclesMerged = [];
-
-	public SharedMobilityService(GbfsClient client)
-	{
-		_client = client;
-	}
 
 	/// <summary>The stations of every operator that has them.</summary>
 	public async Task<IReadOnlyList<SharedStation>> GetStationsAsync(TimeSpan? timeout = null,

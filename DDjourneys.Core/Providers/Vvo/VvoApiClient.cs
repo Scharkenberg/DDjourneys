@@ -12,16 +12,11 @@ namespace DDjourneys.Core.Providers.Vvo;
 /// <summary>
 /// Provides access to the VVO WebAPI.
 /// </summary>
-public sealed class VvoApiClient
+public sealed class VvoApiClient(ApiClient apiClient)
 {
 	private const string BaseUrl = InterfaceSchemas.VvoWebApiUrl;
 
-	private readonly ApiClient _apiClient;
-
-	public VvoApiClient(ApiClient apiClient)
-	{
-		_apiClient = apiClient;
-	}
+	private readonly ApiClient _apiClient = apiClient;
 
 	/// <summary>
 	/// Searches for locations using VVO PointFinder.
