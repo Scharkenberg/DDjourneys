@@ -8,10 +8,11 @@
 	<Grid>
 		<controls:MapView x:Name="Map" />
 
-		<!--  What to do here: zoom in for stops, or tap to pick (not interactive)  -->
+		<!--  What to do here: zoom in for stops, or tap to pick (not interactive). Its side margins keep the map's
+			own control columns free (zoom and fit at the top right: 10 + 40 dp + a gap; centred, so both sides).  -->
 		<Border
 			x:Name="Hint"
-			Margin="12,8"
+			Margin="58,10"
 			Padding="12,6"
 			BackgroundColor="{DynamicResource Surface}"
 			HorizontalOptions="Center"
@@ -29,10 +30,11 @@
 				TextColor="{DynamicResource InkMuted}" />
 		</Border>
 
-		<!--  B4: the diversions note of a line course (the active route changes of its line)  -->
+		<!--  B4: the diversions note of a line course (the active route changes of its line). It sits above the
+			map's bottom controls (Auto-fit 10 + 36 dp, credits 44 dp) and the free strip (MapView.StripHeight 32).  -->
 		<Border
 			x:Name="Notice"
-			Margin="12,12,12,44"
+			Margin="12,12,12,86"
 			Padding="0"
 			BackgroundColor="{DynamicResource Surface}"
 			IsVisible="False"

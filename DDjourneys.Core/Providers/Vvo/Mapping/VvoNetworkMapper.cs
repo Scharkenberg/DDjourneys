@@ -67,7 +67,8 @@ public static partial class VvoNetworkMapper
 								Id = stop.Id ?? string.Empty,
 								ProviderId = VvoProviderInfo.Id,
 								Name = stop.Name ?? string.Empty,
-								Place = VvoPlaces.Resolve(stop.Place),
+								// The trip answer names no place for any stop: "Dresden" would be a guess (line 219 runs in Pirna).
+								Place = string.IsNullOrWhiteSpace(stop.Place) ? null : stop.Place.Trim(),
 								Latitude = position?.Latitude,
 								Longitude = position?.Longitude,
 								Platform = stop.Platform?.Name,
