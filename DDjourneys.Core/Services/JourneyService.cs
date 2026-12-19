@@ -108,8 +108,7 @@ public sealed class JourneyService
 
 		var outcomes = new Outcomes();
 
-		foreach (IJourneyProvider provider
-			in Providers)
+		foreach (IJourneyProvider provider in Providers)
 		{
 			if (!IsSuitable(provider, query.From, query.To))
 			{
@@ -161,8 +160,7 @@ public sealed class JourneyService
 
 		var outcomes = new Outcomes();
 
-		foreach (IJourneyProvider provider
-			in Providers)
+		foreach (IJourneyProvider provider in Providers)
 		{
 			if (!IsSuitable(
 					provider,

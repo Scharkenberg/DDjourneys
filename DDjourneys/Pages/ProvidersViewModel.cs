@@ -166,12 +166,5 @@ public sealed partial class ProvidersViewModel : DisposableViewModel
 	}
 
 	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) =>
-		MainThread.BeginInvokeOnMainThread(
-			() =>
-			{
-				if (!IsDisposed)
-				{
-					Build();
-				}
-			});
+		OnUi(Build);
 }

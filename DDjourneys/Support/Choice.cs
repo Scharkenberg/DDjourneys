@@ -30,13 +30,21 @@ public sealed partial class ChoiceOption : ObservableObject
 	internal void RefreshTitle() => OnPropertyChanged(nameof(Title));
 }
 
-/// <summary>A single-choice setting over an enum (or any int-coded set), written through on selection.</summary>
+/// <summary>A single-choice setting over a fixed set of values, written through on selection.</summary>
 public sealed class ChoiceGroup
 {
 	private readonly Func<int> _get;
 	private readonly Action<int> _set;
 
-	public ChoiceGroup(IEnumerable<(int Code, Func<string> Title)> options, Func<int> get, Action<int> set)
+	/// <summary>One row per value, in the order given; a stored value that is not among them selects no row.</summary>
+	public static ChoiceGroup Of<T>(Func<T> get, Action<T> set, params (T Value, Func<string> Title)[] options) =>
+		new(options.Select((option, index) => (index, option.Title)), () =>
+		{
+			T now = get();
+			return Array.FindIndex(options, option => EqualityComparer<T>.Default.Equals(option.Value, now));
+		}, index => set(options[index].Value));
+
+	private ChoiceGroup(IEnumerable<(int Code, Func<string> Title)> options, Func<int> get, Action<int> set)
 	{
 		ArgumentNullException.ThrowIfNull(options);
 		ArgumentNullException.ThrowIfNull(get);
@@ -81,6 +89,14 @@ public sealed partial class ToggleOption : ObservableObject
 	private readonly Func<string?>? _description;
 	private readonly Func<bool> _get;
 	private readonly Func<bool, bool> _set;
+
+	/// <summary>A switch that always accepts: <paramref name="set"/> only stores the value.</summary>
+	public static ToggleOption Stored(Func<string> title, Func<string?>? description, Func<bool> get, Action<bool> set) =>
+		new(title, description, get, value =>
+		{
+			set(value);
+			return true;
+		});
 
 	/// <param name="set">Stores the value and returns whether it was accepted (false reverts the switch).</param>
 	public ToggleOption(Func<string> title, Func<string?>? description, Func<bool> get, Func<bool, bool> set)

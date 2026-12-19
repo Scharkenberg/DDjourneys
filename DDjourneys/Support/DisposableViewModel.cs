@@ -48,6 +48,15 @@ public abstract class DisposableViewModel : ObservableObject, IDisposable
 		Own(detach);
 	}
 
+	/// <summary>Runs <paramref name="action"/> on the UI thread, unless the view model is disposed by then.</summary>
+	protected void OnUi(Action action) => MainThread.BeginInvokeOnMainThread(() =>
+	{
+		if (!_disposed)
+		{
+			action();
+		}
+	});
+
 	/// <summary>Listens to language changes until disposed.</summary>
 	protected void ListenToLocalization(LocalizationService localization,
 		PropertyChangedEventHandler handler) => Subscribe(() => localization.PropertyChanged += handler,

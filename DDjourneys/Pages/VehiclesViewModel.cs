@@ -888,29 +888,23 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	}
 
 	private void OnProviderChanged(object? sender, string providerId) =>
-		MainThread.BeginInvokeOnMainThread(
-			() =>
-			{
-				if (IsDisposed)
-				{
-					return;
-				}
+		OnUi(() =>
+		{
+			Stop();
 
-				Stop();
+			_byKey.Clear();
+			_previous.Clear();
+			_slots.Clear();
+			_target = null;
+			Rows.Clear();
 
-				_byKey.Clear();
-				_previous.Clear();
-				_slots.Clear();
-				_target = null;
-				Rows.Clear();
-
-				// The followed run went with the provider: the page says so (it may be alive on another tab).
-				ShowMyPosition = false;
-				OnPropertyChanged(nameof(IsTracking));
-				OnPropertyChanged(nameof(IsNotTracking));
-				OnPropertyChanged(nameof(TrackText));
-				OnPropertyChanged(nameof(IsIdle));
-			});
+			// The followed run went with the provider: the page says so (it may be alive on another tab).
+			ShowMyPosition = false;
+			OnPropertyChanged(nameof(IsTracking));
+			OnPropertyChanged(nameof(IsNotTracking));
+			OnPropertyChanged(nameof(TrackText));
+			OnPropertyChanged(nameof(IsIdle));
+		});
 
 	/// <summary>Where the one shared stream stands, as the page says it (connecting, delivering, broken).</summary>
 	private void OnHubStateChanged(VehicleStreamState state) =>

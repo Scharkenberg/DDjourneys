@@ -510,44 +510,38 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	/// quick picks are those of the new provider's favourites and recents.
 	/// </summary>
 	private void OnProviderChanged(object? sender, string providerId) =>
-		MainThread.BeginInvokeOnMainThread(
-			() =>
-			{
-				if (IsDisposed)
-				{
-					return;
-				}
+		OnUi(() =>
+		{
+			_refresh?.Cancel();
+			_info?.Cancel();
+			_previews?.Cancel();
 
-				_refresh?.Cancel();
-				_info?.Cancel();
-				_previews?.Cancel();
+			Stop = null;
+			_current = [];
+			Rows.Clear();
+			Nearby.Clear();
+			Lines.Clear();
+			LineChips.Clear();
+			_selectedLines.Clear();
+			ShowCancelled = false;
+			_linesLoaded = false;
+			Accessibility.Clear();
+			AccessibilityMessage = string.Empty;
+			_accessibilityFor = null;
+			ServicePoints.Clear();
+			ServicePointsMessage = string.Empty;
+			_servicePointsLoaded = false;
+			ZoneText = null;
+			Message = string.Empty;
 
-				Stop = null;
-				_current = [];
-				Rows.Clear();
-				Nearby.Clear();
-				Lines.Clear();
-				LineChips.Clear();
-				_selectedLines.Clear();
-				ShowCancelled = false;
-				_linesLoaded = false;
-				Accessibility.Clear();
-				AccessibilityMessage = string.Empty;
-				_accessibilityFor = null;
-				ServicePoints.Clear();
-				ServicePointsMessage = string.Empty;
-				_servicePointsLoaded = false;
-				ZoneText = null;
-				Message = string.Empty;
+			OnPropertyChanged(nameof(HasLines));
+			OnPropertyChanged(nameof(LinesSummary));
+			OnPropertyChanged(nameof(ServicePointsSummary));
+			OnPropertyChanged(nameof(HasLineSelection));
+			OnPropertyChanged(nameof(ShowLineFilter));
 
-				OnPropertyChanged(nameof(HasLines));
-				OnPropertyChanged(nameof(LinesSummary));
-				OnPropertyChanged(nameof(ServicePointsSummary));
-				OnPropertyChanged(nameof(HasLineSelection));
-				OnPropertyChanged(nameof(ShowLineFilter));
-
-				RefreshQuickPicks();
-			});
+			RefreshQuickPicks();
+		});
 
 	/// <summary>Called by the page after a place search for this page.</summary>
 	public void SetStop(Location stop)
@@ -1019,22 +1013,16 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	}
 
 	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) =>
-		MainThread.BeginInvokeOnMainThread(
-			() =>
-			{
-				if (IsDisposed)
-				{
-					return;
-				}
+		OnUi(() =>
+		{
+			OnPropertyChanged(nameof(StopName));
+			OnPropertyChanged(nameof(LinesSummary));
+			OnPropertyChanged(nameof(ServicePointsSummary));
 
-				OnPropertyChanged(nameof(StopName));
-				OnPropertyChanged(nameof(LinesSummary));
-				OnPropertyChanged(nameof(ServicePointsSummary));
-
-				// Kept rows hold words and colours of when they were built: rebuild them all.
-				Rows.Clear();
-				RebuildRows();
-			});
+			// Kept rows hold words and colours of when they were built: rebuild them all.
+			Rows.Clear();
+			RebuildRows();
+		});
 
 	private void OnModeColorSetChanged(object? sender, EventArgs e) =>
 		OnLocalizationChanged(sender, new System.ComponentModel.PropertyChangedEventArgs(null));

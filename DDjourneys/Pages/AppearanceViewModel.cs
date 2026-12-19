@@ -277,15 +277,7 @@ public sealed partial class AppearanceViewModel : DisposableViewModel
 
 	private void OnThemeChanged(object? sender, EventArgs e) => Post(Refresh);
 
-	private void Post(Action action) =>
-		MainThread.BeginInvokeOnMainThread(
-			() =>
-			{
-				if (!IsDisposed)
-				{
-					action();
-				}
-			});
+	private void Post(Action action) => OnUi(action);
 
 	private async Task ApplyAsync(Func<Task> change)
 	{

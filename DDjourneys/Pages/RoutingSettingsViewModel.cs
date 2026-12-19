@@ -39,140 +39,60 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 				Mode(ModeFilter.Ferry, s => s.Ferry),
 				Mode(ModeFilter.HailedSharedTaxi, s => s.HailedSharedTaxi)];
 
-		Transfers =
-			new ChoiceGroup(
-				(List<(int Code, Func<string> Title)>)
-				[
-					((int)MaxTransfers.Unlimited, () => Strings.TransfersUnlimited),
-					((int)MaxTransfers.Two, () => Strings.TransfersTwo),
-					((int)MaxTransfers.One, () => Strings.TransfersOne),
-					((int)MaxTransfers.None, () => Strings.TransfersNone)],
-				() => (int)_settings.MaxTransfers,
-				value => _settings.MaxTransfers = (MaxTransfers)value);
+		Transfers = ChoiceGroup.Of(() => _settings.MaxTransfers, value => _settings.MaxTransfers = value,
+			(MaxTransfers.Unlimited, () => Strings.TransfersUnlimited),
+			(MaxTransfers.Two, () => Strings.TransfersTwo),
+			(MaxTransfers.One, () => Strings.TransfersOne), (MaxTransfers.None, () => Strings.TransfersNone));
 
-		ViaStay =
-			new ChoiceGroup(
-				(List<(int Code, Func<string> Title)>)
-				[
-					(1, () => Strings.ViaAny),
-					(3, () => ViaStayText(3)),
-					(5, () => ViaStayText(5)),
-					(10, () => ViaStayText(10)),
-					(15, () => ViaStayText(15)),
-					(20, () => ViaStayText(20)),
-					(30, () => ViaStayText(30)),
-					(45, () => ViaStayText(45)),
-					(60, () => ViaStayText(60))],
-				() => Math.Max(1, _settings.ViaMinutes),
-				value => _settings.ViaMinutes = value);
+		ViaStay = ChoiceGroup.Of<int>(() => Math.Max(1, _settings.ViaMinutes),
+			value => _settings.ViaMinutes = value,
+			[(1, () => Strings.ViaAny), .. ((int[])[3, 5, 10, 15, 20, 30, 45, 60]).Select(ViaStayChoice)]);
 
-		Pace =
-			new ChoiceGroup(
-				(List<(int Code, Func<string> Title)>)
-				[
-					((int)WalkingPace.VerySlow, () => Strings.PaceVerySlow),
-					((int)WalkingPace.Slow, () => Strings.PaceSlow),
-					((int)WalkingPace.Normal, () => Strings.PaceNormal),
-					((int)WalkingPace.Fast, () => Strings.PaceFast),
-					((int)WalkingPace.VeryFast, () => Strings.PaceVeryFast)],
-				() => (int)_settings.WalkingPace,
-				value => _settings.WalkingPace = (WalkingPace)value);
+		Pace = ChoiceGroup.Of(() => _settings.WalkingPace, value => _settings.WalkingPace = value,
+			(WalkingPace.VerySlow, () => Strings.PaceVerySlow), (WalkingPace.Slow, () => Strings.PaceSlow),
+			(WalkingPace.Normal, () => Strings.PaceNormal), (WalkingPace.Fast, () => Strings.PaceFast),
+			(WalkingPace.VeryFast, () => Strings.PaceVeryFast));
 
-		Accessibility =
-			new ChoiceGroup(
-				(List<(int Code, Func<string> Title)>)
-				[
-					((int)AccessibilityNeed.None, () => Strings.AccessNone),
-					((int)AccessibilityNeed.Medium, () => Strings.AccessMedium),
-					((int)AccessibilityNeed.High, () => Strings.AccessHigh)],
-				() => (int)_settings.Accessibility,
-				value => _settings.Accessibility = (AccessibilityNeed)value);
+		Accessibility = ChoiceGroup.Of(() => _settings.Accessibility, value => _settings.Accessibility = value,
+			(AccessibilityNeed.None, () => Strings.AccessNone),
+			(AccessibilityNeed.Medium, () => Strings.AccessMedium),
+			(AccessibilityNeed.High, () => Strings.AccessHigh));
 
-		Optimisation =
-			new ChoiceGroup(
-				(List<(int Code, Func<string> Title)>)
-				[
-					((int)RouteOptimisation.Fastest, () => ExtraStrings.OptFastest),
-					((int)RouteOptimisation.FewestChanges, () => ExtraStrings.OptFewestChanges),
-					((int)RouteOptimisation.LeastWalking, () => ExtraStrings.OptLeastWalking),
-					((int)RouteOptimisation.LowestFare, () => ExtraStrings.OptLowestFare)],
-				() => (int)_settings.Optimisation,
-				value => _settings.Optimisation = (RouteOptimisation)value);
+		Optimisation = ChoiceGroup.Of(() => _settings.Optimisation, value => _settings.Optimisation = value,
+			(RouteOptimisation.Fastest, () => ExtraStrings.OptFastest),
+			(RouteOptimisation.FewestChanges, () => ExtraStrings.OptFewestChanges),
+			(RouteOptimisation.LeastWalking, () => ExtraStrings.OptLeastWalking),
+			(RouteOptimisation.LowestFare, () => ExtraStrings.OptLowestFare));
 
-		Entrance =
-			new ChoiceGroup(
-				(List<(int Code, Func<string> Title)>)
-				[
-					((int)EntranceNeed.Any, () => Strings.EntranceAny),
-					((int)EntranceNeed.SmallStep, () => Strings.EntranceSmallStep),
-					((int)EntranceNeed.NoStep, () => Strings.EntranceNoStep)],
-				() => (int)_settings.Entrance,
-				value => _settings.Entrance = (EntranceNeed)value);
+		Entrance = ChoiceGroup.Of(() => _settings.Entrance, value => _settings.Entrance = value,
+			(EntranceNeed.Any, () => Strings.EntranceAny),
+			(EntranceNeed.SmallStep, () => Strings.EntranceSmallStep),
+			(EntranceNeed.NoStep, () => Strings.EntranceNoStep));
 
-		Passenger =
-			new ChoiceGroup(
-				(List<(int Code, Func<string> Title)>)
-				[
-					((int)PassengerCategory.Adult, () => ExtraStrings.PassengerAdult),
-					((int)PassengerCategory.Youth, () => ExtraStrings.PassengerYouth),
-					((int)PassengerCategory.Child, () => ExtraStrings.PassengerChild),
-					((int)PassengerCategory.Senior, () => ExtraStrings.PassengerSenior)],
-				() => (int)_settings.Passenger,
-				value => _settings.Passenger = (PassengerCategory)value);
+		Passenger = ChoiceGroup.Of(() => _settings.Passenger, value => _settings.Passenger = value,
+			(PassengerCategory.Adult, () => ExtraStrings.PassengerAdult),
+			(PassengerCategory.Youth, () => ExtraStrings.PassengerYouth),
+			(PassengerCategory.Child, () => ExtraStrings.PassengerChild),
+			(PassengerCategory.Senior, () => ExtraStrings.PassengerSenior));
 
-		ExtraCharge =
-			new ChoiceGroup(
-				(List<(int Code, Func<string> Title)>)
-				[
-					((int)ExtraChargeFilter.Any, () => Strings.ExtraChargeAny),
-					((int)ExtraChargeFilter.None, () => Strings.ExtraChargeNone),
-					((int)ExtraChargeFilter.LocalTraffic, () => Strings.ExtraChargeLocal)],
-				() => (int)_settings.ExtraCharge,
-				value => _settings.ExtraCharge = (ExtraChargeFilter)value);
+		ExtraCharge = ChoiceGroup.Of(() => _settings.ExtraCharge, value => _settings.ExtraCharge = value,
+			(ExtraChargeFilter.Any, () => Strings.ExtraChargeAny),
+			(ExtraChargeFilter.None, () => Strings.ExtraChargeNone),
+			(ExtraChargeFilter.LocalTraffic, () => Strings.ExtraChargeLocal));
 
 		Walking =
-			(List<ToggleOption>)
-			[
-				new(
-					() => Strings.AlternativeStops,
-					() => Strings.AlternativeStopsDescription,
-					() => _settings.AlternativeStops,
-					value =>
-					{
-						_settings.AlternativeStops = value;
-						return true;
-					})];
+		[
+			ToggleOption.Stored(() => Strings.AlternativeStops, () => Strings.AlternativeStopsDescription,
+				() => _settings.AlternativeStops, value => _settings.AlternativeStops = value)];
 
 		More =
-			(List<ToggleOption>)
-			[
-				new(
-					() => Strings.AvoidStairs,
-					() => Strings.AvoidStairsDescription,
-					() => _settings.AvoidStairs,
-					value =>
-					{
-						_settings.AvoidStairs = value;
-						return true;
-					}),
-				new(
-					() => Strings.AvoidEscalators,
-					() => Strings.AvoidEscalatorsDescription,
-					() => _settings.AvoidEscalators,
-					value =>
-					{
-						_settings.AvoidEscalators = value;
-						return true;
-					}),
-				new(
-					() => Strings.FewestTransfers,
-					() => Strings.FewestTransfersDescription,
-					() => _settings.FewestTransfers,
-					value =>
-					{
-						_settings.FewestTransfers = value;
-						return true;
-					})];
+		[
+			ToggleOption.Stored(() => Strings.AvoidStairs, () => Strings.AvoidStairsDescription,
+				() => _settings.AvoidStairs, value => _settings.AvoidStairs = value),
+			ToggleOption.Stored(() => Strings.AvoidEscalators, () => Strings.AvoidEscalatorsDescription,
+				() => _settings.AvoidEscalators, value => _settings.AvoidEscalators = value),
+			ToggleOption.Stored(() => Strings.FewestTransfers, () => Strings.FewestTransfersDescription,
+				() => _settings.FewestTransfers, value => _settings.FewestTransfers = value)];
 
 		ResetCommand = new Command(Reset);
 	}
@@ -185,8 +105,8 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 	public ChoiceGroup ViaStay { get; }
 
 	/// <summary>A stay at the stop-over with its unit: a bare "3" does not say minutes.</summary>
-	private string ViaStayText(int minutes) =>
-		string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.ViaMinutesValue, minutes);
+	private (int, Func<string>) ViaStayChoice(int minutes) => (minutes,
+		() => string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.ViaMinutesValue, minutes));
 
 	public ChoiceGroup Pace { get; }
 
@@ -205,10 +125,10 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 	public ChoiceGroup ExtraCharge { get; }
 
 	/// <summary>Switches for the walking section (below the pace list).</summary>
-	public IReadOnlyList<ToggleOption> Walking { get; }
+	public List<ToggleOption> Walking { get; }
 
 	/// <summary>Remaining switches: stairs, escalators, fewest transfers.</summary>
-	public IReadOnlyList<ToggleOption> More { get; }
+	public List<ToggleOption> More { get; }
 
 	public Command ResetCommand { get; }
 
@@ -246,19 +166,15 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 	public bool ShowExtraCharge => _providers.Supports(ProviderCapabilities.SupplementFilter);
 
 	private void OnProviderChanged(object? sender, string providerId) =>
-		MainThread.BeginInvokeOnMainThread(
-			() =>
-			{
-				if (!IsDisposed)
-				{
-					OnPropertyChanged(nameof(ShowWalkToStops));
-					OnPropertyChanged(nameof(ShowPassenger));
-					OnPropertyChanged(nameof(ShowTickets));
-					OnPropertyChanged(nameof(ShowOptimisation));
-					OnPropertyChanged(nameof(ShowExtraCharge));
-					RefreshAll();
-				}
-			});
+		OnUi(() =>
+		{
+			OnPropertyChanged(nameof(ShowWalkToStops));
+			OnPropertyChanged(nameof(ShowPassenger));
+			OnPropertyChanged(nameof(ShowTickets));
+			OnPropertyChanged(nameof(ShowOptimisation));
+			OnPropertyChanged(nameof(ShowExtraCharge));
+			RefreshAll();
+		});
 
 	public const double MaxFootpath = AppSettings.MaxFootpathMinutes;
 
@@ -355,14 +271,7 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 	}
 
 	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) =>
-		MainThread.BeginInvokeOnMainThread(
-			() =>
-			{
-				if (!IsDisposed)
-				{
-					RefreshAll();
-				}
-			});
+		OnUi(RefreshAll);
 
 	private void RefreshAll()
 	{
@@ -371,14 +280,11 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 			option.Refresh();
 		}
 
-		Transfers.Refresh();
-		ViaStay.Refresh();
-		Pace.Refresh();
-		Accessibility.Refresh();
-		Entrance.Refresh();
-		Optimisation.Refresh();
-		ExtraCharge.Refresh();
-		Passenger.Refresh();
+		foreach (ChoiceGroup group in (ChoiceGroup[])[Transfers, ViaStay, Pace, Accessibility, Entrance, Optimisation,
+			ExtraCharge, Passenger])
+		{
+			group.Refresh();
+		}
 
 		OnPropertyChanged(nameof(FootpathMinutes));
 		OnPropertyChanged(nameof(FootpathText));

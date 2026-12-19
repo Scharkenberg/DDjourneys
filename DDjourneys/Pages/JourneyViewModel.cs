@@ -256,16 +256,12 @@ public sealed partial class JourneyViewModel :
 	public bool HasHandOffStatus => HandOffStatus.Length > 0;
 
 	private void OnContractChanged(object? sender, EventArgs e) =>
-		MainThread.BeginInvokeOnMainThread(
-			() =>
-			{
-				if (!IsDisposed)
-				{
-					OnPropertyChanged(nameof(IsHandOffAvailable));
+		OnUi(() =>
+		{
+			OnPropertyChanged(nameof(IsHandOffAvailable));
 
-					RefreshActions();
-				}
-			});
+			RefreshActions();
+		});
 
 	private async Task HandOffAsync()
 	{
@@ -1065,14 +1061,7 @@ public sealed partial class JourneyViewModel :
 
 	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
 	{
-		MainThread.BeginInvokeOnMainThread(
-			() =>
-			{
-				if (!IsDisposed)
-				{
-					RefreshLocalizedDisplay();
-				}
-			});
+		OnUi(RefreshLocalizedDisplay);
 	}
 
 	private void RefreshLocalizedDisplay()

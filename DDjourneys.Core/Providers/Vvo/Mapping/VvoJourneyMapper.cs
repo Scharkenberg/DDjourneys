@@ -79,8 +79,7 @@ public static class VvoJourneyMapper
 
 		// First pass: map movement legs only.
 		// Transfer/accessibility instructions remain out of Journey.Legs.
-		foreach (VvoPartialRoute partialRoute
-			in route.PartialRoutes)
+		foreach (VvoPartialRoute partialRoute in route.PartialRoutes)
 		{
 			DiagnosticLog.Write(
 				$"""

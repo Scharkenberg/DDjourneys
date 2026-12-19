@@ -906,25 +906,10 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		Bookmark.Refresh();
 	}
 
-	private void OnStoreChanged(object? sender, EventArgs e) =>
-		MainThread.BeginInvokeOnMainThread(
-			() =>
-			{
-				if (!IsDisposed)
-				{
-					RefreshPlaces();
-				}
-			});
+	private void OnStoreChanged(object? sender, EventArgs e) => OnUi(RefreshPlaces);
 
 	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) =>
-		MainThread.BeginInvokeOnMainThread(
-			() =>
-			{
-				if (!IsDisposed)
-				{
-					RefreshLocalizedProperties();
-				}
-			});
+		OnUi(RefreshLocalizedProperties);
 
 	/// <summary>Rebuilds the list of searched connections, honouring the "show all" toggle.</summary>
 	private void RefreshRoutes()

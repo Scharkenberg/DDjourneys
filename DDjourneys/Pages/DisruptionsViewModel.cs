@@ -296,32 +296,26 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 	}
 
 	private void OnProviderChanged(object? sender, string providerId) =>
-		MainThread.BeginInvokeOnMainThread(
-			() =>
+		OnUi(() =>
+		{
+			_load?.Cancel();
+			_build?.Cancel();
+
+			_providerId = providerId;
+			_changes = [];
+			_banners = [];
+			_only = [with(StringComparer.Ordinal)];
+			BuildYourLines();
+
+			if (_loaded)
 			{
-				if (IsDisposed)
-				{
-					return;
-				}
-
-				_load?.Cancel();
-				_build?.Cancel();
-
-				_providerId = providerId;
-				_changes = [];
-				_banners = [];
-				_only = [with(StringComparer.Ordinal)];
-				BuildYourLines();
-
-				if (_loaded)
-				{
-					_ = LoadAsync();
-				}
-				else
-				{
-					_ = RebuildAsync();
-				}
-			});
+				_ = LoadAsync();
+			}
+			else
+			{
+				_ = RebuildAsync();
+			}
+		});
 
 	private async Task LoadAsync()
 	{

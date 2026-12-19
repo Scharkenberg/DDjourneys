@@ -372,8 +372,7 @@ public sealed partial class ResultsViewModel :
 				ToPlace ??= StopLabel.PlaceFor(ToName, result.Journeys[0].Destination?.Place);
 			}
 
-			foreach (Journey journey
-				in result.Journeys)
+			foreach (Journey journey in result.Journeys)
 			{
 				try
 				{
@@ -480,8 +479,7 @@ public sealed partial class ResultsViewModel :
 
 		int at = 0;
 
-		foreach (Journey journey
-			in more)
+		foreach (Journey journey in more)
 		{
 			JourneyCardModel card;
 
@@ -558,8 +556,7 @@ public sealed partial class ResultsViewModel :
 
 			int skipped = 0;
 
-			foreach (Journey journey
-				in result.Journeys)
+			foreach (Journey journey in result.Journeys)
 			{
 				try
 				{
@@ -587,8 +584,7 @@ public sealed partial class ResultsViewModel :
 
 			Items.Clear();
 
-			foreach (JourneyCardModel item
-				in replacement)
+			foreach (JourneyCardModel item in replacement)
 			{
 				Items.Add(item);
 			}
@@ -729,49 +725,36 @@ public sealed partial class ResultsViewModel :
 	}
 
 	private void OnWatchedChanged(object? sender, EventArgs e) =>
-		MainThread.BeginInvokeOnMainThread(
-			() =>
+		OnUi(() =>
+		{
+			foreach (JourneyCardModel card in Items)
 			{
-				if (IsDisposed)
+				if (card.Actions is { } actions)
 				{
-					return;
+					ShowFollowState(actions, card.Journey);
 				}
-
-				foreach (JourneyCardModel card in Items)
-				{
-					if (card.Actions is { } actions)
-					{
-						ShowFollowState(actions, card.Journey);
-					}
-				}
-			});
+			}
+		});
 
 	private void OnModeColorSetChanged(object? sender, EventArgs e) =>
 			OnLocalizationChanged(sender, new System.ComponentModel.PropertyChangedEventArgs(string.Empty));
 
 	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
 	{
-		MainThread.BeginInvokeOnMainThread(
-			() =>
+		OnUi(() =>
+		{
+			if (_query is not null)
 			{
-				if (IsDisposed)
-				{
-					return;
-				}
+				WhenText = DescribeWhen(_query);
+			}
 
-				if (_query is not null)
-				{
-					WhenText = DescribeWhen(_query);
-				}
+			foreach (JourneyCardModel item in Items)
+			{
+				item.RefreshLocalization();
+			}
 
-				foreach (JourneyCardModel item
-					in Items)
-				{
-					item.RefreshLocalization();
-				}
-
-				RefreshStatusText();
-			});
+			RefreshStatusText();
+		});
 	}
 
 	private void SetStatus(StatusKind kind, string? detail = null)

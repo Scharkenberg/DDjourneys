@@ -278,17 +278,13 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	}
 
 	private void OnMapAvailabilityChanged(object? sender, EventArgs e) =>
-		MainThread.BeginInvokeOnMainThread(
-			() =>
-			{
-				if (!IsDisposed)
-				{
-					OnPropertyChanged(nameof(MapKeyStatus));
-					OnPropertyChanged(nameof(MapKeyChanged));
-					OnPropertyChanged(nameof(MapEngineIsCarto));
-					OnPropertyChanged(nameof(MapEngineIsLeaflet));
-				}
-			});
+		OnUi(() =>
+		{
+			OnPropertyChanged(nameof(MapKeyStatus));
+			OnPropertyChanged(nameof(MapKeyChanged));
+			OnPropertyChanged(nameof(MapEngineIsCarto));
+			OnPropertyChanged(nameof(MapEngineIsLeaflet));
+		});
 
 	public AsyncCommand OpenAppearanceCommand { get; }
 	public Command<string> SelectLanguageCommand { get; }
@@ -801,14 +797,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
 	{
-		MainThread.BeginInvokeOnMainThread(
-			() =>
-			{
-				if (!IsDisposed)
-				{
-					RefreshLocalizedProperties();
-				}
-			});
+		OnUi(RefreshLocalizedProperties);
 	}
 
 	private void RefreshLocalizedProperties()
