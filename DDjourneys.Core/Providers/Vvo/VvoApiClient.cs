@@ -82,50 +82,17 @@ public sealed class VvoApiClient
 	/// <summary>
 	/// Searches for journeys using the VVO trip planner.
 	/// </summary>
-	public async Task<VvoTripResponse?> GetTripsAsync(VvoTripRequest request, TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default)
-	{
-		ArgumentNullException.ThrowIfNull(request);
-
-		const string requestUri = $"{BaseUrl}/tr/trips";
-
-		string jsonRequest = JsonSerializer.Serialize(request, VvoJsonContext.Default.VvoTripRequest);
-
-		string jsonResponse =
-			await _apiClient.PostJsonAsync(requestUri, jsonRequest, timeout, cancellationToken)
-				.ConfigureAwait(false);
-
-		VvoTripResponse? response =
-			JsonSerializer.Deserialize(jsonResponse, VvoJsonContext.Default.VvoTripResponse);
-
-		EnsureProviderSuccess(response?.Status);
-
-		return response;
-	}
+	public Task<VvoTripResponse?> GetTripsAsync(VvoTripRequest request, TimeSpan? timeout = null,
+		CancellationToken cancellationToken = default) => PostAsync("tr/trips", request,
+			VvoJsonContext.Default.VvoTripRequest, VvoJsonContext.Default.VvoTripResponse, timeout, cancellationToken);
 
 	/// <summary>
 	/// Gets earlier or later connections from a VVO trip-planning session.
 	/// </summary>
-	public async Task<VvoTripResponse?> GetPreviousNextTripsAsync(VvoPrevNextRequest request,
-		TimeSpan? timeout = null, CancellationToken cancellationToken = default)
-	{
-		ArgumentNullException.ThrowIfNull(request);
-
-		const string requestUri = $"{BaseUrl}/tr/prevnext";
-
-		string jsonRequest = JsonSerializer.Serialize(request, VvoJsonContext.Default.VvoPrevNextRequest);
-
-		string jsonResponse =
-			await _apiClient.PostJsonAsync(requestUri, jsonRequest, timeout, cancellationToken)
-				.ConfigureAwait(false);
-
-		VvoTripResponse? response =
-			JsonSerializer.Deserialize(jsonResponse, VvoJsonContext.Default.VvoTripResponse);
-
-		EnsureProviderSuccess(response?.Status);
-
-		return response;
-	}
+	public Task<VvoTripResponse?> GetPreviousNextTripsAsync(VvoPrevNextRequest request,
+		TimeSpan? timeout = null, CancellationToken cancellationToken = default) => PostAsync("tr/prevnext",
+			request, VvoJsonContext.Default.VvoPrevNextRequest, VvoJsonContext.Default.VvoTripResponse, timeout,
+			cancellationToken);
 
 	/// <summary>Departure monitor: departures (or arrivals) at a stop.</summary>
 	public Task<VvoDepartureResponse?> GetDeparturesAsync(VvoDepartureRequest request,

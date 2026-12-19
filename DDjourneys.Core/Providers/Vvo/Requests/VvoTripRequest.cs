@@ -5,7 +5,7 @@ namespace DDjourneys.Core.Providers.Vvo.Requests;
 /// <summary>
 /// Represents a VVO trip planning request.
 /// </summary>
-public sealed class VvoTripRequest
+public class VvoTripRequest
 {
 	/// <summary>
 	/// Origin stop or location ID.
@@ -48,15 +48,13 @@ public sealed class VvoTripRequest
 	/// General routing preferences.
 	/// </summary>
 	[JsonPropertyName("standardSettings")]
-	public VvoStandardSettings StandardSettings { get; init; }
-		= new();
+	public VvoStandardSettings StandardSettings { get; init; } = new();
 
 	/// <summary>
 	/// Accessibility-related routing preferences.
 	/// </summary>
 	[JsonPropertyName("mobilitySettings")]
-	public VvoMobilitySettings MobilitySettings { get; init; }
-		= new();
+	public VvoMobilitySettings MobilitySettings { get; init; } = new();
 }
 
 /// <summary>
