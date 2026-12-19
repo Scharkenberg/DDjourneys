@@ -27,8 +27,7 @@ public sealed class SchutzengelTrackerContractTests
 				_ =>
 					new HttpResponseMessage(HttpStatusCode.OK)
 					{
-						Content =
-							new StringContent("anonymous-token")
+						Content = new StringContent("anonymous-token")
 					});
 
 		var api = new SchutzengelApi(new HttpClient(handler));
@@ -52,8 +51,7 @@ public sealed class SchutzengelTrackerContractTests
 				_ =>
 					new HttpResponseMessage(HttpStatusCode.OK)
 					{
-						Content =
-							new StringContent("{\"plan_id\":\"p-42\",\"trip_id\":\"t-42\"}")
+						Content = new StringContent("{\"plan_id\":\"p-42\",\"trip_id\":\"t-42\"}")
 					});
 
 		var api = new SchutzengelApi(new HttpClient(handler));

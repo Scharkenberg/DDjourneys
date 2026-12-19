@@ -59,8 +59,7 @@ public static class VvoLegMapper
 			Path = path,
 			Id = route.PartialRouteId.ToString(System.Globalization.CultureInfo.InvariantCulture),
 			BookingContact = string.IsNullOrWhiteSpace(route.BookingLink) ? null : route.BookingLink.Trim(),
-			Notices =
-				VvoNoticeParser.Parse(route.Infos)
+			Notices = VvoNoticeParser.Parse(route.Infos)
 		};
 	}
 
@@ -77,8 +76,7 @@ public static class VvoLegMapper
 			Mode = VvoModeMapper.MapMode(route.Mot),
 			Operator = route.Mot.TransportationCompany ?? route.Mot.Diva?.Network,
 			Destination = route.Mot.Direction,
-			DirectionId =
-				route.Mot.Diva?.Number
+			DirectionId = route.Mot.Diva?.Number
 		};
 	}
 
@@ -98,8 +96,7 @@ public static class VvoLegMapper
 			ProductName = route.Mot.ProductName,
 			DlId = route.Mot.DlId,
 			StatelessId = route.Mot.StatelessId,
-			Occupancy =
-				VvoModeMapper.MapOccupancy(route.Mot.Occupancy)
+			Occupancy = VvoModeMapper.MapOccupancy(route.Mot.Occupancy)
 		};
 	}
 }

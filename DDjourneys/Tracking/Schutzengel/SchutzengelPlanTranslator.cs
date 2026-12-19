@@ -237,8 +237,7 @@ internal static class SchutzengelPlanTranslator
 			Station = station,
 			ScheduledArrival = time,
 			ScheduledDeparture = time,
-			Platform =
-				station.Platform
+			Platform = station.Platform
 		};
 	}
 
@@ -311,8 +310,7 @@ internal static class SchutzengelPlanTranslator
 			TransitMode.Taxi => "TAXI",
 			TransitMode.OnDemand => "HAILEDSHAREDTAXI",
 			TransitMode.Walk => "WALKING",
-			_ =>
-				"ANY"
+			_ => "ANY"
 		};
 
 	private static int PlannedDurationSeconds(JourneyLeg leg)

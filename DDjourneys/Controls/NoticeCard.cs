@@ -362,8 +362,7 @@ public sealed partial class NoticeCard : ContentView
 			{
 				LineBreakMode = maxLines > 0 ? LineBreakMode.TailTruncation : LineBreakMode.WordWrap,
 				MaxLines = maxLines,
-				HorizontalOptions =
-					LayoutOptions.Fill
+				HorizontalOptions = LayoutOptions.Fill
 			};
 
 		label.SetDynamicResource(Label.TextColorProperty, "Ink");

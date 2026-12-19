@@ -32,14 +32,12 @@ public sealed class JourneyLeg
 	/// Empty for walking legs.
 	/// Usually contains intermediate stops for public transport.
 	/// </summary>
-	public IReadOnlyList<StopTime> Stops { get; init; }
-		= [];
+	public IReadOnlyList<StopTime> Stops { get; init; } = [];
 
 	/// <summary>
 	/// Geometry of this movement segment in WGS84 coordinates.
 	/// </summary>
-	public IReadOnlyList<(double Latitude, double Longitude)> Path { get; init; }
-		= [];
+	public IReadOnlyList<(double Latitude, double Longitude)> Path { get; init; } = [];
 
 	/// <summary>
 	/// Passenger-visible line information.
@@ -112,8 +110,7 @@ public sealed class JourneyLeg
 	/// "construction work"
 	/// "replacement bus service"
 	/// </summary>
-	public IReadOnlyList<string> Notices { get; init; }
-		= [];
+	public IReadOnlyList<string> Notices { get; init; } = [];
 
 	/// <summary>
 	/// True for a scheduled public-transport ride; false for walking, taxi and on-demand legs

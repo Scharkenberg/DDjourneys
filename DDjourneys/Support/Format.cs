@@ -93,8 +93,7 @@ public static class Format
 			TransitMode.Taxi => strings.Taxi,
 			TransitMode.OnDemand => strings.OnDemand,
 			TransitMode.Bike => strings.Bike,
-			_ =>
-				LocalizationService.Current.CurrentStrings.Common.Unknown
+			_ => LocalizationService.Current.CurrentStrings.Common.Unknown
 		};
 	}
 

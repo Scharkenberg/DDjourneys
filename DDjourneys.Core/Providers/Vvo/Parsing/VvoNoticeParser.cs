@@ -164,8 +164,7 @@ public static partial class VvoNoticeParser
 				MarkupMode.Html => ParseHtml(normalized),
 				MarkupMode.Mixed => ParseMixed(normalized),
 				MarkupMode.Markdown => ParseMarkdown(normalized),
-				_ =>
-					NormalizePlainText(normalized)
+				_ => NormalizePlainText(normalized)
 			};
 
 		return NormalizeOutput(result);

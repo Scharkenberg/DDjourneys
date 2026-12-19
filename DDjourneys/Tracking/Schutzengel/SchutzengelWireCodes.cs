@@ -73,8 +73,7 @@ internal static class SchutzengelWireCodes
 			"MobilityElevatorDown" => TransitionTypeElevatorDown,
 			"MobilityEscalatorUp" => TransitionTypeEscalatorUp,
 			"MobilityEscalatorDown" => TransitionTypeEscalatorDown,
-			_ =>
-				TransitionTypeAny
+			_ => TransitionTypeAny
 		};
 
 	internal static int MotType(TransitMode mode) =>
@@ -91,8 +90,7 @@ internal static class SchutzengelWireCodes
 			TransitMode.Taxi => MotTypeTaxi,
 			TransitMode.OnDemand => MotTypeHailedSharedTaxi,
 			TransitMode.Walk => MotTypeWalking,
-			_ =>
-				MotTypeAny
+			_ => MotTypeAny
 		};
 
 	internal static int TrafficNodeType(string? type) =>
@@ -100,8 +98,7 @@ internal static class SchutzengelWireCodes
 		{
 			"Poi" or "p" => TrafficNodeTypePoi,
 			"Address" or "a" or "c" => TrafficNodeTypeAddress,
-			_ =>
-				TrafficNodeTypeStop
+			_ => TrafficNodeTypeStop
 		};
 
 	internal static int PlatformType(string? type) =>
@@ -109,8 +106,7 @@ internal static class SchutzengelWireCodes
 		{
 			"Platform" => PlatformTypePlatform,
 			"Railtrack" => PlatformTypeRailtrack,
-			_ =>
-				PlatformTypeAny
+			_ => PlatformTypeAny
 		};
 
 	internal static int Occupancy(string? occupancy) =>
@@ -120,7 +116,6 @@ internal static class SchutzengelWireCodes
 			"FewSeats" => OccupancyFewSeats,
 			"StandingOnly" => OccupancyStandingOnly,
 			"Full" => OccupancyFull,
-			_ =>
-				OccupancyUnknown
+			_ => OccupancyUnknown
 		};
 }

@@ -60,8 +60,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		Via = "Via",
 		AddVia = "Add stop over",
 		ClearVia = "Remove stop over",
-		PlacesYouSearchForWillAppearHere =
-			"Places you search for will appear here."
+		PlacesYouSearchForWillAppearHere = "Places you search for will appear here."
 	};
 
 	public DeparturesStrings Departures { get; } = new()

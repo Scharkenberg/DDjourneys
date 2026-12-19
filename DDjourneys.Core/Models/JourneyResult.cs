@@ -30,8 +30,7 @@ public sealed class JourneyResult
 	/// <summary>
 	/// Journeys returned by the provider.
 	/// </summary>
-	public IReadOnlyList<Journey> Journeys { get; init; }
-		= [];
+	public IReadOnlyList<Journey> Journeys { get; init; } = [];
 
 	/// <summary>
 	/// Informational or warning messages from the provider.
@@ -41,14 +40,12 @@ public sealed class JourneyResult
 	/// - changed service patterns
 	/// - partial data
 	/// </summary>
-	public IReadOnlyList<string> Notices { get; init; }
-		= [];
+	public IReadOnlyList<string> Notices { get; init; } = [];
 
 	/// <summary>
 	/// How the provider answered; see <see cref="JourneyOutcome"/>.
 	/// </summary>
-	public JourneyOutcome Outcome { get; init; }
-		= JourneyOutcome.Failed;
+	public JourneyOutcome Outcome { get; init; } = JourneyOutcome.Failed;
 
 	/// <summary>
 	/// Indicates whether the request completed successfully.

@@ -73,8 +73,7 @@ public sealed partial class JourneyViewModel
 								: null,
 						IsPreferred = ReferenceEquals(fare, preferred),
 						IsStruck = covered,
-						Link =
-							covered ? null : FareLinks.For(fare, _providers.SelectedId)
+						Link = covered ? null : FareLinks.For(fare, _providers.SelectedId)
 					})];
 
 		// The BahnCard 25 price is the app's own estimate from the single fare - the provider quotes no

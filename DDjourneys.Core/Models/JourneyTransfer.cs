@@ -46,14 +46,12 @@ public sealed class JourneyTransfer
 	/// </summary>
 	public TimeSpan? WaitingTime { get; init; }
 
-	public TransferKind Kind { get; init; }
-		= TransferKind.Unknown;
+	public TransferKind Kind { get; init; } = TransferKind.Unknown;
 
 	/// <summary>
 	/// Geometry of the transfer movement in WGS84 coordinates.
 	/// </summary>
-	public IReadOnlyList<(double Latitude, double Longitude)> Path { get; init; }
-		= [];
+	public IReadOnlyList<(double Latitude, double Longitude)> Path { get; init; } = [];
 
 	/// <summary>
 	/// The provider does not flag this change as endangered (also true for an ensured connection).
@@ -81,6 +79,5 @@ public sealed class JourneyTransfer
 
 	public Station? To { get; init; }
 
-	public IReadOnlyList<string> Notices { get; init; }
-		= [];
+	public IReadOnlyList<string> Notices { get; init; } = [];
 }

@@ -14,8 +14,7 @@ public sealed class VvoTripResponse
 	public string? SessionId { get; init; }
 
 	[JsonPropertyName("Routes")]
-	public IReadOnlyList<VvoRoute> Routes { get; init; }
-		= [];
+	public IReadOnlyList<VvoRoute> Routes { get; init; } = [];
 }
 
 /// <summary>
@@ -66,24 +65,20 @@ public sealed class VvoRoute
 	public bool RouteCancelled { get; init; }
 
 	[JsonPropertyName("MotChain")]
-	public IReadOnlyList<VvoMot> MotChain { get; init; }
-		= [];
+	public IReadOnlyList<VvoMot> MotChain { get; init; } = [];
 
 	[JsonPropertyName("PartialRoutes")]
-	public IReadOnlyList<VvoPartialRoute> PartialRoutes { get; init; }
-		= [];
+	public IReadOnlyList<VvoPartialRoute> PartialRoutes { get; init; } = [];
 
 	[JsonPropertyName("MapData")]
-	public IReadOnlyList<string> MapData { get; init; }
-		= [];
+	public IReadOnlyList<string> MapData { get; init; } = [];
 
 	/// <summary>
 	/// The tickets the trip planner names for this route, when it names any (its own names, with a
 	/// price and the fare zone texts). Not always present.
 	/// </summary>
 	[JsonPropertyName("Tickets")]
-	public IReadOnlyList<VvoTicket> Tickets { get; init; }
-		= [];
+	public IReadOnlyList<VvoTicket> Tickets { get; init; } = [];
 }
 
 /// <summary>
@@ -126,8 +121,7 @@ public sealed class VvoPartialRoute
 	public bool ChangeoverEndangered { get; init; }
 
 	[JsonPropertyName("Infos")]
-	public IReadOnlyList<string> Infos { get; init; }
-		= [];
+	public IReadOnlyList<string> Infos { get; init; } = [];
 
 	[JsonPropertyName("BookingLink")]
 	public string? BookingLink { get; init; }
@@ -136,8 +130,7 @@ public sealed class VvoPartialRoute
 	public VvoMot? Mot { get; init; }
 
 	[JsonPropertyName("RegularStops")]
-	public IReadOnlyList<VvoStop> RegularStops { get; init; }
-		= [];
+	public IReadOnlyList<VvoStop> RegularStops { get; init; } = [];
 
 	[JsonPropertyName("MapDataIndex")]
 	public int MapDataIndex { get; init; } = -1;
@@ -218,8 +211,7 @@ public sealed class VvoMot
 	/// VVO disruption identifiers attached to this movement.
 	/// </summary>
 	[JsonPropertyName("Changes")]
-	public IReadOnlyList<string> Changes { get; init; }
-		= [];
+	public IReadOnlyList<string> Changes { get; init; } = [];
 }
 
 /// <summary>

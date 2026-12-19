@@ -53,8 +53,7 @@ public sealed class VvoPoint
 	/// <summary>
 	/// Remaining provider-specific fields.
 	/// </summary>
-	public IReadOnlyList<string> AdditionalData { get; init; }
-		= [];
+	public IReadOnlyList<string> AdditionalData { get; init; } = [];
 
 	/// <summary>
 	/// Original unmodified response string.
@@ -132,8 +131,7 @@ public sealed class VvoPoint
 			Name = fields.ElementAtOrDefault(3),
 			Coordinate1 = fields.ElementAtOrDefault(4),
 			Coordinate2 = fields.ElementAtOrDefault(5),
-			AdditionalData =
-				fields.Length > 6 ? fields[6..] : []
+			AdditionalData = fields.Length > 6 ? fields[6..] : []
 		};
 	}
 }

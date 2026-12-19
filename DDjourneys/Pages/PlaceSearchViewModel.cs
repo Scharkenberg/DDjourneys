@@ -298,8 +298,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 				{
 					0 when Recents.Count == 0 => MessageKind.Hint,
 					0 => MessageKind.None,
-					_ =>
-						MessageKind.TooShort
+					_ => MessageKind.TooShort
 				});
 
 			RefreshState();
@@ -632,8 +631,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 			MessageKind.TooShort => _localization.CurrentStrings.PlaceSearch.TypeAtLeastThreeCharacters,
 			MessageKind.NoResults => _localization.CurrentStrings.PlaceSearch.NoPlacesFound,
 			MessageKind.ServiceUnavailable => _localization.CurrentStrings.PlaceSearch.CouldNotReachService,
-			_ =>
-				text ?? string.Empty
+			_ => text ?? string.Empty
 		};
 	}
 

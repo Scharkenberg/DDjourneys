@@ -95,8 +95,7 @@ public static class VvoModeMapper
 			"high" or "standingonly" => OccupancyLevel.High,
 			"full" => OccupancyLevel.Full,
 			"veryhigh" or "overloaded" => OccupancyLevel.Overloaded,
-			_ =>
-				OccupancyLevel.Unknown
+			_ => OccupancyLevel.Unknown
 		};
 	}
 }

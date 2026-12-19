@@ -57,8 +57,7 @@ public sealed partial class VvoJourneyProvider :
 				ShortTermChanges = true,
 				Via = viaStop?.Id,
 				StandardSettings = CreateStandardSettings(query.Routing),
-				MobilitySettings =
-					CreateMobilitySettings(query.Routing)
+				MobilitySettings = CreateMobilitySettings(query.Routing)
 			};
 
 		return await TripsAsync(query, timeout => _apiClient.GetTripsAsync(request, timeout, cancellationToken), "journey request")
@@ -175,8 +174,7 @@ public sealed partial class VvoJourneyProvider :
 				IsArrivalTime = false,
 				ShortTermChanges = true,
 				StandardSettings = CreateStandardSettings(RoutingOf(target)),
-				MobilitySettings =
-					CreateMobilitySettings(RoutingOf(target))
+				MobilitySettings = CreateMobilitySettings(RoutingOf(target))
 			};
 
 		VvoTripResponse? response =
@@ -308,8 +306,7 @@ public sealed partial class VvoJourneyProvider :
 				MobilitySettings = CreateMobilitySettings(query.Routing),
 				Previous = previous,
 				NumberPrevious = previous ? count : 0,
-				NumberNext =
-					previous ? 0 : count
+				NumberNext = previous ? 0 : count
 			};
 
 		return await TripsAsync(query, timeout => _apiClient.GetPreviousNextTripsAsync(request, timeout, cancellationToken), "continuation request", count)
@@ -673,8 +670,7 @@ public sealed partial class VvoJourneyProvider :
 			Name = station.Name,
 			Place = station.Place,
 			Latitude = station.Latitude,
-			Longitude =
-				station.Longitude
+			Longitude = station.Longitude
 		};
 
 	private static VvoStandardSettings CreateStandardSettings(RoutingPreferences? routing = null)

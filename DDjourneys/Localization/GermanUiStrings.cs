@@ -60,8 +60,7 @@ public sealed class GermanUiStrings : IUiStrings
 		Via = "Über",
 		AddVia = "Zwischenhalt hinzufügen",
 		ClearVia = "Zwischenhalt entfernen",
-		PlacesYouSearchForWillAppearHere =
-			"Gesuchte Orte erscheinen hier."
+		PlacesYouSearchForWillAppearHere = "Gesuchte Orte erscheinen hier."
 	};
 
 	public DeparturesStrings Departures { get; } = new()

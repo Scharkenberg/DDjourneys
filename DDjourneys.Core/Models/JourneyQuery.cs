@@ -25,22 +25,19 @@ public sealed class JourneyQuery
 	///
 	/// Interpretation depends on SearchMode.
 	/// </summary>
-	public DateTimeOffset DateTime { get; init; }
-		= DateTimeOffset.Now;
+	public DateTimeOffset DateTime { get; init; } = DateTimeOffset.Now;
 
 	/// <summary>
 	/// Whether DateTime represents departure or arrival.
 	/// </summary>
-	public JourneySearchMode SearchMode { get; init; }
-		= JourneySearchMode.Departure;
+	public JourneySearchMode SearchMode { get; init; } = JourneySearchMode.Departure;
 
 	/// <summary>
 	/// Maximum number of journeys requested.
 	///
 	/// Used as a hint for providers that support limiting results.
 	/// </summary>
-	public int MaxResults { get; init; }
-		= 5;
+	public int MaxResults { get; init; } = 5;
 
 	/// <summary>Maximum duration of a provider request, in seconds.</summary>
 	public int TimeoutSeconds { get; init; } = 15;

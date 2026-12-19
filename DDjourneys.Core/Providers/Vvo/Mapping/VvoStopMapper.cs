@@ -17,8 +17,7 @@ public static class VvoStopMapper
 				Name = location.Name,
 				Place = location.Place,
 				Latitude = location.Latitude,
-				Longitude =
-					location.Longitude
+				Longitude = location.Longitude
 			};
 
 	/// <summary>
@@ -41,8 +40,7 @@ public static class VvoStopMapper
 			Name = searched.Name,
 			Place = adjacentStop.Place,
 			Latitude = searched.Latitude,
-			Longitude =
-				searched.Longitude
+			Longitude = searched.Longitude
 		};
 	}
 
@@ -67,8 +65,7 @@ public static class VvoStopMapper
 		Latitude = latitude,
 		Longitude = longitude,
 		Platform = stop.Platform?.Name,
-		PlatformKind =
-			StopLabel.KindOf(stop.Platform?.Type)
+		PlatformKind = StopLabel.KindOf(stop.Platform?.Type)
 	},
 			ScheduledArrival = stop.ArrivalTime,
 			RealtimeArrival = stop.ArrivalRealTime,
@@ -82,8 +79,7 @@ public static class VvoStopMapper
 				|| VvoStopStates.IsCancelled(stop.DepartureState),
 			IsArrivalCancelled = VvoStopStates.IsCancelled(stop.ArrivalState),
 			IsDepartureCancelled = VvoStopStates.IsCancelled(stop.DepartureState),
-			Occupancy =
-				VvoModeMapper.MapOccupancy(stop.Occupancy)
+			Occupancy = VvoModeMapper.MapOccupancy(stop.Occupancy)
 		};
 	}
 

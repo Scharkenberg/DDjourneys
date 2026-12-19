@@ -18,8 +18,7 @@ public sealed class VvoPointResponse
 	/// Each entry is a pipe-delimited string.
 	/// </summary>
 	[JsonPropertyName("Points")]
-	public IReadOnlyList<string> RawPoints { get; init; }
-		= [];
+	public IReadOnlyList<string> RawPoints { get; init; } = [];
 
 	/// <summary>
 	/// Parsed points returned by the provider.

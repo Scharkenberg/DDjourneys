@@ -625,8 +625,7 @@ public static class TimelineRowFactory
 					Link = OnDemandBooking.LinkOf(leg.BookingContact),
 					LinkText = ticket.OnDemandLink,
 					RailBottom = color,
-					Description =
-						ticket.OnDemandText
+					Description = ticket.OnDemandText
 				});
 		}
 
@@ -771,8 +770,7 @@ public static class TimelineRowFactory
 					Description =
 						$"{strings.ChangeAt} {StopLabel.Compose(from.To)}, " +
 						Format.Duration(boundary.Wait) +
-						Spoken(arrivalOccupancy, null) +
-						Spoken(departureOccupancy, null)
+						Spoken(arrivalOccupancy, null) + Spoken(departureOccupancy, null)
 				});
 		}
 		else if (ridesAround)
@@ -887,8 +885,7 @@ public static class TimelineRowFactory
 			NodeColor = WalkColor(),
 			RailTop = top,
 			RailBottom = bottom,
-			Description =
-				$"{Format.TimeOrDash(time)}, {name}"
+			Description = $"{Format.TimeOrDash(time)}, {name}"
 		};
 
 	/// <summary>
@@ -1010,8 +1007,7 @@ public static class TimelineRowFactory
 				CaptionName = leg.To.Name,
 				CaptionPlace = PlaceOf(leg.To),
 				RailBottom = BikeColor(),
-				Description =
-					$"{summary} {strings.To} {StopLabel.Compose(leg.To)}"
+				Description = $"{summary} {strings.To} {StopLabel.Compose(leg.To)}"
 			};
 	}
 
@@ -1038,8 +1034,7 @@ public static class TimelineRowFactory
 				// Short forms ("Pl. 4", "Tr. 9"): the timeline is read at a glance, not as prose.
 				PlatformKind.Platform => strings.PlatformShort,
 				PlatformKind.Railtrack => strings.TrackShort,
-				_ =>
-					platform.Length <= 3 ? strings.PlatformShort : null
+				_ => platform.Length <= 3 ? strings.PlatformShort : null
 			};
 
 		return label is null
@@ -1129,8 +1124,7 @@ public static class TimelineRowFactory
 			OccupancyLevel.High => strings.OccupancyHigh,
 			OccupancyLevel.Full => strings.OccupancyFull,
 			OccupancyLevel.Overloaded => strings.OccupancyOverloaded,
-			_ =>
-				null
+			_ => null
 		};
 	}
 }

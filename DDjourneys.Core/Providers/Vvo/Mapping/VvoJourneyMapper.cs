@@ -232,8 +232,7 @@ public static class VvoJourneyMapper
 			ProviderData = route,
 			Fares = VvoFareMapper.Map(route),
 			Context = string.IsNullOrWhiteSpace(sessionId) ? null : sessionId,
-			PlannedDuration =
-				TimeSpan.FromMinutes(route.Duration)
+			PlannedDuration = TimeSpan.FromMinutes(route.Duration)
 		};
 	}
 

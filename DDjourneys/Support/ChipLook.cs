@@ -133,8 +133,7 @@ public static class ModeChips
 			TransitMode.Bike => BikeLook,
 
 			// Trains and everything else
-			_ =>
-				Solid(fill, Block)
+			_ => Solid(fill, Block)
 		};
 	}
 

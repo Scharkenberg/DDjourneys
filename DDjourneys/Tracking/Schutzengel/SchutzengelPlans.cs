@@ -36,8 +36,7 @@ internal sealed record SchutzengelOptions(string Type, IReadOnlyList<string>? We
 					["problem"] = Problem
 				},
 			["type"] = Type,
-			["weekdays"] =
-				Weekdays is null ? null : Wire.Array(Weekdays.Select(day => (JsonNode?)day))
+			["weekdays"] = Weekdays is null ? null : Wire.Array(Weekdays.Select(day => (JsonNode?)day))
 		};
 
 	public WatchOptions ToWatchOptions() =>

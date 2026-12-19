@@ -782,8 +782,7 @@ public sealed partial class ResultsViewModel :
 				StatusKind.SearchServiceUnavailable =>
 					_localization.CurrentStrings.Results.SearchServiceUnavailable,
 				StatusKind.PlacesNotUsable => _localization.CurrentStrings.Results.PlacesNotUsable,
-				_ =>
-					string.Empty
+				_ => string.Empty
 			};
 
 		// The technical cause (HTTP status, start of the answer) is for the technical-details mode.

@@ -47,8 +47,7 @@ public sealed class Journey
 	/// </summary>
 	public IReadOnlyList<Journey>? Parts { get; init; }
 
-	public IReadOnlyList<string> Notices { get; init; }
-		= [];
+	public IReadOnlyList<string> Notices { get; init; } = [];
 
 	/// <summary>
 	/// Effective time at which the passenger starts the journey,
@@ -125,11 +124,9 @@ public sealed class Journey
 	public bool IsImpossible => Block is not null;
 
 	/// <summary>Tickets and prices the provider quotes for the whole journey.</summary>
-	public IReadOnlyList<JourneyFare> Fares { get; init; }
-		= [];
+	public IReadOnlyList<JourneyFare> Fares { get; init; } = [];
 
-	public IReadOnlyList<JourneyTransfer> Transfers { get; init; }
-		= [];
+	public IReadOnlyList<JourneyTransfer> Transfers { get; init; } = [];
 
 	/// <summary>
 	/// Arrival of the last leg. Walking legs carry no realtime data, so a

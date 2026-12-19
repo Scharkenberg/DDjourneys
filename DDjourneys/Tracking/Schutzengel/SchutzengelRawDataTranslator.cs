@@ -141,8 +141,7 @@ internal static class SchutzengelRawDataTranslator
 					["direction"] =
 						new JsonObject
 						{
-							["name"] =
-								route.Mot?.Direction?.Trim() ?? leg.Line?.Destination ?? string.Empty
+							["name"] = route.Mot?.Direction?.Trim() ?? leg.Line?.Destination ?? string.Empty
 						},
 					["name"] = route.Mot?.Name ?? leg.Line?.Name ?? string.Empty
 				},

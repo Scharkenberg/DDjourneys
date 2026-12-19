@@ -886,8 +886,7 @@ internal static partial class TriasMapper
 		{
 			StopName = name ?? stop.Name,
 			StopPlace = stop.Place,
-			Departures =
-				[.. departures.OrderBy(departure => departure.Effective)]
+			Departures = [.. departures.OrderBy(departure => departure.Effective)]
 		};
 	}
 

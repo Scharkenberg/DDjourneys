@@ -87,8 +87,7 @@ public static class VvoTransferMapper
 			PreviousLegIndex = previousLegIndex,
 			NextLegIndex = nextLegIndex,
 			Path = path,
-			Notices =
-				VvoNoticeParser.Parse(route.Infos)
+			Notices = VvoNoticeParser.Parse(route.Infos)
 		};
 	}
 
