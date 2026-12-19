@@ -48,17 +48,8 @@ public sealed class NetworkService
 		// Per provider (its ids mean something else elsewhere); a stop without an id is not cached.
 		string? key = string.IsNullOrWhiteSpace(stop.Id) ? null : $"{provider.GetType().FullName}|{stop.Id}";
 
-		if (key is not null && _stopLines.TryGet(key, out IReadOnlyList<StopLine>? cached))
-		{
-			return cached;
-		}
-
-		IReadOnlyList<StopLine> lines = await provider.GetStopLinesAsync(stop, cancellationToken).ConfigureAwait(false);
-
-		if (key is not null && lines.Count > 0)
-		{
-			_stopLines.Set(key, lines);
-		}
+		IReadOnlyList<StopLine> lines = await _stopLines.GetOrFetchAsync(key,
+			() => provider.GetStopLinesAsync(stop, cancellationToken), found => found.Count > 0).ConfigureAwait(false);
 
 		// The lines of a stop are the line search's candidates too (a side effect, never a request of its own).
 		if (_lineIndex is not null && provider is IProviderDescriptor described && lines.Count > 0)

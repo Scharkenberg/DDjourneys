@@ -32,20 +32,9 @@ public sealed class OpenDataService
 
 		string? key = string.IsNullOrWhiteSpace(stop.Id) ? null : $"{stop.Id}|{stop.Name}";
 
-		if (key is not null && _accessibility.TryGet(key, out IReadOnlyList<StopAccessibility>? cached))
-		{
-			return cached;
-		}
-
-		IReadOnlyList<StopAccessibility> found =
-			await provider.GetStopAccessibilityAsync(stop, timeout, cancellationToken).ConfigureAwait(false);
-
-		if (key is not null && found.Count > 0)
-		{
-			_accessibility.Set(key, found);
-		}
-
-		return found;
+		return await _accessibility.GetOrFetchAsync(key,
+			() => provider.GetStopAccessibilityAsync(stop, timeout, cancellationToken), found => found.Count > 0)
+			.ConfigureAwait(false);
 	}
 
 	public async Task<IReadOnlyList<ServicePoint>> GetServicePointsAsync(double latitude, double longitude,
@@ -59,19 +48,8 @@ public sealed class OpenDataService
 		// The position rounded to about 100 m: the same view of the map asks once.
 		string key = string.Create(CultureInfo.InvariantCulture, $"{latitude:F3}|{longitude:F3}|{radiusMeters}");
 
-		if (_servicePoints.TryGet(key, out IReadOnlyList<ServicePoint>? cached))
-		{
-			return cached;
-		}
-
-		IReadOnlyList<ServicePoint> found =
-			await provider.GetServicePointsAsync(latitude, longitude, radiusMeters, timeout, cancellationToken).ConfigureAwait(false);
-
-		if (found.Count > 0)
-		{
-			_servicePoints.Set(key, found);
-		}
-
-		return found;
+		return await _servicePoints.GetOrFetchAsync(key,
+			() => provider.GetServicePointsAsync(latitude, longitude, radiusMeters, timeout, cancellationToken),
+			found => found.Count > 0).ConfigureAwait(false);
 	}
 }
