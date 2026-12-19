@@ -19,9 +19,13 @@ public sealed partial class LineChip : Border
 
 	/// <summary>A walk chip leads with the walk icon (the journey card's legs).</summary>
 	public static readonly BindableProperty IsWalkProperty = BindableProperty.Create(nameof(IsWalk), typeof(bool),
-		typeof(LineChip), false, propertyChanged: (chip, _, value) => ((LineChip)chip).OnIsWalkChanged((bool)value));
+		typeof(LineChip), false, propertyChanged: (chip, _, _) => ((LineChip)chip).Build());
 
-	private Label _label = NewLabel();
+	/// <summary>Body text and a row-sized icon instead of caption text (the simple card's first step).</summary>
+	public static readonly BindableProperty IsLargeProperty = BindableProperty.Create(nameof(IsLarge), typeof(bool),
+		typeof(LineChip), false, propertyChanged: (chip, _, _) => ((LineChip)chip).Build());
+
+	private Label _label = NewLabel(false);
 	private Icon? _icon;
 
 	public LineChip()
@@ -38,21 +42,23 @@ public sealed partial class LineChip : Border
 
 	public bool IsWalk { get => (bool)GetValue(IsWalkProperty); set => SetValue(IsWalkProperty, value); }
 
-	private static Label NewLabel()
+	public bool IsLarge { get => (bool)GetValue(IsLargeProperty); set => SetValue(IsLargeProperty, value); }
+
+	private static Label NewLabel(bool large)
 	{
 		Label label = new() { LineBreakMode = LineBreakMode.TailTruncation };
 		label.StyleClass = ["ChipLabel"];
 		label.SetDynamicResource(Label.FontFamilyProperty, "FontSemibold");
-		label.SetDynamicResource(Label.FontSizeProperty, "FontCaption");
+		label.SetDynamicResource(Label.FontSizeProperty, large ? "FontBody" : "FontCaption");
 		return label;
 	}
 
 	// A fresh label in a fresh row: a view that may already have native views is never moved to another parent.
-	private void OnIsWalkChanged(bool walk)
+	private void Build()
 	{
-		_label = NewLabel();
+		_label = NewLabel(IsLarge);
 		_label.Text = Text;
-		_icon = walk ? new Icon { Glyph = IconGlyph.Walk, Size = 16, VerticalOptions = LayoutOptions.Center } : null;
+		_icon = IsWalk ? new Icon { Glyph = IconGlyph.Walk, Size = IsLarge ? 20 : 16, VerticalOptions = LayoutOptions.Center } : null;
 		Content = _icon is null
 			? _label
 			: new HorizontalStackLayout { HorizontalOptions = LayoutOptions.Center, Spacing = 4, Children = { _icon, _label } };

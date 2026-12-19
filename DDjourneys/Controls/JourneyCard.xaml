@@ -48,30 +48,13 @@
 					ColumnDefinitions="Auto,*"
 					ColumnSpacing="{DynamicResource SpaceS}"
 					IsVisible="{Binding HasNextStep}">
-					<Border
-						BackgroundColor="{Binding NextStepChip.Look.Fill}"
+					<controls:LineChip
+						IsLarge="True"
 						IsVisible="{Binding HasNextStepChip}"
-						Stroke="{Binding NextStepChip.Look.Stroke}"
-						StrokeDashArray="{Binding NextStepChip.Look.Dashes}"
-						StrokeShape="{Binding NextStepChip.Look.Shape}"
-						StrokeThickness="{Binding NextStepChip.Look.StrokeThickness}"
-						StyleClass="Chip"
-						VerticalOptions="Center">
-						<HorizontalStackLayout HorizontalOptions="Center" Spacing="4">
-							<controls:Icon
-								Glyph="Walk"
-								IsVisible="{Binding NextStepChip.IsWalk}"
-								Size="{StaticResource IconRow}"
-								VerticalOptions="Center"
-								Color="{Binding NextStepChip.Look.Text}" />
-							<Label
-								FontFamily="{DynamicResource FontSemibold}"
-								FontSize="{DynamicResource FontBody}"
-								StyleClass="ChipLabel"
-								Text="{Binding NextStepChip.Text}"
-								TextColor="{Binding NextStepChip.Look.Text}" />
-						</HorizontalStackLayout>
-					</Border>
+						IsWalk="{Binding NextStepChip.IsWalk}"
+						Look="{Binding NextStepChip.Look}"
+						Text="{Binding NextStepChip.Text}"
+						VerticalOptions="Center" />
 					<Label
 						Grid.Column="1"
 						FontFamily="{DynamicResource FontSemibold}"
@@ -297,13 +280,10 @@
 				Text="{Binding BlockText}" />
 
 			<!--  State  -->
-			<HorizontalStackLayout IsVisible="{Binding HasStatusRow}" Spacing="{DynamicResource SpaceM}">
-				<Label IsVisible="{Binding IsOnTime}" StyleClass="OnTime">
-					<Label.Text>
-						<localization:Tr Key="Journey.OnTime" />
-					</Label.Text>
-				</Label>
-			</HorizontalStackLayout>
+			<Label
+				IsVisible="{Binding HasStatusRow}"
+				StyleClass="OnTime"
+				Text="{localization:Tr Journey.OnTime}" />
 
 		</VerticalStackLayout>
 	</Border>

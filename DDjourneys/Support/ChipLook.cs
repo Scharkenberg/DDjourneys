@@ -1,5 +1,4 @@
 ﻿using DDjourneys.Core.Models;
-using Microsoft.Maui.Controls.Shapes;
 
 namespace DDjourneys.Support;
 
@@ -86,9 +85,6 @@ public sealed partial class ChipLook : System.ComponentModel.INotifyPropertyChan
 	public CornerRadius Corners { get; }
 
 	public bool Dashed { get; }
-
-	/// <summary>A fresh shape per binding (shapes must not be shared between views).</summary>
-	public IShape Shape => new RoundRectangle { CornerRadius = Corners };
 
 	public DoubleCollection Dashes => Dashed ? [3, 2] : [];
 
