@@ -812,27 +812,25 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 		});
 
 	/// <summary>Where the one shared stream stands, as the page says it (connecting, delivering, broken).</summary>
-	private void OnHubStateChanged(VehicleStreamState state) =>
-			MainThread.BeginInvokeOnMainThread(
-					() =>
-					{
-						if (IsDisposed || !IsStreaming) return;
+	private void OnHubStateChanged(VehicleStreamState state) => OnUi(() =>
+	{
+		if (!IsStreaming) return;
 
-						ExtrasStrings strings = _localization.CurrentStrings.Extras;
+		ExtrasStrings strings = _localization.CurrentStrings.Extras;
 
-						if (state == VehicleStreamState.Degraded)
-						{
-							Status = strings.LiveError;
-						}
-						else if (state == VehicleStreamState.Connecting && HasStatus)
-						{
-							Status = strings.LiveConnecting;
-						}
-						else if (state == VehicleStreamState.Live && Status == strings.LiveConnecting)
-						{
-							Status = string.Empty;
-						}
-						});
+		if (state == VehicleStreamState.Degraded)
+		{
+			Status = strings.LiveError;
+		}
+		else if (state == VehicleStreamState.Connecting && HasStatus)
+		{
+			Status = strings.LiveConnecting;
+		}
+		else if (state == VehicleStreamState.Live && Status == strings.LiveConnecting)
+		{
+			Status = string.Empty;
+		}
+	});
 
 	/// <summary>
 	/// B5: checks the permission the nearby features already use (never asks for it from here), then keeps a

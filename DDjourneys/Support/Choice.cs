@@ -96,8 +96,6 @@ public sealed partial class ToggleOption(Func<string> title, Func<string?>? desc
 
 	public string? Description => _description?.Invoke();
 
-	public bool HasDescription => !string.IsNullOrEmpty(Description);
-
 	public bool IsOn
 	{
 		get => _get();
@@ -112,6 +110,6 @@ public sealed partial class ToggleOption(Func<string> title, Func<string?>? desc
 
 	public void Refresh()
 	{
-		Notify(nameof(Title), nameof(Description), nameof(HasDescription), nameof(IsOn));
+		Notify(nameof(Title), nameof(Description), nameof(IsOn));
 	}
 }

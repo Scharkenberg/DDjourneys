@@ -323,12 +323,10 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	{
 		get;
 		set => SetProperty(ref field, value,
-			[nameof(HasVia), nameof(NoVia), nameof(ShowAddVia), nameof(ViaName), nameof(ViaPlace)]);
+			[nameof(HasVia), nameof(ShowAddVia), nameof(ViaName), nameof(ViaPlace)]);
 	}
 
 	public bool HasVia => Via is not null;
-
-	public bool NoVia => Via is null;
 
 	/// <summary>The "add a stop-over" row: no stop-over yet, and not in simple mode.</summary>
 	public bool ShowAddVia => Via is null && SimpleMode.Current.Off;

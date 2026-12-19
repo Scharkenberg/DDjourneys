@@ -230,10 +230,8 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 
 	private void OnProviderChanged(object? sender, string providerId)
 	{
-		MainThread.BeginInvokeOnMainThread(() =>
+		OnUi(() =>
 		{
-			if (IsDisposed) return;
-
 			_providerId = providerId;
 
 			_cache.Clear();

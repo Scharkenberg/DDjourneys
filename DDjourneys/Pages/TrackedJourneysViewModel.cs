@@ -235,7 +235,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		_bridge = bridge;
 		_localization = LocalizationService.Current;
 
-		ListenToLocalization(_localization, RebuildIfAlive);
+		ListenToLocalization(_localization, () => Rebuild());
 		Subscribe(() => ModeColorSet.Changed += OnModeColorSetChanged,
 			() => ModeColorSet.Changed -= OnModeColorSetChanged);
 
@@ -247,8 +247,8 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			row => _bridge.HandleActionAsync(TrackingActions.Replan, row.PlanId), null, ShowError);
 		DismissNoticeCommand =
 			new AsyncCommand<TrackedRow>(row => _tracker.DismissNoticeAsync(row.PlanId), null, ShowError);
-		ToggleCourseCommand = new Command<TrackedRow>(row => ToggleCourse(row.Journey));
-		ToggleExpandedCommand = new Command<TrackedRow>(row => ToggleExpanded(row.Journey));
+		ToggleCourseCommand = new Command<TrackedRow>(row => Toggle(_courses, row.PlanId));
+		ToggleExpandedCommand = new Command<TrackedRow>(row => Toggle(_expanded, row.PlanId));
 		PauseResumeCommand = new AsyncCommand<TrackedRow>(row => PauseResumeAsync(row.Journey), null, ShowError);
 		StopCommand = new AsyncCommand<TrackedRow>(row => StopAsync(row.Journey), null, ShowError);
 		ToggleStartAlertCommand = OptionCommand(o => o with { StartAlert = !o.StartAlert });
@@ -627,50 +627,23 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 					new AsyncCommand(() => ToggleRepeatAsync(journey, day), null, ShowError)))];
 	}
 
-	private void ToggleCourse(WatchedJourney journey)
+	/// <summary>Opens or closes a card or its course.</summary>
+	private void Toggle(HashSet<string> open, string planId)
 	{
-		if (!_courses.Remove(journey.PlanId))
-		{
-			_courses.Add(journey.PlanId);
-		}
+		if (!open.Remove(planId)) open.Add(planId);
 
 		Rebuild();
 	}
 
 	private Task SelectLiveAsync(string? planId) => _tracker.SetPreferredLivePlanAsync(planId);
 
-	private void ToggleExpanded(WatchedJourney journey)
-	{
-		if (!_expanded.Remove(journey.PlanId))
-		{
-			_expanded.Add(journey.PlanId);
-		}
-
-		Rebuild();
-	}
-
 	private void ShowError(Exception ex) => ErrorText = UserError.Text(ex, _settings.ShowTechnicalDetails);
 
 	// ----- Display -----
 
-	private void OnWatchedChanged(object? sender, EventArgs e) =>
-		MainThread.BeginInvokeOnMainThread(
-			() =>
-			{
-				NoteProgress();
-				RebuildIfAlive();
-			});
+	private void OnWatchedChanged(object? sender, EventArgs e) => OnUi(() => Rebuild());
 
-	private void OnModeColorSetChanged(object? sender, EventArgs e) =>
-		MainThread.BeginInvokeOnMainThread(RebuildIfAlive);
-
-	private void RebuildIfAlive()
-	{
-		if (!IsDisposed)
-		{
-			Rebuild();
-		}
-	}
+	private void OnModeColorSetChanged(object? sender, EventArgs e) => OnUi(() => Rebuild());
 
 	private void Rebuild(bool keepRows = false)
 	{
@@ -757,14 +730,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		bool found = false;
 		List<LinePart> parts = [with(capacity: lines.Length * 2)];
 
-		// The chips look as they do on the journey card: the mode of each ride, from what was stored when the journey was
-		// followed, else guessed from the line's name.
-		Dictionary<string, TransitMode> modes = [];
-
-		foreach (FollowedRide ride in FollowedRides.Load(journey.PlanId))
-		{
-			modes.TryAdd(ride.Line, ride.Mode);
-		}
+		Func<string, TransitMode> modeOf = ModesOf(journey.PlanId);
 
 		for (int i = 0; i < lines.Length; i++)
 		{
@@ -772,7 +738,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 			found |= current;
 
-			TransitMode mode = modes.TryGetValue(lines[i], out TransitMode known) ? known : ModeGuess.OfLine(lines[i]);
+			TransitMode mode = modeOf(lines[i]);
 
 			parts.Add(new LinePart(lines[i], false, current, current ? ModeChips.Marked(mode) : ModeChips.For(mode)));
 
@@ -858,17 +824,11 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		WatchOptions options = journey.Options;
 		bool expanded = _expanded.Contains(journey.PlanId);
 
-		string times = $"{Format.TimeOrDash(journey.Departure)}–{Format.TimeOrDash(journey.Arrival)}";
-
-		string subtitle =
-			journey.Departure is { } departure
-				? $"{Format.DayLabel(Format.ToWall(departure).Date)}, {times}"
-				: times;
-
-		if (journey.IsPeriodic)
-		{
-			subtitle += $" · {strings.Periodic}";
-		}
+		string from = Format.TimeOrDash(journey.Departure);
+		string to = Format.TimeOrDash(journey.Arrival);
+		string day = journey.Departure is { } departure ? Format.DayLabel(Format.ToWall(departure).Date) : string.Empty;
+		string periodic = journey.IsPeriodic ? $" · {strings.Periodic}" : string.Empty;
+		string subtitle = (day.Length > 0 ? $"{day}, {from}–{to}" : $"{from}–{to}") + periodic;
 
 		string status =
 			journey.Status switch
@@ -877,7 +837,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 				WatchStatus.Planned when journey.Phase == TrackingPhase.Planned && journey.Departure is not null =>
 					string.Empty,
 				WatchStatus.Recent when journey.Phase == TrackingPhase.Arrived =>
-					string.Format(culture, strings.ArrivedAt, Format.TimeOrDash(journey.Arrival)),
+					string.Format(culture, strings.ArrivedAt, to),
 				_ => PhaseText(journey.Phase, strings)
 			};
 
@@ -904,11 +864,9 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			PlanId = journey.PlanId,
 			Title = route,
 			Subtitle = subtitle,
-			DepartureTime = Format.TimeOrDash(journey.Departure),
-			ArrivalTime = Format.TimeOrDash(journey.Arrival),
-			DayText =
-				(journey.Departure is { } day ? Format.DayLabel(Format.ToWall(day).Date) : string.Empty)
-				+ (journey.IsPeriodic ? $" · {strings.Periodic}" : string.Empty),
+			DepartureTime = from,
+			ArrivalTime = to,
+			DayText = day + periodic,
 			FromName = StopLabel.NameFor(journey.Origin, ends?.From?.Place),
 			FromPlace = StopLabel.PlaceFor(journey.Origin, ends?.From?.Place),
 			ToName = StopLabel.NameFor(journey.Destination, ends?.To?.Place),
@@ -1007,13 +965,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 		List<CourseRow> rows = [];
 
-		// The ride chips look as on the card: the mode stored when the journey was followed, else guessed from the line.
-		Dictionary<string, TransitMode> modes = [];
-
-		foreach (FollowedRide ride in FollowedRides.Load(journey.PlanId))
-		{
-			modes.TryAdd(ride.Line, ride.Mode);
-		}
+		Func<string, TransitMode> modeOf = ModesOf(journey.PlanId);
 
 		foreach (TrackedSegment segment in trip.Segments)
 		{
@@ -1029,10 +981,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 						IsWalk = true,
 						IsPassed = segment.IsPassed,
 						IsCurrent = segment.IsCurrent,
-						Text =
-							segment.Duration is { } walk && walk >= TimeSpan.FromMinutes(1)
-								? string.Format(CultureInfo.CurrentCulture, strings.CourseWalkMinutes, (int)Math.Round(walk.TotalMinutes))
-								: string.Empty,
+						Text = WalkMinutes(segment, strings),
 						Description = WalkText(segment, strings)
 					});
 
@@ -1040,7 +989,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			}
 
 			string line = segment.Line ?? string.Empty;
-			TransitMode mode = modes.TryGetValue(line, out TransitMode known) ? known : ModeGuess.OfLine(line);
+			TransitMode mode = modeOf(line);
 			string towards = segment.Direction is { Length: > 0 } direction ? $"\u2192 {direction}" : string.Empty;
 
 			rows.Add(
@@ -1131,12 +1080,26 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			text = $"{text}, {platform}";
 		}
 
-		if (segment.Duration is { } duration && duration >= TimeSpan.FromMinutes(1))
-		{
-			text = $"{text} \u00b7 {string.Format(culture, strings.CourseWalkMinutes, (int)Math.Round(duration.TotalMinutes))}";
-		}
+		return WalkMinutes(segment, strings) is { Length: > 0 } minutes ? $"{text} \u00b7 {minutes}" : text;
+	}
 
-		return text;
+	/// <summary>"4 min", empty under a minute.</summary>
+	private static string WalkMinutes(TrackedSegment segment, TrackingStrings strings) =>
+		segment.Duration is { } walk && walk >= TimeSpan.FromMinutes(1)
+			? string.Format(CultureInfo.CurrentCulture, strings.CourseWalkMinutes, (int)Math.Round(walk.TotalMinutes))
+			: string.Empty;
+
+	/// <summary>
+	/// The mode of a ride's line as stored when the journey was followed, else guessed from its name: the chips look as
+	/// they do on the journey card.
+	/// </summary>
+	private static Func<string, TransitMode> ModesOf(string planId)
+	{
+		Dictionary<string, TransitMode> modes = [];
+
+		foreach (FollowedRide ride in FollowedRides.Load(planId)) modes.TryAdd(ride.Line, ride.Mode);
+
+		return line => modes.TryGetValue(line, out TransitMode known) ? known : ModeGuess.OfLine(line);
 	}
 
 	private static string EtaText(TrackedStop stop, DateTimeOffset now, TrackingStrings strings)
@@ -1150,17 +1113,8 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			: string.Format(CultureInfo.CurrentCulture, strings.CourseIn, minutes);
 	}
 
-	private static int NextLead(int current)
-	{
-		IReadOnlyList<int> choices = WatchOptions.LeadChoices;
-
-		foreach (int choice in choices)
-		{
-			if (choice > current) return choice;
-		}
-
-		return choices[0];
-	}
+	private static int NextLead(int current) =>
+		WatchOptions.LeadChoices.FirstOrDefault(choice => choice > current, WatchOptions.LeadChoices[0]);
 
 	internal static string PhaseText(TrackingPhase phase, TrackingStrings strings) =>
 		phase switch
