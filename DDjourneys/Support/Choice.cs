@@ -4,7 +4,7 @@ namespace DDjourneys.Support;
 public sealed partial class ChoiceOption : ObservableObject
 {
 	private readonly ChoiceGroup _group;
-	private readonly Func<string> _title = title;
+	private readonly Func<string> _title;
 
 	internal ChoiceOption(ChoiceGroup group, int code, Func<string> title)
 	{
@@ -33,8 +33,8 @@ public sealed partial class ChoiceOption : ObservableObject
 /// <summary>A single-choice setting over a fixed set of values, written through on selection.</summary>
 public sealed class ChoiceGroup
 {
-	private readonly Func<int> _get = get;
-	private readonly Action<int> _set = set;
+	private readonly Func<int> _get;
+	private readonly Action<int> _set;
 
 	/// <summary>One row per value, in the order given; a stored value that is not among them selects no row.</summary>
 	public static ChoiceGroup Of<T>(Func<T> get, Action<T> set, params (T Value, Func<string> Title)[] options) =>
@@ -79,12 +79,14 @@ public sealed class ChoiceGroup
 }
 
 /// <summary>A switch row with title and description, bound to a stored value.</summary>
-public sealed partial class ToggleOption(Func<string> title, Func<string?>? description, Func<bool> get, Func<bool, bool> set) : ObservableObject
+/// <param name="set">Stores the value and returns whether it was accepted (false reverts the switch).</param>
+public sealed partial class ToggleOption(Func<string> title, Func<string?>? description, Func<bool> get,
+	Func<bool, bool> set) : ObservableObject
 {
-	private readonly Func<string> _title;
+	private readonly Func<string> _title = title;
 	private readonly Func<string?>? _description = description;
-	private readonly Func<bool> _get;
-	private readonly Func<bool, bool> _set;
+	private readonly Func<bool> _get = get;
+	private readonly Func<bool, bool> _set = set;
 
 	/// <summary>A switch that always accepts: <paramref name="set"/> only stores the value.</summary>
 	public static ToggleOption Stored(Func<string> title, Func<string?>? description, Func<bool> get, Action<bool> set) =>
@@ -93,8 +95,6 @@ public sealed partial class ToggleOption(Func<string> title, Func<string?>? desc
 			set(value);
 			return true;
 		});
-
-	/// <param name="set">Stores the value and returns whether it was accepted (false reverts the switch).</param>
 
 	public string Title => _title();
 
