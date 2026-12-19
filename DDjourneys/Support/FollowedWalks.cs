@@ -77,139 +77,51 @@ public sealed record FollowedWalk(
 	}
 }
 
-/// <summary>Storage of <see cref="FollowedWalk"/> per followed journey (preferences, one JSON object).</summary>
+/// <summary>Storage of <see cref="FollowedWalk"/> per followed journey.</summary>
 public static class FollowedWalks
 {
-	// One read-change-write at a time: the planner saves on the UI thread, the tracker forgets on its own.
-	private static readonly Lock StoreGate = new();
+	private static readonly PlanStore Store = new("tracking.walks", "walks");
 
-	private const string Key = "tracking.walks";
-
-	public static void Save(string planId, Journey journey)
-	{
-		lock (StoreGate)
-		{
-			try
-			{
-				JsonObject all = Read();
-
-				if (FollowedWalk.Of(journey) is { IsEmpty: false } walk)
+	public static void Save(string planId, Journey journey) =>
+		Store.Set(
+			planId,
+			FollowedWalk.Of(journey) is { IsEmpty: false } walk
+				? new JsonObject
 				{
-					all[planId] =
-						new JsonObject
-						{
-							["Lead"] = walk.LeadSeconds,
-							["From"] = walk.From,
-							["FromLat"] = walk.FromLatitude,
-							["FromLon"] = walk.FromLongitude,
-							["Trail"] = walk.TrailSeconds,
-							["To"] = walk.To,
-							["ToLat"] = walk.ToLatitude,
-							["ToLon"] = walk.ToLongitude
-						};
+					["Lead"] = walk.LeadSeconds,
+					["From"] = walk.From,
+					["FromLat"] = walk.FromLatitude,
+					["FromLon"] = walk.FromLongitude,
+					["Trail"] = walk.TrailSeconds,
+					["To"] = walk.To,
+					["ToLat"] = walk.ToLatitude,
+					["ToLon"] = walk.ToLongitude
 				}
-				else
-				{
-					all.Remove(planId);
-				}
-
-				Preferences.Default.Set(Key, all.ToJsonString());
-			}
-			catch (Exception ex)
-			{
-				DiagnosticLog.Write($"Remembering the walks of a followed journey failed: {ex.Message}");
-			}
-		}
-	}
+				: null);
 
 	public static FollowedWalk? Load(string planId)
 	{
 		try
 		{
-			if (Read()[planId] is not JsonObject item)
-			{
-				return null;
-			}
-
-			return new FollowedWalk(
-				item["Lead"]?.GetValue<int>() ?? 0,
-				item["From"]?.GetValue<string>(),
-				item["FromLat"]?.GetValue<double>(),
-				item["FromLon"]?.GetValue<double>(),
-				item["Trail"]?.GetValue<int>() ?? 0,
-				item["To"]?.GetValue<string>(),
-				item["ToLat"]?.GetValue<double>(),
-				item["ToLon"]?.GetValue<double>());
+			return Store.Get(planId) is JsonObject item
+				? new FollowedWalk(
+					item["Lead"]?.GetValue<int>() ?? 0,
+					item["From"]?.GetValue<string>(),
+					item["FromLat"]?.GetValue<double>(),
+					item["FromLon"]?.GetValue<double>(),
+					item["Trail"]?.GetValue<int>() ?? 0,
+					item["To"]?.GetValue<string>(),
+					item["ToLat"]?.GetValue<double>(),
+					item["ToLon"]?.GetValue<double>())
+				: null;
 		}
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"Reading the walks of a followed journey failed: {ex.Message}");
-
 			return null;
 		}
 	}
 
-	/// <summary>Drops the walks of one journey that is no longer followed (the list would only ever grow).</summary>
-	public static void Forget(string planId)
-	{
-		lock (StoreGate)
-		{
-			try
-			{
-				JsonObject all = Read();
-
-				if (!all.Remove(planId))
-				{
-					return;
-				}
-
-				Preferences.Default.Set(Key, all.ToJsonString());
-			}
-			catch (Exception ex)
-			{
-				DiagnosticLog.Write($"Dropping the walks of a followed journey failed: {ex.Message}");
-			}
-		}
-	}
-
-	/// <summary>Drops the walks of journeys that are no longer followed.</summary>
-	public static void Keep(IEnumerable<string> planIds)
-	{
-		lock (StoreGate)
-		{
-			try
-			{
-				HashSet<string> keep = [.. planIds];
-				JsonObject all = Read();
-
-				string[] stale = [.. all.Select(pair => pair.Key).Where(id => !keep.Contains(id))];
-
-				if (stale.Length == 0)
-				{
-					return;
-				}
-
-				foreach (string id in stale)
-				{
-					all.Remove(id);
-				}
-
-				Preferences.Default.Set(Key, all.ToJsonString());
-			}
-			catch (Exception ex)
-			{
-				DiagnosticLog.Write($"Cleaning the walks of followed journeys failed: {ex.Message}");
-			}
-		}
-	}
-
-	private static JsonObject Read()
-	{
-		string text = Preferences.Default.Get(Key, string.Empty);
-
-		return text.Length > 0
-			&& JsonNode.Parse(text) is JsonObject root
-				? root
-				: [];
-	}
+	/// <summary>Drops the walks of one journey that is no longer followed.</summary>
+	public static void Forget(string planId) => Store.Forget(planId);
 }

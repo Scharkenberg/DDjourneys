@@ -124,25 +124,10 @@ public sealed class ApiClient : IDisposable
 					requestToken)
 					.ConfigureAwait(false);
 			}
-			catch (OperationCanceledException ex)
-				when (!cancellationToken.IsCancellationRequested)
+			catch (Exception ex) when (IsUnreachable(ex, cancellationToken))
 			{
-				// Our own time budget ran out. No message (callers show localized text), the cause stays for logs.
-				throw new ApiException(
-					string.Empty,
-					null,
-					true,
-					null,
-					ex);
-			}
-			catch (Exception ex) when (ex is HttpRequestException or IOException)
-			{
-				throw new ApiException(
-					string.Empty,
-					null,
-					true,
-					null,
-					ex);
+				// A network failure or our own time budget ran out. No message (callers show localized text), the cause stays for logs.
+				throw new ApiException(string.Empty, null, true, null, ex);
 			}
 		}
 	}
@@ -283,24 +268,10 @@ public sealed class ApiClient : IDisposable
 				bytes,
 				response.Content.Headers.ContentType?.MediaType);
 		}
-		catch (OperationCanceledException ex)
-			when (!cancellationToken.IsCancellationRequested)
+		catch (Exception ex) when (IsUnreachable(ex, cancellationToken))
 		{
-			throw new ApiException(
-				string.Empty,
-				null,
-				true,
-				null,
-				ex);
-		}
-		catch (Exception ex) when (ex is HttpRequestException or IOException)
-		{
-			throw new ApiException(
-				string.Empty,
-				null,
-				true,
-				null,
-				ex);
+			// A network failure or our own time budget ran out. No message (callers show localized text), the cause stays for logs.
+			throw new ApiException(string.Empty, null, true, null, ex);
 		}
 	}
 
@@ -354,26 +325,21 @@ public sealed class ApiClient : IDisposable
 
 			return responseContent;
 		}
-		catch (OperationCanceledException ex)
-			when (!cancellationToken.IsCancellationRequested)
+		catch (Exception ex) when (IsUnreachable(ex, cancellationToken))
 		{
-			throw new ApiException(
-				string.Empty,
-				null,
-				true,
-				null,
-				ex);
-		}
-		catch (Exception ex) when (ex is HttpRequestException or IOException)
-		{
-			throw new ApiException(
-				string.Empty,
-				null,
-				true,
-				null,
-				ex);
+			// A network failure or our own time budget ran out. No message (callers show localized text), the cause stays for logs.
+			throw new ApiException(string.Empty, null, true, null, ex);
 		}
 	}
+
+	/// <summary>
+	/// A failure that means the service could not be reached: no connection (<see cref="HttpRequestException"/>),
+	/// a connection that broke while the body was read (<c>HttpIOException</c>, an <see cref="IOException"/>), or the
+	/// call's own time budget (a cancellation the caller did not ask for).
+	/// </summary>
+	private static bool IsUnreachable(Exception ex, CancellationToken cancellationToken) =>
+		ex is HttpRequestException or IOException
+		|| (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested);
 
 	private static void LogExchange(
 		string method,

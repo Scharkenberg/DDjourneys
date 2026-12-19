@@ -606,23 +606,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 				return;
 			}
 
-			LineCourse first = courses[0];
-
-			string title =
-				string.Format(
-					CultureInfo.CurrentCulture,
-					_localization.CurrentStrings.Extras.LineCourseTitle,
-					first.LineName,
-					first.FirstTerminus ?? string.Empty,
-					first.LastTerminus ?? string.Empty);
-
-			// B4: the diversions note of the line rides along (active route changes; failures stay quiet).
-			string? notice = await LineCourseNotices.OfLineAsync(_network, first.LineName);
-
-			await MapScenes.OpenAsync(
-				MapScenes.FromLineCourses(courses),
-				title,
-				notice: notice);
+			await LineCourseNotices.OpenAsync(_network, courses);
 		}
 		catch (Exception ex)
 		{

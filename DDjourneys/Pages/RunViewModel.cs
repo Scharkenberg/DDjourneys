@@ -394,22 +394,7 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 			return;
 		}
 
-		string title =
-			string.Format(
-				CultureInfo.CurrentCulture,
-				_localization.CurrentStrings.Extras.LineCourseTitle,
-				course.LineName,
-				course.FirstTerminus ?? string.Empty,
-				course.LastTerminus ?? string.Empty);
-
-		// B4: the diversions note of the line rides along (active route changes; failures stay quiet).
-		string? notice = await LineCourseNotices.OfLineAsync(_network, course.LineName);
-
-		await MapScenes.OpenAsync(
-			MapScenes.FromLineCourse(course),
-			title,
-			this,
-			notice: notice);
+		await LineCourseNotices.OpenAsync(_network, (List<LineCourse>)[course], this);
 	}
 
 	private async Task ShowLiveAsync()

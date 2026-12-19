@@ -14,6 +14,25 @@ namespace DDjourneys.Support;
 public static class LineCourseNotices
 {
 	/// <summary>
+	/// Opens the line-course map of <paramref name="courses"/> (the first sets the title) with the note of the line's
+	/// active route changes: the one way every line-course opening goes (departures line rows, line search, run page).
+	/// </summary>
+	public static async Task OpenAsync(NetworkService network, IReadOnlyList<Core.Models.LineCourse> courses, object? from = null)
+	{
+		Core.Models.LineCourse first = courses[0];
+
+		string title =
+			string.Format(
+				System.Globalization.CultureInfo.CurrentCulture,
+				Localization.LocalizationService.Current.CurrentStrings.Extras.LineCourseTitle,
+				first.LineName,
+				first.FirstTerminus ?? string.Empty,
+				first.LastTerminus ?? string.Empty);
+
+		await MapScenes.OpenAsync(MapScenes.FromLineCourses(courses), title, from, await OfLineAsync(network, first.LineName));
+	}
+
+	/// <summary>
 	/// The note of the line's active route changes (their titles and descriptions, one after the other), or
 	/// null when the line has none. A failed fetch answers null: the map opens without the note, never without
 	/// the course.
