@@ -436,8 +436,11 @@ public static class Motion
 	public static Task RevealAsync(VisualElement view, int delayMs = 0, uint duration = 300) =>
 		IsQuiet ? Task.CompletedTask : PlayAsync(view, delayMs, duration);
 
-	/// <summary>Reveals views one after another (a short wave instead of one big pop).</summary>
-	public static void Cascade(IEnumerable<IView> views, int stepMs = 45, uint duration = 260, bool page = false)
+	/// <summary>
+	/// Reveals a page's sections one after another (a short wave instead of one big pop). They are the page's entrance:
+	/// they play even while row and card entrances are quiet.
+	/// </summary>
+	private static void Cascade(IView[] views, int stepMs, uint duration)
 	{
 		if (!Enabled) return;
 
@@ -449,10 +452,7 @@ public static class Motion
 			{
 				if (view is VisualElement element && element.IsVisible)
 				{
-					int delay = Math.Min(index, CascadeCap) * stepMs;
-
-					// A page's own sections are its entrance: they play even while row and card entrances are quiet.
-					_ = page ? PlayAsync(element, delay, duration) : RevealAsync(element, delay, duration);
+					_ = PlayAsync(element, Math.Min(index, CascadeCap) * stepMs, duration);
 					index++;
 				}
 			}
@@ -581,7 +581,7 @@ public static class Motion
 	private static bool _anyPageShown;
 
 	/// <summary>Where the current navigation goes: forward (push) or back (pop).</summary>
-	public static bool NavigatingBack { get; private set; }
+	private static bool _back;
 
 	/// <summary>
 	/// Hides the page content before its first frame, so the entrance starts from nothing
@@ -604,7 +604,7 @@ public static class Motion
 	/// <summary>Called by the shell when a navigation starts, so entrance and exit move in the right direction.</summary>
 	public static void NavigationStarting(bool back, bool sideways = true)
 	{
-		NavigatingBack = back;
+		_back = back;
 		_navigating = true;
 		_sideways = sideways;
 		DiagnosticLog.Write($"[Motion] navigation starts ({(!sideways ? "tab" : back ? "back" : "forward")})");
@@ -651,11 +651,11 @@ public static class Motion
 
 	/// <summary>
 	/// Page entrance: the content fades in, gliding 28 dp from the right when pushed and from the left when returned to
-	/// (the first page and a tab switch only fade). The sections of the page fade in one after another the first time
-	/// (<paramref name="cascade"/>). An appearance without a navigation (the app coming back from the background)
+	/// (the first page and a tab switch only fade). The sections of the page fade in one after another the first time.
+	/// An appearance without a navigation (the app coming back from the background)
 	/// shows the page immediately. Call from OnAppearing.
 	/// </summary>
-	public static void EnterPage(ContentPage page, bool cascade = true)
+	public static void EnterPage(ContentPage page)
 	{
 		Theme.Revalidate(page);
 		Density.Revalidate(page);
@@ -688,18 +688,18 @@ public static class Motion
 		// header, a stop row) ever shifts while pages change (the system's own sliding transition is off,
 		// Platforms/Android/Resources/anim). A page shown for the first time lets its sections fade in one after
 		// another (a short wave, capped); a page returned to comes back as one piece.
-		IView[] sections = cascade && first ? SectionsOf(content) : [];
+		IView[] sections = first ? SectionsOf(content) : [];
 
 		// Horizontal only (Material shared axis X): a pushed page's content glides in from the right, a page returned
 		// to from the left; the first page of the app only fades. Nothing ever moves vertically.
-		double glide = initial || !navigated || !_sideways ? 0 : NavigatingBack ? -PageGlide : PageGlide;
+		double glide = initial || !navigated || !_sideways ? 0 : _back ? -PageGlide : PageGlide;
 
 		DiagnosticLog.Write($"[Motion] enter {page.GetType().Name}: fade 280 ms, glide {glide:F0}, sections {sections.Length}, {(first ? "first" : "again")}");
 
 		if (sections.Length > 1)
 		{
 			// The sections' wave starts together with the page's own fade, once the page is really on screen.
-			_ = SlideInAsync(content, glide, 280u, () => Cascade(sections, initial ? 50 : 40, initial ? 360u : 300u, page: true));
+			_ = SlideInAsync(content, glide, 280u, () => Cascade(sections, initial ? 50 : 40, initial ? 360u : 300u));
 		}
 		else
 		{

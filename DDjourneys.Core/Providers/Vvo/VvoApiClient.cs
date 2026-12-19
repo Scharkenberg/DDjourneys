@@ -94,10 +94,9 @@ public sealed class VvoApiClient(ApiClient apiClient)
 	private string? _runLabel;
 
 	/// <summary>"/Date(ms+0200)/" with the offset of the provider zone.</summary>
-	public static string ToVvoDate(DateTimeOffset value, bool providerOffset = true)
+	public static string ToVvoDate(DateTimeOffset value)
 	{
-		TimeSpan offset =
-			providerOffset ? DDjourneys.Core.Models.ProviderTime.Zone.GetUtcOffset(value) : TimeSpan.Zero;
+		TimeSpan offset = DDjourneys.Core.Models.ProviderTime.Zone.GetUtcOffset(value);
 
 		return string.Create(
 			System.Globalization.CultureInfo.InvariantCulture,

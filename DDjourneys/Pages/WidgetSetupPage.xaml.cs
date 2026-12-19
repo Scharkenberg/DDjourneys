@@ -141,7 +141,7 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 				Padding = new Thickness(12, 8)
 			};
 
-		Dense.SetMinHeight(row, Token("HitRow", 52));
+		Dense.SetMinHeight(row, 52);
 		Motion.SetFeedback(row, true);
 		row.SetDynamicResource(VisualElement.BackgroundColorProperty, selected ? "AccentSoft" : "Clear");
 
@@ -509,7 +509,7 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 				Padding = new Thickness(12, 8)
 			};
 
-		Dense.SetMinHeight(row, Token("HitRowTight", 44));
+		Dense.SetMinHeight(row, 44);
 		Motion.SetFeedback(row, true);
 
 		var pin = new Icon { Glyph = IconGlyph.MapPin, Size = 20, VerticalOptions = LayoutOptions.Center };
@@ -693,11 +693,6 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 			DiagButton.IsEnabled = true;
 		}
 	}
-
-	private static double Token(string key, double fallback) =>
-		Application.Current?.Resources.TryGetValue(key, out object? value) == true && value is double number
-			? number
-			: fallback;
 
 	private static string[] PinnedIds()
 	{

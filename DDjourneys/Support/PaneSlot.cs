@@ -48,7 +48,7 @@ internal sealed partial class PaneSlot : Grid
 			new IconButton
 			{
 				Glyph = IconGlyph.Close,
-				TargetSize = Token("HitIconTight", 36),
+				TargetSize = 36,
 				Command = new Command(close),
 				IsVisible = false
 			};
@@ -57,7 +57,7 @@ internal sealed partial class PaneSlot : Grid
 			new IconButton
 			{
 				Glyph = IconGlyph.ArrowLeft,
-				TargetSize = Token("HitIconTight", 36),
+				TargetSize = 36,
 				Command = new Command(close),
 				IsVisible = false
 			};
@@ -152,7 +152,7 @@ internal sealed partial class PaneSlot : Grid
 		{
 			var button = new Button { Padding = new Thickness(12, 0), StyleClass = ["Tonal"] };
 			button.SetBinding(Button.TextProperty, static (ToolbarItem i) => i.Text, source: item);
-			Dense.SetMinHeight(button, Token("HitButton", 36));
+			Dense.SetMinHeight(button, 36);
 			button.Clicked += (_, _) => ((IMenuItemController)item).Activate();
 
 			_actions.Add(button);
@@ -160,9 +160,4 @@ internal sealed partial class PaneSlot : Grid
 
 		_actions.IsVisible = _actions.Count > 0;
 	}
-
-	private static double Token(string key, double fallback) =>
-		Application.Current?.Resources.TryGetValue(key, out object? value) == true && value is double size
-			? size
-			: fallback;
 }
