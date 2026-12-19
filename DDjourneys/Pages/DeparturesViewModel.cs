@@ -15,7 +15,7 @@ namespace DDjourneys.Pages;
 /// Departure monitor: what leaves (or arrives at) a stop, optionally at another time, with the lines of the
 /// stop, the tariff zone and the stops near the passenger.
 /// </summary>
-public sealed partial class DeparturesViewModel : DisposableViewModel
+public sealed partial class DeparturesViewModel : StatusViewModel
 {
 	private const int NearbyRadius = 600;
 
@@ -340,26 +340,6 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 				LocateCommand.RaiseCanExecuteChanged();
 			}
 		}
-	}
-
-	public string Message
-	{
-		get;
-
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				MessageIsError = false;
-			}
-		}
-	} = string.Empty;
-
-	/// <summary>The message says a load failed (the status block then offers "Try again").</summary>
-	public bool MessageIsError
-	{
-		get;
-		private set => SetProperty(ref field, value);
 	}
 
 	public string UpdatedText
@@ -759,8 +739,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 			}
 			else if (!silent || Rows.Count == 0)
 			{
-				Message = UserError.Text(ex, _settings.ShowTechnicalDetails);
-				MessageIsError = true;
+				ShowFailure(UserError.Text(ex, _settings.ShowTechnicalDetails));
 			}
 			else
 			{

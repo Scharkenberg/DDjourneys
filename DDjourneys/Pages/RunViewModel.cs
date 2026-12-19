@@ -41,7 +41,7 @@ public sealed record RunRow(RunStop Stop, bool IsPassed = false, bool IsCurrent 
 }
 
 /// <summary>The stops a departing vehicle serves (dm/trip), with the position of the vehicle.</summary>
-public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributable
+public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 {
 	private readonly DepartureService _departures;
 	private readonly AppSettings _settings;
@@ -193,26 +193,6 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 			// Always notify: the control may have set its own state on a pull, and it must follow ours back.
 			OnPropertyChanged();
 		}
-	}
-
-	public string Message
-	{
-		get;
-
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				MessageIsError = false;
-			}
-		}
-	} = string.Empty;
-
-	/// <summary>The message says a load failed (the status block then offers "Try again").</summary>
-	public bool MessageIsError
-	{
-		get;
-		private set => SetProperty(ref field, value);
 	}
 
 	/// <summary>"Runs Mon–Fri" when the provider names the operating days of this run.</summary>
@@ -596,8 +576,7 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 			DiagnosticLog.Write($"Run failed: {ex}");
 
 			// The rows from the last good load stay; only the note changes.
-			Message = UserError.Text(ex, _settings.ShowTechnicalDetails);
-			MessageIsError = true;
+			ShowFailure(UserError.Text(ex, _settings.ShowTechnicalDetails));
 		}
 		finally
 		{

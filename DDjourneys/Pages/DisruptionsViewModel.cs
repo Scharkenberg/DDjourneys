@@ -153,7 +153,7 @@ public sealed partial class DisruptionRow : ObservableObject
 /// Route changes of the network (rc): construction, detours and short-term disruptions, filterable by line
 /// and, when opened from a departure, limited to the changes of that departure.
 /// </summary>
-public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAttributable
+public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttributable
 {
 	private readonly NetworkService _network;
 	private readonly LocalizationService _localization;
@@ -275,26 +275,6 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 		private set => SetProperty(ref field, value);
 	}
 
-	public string Message
-	{
-		get;
-
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				MessageIsError = false;
-			}
-		}
-	} = string.Empty;
-
-	/// <summary>The message says a load failed (the status block then offers "Try again").</summary>
-	public bool MessageIsError
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	}
-
 	public void ApplyQueryAttributes(IDictionary<string, object> query)
 	{
 		// Opened from a departure: the disruptions of its line (shown in the filter, so it can be cleared).
@@ -386,8 +366,7 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 		{
 			DiagnosticLog.Write($"Disruptions failed: {ex}");
 
-			Message = UserError.Text(ex);
-			MessageIsError = true;
+			ShowFailure(UserError.Text(ex));
 		}
 		finally
 		{
