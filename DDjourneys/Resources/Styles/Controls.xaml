@@ -77,7 +77,12 @@
 	</Style>
 	<!--  No implicit Grid style: the pointer light on EVERY grid gave each one an extra overlay view and a pointer
 	      recognizer on desktop. Cards and Motion.Feedback elements keep the light.  -->
-	<Style Class="Chip" TargetType="Border">
+	<!--  ApplyToDerivedTypes: a class style reaches only its exact TargetType otherwise (MAUI Style.CanBeAppliedTo),
+	      and controls:LineChip is a Border subclass  -->
+	<Style
+		ApplyToDerivedTypes="True"
+		Class="Chip"
+		TargetType="Border">
 		<Setter Property="BackgroundColor" Value="{DynamicResource Raised}" />
 		<Setter Property="StrokeThickness" Value="0" />
 		<Setter Property="StrokeShape" Value="RoundRectangle 100" />
