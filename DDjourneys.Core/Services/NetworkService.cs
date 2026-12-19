@@ -14,8 +14,6 @@ public sealed class NetworkService
 	public NetworkService(IEnumerable<INetworkInfoProvider> providers, ProviderRegistry? registry = null,
 		LineIndex? lineIndex = null)
 	{
-		ArgumentNullException.ThrowIfNull(providers);
-
 		_providers = providers;
 		_registry = registry;
 		_lineIndex = lineIndex;

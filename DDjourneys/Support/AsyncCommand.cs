@@ -16,7 +16,6 @@ public sealed partial class AsyncCommand : ICommand
 
 	public AsyncCommand(Func<Task> execute, Func<bool>? canExecute = null, Action<Exception>? onError = null)
 	{
-		ArgumentNullException.ThrowIfNull(execute);
 		_execute = execute;
 		_canExecute = canExecute;
 		_onError = onError;
@@ -84,7 +83,6 @@ public sealed partial class AsyncCommand<T> : ICommand
 
 	public AsyncCommand(Func<T, Task> execute, Func<T, bool>? canExecute = null, Action<Exception>? onError = null)
 	{
-		ArgumentNullException.ThrowIfNull(execute);
 		_execute = execute;
 		_canExecute = canExecute;
 		_onError = onError;

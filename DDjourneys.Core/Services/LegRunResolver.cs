@@ -22,9 +22,6 @@ public sealed class LegRunResolver(DepartureService departures)
 	public async Task<TrackTarget?> ResolveAsync(JourneyLeg leg, string line, int timeoutSeconds,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(leg);
-		ArgumentNullException.ThrowIfNull(line);
-
 		if (leg.ScheduledDeparture is not { } planned
 			|| string.IsNullOrWhiteSpace(leg.From.Id)
 			|| !departures.IsAvailable)
@@ -74,9 +71,6 @@ public sealed class LegRunResolver(DepartureService departures)
 	/// </summary>
 	public static Departure? Pick(IReadOnlyList<Departure> candidates, JourneyLeg leg, string line)
 	{
-		ArgumentNullException.ThrowIfNull(candidates);
-		ArgumentNullException.ThrowIfNull(leg);
-
 		if (leg.ScheduledDeparture is not { } planned)
 		{
 			return null;
@@ -98,9 +92,6 @@ public sealed class LegRunResolver(DepartureService departures)
 	public static TrackTarget? FromRun(IReadOnlyList<RunStop> stops, Departure departure, JourneyLeg leg,
 		string line, IReadOnlyList<(double Latitude, double Longitude)>? path = null)
 	{
-		ArgumentNullException.ThrowIfNull(stops);
-		ArgumentNullException.ThrowIfNull(departure);
-		ArgumentNullException.ThrowIfNull(leg);
 
 		// The points of a stop list: positioned, in travel order, with their times — one projection for
 		// the run that is matched and for the whole itinerary that is drawn.

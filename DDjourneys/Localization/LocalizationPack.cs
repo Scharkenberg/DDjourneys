@@ -9,7 +9,6 @@ public sealed partial class LocalizationPack : INotifyPropertyChanged
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(code);
 		ArgumentException.ThrowIfNullOrWhiteSpace(displayName);
-		ArgumentNullException.ThrowIfNull(strings);
 
 		Code = code;
 		DisplayName = displayName;

@@ -27,9 +27,6 @@ public static class Density
 
 	public static void Initialize(Application app, AppSettings settings)
 	{
-		ArgumentNullException.ThrowIfNull(app);
-		ArgumentNullException.ThrowIfNull(settings);
-
 		_app = app;
 		_settings = settings;
 
@@ -67,8 +64,6 @@ public static class Density
 	/// <summary>A page that was just built stands on the tokens of this moment (see <c>Theme.Born</c>).</summary>
 	public static void Born(Page page)
 	{
-		ArgumentNullException.ThrowIfNull(page);
-
 		if (!Stamps.TryGetValue(page, out _))
 		{
 			Stamps.Add(page, new StampBox(_version));
@@ -81,8 +76,6 @@ public static class Density
 	/// </summary>
 	public static void Revalidate(Page page)
 	{
-		ArgumentNullException.ThrowIfNull(page);
-
 		if (Stamps.TryGetValue(page, out StampBox? box) && box.Version == _version)
 		{
 			return;

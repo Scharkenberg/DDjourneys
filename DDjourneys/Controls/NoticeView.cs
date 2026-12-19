@@ -63,8 +63,6 @@ public sealed partial class NoticeView : ContentView
 	/// <summary>Shows a picture in the page's viewer (zoomable, closes with the button).</summary>
 	public Task ShowImageAsync(Uri uri)
 	{
-		ArgumentNullException.ThrowIfNull(uri);
-
 		return CallAsync("image", WebBridge.Json(writer => writer.WriteString("url", uri.AbsoluteUri)));
 	}
 

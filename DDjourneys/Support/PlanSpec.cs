@@ -28,8 +28,6 @@ public sealed record PlanSpec(string Key, double Width, double Height, IReadOnly
 	/// <summary>The JSON the plan page takes (<c>ddPlanCall('init', ...)</c>, property <c>plan</c>).</summary>
 	public void Write(Utf8JsonWriter writer)
 	{
-		ArgumentNullException.ThrowIfNull(writer);
-
 		writer.WriteStartObject();
 		writer.WriteString("key", Key);
 		writer.WriteNumber("width", Width);
@@ -81,8 +79,6 @@ public static class PlanAddress
 	/// <summary>Reads a request of the page; false for anything that is not this plan's.</summary>
 	public static bool TryRead(Uri uri, string key, out PlanTile tile, out bool image)
 	{
-		ArgumentNullException.ThrowIfNull(uri);
-
 		tile = default;
 		image = false;
 

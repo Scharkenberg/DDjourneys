@@ -50,23 +50,19 @@ public sealed partial class JourneyViewModel :
 		ContractSession contract, JourneyService journeys, PlaceStore places, LegRunResolver runs,
 		FareBorrower fareBorrower)
 	{
-		ArgumentNullException.ThrowIfNull(places);
-
-		_runs = runs ?? throw new ArgumentNullException(nameof(runs));
-		_fareBorrower = fareBorrower ?? throw new ArgumentNullException(nameof(fareBorrower));
+		_runs = runs;
+		_fareBorrower = fareBorrower;
 
 		Bookmark = new RouteBookmark(places, () => _query is { } asked ? (asked.From, asked.To) : null,
 			hideWhenUnavailable: true);
 
-		_journeys = journeys ?? throw new ArgumentNullException(nameof(journeys));
+		_journeys = journeys;
 
-		_providers = providers ?? throw new ArgumentNullException(nameof(providers));
-
-		ArgumentNullException.ThrowIfNull(settings);
+		_providers = providers;
 
 		_settings = settings;
-		_tracker = tracker ?? throw new ArgumentNullException(nameof(tracker));
-		_contract = contract ?? throw new ArgumentNullException(nameof(contract));
+		_tracker = tracker;
+		_contract = contract;
 
 		_localization = LocalizationService.Current;
 

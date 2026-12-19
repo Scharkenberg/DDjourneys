@@ -34,7 +34,6 @@ public sealed class AppSettings
 
 	public AppSettings(IPreferences prefs)
 	{
-		ArgumentNullException.ThrowIfNull(prefs);
 		_prefs = prefs;
 		_shared = ReferenceEquals(prefs, Preferences.Default);
 	}

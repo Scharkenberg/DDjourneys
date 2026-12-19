@@ -20,8 +20,6 @@ public static class OnDemandBooking
 	/// <summary>Whether this leg is a booked on-demand ride rather than a line service.</summary>
 	public static bool IsOnDemand(JourneyLeg leg)
 	{
-		ArgumentNullException.ThrowIfNull(leg);
-
 		return leg.Mode == TransitMode.OnDemand;
 	}
 

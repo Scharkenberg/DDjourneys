@@ -113,14 +113,6 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 	public PlaceSearchViewModel(LocationService locations, LineIndex lineIndex, LineCourseService lineCourses,
 		NetworkService network, PlaceStore store, AppSettings settings, ProviderRegistry providers)
 	{
-		ArgumentNullException.ThrowIfNull(locations);
-		ArgumentNullException.ThrowIfNull(network);
-		ArgumentNullException.ThrowIfNull(lineIndex);
-		ArgumentNullException.ThrowIfNull(lineCourses);
-		ArgumentNullException.ThrowIfNull(store);
-		ArgumentNullException.ThrowIfNull(settings);
-		ArgumentNullException.ThrowIfNull(providers);
-
 		_locations = locations;
 		_lineIndex = lineIndex;
 		_lineCourses = lineCourses;

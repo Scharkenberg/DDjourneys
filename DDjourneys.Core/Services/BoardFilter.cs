@@ -25,8 +25,6 @@ public static class BoardFilter
 	public static IReadOnlyList<Departure> Apply(IReadOnlyList<Departure> board,
 		IReadOnlyCollection<string>? lines, bool showCancelled)
 	{
-		ArgumentNullException.ThrowIfNull(board);
-
 		HashSet<string>? picked = lines is { Count: > 0 } ? [.. lines.Select(LineKey)] : null;
 
 		if (picked is null && showCancelled)

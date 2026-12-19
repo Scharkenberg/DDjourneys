@@ -68,8 +68,6 @@ internal static class WindowsNotificationHost
 	/// <summary>Called when the services exist.</summary>
 	public static void Initialize(IServiceProvider services)
 	{
-		ArgumentNullException.ThrowIfNull(services);
-
 		if (Interlocked.Exchange(ref _initialized, 1) == 1)
 		{
 			return;

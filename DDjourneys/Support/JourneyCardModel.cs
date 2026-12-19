@@ -107,8 +107,6 @@ public sealed partial class JourneyCardModel : ObservableObject
 
 	public JourneyCardModel(Journey journey)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-
 		Journey = journey;
 		_localization = LocalizationService.Current;
 

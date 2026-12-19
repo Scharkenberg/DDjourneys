@@ -22,8 +22,6 @@ public sealed class FareBorrower(JourneyService journeys, LocationService locati
 	/// <summary>Whether looking for fares elsewhere is worth a request.</summary>
 	public bool Wants(Journey journey)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-
 		return journey.Fares.Count == 0
 			&& journey.Legs.Any(leg => leg.IsRide)
 			&& providers.Find(VvoProviderInfo.Id) is not null
@@ -34,8 +32,6 @@ public sealed class FareBorrower(JourneyService journeys, LocationService locati
 	public async Task<IReadOnlyList<JourneyFare>> BorrowAsync(Journey journey, JourneyQuery? asked = null,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-
 		if (!Wants(journey)
 			|| journey.Legs.FirstOrDefault(leg => leg.IsRide)?.ScheduledDeparture is not { } start)
 		{

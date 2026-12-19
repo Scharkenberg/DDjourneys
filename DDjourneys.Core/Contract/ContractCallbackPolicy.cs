@@ -34,8 +34,6 @@ public static partial class ContractCallbackPolicy
 	/// <summary>Whether the callback belongs to a companion app of the project (see <see cref="Companions"/>).</summary>
 	public static bool IsCompanion(Uri uri)
 	{
-		ArgumentNullException.ThrowIfNull(uri);
-
 		return Companions.Contains(uri.Scheme);
 	}
 
@@ -63,8 +61,6 @@ public static partial class ContractCallbackPolicy
 
 	public static bool IsAllowed(Uri uri)
 	{
-		ArgumentNullException.ThrowIfNull(uri);
-
 		string scheme = uri.Scheme.ToLowerInvariant();
 
 		if (Blocked.Contains(scheme)

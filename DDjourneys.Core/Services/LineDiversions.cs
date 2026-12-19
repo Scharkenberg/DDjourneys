@@ -29,8 +29,6 @@ public static class LineDiversions
 	/// </summary>
 	public static string NoticeText(Disruption change)
 	{
-		ArgumentNullException.ThrowIfNull(change);
-
 		return string.IsNullOrWhiteSpace(change.Description)
 			? change.Title
 			: $"{change.Title}\n\n{change.Description}";

@@ -31,8 +31,6 @@ public static class Panes
 	public static async Task GoToAsync(string route, ShellNavigationQueryParameters parameters,
 		object? from = null)
 	{
-		ArgumentNullException.ThrowIfNull(parameters);
-
 		if (Shell.Current is not { } shell)
 		{
 			return;
@@ -60,8 +58,6 @@ public static class Panes
 	/// <summary>Back to the start page: every page on every stack drops its panes first (the phone keeps one stack per tab).</summary>
 	public static Task ToStartAsync(Shell shell)
 	{
-		ArgumentNullException.ThrowIfNull(shell);
-
 		foreach (Page? page in StacksOf(shell))
 		{
 			(page as PanePage)?.CloseAllPanes();

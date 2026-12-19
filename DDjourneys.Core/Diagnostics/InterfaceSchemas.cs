@@ -180,8 +180,6 @@ public static class InterfaceSchemas
 	/// <summary>One text block for a log header or a bug report.</summary>
 	public static string Describe(IEnumerable<InterfaceSchema> schemas, string heading)
 	{
-		ArgumentNullException.ThrowIfNull(schemas);
-
 		var text = new StringBuilder();
 		text.Append(heading).Append('\n');
 

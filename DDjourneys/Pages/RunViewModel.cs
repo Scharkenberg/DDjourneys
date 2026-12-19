@@ -64,12 +64,6 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 	public RunViewModel(DepartureService departures, AppSettings settings, ProviderRegistry providers,
 		NetworkService network, IJourneyTracker tracker)
 	{
-		ArgumentNullException.ThrowIfNull(departures);
-		ArgumentNullException.ThrowIfNull(settings);
-		ArgumentNullException.ThrowIfNull(providers);
-		ArgumentNullException.ThrowIfNull(network);
-		ArgumentNullException.ThrowIfNull(tracker);
-
 		_departures = departures;
 		_settings = settings;
 		_providers = providers;

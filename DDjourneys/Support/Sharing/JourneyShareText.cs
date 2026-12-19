@@ -16,9 +16,6 @@ public static class JourneyShareText
 
 	public static string Build(JourneyShareModel model, IUiStrings strings)
 	{
-		ArgumentNullException.ThrowIfNull(model);
-		ArgumentNullException.ThrowIfNull(strings);
-
 		JourneyStrings text = strings.Journey;
 		var builder = new StringBuilder();
 

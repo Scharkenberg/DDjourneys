@@ -60,8 +60,6 @@ public sealed class ContractInbox
 	/// <summary>Remembers a parsed request. A flood keeps only the newest few.</summary>
 	public void Submit(ContractParseResult result)
 	{
-		ArgumentNullException.ThrowIfNull(result);
-
 		lock (_gate)
 		{
 			_queue.Enqueue(result);
@@ -409,8 +407,6 @@ public static class ContractEntry
 
 	public static void Submit(ContractParseResult result)
 	{
-		ArgumentNullException.ThrowIfNull(result);
-
 		Ensure();
 
 		ContractInbox? inbox;

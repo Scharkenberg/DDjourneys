@@ -43,8 +43,6 @@ public sealed class TriasClient
 
 	public TriasClient(ApiClient apiClient, IKeyValueStore? store = null)
 	{
-		ArgumentNullException.ThrowIfNull(apiClient);
-
 		_apiClient = apiClient;
 		_store = store;
 
@@ -107,8 +105,6 @@ public sealed class TriasClient
 	internal async Task<XDocument> SendAsync(TriasRequestKind kind, Func<TriasDialect, XDocument> build,
 		CancellationToken cancellationToken, TimeSpan? timeout = null)
 	{
-		ArgumentNullException.ThrowIfNull(build);
-
 		TriasDialect? next = Current(kind);
 		XDocument? rejected = null;
 		Exception? failure = null;

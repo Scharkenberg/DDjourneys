@@ -35,8 +35,6 @@ public static class StopShare
 	/// <summary>The share of a stop: label, board link, geo link.</summary>
 	public static StopSharePayload For(Location stop)
 	{
-		ArgumentNullException.ThrowIfNull(stop);
-
 		string label = StopLabel.Compose(stop);
 		string name = StopLabel.NameFor(stop.Name, stop.Place);
 
@@ -57,8 +55,6 @@ public static class StopShare
 	/// </summary>
 	public static string? GeoLink(Location stop)
 	{
-		ArgumentNullException.ThrowIfNull(stop);
-
 		if (stop is not { Latitude: { }, Longitude: { } })
 		{
 			return null;

@@ -53,9 +53,6 @@ public static class NoticeLinks
 	public static async Task<string?> OpenAsync(Uri uri, Func<Uri, Task> showImage, string failedText,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(uri);
-		ArgumentNullException.ThrowIfNull(showImage);
-
 		try
 		{
 			if (uri.Scheme is not ("http" or "https"))

@@ -23,9 +23,6 @@ public sealed class ContractResponder(ICallbackLauncher launcher, Func<Uri, Task
 	/// </summary>
 	public async Task<bool> SendAutomaticAsync(ContractReply reply, ContractCallbacks callbacks)
 	{
-		ArgumentNullException.ThrowIfNull(reply);
-		ArgumentNullException.ThrowIfNull(callbacks);
-
 		try
 		{
 			Uri? uri = reply.ToCallbackUri(callbacks, []);
@@ -78,9 +75,6 @@ public sealed class ContractResponder(ICallbackLauncher launcher, Func<Uri, Task
 	public async Task<bool> SendAsync(ContractReply reply, ContractCallbacks callbacks,
 		params string[] droppable)
 	{
-		ArgumentNullException.ThrowIfNull(reply);
-		ArgumentNullException.ThrowIfNull(callbacks);
-
 		try
 		{
 			Uri? uri = reply.ToCallbackUri(callbacks, droppable);

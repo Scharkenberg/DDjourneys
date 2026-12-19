@@ -58,17 +58,6 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		NetworkService network, OpenDataService openData, LocationService locations, DeviceLocator locator,
 		PlaceStore store, AppSettings settings, ProviderRegistry providers)
 	{
-		ArgumentNullException.ThrowIfNull(providers);
-
-		ArgumentNullException.ThrowIfNull(departures);
-		ArgumentNullException.ThrowIfNull(lineCourses);
-		ArgumentNullException.ThrowIfNull(network);
-		ArgumentNullException.ThrowIfNull(openData);
-		ArgumentNullException.ThrowIfNull(locations);
-		ArgumentNullException.ThrowIfNull(locator);
-		ArgumentNullException.ThrowIfNull(store);
-		ArgumentNullException.ThrowIfNull(settings);
-
 		_departures = departures;
 		_lineCourses = lineCourses;
 		_network = network;
@@ -546,8 +535,6 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	/// <summary>Called by the page after a place search for this page.</summary>
 	public void SetStop(Location stop)
 	{
-		ArgumentNullException.ThrowIfNull(stop);
-
 		if (!stop.IsStation)
 		{
 			return;

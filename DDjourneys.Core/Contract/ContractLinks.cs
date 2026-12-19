@@ -19,10 +19,6 @@ public static class ContractLinks
 	public static Uri Pick(ContractPlace from, ContractPlace to, Uri success, Uri? error = null,
 		DateTimeOffset? at = null, JourneySearchMode? mode = null, string? reference = null)
 	{
-		ArgumentNullException.ThrowIfNull(from);
-		ArgumentNullException.ThrowIfNull(to);
-		ArgumentNullException.ThrowIfNull(success);
-
 		return Build(ContractCommand.Pick, from, to, at, mode, true, reference, success, error);
 	}
 
@@ -34,8 +30,6 @@ public static class ContractLinks
 	public static Uri Go(ContractPlace to, ContractPlace? from = null, DateTimeOffset? at = null,
 		JourneySearchMode? mode = null, string? reference = null)
 	{
-		ArgumentNullException.ThrowIfNull(to);
-
 		return Build(ContractCommand.Go, from, to, at, mode, true, reference, null, null);
 	}
 
@@ -103,8 +97,6 @@ public static class ContractLinks
 	/// <summary>A <c>capabilities</c> link; the answer goes to <paramref name="success"/>.</summary>
 	public static Uri Capabilities(Uri success, string? reference = null)
 	{
-		ArgumentNullException.ThrowIfNull(success);
-
 		var pairs = new List<KeyValuePair<string, string>> { new("x-success", success.OriginalString) };
 
 		if (reference is not null)

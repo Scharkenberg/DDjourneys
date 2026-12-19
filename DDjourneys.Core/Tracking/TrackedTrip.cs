@@ -70,8 +70,6 @@ public static class LivePlanSelector
 	/// <param name="eligible">Eligible plans in automatic priority order (first = automatic choice).</param>
 	public static string? Choose(string? preferred, IReadOnlyList<string> eligible)
 	{
-		ArgumentNullException.ThrowIfNull(eligible);
-
 		if (preferred is not null && eligible.Contains(preferred, StringComparer.Ordinal))
 		{
 			return preferred;

@@ -32,9 +32,6 @@ public sealed class WidgetLoader(JourneyService journeys, DepartureService depar
 		Func<(double Latitude, double Longitude, DateTimeOffset At)?> locate,
 		CancellationToken cancellationToken)
 	{
-		ArgumentNullException.ThrowIfNull(config);
-		ArgumentNullException.ThrowIfNull(locate);
-
 		WidgetStrings strings = LocalizationService.Current.CurrentStrings.Widgets;
 
 		using IDisposable scope = providers.Override(config.ProviderId);

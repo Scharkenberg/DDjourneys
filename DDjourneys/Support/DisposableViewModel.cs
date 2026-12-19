@@ -21,8 +21,6 @@ public abstract class DisposableViewModel : ObservableObject, IDisposable
 	/// <summary>Registers an action that undoes a subscription; it runs once, in reverse order.</summary>
 	protected void Own(Action release)
 	{
-		ArgumentNullException.ThrowIfNull(release);
-
 		if (_disposed)
 		{
 			release();
@@ -36,9 +34,6 @@ public abstract class DisposableViewModel : ObservableObject, IDisposable
 	/// <summary>Attaches now and detaches on dispose.</summary>
 	protected void Subscribe(Action attach, Action detach)
 	{
-		ArgumentNullException.ThrowIfNull(attach);
-		ArgumentNullException.ThrowIfNull(detach);
-
 		if (_disposed)
 		{
 			return;

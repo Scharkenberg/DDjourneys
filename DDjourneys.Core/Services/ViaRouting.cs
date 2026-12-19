@@ -28,9 +28,6 @@ public static class ViaRouting
 	/// <summary>True when the journey goes through the place.</summary>
 	public static bool Passes(Journey journey, Location via)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-		ArgumentNullException.ThrowIfNull(via);
-
 		if (Matches(journey.From, via) || Matches(journey.To, via))
 		{
 			return true;
@@ -60,9 +57,6 @@ public static class ViaRouting
 	/// </summary>
 	public static TimeSpan? DwellOf(Journey journey, Location via)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-		ArgumentNullException.ThrowIfNull(via);
-
 		if (Matches(journey.From, via) || Matches(journey.To, via))
 		{
 			return null;
@@ -127,9 +121,6 @@ public static class ViaRouting
 		JourneyQuery query,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(search);
-		ArgumentNullException.ThrowIfNull(query);
-
 		if (query.Via is not { } via)
 		{
 			return [];

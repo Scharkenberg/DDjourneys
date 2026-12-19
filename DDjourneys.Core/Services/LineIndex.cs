@@ -41,7 +41,6 @@ public sealed partial class LineIndex
 	public void Remember(string providerId, TransitLine line, Station seenAt)
 	{
 		ArgumentNullException.ThrowIfNull(line);
-		ArgumentNullException.ThrowIfNull(seenAt);
 
 		if (string.IsNullOrWhiteSpace(providerId) || string.IsNullOrWhiteSpace(line.Name))
 		{

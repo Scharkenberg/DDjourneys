@@ -22,8 +22,6 @@ public static class StoredJson
 	public static StoredRead<T> Read<T>(string? json, Func<JsonElement, T?> parse)
 		where T : class
 	{
-		ArgumentNullException.ThrowIfNull(parse);
-
 		if (string.IsNullOrWhiteSpace(json))
 		{
 			return new StoredRead<T>([], 0, true, CurrentVersion);
@@ -86,9 +84,6 @@ public static class StoredJson
 	/// <summary>Writes the versioned envelope; <paramref name="toNode"/> builds one entry (no reflection).</summary>
 	public static string Write<T>(IEnumerable<T> items, Func<T, JsonNode?> toNode)
 	{
-		ArgumentNullException.ThrowIfNull(items);
-		ArgumentNullException.ThrowIfNull(toNode);
-
 		var array = new JsonArray();
 
 		foreach (T item in items)

@@ -163,11 +163,11 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		_navigator = navigator;
 		_network = network;
 		_providers = providers;
-		_provider = journeyProvider ?? throw new ArgumentNullException(nameof(journeyProvider));
+		_provider = journeyProvider;
 		_bridge = bridge ?? throw new ArgumentNullException(nameof(bridge));
-		_surface = surface ?? throw new ArgumentNullException(nameof(surface));
-		_runtime = runtime ?? throw new ArgumentNullException(nameof(runtime));
-		_access = access ?? throw new ArgumentNullException(nameof(access));
+		_surface = surface;
+		_runtime = runtime;
+		_access = access;
 
 		// A client this class created is also this class's to dispose.
 		_ownedHttp = http is null ? new HttpClient(ApiClient.CreateHandler(), disposeHandler: true) : null;
@@ -199,7 +199,6 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 	public WatchedJourney? Find(Journey journey)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
 
 		// A journey joined from parts is followed when every part is: its state is the first part's.
 		if (journey.Parts is { Count: > 1 } parts)
@@ -269,7 +268,6 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	public async Task<WatchedJourney> FollowAsync(Journey journey, string? replacesPlanId = null,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
 
 		// A journey joined from parts (through a stop-over no provider could plan in one piece): each part is a
 		// journey of the provider with its own route, and each is followed; the first one stands for the whole.
@@ -401,7 +399,6 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	public Task SetOptionsAsync(string planId, WatchOptions options, CancellationToken cancellationToken = default)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(planId);
-		ArgumentNullException.ThrowIfNull(options);
 
 		return RunAsync(
 			async () =>

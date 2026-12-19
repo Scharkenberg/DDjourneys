@@ -30,9 +30,6 @@ public static class NearbyBoards
 		bool arrival, int keep, IReadOnlyList<string>? lines, ModeFilter modes, int timeoutSeconds,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(departures);
-		ArgumentNullException.ThrowIfNull(stop);
-
 		DepartureBoard board =
 			await departures
 				.GetDeparturesAsync(
@@ -53,8 +50,6 @@ public static class NearbyBoards
 	public static IReadOnlyList<Departure> Keep(IReadOnlyList<Departure> board, int keep,
 		IReadOnlyList<string>? lines)
 	{
-		ArgumentNullException.ThrowIfNull(board);
-
 		if (lines is not { Count: > 0 })
 		{
 			return [.. board.Take(keep)];
@@ -76,8 +71,6 @@ public static class NearbyBoards
 		IReadOnlyList<Location> stops, bool arrival, int keep, IReadOnlyList<string>? lines, ModeFilter modes,
 		int timeoutSeconds, CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(departures);
-
 		var boards = new IReadOnlyList<Departure>[stops.Count];
 
 		if (stops.Count == 0)
@@ -121,8 +114,6 @@ public static class NearbyBoards
 	public static IReadOnlyList<Departure> Previews(IReadOnlyList<Departure> board, int count,
 		DateTimeOffset now)
 	{
-		ArgumentNullException.ThrowIfNull(board);
-
 		return
 			[.. board.Where(departure => !departure.IsCancelled && now - departure.Effective < GoneAfter)
 				.Take(Math.Max(0, count))];

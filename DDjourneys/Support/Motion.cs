@@ -146,8 +146,6 @@ public static class Motion
 
 	public static void Bind(AppSettings settings)
 	{
-		ArgumentNullException.ThrowIfNull(settings);
-
 		void Apply()
 		{
 			_settingOn = settings.Animations;
@@ -556,8 +554,6 @@ public static class Motion
 
 	public static Task RevealAsync(VisualElement view, int delayMs = 0, uint duration = 300, double rise = 10)
 	{
-		ArgumentNullException.ThrowIfNull(view);
-
 		if (IsQuiet)
 		{
 			return Task.CompletedTask;
@@ -601,9 +597,6 @@ public static class Motion
 	/// <summary>Runs a value from one number to another on a curve, calling <paramref name="apply"/> every frame.</summary>
 	public static Task TweenAsync(VisualElement owner, string name, double from, double to, uint duration, Easing curve, Action<double> apply)
 	{
-		ArgumentNullException.ThrowIfNull(owner);
-		ArgumentNullException.ThrowIfNull(apply);
-
 		var done = new TaskCompletionSource();
 
 		new Animation(apply, from, to, curve)
@@ -751,8 +744,6 @@ public static class Motion
 	/// <summary>One full turn (a refresh icon after it was pressed).</summary>
 	public static async Task SpinAsync(VisualElement view)
 	{
-		ArgumentNullException.ThrowIfNull(view);
-
 		if (!Enabled)
 		{
 			return;
@@ -777,16 +768,12 @@ public static class Motion
 	/// <summary>Pops a view in (small overshoot): for something that just appeared and deserves a glance.</summary>
 	public static Task PopAsync(VisualElement view)
 	{
-		ArgumentNullException.ThrowIfNull(view);
-
 		return PlayAsync(view, 0, 0, 0.8, 0, 380, Curves.Settle);
 	}
 
 	/// <summary>Quick press feedback (press in, springy release). Fire and forget.</summary>
 	public static async Task TapAsync(VisualElement view)
 	{
-		ArgumentNullException.ThrowIfNull(view);
-
 		if (!Enabled)
 		{
 			return;
@@ -837,7 +824,6 @@ public static class Motion
 	/// </summary>
 	public static void Prepare(ContentPage page)
 	{
-		ArgumentNullException.ThrowIfNull(page);
 
 		// Built this moment, on the theme and density of this moment: nothing to bring up to date when it appears.
 		Theme.Born(page);
@@ -875,8 +861,6 @@ public static class Motion
 	/// </summary>
 	public static async Task ExitPageAsync(ContentPage page, bool back)
 	{
-		ArgumentNullException.ThrowIfNull(page);
-
 		if (!Enabled || page.Content is not VisualElement content || page.Handler is null)
 		{
 			DiagnosticLog.Write($"[Motion] exit {page.GetType().Name}: none ({(Enabled ? "no content or handler" : "animations off")})");
@@ -919,8 +903,6 @@ public static class Motion
 	/// </summary>
 	public static void EnterPage(ContentPage page, bool cascade = true)
 	{
-		ArgumentNullException.ThrowIfNull(page);
-
 		Theme.Revalidate(page);
 		Density.Revalidate(page);
 		UiDiagnostics.Page(page, "appeared");

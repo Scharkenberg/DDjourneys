@@ -21,10 +21,6 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 	public SettingsViewModel(AppSettings settings, ProviderRegistry providers, CityTilesStore cityTiles, NetworkMapStore networkMaps)
 	{
-		ArgumentNullException.ThrowIfNull(settings);
-		ArgumentNullException.ThrowIfNull(providers);
-		ArgumentNullException.ThrowIfNull(cityTiles);
-
 		_settings = settings;
 		_providers = providers;
 		_cityTiles = cityTiles;

@@ -47,8 +47,6 @@ public static class FollowedRides
 
 	public static void Save(string planId, Journey journey)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-
 		JsonArray rides = [];
 
 		foreach (JourneyLeg leg in journey.Legs.Where(leg => leg.IsRide && leg.Line is not null))

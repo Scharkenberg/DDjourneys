@@ -57,8 +57,6 @@ internal static class WindowsBackground
 	/// <summary>Hooks a MAUI window (once): close hides while monitoring, and a stealth start stays hidden.</summary>
 	public static void Attach(Microsoft.UI.Xaml.Window window)
 	{
-		ArgumentNullException.ThrowIfNull(window);
-
 		lock (Gate)
 		{
 			if (ReferenceEquals(_window, window))

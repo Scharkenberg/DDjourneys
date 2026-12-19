@@ -19,8 +19,6 @@ public sealed class ProviderRegistry
 	public ProviderRegistry(IEnumerable<ProviderInfo> providers, Func<string?>? load = null,
 		Action<string>? save = null)
 	{
-		ArgumentNullException.ThrowIfNull(providers);
-
 		Providers =
 			[.. providers.GroupBy(provider => provider.Id, StringComparer.OrdinalIgnoreCase)
 				.Select(group => group.First())

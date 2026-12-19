@@ -25,9 +25,6 @@ public sealed partial class RouteBookmark : ObservableObject
 	public RouteBookmark(PlaceStore store, Func<(Location From, Location To)?> route,
 		Func<string, Task>? tell = null, bool hideWhenUnavailable = false)
 	{
-		ArgumentNullException.ThrowIfNull(store);
-		ArgumentNullException.ThrowIfNull(route);
-
 		_store = store;
 		_route = route;
 		_tell = tell;

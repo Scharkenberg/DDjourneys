@@ -22,8 +22,6 @@ public static class LocationJson
 
 	public static string ToJson(Location place)
 	{
-		ArgumentNullException.ThrowIfNull(place);
-
 		return ToNode(place)!.ToJsonString();
 	}
 

@@ -55,8 +55,6 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 
 	public void Show(LiveJourneyContent content)
 	{
-		ArgumentNullException.ThrowIfNull(content);
-
 		try
 		{
 			lock (_gate)
@@ -131,8 +129,6 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 
 	public void ShowAlert(JourneyAlert alert)
 	{
-		ArgumentNullException.ThrowIfNull(alert);
-
 		try
 		{
 			var builder = new AppNotificationBuilder()

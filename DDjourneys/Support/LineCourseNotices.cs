@@ -36,8 +36,6 @@ public static class LineCourseNotices
 	public static async Task<string?> OfLineAsync(NetworkService network, string? lineName,
 		CancellationToken cancellationToken = default)
 	{
-			ArgumentNullException.ThrowIfNull(network);
-
 			if (string.IsNullOrWhiteSpace(lineName))
 			{
 					return null;

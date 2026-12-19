@@ -24,8 +24,6 @@ public sealed class DresdenOpenDataProvider : IOpenDataProvider
 
 	public DresdenOpenDataProvider(ApiClient apiClient)
 	{
-		ArgumentNullException.ThrowIfNull(apiClient);
-
 		_apiClient = apiClient;
 	}
 
@@ -33,8 +31,6 @@ public sealed class DresdenOpenDataProvider : IOpenDataProvider
 	public async Task<IReadOnlyList<StopAccessibility>> GetStopAccessibilityAsync(Location stop,
 		TimeSpan? timeout = null, CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(stop);
-
 		if (stop.Latitude is not { } latitude || stop.Longitude is not { } longitude)
 		{
 			return [];

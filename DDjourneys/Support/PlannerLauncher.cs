@@ -22,8 +22,6 @@ public sealed class PlannerLauncher(DeviceLocator locator, LocationService locat
 	/// <summary>Journey to this place, from where the passenger is.</summary>
 	public async Task ToAsync(Location destination)
 	{
-		ArgumentNullException.ThrowIfNull(destination);
-
 		Location? here = await NearMeAsync();
 
 		await OpenAsync(new ResolvedPlan(here, destination, null, true, null, here is not null),
@@ -33,8 +31,6 @@ public sealed class PlannerLauncher(DeviceLocator locator, LocationService locat
 	/// <summary>Journey from this place; the destination is asked for.</summary>
 	public static Task FromAsync(Location origin)
 	{
-		ArgumentNullException.ThrowIfNull(origin);
-
 		return OpenAsync(new ResolvedPlan(origin, null, null, true, null, false), askFor: Ask.Destination);
 	}
 
@@ -45,8 +41,6 @@ public sealed class PlannerLauncher(DeviceLocator locator, LocationService locat
 	/// </summary>
 	public static async Task RecoverAsync(Location? from, Location to, Location? via)
 	{
-		ArgumentNullException.ThrowIfNull(to);
-
 		for (int tries = 0; tries < NavigationAttempts; tries++)
 		{
 			try

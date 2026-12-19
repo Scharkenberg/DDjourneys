@@ -10,8 +10,6 @@ public static class JourneyBlockText
 	/// <summary>The reason alone ("Schweriner Straße is not served"); empty without a block.</summary>
 	public static string Reason(JourneyBlock? block, JourneyStrings strings)
 	{
-		ArgumentNullException.ThrowIfNull(strings);
-
 		if (block is null)
 		{
 			return string.Empty;

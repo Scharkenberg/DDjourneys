@@ -8,8 +8,6 @@ public partial class AppShell : Shell
 {
 	public AppShell(AppSettings settings)
 	{
-		ArgumentNullException.ThrowIfNull(settings);
-
 		InitializeComponent();
 
 		// The phone shows the tab bar, every other form factor keeps the single door (the planner). The one not

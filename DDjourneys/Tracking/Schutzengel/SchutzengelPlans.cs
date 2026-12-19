@@ -64,8 +64,6 @@ internal sealed record SchutzengelOptions(string Type, IReadOnlyList<string>? We
 
 	public SchutzengelOptions With(WatchOptions options)
 	{
-		ArgumentNullException.ThrowIfNull(options);
-
 		return this with
 		{
 			StartActive = options.StartAlert,

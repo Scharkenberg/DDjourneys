@@ -124,9 +124,6 @@ public sealed record JourneyShareModel
 	public static JourneyShareModel Create(Journey journey, IUiStrings strings,
 		PassengerCategory passenger = PassengerCategory.Adult)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-		ArgumentNullException.ThrowIfNull(strings);
-
 		JourneyStrings text = strings.Journey;
 
 		Station start = journey.Origin ?? journey.From;

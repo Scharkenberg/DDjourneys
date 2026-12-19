@@ -77,8 +77,6 @@ public sealed class PlaceStore
 	/// </param>
 	public PlaceStore(IKeyValueStore store, ProviderRegistry? providers = null)
 	{
-		ArgumentNullException.ThrowIfNull(store);
-
 		_store = store;
 		_scope = providers?.SelectedId ?? LegacyProviderId;
 
@@ -197,9 +195,6 @@ public sealed class PlaceStore
 	/// </summary>
 	public void AddRecentRoute(Location from, Location to)
 	{
-		ArgumentNullException.ThrowIfNull(from);
-		ArgumentNullException.ThrowIfNull(to);
-
 		lock (_gate)
 		{
 			string key = RouteKeyOf(from, to);
@@ -221,8 +216,6 @@ public sealed class PlaceStore
 
 	public void RemoveRecentRoute(RoutePair route)
 	{
-		ArgumentNullException.ThrowIfNull(route);
-
 		lock (_gate)
 		{
 			string key = RouteKeyOf(route.From, route.To);
@@ -256,8 +249,6 @@ public sealed class PlaceStore
 
 	public void SetHome(Location place)
 	{
-		ArgumentNullException.ThrowIfNull(place);
-
 		lock (_gate)
 		{
 			_home = place;
@@ -271,8 +262,6 @@ public sealed class PlaceStore
 	/// <summary>Keeps a named connection; a connection with the same name is replaced.</summary>
 	public void AddSavedRoute(SavedRoute route)
 	{
-		ArgumentNullException.ThrowIfNull(route);
-
 		lock (_gate)
 		{
 			_savedRoutes.RemoveAll(r => SameName(r, route));
@@ -293,9 +282,6 @@ public sealed class PlaceStore
 	/// <summary>The saved connection between exactly these two places, if there is one.</summary>
 	public SavedRoute? FindSavedRoute(Location from, Location to)
 	{
-		ArgumentNullException.ThrowIfNull(from);
-		ArgumentNullException.ThrowIfNull(to);
-
 		lock (_gate)
 		{
 			string fromKey = KeyOf(from);
@@ -308,8 +294,6 @@ public sealed class PlaceStore
 
 	public void RemoveSavedRoute(SavedRoute route)
 	{
-		ArgumentNullException.ThrowIfNull(route);
-
 		lock (_gate)
 		{
 			if (_savedRoutes.RemoveAll(r => SameName(r, route)) == 0)
@@ -328,8 +312,6 @@ public sealed class PlaceStore
 
 	public void AddRecent(Location place)
 	{
-		ArgumentNullException.ThrowIfNull(place);
-
 		lock (_gate)
 		{
 			string key = KeyOf(place);
@@ -368,8 +350,6 @@ public sealed class PlaceStore
 
 	public bool IsFavourite(Location place)
 	{
-		ArgumentNullException.ThrowIfNull(place);
-
 		lock (_gate)
 		{
 			string key = KeyOf(place);
@@ -380,8 +360,6 @@ public sealed class PlaceStore
 
 	public void SetFavourite(Location place, bool isFavourite)
 	{
-		ArgumentNullException.ThrowIfNull(place);
-
 		lock (_gate)
 		{
 			string key = KeyOf(place);

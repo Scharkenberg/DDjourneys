@@ -17,8 +17,6 @@ public sealed class LocationService
 	/// <param name="registry">When given, the provider the user selected answers.</param>
 	public LocationService(IEnumerable<ILocationProvider> providers, ProviderRegistry? registry = null)
 	{
-		ArgumentNullException.ThrowIfNull(providers);
-
 		_providers = providers;
 		_registry = registry;
 	}

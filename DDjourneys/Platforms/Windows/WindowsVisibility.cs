@@ -9,8 +9,6 @@ internal static class WindowsVisibility
 {
 	public static void Attach(Microsoft.UI.Xaml.Window window)
 	{
-		ArgumentNullException.ThrowIfNull(window);
-
 		try
 		{
 			window.AppWindow.Changed += OnChanged;

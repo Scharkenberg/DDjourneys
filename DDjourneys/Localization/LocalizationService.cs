@@ -50,7 +50,6 @@ public sealed partial class LocalizationService : INotifyPropertyChanged
 
 	public void Register(LocalizationPack pack)
 	{
-		ArgumentNullException.ThrowIfNull(pack);
 		ArgumentException.ThrowIfNullOrWhiteSpace(pack.Code);
 		ArgumentException.ThrowIfNullOrWhiteSpace(pack.DisplayName);
 		ArgumentNullException.ThrowIfNull(pack.Strings);

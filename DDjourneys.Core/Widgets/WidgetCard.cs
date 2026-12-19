@@ -60,9 +60,6 @@ public static class WidgetCard
 		WidgetCardStrings strings, string? titleOverride = null,
 		Func<WidgetRow, WidgetChipImage?>? chips = null, DateTimeOffset? now = null)
 	{
-		ArgumentNullException.ThrowIfNull(snapshot);
-		ArgumentNullException.ThrowIfNull(strings);
-
 		DateTimeOffset at = now ?? DateTimeOffset.UtcNow;
 
 		JsonArray body = Wire.Array();
@@ -98,8 +95,6 @@ public static class WidgetCard
 	/// <summary>The card for a widget that has no settings yet: what it is for and the one thing to do.</summary>
 	public static WidgetCardPayload SetUp(WidgetCardStrings strings)
 	{
-		ArgumentNullException.ThrowIfNull(strings);
-
 		JsonArray body = Wire.Array(Text(strings.SetUp, size: "medium", weight: "bolder", spacing: "none"));
 
 		if (strings.SetUpHint.Length > 0)

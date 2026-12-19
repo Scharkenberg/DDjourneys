@@ -142,8 +142,6 @@ internal static class LiveJourneyNotification
 
 	public static Notification Build(LiveJourneyContent content)
 	{
-		ArgumentNullException.ThrowIfNull(content);
-
 		Context context = Context;
 
 		EnsureChannels();

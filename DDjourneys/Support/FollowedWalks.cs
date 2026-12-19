@@ -21,8 +21,6 @@ public sealed record FollowedWalk(int LeadSeconds, string? From, double? FromLat
 	/// </summary>
 	public static FollowedWalk? Of(Journey journey)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-
 		int first = -1;
 		int last = -1;
 

@@ -12,8 +12,6 @@ public readonly record struct Rgb(byte R, byte G, byte B)
 	/// <summary>Parses "#RRGGBB" or "RRGGBB".</summary>
 	public static Rgb Parse(string hex)
 	{
-		ArgumentNullException.ThrowIfNull(hex);
-
 		ReadOnlySpan<char> span = hex.AsSpan().TrimStart('#');
 
 		if (span.Length != 6)

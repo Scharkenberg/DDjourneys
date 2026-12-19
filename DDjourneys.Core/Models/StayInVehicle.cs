@@ -30,8 +30,6 @@ public static class StayInVehicle
 	public static Hint? After(IReadOnlyList<CourseStop> run, string? transferId, string transferName,
 		string? destinationId, string destinationName)
 	{
-		ArgumentNullException.ThrowIfNull(run);
-
 		if (run.Count < 2
 			|| string.IsNullOrWhiteSpace(transferName)
 			|| string.IsNullOrWhiteSpace(destinationName))

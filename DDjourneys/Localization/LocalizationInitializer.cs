@@ -6,8 +6,6 @@ public static class LocalizationInitializer
 {
 	public static void Initialize(AppSettings settings)
 	{
-		ArgumentNullException.ThrowIfNull(settings);
-
 		LocalizationService localization = LocalizationService.Current;
 
 		localization.Register(new LocalizationPack("en", "English", new EnglishUiStrings()));

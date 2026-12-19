@@ -78,8 +78,6 @@ public static class MapScenes
 	public static async Task<bool> OpenAsync(MapScene scene, string title, object? from = null,
 		string? notice = null)
 	{
-		ArgumentNullException.ThrowIfNull(scene);
-
 		if (scene.IsEmpty)
 		{
 			return false;
@@ -217,8 +215,6 @@ public static class MapScenes
 
 	public static MapScene FromJourney(Journey journey)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-
 		List<MapLine> lines = [];
 		List<MapMarker> markers = [];
 
@@ -368,8 +364,6 @@ public static class MapScenes
 		GeoPosition? vehicle = null, string? lineText = null,
 		IReadOnlyList<(double Latitude, double Longitude)>? path = null)
 	{
-		ArgumentNullException.ThrowIfNull(stops);
-
 		string color = ModeColor(mode);
 
 		var located =
@@ -441,8 +435,6 @@ public static class MapScenes
 
 	public static MapScene FromLineCourses(IReadOnlyList<LineCourse> courses, bool fit = true)
 	{
-		ArgumentNullException.ThrowIfNull(courses);
-
 		List<MapMarker> markers = [];
 		List<MapLine> lines = [];
 
@@ -571,8 +563,6 @@ public static class MapScenes
 
 	public static MapScene FromVehicles(IEnumerable<LiveVehicle> vehicles, bool fit, string? idPrefix = null)
 	{
-		ArgumentNullException.ThrowIfNull(vehicles);
-
 		ExtrasStrings strings = Strings;
 
 		return new MapScene
@@ -616,9 +606,6 @@ public static class MapScenes
 	public static MapScene FromTracks(IReadOnlyList<TrackTarget> targets,
 		IReadOnlyList<LiveVehicle?> vehicles, bool fit, (double Latitude, double Longitude)? you = null)
 	{
-		ArgumentNullException.ThrowIfNull(targets);
-		ArgumentNullException.ThrowIfNull(vehicles);
-
 		List<MapMarker> markers = [];
 		List<MapLine> lines = [];
 
@@ -712,9 +699,6 @@ public static class MapScenes
 	public static MapScene FromStops(Location? stop, IEnumerable<Location> nearby,
 		IEnumerable<ServicePoint> servicePoints)
 	{
-		ArgumentNullException.ThrowIfNull(nearby);
-		ArgumentNullException.ThrowIfNull(servicePoints);
-
 		List<MapMarker> markers = [];
 
 		if (stop is not null && Position(stop.Latitude, stop.Longitude) is { } here)

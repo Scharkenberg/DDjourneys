@@ -15,9 +15,6 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 
 	public RoutingSettingsViewModel(AppSettings settings, ProviderRegistry providers)
 	{
-		ArgumentNullException.ThrowIfNull(settings);
-		ArgumentNullException.ThrowIfNull(providers);
-
 		_settings = settings;
 		_providers = providers;
 		_localization = LocalizationService.Current;

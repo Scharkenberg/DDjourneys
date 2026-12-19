@@ -29,9 +29,6 @@ public static class BoardCache
 	public static void Store(string providerId, Location stop, bool isArrival,
 		IReadOnlyList<Departure> departures)
 	{
-		ArgumentNullException.ThrowIfNull(stop);
-		ArgumentNullException.ThrowIfNull(departures);
-
 		if (departures.Count == 0 || string.IsNullOrWhiteSpace(stop.Id))
 		{
 			return;

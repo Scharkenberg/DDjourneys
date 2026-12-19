@@ -21,9 +21,6 @@ public static class ModeColorSet
 
 	public static void Initialize(Application app, AppSettings settings)
 	{
-		ArgumentNullException.ThrowIfNull(app);
-		ArgumentNullException.ThrowIfNull(settings);
-
 		_current = ModeColorSets.Of(settings.ModeColourSet);
 
 		Write(app);
@@ -32,9 +29,6 @@ public static class ModeColorSet
 	/// <summary>Switches the set, stores the choice and rewrites the resources; a no-op when nothing changes.</summary>
 	public static void Set(Application app, AppSettings settings, string id)
 	{
-		ArgumentNullException.ThrowIfNull(app);
-		ArgumentNullException.ThrowIfNull(settings);
-
 		ColourVisionSet next = ModeColorSets.Of(id);
 
 		if (next == _current)

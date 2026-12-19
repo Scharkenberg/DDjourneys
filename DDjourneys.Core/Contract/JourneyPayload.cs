@@ -20,8 +20,6 @@ public static class JourneyPayload
 	/// <summary>Headline values: from, to, dep, arr, duration (minutes), transfers, lines, cancelled.</summary>
 	public static IReadOnlyList<KeyValuePair<string, string>> Flat(Journey journey)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-
 		Station start = journey.Origin ?? journey.From;
 		Station end = journey.Destination ?? journey.To;
 
@@ -62,8 +60,6 @@ public static class JourneyPayload
 	/// <summary>The complete journey as a JSON document (schema 1).</summary>
 	public static string Json(Journey journey)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-
 		using var stream = new MemoryStream();
 
 		using (var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = false }))

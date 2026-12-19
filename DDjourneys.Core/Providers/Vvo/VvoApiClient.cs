@@ -20,8 +20,6 @@ public sealed class VvoApiClient
 
 	public VvoApiClient(ApiClient apiClient)
 	{
-		ArgumentNullException.ThrowIfNull(apiClient);
-
 		_apiClient = apiClient;
 	}
 
@@ -165,9 +163,6 @@ public sealed class VvoApiClient
 		Func<VvoRunResponse, bool> accept, TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(attempts);
-		ArgumentNullException.ThrowIfNull(accept);
-
 		foreach (VvoRunAttempt attempt in attempts)
 		{
 			cancellationToken.ThrowIfCancellationRequested();
@@ -293,8 +288,6 @@ public sealed class VvoApiClient
 		ArgumentException.ThrowIfNullOrWhiteSpace(sessionId);
 		ArgumentException.ThrowIfNullOrWhiteSpace(origin);
 		ArgumentException.ThrowIfNullOrWhiteSpace(destination);
-		ArgumentNullException.ThrowIfNull(standardSettings);
-		ArgumentNullException.ThrowIfNull(mobilitySettings);
 
 		var parameters =
 			new List<(string Key, string Value)>
@@ -352,8 +345,6 @@ public sealed class VvoApiClient
 	public async Task<byte[]?> DownloadTripPdfAsync(IReadOnlyList<VvoPdfAttempt> attempts,
 		TimeSpan? timeout = null, CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(attempts);
-
 		foreach (VvoPdfAttempt attempt in attempts)
 		{
 			cancellationToken.ThrowIfCancellationRequested();

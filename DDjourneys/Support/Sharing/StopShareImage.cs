@@ -19,8 +19,6 @@ public static class StopShareImage
 	/// <summary>Renders the code and writes it to a PNG in the cache directory; returns its path.</summary>
 	public static string Render(QrMatrix qr)
 	{
-		ArgumentNullException.ThrowIfNull(qr);
-
 		string folder = Path.Combine(FileSystem.CacheDirectory, "share");
 		Directory.CreateDirectory(folder);
 

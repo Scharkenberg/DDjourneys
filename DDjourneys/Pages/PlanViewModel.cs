@@ -115,13 +115,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	public PlanViewModel(PlaceStore store, AppSettings settings, Lazy<IJourneyTracker> tracker,
 		ProviderRegistry providers, LocationService locations, DeviceLocator locator, NetworkService network)
 	{
-		ArgumentNullException.ThrowIfNull(store);
-		ArgumentNullException.ThrowIfNull(network);
-		ArgumentNullException.ThrowIfNull(settings);
-		ArgumentNullException.ThrowIfNull(tracker);
-		ArgumentNullException.ThrowIfNull(providers);
-		ArgumentNullException.ThrowIfNull(locations);
-		ArgumentNullException.ThrowIfNull(locator);
 
 		// Resolved on first use: building the tracking graph must not delay the first frame.
 		_tracker = tracker;
@@ -664,8 +657,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 	public void UsePlace(Location place)
 	{
-		ArgumentNullException.ThrowIfNull(place);
-
 		if (From is null)
 		{
 			From = place;
@@ -682,8 +673,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	/// </summary>
 	public void ApplyContract(ResolvedPlan plan)
 	{
-		ArgumentNullException.ThrowIfNull(plan);
-
 		Safe(
 			() =>
 			{

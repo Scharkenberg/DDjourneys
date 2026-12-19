@@ -10,8 +10,6 @@ public static class Wire
 {
 	public static JsonArray Array(IEnumerable<JsonNode?> items)
 	{
-		ArgumentNullException.ThrowIfNull(items);
-
 		var result = new JsonArray();
 
 		foreach (JsonNode? item in items)
@@ -27,8 +25,6 @@ public static class Wire
 	/// <summary>Removes the named members when they are null (an absent member, not a JSON null).</summary>
 	public static JsonObject WithoutNulls(this JsonObject node, params string[] names)
 	{
-		ArgumentNullException.ThrowIfNull(node);
-
 		foreach (string name in names)
 		{
 			if (node.TryGetPropertyValue(name, out JsonNode? value) && value is null)

@@ -33,8 +33,6 @@ public sealed partial class DisruptionRow : ObservableObject
 
 	public DisruptionRow(Disruption change)
 	{
-		ArgumentNullException.ThrowIfNull(change);
-
 		_change = change;
 
 		Id = change.Id;
@@ -47,8 +45,6 @@ public sealed partial class DisruptionRow : ObservableObject
 
 	public DisruptionRow(NetworkBanner banner)
 	{
-		ArgumentNullException.ThrowIfNull(banner);
-
 		Id = string.Empty;
 		Title = banner.Title;
 		Description = banner.Description;
@@ -168,9 +164,6 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 
 	public DisruptionsViewModel(NetworkService network, ProviderRegistry providers)
 	{
-		ArgumentNullException.ThrowIfNull(network);
-		ArgumentNullException.ThrowIfNull(providers);
-
 		_network = network;
 		_localization = LocalizationService.Current;
 		_providerId = providers.SelectedId;

@@ -43,8 +43,6 @@ public sealed class JourneyService
 	public JourneyService(IEnumerable<IJourneyProvider> providers, ProviderRegistry? registry = null,
 		StopAreaService? stops = null, BrouterClient? brouter = null)
 	{
-		ArgumentNullException.ThrowIfNull(providers);
-
 		_all = providers;
 		_registry = registry;
 		_stops = stops;
@@ -80,10 +78,6 @@ public sealed class JourneyService
 	public async Task<IReadOnlyList<Journey>> TopUpAsync(JourneyQuery query, IReadOnlyList<Journey> shown,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(query);
-
-		ArgumentNullException.ThrowIfNull(shown);
-
 		int missing = Math.Max(1, query.MaxResults) - shown.Count;
 
 		if (missing <= 0 || shown.Count == 0)
@@ -104,8 +98,6 @@ public sealed class JourneyService
 	private async Task<JourneyResult> SearchCoreAsync(JourneyQuery query, bool fill,
 		CancellationToken cancellationToken)
 	{
-		ArgumentNullException.ThrowIfNull(query);
-
 		var outcomes = new Outcomes();
 
 		foreach (IJourneyProvider provider in Providers)
@@ -154,10 +146,6 @@ public sealed class JourneyService
 	public async Task<JourneyResult> PageAsync(JourneyQuery query, IReadOnlyList<Journey> shown,
 		bool previous, int count, CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(query);
-
-		ArgumentNullException.ThrowIfNull(shown);
-
 		var outcomes = new Outcomes();
 
 		foreach (IJourneyProvider provider in Providers)
@@ -248,10 +236,6 @@ public sealed class JourneyService
 	public Task<JourneyResult> GetPreviousAsync(JourneyQuery query, Journey currentJourney, int count = 5,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(query);
-
-		ArgumentNullException.ThrowIfNull(currentJourney);
-
 		return GetAdjacentAsync(query, currentJourney, previous: true, count, cancellationToken);
 	}
 
@@ -261,10 +245,6 @@ public sealed class JourneyService
 	public Task<JourneyResult> GetNextAsync(JourneyQuery query, Journey currentJourney, int count = 5,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(query);
-
-		ArgumentNullException.ThrowIfNull(currentJourney);
-
 		return GetAdjacentAsync(query, currentJourney, previous: false, count, cancellationToken);
 	}
 
@@ -319,9 +299,6 @@ public sealed class JourneyService
 	public async Task<JourneyResult> GetLegAlternativeAsync(JourneyQuery query, Journey journey, int legIndex,
 		bool previous, CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(query);
-		ArgumentNullException.ThrowIfNull(journey);
-
 		IJourneyProvider? issuer =
 			Providers.FirstOrDefault(
 				candidate => IsSuitable(candidate, journey) && IsSuitable(candidate, query.From, query.To));
@@ -377,9 +354,6 @@ public sealed class JourneyService
 	public async Task<JourneyDocument?> GetJourneyDocumentAsync(JourneyQuery query, Journey journey,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(query);
-		ArgumentNullException.ThrowIfNull(journey);
-
 		IJourneyExtrasProvider? provider =
 			_all.OfType<IJourneyExtrasProvider>()
 				.FirstOrDefault(
@@ -394,9 +368,6 @@ public sealed class JourneyService
 	/// <summary>Address of a printable version of the journey, or null when its provider has none.</summary>
 	public Uri? GetJourneyDocumentUri(JourneyQuery query, Journey journey)
 	{
-		ArgumentNullException.ThrowIfNull(query);
-		ArgumentNullException.ThrowIfNull(journey);
-
 		return _all.OfType<IJourneyExtrasProvider>()
 			.Where(
 				candidate => candidate is IJourneyProvider journeyProvider

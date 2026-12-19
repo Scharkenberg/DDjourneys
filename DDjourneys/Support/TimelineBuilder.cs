@@ -29,8 +29,6 @@ public static class TimelineBuilder
 {
 	public static IReadOnlyList<TimelineItem> Build(Journey journey)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-
 		if (journey.Legs.Count == 0)
 		{
 			return (TimelineItem[])[];

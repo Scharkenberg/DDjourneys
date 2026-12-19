@@ -28,8 +28,6 @@ public sealed record JourneyIdentity
 
 	public static JourneyIdentity? Of(Journey journey)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-
 		List<JourneyLeg> rides = [.. journey.Rides];
 
 		if (rides.Count == 0)
@@ -45,8 +43,6 @@ public sealed record JourneyIdentity
 	public static string? Compose(long? departureMilliseconds, long? arrivalMilliseconds,
 		IEnumerable<string?> lines)
 	{
-		ArgumentNullException.ThrowIfNull(lines);
-
 		if (departureMilliseconds is null || arrivalMilliseconds is null)
 		{
 			return null;

@@ -15,8 +15,6 @@ public sealed partial class LineCourseService(DepartureService departures)
 	public async Task<LineCourse?> ForDepartureAsync(Departure departure, int timeoutSeconds = 15,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(departure);
-
 		RunDetail detail = await departures.GetRunDetailAsync(departure, timeoutSeconds, cancellationToken);
 
 		return FromDetail(departure, detail);
@@ -31,7 +29,6 @@ public sealed partial class LineCourseService(DepartureService departures)
 		int timeoutSeconds = 15, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(line);
-		ArgumentNullException.ThrowIfNull(stop);
 
 		DepartureBoard board =
 			await departures.GetDeparturesAsync(

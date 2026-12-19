@@ -12,8 +12,6 @@ public sealed class OpenDataService
 
 	public OpenDataService(IEnumerable<IOpenDataProvider> providers)
 	{
-		ArgumentNullException.ThrowIfNull(providers);
-
 		_provider = providers.FirstOrDefault();
 	}
 

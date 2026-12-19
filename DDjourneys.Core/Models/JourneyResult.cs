@@ -79,8 +79,6 @@ public sealed class JourneyResult
 	public static JourneyResult Success(IReadOnlyList<Journey> journeys,
 		IReadOnlyList<string>? notices = null)
 	{
-		ArgumentNullException.ThrowIfNull(journeys);
-
 		return new JourneyResult
 		{
 			Outcome = journeys.Count > 0 ? JourneyOutcome.Found : JourneyOutcome.Empty,

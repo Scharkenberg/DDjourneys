@@ -46,10 +46,6 @@ public sealed class ChoiceGroup
 
 	private ChoiceGroup(IEnumerable<(int Code, Func<string> Title)> options, Func<int> get, Action<int> set)
 	{
-		ArgumentNullException.ThrowIfNull(options);
-		ArgumentNullException.ThrowIfNull(get);
-		ArgumentNullException.ThrowIfNull(set);
-
 		_get = get;
 		_set = set;
 
@@ -101,10 +97,6 @@ public sealed partial class ToggleOption : ObservableObject
 	/// <param name="set">Stores the value and returns whether it was accepted (false reverts the switch).</param>
 	public ToggleOption(Func<string> title, Func<string?>? description, Func<bool> get, Func<bool, bool> set)
 	{
-		ArgumentNullException.ThrowIfNull(title);
-		ArgumentNullException.ThrowIfNull(get);
-		ArgumentNullException.ThrowIfNull(set);
-
 		_title = title;
 		_description = description;
 		_get = get;

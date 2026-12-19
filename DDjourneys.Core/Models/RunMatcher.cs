@@ -19,7 +19,6 @@ public static class RunMatcher
 	public static double? Score(TrackTarget target, LiveVehicle vehicle, LiveVehicle? previous = null)
 	{
 		ArgumentNullException.ThrowIfNull(target);
-		ArgumentNullException.ThrowIfNull(vehicle);
 
 		if (target.LineNumber is { } line && vehicle.Line != line)
 		{

@@ -44,9 +44,6 @@ public static class LineDisruptions
 	public static IReadOnlyList<LineDisruptionReport> Report(IReadOnlyList<string> lineNames,
 		IReadOnlyList<Disruption> changes, DateTimeOffset now)
 	{
-		ArgumentNullException.ThrowIfNull(lineNames);
-		ArgumentNullException.ThrowIfNull(changes);
-
 		List<LineDisruptionReport> reports = [];
 
 		foreach (string name in lineNames)
@@ -73,8 +70,6 @@ public static class LineDisruptions
 	/// </summary>
 	public static string Fingerprint(IReadOnlyList<Disruption> active)
 	{
-		ArgumentNullException.ThrowIfNull(active);
-
 		string joined = string.Join(
 			';',
 			active.Select(change => $"{change.Id}|{change.Published?.ToUnixTimeSeconds() ?? 0}")
@@ -101,9 +96,7 @@ public static class LineDisruptions
 	public static IReadOnlyList<LineDisruptionChange> Diff(IReadOnlyList<WatchedLineState> previous,
 		string providerId, IReadOnlyList<LineDisruptionReport> current)
 	{
-		ArgumentNullException.ThrowIfNull(previous);
 		ArgumentException.ThrowIfNullOrWhiteSpace(providerId);
-		ArgumentNullException.ThrowIfNull(current);
 
 		List<LineDisruptionChange> changes = [];
 
@@ -136,9 +129,7 @@ public static class LineDisruptions
 	public static IReadOnlyList<string> WatchSet(IReadOnlyList<WatchedLine> watched, string providerId,
 		IReadOnlyList<string> ephemeralLines)
 	{
-		ArgumentNullException.ThrowIfNull(watched);
 		ArgumentException.ThrowIfNullOrWhiteSpace(providerId);
-		ArgumentNullException.ThrowIfNull(ephemeralLines);
 
 		HashSet<string> seen = [with(StringComparer.Ordinal)];
 

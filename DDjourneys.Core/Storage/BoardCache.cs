@@ -39,9 +39,6 @@ public static class BoardCacheList
 	public static IReadOnlyList<CachedBoard> Touch(IReadOnlyList<CachedBoard> boards, CachedBoard board,
 		int capacity = Capacity)
 	{
-		ArgumentNullException.ThrowIfNull(boards);
-		ArgumentNullException.ThrowIfNull(board);
-
 		if (capacity < 1)
 		{
 			capacity = 1;

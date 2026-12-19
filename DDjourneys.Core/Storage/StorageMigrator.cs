@@ -25,8 +25,8 @@ public sealed class StorageMigrator(IKeyValueStore store, IReadOnlyList<StorageM
 {
 	public const string VersionKey = "storage.version";
 
-	private readonly IKeyValueStore _store = store ?? throw new ArgumentNullException(nameof(store));
-	private readonly IReadOnlyList<StorageMigration> _migrations = migrations ?? throw new ArgumentNullException(nameof(migrations));
+	private readonly IKeyValueStore _store = store;
+	private readonly IReadOnlyList<StorageMigration> _migrations = migrations;
 
 	/// <returns>The names of the steps that ran.</returns>
 	public IReadOnlyList<string> Run()

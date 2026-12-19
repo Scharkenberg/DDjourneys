@@ -50,9 +50,6 @@ public static class JourneyShareImage
 	/// <remarks>Call on the UI thread: the palette is captured here, the drawing runs in the background.</remarks>
 	public static async Task<string> RenderToFileAsync(JourneyShareModel model, IUiStrings strings)
 	{
-		ArgumentNullException.ThrowIfNull(model);
-		ArgumentNullException.ThrowIfNull(strings);
-
 		SharePalette palette = SharePalette.Capture();
 		ShareFonts fonts = await ShareFonts.LoadAsync(Theme.Font);
 

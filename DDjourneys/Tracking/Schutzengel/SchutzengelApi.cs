@@ -49,10 +49,10 @@ internal sealed class SchutzengelApi
 	internal SchutzengelApi(HttpClient http, Func<CancellationToken, Task<string?>> loadToken,
 		Func<string, CancellationToken, Task> saveToken, Action removeToken)
 	{
-		_http = http ?? throw new ArgumentNullException(nameof(http));
-		_loadToken = loadToken ?? throw new ArgumentNullException(nameof(loadToken));
-		_saveToken = saveToken ?? throw new ArgumentNullException(nameof(saveToken));
-		_removeToken = removeToken ?? throw new ArgumentNullException(nameof(removeToken));
+		_http = http;
+		_loadToken = loadToken;
+		_saveToken = saveToken;
+		_removeToken = removeToken;
 	}
 
 	// ----- Authentication -----
@@ -150,8 +150,6 @@ internal sealed class SchutzengelApi
 	public Task<JsonDocument> SetOptionsAsync(string planId, SchutzengelOptions options,
 		CancellationToken cancellationToken)
 	{
-		ArgumentNullException.ThrowIfNull(options);
-
 		return SendJsonAsync(HttpMethod.Post, "planSetOptions",
 			new JsonObject { ["plan_id"] = planId, ["newOptions"] = options.ToPayload() }.ToJsonString(),
 			cancellationToken);

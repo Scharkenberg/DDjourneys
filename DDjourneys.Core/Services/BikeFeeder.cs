@@ -96,11 +96,6 @@ public static class BikeFeeder
 		JourneyQuery query,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(search);
-		ArgumentNullException.ThrowIfNull(stopsNear);
-		ArgumentNullException.ThrowIfNull(route);
-		ArgumentNullException.ThrowIfNull(query);
-
 		if (!Applies(query))
 		{
 			return new BikeFeederResult([], BikeFeederOutcome.NotApplicable, null);
@@ -215,8 +210,6 @@ public static class BikeFeeder
 	public static (Location Stop, BikeRoute Route) Board(
 		IReadOnlyList<(Location Stop, BikeRoute Route)> candidates)
 	{
-		ArgumentNullException.ThrowIfNull(candidates);
-
 		if (candidates.Count == 0)
 		{
 			throw new ArgumentException("The boarding choice needs at least one candidate.", nameof(candidates));
@@ -237,9 +230,6 @@ public static class BikeFeeder
 	/// </summary>
 	public static Journey WithNotice(Journey journey, string notice)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-		ArgumentNullException.ThrowIfNull(notice);
-
 		return new Journey
 		{
 			Legs = journey.Legs,

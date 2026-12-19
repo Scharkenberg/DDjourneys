@@ -14,8 +14,6 @@ public static class UserError
 {
 	public static string Text(Exception exception, bool technical = false)
 	{
-		ArgumentNullException.ThrowIfNull(exception);
-
 		if (exception is ApiException { StatusCode: null, Message.Length: > 0 } provider)
 		{
 			return provider.Message;

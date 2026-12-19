@@ -11,9 +11,6 @@ public static partial class VvoNetworkMapper
 {
 	public static DepartureBoard MapBoard(VvoDepartureResponse response, Location stop, bool isArrival)
 	{
-		ArgumentNullException.ThrowIfNull(response);
-		ArgumentNullException.ThrowIfNull(stop);
-
 		string stopId = stop.Id ?? string.Empty;
 
 		return new DepartureBoard

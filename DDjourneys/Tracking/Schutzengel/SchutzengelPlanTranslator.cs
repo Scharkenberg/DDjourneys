@@ -9,10 +9,6 @@ internal static class SchutzengelPlanTranslator
 	public static JsonObject Translate(Journey journey, JsonNode rawData, SchutzengelOptions? options = null,
 		string? tripReference = null)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-
-		ArgumentNullException.ThrowIfNull(rawData);
-
 		SchutzengelOptions alerts = options ?? SchutzengelOptions.Default;
 
 		List<JsonObject> episodes = [];

@@ -49,8 +49,6 @@ public sealed class TriasProvider :
 	public async Task<JourneyResult> SearchAsync(JourneyQuery query,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(query);
-
 		if (!IsOurs(query.From) || !IsOurs(query.To) || (query.Via is { } via && !IsOurs(via)))
 		{
 			return JourneyResult.NotSuitable("trias_endpoint_other_provider");
@@ -353,8 +351,6 @@ public sealed class TriasProvider :
 	public async Task<DepartureBoard> GetDeparturesAsync(DepartureQuery query,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(query);
-
 		if (!IsOurs(query.Stop) || !IsUsable(query.Stop))
 		{
 			return DepartureBoard.Empty;
@@ -485,8 +481,6 @@ public sealed class TriasProvider :
 	private async Task<RunDetail> LoadRunDetailAsync(Departure departure, int timeoutSeconds,
 		CancellationToken cancellationToken)
 	{
-		ArgumentNullException.ThrowIfNull(departure);
-
 		if (departure.ProviderData is not TriasRunData run)
 		{
 			return new RunDetail([]);

@@ -19,9 +19,6 @@ public static class StopShareText
 
 	public static string Build(StopSharePayload share, IUiStrings strings)
 	{
-		ArgumentNullException.ThrowIfNull(share);
-		ArgumentNullException.ThrowIfNull(strings);
-
 		ExtrasStrings text = strings.Extras;
 		var builder = new StringBuilder();
 

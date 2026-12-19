@@ -108,8 +108,6 @@ public sealed partial class PlanViewModel
 	/// <summary>The answer of the place search for home.</summary>
 	public void SetHome(Location place)
 	{
-		ArgumentNullException.ThrowIfNull(place);
-
 		_store.SetHome(place);
 	}
 

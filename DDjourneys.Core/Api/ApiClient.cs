@@ -30,8 +30,6 @@ public sealed class ApiClient : IDisposable
 
 	public ApiClient(HttpClient httpClient)
 	{
-		ArgumentNullException.ThrowIfNull(httpClient);
-
 		_httpClient = httpClient;
 		_ownsClient = false;
 	}

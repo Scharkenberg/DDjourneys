@@ -11,9 +11,6 @@ public static class CollectionSync
 {
 	public static void Merge<T>(ObservableCollection<T> target, IReadOnlyList<T> source, Func<T, T, bool> same)
 	{
-		ArgumentNullException.ThrowIfNull(target);
-		ArgumentNullException.ThrowIfNull(source);
-		ArgumentNullException.ThrowIfNull(same);
 
 		// Rows that left the front (departures that are gone) are taken out first. Compared position by position
 		// they would shift every row behind them onto a different neighbour, and the whole list would be built

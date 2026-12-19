@@ -256,9 +256,9 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 	public TrackedJourneysViewModel(IJourneyTracker tracker, LegRunResolver runs, AppSettings settings, TrackingCallbackBridge bridge)
 	{
-		_tracker = tracker ?? throw new ArgumentNullException(nameof(tracker));
-		_runs = runs ?? throw new ArgumentNullException(nameof(runs));
-		_settings = settings ?? throw new ArgumentNullException(nameof(settings));
+		_tracker = tracker;
+		_runs = runs;
+		_settings = settings;
 		_bridge = bridge ?? throw new ArgumentNullException(nameof(bridge));
 		_localization = LocalizationService.Current;
 

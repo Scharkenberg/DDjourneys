@@ -27,9 +27,6 @@ public static class LegAlternatives
 	/// </summary>
 	public static Journey? Pick(Journey original, int index, bool previous, IEnumerable<Journey> candidates)
 	{
-		ArgumentNullException.ThrowIfNull(original);
-		ArgumentNullException.ThrowIfNull(candidates);
-
 		if (index < 0
 			|| index >= original.Legs.Count
 			|| PlannedDeparture(original.Legs[index]) is not { } start)
@@ -77,10 +74,6 @@ public static class LegAlternatives
 		bool previous,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(search);
-		ArgumentNullException.ThrowIfNull(query);
-		ArgumentNullException.ThrowIfNull(journey);
-
 		if (index < 0
 			|| index >= journey.Legs.Count
 			|| !journey.Legs[index].IsRide

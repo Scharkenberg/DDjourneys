@@ -26,8 +26,6 @@ public static class ExpertReport
 
 	public static IReadOnlyList<ExpertSection> Build(Journey journey)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-
 		ExpertStrings strings = LocalizationService.Current.CurrentStrings.Expert;
 
 		var sections = new List<ExpertSection> { Overview(journey, strings) };

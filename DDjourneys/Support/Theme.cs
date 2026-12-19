@@ -129,9 +129,6 @@ public static class Theme
 
 	public static void Initialize(Application app, AppSettings settings)
 	{
-		ArgumentNullException.ThrowIfNull(app);
-		ArgumentNullException.ThrowIfNull(settings);
-
 		_app = app;
 		_settings = settings;
 
@@ -295,8 +292,6 @@ public static class Theme
 	/// </summary>
 	public static void Track(VisualElement root)
 	{
-		ArgumentNullException.ThrowIfNull(root);
-
 		lock (Tracked)
 		{
 			Tracked.RemoveAll(item => !item.TryGetTarget(out VisualElement? live) || ReferenceEquals(live, root));
@@ -312,8 +307,6 @@ public static class Theme
 	/// </summary>
 	public static void Born(VisualElement root)
 	{
-		ArgumentNullException.ThrowIfNull(root);
-
 		if (!Stamps.TryGetValue(root, out _))
 		{
 			Stamps.Add(root, new StampBox(_version));
@@ -326,8 +319,6 @@ public static class Theme
 	/// </summary>
 	public static void Revalidate(VisualElement root)
 	{
-		ArgumentNullException.ThrowIfNull(root);
-
 		Track(root);
 
 		if (Stamps.TryGetValue(root, out StampBox? box) && box.Version == _version)

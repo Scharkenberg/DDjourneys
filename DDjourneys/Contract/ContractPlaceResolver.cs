@@ -27,8 +27,6 @@ public sealed class ContractPlaceResolver(LocationService locations, ProviderReg
 
 	internal async Task<ResolvedPlan> ResolveAsync(ContractRequest request, CancellationToken cancellationToken)
 	{
-		ArgumentNullException.ThrowIfNull(request);
-
 		Location? from = await ResolveAsync(request.From, "from", cancellationToken).ConfigureAwait(false);
 		Location? to = await ResolveAsync(request.To, "to", cancellationToken).ConfigureAwait(false);
 		Location? via = await ResolveAsync(request.Via, "via", cancellationToken).ConfigureAwait(false);

@@ -63,8 +63,6 @@ public static partial class ContractParser
 
 	public static ContractParseResult ParseUri(Uri uri)
 	{
-		ArgumentNullException.ThrowIfNull(uri);
-
 		if (uri.OriginalString.Length > ContractLimits.MaxUriLength)
 		{
 			return Fail(ContractErrorCode.Malformed, "The link is too long.");
@@ -149,8 +147,6 @@ public static partial class ContractParser
 	private static ContractParseResult Parse(IReadOnlyDictionary<string, string?> parameters,
 		List<string> warnings)
 	{
-		ArgumentNullException.ThrowIfNull(parameters);
-
 		if (parameters.Count > ContractLimits.MaxKeys)
 		{
 			return Fail(ContractErrorCode.Malformed, "Too many parameters.");

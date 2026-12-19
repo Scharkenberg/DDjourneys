@@ -18,9 +18,6 @@ public static class VehicleLayering
 	public static IReadOnlyList<LiveVehicle> Within(MapViewport viewport, IEnumerable<LiveVehicle> vehicles,
 		int cap = 250, TimeSpan maxAge = default, DateTimeOffset? now = null)
 	{
-		ArgumentNullException.ThrowIfNull(viewport);
-		ArgumentNullException.ThrowIfNull(vehicles);
-
 		DateTimeOffset at = now ?? DateTimeOffset.UtcNow;
 		TimeSpan age = maxAge == default ? TimeSpan.FromSeconds(90) : maxAge;
 

@@ -16,8 +16,6 @@ public static class PageTeardown
 {
 	public static bool IsLeavingForGood(NavigatedFromEventArgs args, Page? page = null)
 	{
-		ArgumentNullException.ThrowIfNull(args);
-
 		return args.NavigationType switch
 		{
 			NavigationType.Pop or NavigationType.PopToRoot or NavigationType.Remove => true,
@@ -29,8 +27,6 @@ public static class PageTeardown
 	/// <summary>Disposes the page's view model when the page has been left for good.</summary>
 	public static void DisposeIfLeft(NavigatedFromEventArgs args, Page page)
 	{
-		ArgumentNullException.ThrowIfNull(page);
-
 		if (IsLeavingForGood(args, page) && page.BindingContext is IDisposable disposable)
 		{
 			disposable.Dispose();

@@ -244,8 +244,6 @@ public sealed partial class MapView : ContentView
 	/// <summary>Shows the scene (replacing the previous one). Markers with the same id stay in place.</summary>
 	public Task ShowAsync(MapScene scene)
 	{
-		ArgumentNullException.ThrowIfNull(scene);
-
 		_scene = scene;
 
 		return PushSceneAsync();
@@ -274,10 +272,6 @@ public sealed partial class MapView : ContentView
 	/// </summary>
 	public Task SetLayerAsync(string id, MapScene layer)
 	{
-		ArgumentNullException.ThrowIfNull(id);
-
-		ArgumentNullException.ThrowIfNull(layer);
-
 		_layers[id] = layer;
 
 		return PushLayerAsync(id);
@@ -289,10 +283,6 @@ public sealed partial class MapView : ContentView
 	/// </summary>
 	public Task SetLayersAsync(string title, IReadOnlyList<MapLayerRow> rows)
 	{
-		ArgumentNullException.ThrowIfNull(title);
-
-		ArgumentNullException.ThrowIfNull(rows);
-
 		_layerRows = (title, rows);
 
 		// A node tree, not a reflected dictionary: the app serialises by source-generated metadata only.

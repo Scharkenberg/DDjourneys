@@ -165,7 +165,6 @@ internal static class SchutzengelLiveContent
 	/// <summary>Content for the service notification while journeys wait for their start.</summary>
 	public static LiveJourneyContent Waiting(WatchedJourney journey, TrackingStrings strings)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
 		ArgumentNullException.ThrowIfNull(strings);
 
 		return new LiveJourneyContent(
@@ -187,7 +186,6 @@ internal static class SchutzengelLiveContent
 	/// <summary>Content for a paused journey: it is not monitored; the surface offers to resume it.</summary>
 	public static LiveJourneyContent Paused(WatchedJourney journey, TrackingStrings strings)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
 		ArgumentNullException.ThrowIfNull(strings);
 
 		return new LiveJourneyContent(

@@ -13,9 +13,6 @@ public static class TrackTargets
 	/// <summary>The target for <paramref name="leg"/>, or null when it cannot be matched (no numeric line, no times).</summary>
 	public static TrackTarget? FromLeg(JourneyLeg leg, string line)
 	{
-		ArgumentNullException.ThrowIfNull(leg);
-		ArgumentNullException.ThrowIfNull(line);
-
 		CoursePoint[] stops =
 			[.. leg.Stops.Where(stop => Valid(stop.Station.Latitude, stop.Station.Longitude))
 				.Select(
@@ -40,8 +37,6 @@ public static class TrackTargets
 	/// <summary>The leg's geometry with the times of boarding and alighting spread over it by distance.</summary>
 	public static IReadOnlyList<CoursePoint> AlongPath(JourneyLeg leg)
 	{
-		ArgumentNullException.ThrowIfNull(leg);
-
 		(double Latitude, double Longitude)[] path =
 			[.. leg.Path.Where(point => Valid(point.Latitude, point.Longitude))];
 

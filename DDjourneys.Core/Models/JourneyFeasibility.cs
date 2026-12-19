@@ -31,8 +31,6 @@ public static class JourneyFeasibility
 {
 	public static JourneyBlock? Assess(Journey journey)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-
 		JourneyLeg? previousRide = null;
 		int previousRideIndex = -1;
 
@@ -91,8 +89,6 @@ public static class JourneyFeasibility
 	/// </summary>
 	public static bool IsEnsuredChange(Journey journey, int fromLegIndex, int toLegIndex)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-
 		foreach (JourneyTransfer transfer in journey.Transfers)
 		{
 			if (transfer.IsEnsured

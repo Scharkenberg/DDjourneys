@@ -51,9 +51,6 @@ internal static class WebViewDiagnostics
 	/// <summary>Called when a web view exists. Does nothing while logging is off.</summary>
 	public static void Attach(AWebView web, string name, Func<bool> isReady)
 	{
-		ArgumentNullException.ThrowIfNull(web);
-		ArgumentNullException.ThrowIfNull(isReady);
-
 		if (!DiagnosticLog.Enabled)
 		{
 			return;

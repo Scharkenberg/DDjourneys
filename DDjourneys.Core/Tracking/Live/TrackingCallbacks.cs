@@ -45,8 +45,6 @@ public sealed class TrackingCallbackBridge
 
 	public void Attach(ITrackingCallbacks target)
 	{
-		ArgumentNullException.ThrowIfNull(target);
-
 		_target = target;
 	}
 

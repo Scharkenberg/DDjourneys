@@ -37,16 +37,12 @@ public sealed class ContractReply
 	public static ContractReply Success(ContractRequest request,
 		IEnumerable<KeyValuePair<string, string>>? values = null)
 	{
-		ArgumentNullException.ThrowIfNull(request);
-
 		return new ContractReply(request.Command, request.Reference, true, null, null,
 			values?.ToList() ?? []);
 	}
 
 	public static ContractReply Failure(ContractFailure failure)
 	{
-		ArgumentNullException.ThrowIfNull(failure);
-
 		return new ContractReply(
 			failure.Command,
 			failure.Reference,
@@ -60,8 +56,6 @@ public sealed class ContractReply
 
 	public static ContractReply Failure(ContractRequest request, ContractErrorCode code, string message)
 	{
-		ArgumentNullException.ThrowIfNull(request);
-
 		return new ContractReply(request.Command, request.Reference, false, code, message, []);
 	}
 
@@ -105,8 +99,6 @@ public sealed class ContractReply
 	/// </summary>
 	public Uri? ToCallbackUri(ContractCallbacks callbacks, params string[] droppable)
 	{
-		ArgumentNullException.ThrowIfNull(callbacks);
-
 		Uri? target = IsSuccess ? callbacks.Success : callbacks.Error;
 
 		if (target is null)

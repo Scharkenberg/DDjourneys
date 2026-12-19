@@ -24,8 +24,6 @@ public static class RunCourse
 	public static IReadOnlyList<RunStop> Isolate(IReadOnlyList<RunStop> stops,
 		DateTimeOffset? scheduledAtStop)
 	{
-		ArgumentNullException.ThrowIfNull(stops);
-
 		return Locate(stops, scheduledAtStop) is { } found
 			? [.. stops.Skip(found.Start).Take(found.End - found.Start + 1)]
 			: stops;
@@ -38,8 +36,6 @@ public static class RunCourse
 	/// </summary>
 	public static (int Start, int End)? Locate(IReadOnlyList<RunStop> stops, DateTimeOffset? scheduledAtStop)
 	{
-		ArgumentNullException.ThrowIfNull(stops);
-
 		int anchor = -1;
 
 		for (int i = 0; i < stops.Count; i++)
@@ -147,8 +143,6 @@ public static class RunCourse
 	/// </summary>
 	public static int VehicleIndex(IReadOnlyList<RunStop> stops, DateTimeOffset now)
 	{
-		ArgumentNullException.ThrowIfNull(stops);
-
 		int index = -1;
 
 		for (int i = 0; i < stops.Count; i++)

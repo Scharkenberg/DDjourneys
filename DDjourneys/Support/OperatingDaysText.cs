@@ -13,8 +13,6 @@ public static class OperatingDaysText
 	/// </summary>
 	public static string? Describe(OperatingDays? days, ExtrasStrings strings, CultureInfo? culture = null)
 	{
-		ArgumentNullException.ThrowIfNull(strings);
-
 		if (days is null)
 		{
 			return null;
@@ -35,9 +33,6 @@ public static class OperatingDaysText
 	/// <summary>"Mon–Fri, Sun": runs of three or more consecutive days are joined, the rest are listed.</summary>
 	public static string Weekdays(IReadOnlyList<DayOfWeek> days, CultureInfo culture)
 	{
-		ArgumentNullException.ThrowIfNull(days);
-		ArgumentNullException.ThrowIfNull(culture);
-
 		static int Index(DayOfWeek day) => day == DayOfWeek.Sunday ? 7 : (int)day;
 
 		int[] ordered = [.. days.Select(Index).Distinct().Order()];

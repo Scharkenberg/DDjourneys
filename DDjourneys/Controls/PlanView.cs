@@ -110,8 +110,6 @@ public sealed partial class PlanView : ContentView
 	/// <summary>Shows a plan; the view takes ownership of <paramref name="tiles"/> (the previous plan is disposed).</summary>
 	public Task ShowAsync(IPlanTiles tiles)
 	{
-		ArgumentNullException.ThrowIfNull(tiles);
-
 		_hadPlan = true;
 
 		// A plan shown anew starts empty: its stops and marks are the page's to send again.
@@ -135,8 +133,6 @@ public sealed partial class PlanView : ContentView
 	/// </summary>
 	public Task SetStopsAsync(IReadOnlyList<PlanStop> stops, double tapScale)
 	{
-		ArgumentNullException.ThrowIfNull(stops);
-
 		_stops = stops;
 		_stopScale = tapScale;
 

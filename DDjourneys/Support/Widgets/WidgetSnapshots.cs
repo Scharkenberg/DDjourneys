@@ -13,9 +13,6 @@ public static class WidgetSnapshots
 {
 	public static WidgetRow ForDeparture(Departure departure, IUiStrings strings)
 	{
-		ArgumentNullException.ThrowIfNull(departure);
-		ArgumentNullException.ThrowIfNull(strings);
-
 		string? delay = Format.Delay(departure.Delay);
 
 		return new WidgetRow
@@ -38,9 +35,6 @@ public static class WidgetSnapshots
 
 	public static WidgetRow ForJourney(Journey journey, IUiStrings strings)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-		ArgumentNullException.ThrowIfNull(strings);
-
 		JourneyStrings text = strings.Journey;
 
 		JourneyLeg[] rides = [.. journey.Legs.Where(leg => leg.IsRide)];
@@ -97,10 +91,6 @@ public static class WidgetSnapshots
 	/// </summary>
 	public static string JourneyFacts(Journey journey, IReadOnlyList<JourneyLeg> rides, JourneyStrings text)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-		ArgumentNullException.ThrowIfNull(rides);
-		ArgumentNullException.ThrowIfNull(text);
-
 		string platform = rides.Count > 0 ? Platform(rides[0].From.Platform, rides[0].From.PlatformKind, text) : string.Empty;
 
 		string later = string.Join(" \u203a ", rides.Skip(1).Select(leg => leg.Line?.Name).Where(name => !string.IsNullOrWhiteSpace(name)));
@@ -115,9 +105,6 @@ public static class WidgetSnapshots
 
 	public static WidgetRow ForStop(NearbyStop stop, WidgetStrings strings)
 	{
-		ArgumentNullException.ThrowIfNull(stop);
-		ArgumentNullException.ThrowIfNull(strings);
-
 		return new WidgetRow
 		{
 			Chip = Meters(stop.DistanceMeters, strings),
@@ -128,9 +115,6 @@ public static class WidgetSnapshots
 
 	public static WidgetRow ForHeader(NearbyStop stop, WidgetStrings strings)
 	{
-		ArgumentNullException.ThrowIfNull(stop);
-		ArgumentNullException.ThrowIfNull(strings);
-
 		return new WidgetRow
 		{
 			Kind = WidgetRowKind.Header,

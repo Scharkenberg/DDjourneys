@@ -18,8 +18,6 @@ public static class WindowPlacement
 
 	public static void Attach(Window window)
 	{
-		ArgumentNullException.ThrowIfNull(window);
-
 		if (DeviceInfo.Idiom != DeviceIdiom.Desktop)
 		{
 			return;

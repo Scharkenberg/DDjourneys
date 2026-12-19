@@ -96,7 +96,6 @@ public static class WatchedLineStatus
 	public static void Adopt(string providerId, DisruptionReport report)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(providerId);
-		ArgumentNullException.ThrowIfNull(report);
 
 		try
 		{
@@ -129,8 +128,6 @@ public static class WatchedLineStatus
 	public static async Task RefreshAsync(NetworkService network, string providerId,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(network);
-
 		if (!Due(providerId))
 		{
 			return;

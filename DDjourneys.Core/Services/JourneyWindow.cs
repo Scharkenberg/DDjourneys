@@ -29,8 +29,6 @@ public static class JourneyWindow
 	/// <summary>Planned start: first planned departure, including a walk before the first vehicle.</summary>
 	public static DateTimeOffset? PlannedStart(Journey journey)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-
 		if (journey.Legs.Count == 0)
 		{
 			return null;
@@ -44,8 +42,6 @@ public static class JourneyWindow
 	/// <summary>Planned end: last planned arrival, including a walk after the last vehicle.</summary>
 	public static DateTimeOffset? PlannedEnd(Journey journey)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-
 		if (journey.Legs.Count == 0)
 		{
 			return null;
@@ -88,10 +84,6 @@ public static class JourneyWindow
 		int wanted,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(search);
-		ArgumentNullException.ThrowIfNull(query);
-		ArgumentNullException.ThrowIfNull(first);
-
 		wanted = Math.Max(1, wanted);
 
 		List<Journey> all = Distinct(first);
@@ -123,10 +115,6 @@ public static class JourneyWindow
 		int wanted,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(search);
-		ArgumentNullException.ThrowIfNull(query);
-		ArgumentNullException.ThrowIfNull(shown);
-
 		wanted = Math.Max(1, wanted);
 
 		List<Journey> ordered = Order(shown, query.SearchMode);
@@ -208,9 +196,6 @@ public static class JourneyWindow
 	public static List<Journey> Beyond(IReadOnlyList<Journey> shown, IEnumerable<Journey> candidates,
 		JourneySearchMode mode, bool previous)
 	{
-		ArgumentNullException.ThrowIfNull(shown);
-		ArgumentNullException.ThrowIfNull(candidates);
-
 		List<Journey> ordered = Order(shown, mode);
 
 		DateTimeOffset? boundary =

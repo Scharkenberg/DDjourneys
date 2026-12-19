@@ -19,8 +19,6 @@ internal static class TabBars
 {
 	public static void Watch(ComponentActivity activity)
 	{
-		ArgumentNullException.ThrowIfNull(activity);
-
 		void Follow(object? sender, EventArgs e) => Apply(activity);
 
 		// MAUI resets the pill to Material's colorSecondaryContainer (the lavender of the default theme) on every

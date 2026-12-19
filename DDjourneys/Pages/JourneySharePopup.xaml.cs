@@ -19,8 +19,6 @@ public partial class JourneySharePopup : ContentView
 
 	public JourneySharePopup(Page hostPage, string textChoice, string imageChoice, string calendarChoice)
 	{
-		ArgumentNullException.ThrowIfNull(hostPage);
-
 		_hostPage = hostPage;
 		_textChoice = textChoice;
 		_imageChoice = imageChoice;

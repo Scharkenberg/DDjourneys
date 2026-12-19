@@ -19,9 +19,6 @@ internal static class SchutzengelRawDataTranslator
 {
 	public static JsonObject Translate(VvoRoute route, Journey journey, string? sessionId, VvoStatus? status)
 	{
-		ArgumentNullException.ThrowIfNull(route);
-		ArgumentNullException.ThrowIfNull(journey);
-
 		var movementParts =
 			new List<
 				(int RawIndex, VvoPartialRoute Route, JourneyLeg Leg, int LegIndex)>();

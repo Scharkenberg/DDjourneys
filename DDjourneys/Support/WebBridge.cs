@@ -37,8 +37,6 @@ public static class WebBridge
 	public static async Task CallAsync(HybridWebView web, string function, string command, string? json,
 		string log)
 	{
-		ArgumentNullException.ThrowIfNull(web);
-
 		try
 		{
 			await MainThread.InvokeOnMainThreadAsync(
@@ -55,9 +53,6 @@ public static class WebBridge
 	public static async Task CallAsync(HybridWebView web, string function, string command, string argument,
 		string? json, string log)
 	{
-		ArgumentNullException.ThrowIfNull(web);
-		ArgumentNullException.ThrowIfNull(argument);
-
 		try
 		{
 			await MainThread.InvokeOnMainThreadAsync(
@@ -76,8 +71,6 @@ public static class WebBridge
 	/// </summary>
 	public static void PaintBackground(HybridWebView web)
 	{
-		ArgumentNullException.ThrowIfNull(web);
-
 		try
 		{
 			Color background = Theme.ColorOf("Bg", Colors.White);

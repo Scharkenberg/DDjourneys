@@ -28,8 +28,6 @@ public sealed class VvoNetworkProvider :
 
 	public VvoNetworkProvider(VvoApiClient apiClient)
 	{
-		ArgumentNullException.ThrowIfNull(apiClient);
-
 		_apiClient = apiClient;
 	}
 
@@ -40,8 +38,6 @@ public sealed class VvoNetworkProvider :
 	public async Task<DepartureBoard> GetDeparturesAsync(DepartureQuery query,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(query);
-
 		if (string.IsNullOrWhiteSpace(query.Stop.Id))
 		{
 			return DepartureBoard.Empty;
@@ -162,8 +158,6 @@ public sealed class VvoNetworkProvider :
 	private async Task<VvoRunResponse?> GetRunResponseAsync(Departure departure, int timeoutSeconds,
 		CancellationToken cancellationToken)
 	{
-		ArgumentNullException.ThrowIfNull(departure);
-
 		if (string.IsNullOrWhiteSpace(departure.StopId))
 		{
 			return null;
@@ -267,8 +261,6 @@ public sealed class VvoNetworkProvider :
 	public async Task<IReadOnlyList<StopLine>> GetStopLinesAsync(Location stop,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(stop);
-
 		if (string.IsNullOrWhiteSpace(stop.Id))
 		{
 			return [];

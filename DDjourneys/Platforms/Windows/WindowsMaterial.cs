@@ -88,8 +88,6 @@ internal static class WindowsMaterial
 	/// <summary>Tracks a MAUI window and gives it the material (and again whenever theme or material change).</summary>
 	public static void Attach(Window window)
 	{
-		ArgumentNullException.ThrowIfNull(window);
-
 		lock (Gate)
 		{
 			if (Tracked.Any(item => item.TryGetTarget(out Window? known) && ReferenceEquals(known, window)))

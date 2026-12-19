@@ -28,8 +28,6 @@ public static class VvoJourneyMapper
 	public static IReadOnlyList<Journey> Map(VvoTripResponse response, Location? origin = null,
 		Location? destination = null, DateTimeOffset? requested = null, bool arrival = false)
 	{
-		ArgumentNullException.ThrowIfNull(response);
-
 		Station? originStation = VvoStopMapper.ToStation(origin);
 		Station? destinationStation = VvoStopMapper.ToStation(destination);
 

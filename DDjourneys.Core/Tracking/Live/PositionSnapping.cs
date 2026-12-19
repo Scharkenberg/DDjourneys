@@ -20,8 +20,6 @@ public static class PositionSnapping
 	public static (double Latitude, double Longitude)? Snap(double latitude, double longitude,
 		IReadOnlyList<(double Latitude, double Longitude)> path)
 	{
-		ArgumentNullException.ThrowIfNull(path);
-
 		if (path.Count < 2)
 		{
 			return null;

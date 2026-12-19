@@ -30,8 +30,6 @@ public sealed partial class LiveVehicleLayer : IDisposable
 
 	public LiveVehicleLayer(VehicleStreamHub hub)
 	{
-		ArgumentNullException.ThrowIfNull(hub);
-
 		_hub = hub;
 	}
 

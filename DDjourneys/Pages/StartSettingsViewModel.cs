@@ -13,8 +13,6 @@ public sealed partial class StartSettingsViewModel : DisposableViewModel
 
 	public StartSettingsViewModel(AppSettings settings)
 	{
-		ArgumentNullException.ThrowIfNull(settings);
-
 		_settings = settings;
 		_localization = LocalizationService.Current;
 
@@ -69,8 +67,6 @@ public sealed partial class StartSettingsViewModel : DisposableViewModel
 	/// <summary>The chosen place comes back from the place search.</summary>
 	public void SetPlace(Location place)
 	{
-		ArgumentNullException.ThrowIfNull(place);
-
 		_settings.StartFromPlace = place;
 		_settings.StartFrom = StartFromKind.Place;
 

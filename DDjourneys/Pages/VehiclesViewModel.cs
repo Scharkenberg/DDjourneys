@@ -20,8 +20,6 @@ public sealed partial class VehicleRow : ObservableObject
 
 	public VehicleRow(LiveVehicle vehicle)
 	{
-		ArgumentNullException.ThrowIfNull(vehicle);
-
 		Vehicle = vehicle;
 		Key = vehicle.Key;
 	}
@@ -84,8 +82,6 @@ public sealed partial class VehicleRow : ObservableObject
 
 	public void Update(LiveVehicle vehicle)
 	{
-		ArgumentNullException.ThrowIfNull(vehicle);
-
 		if (vehicle.Time < Vehicle.Time)
 		{
 			return;
@@ -199,11 +195,6 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	public VehiclesViewModel(VehicleStreamHub hub, ProviderRegistry providers, LocationService locations,
 		LineCourseService lineCourses)
 	{
-		ArgumentNullException.ThrowIfNull(hub);
-		ArgumentNullException.ThrowIfNull(providers);
-		ArgumentNullException.ThrowIfNull(locations);
-		ArgumentNullException.ThrowIfNull(lineCourses);
-
 		_hub = hub;
 		_localization = LocalizationService.Current;
 		_locations = locations;

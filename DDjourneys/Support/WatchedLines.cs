@@ -94,7 +94,6 @@ public static class WatchedLines
 	public static async Task<WatchedLineCheckResult> CheckAsync(NetworkService network, string providerId,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(network);
 		ArgumentException.ThrowIfNullOrWhiteSpace(providerId);
 
 		IReadOnlyList<string> watchSet = LineDisruptions.WatchSet(Load(), providerId, []);
@@ -131,8 +130,6 @@ public static class WatchedLines
 	public static async Task<IReadOnlyList<LineDisruptionChange>?> CheckTrackedAsync(NetworkService network,
 		string providerId, IReadOnlyList<string> rideLines, CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(network);
-		ArgumentNullException.ThrowIfNull(rideLines);
 		ArgumentException.ThrowIfNullOrWhiteSpace(providerId);
 
 		IReadOnlyList<string> watchSet = LineDisruptions.WatchSet([], providerId, rideLines);

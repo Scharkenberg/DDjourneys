@@ -17,8 +17,6 @@ public sealed class DepartureService
 	public DepartureService(IEnumerable<IDepartureProvider> providers, ProviderRegistry? registry = null,
 		LineIndex? lineIndex = null)
 	{
-		ArgumentNullException.ThrowIfNull(providers);
-
 		_providers = providers;
 		_registry = registry;
 		_lineIndex = lineIndex;

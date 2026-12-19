@@ -32,8 +32,6 @@ public static class Material
 
 	public static void Initialize(AppSettings settings)
 	{
-		ArgumentNullException.ThrowIfNull(settings);
-
 		_settings = settings;
 		Id = MaterialProfile.NormalizeMaterial(settings.WindowMaterial);
 		Surfaces = MaterialProfile.NormalizeCoverage(settings.MaterialSurfaces);

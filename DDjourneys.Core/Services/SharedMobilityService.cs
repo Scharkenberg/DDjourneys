@@ -48,8 +48,6 @@ public sealed class SharedMobilityService
 
 	public SharedMobilityService(GbfsClient client)
 	{
-		ArgumentNullException.ThrowIfNull(client);
-
 		_client = client;
 	}
 

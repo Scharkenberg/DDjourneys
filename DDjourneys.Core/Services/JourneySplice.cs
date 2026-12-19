@@ -14,16 +14,12 @@ public sealed record JourneySegment(IReadOnlyList<JourneyLeg> Legs, IReadOnlyLis
 	/// <summary>The whole of a journey as one run.</summary>
 	public static JourneySegment Of(Journey journey)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-
 		return new(journey.Legs, journey.Transfers);
 	}
 
 	/// <summary>One leg and nothing else.</summary>
 	public static JourneySegment Of(JourneyLeg leg)
 	{
-		ArgumentNullException.ThrowIfNull(leg);
-
 		return new([leg], []);
 	}
 }
@@ -42,8 +38,6 @@ public static class JourneySplice
 	/// </summary>
 	public static JourneySegment Slice(Journey journey, int from, int to)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-
 		from = Math.Clamp(from, 0, journey.Legs.Count);
 		to = Math.Clamp(to, from, journey.Legs.Count);
 
@@ -83,9 +77,6 @@ public static class JourneySplice
 		bool keepFares = false, IReadOnlyList<string>? notices = null, Station? origin = null,
 		Station? destination = null, IReadOnlyList<Journey>? parts = null)
 	{
-		ArgumentNullException.ThrowIfNull(template);
-		ArgumentNullException.ThrowIfNull(segments);
-
 		List<JourneyLeg> legs = [];
 		List<JourneyTransfer> transfers = [];
 

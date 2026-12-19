@@ -49,17 +49,11 @@ public sealed partial class ResultsViewModel :
 	public ResultsViewModel(JourneyService journeys, AppSettings settings, PlaceStore places,
 		IJourneyTracker tracker, ProviderRegistry providers)
 	{
-		ArgumentNullException.ThrowIfNull(journeys);
-
-		ArgumentNullException.ThrowIfNull(places);
-
-		ArgumentNullException.ThrowIfNull(settings);
-
 		_journeys = journeys;
 		_settings = settings;
 		_localization = LocalizationService.Current;
-		_tracker = tracker ?? throw new ArgumentNullException(nameof(tracker));
-		_providers = providers ?? throw new ArgumentNullException(nameof(providers));
+		_tracker = tracker;
+		_providers = providers;
 
 		Bookmark = new RouteBookmark(places, () => _query is { } asked ? (asked.From, asked.To) : null,
 			message => ShowError?.Invoke(message) ?? Task.CompletedTask, hideWhenUnavailable: true);

@@ -20,8 +20,6 @@ public sealed class VvoLocationProvider : ILocationProvider, IProviderDescriptor
 
 	public VvoLocationProvider(VvoApiClient apiClient)
 	{
-		ArgumentNullException.ThrowIfNull(apiClient);
-
 		_apiClient = apiClient;
 	}
 
@@ -149,8 +147,6 @@ public sealed class VvoLocationProvider : ILocationProvider, IProviderDescriptor
 	/// </summary>
 	public static Location Map(VvoPoint point)
 	{
-		ArgumentNullException.ThrowIfNull(point);
-
 		bool hasCoordinates = VvoCoordinateConverter.TryFromPointFields(point.Coordinate1, point.Coordinate2,
 			out (double Latitude, double Longitude) coordinates);
 

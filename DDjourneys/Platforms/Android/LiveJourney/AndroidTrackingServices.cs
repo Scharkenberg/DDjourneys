@@ -16,8 +16,6 @@ internal sealed class AndroidLiveJourneySurface : ILiveJourneySurface
 
 	public void ShowAlert(JourneyAlert alert)
 	{
-		ArgumentNullException.ThrowIfNull(alert);
-
 		LiveJourneyNotification.ShowAlert(alert.PlanId, alert.Kind, alert.Title, alert.Text, alert.Gentle);
 	}
 

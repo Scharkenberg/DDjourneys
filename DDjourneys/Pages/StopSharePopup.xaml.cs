@@ -22,8 +22,6 @@ public partial class StopSharePopup : ContentView
 
 	private StopSharePopup(Location stop)
 	{
-		ArgumentNullException.ThrowIfNull(stop);
-
 		_share = StopShare.For(stop);
 		_text = StopShareText.Build(_share, LocalizationService.Current.CurrentStrings);
 

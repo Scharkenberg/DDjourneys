@@ -388,8 +388,6 @@ public static class TimelineRowFactory
 
 	public static IReadOnlyList<TimelineRow> Build(Journey journey, TimelineOptions? options = null)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-
 		options ??= new TimelineOptions();
 
 		IReadOnlyList<TimelineItem> items = TimelineBuilder.Build(journey);

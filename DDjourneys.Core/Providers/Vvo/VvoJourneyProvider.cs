@@ -25,8 +25,6 @@ public sealed partial class VvoJourneyProvider :
 
 	public VvoJourneyProvider(VvoApiClient apiClient)
 	{
-		ArgumentNullException.ThrowIfNull(apiClient);
-
 		_apiClient = apiClient;
 	}
 
@@ -34,8 +32,6 @@ public sealed partial class VvoJourneyProvider :
 	public async Task<JourneyResult> SearchAsync(JourneyQuery query,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(query);
-
 		if (CheckEndpoints(query.From, query.To, query.Via) is { } unsuitable)
 		{
 			return unsuitable;
@@ -132,8 +128,6 @@ public sealed partial class VvoJourneyProvider :
 		(VvoRoute Route, string? SessionId, VvoStatus? Status)?>
 		GetSchutzengelConnectionAsync(Journey target, CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(target);
-
 		if (string.IsNullOrWhiteSpace(target.From.Id))
 		{
 			return null;
@@ -264,10 +258,6 @@ public sealed partial class VvoJourneyProvider :
 	private async Task<JourneyResult> GetAdjacentAsync(JourneyQuery query, Journey currentJourney,
 		bool previous, int count, CancellationToken cancellationToken)
 	{
-		ArgumentNullException.ThrowIfNull(query);
-
-		ArgumentNullException.ThrowIfNull(currentJourney);
-
 		if (CheckEndpoints(query.From, query.To,
 			query.Via is { IsStation: false } ? null : query.Via) is { } unsuitable)
 		{
@@ -317,9 +307,6 @@ public sealed partial class VvoJourneyProvider :
 	public async Task<JourneyResult> GetLegAlternativeAsync(JourneyQuery query, Journey journey, int legIndex,
 		bool previous, CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(query);
-		ArgumentNullException.ThrowIfNull(journey);
-
 		if (CheckEndpoints(query.From, query.To, query.Via) is { } unsuitable)
 		{
 			return unsuitable;
@@ -361,9 +348,6 @@ public sealed partial class VvoJourneyProvider :
 	/// <inheritdoc />
 	public Uri? GetJourneyDocumentUri(JourneyQuery query, Journey journey)
 	{
-		ArgumentNullException.ThrowIfNull(query);
-		ArgumentNullException.ThrowIfNull(journey);
-
 		if (CheckEndpoints(
 			query.From,
 			query.To,
@@ -388,9 +372,6 @@ public sealed partial class VvoJourneyProvider :
 	public async Task<JourneyDocument?> GetJourneyDocumentAsync(JourneyQuery query, Journey journey,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(query);
-		ArgumentNullException.ThrowIfNull(journey);
-
 		DiagnosticLog.Write(
 			$"[VVO PDF] journey Id={journey.Id} SessionId={journey.Context} provider={journey.ProviderId} " +
 			$"from={query.From.Id} to={query.To.Id} via={query.Via?.Id} time={query.DateTime:O} arrival={query.SearchMode == JourneySearchMode.Arrival}");

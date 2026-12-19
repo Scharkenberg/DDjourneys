@@ -10,8 +10,6 @@ public static class FareChoice
 	/// </summary>
 	public static JourneyFare? Preferred(IEnumerable<JourneyFare> fares, PassengerCategory passenger)
 	{
-		ArgumentNullException.ThrowIfNull(fares);
-
 		JourneyFare[] priced = [.. fares.Where(fare => fare.Price is not null)];
 
 		static bool For(JourneyFare fare, PassengerCategory who) => fare.Passengers.Contains(who);

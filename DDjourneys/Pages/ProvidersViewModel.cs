@@ -104,8 +104,6 @@ public sealed partial class ProvidersViewModel : DisposableViewModel
 
 	public ProvidersViewModel(ProviderRegistry registry)
 	{
-		ArgumentNullException.ThrowIfNull(registry);
-
 		_registry = registry;
 		_localization = LocalizationService.Current;
 

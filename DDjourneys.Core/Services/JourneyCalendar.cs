@@ -19,8 +19,6 @@ public static class JourneyCalendar
 	public static string? Build(Journey journey, string summary, string description, int reminderMinutes,
 		DateTimeOffset stamp)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-
 		if (journey.Departure is not { } start || journey.Arrival is not { } end || end <= start)
 		{
 			return null;

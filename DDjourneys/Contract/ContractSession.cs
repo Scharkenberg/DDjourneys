@@ -53,8 +53,6 @@ public sealed class ContractSession(ContractResponder responder)
 
 	public void Begin(ContractRequest request)
 	{
-		ArgumentNullException.ThrowIfNull(request);
-
 		lock (_gate)
 		{
 			_request = request;
@@ -83,8 +81,6 @@ public sealed class ContractSession(ContractResponder responder)
 	/// <summary>Sends <paramref name="journey"/> to the caller's <c>x-success</c> and ends the pick on success.</summary>
 	public async Task<HandOffResult> HandOffAsync(Journey journey)
 	{
-		ArgumentNullException.ThrowIfNull(journey);
-
 		if (Active is not { } request)
 		{
 			return HandOffResult.Expired;
