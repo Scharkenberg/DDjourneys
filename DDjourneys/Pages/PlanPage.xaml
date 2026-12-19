@@ -74,6 +74,7 @@
 							<controls:StopNameView
 								x:Name="FromStop"
 								Muted="{Binding NoFrom}"
+								ReservePlace="True"
 								SingleLine="True"
 								Place="{Binding FromPlace}"
 								Stop="{Binding FromName}" />
@@ -126,6 +127,7 @@
 							<controls:StopNameView
 								x:Name="ToStop"
 								Muted="{Binding NoTo}"
+								ReservePlace="True"
 								SingleLine="True"
 								Place="{Binding ToPlace}"
 								Stop="{Binding ToName}" />
@@ -223,6 +225,7 @@
 
 						<controls:StopNameView
 							x:Name="ViaStop"
+							ReservePlace="True"
 							Place="{Binding ViaPlace}"
 							SingleLine="True"
 							Stop="{Binding ViaName}" />

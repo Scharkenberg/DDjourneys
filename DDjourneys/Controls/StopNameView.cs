@@ -119,6 +119,21 @@ public sealed partial class StopNameView : ContentView
 		}
 	}
 
+	/// <summary>
+	/// The city line keeps its height when there is no city (a planner row must not grow when a place is picked and
+	/// shrink when it is cleared: everything below it jumped). Set from XAML.
+	/// </summary>
+	public bool ReservePlace
+	{
+		get;
+		set
+		{
+			field = value;
+			_text = null;
+			Refresh();
+		}
+	}
+
 	/// <summary>The stop's name.</summary>
 	public string Stop { get => (string)GetValue(StopProperty); set => SetValue(StopProperty, value); }
 
@@ -239,7 +254,7 @@ public sealed partial class StopNameView : ContentView
 			_name.FormattedText = text;
 		}
 
-		_place.Text = city;
-		_place.IsVisible = city is not null;
+		_place.Text = city ?? (ReservePlace ? " " : null);
+		_place.IsVisible = city is not null || ReservePlace;
 	}
 }

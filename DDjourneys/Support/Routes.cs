@@ -9,6 +9,7 @@ public static class Routes
 	public const string PlaceSearch = "placesearch";
 	public const string TargetIsFrom = "TargetIsFrom";
 	public const string SelectedPlace = "SelectedPlace";
+	public const string UseLocation = "UseLocation";
 	public const string Query = "Query";
 	public const string JourneyData = "JourneyData";
 	public const string Results = "results";
@@ -123,6 +124,9 @@ public static class Routes
 	/// <summary>The answer of a place search or pick map: the chosen place, back to the page that asked.</summary>
 	public static ShellNavigationQueryParameters Answer(Location place, bool isFrom, string? target) =>
 		new() { [SelectedPlace] = place, [TargetIsFrom] = isFrom, [Target] = target ?? string.Empty };
+
+	/// <summary>The journey start search's answer "my location": the planner locates (<see cref="UseLocation"/>).</summary>
+	public static ShellNavigationQueryParameters AnswerLocation() => new() { [UseLocation] = true };
 
 	/// <summary>The place a place search or pick map answered for this purpose; null for none or another purpose.</summary>
 	public static Location? Picked(IDictionary<string, object> query, string target) =>

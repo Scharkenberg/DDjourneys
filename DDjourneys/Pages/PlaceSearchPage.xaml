@@ -5,7 +5,8 @@
 	xmlns:local="clr-namespace:DDjourneys.Pages"
 	xmlns:localization="clr-namespace:DDjourneys.Localization"
 	Title="{Binding PageTitle}"
-	x:DataType="local:PlaceSearchViewModel">
+	x:DataType="local:PlaceSearchViewModel"
+	Shell.NavBarIsVisible="False">
 
 	<ContentPage.Resources>
 		<DataTemplate x:Key="PlaceRow" x:DataType="local:PlaceRow">
@@ -32,14 +33,29 @@
 		</DataTemplate>
 	</ContentPage.Resources>
 
+	<!--  The planner's frame (no title bar, its own header row): the field lands where the planner's From card was  -->
 	<Grid
 		Padding="{DynamicResource PadPage}"
-		RowDefinitions="Auto,*"
+		RowDefinitions="Auto,Auto,*"
 		RowSpacing="{DynamicResource SpaceM}">
+
+		<Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceS}">
+			<controls:IconButton
+				Clicked="BackClicked"
+				Glyph="ArrowLeft"
+				SemanticProperties.Description="{localization:Tr Common.Back}" />
+			<Label
+				Grid.Column="1"
+				LineBreakMode="TailTruncation"
+				SemanticProperties.HeadingLevel="Level1"
+				StyleClass="Headline"
+				Text="{Binding PageTitle}"
+				VerticalOptions="Center" />
+		</Grid>
 
 		<!--  The field carries its own frame: the platform underline is gone on purpose  -->
 		<Border
-			Grid.Row="0"
+			Grid.Row="1"
 			Padding="10,0"
 			StyleClass="Card">
 
@@ -72,8 +88,36 @@
 			</Grid>
 		</Border>
 
-		<ScrollView Grid.Row="1">
+		<ScrollView Grid.Row="2">
 			<VerticalStackLayout Spacing="{DynamicResource SpaceM}">
+
+				<!--  The journey start may be the device position: the planner locates it behind the next step  -->
+				<Border
+					Padding="0"
+					IsVisible="{Binding ShowLocation}"
+					StyleClass="Card">
+					<Grid
+						support:Dense.MinHeight="{StaticResource HitRow}"
+						support:Dense.Padding="12,8"
+						support:Motion.Feedback="True"
+						ColumnDefinitions="Auto,*"
+						ColumnSpacing="{DynamicResource SpaceM}">
+						<controls:Icon
+							Glyph="Locate"
+							VerticalOptions="Center"
+							Color="{DynamicResource Accent}" />
+						<VerticalStackLayout
+							Grid.Column="1"
+							Spacing="2"
+							VerticalOptions="Center">
+							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.StartFromLocation}" />
+							<Label StyleClass="Caption" Text="{localization:Tr Settings.StartFromLocationDescription}" />
+						</VerticalStackLayout>
+						<Grid.GestureRecognizers>
+							<TapGestureRecognizer Tapped="LocationTapped" />
+						</Grid.GestureRecognizers>
+					</Grid>
+				</Border>
 
 				<controls:StatusBlock
 					Margin="0,16,0,0"

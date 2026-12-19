@@ -53,7 +53,7 @@ public partial class PlanPage : PanePage, IQueryAttributable
 		{
 			_startHandled = true;
 
-			// Input mode opens straight onto the destination search: the planner stays invisible (no entrance,
+			// Input mode opens straight onto the start search: the planner stays invisible (no entrance,
 			// content transparent) until the passenger comes back to it, so it never flashes up first.
 			if (WantsInputMode())
 			{
@@ -179,6 +179,14 @@ public partial class PlanPage : PanePage, IQueryAttributable
 		if (Routes.Picked(query, Routes.TargetHome) is { } home)
 		{
 			_vm.SetHome(home);
+
+			return;
+		}
+
+		if (query.TryGetValue(Routes.UseLocation, out object? useLocation) && useLocation is true)
+		{
+			// Next loop pass, like a picked place: the search page is still closing.
+			Dispatcher.Dispatch(() => _ = _vm.StartFromPositionAsync());
 
 			return;
 		}

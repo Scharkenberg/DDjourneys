@@ -131,12 +131,17 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 
 		SelectLineCommand = new AsyncCommand<LineRow>(SelectLineAsync);
 
+		UseLocationCommand = new AsyncCommand(UseLocationAsync);
+
 		LoadRecents();
 
 		SetMessage(Recents.Count == 0 ? MessageKind.Hint : MessageKind.None);
 	}
 
 	public AsyncCommand<Location> SelectPlaceCommand { get; }
+
+	/// <summary>"My location" as the journey start: the planner locates (<see cref="Routes.AnswerLocation"/>).</summary>
+	public AsyncCommand UseLocationCommand { get; }
 
 	/// <summary>Shows the course of the whole line on the map (both directions when they can be told apart).</summary>
 	public AsyncCommand<LineRow> SelectLineCommand { get; }
@@ -169,6 +174,9 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 	public bool HasLines => Lines.Count > 0;
 	public bool ShowRecents => Query.Trim().Length == 0 && Recents.Count > 0;
 
+	/// <summary>The journey start search offers the device position above everything else.</summary>
+	public bool ShowLocation => _target is null && _targetIsFrom && Query.Trim().Length == 0;
+
 	public void ApplyQueryAttributes(IDictionary<string, object> query)
 	{
 		if (query.TryGetValue(Routes.TargetIsFrom, out object? value) && value is bool isFrom)
@@ -178,7 +186,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 
 		_target = query.TryGetValue(Routes.Target, out object? target) && target is string name ? name : null;
 
-		OnPropertyChanged(nameof(PageTitle));
+		Notify(nameof(PageTitle), nameof(ShowLocation));
 	}
 
 	/// <summary>What the search is for, said in the title: the start or the destination of a journey, else the plain title.</summary>
@@ -550,6 +558,23 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 		}
 	}
 
+	private async Task UseLocationAsync()
+	{
+		if (_isNavigating) return;
+
+		_isNavigating = true;
+
+		try
+		{
+			await Shell.Current.GoToAsync("..", Routes.AnswerLocation());
+		}
+		catch (Exception ex) { DiagnosticLog.Write($"Returning \"my location\" failed:\n{ex}"); }
+		finally
+		{
+			_isNavigating = false;
+		}
+	}
+
 	private void RefreshLanguage()
 	{
 		ApplyLocalizedMessage();
@@ -579,6 +604,6 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 
 	private void RefreshState()
 	{
-		Notify(nameof(HasResults), nameof(ShowRecents));
+		Notify(nameof(HasResults), nameof(ShowRecents), nameof(ShowLocation));
 	}
 }

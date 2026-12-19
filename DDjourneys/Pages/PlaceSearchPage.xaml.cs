@@ -79,6 +79,31 @@ public partial class PlaceSearchPage : ContentPage
 		}
 	}
 
+	/// <summary>"My location" as the journey start.</summary>
+	private void LocationTapped(object? sender, TappedEventArgs e)
+	{
+		HideKeyboard();
+
+		if (sender is VisualElement row)
+		{
+			_ = Motion.TapAsync(row);
+		}
+
+		_vm.UseLocationCommand.Execute(null);
+	}
+
+	/// <summary>The header's back arrow (the page has no title bar: it keeps the planner's frame).</summary>
+	private async void BackClicked(object? sender, EventArgs e)
+	{
+		HideKeyboard();
+
+		try
+		{
+			await Shell.Current.GoToAsync("..");
+		}
+		catch (Exception ex) { DiagnosticLog.Write($"Back failed: {ex.Message}"); }
+	}
+
 	/// <summary>A line row of the line search: shows the course of the whole line (the page stays under the map).</summary>
 	private void LineTapped(object? sender, TappedEventArgs e)
 	{

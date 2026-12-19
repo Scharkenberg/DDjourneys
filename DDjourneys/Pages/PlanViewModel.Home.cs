@@ -103,11 +103,8 @@ public sealed partial class PlanViewModel
 	}
 
 	/// <summary>
-	/// The input mode (a setting): the search for the destination opens AT ONCE, ready for typing, and the start
-	/// is filled in behind it - the place chosen in the settings immediately, the device position whenever it
-	/// arrives (the planner's start row shows that it is locating). Nothing waits for the position, and a position
-	/// that cannot be had (no permission, no fix, no stop) leaves the start empty without a dialog: the passenger
-	/// is typing, not looking at the planner. A start the passenger set meanwhile is never overwritten.
+	/// The input mode (a setting): the start search opens AT ONCE, every time - nothing is assumed (the device position
+	/// is one row of that search, home, favourites and recents the others); the destination search follows the choice.
 	/// </summary>
 	public async Task StartInputModeAsync()
 	{
@@ -115,33 +112,42 @@ public sealed partial class PlanViewModel
 		{
 			if (OpenPlaceSearch is null) return;
 
-			if (_settings.StartFrom == StartFromKind.Place && _settings.StartFromPlace is { } chosen)
-			{
-				From = chosen;
-				await OpenPlaceSearch(false);
-
-				return;
-			}
-
-			// The position can only fill the start when the app may ask for it without a prompt; otherwise the start
-			// is asked for FIRST (the passenger would otherwise type the start into the destination search), and
-			// the destination search follows the choice.
-			if (await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>() == PermissionStatus.Granted)
-			{
-				_inputLocate = FillStartFromPositionAsync();
-				_inputStep = InputStep.Destination;
-				await OpenPlaceSearch(false);
-			}
-			else
-			{
-				_inputStep = InputStep.Start;
-				await OpenPlaceSearch(true);
-			}
+			_inputStep = InputStep.Start;
+			await OpenPlaceSearch(true);
 		}
 		catch (Exception ex)
 		{
 			_inputStep = InputStep.None;
 			DiagnosticLog.Write($"Input mode failed: {ex}");
+		}
+	}
+
+	/// <summary>
+	/// "My location" chosen in the start search. In input mode the destination search opens at once and the position
+	/// fills the start behind it (no wait, no dialog; when it finds nothing, the start search follows the destination).
+	/// Otherwise the planner locates like its own locate button.
+	/// </summary>
+	public async Task StartFromPositionAsync()
+	{
+		try
+		{
+			if (_inputStep == InputStep.Start && To is null && OpenPlaceSearch is { } open)
+			{
+				From = null;
+				_inputStep = InputStep.Destination;
+				_inputLocate = FillStartFromPositionAsync();
+				await open(false);
+
+				return;
+			}
+
+			_inputStep = InputStep.None;
+			await UseLocationAsync(true);
+		}
+		catch (Exception ex)
+		{
+			_inputStep = InputStep.None;
+			DiagnosticLog.Write($"Start from the position failed: {ex}");
 		}
 	}
 
