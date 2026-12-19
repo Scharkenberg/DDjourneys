@@ -10,7 +10,7 @@ namespace DDjourneys.Controls;
 [ContentProperty(nameof(Rows))]
 public sealed partial class RowCard : Border
 {
-	private readonly VerticalStackLayout _stack = [];
+	private readonly VerticalStackLayout _stack = new();
 
 	public RowCard()
 	{
