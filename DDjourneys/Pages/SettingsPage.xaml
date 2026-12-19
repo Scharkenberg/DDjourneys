@@ -195,43 +195,28 @@
 					Route="{x:Static support:Routes.WidgetSetup}"
 					IsVisible="{Binding ShowWindowsWidgets}" />
 
-				<VerticalStackLayout support:Dense.Padding="12,8" Spacing="4">
-					<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.Results}" />
+				<controls:SliderRow
+					Title="{localization:Tr Settings.Results}"
+					Description="{Binding MaxResultsText}"
+					Maximum="{x:Static local:SettingsViewModel.MaxResultsLimit}"
+					Minimum="{x:Static local:SettingsViewModel.MinResults}"
+					Value="{Binding MaxResults}" />
 
-					<Label StyleClass="Caption" Text="{Binding MaxResultsText}" />
-
-					<Slider
-						Maximum="{x:Static local:SettingsViewModel.MaxResultsLimit}"
-						Minimum="{x:Static local:SettingsViewModel.MinResults}"
-						SemanticProperties.Description="{localization:Tr Settings.Results}"
-						Value="{Binding MaxResults}" />
-				</VerticalStackLayout>
-
-				<VerticalStackLayout support:Dense.Padding="12,8" Spacing="4">
-					<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.LeadMinutes}" />
-
-					<Label StyleClass="Caption" Text="{Binding LeadText}" />
-
-					<Slider
-						Maximum="60"
-						Minimum="1"
-						SemanticProperties.Description="{localization:Tr Settings.LeadMinutes}"
-						Value="{Binding LeadMinutes}" />
-				</VerticalStackLayout>
+				<controls:SliderRow
+					Title="{localization:Tr Settings.LeadMinutes}"
+					Description="{Binding LeadText}"
+					Maximum="60"
+					Minimum="1"
+					Value="{Binding LeadMinutes}" />
 
 				<!--  B5: the get-off alarm of a followed journey (0/1/2/3 minutes; off at 0)  -->
-				<VerticalStackLayout support:Dense.Padding="12,8" Spacing="4">
-					<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.GetOffAlarmTitle}" />
-
-					<Label StyleClass="Caption" Text="{Binding GetOffAlarmText}" />
-
-					<Slider
-						Maximum="{x:Static local:SettingsViewModel.GetOffAlarmCeiling}"
-						Minimum="{x:Static local:SettingsViewModel.GetOffAlarmFloor}"
-						SemanticProperties.Description="{localization:Tr Settings.GetOffAlarmTitle}"
-						SemanticProperties.Hint="{localization:Tr Settings.GetOffAlarmDescription}"
-						Value="{Binding GetOffAlarmMinutes}" />
-				</VerticalStackLayout>
+				<controls:SliderRow
+					Title="{localization:Tr Settings.GetOffAlarmTitle}"
+					Description="{Binding GetOffAlarmText}"
+					Maximum="{x:Static local:SettingsViewModel.GetOffAlarmCeiling}"
+					Minimum="{x:Static local:SettingsViewModel.GetOffAlarmFloor}"
+					Hint="{localization:Tr Settings.GetOffAlarmDescription}"
+					Value="{Binding GetOffAlarmMinutes}" />
 
 				<!--  B5: the get-off alarm's sound (the alerts channel with sound, or gentle without)  -->
 				<controls:SwitchRow
@@ -239,17 +224,12 @@
 					Description="{localization:Tr Settings.GetOffAlarmSoundDescription}"
 					IsToggled="{Binding Settings.GetOffAlarmSound}" />
 
-				<VerticalStackLayout support:Dense.Padding="12,8" Spacing="4">
-					<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.RequestTimeout}" />
-
-					<Label StyleClass="Caption" Text="{Binding TimeoutText}" />
-
-					<Slider
-						Maximum="60"
-						Minimum="5"
-						SemanticProperties.Description="{localization:Tr Settings.RequestTimeout}"
-						Value="{Binding TimeoutSeconds}" />
-				</VerticalStackLayout>
+				<controls:SliderRow
+					Title="{localization:Tr Settings.RequestTimeout}"
+					Description="{Binding TimeoutText}"
+					Maximum="60"
+					Minimum="5"
+					Value="{Binding TimeoutSeconds}" />
 
 				<controls:SwitchRow
 					Title="{localization:Tr Settings.ArriveBy}"
@@ -318,29 +298,19 @@
 			<Label StyleClass="Section" Text="{localization:Tr Settings.PlaceSearch}" />
 
 			<controls:RowCard>
-				<VerticalStackLayout support:Dense.Padding="12,8" Spacing="4">
-					<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.SearchDelay}" />
+				<controls:SliderRow
+					Title="{localization:Tr Settings.SearchDelay}"
+					Description="{Binding SearchDelayText}"
+					Maximum="{x:Static local:SettingsViewModel.MaxSearchDelay}"
+					Minimum="{x:Static local:SettingsViewModel.MinSearchDelay}"
+					Value="{Binding SearchDelayMs}" />
 
-					<Label StyleClass="Caption" Text="{Binding SearchDelayText}" />
-
-					<Slider
-						Maximum="{x:Static local:SettingsViewModel.MaxSearchDelay}"
-						Minimum="{x:Static local:SettingsViewModel.MinSearchDelay}"
-						SemanticProperties.Description="{localization:Tr Settings.SearchDelay}"
-						Value="{Binding SearchDelayMs}" />
-				</VerticalStackLayout>
-
-				<VerticalStackLayout support:Dense.Padding="12,8" Spacing="4">
-					<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.MinQueryLength}" />
-
-					<Label StyleClass="Caption" Text="{Binding MinQueryLengthText}" />
-
-					<Slider
-						Maximum="{x:Static local:SettingsViewModel.MinQueryLengthCeiling}"
-						Minimum="{x:Static local:SettingsViewModel.MinQueryLengthFloor}"
-						SemanticProperties.Description="{localization:Tr Settings.MinQueryLength}"
-						Value="{Binding MinQueryLength}" />
-				</VerticalStackLayout>
+				<controls:SliderRow
+					Title="{localization:Tr Settings.MinQueryLength}"
+					Description="{Binding MinQueryLengthText}"
+					Maximum="{x:Static local:SettingsViewModel.MinQueryLengthCeiling}"
+					Minimum="{x:Static local:SettingsViewModel.MinQueryLengthFloor}"
+					Value="{Binding MinQueryLength}" />
 			</controls:RowCard>
 
 			<Button

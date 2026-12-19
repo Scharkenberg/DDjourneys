@@ -63,31 +63,22 @@
 
 			<Label StyleClass="Section" Text="{localization:Tr Routing.SectionWalking}" />
 
-			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout>
-					<VerticalStackLayout
-						BindableLayout.ItemsSource="{Binding Pace.Options}"
-						BindableLayout.ItemTemplate="{StaticResource ChoiceRow}" />
-					<VerticalStackLayout IsVisible="{Binding ShowWalkToStops}">
-						<BoxView StyleClass="Divider" />
-						<VerticalStackLayout support:Dense.Padding="12,8" Spacing="4">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Routing.Footpath}" />
-
-							<Label StyleClass="Caption" Text="{Binding FootpathText}" />
-
-							<Slider
-								Maximum="{x:Static local:RoutingSettingsViewModel.MaxFootpath}"
-								Minimum="0"
-								SemanticProperties.Description="{localization:Tr Routing.Footpath}"
-								Value="{Binding FootpathMinutes}" />
-						</VerticalStackLayout>
-						<BoxView StyleClass="Divider" />
-						<VerticalStackLayout
-							BindableLayout.ItemsSource="{Binding Walking}"
-							BindableLayout.ItemTemplate="{StaticResource ToggleRow}" />
-					</VerticalStackLayout>
-				</VerticalStackLayout>
-			</Border>
+			<controls:RowCard>
+				<VerticalStackLayout
+					BindableLayout.ItemsSource="{Binding Pace.Options}"
+					BindableLayout.ItemTemplate="{StaticResource ChoiceRow}" />
+				<controls:SliderRow
+					IsVisible="{Binding ShowWalkToStops}"
+					Title="{localization:Tr Routing.Footpath}"
+					Description="{Binding FootpathText}"
+					Maximum="{x:Static local:RoutingSettingsViewModel.MaxFootpath}"
+					Minimum="0"
+					Value="{Binding FootpathMinutes}" />
+				<VerticalStackLayout
+					BindableLayout.ItemsSource="{Binding Walking}"
+					BindableLayout.ItemTemplate="{StaticResource ToggleRow}"
+					IsVisible="{Binding ShowWalkToStops}" />
+			</controls:RowCard>
 
 			<Label StyleClass="Section" Text="{localization:Tr Routing.SectionBike}" />
 
@@ -97,18 +88,13 @@
 					Title="{localization:Tr Routing.BikeFeeder}"
 					Description="{localization:Tr Routing.BikeFeederPrivacy}"
 					IsToggled="{Binding BikeFeeder}" />
-				<VerticalStackLayout
+				<controls:SliderRow
 					IsVisible="{Binding ShowBikeRadius}"
-					support:Dense.Padding="12,8"
-					Spacing="4">
-					<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Routing.BikeFeederRadius}" />
-					<Label StyleClass="Caption" Text="{Binding BikeRadiusText}" />
-					<Slider
-						Maximum="{x:Static local:RoutingSettingsViewModel.MaxBikeRadius}"
-						Minimum="{x:Static local:RoutingSettingsViewModel.MinBikeRadius}"
-						SemanticProperties.Description="{localization:Tr Routing.BikeFeederRadius}"
-						Value="{Binding BikeRadiusKm}" />
-				</VerticalStackLayout>
+					Title="{localization:Tr Routing.BikeFeederRadius}"
+					Description="{Binding BikeRadiusText}"
+					Maximum="{x:Static local:RoutingSettingsViewModel.MaxBikeRadius}"
+					Minimum="{x:Static local:RoutingSettingsViewModel.MinBikeRadius}"
+					Value="{Binding BikeRadiusKm}" />
 			</controls:RowCard>
 
 			<Label StyleClass="Section" Text="{localization:Tr Routing.SectionAccessibility}" />
