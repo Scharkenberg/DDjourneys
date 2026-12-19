@@ -15,7 +15,7 @@ public sealed partial class LineChip : Border
 		typeof(LineChip), null, propertyChanged: (chip, old, _) => ((LineChip)chip).OnLookChanged((ChipLook?)old));
 
 	public static readonly BindableProperty TextProperty = BindableProperty.Create(nameof(Text), typeof(string),
-		typeof(LineChip), string.Empty, propertyChanged: (chip, _, value) => ((LineChip)chip)._label.Text = (string?)value);
+		typeof(LineChip), string.Empty, propertyChanged: (chip, _, _) => ((LineChip)chip).ShowText());
 
 	/// <summary>A walk chip leads with the walk icon (the journey card's legs).</summary>
 	public static readonly BindableProperty IsWalkProperty = BindableProperty.Create(nameof(IsWalk), typeof(bool),
@@ -57,13 +57,20 @@ public sealed partial class LineChip : Border
 	private void Build()
 	{
 		_label = NewLabel(IsLarge);
-		_label.Text = Text;
+		ShowText();
 		_icon = IsWalk ? new Icon { Glyph = IconGlyph.Walk, Size = IsLarge ? 20 : 16, VerticalOptions = LayoutOptions.Center } : null;
 		Content = _icon is null
 			? _label
 			: new HorizontalStackLayout { HorizontalOptions = LayoutOptions.Center, Spacing = 4, Children = { _icon, _label } };
 
 		if (Look is { } look) Paint(look);
+	}
+
+	// An empty text leaves the walk icon alone (a change without footpath minutes).
+	private void ShowText()
+	{
+		_label.Text = Text;
+		_label.IsVisible = !string.IsNullOrEmpty(Text);
 	}
 
 	private void OnLookChanged(ChipLook? old)

@@ -109,9 +109,8 @@ public static class ModeChips
 	private static readonly CornerRadius LeafMirrored = new(2, 13, 13, 2);
 	private static readonly CornerRadius Block = new(2);
 
-	// One shared instance: its muted colours follow the theme through property-change notifications.
-	private static readonly ChipLook WalkLook =
-		new(Colors.Transparent, Colors.Gray, Colors.Gray, 1.5, Pill, true, "InkMuted");
+	/// <summary>The walk: one shared instance, its muted colours follow the theme through property-change notifications.</summary>
+	public static readonly ChipLook Walk = new(Colors.Transparent, Colors.Gray, Colors.Gray, 1.5, Pill, true, "InkMuted");
 
 	// The bike feeder leg: the walk's shape, but solid — riding is not strolling.
 	private static readonly ChipLook BikeLook =
@@ -128,7 +127,7 @@ public static class ModeChips
 			TransitMode.SuburbanRail => Solid(fill, Leaf),
 			TransitMode.Ferry => Solid(fill, LeafMirrored),
 			TransitMode.CableCar => Solid(fill, Pill, 2),
-			TransitMode.Walk => WalkLook,
+			TransitMode.Walk => Walk,
 			TransitMode.Bike => BikeLook,
 
 			// Trains and everything else

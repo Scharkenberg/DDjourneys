@@ -426,32 +426,15 @@
 										</Border>
 
 										<!--  Walk heading: the walk chip of the journey card - icon and minutes, the rest for screen readers  -->
-																	<Border
+																	<controls:LineChip
 																		Grid.Column="2"
 																		Margin="0,8,0,4"
-																		Padding="10,3"
 																		HorizontalOptions="Start"
 																		IsVisible="{Binding IsWalkHeader}"
 																		SemanticProperties.Description="{Binding Description}"
-																		Stroke="{DynamicResource InkMuted}"
-																		StrokeDashArray="3,2"
-																		StrokeShape="RoundRectangle 100"
-																		StrokeThickness="1.5">
-																		<HorizontalStackLayout Spacing="6">
-																			<controls:Icon
-																				Glyph="Walk"
-																				Size="{StaticResource IconInline}"
-																				VerticalOptions="Center"
-																				Color="{DynamicResource InkMuted}" />
-																			<Label
-																				FontSize="{DynamicResource FontCaption}"
-																				IsVisible="{Binding HasText}"
-																				LineBreakMode="NoWrap"
-																				Text="{Binding Text}"
-																				TextColor="{DynamicResource InkMuted}"
-																				VerticalOptions="Center" />
-																		</HorizontalStackLayout>
-																	</Border>
+																		IsWalk="True"
+																		Look="{x:Static support:ModeChips.Walk}"
+																		Text="{Binding Text}" />
 
 																	<!--  Times  -->
 																	<VerticalStackLayout
