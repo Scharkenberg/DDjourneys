@@ -88,8 +88,6 @@
 	<ScrollView>
 		<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceS}">
 
-			<controls:SimpleModeCard />
-
 			<Label StyleClass="Section" Text="{localization:Tr Settings.ModeHeader}" />
 
 			<Border Padding="0" StyleClass="Card">

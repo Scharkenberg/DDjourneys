@@ -15,6 +15,9 @@ public static class TabRoots
 	/// <summary>True on the phone form factor: the app shows the tab bar (see AppShell). Decided once, like the shell's door.</summary>
 	public static bool Enabled => _enabled ??= DeviceInfo.Current.Idiom == DeviceIdiom.Phone;
 
+	/// <summary>No tab bar: the buttons and rows that lead to a tab's page are shown (else the tab is the way there).</summary>
+	public static bool Absent => !Enabled;
+
 	private static bool? _enabled;
 
 	/// <summary>

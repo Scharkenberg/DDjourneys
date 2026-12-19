@@ -337,8 +337,8 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 	public string? ViaPlace => Via is null ? null : StopLabel.PlaceFor(Via.Name, Via.Place);
 
-	/// <summary>The selected provider offers a departure monitor.</summary>
-	public bool HasDepartures => _providers.Supports(ProviderCapabilities.Departures);
+	/// <summary>The header's departures button: the provider has a monitor and no tab bar offers it already.</summary>
+	public bool HasDepartures => !TabRoots.Enabled && _providers.Supports(ProviderCapabilities.Departures);
 
 	/// <summary>The selected provider publishes route changes.</summary>
 	public bool HasDisruptions => _providers.Supports(ProviderCapabilities.Disruptions);

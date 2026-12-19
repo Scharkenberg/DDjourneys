@@ -9,11 +9,13 @@
 	Title="{localization:Tr Plan.Title}"
 	x:DataType="local:PlanViewModel">
 
-	<!--  The planner's buttons sit in the app's page header (the same frame on every page)  -->
+	<!--  The planner's buttons sit in the app's page header (the same frame on every page); map, departures and
+		settings only where no tab bar offers them  -->
 	<support:PanePage.HeaderActions>
 		<controls:IconButton
 			Clicked="MapClicked"
 			Glyph="Map"
+			IsVisible="{x:Static support:TabRoots.Absent}"
 			SemanticProperties.Description="{localization:Tr Extras.MapTitle}" />
 
 		<controls:IconButton
@@ -37,6 +39,7 @@
 		<controls:IconButton
 			Clicked="SettingsClicked"
 			Glyph="Tune"
+			IsVisible="{x:Static support:TabRoots.Absent}"
 			SemanticProperties.Description="{localization:Tr Settings.Title}" />
 	</support:PanePage.HeaderActions>
 
