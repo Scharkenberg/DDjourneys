@@ -430,9 +430,6 @@ public static class MapScenes
 	/// as labelled pins and the reported vehicle. A second course (the other direction) rides along dashed at
 	/// half strength; it shares most stops with the first, so only the first carries knots.
 	/// </summary>
-	public static MapScene FromLineCourse(LineCourse course, bool fit = true) =>
-			FromLineCourses(new[] { course }, fit);
-
 	public static MapScene FromLineCourses(IReadOnlyList<LineCourse> courses, bool fit = true)
 	{
 		List<MapMarker> markers = [];
