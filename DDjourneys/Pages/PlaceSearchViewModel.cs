@@ -78,7 +78,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 	private PlaceKinds Kinds =>
 		_target is Routes.TargetDepartures or Routes.TargetVia
 			? PlaceKinds.Stops
-			: _target is Routes.TargetStart or Routes.TargetHome
+			: _target is Routes.TargetHome
 				? PlaceKinds.Stops | PlaceKinds.Addresses | PlaceKinds.Pois
 				: _settings.SearchKinds;
 
@@ -541,8 +541,8 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 		{
 			try
 			{
-				// A default start is a setting, not a place the passenger went to.
-				if (_target is not (Routes.TargetStart or Routes.TargetHome))
+				// Home is a setting, not a place the passenger went to.
+				if (_target is not Routes.TargetHome)
 				{
 					_store.AddRecent(place);
 				}

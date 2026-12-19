@@ -2,7 +2,7 @@ using DDjourneys.Support;
 
 namespace DDjourneys.Pages;
 
-public partial class StartSettingsPage : PlainPage, IQueryAttributable
+public partial class StartSettingsPage : PlainPage
 {
 	private readonly StartSettingsViewModel _vm;
 
@@ -10,14 +10,6 @@ public partial class StartSettingsPage : PlainPage, IQueryAttributable
 	{
 		InitializeComponent();
 		Bind(_vm = vm);
-	}
-
-	public void ApplyQueryAttributes(IDictionary<string, object> query)
-	{
-		if (Routes.Picked(query, Routes.TargetStart) is { } place)
-		{
-			_vm.SetPlace(place);
-		}
 	}
 
 	protected override void OnAppearing()

@@ -394,13 +394,8 @@ public sealed class SettingsStrings
 	public required string StartTitle { get; init; }
 	public required string StartInputMode { get; init; }
 	public required string StartInputModeDescription { get; init; }
-	public required string StartFromTitle { get; init; }
 	public required string StartFromLocation { get; init; }
 	public required string StartFromLocationDescription { get; init; }
-	public required string StartFromPlace { get; init; }
-	public required string StartFromPlaceDescription { get; init; }
-	public required string StartPlaceNone { get; init; }
-	public required string StartPlaceHint { get; init; }
 	public required string VersionPrefix { get; init; }
 	public required string AboutEntryDescription { get; init; }
 	public required string InterfaceVersions { get; init; }

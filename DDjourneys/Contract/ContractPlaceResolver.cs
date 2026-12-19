@@ -16,12 +16,12 @@ public sealed record ResolvedPlan(Location? From, Location? To, DateTime? When, 
 /// Turns the caller's words into places the selected provider understands:
 /// a stop key of the selected provider is taken as is, coordinates become a free place, and a name is
 /// looked up (an exact station name wins, then the first station, then the first hit). The keywords
-/// (<see cref="ContractKeywords"/>) are whatever is current in the app: the stop nearest to the device, the home place,
-/// the start the user has set. A keyword that cannot be resolved (no position, no home) leaves the place open, and the
+/// (<see cref="ContractKeywords"/>) are whatever is current in the app: the stop nearest to the device (also the start)
+/// and the home place. A keyword that cannot be resolved (no position, no home) leaves the place open, and the
 /// planner asks for it instead of the request failing.
 /// </summary>
 public sealed class ContractPlaceResolver(LocationService locations, ProviderRegistry providers,
-	PlannerLauncher near, PlaceStore store, AppSettings settings)
+	PlannerLauncher near, PlaceStore store)
 {
 	private static readonly TimeSpan LookupTimeout = TimeSpan.FromSeconds(8);
 
@@ -78,19 +78,9 @@ public sealed class ContractPlaceResolver(LocationService locations, ProviderReg
 
 	private async Task<Location?> KeywordAsync(string keyword)
 	{
-		if (string.Equals(keyword, ContractKeywords.Home, StringComparison.OrdinalIgnoreCase))
-		{
-			return store.Home;
-		}
+		if (string.Equals(keyword, ContractKeywords.Home, StringComparison.OrdinalIgnoreCase)) return store.Home;
 
-		if (string.Equals(keyword, ContractKeywords.Start, StringComparison.OrdinalIgnoreCase)
-			&& settings.StartFrom == StartFromKind.Place
-			&& settings.StartFromPlace is { } chosen)
-		{
-			return chosen;
-		}
-
-		// @here, and @start when the user starts where they are.
+		// @here and @start: where the device is.
 		return await near.NearMeAsync().ConfigureAwait(false);
 	}
 

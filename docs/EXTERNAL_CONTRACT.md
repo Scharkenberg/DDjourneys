@@ -64,9 +64,9 @@ A place can be a keyword instead of a name. A real place name never starts with 
 |---|---|
 | `@here` | the stop nearest to the device |
 | `@home` | the user's home place |
-| `@start` | where the user starts: the start setting of the app, which is a chosen place or else the device |
+| `@start` | where the user starts: the device (the same as `@here`) |
 
-Whatever the request leaves out comes from what the user has set up in the app: the search mode (leave or arrive), the route preferences (accessibility, changes, walking pace, ticket category) and the start. `go` and a searching `plan` without `from` start at `@start`. `departures` and `map` without `at` mean the position of the device. A keyword that cannot be resolved, for example because the device has no position or no home stop is set, is not an error. The planner opens with what is known and asks for the rest, in the same way as the quick actions.
+Whatever the request leaves out comes from what the user has set up in the app: the search mode (leave or arrive) and the route preferences (accessibility, changes, walking pace, ticket category). `go` and a searching `plan` without `from` start at `@start`. `departures` and `map` without `at` mean the position of the device. A keyword that cannot be resolved, for example because the device has no position or no home stop is set, is not an error. The planner opens with what is known and asks for the rest, in the same way as the quick actions.
 
 `plan` and `pick` need at least one of `from` and `to`. A single `to` fills only the destination and keeps the user's own start. `pick` needs both places and `x-success`, and the places can be keywords. A `pick` always names both ends, because the caller asks for exactly that journey.
 

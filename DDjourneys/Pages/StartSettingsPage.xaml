@@ -40,63 +40,6 @@
 					IsToggled="{Binding InputMode}" />
 			</Border>
 
-			<Label
-				IsVisible="{Binding InputMode}"
-				StyleClass="Section"
-				Text="{localization:Tr Settings.StartFromTitle}" />
-
-			<controls:RowCard
-				IsVisible="{Binding InputMode}">
-				<!--  The device position  -->
-				<controls:CheckRow
-					Title="{localization:Tr Settings.StartFromLocation}"
-					Description="{localization:Tr Settings.StartFromLocationDescription}"
-					IsSelected="{Binding UseLocation}"
-					Command="{Binding SelectLocationCommand}" />
-
-				<!--  A chosen stop, point of interest or address  -->
-				<controls:CheckRow
-					Title="{localization:Tr Settings.StartFromPlace}"
-					Description="{localization:Tr Settings.StartFromPlaceDescription}"
-					IsSelected="{Binding UsePlace}"
-					Command="{Binding SelectPlaceCommand}" />
-
-				<Grid
-					support:Dense.Padding="12,8"
-					ColumnDefinitions="*,Auto"
-					ColumnSpacing="{DynamicResource SpaceM}"
-					IsVisible="{Binding UsePlace}"
-					support:Dense.MinHeight="{StaticResource HitRow}"
-					support:Motion.Feedback="True"
-					SemanticProperties.Description="{Binding PlaceName}">
-					<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-						<Label
-							FontFamily="{DynamicResource FontSemibold}"
-							LineBreakMode="TailTruncation"
-							Text="{Binding PlaceName}"
-							TextColor="{DynamicResource Accent}" />
-						<Label
-							IsVisible="{Binding HasPlaceDetail}"
-							StyleClass="Caption"
-							Text="{Binding PlaceDetail}" />
-					</VerticalStackLayout>
-					<controls:Icon
-						Grid.Column="1"
-						Glyph="ChevronRight"
-						Size="{StaticResource IconRow}"
-						VerticalOptions="Center"
-						Color="{DynamicResource InkMuted}" />
-					<Grid.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding PickPlaceCommand}" />
-					</Grid.GestureRecognizers>
-				</Grid>
-			</controls:RowCard>
-
-			<Label
-				IsVisible="{Binding InputMode}"
-				StyleClass="Caption"
-				Text="{localization:Tr Settings.StartPlaceHint}" />
-
 		</VerticalStackLayout>
 	</ScrollView>
 </support:PlainPage>

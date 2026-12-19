@@ -226,22 +226,8 @@ public sealed class AppSettings
 		set => Write("startScreen", value);
 	}
 
-	/// <summary>The app opens as if the passenger had tapped the start already: start filled, destination search ready.</summary>
+	/// <summary>The app opens on the start search (input mode), the destination search follows the choice.</summary>
 	public bool StartInput { get => Read("startInput", false); set => Write("startInput", value); }
-
-	/// <summary>What the start of the input mode is: the device position or a chosen place.</summary>
-	public StartFromKind StartFrom
-	{
-		get => Read("startFrom", StartFromKind.Location);
-		set => Write("startFrom", value);
-	}
-
-	/// <summary>The chosen start place (a stop, a point of interest or an address). Per provider: its ids mean nothing to another.</summary>
-	public Location? StartFromPlace
-	{
-		get => LocationJson.FromJson(Read(Scoped("startFromPlace"), string.Empty));
-		set => Write(Scoped("startFromPlace"), value is null ? string.Empty : LocationJson.ToJson(value));
-	}
 
 	// ----- Journey display -----
 
@@ -665,12 +651,3 @@ public enum StartScreen
 	Map
 }
 
-/// <summary>The start of the input mode.</summary>
-public enum StartFromKind
-{
-	/// <summary>The stop or address nearest to the device.</summary>
-	Location = 0,
-
-	/// <summary>A place chosen in the settings.</summary>
-	Place
-}

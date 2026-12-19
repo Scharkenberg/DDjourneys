@@ -88,9 +88,6 @@ public static class Routes
 	public const string TargetVia = "via";
 	public const string TargetDepartures = "departures";
 
-	/// <summary>The place search is for the default start of the input mode (any stop, address or point of interest).</summary>
-	public const string TargetStart = "start";
-
 	/// <summary>The place search is for the home place (any stop, address or point of interest; not added to the recents).</summary>
 	public const string TargetHome = "home";
 
