@@ -72,7 +72,7 @@ public sealed partial class StopNameView : ContentView
 		set => SetValue(SingleLineProperty, value);
 	}
 
-	/// <summary>One line each without a scroller of its own: for a row that scrolls as a whole (<see cref="RouteView"/>).</summary>
+	/// <summary>One line each without a scroller of its own: for a row that scrolls as a whole (<see cref="SearchHeader"/>).</summary>
 	internal void UseOneLine()
 	{
 		_name.LineBreakMode = LineBreakMode.NoWrap;

@@ -679,20 +679,25 @@
 
 		<controls:SearchHeader
 			Grid.Row="0"
-			ActionCommand="{Binding RefreshCommand}"
-			ActionDescription="{localization:Tr Journey.Refresh}"
-			ActionGlyph="Refresh"
 			From="{Binding FromName}"
 			FromPlace="{Binding FromPlace}"
-			SecondaryCommand="{Binding ShareCommand}"
-			SecondaryDescription="{localization:Tr Common.Share}"
-			SecondaryGlyph="Share"
 			Subtitle="{Binding DayText}"
-			TertiaryCommand="{Binding OpenExpertCommand}"
-			TertiaryDescription="{localization:Tr Expert.Open}"
-			TertiaryGlyph="{Binding ExpertGlyph}"
 			To="{Binding ToName}"
-			ToPlace="{Binding ToPlace}" />
+			ToPlace="{Binding ToPlace}">
+			<controls:IconButton
+				Command="{Binding OpenExpertCommand}"
+				Glyph="Code"
+				IsVisible="{Binding ExpertViewEnabled}"
+				SemanticProperties.Description="{localization:Tr Expert.Open}" />
+			<controls:IconButton
+				Command="{Binding ShareCommand}"
+				Glyph="Share"
+				SemanticProperties.Description="{localization:Tr Common.Share}" />
+			<controls:IconButton
+				Command="{Binding RefreshCommand}"
+				Glyph="Refresh"
+				SemanticProperties.Description="{localization:Tr Journey.Refresh}" />
+		</controls:SearchHeader>
 
 		<RefreshView
 			Grid.Row="1"
