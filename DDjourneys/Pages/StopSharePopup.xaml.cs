@@ -20,7 +20,6 @@ public partial class StopSharePopup : ContentView
 	private readonly StopSharePayload _share;
 	private readonly string _text;
 
-	private bool _themeSubscribed;
 
 	private StopSharePopup(Location stop)
 	{
@@ -46,11 +45,7 @@ public partial class StopSharePopup : ContentView
 			QrBlock.IsVisible = false;
 		}
 
-		PaintBase();
-
-		// Reparenting can fire Loaded more often than Unloaded: the flag keeps the subscription single.
-		Loaded += OnPopupLoaded;
-		Unloaded += OnPopupUnloaded;
+		Theme.PaintSheetBase(this, SheetBase);
 	}
 
 	/// <summary>Shows the share of the stop as a popup over the page (or the pane host that lends it).</summary>
@@ -71,29 +66,6 @@ public partial class StopSharePopup : ContentView
 			},
 			CancellationToken.None);
 	}
-
-	private void OnPopupLoaded(object? sender, EventArgs e)
-	{
-		if (!_themeSubscribed)
-		{
-			Theme.Changed += OnThemeChanged;
-			_themeSubscribed = true;
-		}
-	}
-
-	private void OnPopupUnloaded(object? sender, EventArgs e)
-	{
-		if (_themeSubscribed)
-		{
-			Theme.Changed -= OnThemeChanged;
-			_themeSubscribed = false;
-		}
-	}
-
-	private void OnThemeChanged(object? sender, EventArgs e) => Dispatcher.Dispatch(PaintBase);
-
-	/// <summary>The layer under the sheet: the page colour, opaque (the palette itself may be translucent under a window material).</summary>
-	private void PaintBase() => SheetBase.BackgroundColor = Theme.ColorOf("Bg", Colors.Transparent);
 
 	private async void ShareClicked(object? sender, EventArgs e)
 	{

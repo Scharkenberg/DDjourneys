@@ -37,22 +37,7 @@ public sealed partial class MarkdownView : ContentView
 	// The colours are resolved when the views are built: on a theme change the document is built again.
 	private void OnHandlerChanged(object? sender, EventArgs e)
 	{
-		if (Handler is null)
-		{
-			if (_subscribed)
-			{
-				Theme.Changed -= OnThemeChanged;
-				_subscribed = false;
-			}
-
-			return;
-		}
-
-		if (!_subscribed)
-		{
-			Theme.Changed += OnThemeChanged;
-			_subscribed = true;
-		}
+		Theme.Follow(OnThemeChanged, ref _subscribed, Handler is not null);
 	}
 
 	private void OnThemeChanged(object? sender, EventArgs e) =>

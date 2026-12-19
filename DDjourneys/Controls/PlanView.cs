@@ -236,21 +236,9 @@ public sealed partial class PlanView : ContentView
 			Interlocked.Exchange(ref _tiles, null)?.Dispose();
 			_stops = null;
 			_marks = null;
-
-			if (_subscribed)
-			{
-				Theme.Changed -= OnThemeChanged;
-				_subscribed = false;
-			}
-
-			return;
 		}
 
-		if (!_subscribed)
-		{
-			Theme.Changed += OnThemeChanged;
-			_subscribed = true;
-		}
+		Theme.Follow(OnThemeChanged, ref _subscribed, Handler is not null);
 	}
 
 	private async void OnThemeChanged(object? sender, EventArgs e)

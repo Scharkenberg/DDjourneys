@@ -15,7 +15,6 @@ public partial class JourneySharePopup : ContentView
 	private readonly string _imageChoice;
 	private readonly string _calendarChoice;
 
-	private bool _themeSubscribed;
 	private bool _closing;
 
 	public JourneySharePopup(Page hostPage, string textChoice, string imageChoice, string calendarChoice)
@@ -29,35 +28,8 @@ public partial class JourneySharePopup : ContentView
 
 		InitializeComponent();
 
-		PaintBase();
-
-		// Reparenting can fire Loaded more often than Unloaded: the flag keeps the subscription single.
-		Loaded += OnPopupLoaded;
-		Unloaded += OnPopupUnloaded;
+		Theme.PaintSheetBase(this, SheetBase);
 	}
-
-	private void OnPopupLoaded(object? sender, EventArgs e)
-	{
-		if (!_themeSubscribed)
-		{
-			Theme.Changed += OnThemeChanged;
-			_themeSubscribed = true;
-		}
-	}
-
-	private void OnPopupUnloaded(object? sender, EventArgs e)
-	{
-		if (_themeSubscribed)
-		{
-			Theme.Changed -= OnThemeChanged;
-			_themeSubscribed = false;
-		}
-	}
-
-	private void OnThemeChanged(object? sender, EventArgs e) => Dispatcher.Dispatch(PaintBase);
-
-	/// <summary>The layer under the sheet: the page colour, opaque (the palette itself may be translucent under a window material).</summary>
-	private void PaintBase() => SheetBase.BackgroundColor = Theme.ColorOf("Bg", Colors.Transparent);
 
 	private void TextTapped(object? sender, TappedEventArgs e) => Close(_textChoice);
 

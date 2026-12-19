@@ -83,21 +83,9 @@ public sealed partial class NoticeView : ContentView
 				_web.Handler.DisconnectHandler();
 				_ready = false;
 			}
-
-			if (_subscribed)
-			{
-				Theme.Changed -= OnThemeChanged;
-				_subscribed = false;
-			}
-
-			return;
 		}
 
-		if (!_subscribed)
-		{
-			Theme.Changed += OnThemeChanged;
-			_subscribed = true;
-		}
+		Theme.Follow(OnThemeChanged, ref _subscribed, Handler is not null);
 	}
 
 	private async void OnThemeChanged(object? sender, EventArgs e)

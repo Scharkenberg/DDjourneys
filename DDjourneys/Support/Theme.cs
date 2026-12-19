@@ -56,6 +56,41 @@ public static class Theme
 
 	public static event EventHandler? Changed;
 
+	/// <summary>Follows <see cref="Changed"/> while <paramref name="on"/>: one subscription at most, however often it is asked.</summary>
+	public static void Follow(EventHandler handler, ref bool following, bool on)
+	{
+		if (following == on)
+		{
+			return;
+		}
+
+		if (on)
+		{
+			Changed += handler;
+		}
+		else
+		{
+			Changed -= handler;
+		}
+
+		following = on;
+	}
+
+	/// <summary>
+	/// The layer under a popup sheet: the page colour, opaque (the palette itself may be translucent under a window
+	/// material), repainted on theme changes while the popup is loaded (reparenting can fire Loaded more often than Unloaded).
+	/// </summary>
+	public static void PaintSheetBase(VisualElement popup, VisualElement layer)
+	{
+		bool following = false;
+		void Paint() => layer.BackgroundColor = ColorOf("Bg", Colors.Transparent);
+		EventHandler changed = (_, _) => popup.Dispatcher.Dispatch(Paint);
+
+		Paint();
+		popup.Loaded += (_, _) => Follow(changed, ref following, true);
+		popup.Unloaded += (_, _) => Follow(changed, ref following, false);
+	}
+
 	/// <summary>The page background of the palette in effect; the system bars wear it.</summary>
 	public static Color BarColor =>
 		Solid.TryGetValue("Bg", out Color? color) && color is not null ? color : IsDark
