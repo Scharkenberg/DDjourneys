@@ -190,9 +190,7 @@ internal sealed class PlacePickerDialog
 					}
 				});
 		}
-		catch (OperationCanceledException)
-		{
-		}
+		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
 			Core.Diagnostics.DiagnosticLog.Write($"Widget place search failed: {ex.Message}");

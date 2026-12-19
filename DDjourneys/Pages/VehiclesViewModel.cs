@@ -686,9 +686,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 				Apply(vehicle);
 			}
 		}
-		catch (OperationCanceledException)
-		{
-		}
+		catch (OperationCanceledException) { }
 		finally
 		{
 			subscription.Dispose();
@@ -943,9 +941,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 				if (!await Quietly.DelayAsync(TimeSpan.FromSeconds(20), cancellationToken)) return;
 			}
 		}
-		catch (OperationCanceledException)
-		{
-		}
+		catch (OperationCanceledException) { }
 	}
 
 	private void StopMyPosition()

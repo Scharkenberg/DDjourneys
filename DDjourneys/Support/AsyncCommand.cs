@@ -41,9 +41,7 @@ public sealed partial class AsyncCommand : ICommand
 		{
 			await _execute();
 		}
-		catch (OperationCanceledException)
-		{
-		}
+		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"Command failed:\n{ex}");
@@ -104,9 +102,7 @@ public sealed partial class AsyncCommand<T> : ICommand
 		{
 			await _execute(value);
 		}
-		catch (OperationCanceledException)
-		{
-		}
+		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"Command failed:\n{ex}");

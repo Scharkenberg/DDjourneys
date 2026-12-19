@@ -948,9 +948,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		{
 			await action();
 		}
-		catch (OperationCanceledException)
-		{
-		}
+		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
 			Report(ex);

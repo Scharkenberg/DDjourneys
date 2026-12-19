@@ -182,9 +182,7 @@ public sealed partial class DeparturesViewModel
 				}
 			}
 		}
-		catch (OperationCanceledException)
-		{
-		}
+		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
 			// The zone is a nicety: the departures do not depend on it.
@@ -217,9 +215,7 @@ public sealed partial class DeparturesViewModel
 			Notify(nameof(HasLines), nameof(LinesSummary));
 			RebuildLineChips();
 		}
-		catch (OperationCanceledException)
-		{
-		}
+		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"Stop lines failed: {ex.Message}");

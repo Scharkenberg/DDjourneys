@@ -66,10 +66,7 @@ public sealed class ZonePlanStore(ApiClient api)
 
 		IReadOnlyList<VvoPlanPin> pins = VvoZonePlans.ParsePins(pinsJson);
 
-		if (pins.Count == 0)
-		{
-			throw new InvalidDataException("The VVO pin list is empty or unreadable.");
-		}
+		if (pins.Count == 0) throw new InvalidDataException("The VVO pin list is empty or unreadable.");
 
 		List<(int Level, int X, int Y, byte[] Png)> tiles = [];
 

@@ -22,9 +22,7 @@ public sealed partial class JourneyViewModel
 			// map and every resume used to run the full sync (clock, plan list, every plan's data).
 			await _tracker.PollAsync(cancellationToken);
 		}
-		catch (OperationCanceledException)
-		{
-		}
+		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
 			// Offline: the cached watchlist is still shown.

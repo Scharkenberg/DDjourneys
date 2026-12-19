@@ -220,10 +220,7 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 
 			message.Write(buffer, 0, result.Count);
 
-			if (message.Length > MaxMessageBytes)
-			{
-				throw new InvalidDataException("TLMS message too large.");
-			}
+			if (message.Length > MaxMessageBytes) throw new InvalidDataException("TLMS message too large.");
 
 			if (result.EndOfMessage)
 			{

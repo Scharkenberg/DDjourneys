@@ -82,9 +82,7 @@ public static class VvoZonePlans
 				}
 			}
 		}
-		catch (JsonException)
-		{
-		}
+		catch (JsonException) { }
 
 		return pins;
 	}

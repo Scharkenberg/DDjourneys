@@ -200,9 +200,7 @@ public sealed partial class JourneyViewModel
 
 			await MainThread.InvokeOnMainThreadAsync(() => BuildFares(journey));
 		}
-		catch (OperationCanceledException)
-		{
-		}
+		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"[Fares] borrowing for the journey page failed: {ex.Message}");

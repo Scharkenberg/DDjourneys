@@ -79,9 +79,7 @@ public class MainActivity : MauiAppCompatActivity
 					{
 						probe.Destroy();
 					}
-					catch (Exception)
-					{
-					}
+					catch (Exception) { }
 				}, 3000);
 			}
 			catch (Exception exception)

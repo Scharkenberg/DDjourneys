@@ -326,9 +326,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 
 			_ = RebuildAsync();
 		}
-		catch (OperationCanceledException)
-		{
-		}
+		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"Disruptions failed: {ex}");
@@ -446,9 +444,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 			Message =
 				entries.Length == 0 && _loaded ? _localization.CurrentStrings.Disruptions.None : string.Empty;
 		}
-		catch (OperationCanceledException)
-		{
-		}
+		catch (OperationCanceledException) { }
 	}
 
 	private async Task OpenAsync(DisruptionRow row)

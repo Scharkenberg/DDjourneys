@@ -156,12 +156,8 @@ public static class Format
 			{
 				return TimeZoneInfo.FindSystemTimeZoneById(id);
 			}
-			catch (TimeZoneNotFoundException)
-			{
-			}
-			catch (InvalidTimeZoneException)
-			{
-			}
+			catch (TimeZoneNotFoundException) { }
+			catch (InvalidTimeZoneException) { }
 		}
 
 		return TimeZoneInfo.Local;

@@ -20,10 +20,7 @@ public static partial class PdfPages
 				{
 					renderer = new PdfRenderer(descriptor);
 
-					if (renderer.PageCount < 1)
-					{
-						throw new InvalidDataException("The PDF has no page.");
-					}
+					if (renderer.PageCount < 1) throw new InvalidDataException("The PDF has no page.");
 
 					PdfRenderer.Page page = renderer.OpenPage(0)
 						?? throw new InvalidDataException("The PDF page could not be opened.");

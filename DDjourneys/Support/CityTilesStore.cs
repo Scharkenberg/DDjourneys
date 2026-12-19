@@ -197,9 +197,7 @@ public sealed class CityTilesStore(ApiClient api)
 						bytes -= info.Length;
 						info.Delete();
 					}
-					catch (IOException)
-					{
-					}
+					catch (IOException) { }
 				}
 			}
 

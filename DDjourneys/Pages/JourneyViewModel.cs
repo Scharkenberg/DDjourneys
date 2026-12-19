@@ -633,9 +633,7 @@ public sealed partial class JourneyViewModel :
 			Load(next);
 			AlternativeStatus = strings.AlternativeShown;
 		}
-		catch (OperationCanceledException)
-		{
-		}
+		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"Leg alternative failed: {ex}");

@@ -63,9 +63,7 @@ public static class JourneyShareImage
 			{
 				File.Delete(old);
 			}
-			catch (IOException)
-			{
-			}
+			catch (IOException) { }
 		}
 
 		string path = Path.Combine(folder, $"journey-{DateTime.UtcNow:yyyyMMdd-HHmmss}.png");

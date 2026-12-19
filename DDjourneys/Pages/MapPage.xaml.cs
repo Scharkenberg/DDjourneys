@@ -378,9 +378,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 			await Map.SetLayerAsync(StopsLayer, new MapScene { Markers = markers, Fit = false });
 		}
-		catch (OperationCanceledException)
-		{
-		}
+		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"[Map] stops for the view failed: {ex.Message}");

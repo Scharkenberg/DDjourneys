@@ -196,9 +196,7 @@ public sealed partial class PdfPlanTiles : IPlanTiles
 
 			DiagnosticLog.Write($"[Plan] {Spec.Key}: levels 0-{deepest} drawn in the background");
 		}
-		catch (OperationCanceledException)
-		{
-		}
+		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"[Plan] pre-drawing stopped: {ex.Message}");

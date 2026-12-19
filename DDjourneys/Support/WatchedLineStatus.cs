@@ -134,9 +134,7 @@ public static class WatchedLineStatus
 		{
 			await WatchedLines.CheckAsync(network, providerId, cancellationToken).ConfigureAwait(false);
 		}
-		catch (OperationCanceledException)
-		{
-		}
+		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"Checking the watched lines failed: {ex.Message}");

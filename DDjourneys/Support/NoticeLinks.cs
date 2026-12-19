@@ -212,10 +212,7 @@ public static class NoticeLinks
 		{
 			buffer.Write(chunk, 0, read);
 
-			if (buffer.Length > MaxPdfBytes)
-			{
-				throw new InvalidOperationException("The file is too large.");
-			}
+			if (buffer.Length > MaxPdfBytes) throw new InvalidOperationException("The file is too large.");
 		}
 
 		return buffer.ToArray();

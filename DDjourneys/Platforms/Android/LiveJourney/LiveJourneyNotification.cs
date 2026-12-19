@@ -393,9 +393,7 @@ internal static class LiveJourneyNotification
 
 			RefreshSummary();
 		}
-		catch (Java.Lang.SecurityException)
-		{
-		}
+		catch (Java.Lang.SecurityException) { }
 	}
 
 	public static void ClearAlerts(string planId)

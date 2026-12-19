@@ -411,9 +411,7 @@ public sealed class TriasProvider :
 								gate.Release();
 							}
 						}
-						catch (OperationCanceledException)
-						{
-						}
+						catch (OperationCanceledException) { }
 						catch (ApiException ex)
 						{
 							DiagnosticLog.Write($"[TRIAS] position of {id} failed: {ex.Detail}");

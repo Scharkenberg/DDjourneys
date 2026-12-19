@@ -232,17 +232,13 @@ public sealed partial class ResultsViewModel :
 		{
 			running?.Cancel();
 		}
-		catch (ObjectDisposedException)
-		{
-		}
+		catch (ObjectDisposedException) { }
 
 		try
 		{
 			paging?.Cancel();
 		}
-		catch (ObjectDisposedException)
-		{
-		}
+		catch (ObjectDisposedException) { }
 
 		IsLoading = false;
 		IsRefreshing = false;
@@ -274,18 +270,14 @@ public sealed partial class ResultsViewModel :
 			{
 				paging?.Cancel();
 			}
-			catch (ObjectDisposedException)
-			{
-			}
+			catch (ObjectDisposedException) { }
 		}
 
 		try
 		{
 			_load?.Cancel();
 		}
-		catch (ObjectDisposedException)
-		{
-		}
+		catch (ObjectDisposedException) { }
 
 		var cts = _load = new CancellationTokenSource();
 
@@ -371,9 +363,7 @@ public sealed partial class ResultsViewModel :
 				await TopUpAsync(query, cts);
 			}
 		}
-		catch (OperationCanceledException)
-		{
-		}
+		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"Journey search failed:\n{ex}");
@@ -505,10 +495,7 @@ public sealed partial class ResultsViewModel :
 
 			if (cts.IsCancellationRequested) return;
 
-			if (!result.IsSuccessful)
-			{
-				throw new SearchFailedException(result);
-			}
+			if (!result.IsSuccessful) throw new SearchFailedException(result);
 
 			var replacement = new List<JourneyCardModel>(result.Journeys.Count);
 

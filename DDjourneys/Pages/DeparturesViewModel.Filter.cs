@@ -140,9 +140,7 @@ public sealed partial class DeparturesViewModel
 						.Select(departure => new NearbyPreview(departure))]);
 			}
 		}
-		catch (OperationCanceledException)
-		{
-		}
+		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"Nearby previews failed: {ex.Message}");

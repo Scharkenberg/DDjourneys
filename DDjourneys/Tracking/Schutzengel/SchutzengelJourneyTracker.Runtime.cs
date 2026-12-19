@@ -122,9 +122,7 @@ internal sealed partial class SchutzengelJourneyTracker
 				}
 			}
 		}
-		catch (OperationCanceledException)
-		{
-		}
+		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"[SCHUTZENGEL] Polling loop ended: {ex}");
@@ -179,9 +177,7 @@ internal sealed partial class SchutzengelJourneyTracker
 			// The loop's finally block disposes the source afterwards.
 			cancellation?.Cancel();
 		}
-		catch (ObjectDisposedException)
-		{
-		}
+		catch (ObjectDisposedException) { }
 
 		if (stopService)
 		{

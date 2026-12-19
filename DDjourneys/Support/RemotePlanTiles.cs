@@ -99,9 +99,7 @@ public sealed partial class RemotePlanTiles : IPlanTiles
 
 					DiagnosticLog.Write($"[Plan] {Spec.Key}: {fetched} tiles fetched for offline use (levels {Spec.MinNativeLevel}-{deepest})");
 				}
-				catch (OperationCanceledException)
-				{
-				}
+				catch (OperationCanceledException) { }
 				catch (Exception ex)
 				{
 					DiagnosticLog.Write($"[Plan] {Spec.Key}: offline fetch stopped after {fetched} tiles: {ex.Message}");

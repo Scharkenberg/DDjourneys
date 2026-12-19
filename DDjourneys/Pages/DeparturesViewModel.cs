@@ -623,9 +623,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 			UpdatedText = string.Format(CultureInfo.CurrentCulture,
 				_localization.CurrentStrings.Departures.Updated, Format.Time(Format.Now()));
 		}
-		catch (OperationCanceledException)
-		{
-		}
+		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"Departures failed: {ex}");
@@ -818,9 +816,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 				}
 			}
 		}
-		catch (OperationCanceledException)
-		{
-		}
+		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"Locating failed: {ex}");

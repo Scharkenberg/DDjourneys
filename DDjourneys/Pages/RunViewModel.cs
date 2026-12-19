@@ -495,9 +495,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 
 			Notify(nameof(CanShowMap), nameof(CanShowLineMap));
 		}
-		catch (OperationCanceledException)
-		{
-		}
+		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"Run failed: {ex}");

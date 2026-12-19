@@ -14,10 +14,7 @@ public readonly record struct Rgb(byte R, byte G, byte B)
 	{
 		ReadOnlySpan<char> span = hex.AsSpan().TrimStart('#');
 
-		if (span.Length != 6)
-		{
-			throw new FormatException($"Expected RRGGBB, got '{hex}'.");
-		}
+		if (span.Length != 6) throw new FormatException($"Expected RRGGBB, got '{hex}'.");
 
 		return new Rgb(byte.Parse(span[0..2], NumberStyles.HexNumber, CultureInfo.InvariantCulture),
 			byte.Parse(span[2..4], NumberStyles.HexNumber, CultureInfo.InvariantCulture),

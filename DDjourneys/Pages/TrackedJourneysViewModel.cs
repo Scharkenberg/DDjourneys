@@ -394,9 +394,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 				}
 			}
 		}
-		catch (OperationCanceledException)
-		{
-		}
+		catch (OperationCanceledException) { }
 	}
 
 	protected override void OnDisposing() => StopObserving();
@@ -432,9 +430,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 				if (!await Quietly.DelayAsync(NextRefreshDelay(), cancellationToken)) return;
 			}
 		}
-		catch (OperationCanceledException)
-		{
-		}
+		catch (OperationCanceledException) { }
 	}
 
 	/// <summary>How long until the next fetch: short while something is under way or about to start.</summary>
