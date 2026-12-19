@@ -731,7 +731,6 @@ public static class Motion
 	/// </summary>
 	public static void Prepare(ContentPage page)
 	{
-
 		// Built this moment, on the theme and density of this moment: nothing to bring up to date when it appears.
 		Theme.Born(page);
 		Density.Born(page);

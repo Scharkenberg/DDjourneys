@@ -101,7 +101,6 @@ public static partial class TicketAdvisor
 	public static TicketAdvice Advise(Journey journey, IReadOnlyList<JourneyFare> fares,
 		PassengerCategory passenger)
 	{
-
 		// The price of the month the journey runs in (provider wall clock), else today's.
 		decimal ticketPrice =
 			DeutschlandTicketPriceOn(

@@ -204,7 +204,6 @@ public sealed partial class JourneyViewModel :
 	public string AlternativeStatus
 	{
 		get;
-
 		private set => SetProperty(ref field, value, [nameof(HasAlternativeStatus)]);
 	} = string.Empty;
 
@@ -217,7 +216,6 @@ public sealed partial class JourneyViewModel :
 	public string HandOffStatus
 	{
 		get;
-
 		private set => SetProperty(ref field, value, [nameof(HasHandOffStatus)]);
 	} = string.Empty;
 
@@ -267,7 +265,6 @@ public sealed partial class JourneyViewModel :
 	public string? TrackingStatus
 	{
 		get;
-
 		private set => SetProperty(ref field, value, [nameof(ShowTrackingProblem)]);
 	}
 
@@ -332,7 +329,6 @@ public sealed partial class JourneyViewModel :
 	public NoticeRow? JourneyNotice
 	{
 		get;
-
 		private set => SetProperty(ref field, value, [nameof(HasNotices)]);
 	}
 
@@ -342,7 +338,6 @@ public sealed partial class JourneyViewModel :
 	public IReadOnlyList<FareRow> Fares
 	{
 		get;
-
 		private set => SetProperty(ref field, value, [nameof(HasFares), nameof(ShownFares)]);
 	} = [];
 
@@ -355,7 +350,6 @@ public sealed partial class JourneyViewModel :
 	public bool FaresExpanded
 	{
 		get;
-
 		private set => SetProperty(ref field, value,
 			[nameof(FaresChevronRotation), nameof(ShownFares), nameof(FaresToggleDescription)]);
 	}
@@ -377,7 +371,6 @@ public sealed partial class JourneyViewModel :
 	public string? FaresZonesText
 	{
 		get;
-
 		private set => SetProperty(ref field, value, [nameof(HasFaresZones)]);
 	}
 
@@ -387,7 +380,6 @@ public sealed partial class JourneyViewModel :
 	public string? FaresNotesText
 	{
 		get;
-
 		private set => SetProperty(ref field, value, [nameof(HasFaresNotes)]);
 	}
 
@@ -397,7 +389,6 @@ public sealed partial class JourneyViewModel :
 	public string? TicketAdviceComparison
 	{
 		get;
-
 		private set => SetProperty(ref field, value,
 			[nameof(HasTicketAdviceComparison), nameof(HasTicketAdvice)]);
 	}
@@ -408,7 +399,6 @@ public sealed partial class JourneyViewModel :
 	public string? TicketAdviceCoverage
 	{
 		get;
-
 		private set => SetProperty(ref field, value,
 			[nameof(HasTicketAdviceCoverage), nameof(HasTicketAdvice)]);
 	}
@@ -419,7 +409,6 @@ public sealed partial class JourneyViewModel :
 	public string? TicketAdviceAmortization
 	{
 		get;
-
 		private set => SetProperty(ref field, value,
 			[nameof(HasTicketAdviceAmortization), nameof(HasTicketAdvice)]);
 	}

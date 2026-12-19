@@ -115,7 +115,6 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 	public string Title
 	{
 		get;
-
 		private set => SetProperty(ref field, value, [nameof(CanShowLive)]);
 	} = string.Empty;
 
@@ -129,7 +128,6 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 	public bool IsWatched
 	{
 		get;
-
 		private set => SetProperty(ref field, value, [nameof(WatchStar), nameof(WatchDescription)]);
 	}
 
@@ -161,7 +159,6 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 	public string? OperatingText
 	{
 		get;
-
 		private set => SetProperty(ref field, value, [nameof(HasOperatingText)]);
 	}
 

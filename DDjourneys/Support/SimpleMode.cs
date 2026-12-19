@@ -25,7 +25,6 @@ public sealed class SimpleMode : ObservableObject
 	{
 		// Read once: every card, the planner and the boards ask on every build, and a stored setting is a platform call.
 		get;
-
 		set
 		{
 			if (value == field) return;

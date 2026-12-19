@@ -344,7 +344,6 @@ public sealed partial class MapView : ContentView
 	public bool ResizableByGrip
 	{
 		get => _resizableByGrip;
-
 		set
 		{
 			_resizableByGrip = value;

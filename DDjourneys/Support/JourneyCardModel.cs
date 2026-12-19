@@ -55,7 +55,6 @@ public sealed partial class JourneyCardModel : ObservableObject
 	public bool Simple
 	{
 		get;
-
 		set
 		{
 			if (value == field) return;

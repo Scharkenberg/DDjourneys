@@ -199,7 +199,6 @@ public sealed partial class NearbyRow(NearbyStop nearby) : ObservableObject
 	public IReadOnlyList<NearbyPreview> Preview
 	{
 		get;
-
 		private set => SetProperty(ref field, value, [nameof(HasPreview), nameof(ShownPreview)]);
 	} = [];
 
@@ -238,7 +237,6 @@ public sealed partial class StopLineRow(StopLine line) : ObservableObject
 	public bool IsWatched
 	{
 		get;
-
 		set => SetProperty(ref field, value, [nameof(WatchStar), nameof(WatchDescription)]);
 	}
 

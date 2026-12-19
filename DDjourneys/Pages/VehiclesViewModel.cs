@@ -258,7 +258,6 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	public bool ShowMyPosition
 	{
 		get;
-
 		set
 		{
 			if (SetProperty(ref field, value))
@@ -302,7 +301,6 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	public string InputHint
 	{
 		get;
-
 		private set => SetProperty(ref field, value, [nameof(HasInputHint)]);
 	} = string.Empty;
 
@@ -315,7 +313,6 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	public string Status
 	{
 		get;
-
 		private set => SetProperty(ref field, value, [nameof(HasStatus)]);
 	} = string.Empty;
 

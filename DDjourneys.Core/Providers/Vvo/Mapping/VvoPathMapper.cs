@@ -22,7 +22,6 @@ public static class VvoPathMapper
 	/// </summary>
 	public static IReadOnlyList<(double Latitude, double Longitude)> MapRunPath(VvoRunResponse response)
 	{
-
 		// The wire form may be an absent member or an explicit null; a null that slipped past the
 		// converter (the serializer handles nulls itself) must not reach the caller's loop.
 		if (response.MapData is not { Count: > 0 }) return [];

@@ -217,7 +217,6 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	public Location? Stop
 	{
 		get;
-
 		private set
 		{
 			if (SetProperty(ref field, value))
@@ -247,7 +246,6 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	public DateTime Date
 	{
 		get => _when.Date;
-
 		set
 		{
 			if (_syncing || value.Date == _when.Date) return;
@@ -260,7 +258,6 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	public TimeSpan Time
 	{
 		get => new(_when.Hour, _when.Minute, 0);
-
 		set
 		{
 			if (_syncing || (value.Hours == _when.Hour && value.Minutes == _when.Minute)) return;
@@ -275,7 +272,6 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	public bool IsLocating
 	{
 		get;
-
 		private set
 		{
 			if (SetProperty(ref field, value))
@@ -313,7 +309,6 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	public bool ShowCancelled
 	{
 		get;
-
 		private set
 		{
 			if (SetProperty(ref field, value))
@@ -350,7 +345,6 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	public string AccessibilityMessage
 	{
 		get;
-
 		private set => SetProperty(ref field, value, [nameof(HasAccessibilityMessage)]);
 	} = string.Empty;
 
@@ -361,7 +355,6 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	public string ServicePointsMessage
 	{
 		get;
-
 		private set => SetProperty(ref field, value, [nameof(HasServicePointsMessage)]);
 	} = string.Empty;
 

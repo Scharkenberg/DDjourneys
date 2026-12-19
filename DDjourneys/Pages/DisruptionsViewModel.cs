@@ -194,7 +194,6 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 	public IReadOnlyList<DisruptionRow> YourLines
 	{
 		get;
-
 		private set => SetProperty(ref field, value, [nameof(HasYourLines), nameof(HasYourLinesMessage)]);
 	} = [];
 
@@ -205,7 +204,6 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 	public string YourLinesMessage
 	{
 		get;
-
 		private set => SetProperty(ref field, value, [nameof(HasYourLinesMessage)]);
 	} = string.Empty;
 
@@ -214,7 +212,6 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 	public bool ShortTermOnly
 	{
 		get;
-
 		set
 		{
 			// Only the provider can tell short-term changes exactly (it compares two lists), so the switch asks again.
@@ -228,7 +225,6 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 	public string Filter
 	{
 		get;
-
 		set
 		{
 			if (SetProperty(ref field, value ?? string.Empty))

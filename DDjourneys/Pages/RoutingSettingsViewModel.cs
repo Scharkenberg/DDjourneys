@@ -179,7 +179,6 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 	public bool BikeFeeder
 	{
 		get => _settings.BikeFeeder;
-
 		set
 		{
 			if (value != _settings.BikeFeeder)
@@ -198,7 +197,6 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 	public double BikeRadiusKm
 	{
 		get => _settings.BikeFeederRadiusKm;
-
 		set
 		{
 			_settings.BikeFeederRadiusKm = (int)Math.Round(value);

@@ -40,7 +40,6 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 	public async IAsyncEnumerable<LiveVehicle> StreamAsync(VehicleFilter filter,
 		[EnumeratorCancellation] CancellationToken cancellationToken = default)
 	{
-
 		// The sessions of one stream: a dropped or refused connection is retried, so a hiccup of the
 		// service or of the network does not end it. A session that carried positions earned another go
 		// at once; one that never did, three times over, is the service being down — the caller says what

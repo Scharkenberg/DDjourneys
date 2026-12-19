@@ -91,7 +91,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	public bool HasWatchedBanner
 	{
 		get;
-
 		private set => SetProperty(ref field, value, [nameof(WatchedBannerText)]);
 	}
 
@@ -109,7 +108,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	public PlanViewModel(PlaceStore store, AppSettings settings, Lazy<IJourneyTracker> tracker,
 		ProviderRegistry providers, LocationService locations, DeviceLocator locator, NetworkService network)
 	{
-
 		// Resolved on first use: building the tracking graph must not delay the first frame.
 		_tracker = tracker;
 		_providers = providers;
@@ -308,7 +306,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	public Location? From
 	{
 		get;
-
 		set
 		{
 			if (SetProperty(ref field, value))
@@ -325,7 +322,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	public Location? Via
 	{
 		get;
-
 		set => SetProperty(ref field, value,
 			[nameof(HasVia), nameof(NoVia), nameof(ShowAddVia), nameof(ViaName), nameof(ViaPlace)]);
 	}
@@ -352,7 +348,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	public Location? To
 	{
 		get;
-
 		set
 		{
 			if (SetProperty(ref field, value))
@@ -387,7 +382,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	public bool ShowAllRoutes
 	{
 		get;
-
 		set
 		{
 			if (SetProperty(ref field, value))
@@ -418,7 +412,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	public DateTime Date
 	{
 		get => _when.Date;
-
 		set
 		{
 			if (!_syncing)
@@ -431,7 +424,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	public TimeSpan Time
 	{
 		get => _when.TimeOfDay;
-
 		set
 		{
 			if (!_syncing)
@@ -455,7 +447,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	public bool IsArrival
 	{
 		get;
-
 		set
 		{
 			if (SetProperty(ref field, value))
@@ -476,7 +467,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	public bool IsNow
 	{
 		get;
-
 		private set => SetProperty(ref field, value, [nameof(IsNotNow), nameof(WhenText)]);
 	}
 
@@ -496,7 +486,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	public bool IsLocating
 	{
 		get;
-
 		private set
 		{
 			if (SetProperty(ref field, value))
