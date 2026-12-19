@@ -1,3 +1,4 @@
+using DDjourneys.Controls;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Support;
 
@@ -11,6 +12,12 @@ public partial class PlaceSearchPage : ContentPage
 	// IQueryAttributable, so the page itself does not need to forward it.
 	public PlaceSearchPage(PlaceSearchViewModel vm)
 	{
+		// The keyboard goes before the step back (it would stay up over the planner).
+		PageHeader.Attach(this).Back = () =>
+		{
+			HideKeyboard();
+			return Shell.Current.GoToAsync("..");
+		};
 		InitializeComponent();
 		Motion.Prepare(this);
 		BindingContext = _vm = vm;
@@ -90,18 +97,6 @@ public partial class PlaceSearchPage : ContentPage
 		}
 
 		_vm.UseLocationCommand.Execute(null);
-	}
-
-	/// <summary>The header's back arrow (the page has no title bar: it keeps the planner's frame).</summary>
-	private async void BackClicked(object? sender, EventArgs e)
-	{
-		HideKeyboard();
-
-		try
-		{
-			await Shell.Current.GoToAsync("..");
-		}
-		catch (Exception ex) { DiagnosticLog.Write($"Back failed: {ex.Message}"); }
 	}
 
 	/// <summary>A line row of the line search: shows the course of the whole line (the page stays under the map).</summary>

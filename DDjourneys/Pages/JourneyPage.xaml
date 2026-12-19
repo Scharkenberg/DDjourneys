@@ -652,56 +652,6 @@
 
 				<controls:JourneyCard BindingContext="{Binding Summary}" />
 
-				<Label
-					IsVisible="{Binding HasAlternativeStatus}"
-					StyleClass="Caption"
-					Text="{Binding AlternativeStatus}" />
-
-				<Label
-					IsVisible="{Binding HasHandOffStatus}"
-					StyleClass="Cancelled"
-					Text="{Binding HandOffStatus}" />
-
-				<!--  Followed: one slim, tappable strip that leads to all followed journeys; the actions are icons in the card above  -->
-				<Border
-					Padding="10,6"
-					support:Motion.Feedback="True"
-					BackgroundColor="{DynamicResource AccentSoft}"
-					IsVisible="{Binding IsFollowed}"
-					SemanticProperties.Description="{localization:Tr Tracking.FollowedJourneys}"
-					StrokeShape="RoundRectangle 6"
-					StrokeThickness="0">
-					<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
-						<controls:Icon
-							Glyph="BellFilled"
-							Size="{StaticResource IconInline}"
-							VerticalOptions="Center"
-							Color="{DynamicResource Accent}" />
-						<Label
-							Grid.Column="1"
-							FontFamily="{DynamicResource FontSemibold}"
-							FontSize="{DynamicResource FontCaption}"
-							LineBreakMode="TailTruncation"
-							Text="{Binding TrackingStatus}"
-							TextColor="{DynamicResource Accent}"
-							VerticalOptions="Center" />
-						<controls:Icon
-							Grid.Column="2"
-							Glyph="ChevronRight"
-							Size="{StaticResource IconInline}"
-							VerticalOptions="Center"
-							Color="{DynamicResource Accent}" />
-					</Grid>
-					<Border.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding OpenFollowedCommand}" />
-					</Border.GestureRecognizers>
-				</Border>
-
-				<Label
-					IsVisible="{Binding ShowTrackingProblem}"
-					StyleClass="Cancelled"
-					Text="{Binding TrackingStatus}" />
-
 				<controls:NoticeCard
 					x:Name="NoticesBlock"
 					Expanded="{Binding JourneyNotice.Expanded}"
@@ -712,15 +662,67 @@
 
 			</VerticalStackLayout>
 
-			<controls:StatusBlock
-				IsError="{Binding HasError}"
-				RetryCommand="{Binding RefreshCommand}"
-				Text="{Binding LoadError}" />
-
 			<Border Padding="12,12,12,0" StyleClass="Card">
 
 				<VerticalStackLayout BindableLayout.ItemTemplateSelector="{StaticResource RowSelector}" BindableLayout.ItemsSource="{Binding Rows}" />
 			</Border>
+
+			<!--  What arrives late (the earlier/later search, hand-over, the followed strip and its problem, a failed load)
+			      sits AFTER the timeline: nothing that arrives late may push the timeline down  -->
+			<Label
+				IsVisible="{Binding HasAlternativeStatus}"
+				StyleClass="Caption"
+				Text="{Binding AlternativeStatus}" />
+
+			<Label
+				IsVisible="{Binding HasHandOffStatus}"
+				StyleClass="Cancelled"
+				Text="{Binding HandOffStatus}" />
+
+			<!--  Followed: one slim, tappable strip that leads to all followed journeys; the actions are icons in the card above  -->
+			<Border
+				Padding="10,6"
+				support:Motion.Feedback="True"
+				BackgroundColor="{DynamicResource AccentSoft}"
+				IsVisible="{Binding IsFollowed}"
+				SemanticProperties.Description="{localization:Tr Tracking.FollowedJourneys}"
+				StrokeShape="RoundRectangle 6"
+				StrokeThickness="0">
+				<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
+					<controls:Icon
+						Glyph="BellFilled"
+						Size="{StaticResource IconInline}"
+						VerticalOptions="Center"
+						Color="{DynamicResource Accent}" />
+					<Label
+						Grid.Column="1"
+						FontFamily="{DynamicResource FontSemibold}"
+						FontSize="{DynamicResource FontCaption}"
+						LineBreakMode="TailTruncation"
+						Text="{Binding TrackingStatus}"
+						TextColor="{DynamicResource Accent}"
+						VerticalOptions="Center" />
+					<controls:Icon
+						Grid.Column="2"
+						Glyph="ChevronRight"
+						Size="{StaticResource IconInline}"
+						VerticalOptions="Center"
+						Color="{DynamicResource Accent}" />
+				</Grid>
+				<Border.GestureRecognizers>
+					<TapGestureRecognizer Command="{Binding OpenFollowedCommand}" />
+				</Border.GestureRecognizers>
+			</Border>
+
+			<Label
+				IsVisible="{Binding ShowTrackingProblem}"
+				StyleClass="Cancelled"
+				Text="{Binding TrackingStatus}" />
+
+			<controls:StatusBlock
+				IsError="{Binding HasError}"
+				RetryCommand="{Binding RefreshCommand}"
+				Text="{Binding LoadError}" />
 
 			<!--  Tickets come AFTER the timeline: borrowed fares arrive late, and nothing that arrives late may push the timeline down  -->
 			<!--  Ticket advice: zones, single versus day, the Deutschlandticket - one card, the words of one place  -->

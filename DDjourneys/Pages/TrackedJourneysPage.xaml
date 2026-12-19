@@ -7,45 +7,17 @@
 	Title="{localization:Tr Tracking.Title}"
 	x:DataType="local:TrackedJourneysViewModel">
 
-	<ContentPage.ToolbarItems>
-		<ToolbarItem
+	<!--  In the page header (no Shell title bar, so no toolbar): asks before it deletes  -->
+	<support:PanePage.HeaderActions>
+		<controls:IconButton
 			Command="{Binding DeleteAllCommand}"
-			Order="Secondary"
-			Text="{localization:Tr Tracking.DeleteAll}" />
-	</ContentPage.ToolbarItems>
+			Glyph="Trash"
+			SemanticProperties.Description="{localization:Tr Tracking.DeleteAll}" />
+	</support:PanePage.HeaderActions>
 
 	<RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsRefreshing}">
 		<ScrollView x:Name="Scroller">
 			<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceM}">
-
-				<Border IsVisible="{Binding NotificationsBlocked}" StyleClass="Card">
-					<Label StyleClass="Caption" Text="{localization:Tr Tracking.NotificationsDenied}" />
-				</Border>
-
-				<controls:StatusBlock
-					IsError="{Binding HasError}"
-					RetryCommand="{Binding RefreshCommand}"
-					Text="{Binding ErrorText}" />
-
-				<!--  Which journey the live notification follows (only where the platform has one)  -->
-				<VerticalStackLayout IsVisible="{Binding HasLiveOptions}" Spacing="{DynamicResource SpaceS}">
-
-					<Label StyleClass="Section" Text="{localization:Tr Tracking.LiveTitle}" />
-
-					<Border Padding="0" StyleClass="Card">
-						<VerticalStackLayout BindableLayout.ItemsSource="{Binding LiveOptions}">
-							<BindableLayout.ItemTemplate>
-								<DataTemplate x:DataType="local:LiveOption">
-									<controls:CheckRow
-										Title="{Binding Title}"
-										Description="{Binding Subtitle}"
-										IsSelected="{Binding IsSelected}"
-										Command="{Binding SelectCommand}" />
-								</DataTemplate>
-							</BindableLayout.ItemTemplate>
-						</VerticalStackLayout>
-					</Border>
-				</VerticalStackLayout>
 
 				<VerticalStackLayout
 					Padding="0,32"
@@ -656,6 +628,37 @@
 							</VerticalStackLayout>
 						</DataTemplate>
 					</BindableLayout.ItemTemplate>
+				</VerticalStackLayout>
+
+				<!--  Notes that arrive after the first fetch (blocked notifications, a failure, the live-notification choice)
+				      come AFTER the journeys: nothing late pushes the cards down  -->
+				<Border IsVisible="{Binding NotificationsBlocked}" StyleClass="Card">
+					<Label StyleClass="Caption" Text="{localization:Tr Tracking.NotificationsDenied}" />
+				</Border>
+
+				<controls:StatusBlock
+					IsError="{Binding HasError}"
+					RetryCommand="{Binding RefreshCommand}"
+					Text="{Binding ErrorText}" />
+
+				<!--  Which journey the live notification follows (only where the platform has one)  -->
+				<VerticalStackLayout IsVisible="{Binding HasLiveOptions}" Spacing="{DynamicResource SpaceS}">
+
+					<Label StyleClass="Section" Text="{localization:Tr Tracking.LiveTitle}" />
+
+					<Border Padding="0" StyleClass="Card">
+						<VerticalStackLayout BindableLayout.ItemsSource="{Binding LiveOptions}">
+							<BindableLayout.ItemTemplate>
+								<DataTemplate x:DataType="local:LiveOption">
+									<controls:CheckRow
+										Title="{Binding Title}"
+										Description="{Binding Subtitle}"
+										IsSelected="{Binding IsSelected}"
+										Command="{Binding SelectCommand}" />
+								</DataTemplate>
+							</BindableLayout.ItemTemplate>
+						</VerticalStackLayout>
+					</Border>
 				</VerticalStackLayout>
 
 			</VerticalStackLayout>

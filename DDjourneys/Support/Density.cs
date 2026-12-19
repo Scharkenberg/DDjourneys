@@ -108,6 +108,7 @@ public static class Density
 		Write(resources, "SpaceXL", p.SpaceXL);
 		Write(resources, "PadCard", new Thickness(p.CardPadding));
 		Write(resources, "PadPage", new Thickness(p.PagePaddingHorizontal, p.PagePaddingVertical));
+		Write(resources, "PadHeader", new Thickness(p.PagePaddingHorizontal, p.PagePaddingVertical, p.PagePaddingHorizontal, 0));
 		Write(resources, "PadField", new Thickness(p.FieldPaddingHorizontal, p.FieldPaddingVertical));
 		Write(resources, "SectionGap", new Thickness(0, p.SectionGap, 0, 0));
 	}

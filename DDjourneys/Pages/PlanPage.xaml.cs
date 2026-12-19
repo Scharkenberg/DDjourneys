@@ -57,7 +57,7 @@ public partial class PlanPage : PanePage, IQueryAttributable
 			// content transparent) until the passenger comes back to it, so it never flashes up first.
 			if (WantsInputMode())
 			{
-				if (Content is VisualElement content)
+				if (Motion.Body(this) is { } content)
 				{
 					content.Opacity = 0;
 				}

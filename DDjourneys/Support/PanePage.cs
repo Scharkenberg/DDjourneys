@@ -1,3 +1,4 @@
+using DDjourneys.Controls;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Localization;
 
@@ -9,7 +10,7 @@ namespace DDjourneys.Support;
 /// Shell page is the host: a page opened from it that may stand beside it (<see cref="PaneRules"/>, <see cref="Panes"/>)
 /// is not pushed but lent to it, and its content shows in the next column. The host shows the deepest pages of its chain
 /// that fit; each further step moves the chain one column to the left. Back (Android back and gesture, the title bar's
-/// back, the back arrow and close button of the panes) closes the deepest pane first. The host owns the chain. When the window width crosses the limit the pages move between Shell stack and
+/// header's back arrow, the close button of the panes) closes the deepest pane first. The host owns the chain. When the window width crosses the limit the pages move between Shell stack and
 /// panes as new page instances on the same view models: native views are never moved from one page to another.
 /// The frame (<see cref="PaneFrame"/>) is one grid; on a device that can fold it reads the fold from MAUI's
 /// <see cref="Microsoft.Maui.Controls.Foldable.TwoPaneView"/>: the panes sit on either side of the fold, and a vertical fold
@@ -21,12 +22,12 @@ public partial class PanePage : ContentPage
 
 	private readonly List<PaneSlot> _slots = [];
 	private readonly PaneFrame _frame;
+	private readonly PageHeader _header;
+	private readonly Grid _root;
 	private View? _own;
 	private List<(View View, double FromX, bool Fade)> _moving = [];
 	private int _capacity = 1;
 	private PanePage? _host;
-	private BackButtonBehavior? _back;
-	private bool? _navBarVisible;
 	private bool _framing;
 	private bool _wide;
 	private bool _appeared;
@@ -46,10 +47,18 @@ public partial class PanePage : ContentPage
 		// A fold appeared, moved or went: how many panes fit is decided again.
 		_frame.FoldChanged += (_, _) => QueueEvaluation();
 
+		// The app's own header sits above the frame on every page (no Shell title bar), always at the same height.
+		_header = new PageHeader(this) { Back = GoBackAsync };
+		_root = PageHeader.Frame(this, _header);
+		_root.Add(_frame, 0, 1);
+
 		SetFrame();
 
 		Theme.Track(this);
 	}
+
+	/// <summary>The page's own buttons in its header, right of the title.</summary>
+	public IList<IView> HeaderActions => _header.Actions;
 
 	/// <summary>The route the page stands for; pairs are decided by route.</summary>
 	public string? PaneRoute { get; internal set; }
@@ -113,7 +122,7 @@ public partial class PanePage : ContentPage
 	{
 		base.OnPropertyChanged(propertyName);
 
-		if (propertyName == ContentProperty.PropertyName && !_framing && !ReferenceEquals(Content, _frame))
+		if (propertyName == ContentProperty.PropertyName && !_framing && !ReferenceEquals(Content, _root))
 		{
 			SetFrame();
 		}
@@ -133,7 +142,7 @@ public partial class PanePage : ContentPage
 				_frame.Strip.Remove(_own);
 			}
 
-			Content = _frame;
+			Content = _root;
 			_own = content;
 
 			if (content is not null)
@@ -156,6 +165,7 @@ public partial class PanePage : ContentPage
 		if (_host is null)
 		{
 			_appeared = true;
+			_header.CanGoBack = !IsStartPage || _slots.Count > 0;
 			SyncPanes();
 			QueueEvaluation();
 			Panes.NotifyBackChanged();
@@ -179,7 +189,11 @@ public partial class PanePage : ContentPage
 		QueueEvaluation();
 	}
 
-	/// <summary>Android back and the Shell back button close the right pane first.</summary>
+	/// <summary>The header's back arrow: the deepest pane first, then one step back in the Shell stack.</summary>
+	private Task GoBackAsync() =>
+		ClosePane() || Shell.Current is not { } shell ? Task.CompletedTask : shell.GoToAsync("..");
+
+	/// <summary>Android back closes the right pane first.</summary>
 	protected override bool OnBackButtonPressed() => ClosePane() || base.OnBackButtonPressed();
 
 	/// <summary>Call from <c>OnNavigatedFrom</c> instead of <see cref="PageTeardown"/>: a page replaced by its new instance keeps its view model.</summary>
@@ -517,30 +531,12 @@ public partial class PanePage : ContentPage
 
 		_frame.Layout(visible);
 
-		// The page's own title bar offers back only when it shows (its content is visible) and is not the start page.
-		_navBarVisible ??= Shell.GetNavBarIsVisible(this);
-		bool ownVisible = _own?.IsVisible ?? false;
-		bool titleBarBack = ownVisible && _navBarVisible.Value && !IsStartPage;
-
-		Shell.SetNavBarIsVisible(this, _navBarVisible.Value && ownVisible);
-
-		PaneSlot? firstShown = _slots.FirstOrDefault(slot => slot.IsVisible);
+		// The header stays (same height whatever the chain shows); its arrow closes the deepest pane first.
+		_header.CanGoBack = !IsStartPage || _slots.Count > 0;
 
 		for (int i = 0; i < _slots.Count; i++)
 		{
-			PaneSlot slot = _slots[i];
-
-			slot.SetNavigation(back: ReferenceEquals(slot, firstShown) && !titleBarBack,
-				close: i == _slots.Count - 1);
-		}
-
-		if (_slots.Count > 0)
-		{
-			Shell.SetBackButtonBehavior(this, _back ??= new BackButtonBehavior { Command = new Command(() => ClosePane()) });
-		}
-		else
-		{
-			ClearValue(Shell.BackButtonBehaviorProperty);
+			_slots[i].SetNavigation(close: i == _slots.Count - 1);
 		}
 
 		Animate(visible, before, animate);

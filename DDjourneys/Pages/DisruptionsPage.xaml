@@ -134,11 +134,6 @@
 				</Grid>
 			</Border>
 
-			<controls:StatusBlock
-				IsError="{Binding MessageIsError}"
-				RetryCommand="{Binding RefreshCommand}"
-				Text="{Binding Message}" />
-
 			<BoxView Margin="-16,0" StyleClass="Divider" />
 		</VerticalStackLayout>
 
@@ -172,8 +167,14 @@
 						<BoxView HeightRequest="2" Color="Transparent" />
 					</VerticalStackLayout>
 				</CollectionView.Header>
+				<!--  The status goes under the list: a message never pushes the cards down  -->
 				<CollectionView.Footer>
-					<BoxView HeightRequest="16" Color="Transparent" />
+					<VerticalStackLayout Padding="16,0,16,16">
+						<controls:StatusBlock
+							IsError="{Binding MessageIsError}"
+							RetryCommand="{Binding RefreshCommand}"
+							Text="{Binding Message}" />
+					</VerticalStackLayout>
 				</CollectionView.Footer>
 			</CollectionView>
 		</RefreshView>

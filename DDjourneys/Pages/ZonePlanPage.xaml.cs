@@ -68,6 +68,7 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 
 	public ZonePlanPage(ZonePlanStore store, NetworkMapStore maps, PlannerLauncher planner, LocationService locations, ProviderRegistry providers)
 	{
+		PageHeader.Attach(this);
 		InitializeComponent();
 
 		_store = store;

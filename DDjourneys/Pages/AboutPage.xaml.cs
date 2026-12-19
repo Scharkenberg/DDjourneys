@@ -1,3 +1,4 @@
+using DDjourneys.Controls;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Localization;
 using DDjourneys.Support;
@@ -21,6 +22,7 @@ public partial class AboutPage : ContentPage
 
 	public AboutPage()
 	{
+		PageHeader.Attach(this);
 		InitializeComponent();
 		Document.LinkTapped += OnLinkTapped;
 		Motion.Prepare(this);

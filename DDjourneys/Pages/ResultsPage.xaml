@@ -38,13 +38,13 @@
 
 				<CollectionView ItemsSource="{Binding Items}" SelectionMode="None">
 
-					<!--  Earlier / later connections (VVO prevnext)  -->
+					<!--  Earlier / later connections (VVO prevnext). "Earlier" is always there (its command disables it
+					      while it cannot page): a button that appeared after the first answer pushed every card down.  -->
 					<CollectionView.Header>
 						<Button
 							Margin="0,0,0,10"
 							Command="{Binding PreviousCommand}"
 							HorizontalOptions="Center"
-							IsVisible="{Binding CanGoPrevious}"
 							StyleClass="Tonal"
 							Text="{localization:Tr Results.Previous}" />
 					</CollectionView.Header>

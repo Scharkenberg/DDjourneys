@@ -594,7 +594,7 @@ public static class Motion
 		Theme.Born(page);
 		Density.Born(page);
 
-		if (!Enabled || page.Content is not VisualElement content) return;
+		if (!Enabled || Body(page) is not { } content) return;
 
 		content.Opacity = 0;
 
@@ -622,7 +622,7 @@ public static class Motion
 	/// </summary>
 	public static async Task ExitPageAsync(ContentPage page, bool back)
 	{
-		if (!Enabled || page.Content is not VisualElement content || page.Handler is null)
+		if (!Enabled || Body(page) is not { } content || page.Handler is null)
 		{
 			DiagnosticLog.Write($"[Motion] exit {page.GetType().Name}: none ({(Enabled ? "no content or handler" : "animations off")})");
 			return;
@@ -642,7 +642,7 @@ public static class Motion
 	/// <summary>Shows a page's content again (a navigation that was cancelled or never reached the page).</summary>
 	public static void Restore(Page page)
 	{
-		if (page is ContentPage { Content: VisualElement content })
+		if (page is ContentPage contentPage && Body(contentPage) is { } content)
 		{
 			content.Opacity = 1;
 			content.TranslationX = 0;
@@ -663,7 +663,7 @@ public static class Motion
 
 		// A page lent to a pane has no entrance of its own (its content sits in the host's frame and moves with the
 		// panes), and it must not use up the navigation its host is about to enter with.
-		if (page is PanePage { IsLent: true } || page.Content is not VisualElement content) return;
+		if (page is PanePage { IsLent: true } || Body(page) is not { } content) return;
 
 		bool first = !Entered.TryGetValue(page, out _);
 		bool navigated = _navigating;
@@ -794,6 +794,14 @@ public static class Motion
 			content.TranslationX = 0;
 		}
 	}
+
+	/// <summary>
+	/// What a page's motion moves: the content under the app's page header (<see cref="Controls.PageHeader"/>), which
+	/// itself stays put while pages change - only its words change, like a native title bar.
+	/// </summary>
+	internal static VisualElement? Body(ContentPage page) =>
+		page.Content is Grid { Count: 2 } root && root[0] is Controls.PageHeader ? root[1] as VisualElement
+			: page.Content;
 
 	/// <summary>The top-level sections of a scrolling page (the children of its single layout), if it has that shape.</summary>
 	private static IView[] SectionsOf(VisualElement content)

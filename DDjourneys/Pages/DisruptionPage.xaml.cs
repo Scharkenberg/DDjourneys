@@ -1,3 +1,4 @@
+using DDjourneys.Controls;
 using DDjourneys.Localization;
 using DDjourneys.Support;
 
@@ -13,6 +14,7 @@ public partial class DisruptionPage : ContentPage, IQueryAttributable
 
 	public DisruptionPage()
 	{
+		PageHeader.Attach(this);
 		InitializeComponent();
 		Motion.Prepare(this);
 

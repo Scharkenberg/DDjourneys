@@ -5,8 +5,7 @@
 	xmlns:local="clr-namespace:DDjourneys.Pages"
 	xmlns:localization="clr-namespace:DDjourneys.Localization"
 	Title="{Binding PageTitle}"
-	x:DataType="local:PlaceSearchViewModel"
-	Shell.NavBarIsVisible="False">
+	x:DataType="local:PlaceSearchViewModel">
 
 	<ContentPage.Resources>
 		<DataTemplate x:Key="PlaceRow" x:DataType="local:PlaceRow">
@@ -33,29 +32,14 @@
 		</DataTemplate>
 	</ContentPage.Resources>
 
-	<!--  The planner's frame (no title bar, its own header row): the field lands where the planner's From card was  -->
+	<!--  Under the app's page header (every page has the same frame): the field lands where the planner's From card is  -->
 	<Grid
 		Padding="{DynamicResource PadPage}"
-		RowDefinitions="Auto,Auto,*"
+		RowDefinitions="Auto,*"
 		RowSpacing="{DynamicResource SpaceM}">
-
-		<Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceS}">
-			<controls:IconButton
-				Clicked="BackClicked"
-				Glyph="ArrowLeft"
-				SemanticProperties.Description="{localization:Tr Common.Back}" />
-			<Label
-				Grid.Column="1"
-				LineBreakMode="TailTruncation"
-				SemanticProperties.HeadingLevel="Level1"
-				StyleClass="Headline"
-				Text="{Binding PageTitle}"
-				VerticalOptions="Center" />
-		</Grid>
 
 		<!--  The field carries its own frame: the platform underline is gone on purpose  -->
 		<Border
-			Grid.Row="1"
 			Padding="10,0"
 			StyleClass="Card">
 
@@ -88,7 +72,7 @@
 			</Grid>
 		</Border>
 
-		<ScrollView Grid.Row="2">
+		<ScrollView Grid.Row="1">
 			<VerticalStackLayout Spacing="{DynamicResource SpaceM}">
 
 				<!--  The journey start may be the device position: the planner locates it behind the next step  -->
