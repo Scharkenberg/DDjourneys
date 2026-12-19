@@ -18,7 +18,7 @@
 				<controls:SectionRow
 					Title="{localization:Tr Settings.AppearanceTitle}"
 					Summary="{Binding AppearanceSummary}"
-					Command="{Binding OpenAppearanceCommand}" />
+					Route="{x:Static support:Routes.Appearance}" />
 			</Border>
 
 			<Label StyleClass="Section" Text="{localization:Tr Settings.Language}" />
@@ -67,14 +67,14 @@
 					<controls:SectionRow
 						Title="{localization:Tr Extras.MapTitle}"
 						Summary="{localization:Tr Extras.MapOpenSummary}"
-						Command="{Binding OpenExploreMapCommand}" />
+						Route="{x:Static support:Routes.Map}" />
 
 					<BoxView StyleClass="Divider" />
 
 					<controls:SectionRow
 						Title="{localization:Tr Extras.NetworkMap}"
 						Summary="{localization:Tr Extras.NetworkMapSummary}"
-						Command="{Binding OpenNetworkMapCommand}" />
+						Route="{x:Static support:Routes.NetworkMap}" />
 
 						<BoxView IsVisible="{Binding ShowDisruptions}" StyleClass="Divider" />
 
@@ -82,7 +82,7 @@
 						<controls:SectionRow
 							Title="{localization:Tr Disruptions.Title}"
 							Summary="{Binding DisruptionsSummary}"
-							Command="{Binding OpenDisruptionsCommand}"
+							Route="{x:Static support:Routes.Disruptions}"
 							IsVisible="{Binding ShowDisruptions}" />
 					</VerticalStackLayout>
 				</Border>
@@ -223,7 +223,7 @@
 					<controls:SectionRow
 						Title="{localization:Tr Provider.Title}"
 						Summary="{Binding ProviderText}"
-						Command="{Binding OpenProvidersCommand}" />
+						Route="{x:Static support:Routes.Providers}" />
 
 					<BoxView IsVisible="{Binding ShowWindowsWidgets}" StyleClass="Divider" />
 
@@ -231,7 +231,7 @@
 					<controls:SectionRow
 						Title="{localization:Tr Widgets.SetupTitle}"
 						Summary="{localization:Tr Widgets.SetupSummary}"
-						Command="{Binding OpenWidgetsCommand}"
+						Route="{x:Static support:Routes.WidgetSetup}"
 						IsVisible="{Binding ShowWindowsWidgets}" />
 
 					<BoxView StyleClass="Divider" />
@@ -326,14 +326,14 @@
 					<controls:SectionRow
 						Title="{localization:Tr Settings.RoutingEntry}"
 						Summary="{localization:Tr Settings.RoutingEntryDescription}"
-						Command="{Binding OpenRoutingCommand}" />
+						Route="{x:Static support:Routes.Routing}" />
 
 					<BoxView StyleClass="Divider" />
 
 					<controls:SectionRow
 						Title="{localization:Tr Settings.StartEntry}"
 						Summary="{localization:Tr Settings.StartEntryDescription}"
-						Command="{Binding OpenStartCommand}" />
+						Route="{x:Static support:Routes.StartSettings}" />
 
 				</VerticalStackLayout>
 			</Border>

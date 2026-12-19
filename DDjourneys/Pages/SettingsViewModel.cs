@@ -29,19 +29,11 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 		ListenToLocalization(_localization, OnLocalizationChanged);
 
-		OpenAppearanceCommand = new AsyncCommand(OpenAppearanceAsync);
 		SelectLanguageCommand = new Command<string>(SelectLanguage);
 		ResetCommand = new Command(Reset);
-		OpenRoutingCommand = new AsyncCommand(OpenRoutingAsync);
-		OpenStartCommand = new AsyncCommand(OpenStartAsync);
-		OpenProvidersCommand = new AsyncCommand(OpenProvidersAsync);
-		OpenWidgetsCommand = new AsyncCommand(OpenWidgetsAsync);
-		OpenExploreMapCommand = new AsyncCommand(() => TabRoots.OpenAsync(Routes.Map));
-		OpenNetworkMapCommand = new AsyncCommand(() => Shell.Current.GoToAsync(Routes.NetworkMap));
-		OpenDisruptionsCommand = new AsyncCommand(() => Shell.Current.GoToAsync(Routes.Disruptions));
 		ShareLogCommand = new AsyncCommand(ShareLogAsync);
 		ClearLogCommand = new Command(ClearLog);
-		OpenAboutCommand = new AsyncCommand(OpenAboutAsync);
+		OpenAboutCommand = new AsyncCommand(() => TabRoots.OpenAsync(Routes.About));
 		CopyInterfacesCommand = new AsyncCommand(CopyInterfacesAsync);
 		SaveMapKeyCommand = new Command(SaveMapKey, () => MapKeyChanged);
 		SelectMapEngineCommand = new Command<string>(SelectMapEngine);
@@ -242,15 +234,11 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 				nameof(MapEngineIsLeaflet));
 		});
 
-	public AsyncCommand OpenAppearanceCommand { get; }
 	public Command<string> SelectLanguageCommand { get; }
 	public Command ResetCommand { get; }
 
 	/// <summary>The plain stored switches; the page binds them directly (<c>Settings.ShowPlatforms</c>).</summary>
 	public AppSettings Settings => _settings;
-	public AsyncCommand OpenRoutingCommand { get; }
-	public AsyncCommand OpenStartCommand { get; }
-	public AsyncCommand OpenProvidersCommand { get; }
 
 	/// <summary>Whether this build has a Windows Widgets Board to feed (the row is hidden without it).</summary>
 	public bool ShowWindowsWidgets =>
@@ -260,12 +248,6 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		false;
 #endif
 
-	public AsyncCommand OpenWidgetsCommand { get; }
-
-	/// <summary>The map without a scene: stops, tariff zones and the other layers around the centre.</summary>
-	public AsyncCommand OpenExploreMapCommand { get; }
-
-	public AsyncCommand OpenNetworkMapCommand { get; }
 	public AsyncCommand ShareLogCommand { get; }
 	public Command ClearLogCommand { get; }
 	public AsyncCommand OpenAboutCommand { get; }
@@ -308,8 +290,6 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 						: strings.SummaryClear;
 		}
 	}
-
-	public AsyncCommand OpenDisruptionsCommand { get; }
 
 	public void RefreshDisruptions() => OnPropertyChanged(nameof(DisruptionsSummary));
 
@@ -499,22 +479,12 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 	public const double MaxSearchDelay = AppSettings.MaxSearchDelayMs;
 
-	private static Task OpenAboutAsync() => Shell.Current.GoToAsync(Routes.About);
-
-	private static Task OpenWidgetsAsync() => Shell.Current.GoToAsync(Routes.WidgetSetup);
-
 	private async Task CopyInterfacesAsync()
 	{
 		await Clipboard.Default.SetTextAsync(InterfaceReport);
 
 		await Toast.Make(_localization.CurrentStrings.Settings.InterfacesCopied).Show();
 	}
-
-	private static Task OpenProvidersAsync() => Shell.Current.GoToAsync(Routes.Providers);
-
-	private static Task OpenRoutingAsync() => Shell.Current.GoToAsync(Routes.Routing);
-
-	private static Task OpenStartAsync() => Shell.Current.GoToAsync(Routes.StartSettings);
 
 	public string Version
 	{
@@ -539,15 +509,6 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 	/// <summary>Called when the page (re)appears, e.g. after returning from the appearance page.</summary>
 	public void RefreshAppearance() => OnPropertyChanged(nameof(AppearanceSummary));
-
-	private async Task OpenAppearanceAsync()
-	{
-		try
-		{
-			await Shell.Current.GoToAsync(Routes.Appearance);
-		}
-		catch (Exception ex) { DiagnosticLog.Write($"Opening appearance failed: {ex}"); }
-	}
 
 	private void SelectLanguage(string? languageCode)
 	{

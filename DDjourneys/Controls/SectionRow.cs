@@ -80,6 +80,8 @@ public sealed partial class SectionRow : ContentView
 		{
 			Tapped?.Invoke(this, EventArgs.Empty);
 
+			if (Route is { } route) _ = TabRoots.OpenAsync(route);
+
 			if (Command is { } command && command.CanExecute(null))
 			{
 				command.Execute(null);
@@ -130,6 +132,9 @@ public sealed partial class SectionRow : ContentView
 		get => (ICommand?)GetValue(CommandProperty);
 		set => SetValue(CommandProperty, value);
 	}
+
+	/// <summary>The page a tap opens (<see cref="TabRoots.OpenAsync"/>): a navigation row needs no command.</summary>
+	public string? Route { get; set; }
 
 	/// <summary>A row without a glyph starts with its text: the icon column then takes no room.</summary>
 	private void ApplyGlyph()
