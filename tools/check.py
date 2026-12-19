@@ -129,7 +129,7 @@ def with_namespaces(text: str) -> str:
 
 def check_xaml():
 	styles = (APP / "Resources/Styles/Controls.xaml").read_text(encoding="utf-8-sig")
-	classes = set(re.findall(r'<Style Class="(\w+)"', styles))
+	classes = set(re.findall(r'<Style\b[^>]*?\bClass="(\w+)"', styles))
 	for p in files("*.xaml"):
 		text = p.read_text(encoding="utf-8-sig")
 		try:
