@@ -473,8 +473,7 @@ internal sealed partial class SchutzengelJourneyTracker
 			&& status == WatchStatus.Active
 			&& snapshot.Stage == TripStage.Riding
 			&& snapshot.EpisodeEnd is { Name.Length: > 0 } end
-			&& GetOffAlarm.Due(
-				end.Effective,
+			&& GetOffAlarm.Due(end.Effective,
 				GetOffAlarm.Lead(_getOffLeadMinutes?.Invoke() ?? GetOffAlarm.DefaultLead),
 				now) && entry.GetOffAlertedEpisode != snapshot.EpisodeIndex)
 		{

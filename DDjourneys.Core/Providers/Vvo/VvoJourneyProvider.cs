@@ -258,9 +258,7 @@ public sealed partial class VvoJourneyProvider :
 		// The session id of the original search is the only way to continue it; a journey from
 		// another provider (or one without a session) cannot be continued here.
 		if (!string.IsNullOrWhiteSpace(currentJourney.ProviderId)
-			&& !string.Equals(
-				currentJourney.ProviderId,
-				VvoProviderInfo.Id,
+			&& !string.Equals(currentJourney.ProviderId, VvoProviderInfo.Id,
 				StringComparison.OrdinalIgnoreCase))
 		{
 			return JourneyResult.NotSuitable("vvo_continuation_other_provider");
@@ -400,10 +398,7 @@ public sealed partial class VvoJourneyProvider :
 
 	private static bool IsVvoJourney(Journey journey) =>
 		string.IsNullOrWhiteSpace(journey.ProviderId)
-		|| string.Equals(
-			journey.ProviderId,
-			VvoProviderInfo.Id,
-			StringComparison.OrdinalIgnoreCase);
+		|| string.Equals(journey.ProviderId, VvoProviderInfo.Id, StringComparison.OrdinalIgnoreCase);
 
 	/// <summary>
 	/// The provider only answers for places it issued. A place without a provider id (stored before
@@ -445,10 +440,7 @@ public sealed partial class VvoJourneyProvider :
 
 	private static bool IsIssuedByVvo(Location location) =>
 		string.IsNullOrWhiteSpace(location.ProviderId)
-		|| string.Equals(
-			location.ProviderId,
-			VvoProviderInfo.Id,
-			StringComparison.OrdinalIgnoreCase);
+		|| string.Equals(location.ProviderId, VvoProviderInfo.Id, StringComparison.OrdinalIgnoreCase);
 
 	/// <summary>
 	/// One trip request and its answer, shared by the search, the continuation and the leg alternative: no answer is a
@@ -526,14 +518,9 @@ public sealed partial class VvoJourneyProvider :
 
 	private static int GetTrackingMatchScore(Journey expected, Journey actual, bool strictStops = true)
 	{
-		if (!string.Equals(
-			expected.From.Id,
-			actual.From.Id,
-			StringComparison.OrdinalIgnoreCase)
-			|| !string.Equals(
-				expected.To.Id,
-				actual.To.Id,
-				StringComparison.OrdinalIgnoreCase) || expected.Legs.Count != actual.Legs.Count)
+		if (!string.Equals(expected.From.Id, actual.From.Id,
+			StringComparison.OrdinalIgnoreCase) || !string.Equals(expected.To.Id, actual.To.Id,
+			StringComparison.OrdinalIgnoreCase) || expected.Legs.Count != actual.Legs.Count)
 		{
 			return 0;
 		}
@@ -549,18 +536,10 @@ public sealed partial class VvoJourneyProvider :
 			JourneyLeg actualLeg = actual.Legs[i];
 
 			if (expectedLeg.Mode != actualLeg.Mode
-				|| !string.Equals(
-					expectedLeg.Line?.Name,
-					actualLeg.Line?.Name,
+				|| !string.Equals(expectedLeg.Line?.Name, actualLeg.Line?.Name,
 					StringComparison.OrdinalIgnoreCase)
-				|| !string.Equals(
-					expectedLeg.From.Id,
-					actualLeg.From.Id,
-					StringComparison.OrdinalIgnoreCase)
-				|| !string.Equals(
-					expectedLeg.To.Id,
-					actualLeg.To.Id,
-					StringComparison.OrdinalIgnoreCase))
+				|| !string.Equals(expectedLeg.From.Id, actualLeg.From.Id, StringComparison.OrdinalIgnoreCase)
+				|| !string.Equals(expectedLeg.To.Id, actualLeg.To.Id, StringComparison.OrdinalIgnoreCase))
 			{
 				return 0;
 			}
@@ -569,12 +548,8 @@ public sealed partial class VvoJourneyProvider :
 
 			if (!string.IsNullOrWhiteSpace(
 				expectedLeg.Id)
-				&& !string.IsNullOrWhiteSpace(
-					actualLeg.Id)
-				&& string.Equals(
-					expectedLeg.Id,
-					actualLeg.Id,
-					StringComparison.Ordinal))
+				&& !string.IsNullOrWhiteSpace(actualLeg.Id)
+				&& string.Equals(expectedLeg.Id, actualLeg.Id, StringComparison.Ordinal))
 			{
 				score += 2;
 			}

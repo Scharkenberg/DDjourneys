@@ -21,8 +21,7 @@ public sealed partial class UnusedStringsTests
 				&& !p.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
 				&& !p.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
 				&& !p.Contains($"{Path.DirectorySeparatorChar}Localization{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
-				&& !p.Contains(".Tests", StringComparison.Ordinal))
-			.Select(File.ReadAllText)];
+				&& !p.Contains(".Tests", StringComparison.Ordinal)).Select(File.ReadAllText)];
 
 		HashSet<string> members = [with(StringComparer.Ordinal)];
 		foreach (string text in sources)

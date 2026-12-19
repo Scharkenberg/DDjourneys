@@ -190,8 +190,7 @@ public sealed class GbfsClient(ApiClient apiClient)
 	private static int CountOf(GbfsStationStatusRow? row, Dictionary<string, SharedKind> kinds, params SharedKind[] wanted) =>
 		row?.VehicleTypesAvailable.Where(available => available.VehicleTypeId is { } type
 				&& kinds.TryGetValue(type, out SharedKind kind)
-				&& wanted.Contains(kind))
-			.Sum(available => Math.Max(0, available.Count ?? 0)) ?? 0;
+				&& wanted.Contains(kind)).Sum(available => Math.Max(0, available.Count ?? 0)) ?? 0;
 
 	/// <summary>Type id to kind, from form factor and propulsion.</summary>
 	internal static Dictionary<string, SharedKind> Kinds(GbfsVehicleTypes? types)

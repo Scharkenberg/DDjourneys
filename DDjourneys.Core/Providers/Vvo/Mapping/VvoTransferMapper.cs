@@ -131,10 +131,7 @@ public static class VvoTransferMapper
 
 		if (arrival?.Station.Id is { } arrivalId
 			&& departure?.Station.Id is { } departureId
-			&& !string.Equals(
-				arrivalId,
-				departureId,
-				StringComparison.OrdinalIgnoreCase))
+			&& !string.Equals(arrivalId, departureId, StringComparison.OrdinalIgnoreCase))
 		{
 			return TransferKind.Walk;
 		}

@@ -49,10 +49,7 @@ public sealed partial class PlanViewModel
 			TimeSpan timeout = TimeSpan.FromSeconds(_settings.TimeoutSeconds);
 
 			// "Start at my exact position": the address at the position, not the nearest stop.
-			if (_settings.ExactPosition
-				&& await _locations.ResolveAddressAsync(
-					here.Latitude,
-					here.Longitude,
+			if (_settings.ExactPosition && await _locations.ResolveAddressAsync(here.Latitude, here.Longitude,
 					timeout: timeout) is { } address)
 			{
 				return address;

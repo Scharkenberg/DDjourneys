@@ -944,10 +944,7 @@ internal sealed class TripTimeline
 		}
 
 		if (value.ValueKind == JsonValueKind.String
-			&& double.TryParse(
-				value.GetString(),
-				NumberStyles.Float,
-				CultureInfo.InvariantCulture,
+			&& double.TryParse(value.GetString(), NumberStyles.Float, CultureInfo.InvariantCulture,
 				out double parsed))
 		{
 			return parsed;

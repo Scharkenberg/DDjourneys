@@ -254,10 +254,8 @@ public static class ViaRouting
 				StringComparison.Ordinal)
 			&& (string.IsNullOrWhiteSpace(station.Place)
 				|| string.IsNullOrWhiteSpace(via.Place)
-				|| string.Equals(
-					JourneyIdentity.Normalize(station.Place),
-					JourneyIdentity.Normalize(via.Place),
-					StringComparison.Ordinal)))
+				|| string.Equals(JourneyIdentity.Normalize(station.Place),
+					JourneyIdentity.Normalize(via.Place), StringComparison.Ordinal)))
 		{
 			return true;
 		}

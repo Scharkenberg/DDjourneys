@@ -103,8 +103,5 @@ public sealed class ProviderRegistry
 	/// </summary>
 	public bool IsSelected(object candidate) =>
 		candidate is not IProviderDescriptor descriptor
-		|| string.Equals(
-			descriptor.Info.Id,
-			SelectedId,
-			StringComparison.OrdinalIgnoreCase);
+		|| string.Equals(descriptor.Info.Id, SelectedId, StringComparison.OrdinalIgnoreCase);
 }

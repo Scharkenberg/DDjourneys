@@ -418,9 +418,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 					row =>
 						row.Stop.Effective is { } at
 						&& Math.Abs((at - boarded).TotalSeconds) <= 90
-						&& string.Equals(
-							row.Stop.Station.Name,
-							ride.Stops[0].Name,
+						&& string.Equals(row.Stop.Station.Name, ride.Stops[0].Name,
 							StringComparison.OrdinalIgnoreCase)))
 			{
 				continue;

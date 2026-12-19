@@ -171,11 +171,8 @@ public sealed class BrouterClient(ApiClient apiClient)
 
 		return Value(properties[name], out double parsed)
 			&& parsed is >= 0 and < int.MaxValue
-			&& int.TryParse(
-				Math.Round(parsed).ToString(CultureInfo.InvariantCulture),
-				NumberStyles.Integer,
-				CultureInfo.InvariantCulture,
-				out value);
+			&& int.TryParse(Math.Round(parsed).ToString(CultureInfo.InvariantCulture), NumberStyles.Integer,
+				CultureInfo.InvariantCulture, out value);
 	}
 
 	/// <summary>A JSON value that is a number, or a string that names one ("1102").</summary>
@@ -196,10 +193,7 @@ public sealed class BrouterClient(ApiClient apiClient)
 		}
 
 		return node.GetValueKind() == JsonValueKind.String
-			&& double.TryParse(
-				node.GetValue<string>(),
-				NumberStyles.Float,
-				CultureInfo.InvariantCulture,
+			&& double.TryParse(node.GetValue<string>(), NumberStyles.Float, CultureInfo.InvariantCulture,
 				out value) && double.IsFinite(value);
 	}
 }

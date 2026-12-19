@@ -193,13 +193,9 @@ public partial class PlanPage : PanePage, IQueryAttributable
 
 	public void ApplyQueryAttributes(IDictionary<string, object> query)
 	{
-		if (query.TryGetValue(
-				Routes.SelectedPlace,
-				out object? picked)
-			&& picked is Location stopOver
-			&& query.TryGetValue(
-				Routes.Target,
-				out object? purpose) && purpose is string name && name == Routes.TargetVia)
+		if (query.TryGetValue(Routes.SelectedPlace,
+			out object? picked) && picked is Location stopOver && query.TryGetValue(Routes.Target,
+			out object? purpose) && purpose is string name && name == Routes.TargetVia)
 		{
 			_vm.Via = stopOver;
 
@@ -221,9 +217,7 @@ public partial class PlanPage : PanePage, IQueryAttributable
 				Routes.SelectedPlace,
 				out object? chosen)
 			&& chosen is Location place
-			&& query.TryGetValue(
-				Routes.TargetIsFrom,
-				out object? target) && target is bool isFrom)
+			&& query.TryGetValue(Routes.TargetIsFrom, out object? target) && target is bool isFrom)
 		{
 			if (isFrom)
 			{

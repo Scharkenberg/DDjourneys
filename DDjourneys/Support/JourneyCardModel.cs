@@ -143,8 +143,7 @@ public sealed partial class JourneyCardModel : ObservableObject
 		IsOnTime =
 			!IsCancelled
 			&& !journey.HasDelay
-			&& journey.Legs.Any(
-				l => l.RealtimeDeparture.HasValue || l.RealtimeArrival.HasValue);
+			&& journey.Legs.Any(l => l.RealtimeDeparture.HasValue || l.RealtimeArrival.HasValue);
 
 		NoticeCount =
 			journey.Notices.Count + journey.Legs.Sum(l => l.Notices.Count)

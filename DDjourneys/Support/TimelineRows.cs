@@ -684,10 +684,7 @@ public static class TimelineRowFactory
 			i > 0 && i + 1 < items.Count && items[i - 1] is RideItem && items[i + 1] is RideItem;
 
 		bool between =
-			ridesAround
-			&& Station.Same(
-				((RideItem)items[i - 1]).Leg.To,
-				((RideItem)items[i + 1]).Leg.From);
+			ridesAround && Station.Same(((RideItem)items[i - 1]).Leg.To, ((RideItem)items[i + 1]).Leg.From);
 
 		Color next = RailAt(items, i + 1, +1);
 
@@ -1035,9 +1032,7 @@ public static class TimelineRowFactory
 				_ => platform.Length <= 3 ? strings.PlatformShort : null
 			};
 
-		return label is null
-			|| platform.StartsWith(
-				label,
+		return label is null || platform.StartsWith(label,
 				StringComparison.OrdinalIgnoreCase) ? platform : $"{label} {platform}";
 	}
 
@@ -1064,11 +1059,7 @@ public static class TimelineRowFactory
 			|| arrivalKind == PlatformKind.Unknown
 			|| departureKind == PlatformKind.Unknown;
 
-		if (sameKind
-			&& string.Equals(
-				arrival,
-				departure,
-				StringComparison.OrdinalIgnoreCase))
+		if (sameKind && string.Equals(arrival, departure, StringComparison.OrdinalIgnoreCase))
 		{
 			return PlatformText(arrival, arrivalKind != PlatformKind.Unknown ? arrivalKind : departureKind);
 		}

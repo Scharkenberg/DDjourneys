@@ -377,11 +377,7 @@ public sealed partial class NoticeCard : ContentView
 		{
 			var span = new Span { Text = part.Text };
 
-			if (part.Url is { } url
-				&& Uri.TryCreate(
-					url,
-					UriKind.Absolute,
-					out Uri? uri))
+			if (part.Url is { } url && Uri.TryCreate(url, UriKind.Absolute, out Uri? uri))
 			{
 				span.TextDecorations = TextDecorations.Underline;
 

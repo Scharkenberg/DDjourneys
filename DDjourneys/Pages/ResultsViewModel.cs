@@ -196,9 +196,7 @@ public sealed partial class ResultsViewModel :
 				Routes.Query,
 				out object? value)
 			&& value is JourneyQuery journeyQuery
-			&& !ReferenceEquals(
-				_query,
-				journeyQuery))
+			&& !ReferenceEquals(_query, journeyQuery))
 		{
 			_query = journeyQuery;
 

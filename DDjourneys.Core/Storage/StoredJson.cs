@@ -130,9 +130,7 @@ public static class StoredJson
 		}
 
 		return value.ValueKind == JsonValueKind.String
-			&& double.TryParse(
-				value.GetString(),
-				System.Globalization.NumberStyles.Float,
+			&& double.TryParse(value.GetString(), System.Globalization.NumberStyles.Float,
 				System.Globalization.CultureInfo.InvariantCulture,
 				out double parsed) && double.IsFinite(parsed) ? parsed : null;
 	}

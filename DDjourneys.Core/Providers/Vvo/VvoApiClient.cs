@@ -438,10 +438,7 @@ public sealed class VvoApiClient(ApiClient apiClient)
 		}
 
 		bool transient =
-			status.IsServerError()
-			|| status.Code?.Contains(
-				"Server",
-				StringComparison.OrdinalIgnoreCase)
+			status.IsServerError() || status.Code?.Contains("Server", StringComparison.OrdinalIgnoreCase)
 				== true;
 
 		throw new ApiException(message ?? string.Empty, isTransient: transient);

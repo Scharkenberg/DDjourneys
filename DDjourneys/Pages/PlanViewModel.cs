@@ -559,12 +559,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 	public bool IsPlacesEmpty => !HasFavourites && !HasRecents && !HasRecentRoutes && !HasSavedRoutes;
 
-	public bool CanSearch =>
-		From is not null
-		&& To is not null
-		&& !SamePlace(
-			From,
-			To);
+	public bool CanSearch => From is not null && To is not null && !SamePlace(From, To);
 
 	/// <summary>
 	/// The watched-lines banner of B4: "N of your lines are affected by disruptions", dismissible for this

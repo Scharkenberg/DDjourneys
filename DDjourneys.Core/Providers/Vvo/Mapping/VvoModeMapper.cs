@@ -26,10 +26,7 @@ public static class VvoModeMapper
 			mot.Type,
 			"Alita",
 			StringComparison.OrdinalIgnoreCase)
-			|| string.Equals(
-				mot.Type,
-				"HailedSharedTaxi",
-				StringComparison.OrdinalIgnoreCase))
+			|| string.Equals(mot.Type, "HailedSharedTaxi", StringComparison.OrdinalIgnoreCase))
 		{
 			return TransitMode.OnDemand;
 		}
@@ -48,10 +45,7 @@ public static class VvoModeMapper
 
 		if (value.Contains("s-bahn")
 			|| value.Contains("suburban")
-			|| string.Equals(
-				mot.Type,
-				"RapidTransit",
-				StringComparison.OrdinalIgnoreCase))
+			|| string.Equals(mot.Type, "RapidTransit", StringComparison.OrdinalIgnoreCase))
 		{
 			return TransitMode.SuburbanRail;
 		}

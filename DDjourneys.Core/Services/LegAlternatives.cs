@@ -345,16 +345,12 @@ public static class LegAlternatives
 	/// <summary>The same line: name and kind of vehicle; the direction too when both ride names say one.</summary>
 	public static bool SameService(JourneyLeg a, JourneyLeg b) =>
 		a.Mode == b.Mode
-		&& string.Equals(
-			JourneyIdentity.Normalize(a.Line?.Name),
-			JourneyIdentity.Normalize(b.Line?.Name),
+		&& string.Equals(JourneyIdentity.Normalize(a.Line?.Name), JourneyIdentity.Normalize(b.Line?.Name),
 			StringComparison.Ordinal)
 		&& (string.IsNullOrWhiteSpace(a.Line?.Destination)
 			|| string.IsNullOrWhiteSpace(b.Line?.Destination)
-			|| string.Equals(
-				JourneyIdentity.Normalize(a.Line.Destination),
-				JourneyIdentity.Normalize(b.Line.Destination),
-				StringComparison.Ordinal));
+			|| string.Equals(JourneyIdentity.Normalize(a.Line.Destination),
+				JourneyIdentity.Normalize(b.Line.Destination), StringComparison.Ordinal));
 
 	/// <summary>The same stop: its id, or else its name in the same place.</summary>
 	public static bool SameStop(Station a, Station b) =>
@@ -369,8 +365,6 @@ public static class LegAlternatives
 				StringComparison.Ordinal)
 			&& (string.IsNullOrWhiteSpace(a.Place)
 				|| string.IsNullOrWhiteSpace(b.Place)
-				|| string.Equals(
-					JourneyIdentity.Normalize(a.Place),
-					JourneyIdentity.Normalize(b.Place),
+				|| string.Equals(JourneyIdentity.Normalize(a.Place), JourneyIdentity.Normalize(b.Place),
 					StringComparison.Ordinal)));
 }

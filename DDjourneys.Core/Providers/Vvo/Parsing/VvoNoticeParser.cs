@@ -289,9 +289,7 @@ public static partial class VvoNoticeParser
 				&& (tag.Name.Equals(
 						"script",
 						StringComparison.OrdinalIgnoreCase)
-					|| tag.Name.Equals(
-						"style",
-						StringComparison.OrdinalIgnoreCase)))
+					|| tag.Name.Equals("style", StringComparison.OrdinalIgnoreCase)))
 			{
 				index = SkipElement(text, endExclusive, tag.Name);
 
@@ -408,12 +406,8 @@ public static partial class VvoNoticeParser
 			return;
 		}
 
-		if (tag.Name.Equals(
-			"td",
-			StringComparison.OrdinalIgnoreCase)
-			|| tag.Name.Equals(
-				"th",
-				StringComparison.OrdinalIgnoreCase))
+		if (tag.Name.Equals("td",
+			StringComparison.OrdinalIgnoreCase) || tag.Name.Equals("th", StringComparison.OrdinalIgnoreCase))
 		{
 			if (!tag.IsClosing && target.Length > 0 && !EndsWithWhitespace(target))
 			{
@@ -723,12 +717,8 @@ public static partial class VvoNoticeParser
 			|| candidate.StartsWith(
 				"https://",
 				StringComparison.OrdinalIgnoreCase)
-			|| candidate.StartsWith(
-				"mailto:",
-				StringComparison.OrdinalIgnoreCase)
-			|| candidate.StartsWith(
-				"tel:",
-				StringComparison.OrdinalIgnoreCase))
+			|| candidate.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase)
+			|| candidate.StartsWith("tel:", StringComparison.OrdinalIgnoreCase))
 		{
 			url = candidate;
 			return true;

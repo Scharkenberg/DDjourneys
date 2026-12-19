@@ -150,12 +150,8 @@ public sealed class JourneyService
 
 		foreach (IJourneyProvider provider in Providers)
 		{
-			if (!IsSuitable(
-					provider,
-					query.From,
-					query.To)
-				|| shown.Any(
-					journey => !IsSuitable(provider, journey)))
+			if (!IsSuitable(provider, query.From,
+				query.To) || shown.Any(journey => !IsSuitable(provider, journey)))
 			{
 				outcomes.Add(JourneyResult.NotSuitable("journey_endpoint_other_provider"));
 
@@ -433,18 +429,12 @@ public sealed class JourneyService
 	private static bool IsSuitable(IJourneyProvider provider, Journey journey) =>
 		provider is not IProviderDescriptor descriptor
 		|| string.IsNullOrWhiteSpace(journey.ProviderId)
-		|| string.Equals(
-			descriptor.Info.Id,
-			journey.ProviderId,
-			StringComparison.OrdinalIgnoreCase);
+		|| string.Equals(descriptor.Info.Id, journey.ProviderId, StringComparison.OrdinalIgnoreCase);
 
 	private static bool IsOwnedBy(string providerId, Location location) =>
 		!location.IsStation
 		|| string.IsNullOrWhiteSpace(location.ProviderId)
-		|| string.Equals(
-			location.ProviderId,
-			providerId,
-			StringComparison.OrdinalIgnoreCase);
+		|| string.Equals(location.ProviderId, providerId, StringComparison.OrdinalIgnoreCase);
 
 	/// <summary>
 	/// Collects what the providers that did not find anything answered, and picks what to report.
