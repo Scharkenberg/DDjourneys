@@ -1,4 +1,4 @@
-﻿using DDjourneys.Controls;
+using DDjourneys.Controls;
 using DDjourneys.Localization;
 
 namespace DDjourneys.Support;
