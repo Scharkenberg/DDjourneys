@@ -169,23 +169,6 @@ public static class LineDisruptions
 		return [.. seen.OrderBy(name => name, StringComparer.Ordinal)];
 	}
 
-	/// <summary>
-	/// The ride lines of a journey: the ephemeral watch candidates while it is under way. A check's union
-	/// (<see cref="WatchSet"/>) takes them next to the stored watched lines, so a followed journey's lines are
-	/// watched for that check without ever being stored. Walks and transfers name no line.
-	/// </summary>
-	public static IReadOnlyList<string> RideLines(Journey journey)
-	{
-			ArgumentNullException.ThrowIfNull(journey);
-
-			return
-					[.. journey.Rides
-							.Select(leg => leg.Line?.Name)
-							.Where(name => name is { Length: > 0 })
-							.Select(name => name!)
-							.Distinct(StringComparer.CurrentCultureIgnoreCase)];
-	}
-
 	/// <summary>Whether the change is active and names this line (the same-line rule).</summary>
 	public static bool AffectsLine(Disruption change, string? lineName) =>
 		lineName is { Length: > 0 }

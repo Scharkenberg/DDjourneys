@@ -77,9 +77,6 @@ public sealed class GbfsStation
 	[JsonPropertyName("lon")]
 	public double? Longitude { get; init; }
 
-	[JsonPropertyName("region_id")]
-	public string? RegionId { get; init; }
-
 	/// <summary>A station without docks: an area to leave the bike in (MOBIbike: most of them).</summary>
 	[JsonPropertyName("is_virtual_station")]
 	[JsonConverter(typeof(LenientFlagConverter))]
@@ -98,9 +95,6 @@ public sealed class GbfsRentalUris
 {
 	[JsonPropertyName("android")]
 	public string? Android { get; init; }
-
-	[JsonPropertyName("ios")]
-	public string? Ios { get; init; }
 
 	[JsonPropertyName("web")]
 	public string? Web { get; init; }
@@ -148,10 +142,6 @@ public sealed class GbfsStationStatusRow
 	[JsonPropertyName("is_renting")]
 	[JsonConverter(typeof(LenientFlagConverter))]
 	public bool? IsRenting { get; init; }
-
-	[JsonPropertyName("is_returning")]
-	[JsonConverter(typeof(LenientFlagConverter))]
-	public bool? IsReturning { get; init; }
 
 	[JsonPropertyName("last_reported")]
 	public long? LastReported { get; init; }

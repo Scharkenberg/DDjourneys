@@ -228,80 +228,11 @@ public sealed class LineDisruptionsTests
 		Assert.Equal(["61", "85", "S1"], watchSet);
 		Assert.Empty(LineDisruptions.WatchSet([], "vvo", []));
 	}
-
-	[Fact]
-	public void The_ride_lines_of_a_journey_are_its_lines_without_walks()
-	{
-		Journey journey =
-			new()
-			{
-					From = new Station { Id = "a", Name = "A" },
-					To = new Station { Id = "e", Name = "E" },
-					Legs =
-					[
-							new JourneyLeg
-							{
-									Mode = TransitMode.Walk,
-									From = new Station { Id = "a", Name = "A" },
-									To = new Station { Id = "b", Name = "B" }
-							},
-							new JourneyLeg
-							{
-									Mode = TransitMode.Tram,
-									Line = new TransitLine { Name = "11", Mode = TransitMode.Tram },
-									From = new Station { Id = "b", Name = "B" },
-									To = new Station { Id = "c", Name = "C" }
-							},
-							new JourneyLeg
-							{
-									Mode = TransitMode.Bus,
-									Line = new TransitLine { Name = "11", Mode = TransitMode.Bus },
-									From = new Station { Id = "c", Name = "C" },
-									To = new Station { Id = "d", Name = "D" }
-							},
-							new JourneyLeg
-							{
-									Mode = TransitMode.SuburbanRail,
-									Line = new TransitLine { Name = "S 1", Mode = TransitMode.SuburbanRail },
-									From = new Station { Id = "d", Name = "D" },
-									To = new Station { Id = "e", Name = "E" }
-							}
-					]
-			};
-
-		Assert.Equal(["11", "S 1"], LineDisruptions.RideLines(journey));
-	}
 }
 
 public sealed class LineDiversionsTests
 {
 	private static readonly DateTimeOffset Now = new(2026, 10, 5, 12, 0, 0, TimeSpan.FromHours(2));
-
-	private static RunStop Stop(string id, string name, bool cancelled = false) =>
-		new()
-		{
-			Station = new Station { Id = id, Name = name, Latitude = 51.05, Longitude = 13.73 },
-			Scheduled = Now,
-			State = cancelled ? DepartureState.Cancelled : DepartureState.InTime
-		};
-
-	[Fact]
-	public void Skipped_stops_are_exactly_the_cancelled_ones_of_the_course()
-	{
-		LineCourse course =
-			new(
-				"11",
-				TransitMode.Tram,
-				null,
-				[Stop("a", "A"), Stop("b", "B", true), Stop("c", "C", true), Stop("d", "D")],
-				[],
-				"A",
-				"D");
-
-		IReadOnlyList<RunStop> skipped = LineDiversions.SkippedStops(course);
-
-		Assert.Equal(["B", "C"], skipped.Select(stop => stop.Station.Name));
-	}
 
 	[Fact]
 	public void Active_changes_of_a_line_follow_validity_and_the_same_line_rule()

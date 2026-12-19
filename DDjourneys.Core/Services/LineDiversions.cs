@@ -16,17 +16,6 @@ namespace DDjourneys.Core.Services;
 public static class LineDiversions
 {
 	/// <summary>
-	/// The stops of the course the data identifies as skipped: those marked cancelled in the run window the
-	/// course was built from. Everything else is served as planned.
-	/// </summary>
-	public static IReadOnlyList<RunStop> SkippedStops(LineCourse course)
-	{
-		ArgumentNullException.ThrowIfNull(course);
-
-		return [.. course.Stops.Where(stop => stop.IsCancelled)];
-	}
-
-	/// <summary>
 	/// The active route changes of the line (the same-line rule, the validity period containing
 	/// <paramref name="now"/>): the ones whose notice card the line-course map shows.
 	/// </summary>

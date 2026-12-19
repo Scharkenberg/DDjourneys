@@ -138,7 +138,6 @@ public static class MauiProgram
 		builder.Services.AddSingleton<INetworkInfoProvider>(
 			services => services.GetRequiredService<VvoNetworkProvider>());
 		builder.Services.AddSingleton<ILiveVehicleProvider, TlmsVehicleProvider>();
-		builder.Services.AddSingleton<VehicleService>();
 		builder.Services.AddSingleton<VehicleStreamHub>();
 		builder.Services.AddSingleton<IOpenDataProvider, DresdenOpenDataProvider>();
 		builder.Services.AddSingleton<OpenDataService>();

@@ -10,24 +10,17 @@ namespace DDjourneys.Support;
 /// </summary>
 public closed class TimelineRow : ObservableObject
 {
-	public Color RailTop { get; init; } =
-		Colors.Transparent;
+	public Color RailTop { get; init; } = Colors.Transparent;
 
+	public Color RailBottom { get; init; } = Colors.Transparent;
 
-	public Color RailBottom { get; init; } =
-		Colors.Transparent;
-
-
-	public string Description { get; init; } =
-		string.Empty;
-
+	public string Description { get; init; } = string.Empty;
 
 	/// <summary>
 	/// Position used to stagger the entrance animation.
 	/// </summary>
 	public int Index { get; set; }
 }
-
 
 /// <summary>
 /// A stop where a leg starts or ends (or the journey's walking start/end).
@@ -50,25 +43,20 @@ public sealed partial class StopRow : TimelineRow
 	public required Color NodeColor { get; init; }
 
 	/// <summary>Occupancy at this stop; Unknown hides the indicator.</summary>
-	public OccupancyLevel Occupancy { get; init; } =
-		OccupancyLevel.Unknown;
+	public OccupancyLevel Occupancy { get; init; } = OccupancyLevel.Unknown;
 
 	/// <summary>The vehicle is ahead of the timetable: the difference is good news, not a delay.</summary>
 	public bool IsEarly { get; init; }
 
-	public bool HasDelay =>
-		DelayText is not null;
+	public bool HasDelay => DelayText is not null;
 
-	public bool HasPlatform =>
-		PlatformText is not null;
+	public bool HasPlatform => PlatformText is not null;
 
-	public bool HasOccupancy =>
-		Occupancy != OccupancyLevel.Unknown;
+	public bool HasOccupancy => Occupancy != OccupancyLevel.Unknown;
 
 	/// <summary>The vehicle skips this stop where the journey gets on (start) or off (end).</summary>
 	public bool IsNotServed { get; init; }
 }
-
 
 /// <summary>
 /// A stop between departure and arrival, shown when a leg is expanded.
@@ -87,16 +75,12 @@ public sealed partial class IntermediateRow : TimelineRow
 
 	public bool IsNotServed { get; init; }
 
-	public OccupancyLevel Occupancy { get; init; } =
-		OccupancyLevel.Unknown;
+	public OccupancyLevel Occupancy { get; init; } = OccupancyLevel.Unknown;
 
-	public bool HasDelay =>
-		DelayText is not null;
+	public bool HasDelay => DelayText is not null;
 
-	public bool HasOccupancy =>
-		Occupancy != OccupancyLevel.Unknown;
+	public bool HasOccupancy => Occupancy != OccupancyLevel.Unknown;
 }
-
 
 /// <summary>
 /// Line, direction and duration of a ride, with the expand toggle.
@@ -124,12 +108,10 @@ public sealed partial class LegRow : TimelineRow
 	/// <summary>"Runs Mon–Fri" (or the provider's wording); null when the service runs every day or the provider does not say.</summary>
 	public string? OperatingText { get; init; }
 
-	public bool HasOperating =>
-		OperatingText is not null;
+	public bool HasOperating => OperatingText is not null;
 
 	/// <summary>Occupancy of the vehicle on this ride.</summary>
-	public OccupancyLevel Occupancy { get; init; } =
-		OccupancyLevel.Unknown;
+	public OccupancyLevel Occupancy { get; init; } = OccupancyLevel.Unknown;
 
 	public string? OccupancyText { get; init; }
 
@@ -145,8 +127,7 @@ public sealed partial class LegRow : TimelineRow
 	{
 		get
 		{
-			DateTimeOffset now =
-				Format.Now();
+			DateTimeOffset now = Format.Now();
 
 			return !IsCancelled
 				&& ActiveFrom is { } from
@@ -159,26 +140,21 @@ public sealed partial class LegRow : TimelineRow
 	/// <summary>Called by the page's clock: tells the view when "in progress" starts or ends.</summary>
 	public void RefreshActive()
 	{
-		bool active =
-			IsActive;
+		bool active = IsActive;
 
 		if (active != _wasActive)
 		{
 			_wasActive = active;
 
-			OnPropertyChanged(
-				nameof(IsActive));
+			OnPropertyChanged(nameof(IsActive));
 		}
 	}
 
 	private bool _wasActive;
 
-	public IReadOnlyList<IntermediateRow> Intermediates { get; init; } =
-		[];
+	public IReadOnlyList<IntermediateRow> Intermediates { get; init; } = [];
 
-
-	public bool HasDirection =>
-		Direction is not null;
+	public bool HasDirection => Direction is not null;
 
 	/// <summary>The provider can swap this ride for an earlier or later one (set by the journey page).</summary>
 	public bool CanSwapRide
@@ -194,8 +170,7 @@ public sealed partial class LegRow : TimelineRow
 	}
 
 	/// <summary>Anything to show in the action row below the line.</summary>
-	public bool HasActions =>
-		CanShowLive || CanSwapRide;
+	public bool HasActions => CanShowLive || CanSwapRide;
 
 	/// <summary>The line is a plain number, so its vehicles can be looked up on the live page.</summary>
 	public bool CanShowLive =>
@@ -205,65 +180,39 @@ public sealed partial class LegRow : TimelineRow
 			System.Globalization.CultureInfo.InvariantCulture,
 			out _);
 
-	public string LineNumber =>
-		LineText.Trim();
+	public string LineNumber => LineText.Trim();
 
-	public bool HasFeatures =>
-		FeaturesText is not null;
+	public bool HasFeatures => FeaturesText is not null;
 
-	public bool HasOccupancy =>
-		Occupancy != OccupancyLevel.Unknown;
+	public bool HasOccupancy => Occupancy != OccupancyLevel.Unknown;
 
-	public bool HasIntermediates =>
-		Intermediates.Count > 0;
-
+	public bool HasIntermediates => Intermediates.Count > 0;
 
 	public bool IsExpanded
 	{
 		get;
 		set
 		{
-			if (SetProperty(
-					ref field,
-					value))
+			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(
-					nameof(StopsText));
+				OnPropertyChanged(nameof(StopsText));
 
-				OnPropertyChanged(
-					nameof(ChevronRotation));
+				OnPropertyChanged(nameof(ChevronRotation));
 			}
 		}
 	}
 
-
 	public string StopsText =>
-		IsExpanded
-			? LocalizationService.Current
-				.CurrentStrings
-				.Journey
-				.HideStops
-			: Intermediates.Count == 1
-				? LocalizationService.Current
-					.CurrentStrings
-					.Journey
-					.OneStop
+		IsExpanded ? LocalizationService.Current.CurrentStrings.Journey.HideStops : Intermediates.Count == 1
+				? LocalizationService.Current.CurrentStrings.Journey.OneStop
 				: string.Format(
 					System.Globalization.CultureInfo.CurrentCulture,
-					LocalizationService.Current
-						.CurrentStrings
-						.Journey
-						.MultipleStops,
+					LocalizationService.Current.CurrentStrings.Journey.MultipleStops,
 					Intermediates.Count);
 
-
 	/// <summary>Filled triangle: pointing down when collapsed, up when expanded.</summary>
-	public double ChevronRotation =>
-		IsExpanded
-			? 180
-			: 0;
+	public double ChevronRotation => IsExpanded ? 180 : 0;
 }
-
 
 /// <summary>One individual movement of its own between two places (a walk, or the bike ride of the feeder).</summary>
 public sealed partial class WalkRow : TimelineRow
@@ -274,17 +223,13 @@ public sealed partial class WalkRow : TimelineRow
 	public string? CaptionPrefix { get; init; }
 
 	/// <summary>Stop the walk leads to; empty when the walk stays inside one stop.</summary>
-	public string CaptionName { get; init; } =
-		string.Empty;
+	public string CaptionName { get; init; } = string.Empty;
 
 	/// <summary>City of that stop, shown under the name.</summary>
 	public string? CaptionPlace { get; init; }
 
-	public bool HasCaption =>
-		CaptionPrefix is not null
-		|| CaptionName.Length > 0;
+	public bool HasCaption => CaptionPrefix is not null || CaptionName.Length > 0;
 }
-
 
 /// <summary>
 /// Arrival of one ride and departure of the next, at the same place.
@@ -304,12 +249,10 @@ public sealed partial class InterchangeRow : TimelineRow
 	public string? Place { get; init; }
 
 	/// <summary>Occupancy on arrival (end of the incoming ride).</summary>
-	public OccupancyLevel ArrivalOccupancy { get; init; } =
-		OccupancyLevel.Unknown;
+	public OccupancyLevel ArrivalOccupancy { get; init; } = OccupancyLevel.Unknown;
 
 	/// <summary>Occupancy on departure (start of the outgoing ride).</summary>
-	public OccupancyLevel DepartureOccupancy { get; init; } =
-		OccupancyLevel.Unknown;
+	public OccupancyLevel DepartureOccupancy { get; init; } = OccupancyLevel.Unknown;
 
 	public string? ConnectionText { get; init; }
 
@@ -322,38 +265,29 @@ public sealed partial class InterchangeRow : TimelineRow
 	/// <summary>Says the connecting vehicle waits (ensured connection); null otherwise.</summary>
 	public string? AssuranceText { get; init; }
 
-	public bool HasAssurance =>
-		AssuranceText is not null;
+	public bool HasAssurance => AssuranceText is not null;
 
-	public bool HasArrivalOccupancy =>
-		ArrivalOccupancy != OccupancyLevel.Unknown;
+	public bool HasArrivalOccupancy => ArrivalOccupancy != OccupancyLevel.Unknown;
 
-	public bool HasDepartureOccupancy =>
-		DepartureOccupancy != OccupancyLevel.Unknown;
+	public bool HasDepartureOccupancy => DepartureOccupancy != OccupancyLevel.Unknown;
 
-	public bool HasConnection =>
-		ConnectionText is not null;
+	public bool HasConnection => ConnectionText is not null;
 
-	public bool HasWait =>
-		WaitText is not null;
+	public bool HasWait => WaitText is not null;
 
-	public bool HasWalk =>
-		WalkText is not null;
+	public bool HasWalk => WalkText is not null;
 
-	public bool HasRisk =>
-		RiskText is not null;
+	public bool HasRisk => RiskText is not null;
 
 	/// <summary>B5: "tight at your pace" - the walk of this change only just works for a faster pace than the user's setting.</summary>
 	public string? PaceText { get; init; }
 
-	public bool HasPace =>
-		PaceText is not null;
+	public bool HasPace => PaceText is not null;
 
 	/// <summary>Why this change cannot be made; null when it can.</summary>
 	public string? BlockText { get; init; }
 
-	public bool HasBlock =>
-		BlockText is not null;
+	public bool HasBlock => BlockText is not null;
 
 	public required Color NodeColor { get; init; }
 
@@ -361,13 +295,10 @@ public sealed partial class InterchangeRow : TimelineRow
 
 	public bool DepartureIsEarly { get; init; }
 
-	public bool HasArrivalDelay =>
-		ArrivalDelay is not null;
+	public bool HasArrivalDelay => ArrivalDelay is not null;
 
-	public bool HasDepartureDelay =>
-		DepartureDelay is not null;
+	public bool HasDepartureDelay => DepartureDelay is not null;
 }
-
 
 /// <summary>
 /// A message from the provider (leg notice, or a note on a boundary).
@@ -384,7 +315,6 @@ public sealed partial class NoticeRow : TimelineRow
 	public bool Technical { get; init; }
 }
 
-
 /// <summary>One ticket the provider quotes for a journey: one compact line, the price on the right.</summary>
 public sealed class FareRow
 {
@@ -398,8 +328,7 @@ public sealed class FareRow
 	/// <summary>Tariff level, validity and the passengers it is for, in one line.</summary>
 	public string? Detail { get; init; }
 
-	public bool HasDetail =>
-		!string.IsNullOrWhiteSpace(Detail);
+	public bool HasDetail => !string.IsNullOrWhiteSpace(Detail);
 
 	/// <summary>The ticket for the passenger set in the options (the one cards and shares name).</summary>
 	public bool IsPreferred { get; init; }
@@ -407,23 +336,15 @@ public sealed class FareRow
 	/// <summary>Where this ticket is sold, when the provider or the transport authority names a page.</summary>
 	public Uri? Link { get; init; }
 
-	public bool HasLink =>
-		Link is not null;
+	public bool HasLink => Link is not null;
 
 	/// <summary>A ticket the passenger already owns a covering one for: shown struck through, without its buy button.</summary>
 	public bool IsStruck { get; init; }
 
-	public TextDecorations TextDecorations =>
-		IsStruck
-			? TextDecorations.Strikethrough
-			: TextDecorations.None;
+	public TextDecorations TextDecorations => IsStruck ? TextDecorations.Strikethrough : TextDecorations.None;
 
-	public string AccessibilityText =>
-		HasDetail
-			? $"{Name}, {Detail}, {PriceText}"
-			: $"{Name}, {PriceText}";
+	public string AccessibilityText => HasDetail ? $"{Name}, {Detail}, {PriceText}" : $"{Name}, {PriceText}";
 }
-
 
 /// <summary>
 /// How an on-demand leg is booked: the words of the app, the contact and the link of the provider's
@@ -446,10 +367,8 @@ public sealed partial class OnDemandRow : TimelineRow
 	/// <summary>The words on the link when the data carries no contact of its own.</summary>
 	public required string LinkText { get; init; }
 
-	public string Label =>
-		ContactText ?? LinkText;
+	public string Label => ContactText ?? LinkText;
 }
-
 
 /// <summary>
 /// What the timeline shows; comes from the user's settings.
@@ -465,36 +384,25 @@ public sealed record TimelineOptions(
 	// B5: the user's walk pace (routing preferences); null keeps the old wording everywhere.
 	WalkingPace? Pace = null);
 
-
 /// <summary>
 /// Turns TimelineBuilder items into display rows. Two rides joined by a boundary
 /// become one interchange row instead of an arrival row plus a departure row.
 /// </summary>
 public static class TimelineRowFactory
 {
-	private const string Dash =
-		"\u2013";
+	private const string Dash = "\u2013";
 
-
-	public static IReadOnlyList<TimelineRow> Build(
-		Journey journey,
-		TimelineOptions? options = null)
+	public static IReadOnlyList<TimelineRow> Build(Journey journey, TimelineOptions? options = null)
 	{
 		ArgumentNullException.ThrowIfNull(journey);
 
-		options ??=
-			new TimelineOptions();
+		options ??= new TimelineOptions();
 
-
-		IReadOnlyList<TimelineItem> items =
-			TimelineBuilder.Build(journey);
-
+		IReadOnlyList<TimelineItem> items = TimelineBuilder.Build(journey);
 
 		List<TimelineRow> rows = [];
 
-
-		if (items.Count > 0
-			&& items[0] is BoundaryItem accessWalk)
+		if (items.Count > 0 && items[0] is BoundaryItem accessWalk)
 		{
 			// The walk starts where the passenger searched from. Without that place (or when it is
 			// the very stop the vehicle leaves from) there is no separate starting point to show.
@@ -511,77 +419,46 @@ public static class TimelineRowFactory
 						WalkColor()));
 			}
 		}
-		else if (items.Count > 0
-			&& items[0] is WalkItem firstWalk)
+		else if (items.Count > 0 && items[0] is WalkItem firstWalk)
 		{
 			rows.Add(
 				EndpointStop(
 					firstWalk.Leg.From.Name,
 					PlaceOf(firstWalk.Leg.From),
-					firstWalk.EffectiveDeparture
-						?? firstWalk.Leg.EffectiveDeparture,
+					firstWalk.EffectiveDeparture ?? firstWalk.Leg.EffectiveDeparture,
 					Colors.Transparent,
 					WalkColor(),
 					options.ShowPlatforms
-						? PlatformText(
-							firstWalk.Leg.DeparturePlatform,
-							firstWalk.Leg.DeparturePlatformKind)
+						? PlatformText(firstWalk.Leg.DeparturePlatform, firstWalk.Leg.DeparturePlatformKind)
 						: null));
 		}
-
-
-			else if (items.Count > 0
-					&& items[0] is BikeItem firstBike)
-			{
-				rows.Add(
-						EndpointStop(
-								firstBike.Leg.From.Name,
-								PlaceOf(firstBike.Leg.From),
-								firstBike.Leg.EffectiveDeparture,
-								Colors.Transparent,
-								BikeColor()));
-			}
-
+		else if (items.Count > 0 && items[0] is BikeItem firstBike)
+		{
+			rows.Add(EndpointStop(firstBike.Leg.From.Name, PlaceOf(firstBike.Leg.From), firstBike.Leg.EffectiveDeparture, Colors.Transparent, BikeColor()));
+		}
 
 		for (int i = 0; i < items.Count; i++)
 		{
 			switch (items[i])
 			{
 				case RideItem ride:
-					AddRide(
-						rows,
-						items,
-						i,
-						ride.Leg,
-						options);
+					AddRide(rows, items, i, ride.Leg, options);
 					break;
-
 
 				case WalkItem walk:
 					if (options.ShowWalking)
 					{
 						string walkTime =
 							Format.Duration(
-								walk.EffectiveDeparture
-									?? walk.Leg.EffectiveDeparture,
-								walk.EffectiveArrival
-									?? walk.Leg.EffectiveArrival);
+								walk.EffectiveDeparture ?? walk.Leg.EffectiveDeparture,
+								walk.EffectiveArrival ?? walk.Leg.EffectiveArrival);
 
-
-						JourneyStrings strings =
-							LocalizationService.Current
-								.CurrentStrings
-								.Journey;
-
+						JourneyStrings strings = LocalizationService.Current.CurrentStrings.Journey;
 
 						// A footpath between two stops of the same name (another platform of the
 						// same stop, or the provider's own access path) must not read as
 						// "walk to the place you are already at".
-						bool insideStop =
-							Station.Same(
-								walk.Leg.From,
-								walk.Leg.To);
-
+						bool insideStop = Station.Same(walk.Leg.From, walk.Leg.To);
 
 						string? platforms =
 							insideStop
@@ -593,31 +470,14 @@ public static class TimelineRowFactory
 									walk.Leg.ArrivalPlatformKind)
 								: null;
 
-
 						rows.Add(
 							new WalkRow
 							{
-								Text =
-									$"{strings.Walk} {walkTime}",
-
-								CaptionPrefix =
-									insideStop
-										? strings.WithinStop
-										: strings.To,
-
-								CaptionName =
-									insideStop
-										? platforms ?? string.Empty
-										: walk.Leg.To.Name,
-
-								CaptionPlace =
-									insideStop
-										? null
-										: PlaceOf(walk.Leg.To),
-
-								RailBottom =
-									WalkColor(),
-
+								Text = $"{strings.Walk} {walkTime}",
+								CaptionPrefix = insideStop ? strings.WithinStop : strings.To,
+								CaptionName = insideStop ? platforms ?? string.Empty : walk.Leg.To.Name,
+								CaptionPlace = insideStop ? null : PlaceOf(walk.Leg.To),
+								RailBottom = WalkColor(),
 								Description =
 									$"{strings.Walk} {walkTime} " +
 									(insideStop
@@ -628,38 +488,27 @@ public static class TimelineRowFactory
 
 					break;
 
-					case BikeItem bike:
-						rows.Add(BikeRow(bike.Leg));
-						break;
-
+				case BikeItem bike:
+					rows.Add(BikeRow(bike.Leg));
+					break;
 
 				case BoundaryItem boundary:
-					AddBoundary(
-						rows,
-						items,
-						i,
-						boundary,
-						options);
+					AddBoundary(rows, items, i, boundary, options);
 					break;
 			}
 		}
 
-
-		if (items.Count > 0
-			&& items[^1] is WalkItem lastWalk)
+		if (items.Count > 0 && items[^1] is WalkItem lastWalk)
 		{
 			rows.Add(
 				EndpointStop(
 					lastWalk.Leg.To.Name,
 					PlaceOf(lastWalk.Leg.To),
-					lastWalk.EffectiveArrival
-						?? lastWalk.Leg.EffectiveArrival,
+					lastWalk.EffectiveArrival ?? lastWalk.Leg.EffectiveArrival,
 					WalkColor(),
 					Colors.Transparent,
 					options.ShowPlatforms
-						? PlatformText(
-							lastWalk.Leg.ArrivalPlatform,
-							lastWalk.Leg.ArrivalPlatformKind)
+						? PlatformText(lastWalk.Leg.ArrivalPlatform, lastWalk.Leg.ArrivalPlatformKind)
 						: null));
 		}
 		else if (items.Count > 1
@@ -676,17 +525,13 @@ public static class TimelineRowFactory
 					Colors.Transparent));
 		}
 
-
 		for (int i = 0; i < rows.Count; i++)
 		{
-			rows[i].Index =
-				i;
+			rows[i].Index = i;
 		}
-
 
 		return rows;
 	}
-
 
 	private static void AddRide(
 		List<TimelineRow> rows,
@@ -695,15 +540,9 @@ public static class TimelineRowFactory
 		JourneyLeg leg,
 		TimelineOptions options)
 	{
-		Color color =
-			ModeColors.For(leg.Mode);
+		Color color = ModeColors.For(leg.Mode);
 
-
-		JourneyStrings strings =
-			LocalizationService.Current
-				.CurrentStrings
-				.Journey;
-
+		JourneyStrings strings = LocalizationService.Current.CurrentStrings.Journey;
 
 		bool departureMerged =
 			i >= 2
@@ -717,386 +556,159 @@ public static class TimelineRowFactory
 			&& items[i + 2] is RideItem after
 			&& Station.Same(leg.To, after.Leg.From);
 
-
 		OccupancyLevel legOccupancy =
-			options.ShowOccupancy
-				? leg.Vehicle?.Occupancy
-					?? OccupancyLevel.Unknown
-				: OccupancyLevel.Unknown;
+			options.ShowOccupancy ? leg.Vehicle?.Occupancy ?? OccupancyLevel.Unknown : OccupancyLevel.Unknown;
 
-
-		string? occupancyText =
-			FormatOccupancy(
-				legOccupancy);
-
+		string? occupancyText = FormatOccupancy(legOccupancy);
 
 		if (!departureMerged)
 		{
-			string? delay =
-				Format.Delay(
-					leg.DepartureDelay);
+			bool walkBefore =
+				(i == 1 && items[0] is BoundaryItem accessWalk && ShowsWalk(accessWalk, options)
+					&& !WalkStaysInStop(items, 0, accessWalk))
+				|| (i >= 2 && items[i - 1] is BoundaryItem stopChange && ShowsWalk(stopChange, options));
 
-
-			OccupancyLevel stopOccupancy =
-				OccupancyAt(
-					leg.Stops.Count > 0 ? leg.Stops[0] : null,
-					options);
-
-
-			rows.Add(
-				new StopRow
-				{
-					Time =
-						Format.TimeOrDash(
-							leg.EffectiveDeparture),
-
-					ScheduledTime =
-						delay is null
-							? null
-							: Format.TimeOrDash(
-								leg.ScheduledDeparture),
-
-					DelayText =
-						delay,
-
-					IsEarly =
-						IsEarly(leg.DepartureDelay),
-
-					Name =
-						leg.From.Name,
-
-					Place =
-						PlaceOf(leg.From),
-
-					PlatformText =
-						options.ShowPlatforms
-							? PlatformText(
-								leg.DeparturePlatform,
-								leg.DeparturePlatformKind)
-							: null,
-
-					IsNotServed =
-						leg.IsRide
-						&& leg.Stops.Count > 0
-						&& leg.Stops[0].CannotBoard,
-
-					NodeColor =
-						color,
-
-					Occupancy =
-						stopOccupancy,
-
-					RailTop =
-						i == 1
-						&& items[0] is BoundaryItem accessWalk
-						&& ShowsWalk(accessWalk, options)
-						&& !WalkStaysInStop(items, 0, accessWalk)
-							? WalkColor()
-							: i >= 2
-								&& items[i - 1] is BoundaryItem stopChange
-								&& ShowsWalk(stopChange, options)
-								? WalkColor()
-								: RailAt(items, i - 1, -1),
-
-					RailBottom =
-						color,
-
-					Description =
-						$"{Format.TimeOrDash(leg.EffectiveDeparture)}, " +
-						$"{strings.Depart} {StopLabel.Compose(leg.From)}" +
-						Spoken(
-							stopOccupancy,
-							PlatformText(
-								leg.DeparturePlatform,
-								leg.DeparturePlatformKind))
-				});
+			rows.Add(RideStop(leg, true, color, walkBefore ? WalkColor() : RailAt(items, i - 1, -1), color, options, strings));
 		}
-
 
 		var legRow =
 			new LegRow
 			{
-				Source =
-					leg,
-
-				LineText =
-					leg.Line?.Name
-					?? Format.TransportMode(
-						leg.Mode),
-
-				ModeColor =
-					color,
-
-				Look =
-					ModeChips.For(leg.Mode),
-
+				Source = leg,
+				LineText = leg.Line?.Name ?? Format.TransportMode(leg.Mode),
+				ModeColor = color,
+				Look = ModeChips.For(leg.Mode),
 				Direction =
-					string.IsNullOrWhiteSpace(
-						leg.Line?.Destination)
+					string.IsNullOrWhiteSpace(leg.Line?.Destination)
 						? null
 						: $"\u2192 {leg.Line!.Destination}",
-
-				DurationText =
-					Format.Duration(
-						leg.EffectiveDeparture,
-						leg.EffectiveArrival),
-
-				FeaturesText =
-					Features(
-						leg.Vehicle?.Accessibility),
-
+				DurationText = Format.Duration(leg.EffectiveDeparture, leg.EffectiveArrival),
+				FeaturesText = Features(leg.Vehicle?.Accessibility),
 				OperatingText =
 					OperatingDaysText.Describe(
 						leg.OperatingDays,
 						LocalizationService.Current.CurrentStrings.Extras),
-
-				Occupancy =
-					legOccupancy,
-
-				OccupancyText =
-					occupancyText,
-
-				IsCancelled =
-					leg.IsCancelled,
-
-				ActiveFrom =
-					leg.EffectiveDeparture,
-
-				ActiveUntil =
-					leg.EffectiveArrival,
-
+				Occupancy = legOccupancy,
+				OccupancyText = occupancyText,
+				IsCancelled = leg.IsCancelled,
+				ActiveFrom = leg.EffectiveDeparture,
+				ActiveUntil = leg.EffectiveArrival,
 				Intermediates =
 					(List<IntermediateRow>)
-					[.. leg.Stops
-						.Skip(1)
-						.Take(
-							Math.Max(
-								0,
-								leg.Stops.Count - 2))
+					[.. leg.Stops.Skip(1).Take(Math.Max(0, leg.Stops.Count - 2))
 						.Select(
 							stop =>
 								new IntermediateRow
 								{
-									Time =
-										TimeOf(
-											stop.EffectiveDeparture
-											?? stop.EffectiveArrival),
-
-									Name =
-										stop.Station.Name,
-
-									Place =
-										PlaceOf(
-											stop.Station),
-
-									DelayText =
-										Format.Delay(
-											stop.DepartureDelay
-											?? stop.ArrivalDelay),
-
-									IsEarly =
-										IsEarly(
-											stop.DepartureDelay
-											?? stop.ArrivalDelay),
-
-									IsNotServed =
-										stop.IsCancelled,
-
+									Time = TimeOf(stop.EffectiveDeparture ?? stop.EffectiveArrival),
+									Name = stop.Station.Name,
+									Place = PlaceOf(stop.Station),
+									DelayText = Format.Delay(stop.DepartureDelay ?? stop.ArrivalDelay),
+									IsEarly = IsEarly(stop.DepartureDelay ?? stop.ArrivalDelay),
+									IsNotServed = stop.IsCancelled,
 									Occupancy =
 										stop.IsCancelled
 											? OccupancyLevel.Unknown
-											: OccupancyAt(
-												stop,
-												options),
-
-									RailBottom =
-										color,
-
+											: OccupancyAt(stop, options),
+									RailBottom = color,
 									Description =
 										$"{TimeOf(stop.EffectiveDeparture ?? stop.EffectiveArrival)}, " +
 										StopLabel.Compose(stop.Station) +
 										Spoken(
 											stop.IsCancelled
 												? OccupancyLevel.Unknown
-												: OccupancyAt(
-													stop,
-													options),
+												: OccupancyAt(stop, options),
 											null)
 								})],
-
-				RailBottom =
-					color,
-
+				RailBottom = color,
 				Description =
 					$"{leg.Line?.Name ?? Format.TransportMode(leg.Mode)}, " +
-					Format.Duration(
-						leg.EffectiveDeparture,
-						leg.EffectiveArrival)
+					Format.Duration(leg.EffectiveDeparture, leg.EffectiveArrival)
 			};
 
-
-		rows.Add(
-			legRow);
-
+		rows.Add(legRow);
 
 		// "Show intermediate stops by default": the rows are inserted exactly as a tap would.
-		if (options.ExpandStops
-			&& legRow.HasIntermediates)
+		if (options.ExpandStops && legRow.HasIntermediates)
 		{
-			legRow.IsExpanded =
-				true;
+			legRow.IsExpanded = true;
 
-			rows.AddRange(
-				legRow.Intermediates);
+			rows.AddRange(legRow.Intermediates);
 		}
-
 
 		// An on-demand leg is booked, not boarded: how and where, from the provider's data (OnDemandBooking).
 		if (OnDemandBooking.IsOnDemand(leg))
 		{
-			TicketStrings ticket =
-				LocalizationService.Current
-					.CurrentStrings
-					.Ticket;
+			TicketStrings ticket = LocalizationService.Current.CurrentStrings.Ticket;
 
 			rows.Add(
 				new OnDemandRow
 				{
-					Text =
-						ticket.OnDemandText,
-
-					ContactText =
-						OnDemandBooking.LabelOf(
-								leg.BookingContact),
-
-					Link =
-						OnDemandBooking.LinkOf(
-								leg.BookingContact),
-
-					LinkText =
-						ticket.OnDemandLink,
-
-					RailBottom =
-						color,
-
+					Text = ticket.OnDemandText,
+					ContactText = OnDemandBooking.LabelOf(leg.BookingContact),
+					Link = OnDemandBooking.LinkOf(leg.BookingContact),
+					LinkText = ticket.OnDemandLink,
+					RailBottom = color,
 					Description =
 						ticket.OnDemandText
 				});
 		}
 
-
-		// All notices of a leg in one card (one row each), not one box per notice.
-		List<string> legNotices = [.. leg.Notices.Where(n => !string.IsNullOrWhiteSpace(n)).Distinct()];
-
-		if (legNotices.Count > 0)
-		{
-			rows.Add(
-				new NoticeRow
-				{
-					Text =
-						legNotices[0],
-
-					Texts =
-						legNotices,
-
-					RailBottom =
-						color,
-
-					Description =
-						string.Join(". ", legNotices),
-
-					Expanded =
-						options.ExpandNotices,
-
-					Technical =
-						options.Technical
-				});
-		}
-
+		AddNotices(rows, leg.Notices, color, options);
 
 		if (!arrivalMerged)
 		{
-			string? delay =
-				Format.Delay(
-					leg.ArrivalDelay);
+			bool walkAfter =
+				(i + 2 == items.Count && items[i + 1] is BoundaryItem egressWalk && ShowsWalk(egressWalk, options)
+					&& !WalkStaysInStop(items, i + 1, egressWalk))
+				|| (i + 2 < items.Count && items[i + 1] is BoundaryItem stopChange && ShowsWalk(stopChange, options));
 
-
-			OccupancyLevel lastStopOccupancy =
-				OccupancyAt(
-					leg.Stops.Count > 0 ? leg.Stops[^1] : null,
-					options);
-
-
-			rows.Add(
-				new StopRow
-				{
-					Time =
-						Format.TimeOrDash(
-							leg.EffectiveArrival),
-
-					ScheduledTime =
-						delay is null
-							? null
-							: Format.TimeOrDash(
-								leg.ScheduledArrival),
-
-					DelayText =
-						delay,
-
-					IsEarly =
-						IsEarly(leg.ArrivalDelay),
-
-					Name =
-						leg.To.Name,
-
-					Place =
-						PlaceOf(leg.To),
-
-					PlatformText =
-						options.ShowPlatforms
-							? PlatformText(
-								leg.ArrivalPlatform,
-								leg.ArrivalPlatformKind)
-							: null,
-
-					IsNotServed =
-						leg.IsRide
-						&& leg.Stops.Count > 1
-						&& leg.Stops[^1].CannotAlight,
-
-					NodeColor =
-						color,
-
-					Occupancy =
-						lastStopOccupancy,
-
-					RailTop =
-						color,
-
-					RailBottom =
-						i + 2 == items.Count
-						&& items[i + 1] is BoundaryItem egressWalk
-						&& ShowsWalk(egressWalk, options)
-						&& !WalkStaysInStop(items, i + 1, egressWalk)
-							? WalkColor()
-							: i + 2 < items.Count
-								&& items[i + 1] is BoundaryItem stopChange
-								&& ShowsWalk(stopChange, options)
-								? WalkColor()
-								: RailAt(items, i + 1, +1),
-
-					Description =
-						$"{Format.TimeOrDash(leg.EffectiveArrival)}, " +
-						$"{strings.Arrive} {StopLabel.Compose(leg.To)}" +
-						Spoken(
-							lastStopOccupancy,
-							PlatformText(
-								leg.ArrivalPlatform,
-								leg.ArrivalPlatformKind))
-				});
+			rows.Add(RideStop(leg, false, color, color, walkAfter ? WalkColor() : RailAt(items, i + 1, +1), options, strings));
 		}
 	}
 
+	/// <summary>The stop row where a ride starts (<paramref name="departing"/>) or ends.</summary>
+	private static StopRow RideStop(
+		JourneyLeg leg,
+		bool departing,
+		Color color,
+		Color railTop,
+		Color railBottom,
+		TimelineOptions options,
+		JourneyStrings strings)
+	{
+		DateTimeOffset? time = departing ? leg.EffectiveDeparture : leg.EffectiveArrival;
+		TimeSpan? delayBy = departing ? leg.DepartureDelay : leg.ArrivalDelay;
+		string? delay = Format.Delay(delayBy);
+		Station stop = departing ? leg.From : leg.To;
+		string? platform = departing
+			? PlatformText(leg.DeparturePlatform, leg.DeparturePlatformKind)
+			: PlatformText(leg.ArrivalPlatform, leg.ArrivalPlatformKind);
+		StopTime? call = leg.Stops.Count == 0 ? null : departing ? leg.Stops[0] : leg.Stops[^1];
+		OccupancyLevel occupancy = OccupancyAt(call, options);
+
+		return new StopRow
+		{
+			Time = Format.TimeOrDash(time),
+			ScheduledTime = delay is null ? null : Format.TimeOrDash(departing ? leg.ScheduledDeparture : leg.ScheduledArrival),
+			DelayText = delay,
+			IsEarly = IsEarly(delayBy),
+			Name = stop.Name,
+			Place = PlaceOf(stop),
+			PlatformText = options.ShowPlatforms ? platform : null,
+			IsNotServed = leg.IsRide
+				&& (departing
+					? leg.Stops.Count > 0 && leg.Stops[0].CannotBoard
+					: leg.Stops.Count > 1 && leg.Stops[^1].CannotAlight),
+			NodeColor = color,
+			Occupancy = occupancy,
+			RailTop = railTop,
+			RailBottom = railBottom,
+			Description =
+				$"{Format.TimeOrDash(time)}, {(departing ? strings.Depart : strings.Arrive)} {StopLabel.Compose(stop)}"
+				+ Spoken(occupancy, platform)
+		};
+	}
 
 	private static void AddBoundary(
 		List<TimelineRow> rows,
@@ -1106,9 +718,7 @@ public static class TimelineRowFactory
 		TimelineOptions options)
 	{
 		bool ridesAround =
-			i > 0 && i + 1 < items.Count
-			&& items[i - 1] is RideItem
-			&& items[i + 1] is RideItem;
+			i > 0 && i + 1 < items.Count && items[i - 1] is RideItem && items[i + 1] is RideItem;
 
 		bool between =
 			ridesAround
@@ -1116,45 +726,26 @@ public static class TimelineRowFactory
 				((RideItem)items[i - 1]).Leg.To,
 				((RideItem)items[i + 1]).Leg.From);
 
-		Color next =
-			RailAt(
-				items,
-				i + 1,
-				+1);
+		Color next = RailAt(items, i + 1, +1);
 
-
-		JourneyStrings strings =
-			LocalizationService.Current
-				.CurrentStrings
-				.Journey;
-
+		JourneyStrings strings = LocalizationService.Current.CurrentStrings.Journey;
 
 		if (between)
 		{
-			JourneyLeg from =
-				((RideItem)items[i - 1]).Leg;
+			JourneyLeg from = ((RideItem)items[i - 1]).Leg;
 
-
-			JourneyLeg to =
-				((RideItem)items[i + 1]).Leg;
-
+			JourneyLeg to = ((RideItem)items[i + 1]).Leg;
 
 			// The row already names the place under the stop, so the continuation only repeats
 			// the city when the next stop really is in another one.
 			string continueName =
-				string.Equals(
-					from.To.Place,
-					to.From.Place,
-					StringComparison.OrdinalIgnoreCase)
+				string.Equals(from.To.Place, to.From.Place, StringComparison.OrdinalIgnoreCase)
 					? to.From.Name
 					: StopLabel.Compose(to.From);
 
-
 			string? connectionText =
 				JoinText(
-					from.To.Name == to.From.Name
-						? null
-						: $"{strings.ContinueFrom} {continueName}",
+					from.To.Name == to.From.Name ? null : $"{strings.ContinueFrom} {continueName}",
 					options.ShowPlatforms
 						? PlatformPair(
 							from.ArrivalPlatform,
@@ -1163,59 +754,27 @@ public static class TimelineRowFactory
 							to.DeparturePlatformKind)
 						: null);
 
-
 			OccupancyLevel arrivalOccupancy =
-				OccupancyAt(
-					from.Stops.Count > 0 ? from.Stops[^1] : null,
-					options);
+				OccupancyAt(from.Stops.Count > 0 ? from.Stops[^1] : null, options);
 
+			OccupancyLevel departureOccupancy = OccupancyAt(to.Stops.Count > 0 ? to.Stops[0] : null, options);
 
-			OccupancyLevel departureOccupancy =
-				OccupancyAt(
-					to.Stops.Count > 0 ? to.Stops[0] : null,
-					options);
-
+			string? block = ChangeBlock(from, to, strings, boundary.Ensured);
 
 			rows.Add(
 				new InterchangeRow
 				{
-					ArrivalTime =
-						Format.TimeOrDash(
-							from.EffectiveArrival),
-
-					ArrivalDelay =
-						Format.Delay(
-							from.ArrivalDelay),
-
-					DepartureTime =
-						Format.TimeOrDash(
-							to.EffectiveDeparture),
-
-					DepartureDelay =
-						Format.Delay(
-							to.DepartureDelay),
-
-					ArrivalIsEarly =
-						IsEarly(from.ArrivalDelay),
-
-					DepartureIsEarly =
-						IsEarly(to.DepartureDelay),
-
-					Name =
-						from.To.Name,
-
-					Place =
-						PlaceOf(from.To),
-
-					ArrivalOccupancy =
-						arrivalOccupancy,
-
-					DepartureOccupancy =
-						departureOccupancy,
-
-					ConnectionText =
-						connectionText,
-
+					ArrivalTime = Format.TimeOrDash(from.EffectiveArrival),
+					ArrivalDelay = Format.Delay(from.ArrivalDelay),
+					DepartureTime = Format.TimeOrDash(to.EffectiveDeparture),
+					DepartureDelay = Format.Delay(to.DepartureDelay),
+					ArrivalIsEarly = IsEarly(from.ArrivalDelay),
+					DepartureIsEarly = IsEarly(to.DepartureDelay),
+					Name = from.To.Name,
+					Place = PlaceOf(from.To),
+					ArrivalOccupancy = arrivalOccupancy,
+					DepartureOccupancy = departureOccupancy,
+					ConnectionText = connectionText,
 					WaitText =
 						boundary.ShowWait
 							? boundary.Wait < TimeSpan.FromMinutes(1)
@@ -1226,17 +785,10 @@ public static class TimelineRowFactory
 
 					// Terse: the chip's walk icon says what the minutes are.
 					WalkText =
-						options.ShowWalking
-						&& boundary.WalkTime is { } walk
-							? Format.Duration(walk)
-							: null,
+						options.ShowWalking && boundary.WalkTime is { } walk ? Format.Duration(walk) : null,
 
 					// A change that cannot be made says so instead of "may be missed".
-					RiskText =
-						boundary.Endangered
-						&& ChangeBlock(from, to, strings, boundary.Ensured) is null
-							? strings.ConnectionMayBeMissed
-							: null,
+					RiskText = boundary.Endangered && block is null ? strings.ConnectionMayBeMissed : null,
 
 					// B5: the user's own pace makes the difference between a comfortable change and a tight one.
 					PaceText =
@@ -1248,34 +800,16 @@ public static class TimelineRowFactory
 								Format.Duration(
 									JourneyFeasibility.WalkAtPace(boundary.WalkTime ?? TimeSpan.Zero, pace)))
 							: null,
-
-					AssuranceText =
-						boundary.Ensured
-						&& ChangeBlock(from, to, strings, true) is null
-							? strings.ConnectionGuaranteed
-							: null,
-
-					BlockText =
-						ChangeBlock(from, to, strings, boundary.Ensured),
-
-					NodeColor =
-						ModeColors.For(to.Mode),
-
-					RailTop =
-						ModeColors.For(from.Mode),
-
-					RailBottom =
-						ModeColors.For(to.Mode),
-
+					AssuranceText = boundary.Ensured && block is null ? strings.ConnectionGuaranteed : null,
+					BlockText = block,
+					NodeColor = ModeColors.For(to.Mode),
+					RailTop = ModeColors.For(from.Mode),
+					RailBottom = ModeColors.For(to.Mode),
 					Description =
 						$"{strings.ChangeAt} {StopLabel.Compose(from.To)}, " +
 						Format.Duration(boundary.Wait) +
-						Spoken(
-							arrivalOccupancy,
-							null) +
-						Spoken(
-							departureOccupancy,
-							null)
+						Spoken(arrivalOccupancy, null) +
+						Spoken(departureOccupancy, null)
 				});
 		}
 		else if (ridesAround)
@@ -1289,18 +823,11 @@ public static class TimelineRowFactory
 				ChangeBlock(((RideItem)items[i - 1]).Leg, to, strings, boundary.Ensured)
 				?? (boundary.Endangered ? strings.ConnectionMayBeMissed : null);
 
-			TimeSpan? stopWalk =
-				ShowsWalk(boundary, options)
-					? boundary.WalkTime
-					: null;
+			TimeSpan? stopWalk = ShowsWalk(boundary, options) ? boundary.WalkTime : null;
 
-			if (stopWalk is not null
-				|| risk is not null)
+			if (stopWalk is not null || risk is not null)
 			{
-				string? walkText =
-					stopWalk is { } walk
-						? $"{strings.Walk} {Format.Duration(walk)}"
-						: null;
+				string? walkText = stopWalk is { } walk ? $"{strings.Walk} {Format.Duration(walk)}" : null;
 
 				rows.Add(new WalkRow
 				{
@@ -1322,52 +849,22 @@ public static class TimelineRowFactory
 				});
 			}
 		}
-		else if (ShowsWalk(boundary, options)
-			&& boundary.WalkTime is { } walkTime)
+		else if (ShowsWalk(boundary, options) && boundary.WalkTime is { } walkTime)
 		{
 			// A walk between two points of the same stop must not read as "walk to where you are".
-			bool insideStop =
-				WalkStaysInStop(
-					items,
-					i,
-					boundary);
+			bool insideStop = WalkStaysInStop(items, i, boundary);
 
 			rows.Add(
 				new WalkRow
 				{
-					Text =
-						$"{strings.Walk} " +
-						Format.Duration(walkTime),
-
-					CaptionPrefix =
-						insideStop
-							? strings.WithinStop
-							: strings.To,
-
-					CaptionName =
-						insideStop
-							? string.Empty
-							: boundary.At.Name,
-
-					CaptionPlace =
-						insideStop
-							? null
-							: PlaceOf(boundary.At),
+					Text = $"{strings.Walk} " + Format.Duration(walkTime),
+					CaptionPrefix = insideStop ? strings.WithinStop : strings.To,
+					CaptionName = insideStop ? string.Empty : boundary.At.Name,
+					CaptionPlace = insideStop ? null : PlaceOf(boundary.At),
 
 					// Without a starting/ending point to connect to, an in-stop walk draws no rail.
-					RailTop =
-						i == 0
-							? Colors.Transparent
-							: RailAt(
-								items,
-								i - 1,
-								-1),
-
-					RailBottom =
-						insideStop
-							? Colors.Transparent
-							: WalkColor(),
-
+					RailTop = i == 0 ? Colors.Transparent : RailAt(items, i - 1, -1),
+					RailBottom = insideStop ? Colors.Transparent : WalkColor(),
 					Description =
 						$"{strings.Walk} " +
 						Format.Duration(walkTime) +
@@ -1377,35 +874,28 @@ public static class TimelineRowFactory
 				});
 		}
 
+		AddNotices(rows, boundary.Notes, next, options);
+	}
 
-		List<string> notes = [.. boundary.Notes.Where(n => !string.IsNullOrWhiteSpace(n)).Distinct()];
+	/// <summary>All notices of a leg or change as one card (one row each), not one box per notice.</summary>
+	private static void AddNotices(List<TimelineRow> rows, IEnumerable<string> notices, Color rail, TimelineOptions options)
+	{
+		List<string> texts = [.. notices.Where(n => !string.IsNullOrWhiteSpace(n)).Distinct()];
 
-		if (notes.Count > 0)
+		if (texts.Count > 0)
 		{
 			rows.Add(
 				new NoticeRow
 				{
-					Text =
-						notes[0],
-
-					Texts =
-						notes,
-
-					RailBottom =
-						next,
-
-					Description =
-						string.Join(". ", notes),
-
-					Expanded =
-						options.ExpandNotices,
-
-					Technical =
-						options.Technical
+					Text = texts[0],
+					Texts = texts,
+					RailBottom = rail,
+					Description = string.Join(". ", texts),
+					Expanded = options.ExpandNotices,
+					Technical = options.Technical
 				});
 		}
 	}
-
 
 	/// <summary>
 	/// A walk before the first / after the last vehicle that begins or ends at the very stop the
@@ -1422,15 +912,9 @@ public static class TimelineRowFactory
 				&& items[index - 1] is RideItem ride
 				&& Station.Same(ride.Leg.To, boundary.At);
 
-
 	/// <summary>A walk before the first or after the last vehicle that the timeline shows.</summary>
-	private static bool ShowsWalk(
-		BoundaryItem boundary,
-		TimelineOptions options) =>
-		options.ShowWalking
-		&& boundary.WalkTime is { } walk
-		&& walk > TimeSpan.Zero;
-
+	private static bool ShowsWalk(BoundaryItem boundary, TimelineOptions options) =>
+		options.ShowWalking && boundary.WalkTime is { } walk && walk > TimeSpan.Zero;
 
 	private static StopRow EndpointStop(
 		string name,
@@ -1441,94 +925,56 @@ public static class TimelineRowFactory
 		string? platform = null) =>
 		new()
 		{
-			Place =
-				place,
-
-			PlatformText =
-				platform,
-
-			Time =
-				Format.TimeOrDash(time),
-
-			Name =
-				name,
-
-			NodeColor =
-				WalkColor(),
-
-			RailTop =
-				top,
-
-			RailBottom =
-				bottom,
-
+			Place = place,
+			PlatformText = platform,
+			Time = Format.TimeOrDash(time),
+			Name = name,
+			NodeColor = WalkColor(),
+			RailTop = top,
+			RailBottom = bottom,
 			Description =
 				$"{Format.TimeOrDash(time)}, {name}"
 		};
-
 
 	/// <summary>
 	/// Colour of the neighbouring leg in the given direction,
 	/// skipping boundaries.
 	/// </summary>
-	private static Color RailAt(
-		IReadOnlyList<TimelineItem> items,
-		int index,
-		int step)
+	private static Color RailAt(IReadOnlyList<TimelineItem> items, int index, int step)
 	{
-		while (
-			index >= 0
-			&& index < items.Count)
+		while (index >= 0 && index < items.Count)
 		{
 			switch (items[index])
 			{
 				case RideItem ride:
-					return ModeColors.For(
-						ride.Leg.Mode);
+					return ModeColors.For(ride.Leg.Mode);
 
 				case WalkItem:
 					return WalkColor();
 
 				case BikeItem bike:
-					return ModeColors.For(
-						bike.Leg.Mode);
+					return ModeColors.For(bike.Leg.Mode);
 			}
 
 			index += step;
 		}
 
-
 		return Colors.Transparent;
 	}
 
-
-	private static string? JoinText(
-		params string?[] values)
+	private static string? JoinText(params string?[] values)
 	{
 		string[] parts =
-	[.. values
-		.Where(value => !string.IsNullOrWhiteSpace(value))
-		.Select(value => value!)];
+	[.. values.Where(value => !string.IsNullOrWhiteSpace(value)).Select(value => value!)];
 
-
-		return parts.Length == 0
-			? null
-			: string.Join(
-				" \u00b7 ",
-				parts);
+		return parts.Length == 0 ? null : string.Join(" \u00b7 ", parts);
 	}
-
 
 	/// <summary>
 	/// The city/village/region delivered with a stop (shown behind the name);
 	/// null when absent or when the name already ends with it.
 	/// </summary>
-	private static string? PlaceOf(
-		Station station) =>
-		StopLabel.PlaceFor(
-			station.Name,
-			station.Place);
-
+	private static string? PlaceOf(Station station) => StopLabel.PlaceFor(station.Name, station.Place);
 
 	/// <summary>
 	/// Why a change between two rides cannot be made: the stop is skipped on the way in or out, or by
@@ -1559,69 +1005,43 @@ public static class TimelineRowFactory
 		return null;
 	}
 
-	private static bool IsEarly(
-		TimeSpan? delay) =>
-		delay is { } value
-		&& value < TimeSpan.Zero;
+	private static bool IsEarly(TimeSpan? delay) => delay is { } value && value < TimeSpan.Zero;
 
-
-	private static OccupancyLevel OccupancyAt(
-		StopTime? stop,
-		TimelineOptions options) =>
-		options.ShowOccupancy
-			&& stop is { IsCancelled: false }
-				? stop.Occupancy
-				: OccupancyLevel.Unknown;
-
+	private static OccupancyLevel OccupancyAt(StopTime? stop, TimelineOptions options) =>
+		options.ShowOccupancy && stop is { IsCancelled: false } ? stop.Occupancy : OccupancyLevel.Unknown;
 
 	/// <summary>
 	/// Appends occupancy and platform to a spoken description, so screen-reader users
 	/// get what sighted users read off the dots.
 	/// </summary>
-	private static string Spoken(
-		OccupancyLevel occupancy,
-		string? platform)
+	private static string Spoken(OccupancyLevel occupancy, string? platform)
 	{
-		string result =
-			string.Empty;
+		string result = string.Empty;
 
 		if (platform is not null)
 		{
-			result +=
-				$", {platform}";
+			result += $", {platform}";
 		}
 
 		if (FormatOccupancy(occupancy) is { } text)
 		{
-			result +=
-				$", {LocalizationService.Current.CurrentStrings.Journey.Occupancy}: {text}";
+			result += $", {LocalizationService.Current.CurrentStrings.Journey.Occupancy}: {text}";
 		}
 
 		return result;
 	}
 
+	private static Color WalkColor() => ModeColors.For(TransitMode.Walk).WithAlpha(0.5f);
 
-	private static Color WalkColor() =>
-		ModeColors
-			.For(TransitMode.Walk)
-			.WithAlpha(0.5f);
-
-	private static Color BikeColor() =>
-		ModeColors
-			.For(TransitMode.Bike)
-			.WithAlpha(0.5f);
+	private static Color BikeColor() => ModeColors.For(TransitMode.Bike).WithAlpha(0.5f);
 
 	/// <summary>
 	/// The feeder movement as a row: the compact track summary (distance, hills, riding time) and the
 	/// stop it leads to.
 	/// </summary>
-	private static WalkRow BikeRow(
-		JourneyLeg leg)
+	private static WalkRow BikeRow(JourneyLeg leg)
 	{
-		JourneyStrings strings =
-			LocalizationService.Current
-				.CurrentStrings
-				.Journey;
+		JourneyStrings strings = LocalizationService.Current.CurrentStrings.Journey;
 
 		string summary =
 			string.Format(
@@ -1630,89 +1050,53 @@ public static class TimelineRowFactory
 				(leg.DistanceMeters ?? 0) / 1000.0,
 				leg.AscentMeters ?? 0,
 				leg.DescentMeters ?? 0,
-				Format.Duration(
-					leg.EffectiveDeparture,
-					leg.EffectiveArrival));
+				Format.Duration(leg.EffectiveDeparture, leg.EffectiveArrival));
 
 		return
 			new WalkRow
 			{
 				Text = summary,
-
-				CaptionPrefix =
-					strings.To,
-
-				CaptionName =
-					leg.To.Name,
-
-				CaptionPlace =
-					PlaceOf(leg.To),
-
-				RailBottom =
-					BikeColor(),
-
+				CaptionPrefix = strings.To,
+				CaptionName = leg.To.Name,
+				CaptionPlace = PlaceOf(leg.To),
+				RailBottom = BikeColor(),
 				Description =
 					$"{summary} {strings.To} {StopLabel.Compose(leg.To)}"
 			};
 	}
 
-
-	private static string TimeOf(
-		DateTimeOffset? time) =>
-		time is { } value
-			? Format.Time(value)
-			: Dash;
-
+	private static string TimeOf(DateTimeOffset? time) => time is { } value ? Format.Time(value) : Dash;
 
 	/// <summary>
 	/// "Steig 3" for a platform, "Gleis 3" for a railway track. When the provider did not say
 	/// which, a short name is shown as "Steig/Gleis 3" rather than guessing; a longer one is shown as given.
 	/// </summary>
-	private static string? PlatformText(
-		string? platform,
-		PlatformKind kind)
+	private static string? PlatformText(string? platform, PlatformKind kind)
 	{
 		if (string.IsNullOrWhiteSpace(platform))
 		{
 			return null;
 		}
 
+		platform = platform.Trim();
 
-		platform =
-			platform.Trim();
-
-
-		JourneyStrings strings =
-			LocalizationService.Current
-				.CurrentStrings
-				.Journey;
-
+		JourneyStrings strings = LocalizationService.Current.CurrentStrings.Journey;
 
 		string? label =
 			kind switch
 			{
 				// Short forms ("Pl. 4", "Tr. 9"): the timeline is read at a glance, not as prose.
-				PlatformKind.Platform =>
-					strings.PlatformShort,
-
-				PlatformKind.Railtrack =>
-					strings.TrackShort,
-
+				PlatformKind.Platform => strings.PlatformShort,
+				PlatformKind.Railtrack => strings.TrackShort,
 				_ =>
-					platform.Length <= 3
-						? strings.PlatformShort
-						: null
+					platform.Length <= 3 ? strings.PlatformShort : null
 			};
-
 
 		return label is null
 			|| platform.StartsWith(
 				label,
-				StringComparison.OrdinalIgnoreCase)
-			? platform
-			: $"{label} {platform}";
+				StringComparison.OrdinalIgnoreCase) ? platform : $"{label} {platform}";
 	}
-
 
 	private static string? PlatformPair(
 		string? arrival,
@@ -1720,34 +1104,25 @@ public static class TimelineRowFactory
 		string? departure,
 		PlatformKind departureKind)
 	{
-		if (string.IsNullOrWhiteSpace(arrival)
-			&& string.IsNullOrWhiteSpace(departure))
+		if (string.IsNullOrWhiteSpace(arrival) && string.IsNullOrWhiteSpace(departure))
 		{
 			return null;
 		}
 
-
 		if (string.IsNullOrWhiteSpace(arrival))
 		{
-			return PlatformText(
-				departure,
-				departureKind);
+			return PlatformText(departure, departureKind);
 		}
-
 
 		if (string.IsNullOrWhiteSpace(departure))
 		{
-			return PlatformText(
-				arrival,
-				arrivalKind);
+			return PlatformText(arrival, arrivalKind);
 		}
-
 
 		bool sameKind =
 			arrivalKind == departureKind
 			|| arrivalKind == PlatformKind.Unknown
 			|| departureKind == PlatformKind.Unknown;
-
 
 		if (sameKind
 			&& string.Equals(
@@ -1755,103 +1130,58 @@ public static class TimelineRowFactory
 				departure,
 				StringComparison.OrdinalIgnoreCase))
 		{
-			return PlatformText(
-				arrival,
-				arrivalKind != PlatformKind.Unknown
-					? arrivalKind
-					: departureKind);
+			return PlatformText(arrival, arrivalKind != PlatformKind.Unknown ? arrivalKind : departureKind);
 		}
 
-
-		return
-			$"{PlatformText(arrival, arrivalKind)} \u2192 " +
-			$"{PlatformText(departure, departureKind)}";
+		return $"{PlatformText(arrival, arrivalKind)} \u2192 " + $"{PlatformText(departure, departureKind)}";
 	}
 
-
-	private static string? Features(
-		AccessibilityInfo? info)
+	private static string? Features(AccessibilityInfo? info)
 	{
 		if (info is null)
 		{
 			return null;
 		}
 
-
-		JourneyStrings strings =
-			LocalizationService.Current
-				.CurrentStrings
-				.Journey;
-
+		JourneyStrings strings = LocalizationService.Current.CurrentStrings.Journey;
 
 		List<string> values = [];
 
-
 		if (info.LowFloor == true)
 		{
-			values.Add(
-				strings.LowFloor);
+			values.Add(strings.LowFloor);
 		}
-
 
 		if (info.WheelchairAccessible == true)
 		{
-			values.Add(
-				strings.WheelchairAccessible);
+			values.Add(strings.WheelchairAccessible);
 		}
-
 
 		if (info.BicycleAccessible == true)
 		{
-			values.Add(
-				strings.BicycleAccessible);
+			values.Add(strings.BicycleAccessible);
 		}
 
-
-		return values.Count == 0
-			? null
-			: string.Join(
-				" \u00b7 ",
-				values);
+		return values.Count == 0 ? null : string.Join(" \u00b7 ", values);
 	}
 
-
-	private static string? FormatOccupancy(
-		OccupancyLevel? occupancy)
+	private static string? FormatOccupancy(OccupancyLevel? occupancy)
 	{
-		if (occupancy is null
-			|| occupancy == OccupancyLevel.Unknown)
+		if (occupancy is null || occupancy == OccupancyLevel.Unknown)
 		{
 			return null;
 		}
 
-
-		JourneyStrings strings =
-			LocalizationService.Current
-				.CurrentStrings
-				.Journey;
-
+		JourneyStrings strings = LocalizationService.Current.CurrentStrings.Journey;
 
 		return occupancy switch
 		{
-			OccupancyLevel.VeryLow =>
-				strings.OccupancyVeryLow,
-
-			OccupancyLevel.Low =>
-				strings.OccupancyLow,
-
-			OccupancyLevel.Medium =>
-				strings.OccupancyMedium,
-
-			OccupancyLevel.High =>
-				strings.OccupancyHigh,
-
-			OccupancyLevel.Full =>
-				strings.OccupancyFull,
-
-			OccupancyLevel.Overloaded =>
-				strings.OccupancyOverloaded,
-
+			OccupancyLevel.VeryLow => strings.OccupancyVeryLow,
+			OccupancyLevel.Low => strings.OccupancyLow,
+			OccupancyLevel.Medium => strings.OccupancyMedium,
+			OccupancyLevel.High => strings.OccupancyHigh,
+			OccupancyLevel.Full => strings.OccupancyFull,
+			OccupancyLevel.Overloaded => strings.OccupancyOverloaded,
 			_ =>
 				null
 		};

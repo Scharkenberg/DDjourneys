@@ -41,9 +41,6 @@ public class VvoParkingSite
 	[JsonPropertyName("number_free_now")]
 	public int? FreeNow { get; init; }
 
-	[JsonPropertyName("number_free_ago")]
-	public int? FreeAgo { get; init; }
-
 	/// <summary>When the counts were taken. The format is not documented (ISO, /Date(ms)/, something else), so it stays a string.</summary>
 	[JsonPropertyName("dtg")]
 	[JsonConverter(typeof(LenientStringConverter))]
