@@ -123,13 +123,6 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	/// <summary>Deletes the downloaded city map from the device.</summary>
 	public AsyncCommand RemoveCityTilesCommand { get; }
 
-	/// <summary>Whether the city-map download waits for Wi-Fi or a cable (on by default).</summary>
-	public bool CityTilesWifiOnly
-	{
-		get => _settings.CityTilesWifiOnly;
-		set { _settings.CityTilesWifiOnly = value; OnPropertyChanged(); }
-	}
-
 	/// <summary>The honest estimate shown BEFORE the download: the tile count times an average tile weight.</summary>
 	public string CityTilesEstimate => string.Format(CultureInfo.CurrentCulture,
 		_localization.CurrentStrings.Settings.OfflineEstimate,
@@ -281,6 +274,9 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	public AsyncCommand OpenAppearanceCommand { get; }
 	public Command<string> SelectLanguageCommand { get; }
 	public Command ResetCommand { get; }
+
+	/// <summary>The plain stored switches; the page binds them directly (<c>Settings.ShowPlatforms</c>).</summary>
+	public AppSettings Settings => _settings;
 	public AsyncCommand OpenRoutingCommand { get; }
 	public AsyncCommand OpenStartCommand { get; }
 	public AsyncCommand OpenProvidersCommand { get; }
@@ -355,18 +351,6 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	public string LanguageCode => _localization.LanguageCode;
 
 	// ----- Appearance -----
-
-	public bool Animations
-	{
-		get => _settings.Animations;
-		set { _settings.Animations = value; OnPropertyChanged(); }
-	}
-
-	public bool ShowTechnicalDetails
-	{
-		get => _settings.ShowTechnicalDetails;
-		set { _settings.ShowTechnicalDetails = value; OnPropertyChanged(); }
-	}
 
 	// ----- Journeys -----
 
@@ -482,69 +466,9 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 	public const double MaxResultsLimit = AppSettings.MaxResultsLimit;
 
-	public bool DefaultArrival
-	{
-		get => _settings.DefaultArrival;
-		set { _settings.DefaultArrival = value; OnPropertyChanged(); }
-	}
-
-	public bool ShowWalkingLegs
-	{
-		get => _settings.ShowWalkingLegs;
-		set { _settings.ShowWalkingLegs = value; OnPropertyChanged(); }
-	}
-
-	public bool ExpandNotices
-	{
-		get => _settings.ExpandNotices;
-		set { _settings.ExpandNotices = value; OnPropertyChanged(); }
-	}
-
 	// ----- Places -----
 
-	public bool SearchAddresses
-	{
-		get => _settings.SearchAddresses;
-		set { _settings.SearchAddresses = value; OnPropertyChanged(); }
-	}
-
-	public bool SearchPois
-	{
-		get => _settings.SearchPois;
-		set { _settings.SearchPois = value; OnPropertyChanged(); }
-	}
-
-	public bool ExactPosition
-	{
-		get => _settings.ExactPosition;
-		set { _settings.ExactPosition = value; OnPropertyChanged(); }
-	}
-
 	// ----- Journey display -----
-
-	public bool ShowOccupancy
-	{
-		get => _settings.ShowOccupancy;
-		set { _settings.ShowOccupancy = value; OnPropertyChanged(); }
-	}
-
-	public bool ShowPlatforms
-	{
-		get => _settings.ShowPlatforms;
-		set { _settings.ShowPlatforms = value; OnPropertyChanged(); }
-	}
-
-	public bool ExpandStops
-	{
-		get => _settings.ExpandStops;
-		set { _settings.ExpandStops = value; OnPropertyChanged(); }
-	}
-
-	public bool ExpertView
-	{
-		get => _settings.ExpertView;
-		set { _settings.ExpertView = value; OnPropertyChanged(); }
-	}
 
 	// ----- Developer options -----
 
@@ -555,7 +479,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		{
 			_settings.DeveloperOptions = value;
 			OnPropertyChanged();
-			OnPropertyChanged(nameof(ExpertView));
+			OnPropertyChanged(nameof(Settings));
 			OnPropertyChanged(nameof(LogToFile));
 			OnPropertyChanged(nameof(HasLog));
 		}
@@ -760,30 +684,6 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	private void Reset()
 	{
 		_settings.ResetJourneyDefaults();
-
-		OnPropertyChanged(nameof(MaxResults));
-		OnPropertyChanged(nameof(MaxResultsText));
-		OnPropertyChanged(nameof(DefaultArrival));
-		OnPropertyChanged(nameof(ShowWalkingLegs));
-		OnPropertyChanged(nameof(ExpandNotices));
-		OnPropertyChanged(nameof(TimeoutSeconds));
-		OnPropertyChanged(nameof(TimeoutText));
-		OnPropertyChanged(nameof(LeadMinutes));
-		OnPropertyChanged(nameof(LeadText));
-		OnPropertyChanged(nameof(GetOffAlarmMinutes));
-		OnPropertyChanged(nameof(GetOffAlarmText));
-		OnPropertyChanged(nameof(GetOffAlarmSound));
-		OnPropertyChanged(nameof(ShowOccupancy));
-		OnPropertyChanged(nameof(SearchAddresses));
-		OnPropertyChanged(nameof(SearchPois));
-		OnPropertyChanged(nameof(ExactPosition));
-		OnPropertyChanged(nameof(ShowPlatforms));
-		OnPropertyChanged(nameof(ExpandStops));
-		OnPropertyChanged(nameof(SearchDelayMs));
-		OnPropertyChanged(nameof(SearchDelayText));
-		OnPropertyChanged(nameof(MinQueryLength));
-		OnPropertyChanged(nameof(MinQueryLengthText));
-		OnPropertyChanged(nameof(CityTilesEstimate));
-		OnPropertyChanged(nameof(CityTilesSizeText));
+		OnPropertyChanged(string.Empty);
 	}
 }

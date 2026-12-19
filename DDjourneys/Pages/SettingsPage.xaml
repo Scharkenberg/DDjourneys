@@ -47,14 +47,14 @@
 					<controls:SwitchRow
 						Title="{localization:Tr Settings.Animations}"
 						Description="{localization:Tr Settings.AnimationsDescription}"
-						IsToggled="{Binding Animations}" />
+						IsToggled="{Binding Settings.Animations}" />
 
 					<BoxView StyleClass="Divider" />
 
 					<controls:SwitchRow
 						Title="{localization:Tr Settings.TechnicalDetails}"
 						Description="{localization:Tr Settings.TechnicalDetailsDescription}"
-						IsToggled="{Binding ShowTechnicalDetails}" />
+						IsToggled="{Binding Settings.ShowTechnicalDetails}" />
 
 				</VerticalStackLayout>
 			</Border>
@@ -181,7 +181,7 @@
 					<controls:SwitchRow
 						Title="{localization:Tr Settings.OfflineWifiOnly}"
 						Description="{localization:Tr Settings.OfflineWifiOnlyDescription}"
-						IsToggled="{Binding CityTilesWifiOnly}" />
+						IsToggled="{Binding Settings.CityTilesWifiOnly}" />
 
 					<BoxView StyleClass="Divider" />
 
@@ -305,21 +305,21 @@
 					<controls:SwitchRow
 						Title="{localization:Tr Settings.ArriveBy}"
 						Description="{localization:Tr Settings.ArriveByDescription}"
-						IsToggled="{Binding DefaultArrival}" />
+						IsToggled="{Binding Settings.DefaultArrival}" />
 
 					<BoxView StyleClass="Divider" />
 
 					<controls:SwitchRow
 						Title="{localization:Tr Settings.WalkingLegs}"
 						Description="{localization:Tr Settings.WalkingLegsDescription}"
-						IsToggled="{Binding ShowWalkingLegs}" />
+						IsToggled="{Binding Settings.ShowWalkingLegs}" />
 
 					<BoxView StyleClass="Divider" />
 
 					<controls:SwitchRow
 						Title="{localization:Tr Settings.ExpandNotices}"
 						Description="{localization:Tr Settings.ExpandNoticesDescription}"
-						IsToggled="{Binding ExpandNotices}" />
+						IsToggled="{Binding Settings.ExpandNotices}" />
 
 					<BoxView StyleClass="Divider" />
 
@@ -346,21 +346,21 @@
 					<controls:SwitchRow
 						Title="{localization:Tr Extras.SearchAddresses}"
 						Description="{localization:Tr Extras.SearchAddressesDescription}"
-						IsToggled="{Binding SearchAddresses}" />
+						IsToggled="{Binding Settings.SearchAddresses}" />
 
 					<BoxView StyleClass="Divider" />
 
 					<controls:SwitchRow
 						Title="{localization:Tr Extras.SearchPois}"
 						Description="{localization:Tr Extras.SearchPoisDescription}"
-						IsToggled="{Binding SearchPois}" />
+						IsToggled="{Binding Settings.SearchPois}" />
 
 					<BoxView StyleClass="Divider" />
 
 					<controls:SwitchRow
 						Title="{localization:Tr Extras.ExactPosition}"
 						Description="{localization:Tr Extras.ExactPositionDescription}"
-						IsToggled="{Binding ExactPosition}" />
+						IsToggled="{Binding Settings.ExactPosition}" />
 				</VerticalStackLayout>
 			</Border>
 
@@ -374,21 +374,21 @@
 					<controls:SwitchRow
 						Title="{localization:Tr Settings.Occupancy}"
 						Description="{localization:Tr Settings.OccupancyDescription}"
-						IsToggled="{Binding ShowOccupancy}" />
+						IsToggled="{Binding Settings.ShowOccupancy}" />
 
 					<BoxView StyleClass="Divider" />
 
 					<controls:SwitchRow
 						Title="{localization:Tr Settings.Platforms}"
 						Description="{localization:Tr Settings.PlatformsDescription}"
-						IsToggled="{Binding ShowPlatforms}" />
+						IsToggled="{Binding Settings.ShowPlatforms}" />
 
 					<BoxView StyleClass="Divider" />
 
 					<controls:SwitchRow
 						Title="{localization:Tr Settings.ExpandStops}"
 						Description="{localization:Tr Settings.ExpandStopsDescription}"
-						IsToggled="{Binding ExpandStops}" />
+						IsToggled="{Binding Settings.ExpandStops}" />
 
 				</VerticalStackLayout>
 			</Border>
@@ -448,7 +448,7 @@
 						<controls:SwitchRow
 							Title="{localization:Tr Settings.ExpertView}"
 							Description="{localization:Tr Settings.ExpertViewDescription}"
-							IsToggled="{Binding ExpertView}" />
+							IsToggled="{Binding Settings.ExpertView}" />
 
 						<BoxView StyleClass="Divider" />
 
