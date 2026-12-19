@@ -886,12 +886,8 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			return;
 		}
 
-		await Shell.Current.GoToAsync(
-			Routes.Vehicles,
-			new ShellNavigationQueryParameters
-			{
-				[Routes.TrackSet] = (IReadOnlyList<TrackTarget>)targets
-			});
+		await Shell.Current.GoToAsync(Routes.Vehicles,
+			new ShellNavigationQueryParameters { [Routes.TrackSet] = (IReadOnlyList<TrackTarget>)targets });
 	}
 
 	/// <summary>The row of a journey: the one of the last pass while nothing it shows can have changed.</summary>

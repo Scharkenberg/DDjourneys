@@ -9,12 +9,7 @@ namespace DDjourneys.Tracking.Tests;
 /// </summary>
 public class LineIndexTests
 {
-	private static Station Stop(string name) =>
-		new()
-		{
-			Id = name,
-			Name = name
-		};
+	private static Station Stop(string name) => new() { Id = name, Name = name };
 
 	private static TransitLine Line(string name, TransitMode mode = TransitMode.Tram) =>
 		new() { Name = name, Mode = mode };

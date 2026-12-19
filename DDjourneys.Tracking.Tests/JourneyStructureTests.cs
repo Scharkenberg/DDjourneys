@@ -196,10 +196,5 @@ public sealed class JourneyStructureTests
 	}
 
 	private static Station Stop(string id, string providerId) =>
-		new()
-		{
-			Id = id,
-			ProviderId = providerId,
-			Name = id
-		};
+		new() { Id = id, ProviderId = providerId, Name = id };
 }

@@ -50,12 +50,7 @@ public sealed class VvoApiClient
 		TimeSpan? timeout = null, CancellationToken cancellationToken = default) =>
 		QueryPointsAsync(
 			FormattableString.Invariant($"coord:{Math.Round(easting):F0}:{Math.Round(northing):F0}"),
-			new VvoPointFinderOptions
-			{
-				Limit = 10,
-				StopsOnly = false,
-				AssignedStops = true
-			},
+			new VvoPointFinderOptions { Limit = 10, StopsOnly = false, AssignedStops = true },
 			timeout,
 			cancellationToken);
 

@@ -31,11 +31,7 @@ public static class FollowedEndpointList
 
 	private static JsonNode? ToNode(FollowedEndpoint endpoint)
 	{
-		var node =
-			new JsonObject
-			{
-				["PlanId"] = endpoint.PlanId
-			};
+		var node = new JsonObject { ["PlanId"] = endpoint.PlanId };
 
 		if (endpoint.From is { } from)
 		{

@@ -54,11 +54,7 @@ public static class WatchedLineList
 	}
 
 	private static JsonNode? ToNode(WatchedLine line) =>
-		new JsonObject
-		{
-			["ProviderId"] = line.ProviderId,
-			["Name"] = line.Name
-		};
+		new JsonObject { ["ProviderId"] = line.ProviderId, ["Name"] = line.Name };
 
 	private static WatchedLine? ReadEntry(JsonElement element)
 	{

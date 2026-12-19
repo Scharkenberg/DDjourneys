@@ -42,12 +42,7 @@ internal sealed partial class PaneSlot : Grid
 		SemanticProperties.SetHeadingLevel(_title, SemanticHeadingLevel.Level1);
 		_title.SetBinding(Label.TextProperty, static (Page p) => p.Title, source: page);
 
-		_actions =
-			new HorizontalStackLayout
-			{
-				Spacing = 4,
-				VerticalOptions = LayoutOptions.Center
-			};
+		_actions = new HorizontalStackLayout { Spacing = 4, VerticalOptions = LayoutOptions.Center };
 
 		_close =
 			new IconButton
@@ -155,12 +150,7 @@ internal sealed partial class PaneSlot : Grid
 
 		foreach (ToolbarItem item in Page.ToolbarItems)
 		{
-			var button =
-				new Button
-				{
-					Padding = new Thickness(12, 0),
-					StyleClass = ["Tonal"]
-				};
+			var button = new Button { Padding = new Thickness(12, 0), StyleClass = ["Tonal"] };
 			button.SetBinding(Button.TextProperty, static (ToolbarItem i) => i.Text, source: item);
 			Dense.SetMinHeight(button, Token("HitButton", 36));
 			button.Clicked += (_, _) => ((IMenuItemController)item).Activate();

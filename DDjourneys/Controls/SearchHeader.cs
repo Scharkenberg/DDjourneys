@@ -61,29 +61,13 @@ public sealed partial class SearchHeader : ContentView
 
 	private readonly RouteView _route = new();
 
-	private readonly IconButton _tertiary =
-		new()
-		{
-			VerticalOptions = LayoutOptions.Start
-		};
+	private readonly IconButton _tertiary = new() { VerticalOptions = LayoutOptions.Start };
 
-	private readonly IconButton _secondary =
-		new()
-		{
-			VerticalOptions = LayoutOptions.Start
-		};
+	private readonly IconButton _secondary = new() { VerticalOptions = LayoutOptions.Start };
 
-	private readonly Label _subtitle =
-		new()
-		{
-			StyleClass = ["Caption"]
-		};
+	private readonly Label _subtitle = new() { StyleClass = ["Caption"] };
 
-	private readonly IconButton _action =
-		new()
-		{
-			VerticalOptions = LayoutOptions.Start
-		};
+	private readonly IconButton _action = new() { VerticalOptions = LayoutOptions.Start };
 
 	public SearchHeader()
 	{

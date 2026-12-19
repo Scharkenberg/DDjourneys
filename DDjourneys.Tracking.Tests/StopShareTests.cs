@@ -62,14 +62,7 @@ public sealed class StopShareTests
 	[Fact]
 	public void A_stop_without_coordinates_shares_no_geo_link_and_no_code()
 	{
-		Location stop =
-			new()
-			{
-				Id = "33000028",
-				ProviderId = "vvo",
-				Name = "Postplatz",
-				Place = "Dresden"
-			};
+		Location stop = new() { Id = "33000028", ProviderId = "vvo", Name = "Postplatz", Place = "Dresden" };
 
 		StopSharePayload share = StopShare.For(stop);
 
@@ -83,13 +76,7 @@ public sealed class StopShareTests
 	public void A_place_without_a_stop_key_falls_back_to_name_and_position()
 	{
 		StopSharePayload share = StopShare.For(
-			new Location
-			{
-				Name = "Semperoper",
-				Place = "Dresden",
-				Latitude = 51.0541,
-				Longitude = 13.7352
-			});
+			new Location { Name = "Semperoper", Place = "Dresden", Latitude = 51.0541, Longitude = 13.7352 });
 
 		Assert.Equal("ddjourneys://v1/departures?at=Semperoper&at.lat=51.0541&at.lon=13.7352", share.AppLink.OriginalString);
 		Assert.Equal("geo:51.0541,13.7352?q=Semperoper", share.GeoLink);
@@ -147,13 +134,7 @@ public sealed class StopShareTests
 	public void The_share_text_without_a_geo_link_still_works()
 	{
 		StopSharePayload share = StopShare.For(
-			new Location
-			{
-				Id = "33000028",
-				ProviderId = "vvo",
-				Name = "Postplatz",
-				Place = "Dresden"
-			});
+			new Location { Id = "33000028", ProviderId = "vvo", Name = "Postplatz", Place = "Dresden" });
 
 		Assert.Equal(
 			"Meet me at Postplatz, Dresden.\n"

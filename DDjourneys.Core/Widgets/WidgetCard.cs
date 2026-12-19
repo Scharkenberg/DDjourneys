@@ -112,13 +112,7 @@ public static class WidgetCard
 
 	private static WidgetCardPayload Payload(JsonArray body, string header, JsonObject select)
 	{
-		var card =
-			new JsonObject
-			{
-				["type"] = "AdaptiveCard",
-				["$schema"] = Schema,
-				["version"] = Version
-			};
+		var card = new JsonObject { ["type"] = "AdaptiveCard", ["$schema"] = Schema, ["version"] = Version };
 
 		// The board's own header names the definition ("Departures"); the stop or the route says more.
 		if (header.Length > 0)
@@ -379,12 +373,7 @@ public static class WidgetCard
 	}
 
 	private static JsonObject Execute(string title, string verb) =>
-		new()
-		{
-			["type"] = "Action.Execute",
-			["title"] = title,
-			["verb"] = verb
-		};
+		new() { ["type"] = "Action.Execute", ["title"] = title, ["verb"] = verb };
 
 	private static JsonObject Text(string text, string size = "default", string weight = "default",
 		bool wrap = true, string spacing = "default", bool isSubtle = false, string color = "default",

@@ -305,12 +305,7 @@ public sealed class SchutzengelWatchlistTests
 				To = Station("b"),
 				Legs =
 				[
-					new JourneyLeg
-					{
-						Mode = TransitMode.Walk,
-						From = Station("a"),
-						To = Station("b")
-					}]
+					new JourneyLeg { Mode = TransitMode.Walk, From = Station("a"), To = Station("b") }]
 			};
 
 		Assert.Null(JourneyFingerprint.Of(journey));
@@ -480,13 +475,7 @@ public sealed class SchutzengelWatchlistTests
 				}]
 		};
 
-	private static Station Station(string id) =>
-		new()
-		{
-			Id = id,
-			Name = id,
-			Place = "Dresden"
-		};
+	private static Station Station(string id) => new() { Id = id, Name = id, Place = "Dresden" };
 
 	private sealed class StubHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
 	{

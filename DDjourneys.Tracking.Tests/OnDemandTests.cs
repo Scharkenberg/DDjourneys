@@ -51,13 +51,7 @@ public sealed class OnDemandTests
 				{
 					PartialRouteId = 3,
 					Duration = 12,
-					Mot =
-						new VvoMot
-						{
-							Type = "Alita",
-							Name = "alita 76",
-							Direction = "Wilder Mann"
-						},
+					Mot = new VvoMot { Type = "Alita", Name = "alita 76", Direction = "Wilder Mann" },
 					BookingLink = "0351 8526555",
 					RegularStops =
 					[

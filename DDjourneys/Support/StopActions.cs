@@ -47,11 +47,6 @@ public static class StopActions
 		};
 
 	/// <summary>The departures of the stop, pushed on top of the page in front.</summary>
-	public static Task DeparturesAsync(Location stop) =>
-		Shell.Current.GoToAsync(
-			Routes.Departures,
-			new ShellNavigationQueryParameters
-			{
-				[Routes.Stop] = stop
-			});
+	public static Task DeparturesAsync(Location stop) => Shell.Current.GoToAsync(Routes.Departures,
+		new ShellNavigationQueryParameters { [Routes.Stop] = stop });
 }

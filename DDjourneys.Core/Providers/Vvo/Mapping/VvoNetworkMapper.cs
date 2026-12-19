@@ -176,12 +176,7 @@ public static partial class VvoNetworkMapper
 										})]
 					})];
 
-	public static TransitMode ModeOf(string? mot) =>
-		VvoModeMapper.MapMode(
-			new VvoMot
-			{
-				Type = mot
-			});
+	public static TransitMode ModeOf(string? mot) => VvoModeMapper.MapMode(new VvoMot { Type = mot });
 
 	public static DepartureState StateOf(string? state) =>
 		state?.Trim().ToLowerInvariant() switch

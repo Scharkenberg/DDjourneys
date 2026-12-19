@@ -20,12 +20,7 @@ public sealed class BoardCacheTests
 		{
 			Id = $"{line}-{minutes}",
 			StopId = "de:14612:12",
-			Line = new TransitLine
-			{
-				Name = line,
-				Mode = TransitMode.Tram,
-				Destination = "Bühlau"
-			},
+			Line = new TransitLine { Name = line, Mode = TransitMode.Tram, Destination = "Bühlau" },
 			Scheduled = At.AddMinutes(minutes),
 			Realtime = realtime is { } live ? At.AddMinutes(minutes) + live : null,
 			Platform = platform,

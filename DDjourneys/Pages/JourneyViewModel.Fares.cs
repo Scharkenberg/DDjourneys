@@ -67,11 +67,7 @@ public sealed partial class JourneyViewModel
 						Detail =
 							string.Join(
 								" · ",
-								new[]
-								{
-									fare.Description,
-									WhoOf(fare)
-								}.Where(
+								new[] { fare.Description, WhoOf(fare) }.Where(
 									part => !string.IsNullOrWhiteSpace(part))) is { Length: > 0 } detail
 								? detail
 								: null,
@@ -102,11 +98,7 @@ public sealed partial class JourneyViewModel
 				? string.Empty
 				: string.Join(
 					" · ",
-					new[]
-					{
-						NameOf(preferred),
-						WhoOf(preferred)
-					}.Where(
+					new[] { NameOf(preferred), WhoOf(preferred) }.Where(
 						part => !string.IsNullOrWhiteSpace(part)));
 
 		FaresSummaryPrice =

@@ -38,18 +38,10 @@ public sealed class TriasVersioningTests
 						}))));
 
 	private static HttpResponseMessage Respond(string xml) =>
-		new(HttpStatusCode.OK)
-		{
-			Content = new StringContent(xml, Encoding.UTF8, "text/xml")
-		};
+		new(HttpStatusCode.OK) { Content = new StringContent(xml, Encoding.UTF8, "text/xml") };
 
 	private static Location Stop(string id, string name) =>
-		new()
-		{
-			Id = id,
-			Name = name,
-			Kind = PlaceKind.Stop
-		};
+		new() { Id = id, Name = name, Kind = PlaceKind.Stop };
 
 	private static XDocument Trip(TriasDialect dialect, MaxTransfers transfers = MaxTransfers.Two) =>
 		TriasRequests.Trip(

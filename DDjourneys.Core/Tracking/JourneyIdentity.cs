@@ -37,11 +37,7 @@ public sealed record JourneyIdentity
 			return null;
 		}
 
-		var identity =
-			new JourneyIdentity
-			{
-				Rides = [.. rides.Select(ToRide)]
-			};
+		var identity = new JourneyIdentity { Rides = [.. rides.Select(ToRide)] };
 
 		return identity.Key is null ? null : identity;
 	}

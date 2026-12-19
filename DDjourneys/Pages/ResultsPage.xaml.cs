@@ -19,11 +19,7 @@ public partial class ResultsPage : PanePage
 
 		vm.OpenJourney = journey =>
 		{
-			var parameters =
-				new ShellNavigationQueryParameters
-				{
-					[Routes.JourneyData] = journey
-				};
+			var parameters = new ShellNavigationQueryParameters { [Routes.JourneyData] = journey };
 
 			if (vm.Query is { } query)
 			{

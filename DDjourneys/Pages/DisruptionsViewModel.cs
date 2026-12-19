@@ -499,12 +499,8 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 
 		try
 		{
-			await Shell.Current.GoToAsync(
-				Routes.Disruption,
-				new ShellNavigationQueryParameters
-				{
-					[Routes.DisruptionData] = row
-				});
+			await Shell.Current.GoToAsync(Routes.Disruption,
+				new ShellNavigationQueryParameters { [Routes.DisruptionData] = row });
 		}
 		catch (Exception ex)
 		{

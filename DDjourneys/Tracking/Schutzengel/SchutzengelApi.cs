@@ -152,14 +152,8 @@ internal sealed class SchutzengelApi
 	{
 		ArgumentNullException.ThrowIfNull(options);
 
-		return SendJsonAsync(
-			HttpMethod.Post,
-			"planSetOptions",
-			new JsonObject
-			{
-				["plan_id"] = planId,
-				["newOptions"] = options.ToPayload()
-			}.ToJsonString(),
+		return SendJsonAsync(HttpMethod.Post, "planSetOptions",
+			new JsonObject { ["plan_id"] = planId, ["newOptions"] = options.ToPayload() }.ToJsonString(),
 			cancellationToken);
 	}
 

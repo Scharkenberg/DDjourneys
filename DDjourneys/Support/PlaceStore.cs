@@ -490,11 +490,7 @@ public sealed class PlaceStore
 			};
 
 	private static JsonNode? RouteNode(RouteEntry entry) =>
-		new JsonObject
-		{
-			["From"] = EntryNode(entry.From),
-			["To"] = EntryNode(entry.To)
-		};
+		new JsonObject { ["From"] = EntryNode(entry.From), ["To"] = EntryNode(entry.To) };
 
 	private static JsonNode? SavedRouteNode(SavedRouteEntry entry) =>
 		new JsonObject

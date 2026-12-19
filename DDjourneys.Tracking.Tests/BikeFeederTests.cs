@@ -374,14 +374,7 @@ public sealed class BikeFeederTests
 		};
 
 	private static Location Place(string id, string name, PlaceKind kind, double? latitude = null, double? longitude = null) =>
-		new()
-		{
-			Id = id,
-			Name = name,
-			Kind = kind,
-			Latitude = latitude,
-			Longitude = longitude
-		};
+		new() { Id = id, Name = name, Kind = kind, Latitude = latitude, Longitude = longitude };
 
 	private static JourneyLeg Ride() =>
 		Ride(Place("33000742", "Postplatz", PlaceKind.Stop, 51.05, 13.72), Place("33000007", "Pirnaischer Platz", PlaceKind.Stop, 51.05, 13.74), "61", 10, 30, 8);
@@ -402,14 +395,7 @@ public sealed class BikeFeederTests
 	}
 
 	private static Journey Trip(params JourneyLeg[] legs) =>
-		new()
-		{
-			Legs = legs,
-			From = legs[0].From,
-			To = legs[^1].To,
-			Id = "route",
-			Context = "session"
-		};
+		new() { Legs = legs, From = legs[0].From, To = legs[^1].To, Id = "route", Context = "session" };
 
 	private static Station StationOf(Location place) =>
 		new()

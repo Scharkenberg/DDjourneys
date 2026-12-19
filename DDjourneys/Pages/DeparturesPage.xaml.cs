@@ -35,13 +35,8 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 					[Routes.Target] = Routes.TargetDepartures
 				});
 
-		vm.OpenRun = departure =>
-			NavigateAsync(
-				Routes.Run,
-				new ShellNavigationQueryParameters
-				{
-					[Routes.DepartureData] = departure
-				});
+		vm.OpenRun = departure => NavigateAsync(Routes.Run,
+			new ShellNavigationQueryParameters { [Routes.DepartureData] = departure });
 
 		vm.OpenChanges = departure =>
 			NavigateAsync(
@@ -51,10 +46,7 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 					{
 						[Routes.ChangeIds] = string.Join(',', departure.RouteChangeIds)
 					}
-					: new ShellNavigationQueryParameters
-					{
-						[Routes.LineName] = departure.Line.Name
-					});
+					: new ShellNavigationQueryParameters { [Routes.LineName] = departure.Line.Name });
 	}
 
 	/// <summary>The map in pick mode: a tapped stop becomes the stop of the board.</summary>

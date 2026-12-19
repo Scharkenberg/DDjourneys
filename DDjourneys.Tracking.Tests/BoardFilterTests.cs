@@ -18,12 +18,7 @@ public class BoardFilterTests
 		{
 			Id = $"{line}-{minutes}",
 			StopId = "33000028",
-			Line = new TransitLine
-			{
-				Name = line,
-				Mode = TransitMode.Tram,
-				Destination = destination
-			},
+			Line = new TransitLine { Name = line, Mode = TransitMode.Tram, Destination = destination },
 			Scheduled = At.AddMinutes(minutes),
 			State = cancelled ? DepartureState.Cancelled : DepartureState.InTime
 		};

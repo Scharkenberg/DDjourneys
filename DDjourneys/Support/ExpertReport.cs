@@ -30,11 +30,7 @@ public static class ExpertReport
 
 		ExpertStrings strings = LocalizationService.Current.CurrentStrings.Expert;
 
-		var sections =
-			new List<ExpertSection>
-			{
-				Overview(journey, strings)
-			};
+		var sections = new List<ExpertSection> { Overview(journey, strings) };
 
 		for (int i = 0; i < journey.Legs.Count; i++)
 		{

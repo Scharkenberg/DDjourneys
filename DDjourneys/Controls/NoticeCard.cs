@@ -118,11 +118,7 @@ public sealed partial class NoticeCard : ContentView
 		{
 			DiagnosticLog.Write($"NoticeCard fallback: {ex}");
 
-			Content = new Label
-			{
-				Text = Text ?? string.Empty,
-				LineBreakMode = LineBreakMode.WordWrap
-			};
+			Content = new Label { Text = Text ?? string.Empty, LineBreakMode = LineBreakMode.WordWrap };
 		}
 	}
 
@@ -196,12 +192,7 @@ public sealed partial class NoticeCard : ContentView
 
 			if (items.Count > 1)
 			{
-				var more =
-					new Label
-					{
-						Text = $"+{items.Count - 1}",
-						VerticalOptions = LayoutOptions.Center
-					};
+				var more = new Label { Text = $"+{items.Count - 1}", VerticalOptions = LayoutOptions.Center };
 
 				more.SetDynamicResource(Label.TextColorProperty, "InkMuted");
 				more.SetDynamicResource(Label.FontSizeProperty, "FontCaption");
@@ -344,13 +335,7 @@ public sealed partial class NoticeCard : ContentView
 			return label;
 		}
 
-		var dot =
-			new Label
-			{
-				Text = "\u2022",
-				VerticalOptions =
-					LayoutOptions.Start
-			};
+		var dot = new Label { Text = "\u2022", VerticalOptions = LayoutOptions.Start };
 
 		dot.SetDynamicResource(Label.TextColorProperty, "InkMuted");
 
@@ -395,11 +380,7 @@ public sealed partial class NoticeCard : ContentView
 
 		foreach (NoticeSpan part in spans)
 		{
-			var span =
-				new Span
-				{
-					Text = part.Text
-				};
+			var span = new Span { Text = part.Text };
 
 			if (part.Url is { } url
 				&& Uri.TryCreate(
@@ -412,11 +393,7 @@ public sealed partial class NoticeCard : ContentView
 				span.SetDynamicResource(Span.TextColorProperty, "Accent");
 
 				span.GestureRecognizers.Add(
-					new TapGestureRecognizer
-					{
-						Command =
-							new Command(async () => await OpenAsync(uri))
-					});
+					new TapGestureRecognizer { Command = new Command(async () => await OpenAsync(uri)) });
 			}
 
 			formatted.Spans.Add(span);

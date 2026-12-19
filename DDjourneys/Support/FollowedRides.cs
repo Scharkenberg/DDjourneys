@@ -19,12 +19,7 @@ public sealed record FollowedRide(string Line, TransitMode Mode, string? Destina
 			ScheduledDeparture = Departure,
 			ScheduledArrival = Arrival,
 			Line =
-				new TransitLine
-				{
-					Name = Line,
-					Mode = Mode,
-					Destination = Destination
-				}
+				new TransitLine { Name = Line, Mode = Mode, Destination = Destination }
 		};
 }
 

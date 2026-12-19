@@ -113,12 +113,8 @@ public sealed class TrackedJourneyNavigator
 			return true;
 		}
 
-		await shell.GoToAsync(
-			Routes.Tracked,
-			new ShellNavigationQueryParameters
-			{
-				[Routes.FocusPlan] = focus ?? string.Empty
-			});
+		await shell.GoToAsync(Routes.Tracked,
+			new ShellNavigationQueryParameters { [Routes.FocusPlan] = focus ?? string.Empty });
 
 		return true;
 	}

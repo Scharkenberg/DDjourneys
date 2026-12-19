@@ -493,11 +493,7 @@ public sealed class TriasProvider :
 		}
 
 		// What the stop event itself carried: the calls as they were then and the operating days.
-		var known =
-			new RunDetail(run.Stops)
-			{
-				OperatingDays = run.OperatingDays
-			};
+		var known = new RunDetail(run.Stops) { OperatingDays = run.OperatingDays };
 
 		if (run.JourneyRef is not { } journeyRef)
 		{

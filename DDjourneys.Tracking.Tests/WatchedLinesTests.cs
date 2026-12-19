@@ -14,12 +14,7 @@ public sealed class WatchedLineListTests
 	[Fact]
 	public void Watched_lines_survive_a_round_trip()
 	{
-		var lines =
-			new List<WatchedLine>
-			{
-					new("vvo", "S 1"),
-					new("trias-vvo", "11")
-			};
+		var lines = new List<WatchedLine> { new("vvo", "S 1"), new("trias-vvo", "11") };
 
 		IReadOnlyList<WatchedLine> read = WatchedLineList.Parse(WatchedLineList.Write(lines));
 

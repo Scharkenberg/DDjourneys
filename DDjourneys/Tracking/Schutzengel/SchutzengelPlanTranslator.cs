@@ -34,10 +34,7 @@ internal static class SchutzengelPlanTranslator
 		return new JsonObject
 		{
 			["journey"] =
-				new JsonObject
-				{
-					["episodes"] = Wire.Array(episodes.Select(episode => (JsonNode?)episode))
-				},
+				new JsonObject { ["episodes"] = Wire.Array(episodes.Select(episode => (JsonNode?)episode)) },
 			["rawData"] = rawData,
 			["attentions"] =
 				new JsonObject
@@ -196,12 +193,7 @@ internal static class SchutzengelPlanTranslator
 		{
 			["id"] = string.Empty,
 			["mot"] =
-				new JsonObject
-				{
-					["name"] = "Fussweg",
-					["type"] = "WALKING",
-					["direction"] = string.Empty
-				},
+				new JsonObject { ["name"] = "Fussweg", ["type"] = "WALKING", ["direction"] = string.Empty },
 			["from"] = WalkingStationObject(from, fromTime),
 			["to"] = WalkingStationObject(to, toTime),
 			["type"] = "individual",
@@ -290,12 +282,7 @@ internal static class SchutzengelPlanTranslator
 		};
 
 	private static JsonObject Coordinates(Station station) =>
-		new()
-		{
-			["lat"] = station.Latitude ?? 0,
-			["lon"] = station.Longitude ?? 0,
-			["projection"] = "WGS84"
-		};
+		new() { ["lat"] = station.Latitude ?? 0, ["lon"] = station.Longitude ?? 0, ["projection"] = "WGS84" };
 
 	private static long? ToUnixMilliseconds(DateTimeOffset? value) => value?.ToUnixTimeMilliseconds();
 

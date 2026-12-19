@@ -267,19 +267,9 @@ public sealed class LegAlternativesAndViaTests
 		};
 
 	private static Location ToLocation(Station station) =>
-		new()
-		{
-			Id = station.Id,
-			Name = station.Name,
-			Kind = PlaceKind.Stop
-		};
+		new() { Id = station.Id, Name = station.Name, Kind = PlaceKind.Stop };
 
-	private static Station Stop(string id, string name) =>
-		new()
-		{
-			Id = id,
-			Name = name
-		};
+	private static Station Stop(string id, string name) => new() { Id = id, Name = name };
 
 	/// <summary>A ride of the line that leaves at hour:minute and takes <paramref name="minutes"/>.</summary>
 	private static JourneyLeg Ride(Station from, Station to, string line, int hour, int minute, int minutes)
@@ -298,12 +288,5 @@ public sealed class LegAlternativesAndViaTests
 	}
 
 	private static Journey Trip(params JourneyLeg[] legs) =>
-		new()
-		{
-			Legs = legs,
-			From = legs[0].From,
-			To = legs[^1].To,
-			Id = "route",
-			Context = "session"
-		};
+		new() { Legs = legs, From = legs[0].From, To = legs[^1].To, Id = "route", Context = "session" };
 }

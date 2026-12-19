@@ -24,11 +24,7 @@ public sealed class FareLinksTests
 	[Fact]
 	public void The_vvo_gets_the_page_of_its_online_tickets()
 	{
-		JourneyFare fare =
-			new()
-			{
-				Name = "Einzelfahrt"
-			};
+		JourneyFare fare = new() { Name = "Einzelfahrt" };
 
 		Assert.Equal(
 			"https://www.vvo-online.de/de/tarif-tickets/ticketkauf/handy-und-onlinetickets-6514.cshtml",
@@ -41,12 +37,7 @@ public sealed class FareLinksTests
 	[InlineData("intent://scan/#Intent;scheme=zxing;end")]
 	public void A_sale_page_is_a_web_page(string url)
 	{
-		JourneyFare fare =
-			new()
-			{
-				Name = "Single",
-				Url = url
-			};
+		JourneyFare fare = new() { Name = "Single", Url = url };
 
 		Assert.Null(FareLinks.For(fare, "trias"));
 	}
@@ -54,18 +45,9 @@ public sealed class FareLinksTests
 	[Fact]
 	public void Nothing_without_a_usable_url()
 	{
-		JourneyFare broken =
-			new()
-			{
-				Name = "Single",
-				Url = "not a link"
-			};
+		JourneyFare broken = new() { Name = "Single", Url = "not a link" };
 
-		JourneyFare none =
-			new()
-			{
-				Name = "Single"
-			};
+		JourneyFare none = new() { Name = "Single" };
 
 		// A provider without a page of its own has nothing; the VVO always has its authority page.
 		Assert.Null(FareLinks.For(broken, "other"));

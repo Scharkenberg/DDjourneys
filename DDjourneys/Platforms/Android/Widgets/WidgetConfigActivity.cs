@@ -257,12 +257,7 @@ public sealed class WidgetConfigActivity : Activity
 	{
 		AddSection();
 
-		var auto =
-			new Switch(this)
-			{
-				Text = _strings.ConfigAuto,
-				Checked = _config.AutoRefresh
-			};
+		var auto = new Switch(this) { Text = _strings.ConfigAuto, Checked = _config.AutoRefresh };
 
 		_form.AddView(auto);
 
@@ -485,12 +480,7 @@ public sealed class WidgetConfigActivity : Activity
 	{
 		AddLabel(label);
 
-		var edit =
-			new EditText(this)
-			{
-				Hint = hint,
-				InputType = InputTypes.ClassText
-			};
+		var edit = new EditText(this) { Hint = hint, InputType = InputTypes.ClassText };
 
 		edit.SetSingleLine(true);
 		edit.Text = value;

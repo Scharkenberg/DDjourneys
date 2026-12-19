@@ -230,14 +230,8 @@ public sealed record JourneyShareModel
 		}
 		else
 		{
-			steps.Insert(
-				0,
-				new ShareStep
-				{
-					Kind = ShareStepKind.Depart,
-					Time = journey.Departure,
-					To = startLabel
-				});
+			steps.Insert(0,
+				new ShareStep { Kind = ShareStepKind.Depart, Time = journey.Departure, To = startLabel });
 		}
 
 		// Likewise the destination: a last ride that alights exactly there already shows it (stop, time, platform);
@@ -250,13 +244,7 @@ public sealed record JourneyShareModel
 		}
 		else
 		{
-			steps.Add(
-				new ShareStep
-				{
-					Kind = ShareStepKind.Arrive,
-					Time = journey.Arrival,
-					To = endLabel
-				});
+			steps.Add(new ShareStep { Kind = ShareStepKind.Arrive, Time = journey.Arrival, To = endLabel });
 		}
 
 		int transfers = journey.TransferCount;

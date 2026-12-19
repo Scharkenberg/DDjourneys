@@ -41,18 +41,10 @@ public sealed partial class StopNameView : ContentView
 	public static readonly BindableProperty AlignmentProperty = BindableProperty.Create(nameof(Alignment),
 		typeof(TextAlignment), typeof(StopNameView), TextAlignment.Start, propertyChanged: OnLookChanged);
 
-	private readonly Label _name =
-		new()
-		{
-			LineBreakMode = LineBreakMode.WordWrap
-		};
+	private readonly Label _name = new() { LineBreakMode = LineBreakMode.WordWrap };
 
 	private readonly Label _place =
-		new()
-		{
-			LineBreakMode = LineBreakMode.TailTruncation,
-			StyleClass = ["Faint"]
-		};
+		new() { LineBreakMode = LineBreakMode.TailTruncation, StyleClass = ["Faint"] };
 
 	private readonly VerticalStackLayout _lines;
 
@@ -66,12 +58,7 @@ public sealed partial class StopNameView : ContentView
 
 	public StopNameView()
 	{
-		_lines =
-			new VerticalStackLayout
-			{
-				Spacing = 1,
-				Children = { _name, _place }
-			};
+		_lines = new VerticalStackLayout { Spacing = 1, Children = { _name, _place } };
 
 		Content = _lines;
 
@@ -261,22 +248,14 @@ public sealed partial class StopNameView : ContentView
 		{
 			var text = new FormattedString();
 
-			var prefix =
-				new Span
-				{
-					Text = name.Length == 0 ? Prefix : $"{Prefix} "
-				};
+			var prefix = new Span { Text = name.Length == 0 ? Prefix : $"{Prefix} " };
 
 			prefix.SetDynamicResource(Span.TextColorProperty, "InkMuted");
 			text.Spans.Add(prefix);
 
 			if (name.Length > 0)
 			{
-				text.Spans.Add(
-					new Span
-					{
-						Text = name
-					});
+				text.Spans.Add(new Span { Text = name });
 			}
 
 			_name.FormattedText = text;

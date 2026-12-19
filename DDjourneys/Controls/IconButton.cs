@@ -56,10 +56,7 @@ public sealed partial class IconButton : ContentView
 				Padding = 0,
 				StrokeThickness = 0,
 				BackgroundColor = Colors.Transparent,
-				StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle
-				{
-					CornerRadius = 4
-				},
+				StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 4 },
 				HorizontalOptions = LayoutOptions.Center,
 				VerticalOptions = LayoutOptions.Center
 			};

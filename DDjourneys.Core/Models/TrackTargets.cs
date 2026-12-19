@@ -23,13 +23,7 @@ public static class TrackTargets
 						stop.EffectiveDeparture ?? stop.EffectiveArrival, stop.Station.Name))];
 
 		TrackTarget Make(IReadOnlyList<CoursePoint> course) =>
-			new()
-			{
-				Line = line,
-				Mode = leg.Mode,
-				Direction = leg.Line?.Destination,
-				Course = course
-			};
+			new() { Line = line, Mode = leg.Mode, Direction = leg.Line?.Destination, Course = course };
 
 		TrackTarget fromStops = Make(stops);
 

@@ -25,11 +25,7 @@ public static class JourneyPayload
 		Station start = journey.Origin ?? journey.From;
 		Station end = journey.Destination ?? journey.To;
 
-		var values = new List<KeyValuePair<string, string>>
-		{
-			new("from", start.Name),
-			new("to", end.Name)
-		};
+		var values = new List<KeyValuePair<string, string>> { new("from", start.Name), new("to", end.Name) };
 
 		AddStop(values, "from", start);
 		AddStop(values, "to", end);

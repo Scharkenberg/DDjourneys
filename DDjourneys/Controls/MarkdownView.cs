@@ -15,11 +15,7 @@ public sealed partial class MarkdownView : ContentView
 		typeof(string), typeof(MarkdownView), string.Empty,
 		propertyChanged: (view, _, value) => ((MarkdownView)view).Render((string?)value));
 
-	private readonly VerticalStackLayout _body =
-		new()
-		{
-			Spacing = 12
-		};
+	private readonly VerticalStackLayout _body = new() { Spacing = 12 };
 
 	private bool _subscribed;
 
@@ -115,12 +111,7 @@ public sealed partial class MarkdownView : ContentView
 		}
 
 		var label =
-			new Label
-			{
-				FormattedText = text,
-				LineBreakMode = LineBreakMode.WordWrap,
-				LineHeight = 1.25
-			};
+			new Label { FormattedText = text, LineBreakMode = LineBreakMode.WordWrap, LineHeight = 1.25 };
 
 		label.SetDynamicResource(Label.TextColorProperty, "Ink");
 
@@ -170,23 +161,13 @@ public sealed partial class MarkdownView : ContentView
 	private static Border Code(MarkdownCode code)
 	{
 		var label =
-			new Label
-			{
-				Text = code.Text,
-				FontFamily = MonospaceFont,
-				LineBreakMode = LineBreakMode.NoWrap
-			};
+			new Label { Text = code.Text, FontFamily = MonospaceFont, LineBreakMode = LineBreakMode.NoWrap };
 
 		label.SetDynamicResource(Label.TextColorProperty, "Ink");
 		label.SetDynamicResource(Label.FontSizeProperty, "FontCaption");
 
 		// A long line scrolls sideways instead of wrapping: code is read as it is written.
-		var scroll =
-			new ScrollView
-			{
-				Orientation = ScrollOrientation.Horizontal,
-				Content = label
-			};
+		var scroll = new ScrollView { Orientation = ScrollOrientation.Horizontal, Content = label };
 
 		var border =
 			new Border

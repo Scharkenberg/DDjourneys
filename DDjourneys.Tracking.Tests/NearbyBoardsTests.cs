@@ -30,12 +30,7 @@ public class NearbyBoardsTests
 		{
 			Id = $"{line}-{minutes}",
 			StopId = "33000028",
-			Line = new TransitLine
-			{
-				Name = line,
-				Mode = TransitMode.Tram,
-				Destination = "Bühlau"
-			},
+			Line = new TransitLine { Name = line, Mode = TransitMode.Tram, Destination = "Bühlau" },
 			Scheduled = At.AddMinutes(minutes),
 			State = cancelled ? DepartureState.Cancelled : DepartureState.InTime
 		};

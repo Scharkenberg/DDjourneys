@@ -148,10 +148,7 @@ public sealed partial class ProvidersViewModel : DisposableViewModel
 										(List<string>)
 										[.. Labels.Where(label => provider.Supports(label.Flag))
 											.Select(label => label.Label(strings))],
-										new Command(() => Select(row!)))
-									{
-										HasDivider = index > 0
-									};
+										new Command(() => Select(row!))) { HasDivider = index > 0 };
 
 								return row;
 							})]))];

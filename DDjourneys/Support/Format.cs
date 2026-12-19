@@ -160,11 +160,7 @@ public static class Format
 	private static TimeZoneInfo ResolveZone()
 	{
 		foreach (string id in
-			new[]
-			{
-				"Europe/Berlin",
-				"W. Europe Standard Time"
-			})
+			new[] { "Europe/Berlin", "W. Europe Standard Time" })
 		{
 			try
 			{

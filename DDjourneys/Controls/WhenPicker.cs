@@ -41,23 +41,13 @@ public sealed partial class WhenPicker : ContentView
 
 	public WhenPicker()
 	{
-		var date =
-			new DatePicker
-			{
-				Format = "ddd, d MMM",
-				VerticalOptions = LayoutOptions.Center
-			};
+		var date = new DatePicker { Format = "ddd, d MMM", VerticalOptions = LayoutOptions.Center };
 		date.SetBinding(DatePicker.DateProperty, static (WhenPicker w) => w.Date, BindingMode.TwoWay, source: this);
 		date.SetBinding(DatePicker.MinimumDateProperty, static (WhenPicker w) => w.MinimumDate, source: this);
 		date.SetBinding(DatePicker.MaximumDateProperty, static (WhenPicker w) => w.MaximumDate, source: this);
 		date.SetBinding(SemanticProperties.DescriptionProperty, static (LocalizationService l) => l.CurrentStrings.Plan.Date, source: LocalizationService.Current);
 
-		var time =
-			new TimePicker
-			{
-				Format = "HH:mm",
-				VerticalOptions = LayoutOptions.Center
-			};
+		var time = new TimePicker { Format = "HH:mm", VerticalOptions = LayoutOptions.Center };
 		time.SetBinding(TimePicker.TimeProperty, static (WhenPicker w) => w.Time, BindingMode.TwoWay, source: this);
 		time.SetBinding(SemanticProperties.DescriptionProperty, static (LocalizationService l) => l.CurrentStrings.Plan.Time, source: LocalizationService.Current);
 
@@ -121,12 +111,7 @@ public sealed partial class WhenPicker : ContentView
 			};
 #endif
 
-		Content =
-			new VerticalStackLayout
-			{
-				Spacing = 0,
-				Children = { strip, pickers }
-			};
+		Content = new VerticalStackLayout { Spacing = 0, Children = { strip, pickers } };
 
 		BuildStrip();
 

@@ -721,11 +721,7 @@ public sealed partial class JourneyViewModel :
 
 		try
 		{
-			var parameters =
-				new ShellNavigationQueryParameters
-				{
-					[Routes.Line] = row.LineNumber
-				};
+			var parameters = new ShellNavigationQueryParameters { [Routes.Line] = row.LineNumber };
 
 			// The leg that was tapped is the run to follow: line, direction and a course with times, from its stops
 			// or, when the provider gives no stop positions, from its geometry. Without one the live page would

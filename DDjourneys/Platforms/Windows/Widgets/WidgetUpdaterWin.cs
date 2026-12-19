@@ -195,11 +195,7 @@ public static class WidgetUpdaterWin
 		try
 		{
 			WidgetManager.GetDefault().UpdateWidget(
-				new WidgetUpdateRequestOptions(id)
-				{
-					Template = card.Template,
-					Data = card.Data
-				});
+				new WidgetUpdateRequestOptions(id) { Template = card.Template, Data = card.Data });
 
 			LastSent[id] = card.Template;
 		}

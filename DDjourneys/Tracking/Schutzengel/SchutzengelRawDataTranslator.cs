@@ -108,12 +108,7 @@ internal static class SchutzengelRawDataTranslator
 				{
 					["mmType"] = "oev",
 					["serverTime"] = serverTime,
-					["status"] =
-						new JsonObject
-						{
-							["Code"] = status?.Code,
-							["Message"] = status?.Message
-						},
+					["status"] = new JsonObject { ["Code"] = status?.Code, ["Message"] = status?.Message },
 					["routeCancelled"] = route.RouteCancelled,
 					["ticketNotes"] = route.TicketNotes
 				},

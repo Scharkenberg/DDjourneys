@@ -108,11 +108,7 @@ public sealed partial class MapView : ContentView
 		_chin.HandlerChanged += OnChinHandlerChanged;
 
 		// Shown instead of the map when there is no (usable) CARTO key: one calm card, no error styling.
-		_noticeText =
-			new Label
-			{
-				HorizontalTextAlignment = TextAlignment.Center
-			};
+		_noticeText = new Label { HorizontalTextAlignment = TextAlignment.Center };
 
 		_noticeText.SetDynamicResource(Label.TextColorProperty, "InkMuted");
 

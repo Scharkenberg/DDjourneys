@@ -305,12 +305,8 @@ internal static partial class WindowsWidgets
 								_pendingSetup = null;
 							}
 
-							_ = Support.Panes.GoToAsync(
-								Support.Routes.WidgetSetup,
-								new ShellNavigationQueryParameters
-								{
-									[Support.Routes.WidgetId] = id!
-								});
+							_ = Support.Panes.GoToAsync(Support.Routes.WidgetSetup,
+								new ShellNavigationQueryParameters { [Support.Routes.WidgetId] = id! });
 
 							_ = WindowsBackground.RevealAsync();
 

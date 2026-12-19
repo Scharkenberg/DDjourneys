@@ -38,11 +38,7 @@ public static class NoticeLinks
 
 	private static HttpClient CreateClient()
 	{
-		var client =
-			new HttpClient(CreateHandler())
-			{
-				Timeout = TimeSpan.FromSeconds(60)
-			};
+		var client = new HttpClient(CreateHandler()) { Timeout = TimeSpan.FromSeconds(60) };
 
 		client.DefaultRequestHeaders.UserAgent.ParseAdd("DDjourneys/1.0 (+https://github.com/Scharkenberg/DDjourneys)");
 		client.DefaultRequestHeaders.Accept.ParseAdd("*/*");

@@ -47,11 +47,7 @@ public sealed partial class RouteView : ContentView
 				Orientation = ScrollOrientation.Horizontal,
 				HorizontalScrollBarVisibility = ScrollBarVisibility.Never,
 				Content =
-					new HorizontalStackLayout
-					{
-						Spacing = 0,
-						Children = { _from, _arrow, _to }
-					}
+					new HorizontalStackLayout { Spacing = 0, Children = { _from, _arrow, _to } }
 			};
 		Apply();
 	}

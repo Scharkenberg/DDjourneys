@@ -249,11 +249,7 @@ public sealed class VvoNetworkProvider :
 	}
 
 	private Task<VvoRouteChangesResponse?> AskRouteChangesAsync(bool shortTerm, CancellationToken cancellationToken) =>
-		_apiClient.GetRouteChangesAsync(
-			new VvoRouteChangesRequest
-			{
-				ShortTerm = shortTerm
-			},
+		_apiClient.GetRouteChangesAsync(new VvoRouteChangesRequest { ShortTerm = shortTerm },
 			cancellationToken: cancellationToken);
 
 	/// <inheritdoc />

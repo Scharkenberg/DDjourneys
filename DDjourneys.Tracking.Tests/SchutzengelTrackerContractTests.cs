@@ -98,18 +98,8 @@ public sealed class SchutzengelTrackerContractTests
 						To = to,
 						Stops =
 						[
-							new StopTime
-							{
-								Station = from,
-								ScheduledDeparture =
-									departure
-							},
-							new StopTime
-							{
-								Station = to,
-								ScheduledArrival =
-									departure.AddMinutes(10)
-							}],
+							new StopTime { Station = from, ScheduledDeparture = departure },
+							new StopTime { Station = to, ScheduledArrival = departure.AddMinutes(10) }],
 						Path =
 						[
 							(51.0400, 13.7000),
@@ -127,11 +117,7 @@ public sealed class SchutzengelTrackerContractTests
 					}]
 			};
 
-		System.Text.Json.Nodes.JsonObject rawData =
-			new()
-			{
-				["source"] = "test"
-			};
+		System.Text.Json.Nodes.JsonObject rawData = new() { ["source"] = "test" };
 
 		using JsonDocument plan = JsonDocument.Parse(SchutzengelPlanTranslator.Serialize(journey, rawData));
 
@@ -193,18 +179,8 @@ public sealed class SchutzengelTrackerContractTests
 						To = to,
 						Stops =
 						[
-							new StopTime
-							{
-								Station = from,
-								ScheduledDeparture =
-									departure
-							},
-							new StopTime
-							{
-								Station = to,
-								ScheduledArrival =
-									departure.AddMinutes(10)
-							}],
+							new StopTime { Station = from, ScheduledDeparture = departure },
+							new StopTime { Station = to, ScheduledArrival = departure.AddMinutes(10) }],
 						Path =
 						[
 							(51.0400, 13.7000),
@@ -238,13 +214,7 @@ public sealed class SchutzengelTrackerContractTests
 					{
 						PartialRouteId = 0,
 						Duration = 10,
-						Mot =
-							new VvoMot
-							{
-								Type = "Tram",
-								Name = "3",
-								Direction = "Destination"
-							},
+						Mot = new VvoMot { Type = "Tram", Name = "3", Direction = "Destination" },
 						RegularStops =
 						[
 							new VvoStop
@@ -272,15 +242,8 @@ public sealed class SchutzengelTrackerContractTests
 					}]
 			};
 
-		System.Text.Json.Nodes.JsonObject raw =
-			SchutzengelRawDataTranslator.Translate(
-				route,
-				journey,
-				"session-1",
-				new VvoStatus
-				{
-					Code = "Ok"
-				});
+		System.Text.Json.Nodes.JsonObject raw = SchutzengelRawDataTranslator.Translate(route, journey,
+			"session-1", new VvoStatus { Code = "Ok" });
 
 		using JsonDocument document = JsonDocument.Parse(raw.ToJsonString());
 
@@ -312,12 +275,7 @@ public sealed class SchutzengelTrackerContractTests
 	{
 		var handler =
 			new RecordingHandler(
-				_ =>
-					new HttpResponseMessage(HttpStatusCode.OK)
-					{
-						Content =
-							new StringContent("{}")
-					});
+				_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{}") });
 
 		var api = new SchutzengelApi(new HttpClient(handler));
 
@@ -349,12 +307,7 @@ public sealed class SchutzengelTrackerContractTests
 	{
 		var handler =
 			new RecordingHandler(
-				_ =>
-					new HttpResponseMessage(HttpStatusCode.OK)
-					{
-						Content =
-							new StringContent("{}")
-					});
+				_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{}") });
 
 		var api = new SchutzengelApi(new HttpClient(handler));
 

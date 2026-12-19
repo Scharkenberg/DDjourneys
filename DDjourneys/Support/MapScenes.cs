@@ -86,11 +86,7 @@ public static class MapScenes
 		}
 
 		var parameters =
-			new ShellNavigationQueryParameters
-			{
-				[Routes.MapScene] = scene,
-				[Routes.MapTitle] = title
-			};
+			new ShellNavigationQueryParameters { [Routes.MapScene] = scene, [Routes.MapTitle] = title };
 
 		if (notice is { Length: > 0 })
 		{

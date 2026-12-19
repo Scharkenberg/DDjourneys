@@ -56,11 +56,7 @@ public static class FileSharing
 		return Task.CompletedTask;
 #else
 		return Share.Default.RequestAsync(
-			new ShareFileRequest
-			{
-				Title = title,
-				File = new ShareFile(path, contentType)
-			});
+			new ShareFileRequest { Title = title, File = new ShareFile(path, contentType) });
 #endif
 	}
 }

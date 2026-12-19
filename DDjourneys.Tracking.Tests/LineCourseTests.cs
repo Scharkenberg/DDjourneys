@@ -17,13 +17,7 @@ public class LineCourseTests
 		int minutesFromStart = 0) =>
 		new()
 		{
-			Station = new Station
-			{
-				Id = id,
-				Name = name,
-				Latitude = latitude,
-				Longitude = longitude
-			},
+			Station = new Station { Id = id, Name = name, Latitude = latitude, Longitude = longitude },
 			Scheduled = At.AddMinutes(minutesFromStart)
 		};
 
@@ -45,10 +39,7 @@ public class LineCourseTests
 		};
 
 	private static RunDetail Window(params RunStop[] stops) =>
-		new(stops)
-		{
-			Path = [(51.03, 13.73), (51.05, 13.75), (51.07, 13.77)]
-		};
+		new(stops) { Path = [(51.03, 13.73), (51.05, 13.75), (51.07, 13.77)] };
 
 	[Fact]
 	public void The_window_repeats_a_station_once_per_chained_journey()
@@ -201,12 +192,7 @@ public class LineCourseTests
 		{
 			LastQuery = query;
 
-			return Task.FromResult(
-				new DepartureBoard
-				{
-					StopName = query.Stop.Name,
-					Departures = board
-				});
+			return Task.FromResult(new DepartureBoard { StopName = query.Stop.Name, Departures = board });
 		}
 
 		public Task<IReadOnlyList<RunStop>> GetRunAsync(Departure departure, int timeoutSeconds = 15,

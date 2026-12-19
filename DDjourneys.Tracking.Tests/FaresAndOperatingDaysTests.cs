@@ -9,13 +9,7 @@ namespace DDjourneys.Tracking.Tests;
 public sealed class FaresAndOperatingDaysTests
 {
 	private static JourneyFare Fare(string name, decimal price, FareKind kind, params PassengerCategory[] passengers) =>
-		new()
-		{
-			Name = name,
-			Price = price,
-			Kind = kind,
-			Passengers = passengers
-		};
+		new() { Name = name, Price = price, Kind = kind, Passengers = passengers };
 
 	[Fact]
 	public void The_ticket_for_the_chosen_passenger_wins()
@@ -83,12 +77,7 @@ public sealed class FaresAndOperatingDaysTests
 	[Fact]
 	public void The_weekdays_are_listed_Monday_first_whatever_day_the_pattern_starts_on()
 	{
-		var days =
-			new OperatingDays
-			{
-				From = new DateOnly(2026, 10, 4),
-				Pattern = "1000001"
-			};
+		var days = new OperatingDays { From = new DateOnly(2026, 10, 4), Pattern = "1000001" };
 
 		// 2026-10-04 is a Sunday: the first and the last character are Sunday and Saturday.
 		Assert.Equal([DayOfWeek.Saturday, DayOfWeek.Sunday], days.Weekdays);

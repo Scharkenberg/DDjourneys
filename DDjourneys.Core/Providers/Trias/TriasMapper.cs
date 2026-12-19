@@ -996,12 +996,7 @@ internal static partial class TriasMapper
 			&& point.Child("Latitude").Decimal() is { } latitude
 			&& point.Child("Longitude").Decimal() is { } longitude)
 		{
-			vehicle =
-				new GeoPosition
-				{
-					Latitude = (double)latitude,
-					Longitude = (double)longitude
-				};
+			vehicle = new GeoPosition { Latitude = (double)latitude, Longitude = (double)longitude };
 
 			DiagnosticLog.Write(
 				$"[TRIAS] vehicle at {latitude}, {longitude}, progress {current.ChildText("Progress")}");

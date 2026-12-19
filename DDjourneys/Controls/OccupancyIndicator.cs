@@ -97,10 +97,5 @@ public sealed partial class OccupancyIndicator : ContentView
 	}
 
 	private static BoxView Circle(double size) =>
-		new()
-		{
-			WidthRequest = size,
-			HeightRequest = size,
-			CornerRadius = (float)(size / 2)
-		};
+		new() { WidthRequest = size, HeightRequest = size, CornerRadius = (float)(size / 2) };
 }

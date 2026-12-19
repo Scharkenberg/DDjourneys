@@ -214,11 +214,7 @@ public sealed class CoreFoundationsTests
 
 		JourneyResult result =
 			await service.SearchAsync(
-				new JourneyQuery
-				{
-					From = Place("1", "alpha"),
-					To = Place("2", "beta")
-				},
+				new JourneyQuery { From = Place("1", "alpha"), To = Place("2", "beta") },
 				TestContext.Current.CancellationToken);
 
 		Assert.Equal(0, provider.Calls);
@@ -234,11 +230,7 @@ public sealed class CoreFoundationsTests
 
 		JourneyResult result =
 			await service.SearchAsync(
-				new JourneyQuery
-				{
-					From = Place("1", string.Empty),
-					To = Place("2", "alpha")
-				},
+				new JourneyQuery { From = Place("1", string.Empty), To = Place("2", "alpha") },
 				TestContext.Current.CancellationToken);
 
 		Assert.Equal(1, provider.Calls);
@@ -252,11 +244,7 @@ public sealed class CoreFoundationsTests
 
 		JourneyResult result =
 			await service.SearchAsync(
-				new JourneyQuery
-				{
-					From = Place("1", "alpha"),
-					To = Place("2", "alpha")
-				},
+				new JourneyQuery { From = Place("1", "alpha"), To = Place("2", "alpha") },
 				TestContext.Current.CancellationToken);
 
 		Assert.Equal(JourneyOutcome.Failed, result.Outcome);
@@ -268,35 +256,14 @@ public sealed class CoreFoundationsTests
 	// Endpoints that belong to no provider: every provider is eligible, so the chain itself is tested.
 	private static Task<JourneyResult> Search(params IJourneyProvider[] providers) =>
 		new JourneyService(providers)
-			.SearchAsync(
-				new JourneyQuery
-				{
-					From = Place("1", string.Empty),
-					To = Place("2", string.Empty)
-				});
+			.SearchAsync(new JourneyQuery { From = Place("1", string.Empty), To = Place("2", string.Empty) });
 
 	private static Location Place(string id, string providerId) =>
-		new()
-		{
-			Id = id,
-			ProviderId = providerId,
-			Name = id
-		};
+		new() { Id = id, ProviderId = providerId, Name = id };
 
-	private static Journey SomeJourney() =>
-		new()
-		{
-			From = Stop("a"),
-			To = Stop("b"),
-			Legs = []
-		};
+	private static Journey SomeJourney() => new() { From = Stop("a"), To = Stop("b"), Legs = [] };
 
-	private static Station Stop(string id) =>
-		new()
-		{
-			Id = id,
-			Name = id
-		};
+	private static Station Stop(string id) => new() { Id = id, Name = id };
 
 	private sealed class FakeProvider(string providerId, JourneyResult result) :
 		IJourneyProvider,

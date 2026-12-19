@@ -17,23 +17,13 @@ public sealed class FollowedEndpointListTests
 			Kind = PlaceKind.Stop
 		};
 
-	private static readonly Location Work =
-		new()
-		{
-			Id = "33000742",
-			Name = "Löbtau",
-			Kind = PlaceKind.Stop
-		};
+	private static readonly Location Work = new() { Id = "33000742", Name = "Löbtau", Kind = PlaceKind.Stop };
 
 	[Fact]
 	public void Endpoints_survive_a_round_trip()
 	{
 		var endpoints =
-			new List<FollowedEndpoint>
-			{
-				new("plan-1", Home, Work),
-				new("plan-2", Work, Home, Home)
-			};
+			new List<FollowedEndpoint> { new("plan-1", Home, Work), new("plan-2", Work, Home, Home) };
 
 		IReadOnlyList<FollowedEndpoint> read = FollowedEndpointList.Parse(FollowedEndpointList.Write(endpoints));
 
@@ -76,12 +66,7 @@ public sealed class FollowedEndpointListTests
 	[Fact]
 	public void Forgetting_a_plan_drops_only_its_entry()
 	{
-		var endpoints =
-			new List<FollowedEndpoint>
-			{
-				new("plan-1", Home, Work),
-				new("plan-2", Work, Home)
-			};
+		var endpoints = new List<FollowedEndpoint> { new("plan-1", Home, Work), new("plan-2", Work, Home) };
 
 		IReadOnlyList<FollowedEndpoint> kept = FollowedEndpointList.Without(endpoints, "plan-1");
 

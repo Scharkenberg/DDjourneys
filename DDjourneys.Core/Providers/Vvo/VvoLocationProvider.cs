@@ -43,15 +43,9 @@ public sealed class VvoLocationProvider : ILocationProvider, IProviderDescriptor
 
 		bool places = kinds.HasFlag(PlaceKinds.Addresses) || kinds.HasFlag(PlaceKinds.Pois);
 
-		VvoPointResponse? response =
-			await _apiClient.FindPointsAsync(
-				query,
-				new VvoPointFinderOptions
-				{
-					StopsOnly = !places
-				},
-				timeout,
-				cancellationToken).ConfigureAwait(false);
+		VvoPointResponse? response = await _apiClient.FindPointsAsync(query,
+			new VvoPointFinderOptions { StopsOnly = !places }, timeout,
+			cancellationToken).ConfigureAwait(false);
 
 		if (response is null)
 		{

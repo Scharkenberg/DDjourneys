@@ -310,14 +310,8 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 			return;
 		}
 
-		LineCourse? course =
-			LineCourseService.FromDetail(
-				departure,
-				new RunDetail(_window)
-				{
-					Vehicle = _vehicle,
-					Path = _routePath
-				});
+		LineCourse? course = LineCourseService.FromDetail(departure,
+			new RunDetail(_window) { Vehicle = _vehicle, Path = _routePath });
 
 		if (course is null)
 		{
@@ -336,11 +330,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 
 		try
 		{
-			var parameters =
-				new ShellNavigationQueryParameters
-				{
-					[Routes.Line] = Title.Trim()
-				};
+			var parameters = new ShellNavigationQueryParameters { [Routes.Line] = Title.Trim() };
 
 			// This run, not the whole line: the live page picks its vehicle out of the line's by the course.
 			// It shows the vehicle's whole itinerary with it — the stops outside the run quiet grey — and

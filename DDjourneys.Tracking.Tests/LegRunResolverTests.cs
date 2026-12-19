@@ -60,12 +60,7 @@ public sealed class LegRunResolverTests
 		Departure departure = Dep("7", "Weixdorf", TimeSpan.Zero);
 
 		static RunStop Run(string id, double lat, TimeSpan offset, RunPosition position) =>
-			new()
-			{
-				Station = Stop(id, id, lat, 13.7),
-				Position = position,
-				Scheduled = At + offset
-			};
+			new() { Station = Stop(id, id, lat, 13.7), Position = position, Scheduled = At + offset };
 
 		RunStop[] stops =
 		[

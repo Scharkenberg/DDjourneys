@@ -31,11 +31,7 @@ internal sealed record SchutzengelOptions(string Type, IReadOnlyList<string>? We
 				new JsonObject
 				{
 					["start"] =
-						new JsonObject
-						{
-							["timeBeforeSeconds"] = StartLeadSeconds,
-							["active"] = StartActive
-						},
+						new JsonObject { ["timeBeforeSeconds"] = StartLeadSeconds, ["active"] = StartActive },
 					["change"] = Change,
 					["problem"] = Problem
 				},

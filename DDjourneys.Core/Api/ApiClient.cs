@@ -349,11 +349,7 @@ public sealed class ApiClient : IDisposable
 	private static HttpClient CreateHttpClient()
 	{
 		var client =
-			new HttpClient(CreateHandler(), disposeHandler: true)
-			{
-				Timeout =
-					Timeout.InfiniteTimeSpan
-			};
+			new HttpClient(CreateHandler(), disposeHandler: true) { Timeout = Timeout.InfiniteTimeSpan };
 
 		client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
 

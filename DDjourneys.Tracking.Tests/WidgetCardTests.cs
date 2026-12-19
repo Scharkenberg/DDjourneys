@@ -26,14 +26,7 @@ public class WidgetCardTests
 
 	private static WidgetRow Row(string chip, string time, WidgetDelay level = WidgetDelay.None,
 		string delay = "", string main = "Buehlau") =>
-		new()
-		{
-			Chip = chip,
-			Main = main,
-			Time = time,
-			Delay = delay,
-			DelayLevel = level
-		};
+		new() { Chip = chip, Main = main, Time = time, Delay = delay, DelayLevel = level };
 
 	private static JsonNode TemplateOf(WidgetCardPayload card) => JsonNode.Parse(card.Template)!;
 

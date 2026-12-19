@@ -21,13 +21,8 @@ public partial class PlanPage : PanePage, IQueryAttributable
 		_localization = LocalizationService.Current;
 		BindingContext = _vm = vm;
 
-		vm.OpenPlaceSearch = isFrom =>
-			NavigateAsync(
-				Routes.PlaceSearch,
-				new ShellNavigationQueryParameters
-				{
-					[Routes.TargetIsFrom] = isFrom
-				});
+		vm.OpenPlaceSearch = isFrom => NavigateAsync(Routes.PlaceSearch,
+			new ShellNavigationQueryParameters { [Routes.TargetIsFrom] = isFrom });
 
 		vm.OpenViaSearch = () =>
 			NavigateAsync(
@@ -48,12 +43,7 @@ public partial class PlanPage : PanePage, IQueryAttributable
 				});
 
 		vm.OpenResults = query =>
-			NavigateAsync(
-				Routes.Results,
-				new ShellNavigationQueryParameters
-				{
-					[Routes.Query] = query
-				});
+			NavigateAsync(Routes.Results, new ShellNavigationQueryParameters { [Routes.Query] = query });
 
 		// The names scroll sideways; on Android the scroller keeps the tap from the row, so it is forwarded.
 		FromStop.Tapped += (_, _) => FromTapped(FromStop, new TappedEventArgs(null));
