@@ -144,26 +144,20 @@ public sealed class TrackedRow
 	public required IconGlyph ExpandIcon { get; init; }
 	public required bool CanPause { get; init; }
 	public required string PauseText { get; init; }
-	public required string StartAlertText { get; init; }
 	public required bool StartAlertOn { get; init; }
 	public required string LeadText { get; init; }
-	public required string ChangeAlertText { get; init; }
 	public required bool ChangeAlertOn { get; init; }
-	public required string ProblemAlertText { get; init; }
 	public required bool ProblemAlertOn { get; init; }
 
 	/// <summary>The days the journey can repeat on (none picked = followed once); empty in a folded card.</summary>
 	public required IReadOnlyList<RepeatDay> RepeatDays { get; init; }
 	public bool HasRepeatDays => RepeatDays.Count > 0;
-	public required string StopText { get; init; }
 	public required string AccessibilityText { get; init; }
 	public required bool IsLive { get; init; }
-	public required string LiveBadgeText { get; init; }
 	public required bool IsFocused { get; init; }
 	public required bool IsCourseVisible { get; init; }
 	public required string CourseToggleText { get; init; }
 	public required IReadOnlyList<CourseRow> Course { get; init; }
-	public required string CourseHint { get; init; }
 
 	public bool HasLines => LineParts.Count > 0;
 	public bool HasStatus => StatusText.Length > 0;
@@ -186,10 +180,8 @@ public sealed class TrackedRow
 			PlanId, Title, Subtitle, DepartureTime, ArrivalTime, DayText, FromName, FromPlace, ToName, ToPlace,
 			HasMap, StatusText, IsProblem, ShowReplan, IsCancelled, IsNormalStatus,
 			Math.Round(Progress, 2).ToString(System.Globalization.CultureInfo.InvariantCulture), HasProgress,
-			NextText, NoticeText, IsExpanded, CanPause, PauseText, StartAlertText, StartAlertOn, LeadText,
-			ChangeAlertText, ChangeAlertOn, ProblemAlertText, ProblemAlertOn, StopText, AccessibilityText,
-			IsLive, LiveBadgeText, IsFocused, IsCourseVisible, CourseToggleText, CourseHint,
-			DismissNoticeText, HistoryTitle,
+			NextText, NoticeText, IsExpanded, CanPause, PauseText, StartAlertOn, LeadText, ChangeAlertOn,
+			ProblemAlertOn, AccessibilityText, IsLive, IsFocused, IsCourseVisible, CourseToggleText,
 			string.Join('\u001e', LineParts.Select(part => $"{part.Text}|{part.IsMark}|{part.IsCurrent}|{part.Look?.Fill.ToArgbHex()}")),
 			string.Join('\u001e', Course.Select(row => $"{row.IsHeader}|{row.Text}|{row.Time}|{row.LiveTime}|{row.IsLate}|{row.IsPassed}|{row.IsCurrent}|{row.IsNext}|{row.IsWalk}|{row.IsHint}|{row.Detail}|{row.Eta}|{row.Towards}|{row.Description}|{row.Look?.Fill.ToArgbHex()}")),
 			string.Join('\u001e', History.Select(entry => $"{entry.Time}|{entry.Text}|{entry.IsProblem}")),
@@ -210,12 +202,8 @@ public sealed class TrackedRow
 	/// <summary>Hides the shown notice (swipe or the close button); a newer notice shows again.</summary>
 	public required ICommand DismissNoticeCommand { get; init; }
 
-	public required string DismissNoticeText { get; init; }
-
 	/// <summary>Every message of the service for this journey, newest first (the reference client lists all of them).</summary>
 	public required IReadOnlyList<HistoryRow> History { get; init; }
-
-	public required string HistoryTitle { get; init; }
 
 	public bool HasHistory => History.Count > 0;
 }
@@ -988,25 +976,17 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			ExpandIcon = expanded ? IconGlyph.ChevronUp : IconGlyph.ChevronDown,
 			CanPause = journey.Status != WatchStatus.Recent,
 			PauseText = journey.Status == WatchStatus.Deactivated ? strings.Resume : strings.Pause,
-			StartAlertText = strings.AlertStart,
 			StartAlertOn = options.StartAlert,
 			LeadText = string.Format(culture, strings.LeadMinutes, options.StartLeadMinutes),
-			ChangeAlertText = strings.AlertChange,
 			ChangeAlertOn = options.ChangeAlert,
-			ProblemAlertText = strings.AlertProblem,
 			ProblemAlertOn = options.ProblemAlert,
 			RepeatDays = expanded ? RepeatDaysOf(journey, culture) : [],
-			StopText = strings.StopFollowing,
 			AccessibilityText = live ? $"{route}, {subtitle}, {status}, {strings.LiveBadge}" : $"{route}, {subtitle}, {status}",
 			IsLive = live,
-			LiveBadgeText = strings.LiveBadge,
 			IsFocused = _focused == journey.PlanId,
 			IsCourseVisible = course,
 			CourseToggleText = course ? strings.CourseHide : strings.CourseShow,
 			Course = rows,
-			CourseHint = strings.CourseNotYet,
-			DismissNoticeText = strings.DismissNotice,
-			HistoryTitle = strings.NoticeHistory,
 			// The history shows only in an expanded card: a folded one builds no rows for it.
 			History =
 				expanded

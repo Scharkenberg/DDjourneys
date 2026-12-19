@@ -198,7 +198,7 @@
 																	<Label
 																		FontFamily="{DynamicResource FontSemibold}"
 																		FontSize="{DynamicResource FontCaption}"
-																		Text="{Binding LiveBadgeText}"
+																		Text="{localization:Tr Tracking.LiveBadge}"
 																		TextColor="{DynamicResource OnAccent}" />
 																</HorizontalStackLayout>
 															</Border>
@@ -304,7 +304,7 @@
 																<SwipeItem
 																	BackgroundColor="{DynamicResource Raised}"
 																	Command="{Binding DismissNoticeCommand}"
-																	Text="{Binding DismissNoticeText}" />
+																	Text="{localization:Tr Tracking.DismissNotice}" />
 															</SwipeItems>
 														</SwipeView.LeftItems>
 														<SwipeView.RightItems>
@@ -312,7 +312,7 @@
 																<SwipeItem
 																	BackgroundColor="{DynamicResource Raised}"
 																	Command="{Binding DismissNoticeCommand}"
-																	Text="{Binding DismissNoticeText}" />
+																	Text="{localization:Tr Tracking.DismissNotice}" />
 															</SwipeItems>
 														</SwipeView.RightItems>
 
@@ -345,7 +345,7 @@
 																	Grid.Column="2"
 																	Command="{Binding DismissNoticeCommand}"
 																	Glyph="Close"
-																	SemanticProperties.Description="{Binding DismissNoticeText}"
+																	SemanticProperties.Description="{localization:Tr Tracking.DismissNotice}"
 																	Size="{StaticResource IconInline}"
 																	TargetSize="24"
 																	VerticalOptions="Start"
@@ -368,7 +368,7 @@
 													<Label
 														IsVisible="{Binding HasCourseHint}"
 														StyleClass="Caption"
-														Text="{Binding CourseHint}" />
+														Text="{localization:Tr Tracking.CourseNotYet}" />
 
 													<VerticalStackLayout BindableLayout.ItemsSource="{Binding Course}" IsVisible="{Binding HasCourse}">
 														<BindableLayout.ItemTemplate>
@@ -604,7 +604,7 @@
 														<BoxView StyleClass="Divider" />
 
 														<VerticalStackLayout IsVisible="{Binding HasHistory}" Spacing="4">
-															<Label StyleClass="Section" Text="{Binding HistoryTitle}" />
+															<Label StyleClass="Section" Text="{localization:Tr Tracking.NoticeHistory}" />
 															<VerticalStackLayout BindableLayout.ItemsSource="{Binding History}" Spacing="6">
 																<BindableLayout.ItemTemplate>
 																	<DataTemplate x:DataType="local:HistoryRow">
@@ -640,7 +640,7 @@
 
 																	<Label
 																		StyleClass="Caption"
-																		Text="{Binding StartAlertText}"
+																		Text="{localization:Tr Tracking.AlertStart}"
 																		VerticalOptions="Center" />
 																</HorizontalStackLayout>
 																<Border.GestureRecognizers>
@@ -666,7 +666,7 @@
 
 																	<Label
 																		StyleClass="Caption"
-																		Text="{Binding ChangeAlertText}"
+																		Text="{localization:Tr Tracking.AlertChange}"
 																		VerticalOptions="Center" />
 																</HorizontalStackLayout>
 																<Border.GestureRecognizers>
@@ -685,7 +685,7 @@
 
 																	<Label
 																		StyleClass="Caption"
-																		Text="{Binding ProblemAlertText}"
+																		Text="{localization:Tr Tracking.AlertProblem}"
 																		VerticalOptions="Center" />
 																</HorizontalStackLayout>
 																<Border.GestureRecognizers>
@@ -736,7 +736,7 @@
 																Grid.Column="1"
 																Command="{Binding StopCommand}"
 																StyleClass="Tonal"
-																Text="{Binding StopText}" />
+																Text="{localization:Tr Tracking.StopFollowing}" />
 														</Grid>
 													</VerticalStackLayout>
 
