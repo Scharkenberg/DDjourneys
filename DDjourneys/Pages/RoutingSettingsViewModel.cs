@@ -19,7 +19,7 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 		_providers = providers;
 		_localization = LocalizationService.Current;
 
-		ListenToLocalization(_localization, OnLocalizationChanged);
+		ListenToLocalization(_localization, RefreshAll);
 
 		Subscribe(() => _providers.SelectionChanged += OnProviderChanged,
 			() => _providers.SelectionChanged -= OnProviderChanged);
@@ -231,9 +231,6 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 		_settings.ResetRoutingDefaults();
 		RefreshAll();
 	}
-
-	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) =>
-		OnUi(RefreshAll);
 
 	private void RefreshAll()
 	{

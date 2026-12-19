@@ -70,7 +70,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		_providers = providers;
 		_when = Format.NowLocal();
 
-		ListenToLocalization(_localization, OnLocalizationChanged);
+		ListenToLocalization(_localization, RebuildWords);
 
 		Subscribe(() => providers.SelectionChanged += OnProviderChanged,
 			() => providers.SelectionChanged -= OnProviderChanged);
@@ -856,18 +856,16 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		Notify(nameof(HasQuickPicks), nameof(ShowQuickPicks));
 	}
 
-	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) =>
-		OnUi(() =>
-		{
-			Notify(nameof(StopName), nameof(LinesSummary), nameof(ServicePointsSummary));
+	private void RebuildWords()
+	{
+		Notify(nameof(StopName), nameof(LinesSummary), nameof(ServicePointsSummary));
 
-			// Kept rows hold words and colours of when they were built: rebuild them all.
-			Rows.Clear();
-			RebuildRows();
-		});
+		// Kept rows hold words and colours of when they were built: rebuild them all.
+		Rows.Clear();
+		RebuildRows();
+	}
 
-	private void OnModeColorSetChanged(object? sender, EventArgs e) =>
-		OnLocalizationChanged(sender, new System.ComponentModel.PropertyChangedEventArgs(null));
+	private void OnModeColorSetChanged(object? sender, EventArgs e) => OnUi(RebuildWords);
 
 	protected override void OnDisposing()
 	{

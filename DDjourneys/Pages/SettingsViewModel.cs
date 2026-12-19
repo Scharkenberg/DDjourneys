@@ -27,7 +27,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		_networkMaps = networkMaps;
 		_localization = LocalizationService.Current;
 
-		ListenToLocalization(_localization, OnLocalizationChanged);
+		ListenToLocalization(_localization, RefreshLocalizedProperties);
 
 		SelectLanguageCommand = new Command<string>(SelectLanguage);
 		ResetCommand = new Command(Reset);
@@ -521,11 +521,6 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 			RefreshLocalizedProperties();
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Language change failed: {ex}"); }
-	}
-
-	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-	{
-		OnUi(RefreshLocalizedProperties);
 	}
 
 	private void RefreshLocalizedProperties()

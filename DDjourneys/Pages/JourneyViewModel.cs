@@ -65,7 +65,7 @@ public sealed partial class JourneyViewModel :
 
 		_localization = LocalizationService.Current;
 
-		ListenToLocalization(_localization, OnLocalizationChanged);
+		ListenToLocalization(_localization, RefreshLocalizedDisplay);
 
 		Subscribe(() => SimpleMode.Changed += OnSimpleModeChanged,
 			() => SimpleMode.Changed -= OnSimpleModeChanged);
@@ -863,11 +863,6 @@ public sealed partial class JourneyViewModel :
 		&& string.Equals(notice, BikeFeeder.UnavailableNotice, StringComparison.Ordinal)
 			? LocalizationService.Current.CurrentStrings.Journey.BikeFeederHint
 		: notice;
-
-	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-	{
-		OnUi(RefreshLocalizedDisplay);
-	}
 
 	private void RefreshLocalizedDisplay()
 	{

@@ -126,7 +126,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		Subscribe(() => SimpleMode.Changed += OnSimpleModeChanged,
 			() => SimpleMode.Changed -= OnSimpleModeChanged);
 
-		ListenToLocalization(_localization, OnLocalizationChanged);
+		ListenToLocalization(_localization, RefreshLocalizedProperties);
 
 		DismissWatchedBannerCommand =
 			new Command(
@@ -803,9 +803,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	}
 
 	private void OnStoreChanged(object? sender, EventArgs e) => OnUi(RefreshPlaces);
-
-	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) =>
-		OnUi(RefreshLocalizedProperties);
 
 	/// <summary>Rebuilds the list of searched connections, honouring the "show all" toggle.</summary>
 	private void RefreshRoutes()

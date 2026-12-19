@@ -90,7 +90,7 @@ public sealed partial class ProvidersViewModel : DisposableViewModel
 		_registry = registry;
 		_localization = LocalizationService.Current;
 
-		ListenToLocalization(_localization, OnLocalizationChanged);
+		ListenToLocalization(_localization, Build);
 
 		Build();
 	}
@@ -141,7 +141,4 @@ public sealed partial class ProvidersViewModel : DisposableViewModel
 				string.Equals(row.Info.Id, _registry.SelectedId, StringComparison.OrdinalIgnoreCase);
 		}
 	}
-
-	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) =>
-		OnUi(Build);
 }

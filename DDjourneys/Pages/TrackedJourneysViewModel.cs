@@ -235,7 +235,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		_bridge = bridge;
 		_localization = LocalizationService.Current;
 
-		ListenToLocalization(_localization, OnLocalizationChanged);
+		ListenToLocalization(_localization, RebuildIfAlive);
 		Subscribe(() => ModeColorSet.Changed += OnModeColorSetChanged,
 			() => ModeColorSet.Changed -= OnModeColorSetChanged);
 
@@ -660,9 +660,6 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 				NoteProgress();
 				RebuildIfAlive();
 			});
-
-	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) =>
-		MainThread.BeginInvokeOnMainThread(RebuildIfAlive);
 
 	private void OnModeColorSetChanged(object? sender, EventArgs e) =>
 		MainThread.BeginInvokeOnMainThread(RebuildIfAlive);

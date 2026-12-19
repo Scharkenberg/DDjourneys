@@ -58,7 +58,7 @@ public sealed partial class ResultsViewModel :
 		Bookmark = new RouteBookmark(places, () => _query is { } asked ? (asked.From, asked.To) : null,
 			message => ShowError?.Invoke(message) ?? Task.CompletedTask, hideWhenUnavailable: true);
 
-		ListenToLocalization(_localization, OnLocalizationChanged);
+		ListenToLocalization(_localization, RefreshLanguage);
 
 		// B11: the line colours are baked into the chips, so a new colour set rebuilds them.
 		Subscribe(() => ModeColorSet.Changed += OnModeColorSetChanged,
@@ -650,25 +650,21 @@ public sealed partial class ResultsViewModel :
 			}
 		});
 
-	private void OnModeColorSetChanged(object? sender, EventArgs e) =>
-			OnLocalizationChanged(sender, new System.ComponentModel.PropertyChangedEventArgs(string.Empty));
+	private void OnModeColorSetChanged(object? sender, EventArgs e) => OnUi(RefreshLanguage);
 
-	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+	private void RefreshLanguage()
 	{
-		OnUi(() =>
+		if (_query is not null)
 		{
-			if (_query is not null)
-			{
-				WhenText = DescribeWhen(_query);
-			}
+			WhenText = DescribeWhen(_query);
+		}
 
-			foreach (JourneyCardModel item in Items)
-			{
-				item.RefreshLocalization();
-			}
+		foreach (JourneyCardModel item in Items)
+		{
+			item.RefreshLocalization();
+		}
 
-			RefreshStatusText();
-		});
+		RefreshStatusText();
 	}
 
 	private void SetStatus(StatusKind kind, string? detail = null)

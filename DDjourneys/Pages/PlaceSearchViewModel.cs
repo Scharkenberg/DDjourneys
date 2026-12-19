@@ -123,7 +123,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 		_providerId = providers.SelectedId;
 		_localization = LocalizationService.Current;
 
-		ListenToLocalization(_localization, OnLocalizationChanged);
+		ListenToLocalization(_localization, RefreshLanguage);
 		Subscribe(() => _providers.SelectionChanged += OnProviderChanged,
 			() => _providers.SelectionChanged -= OnProviderChanged);
 
@@ -552,15 +552,10 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 		}
 	}
 
-	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+	private void RefreshLanguage()
 	{
-		MainThread.BeginInvokeOnMainThread(() =>
-		{
-			if (IsDisposed) return;
-
-			ApplyLocalizedMessage();
-			RefreshState();
-		});
+		ApplyLocalizedMessage();
+		RefreshState();
 	}
 
 	private void SetMessage(MessageKind kind, string? text = null)

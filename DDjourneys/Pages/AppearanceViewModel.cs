@@ -53,7 +53,7 @@ public sealed partial class AppearanceViewModel : DisposableViewModel
 		Materials = Choices(MaterialProfile.Materials.Where(Material.IsSupported), selectMaterial);
 		MaterialSurfaces = Choices(MaterialProfile.Coverages, selectMaterialSurfaces);
 
-		ListenToLocalization(_localization, OnLocalizationChanged);
+		ListenToLocalization(_localization, Refresh);
 
 		Subscribe(
 			() =>
@@ -269,12 +269,7 @@ public sealed partial class AppearanceViewModel : DisposableViewModel
 			_ => s.FontOpenSans
 		};
 
-	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) =>
-		Post(Refresh);
-
-	private void OnThemeChanged(object? sender, EventArgs e) => Post(Refresh);
-
-	private void Post(Action action) => OnUi(action);
+	private void OnThemeChanged(object? sender, EventArgs e) => OnUi(Refresh);
 
 	private async Task ApplyAsync(Func<Task> change)
 	{
