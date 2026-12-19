@@ -790,7 +790,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		// The page was left while the runs were looked up: nothing is opened on whatever is in front now.
 		if (IsDisposed) return;
 
-		await Shell.Current.GoToAsync(Routes.Vehicles,
+		await Panes.GoToAsync(Routes.Vehicles,
 			new ShellNavigationQueryParameters { [Routes.TrackSet] = (IReadOnlyList<TrackTarget>)targets });
 	}
 

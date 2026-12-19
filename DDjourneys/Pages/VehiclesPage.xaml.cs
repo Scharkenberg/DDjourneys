@@ -42,8 +42,9 @@ public partial class VehiclesPage : PanePage
 		base.OnAppearing();
 		Motion.EnterPage(this);
 
-		// A stream that was paused with the page continues now (first appearance: nothing to continue).
+		// A stream that was paused with the page continues now; on the first appearance the vehicles start at once.
 		_vm.ResumeStream();
+		_vm.StartOnce();
 
 		if (_timer is null)
 		{

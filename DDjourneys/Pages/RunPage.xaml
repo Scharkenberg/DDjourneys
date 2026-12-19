@@ -49,25 +49,6 @@
 						VerticalOptions="Center" />
 				</Grid>
 
-				<Label
-					HorizontalTextAlignment="Center"
-					IsVisible="{Binding HasOperatingText}"
-					StyleClass="Caption"
-					Text="{Binding OperatingText}" />
-
-				<!--  B5: the plan says transfer, but this run also reaches the destination  -->
-				<Label
-					HorizontalTextAlignment="Center"
-					IsVisible="{Binding HasStayText}"
-					LineBreakMode="WordWrap"
-					StyleClass="Delay"
-					Text="{Binding StayText}" />
-
-				<controls:StatusBlock
-					IsError="{Binding MessageIsError}"
-					RetryCommand="{Binding RefreshCommand}"
-					Text="{Binding Message}" />
-
 				<Border Padding="0" StyleClass="Card">
 					<Border.Triggers>
 						<DataTrigger
@@ -140,6 +121,26 @@
 						</BindableLayout.ItemTemplate>
 					</VerticalStackLayout>
 				</Border>
+
+				<!--  What arrives late (operating days, the stay-on hint, the status) goes under the stops: nothing pushes them  -->
+				<Label
+					HorizontalTextAlignment="Center"
+					IsVisible="{Binding HasOperatingText}"
+					StyleClass="Caption"
+					Text="{Binding OperatingText}" />
+
+				<!--  B5: the plan says transfer, but this run also reaches the destination  -->
+				<Label
+					HorizontalTextAlignment="Center"
+					IsVisible="{Binding HasStayText}"
+					LineBreakMode="WordWrap"
+					StyleClass="Delay"
+					Text="{Binding StayText}" />
+
+				<controls:StatusBlock
+					IsError="{Binding MessageIsError}"
+					RetryCommand="{Binding RefreshCommand}"
+					Text="{Binding Message}" />
 
 			</VerticalStackLayout>
 		</ScrollView>

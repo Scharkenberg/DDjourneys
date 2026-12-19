@@ -653,7 +653,6 @@ public sealed class ExtrasStrings
 	public required string LiveStop { get; init; }
 	public required string LiveConnecting { get; init; }
 	public required string LiveWaiting { get; init; }
-	public required string LiveRetry { get; init; }
 	public required string LiveError { get; init; }
 	public required string LiveLine { get; init; }
 	public required string LiveRun { get; init; }
@@ -709,8 +708,6 @@ public sealed class ExtrasStrings
 	public required string ShowMyPositionDescription { get; init; }
 	public required string ShowMyPositionHint { get; init; }
 	public required string PdfFailed { get; init; }
-	public required string LiveHowTitle { get; init; }
-	public required string LiveHowText { get; init; }
 	public required string LineFilterLabel { get; init; }
 	public required string LiveInvalid { get; init; }
 	public required string LiveEmpty { get; init; }

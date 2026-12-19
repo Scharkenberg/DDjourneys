@@ -152,6 +152,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	private DateTimeOffset _startedAt;
 	private bool _dirty;
 	private bool _fitNext;
+	private bool _started;
 
 	// Following runs: one slot per run (the rides of a followed journey, or the one run of a leg or departure), each with
 	// the vehicle matched to it and what the match is based on. _target is the first of them.
@@ -200,7 +201,13 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 
 		StartCommand = new AsyncCommand(StartAsync);
 
-		StopCommand = new Command(Stop);
+		ToggleCommand =
+			new AsyncCommand(
+				async () =>
+				{
+					if (IsStreaming) Stop();
+					else await StartAsync();
+				});
 
 		FocusCommand =
 			new Command<VehicleRow>(
@@ -219,7 +226,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 					_target = null;
 					_slots.Clear();
 					ShowMyPosition = false;
-					Notify(nameof(IsTracking), nameof(IsNotTracking), nameof(IsIdle));
+					Notify(nameof(IsTracking), nameof(IsNotTracking));
 
 					await StartAsync();
 				});
@@ -239,7 +246,8 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 
 	public AsyncCommand StartCommand { get; }
 
-	public Command StopCommand { get; }
+	/// <summary>The one play/pause control: stops a running stream, starts a stopped one.</summary>
+	public AsyncCommand ToggleCommand { get; }
 
 	public Command<VehicleRow> FocusCommand { get; }
 
@@ -306,9 +314,16 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 
 	public bool HasInputHint => InputHint.Length > 0;
 
-	public bool IsStreaming { get; private set => SetProperty(ref field, value, [nameof(IsIdle)]); }
+	public bool IsStreaming
+	{
+		get;
+		private set => SetProperty(ref field, value, [nameof(ToggleGlyph), nameof(ToggleDescription)]);
+	}
 
-	public bool IsIdle => !IsStreaming && _target is null;
+	public IconGlyph ToggleGlyph => IsStreaming ? IconGlyph.Pause : IconGlyph.Play;
+
+	public string ToggleDescription =>
+		IsStreaming ? _localization.CurrentStrings.Extras.LiveStop : _localization.CurrentStrings.Extras.LiveStart;
 
 	public string Status
 	{
@@ -332,9 +347,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 			_target = targets[0];
 			LineFilter = string.Join(", ", targets.Select(item => item.Line).Distinct());
 
-			Notify(nameof(LineFilter), nameof(IsTracking));
-					OnPropertyChanged(nameof(IsNotTracking));
-			Notify(nameof(TrackText), nameof(IsIdle));
+			Notify(nameof(LineFilter), nameof(IsTracking), nameof(IsNotTracking), nameof(TrackText));
 
 			_ = StartAsync();
 
@@ -566,8 +579,18 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 		return (lines, ignored);
 	}
 
+	/// <summary>
+	/// The page's first appearance: the vehicles are shown at once (all lines, or what a query asked for), no button
+	/// press first. A stream the passenger stopped stays stopped.
+	/// </summary>
+	public void StartOnce()
+	{
+		if (!_started) _ = StartAsync();
+	}
+
 	private async Task StartAsync()
 	{
+		_started = true;
 		Stop();
 
 		if (IsDisposed) return;
@@ -808,7 +831,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 
 			// The followed run went with the provider: the page says so (it may be alive on another tab).
 			ShowMyPosition = false;
-			Notify(nameof(IsTracking), nameof(IsNotTracking), nameof(TrackText), nameof(IsIdle));
+			Notify(nameof(IsTracking), nameof(IsNotTracking), nameof(TrackText));
 		});
 
 	/// <summary>Where the one shared stream stands, as the page says it (connecting, delivering, broken).</summary>

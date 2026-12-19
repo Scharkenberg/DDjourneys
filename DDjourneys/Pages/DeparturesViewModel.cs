@@ -318,8 +318,11 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		}
 	}
 
-	/// <summary>Whether the chip row has anything to filter: it needs the stop and its lines (and is left out in simple mode).</summary>
-	public bool ShowLineFilter => HasStop && LineChips.Count > 0 && SimpleMode.Current.Off;
+	/// <summary>
+	/// Whether the chip row is shown: from the moment a stop is set (its lines arrive later, the "show cancelled" chip is
+	/// always there), so the row never appears above a board already drawn. Left out in simple mode.
+	/// </summary>
+	public bool ShowLineFilter => HasStop && SimpleMode.Current.Off;
 
 	private void OnSimpleModeChanged(object? sender, EventArgs e) =>
 		OnPropertyChanged(nameof(ShowLineFilter));

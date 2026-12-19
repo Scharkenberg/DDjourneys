@@ -71,16 +71,11 @@
 				</Grid>
 			</Border>
 
-			<Label
-				IsVisible="{Binding HasZone}"
-				StyleClass="Caption"
-				Text="{Binding ZoneText}" />
-
-			<!--  Departures / arrivals / now: one slim row  -->
+			<!--  Departures / arrivals / now: one slim row, always there (the pinned header never changes its height)  -->
 			<Grid
 				ColumnDefinitions="*,*,Auto"
 				ColumnSpacing="{DynamicResource SpaceS}"
-				IsVisible="{Binding HasStop}">
+				IsEnabled="{Binding HasStop}">
 				<Button
 					Command="{Binding DepartCommand}"
 					support:Dense.MinHeight="{StaticResource HitButton}"
@@ -118,18 +113,10 @@
 			<ScrollView>
 				<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceM}">
 
-					<!--  The moment  -->
-					<Border
-						Padding="0"
-						IsVisible="{Binding HasStop}"
-						StyleClass="Card">
+					<!--  The moment (always shown: nothing above the board appears late)  -->
+					<Border Padding="0" StyleClass="Card">
 						<controls:WhenPicker Date="{Binding Date}" Time="{Binding Time}" />
 					</Border>
-
-					<controls:StatusBlock
-						IsError="{Binding MessageIsError}"
-						RetryCommand="{Binding RefreshCommand}"
-						Text="{Binding Message}" />
 
 				<!--  Lines of the stop as filter chips: a tap toggles a line, a long press keeps only that line; the last chip shows cancelled rows  -->
 				<Border
@@ -273,6 +260,12 @@
 					</VerticalStackLayout>
 				</Border>
 
+				<!--  Status under the board: a message never pushes the rows  -->
+				<controls:StatusBlock
+					IsError="{Binding MessageIsError}"
+					RetryCommand="{Binding RefreshCommand}"
+					Text="{Binding Message}" />
+
 				<!--  Nearby stops  -->
 				<VerticalStackLayout IsVisible="{Binding HasNearby}" Spacing="{DynamicResource SpaceS}">
 					<Label StyleClass="Title" Text="{localization:Tr Departures.Nearby}" />
@@ -345,24 +338,21 @@
 				<VerticalStackLayout IsVisible="{Binding HasStop}" Spacing="{DynamicResource SpaceS}">
 					<Label StyleClass="Section" Text="{localization:Tr Extras.AroundTitle}" />
 
-					<Border Padding="0" StyleClass="Card">
+					<controls:RowCard>
+						<controls:SectionRow
+							Command="{Binding OpenMapCommand}"
+							Glyph="Map"
+							Summary="{localization:Tr Extras.MapSummary}"
+							Title="{localization:Tr Extras.MapShow}" />
+
+						<controls:SectionRow
+							x:Name="LiveRow"
+							Glyph="Pulse"
+							Summary="{localization:Tr Extras.LiveSummary}"
+							Title="{localization:Tr Extras.LiveTitle}" />
+
+						<!--  Lines  -->
 						<VerticalStackLayout>
-
-							<controls:SectionRow
-								Command="{Binding OpenMapCommand}"
-								Glyph="Map"
-								Summary="{localization:Tr Extras.MapSummary}"
-								Title="{localization:Tr Extras.MapShow}" />
-							<BoxView StyleClass="Divider" />
-
-							<controls:SectionRow
-								x:Name="LiveRow"
-								Glyph="Pulse"
-								Summary="{localization:Tr Extras.LiveSummary}"
-								Title="{localization:Tr Extras.LiveTitle}" />
-							<BoxView StyleClass="Divider" />
-
-							<!--  Lines  -->
 							<controls:SectionRow
 								Command="{Binding ToggleLinesCommand}"
 								Glyph="Bus"
@@ -410,9 +400,10 @@
 									</DataTemplate>
 								</BindableLayout.ItemTemplate>
 							</VerticalStackLayout>
-							<BoxView StyleClass="Divider" />
+						</VerticalStackLayout>
 
-							<!--  Accessibility of the chosen stop (open data)  -->
+						<!--  Accessibility of the chosen stop (open data)  -->
+						<VerticalStackLayout>
 							<controls:SectionRow
 								Command="{Binding ToggleAccessibilityCommand}"
 								Glyph="Accessible"
@@ -443,9 +434,10 @@
 									</BindableLayout.ItemTemplate>
 								</VerticalStackLayout>
 							</VerticalStackLayout>
-							<BoxView StyleClass="Divider" />
+						</VerticalStackLayout>
 
-							<!--  DVB service points near the stop or the passenger (open data)  -->
+						<!--  DVB service points near the stop or the passenger (open data)  -->
+						<VerticalStackLayout>
 							<controls:SectionRow
 								Command="{Binding ToggleServicePointsCommand}"
 								Glyph="MapPin"
@@ -494,7 +486,7 @@
 								</VerticalStackLayout>
 							</VerticalStackLayout>
 						</VerticalStackLayout>
-					</Border>
+					</controls:RowCard>
 				</VerticalStackLayout>
 
 				<!--  Favourites and recent stops, until one is chosen  -->
@@ -527,6 +519,13 @@
 					IsVisible="{Binding HasStop}"
 					StyleClass="Caption"
 					Text="{Binding UpdatedText}" />
+
+				<!--  The stop's fare zone arrives late: it goes last, under everything  -->
+				<Label
+					HorizontalTextAlignment="Center"
+					IsVisible="{Binding HasZone}"
+					StyleClass="Caption"
+					Text="{Binding ZoneText}" />
 
 			</VerticalStackLayout>
 		</ScrollView>

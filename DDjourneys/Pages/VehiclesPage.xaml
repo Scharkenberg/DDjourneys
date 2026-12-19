@@ -10,22 +10,9 @@
 	<ScrollView x:Name="Scroller">
 		<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceM}">
 
-			<!--  What this page does and what to enter; hidden once vehicles are being followed  -->
-			<Border
-				Padding="14,12"
-				IsVisible="{Binding IsIdle}"
-				StyleClass="Card">
-				<Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceM}">
-					<controls:Icon
-						Glyph="Info"
-						Size="{StaticResource IconRow}"
-						VerticalOptions="Start"
-						Color="{DynamicResource Accent}" />
-					<VerticalStackLayout Grid.Column="1" Spacing="4">
-						<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Extras.LiveHowTitle}" />
-						<Label StyleClass="Caption" Text="{localization:Tr Extras.LiveHowText}" />
-					</VerticalStackLayout>
-				</Grid>
+			<!--  The map: always first, so nothing that appears or goes ever moves it  -->
+			<Border Padding="0" StyleClass="Card">
+				<controls:MapView x:Name="Map" ResizableByGrip="True" />
 			</Border>
 
 			<!--  Following one run: what is shown and the way back to the whole line  -->
@@ -70,16 +57,12 @@
 				</VerticalStackLayout>
 			</Border>
 
-			<!--  The map  -->
-			<Border Padding="0" StyleClass="Card">
-				<controls:MapView x:Name="Map" ResizableByGrip="True" />
-			</Border>
-
-			<!--  Which lines  -->
-			<VerticalStackLayout IsVisible="{Binding IsNotTracking}" Spacing="6">
-				<Label StyleClass="Caption" Text="{localization:Tr Extras.LineFilterLabel}" />
-
-				<Border Padding="10,0" StyleClass="Card">
+			<!--  Which lines, and the one play/pause control (Enter applies a new filter)  -->
+			<Border
+				Padding="10,0,4,0"
+				IsVisible="{Binding IsNotTracking}"
+				StyleClass="Card">
+				<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
 					<Entry
 						ClearButtonVisibility="WhileEditing"
 						Completed="FilterCompleted"
@@ -87,29 +70,17 @@
 						IsTextPredictionEnabled="False"
 						Placeholder="{localization:Tr Extras.LineFilterPlaceholder}"
 						ReturnType="Search"
-						Text="{Binding LineFilter}" />
-				</Border>
-
-				<Label
-					IsVisible="{Binding HasInputHint}"
-					StyleClass="Delay"
-					Text="{Binding InputHint}" />
-			</VerticalStackLayout>
-
-			<Grid ColumnDefinitions="*,*" ColumnSpacing="{DynamicResource SpaceS}" IsVisible="{Binding IsNotTracking}">
-				<Button
-					Command="{Binding StartCommand}"
-					Text="{localization:Tr Extras.LiveStart}" />
-				<Button
-					Grid.Column="1"
-					Command="{Binding StopCommand}"
-					IsEnabled="{Binding IsStreaming}"
-					StyleClass="Tonal"
-					Text="{localization:Tr Extras.LiveStop}" />
-			</Grid>
-
-			<controls:StatusBlock
-				Text="{Binding Status}" />
+						SemanticProperties.Hint="{localization:Tr Extras.LineFilterLabel}"
+						Text="{Binding LineFilter}"
+						VerticalOptions="Center" />
+					<controls:IconButton
+						Grid.Column="1"
+						Command="{Binding ToggleCommand}"
+						Glyph="{Binding ToggleGlyph}"
+						SemanticProperties.Description="{Binding ToggleDescription}"
+						TargetSize="{StaticResource HitIconTight}" />
+				</Grid>
+			</Border>
 
 			<Label
 				FontFamily="{DynamicResource FontSemibold}"
@@ -173,18 +144,15 @@
 				</CollectionView>
 			</Border>
 
-			<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
-				<Label
-					StyleClass="Caption"
-					Text="{localization:Tr Extras.LiveHint}"
-					VerticalOptions="Center" />
-				<controls:IconButton
-					Grid.Column="1"
-					Command="{Binding StartCommand}"
-					Glyph="Refresh"
-					SemanticProperties.Description="{localization:Tr Extras.LiveRetry}"
-					TargetSize="{StaticResource HitIconTight}" />
-			</Grid>
+			<!--  Status and notes under the list: a changing line never pushes the rows  -->
+			<controls:StatusBlock Text="{Binding Status}" />
+
+			<Label
+				IsVisible="{Binding HasInputHint}"
+				StyleClass="Delay"
+				Text="{Binding InputHint}" />
+
+			<Label StyleClass="Caption" Text="{localization:Tr Extras.LiveHint}" />
 
 		</VerticalStackLayout>
 	</ScrollView>
