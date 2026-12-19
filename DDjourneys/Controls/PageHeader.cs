@@ -12,14 +12,17 @@ namespace DDjourneys.Controls;
 public sealed partial class PageHeader : Grid
 {
 	private readonly IconButton _back;
+	private readonly Label _title;
 	private readonly HorizontalStackLayout _actions = new() { Spacing = 0, VerticalOptions = LayoutOptions.Center };
 
 	public PageHeader(Page page)
 	{
 		ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)];
-		ColumnSpacing = 4;
+		ColumnSpacing = 0;
+		// One bar height on every page (a row's height, scaled by density and text size); everything in it is centred
+		// in that height, so the title sits balanced between the status bar and the content.
 		SetDynamicResource(PaddingProperty, "PadHeader");
-		Dense.SetMinHeight(this, 40);
+		Dense.SetMinHeight(this, 52);
 
 		_back = new IconButton { Glyph = IconGlyph.ArrowLeft, IsVisible = false };
 		SemanticProperties.SetDescription(_back, LocalizationService.Current.CurrentStrings.Common.Back);
@@ -32,24 +35,40 @@ public sealed partial class PageHeader : Grid
 			catch (Exception ex) { DiagnosticLog.Write($"[Page] back failed: {ex.Message}"); }
 		};
 
-		var title =
+		// Title size (not Headline): a 28 dp headline crowded the bar. The text is centred in the full bar height
+		// (VerticalTextAlignment), not the label in it, so the font's own ascent and descent cannot tip it up or down.
+		_title =
 			new Label
 			{
 				LineBreakMode = LineBreakMode.TailTruncation,
 				MaxLines = 1,
-				VerticalOptions = LayoutOptions.Center,
-				StyleClass = ["Headline"]
+				VerticalOptions = LayoutOptions.Fill,
+				VerticalTextAlignment = TextAlignment.Center,
+				Margin = TitleAlone,
+				StyleClass = ["Title"]
 			};
-		SemanticProperties.SetHeadingLevel(title, SemanticHeadingLevel.Level1);
-		title.SetBinding(Label.TextProperty, static (Page p) => p.Title, source: page);
+		SemanticProperties.SetHeadingLevel(_title, SemanticHeadingLevel.Level1);
+		_title.SetBinding(Label.TextProperty, static (Page p) => p.Title, source: page);
 
 		this.Add(_back, 0);
-		this.Add(title, 1);
+		this.Add(_title, 1);
 		this.Add(_actions, 2);
 	}
 
+	// Without the arrow the title starts at the content's edge (the bar's padding is 8 dp short of it for the icons).
+	private static readonly Thickness TitleAlone = new(8, 0, 4, 0);
+	private static readonly Thickness TitleAfterBack = new(4, 0, 4, 0);
+
 	/// <summary>Whether the back arrow shows.</summary>
-	public bool CanGoBack { get => _back.IsVisible; set => _back.IsVisible = value; }
+	public bool CanGoBack
+	{
+		get => _back.IsVisible;
+		set
+		{
+			_back.IsVisible = value;
+			_title.Margin = value ? TitleAfterBack : TitleAlone;
+		}
+	}
 
 	/// <summary>What the back arrow does; by default one step back in the Shell stack.</summary>
 	public Func<Task>? Back { get; set; }
