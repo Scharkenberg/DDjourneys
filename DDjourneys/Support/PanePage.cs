@@ -49,7 +49,7 @@ public partial class PanePage : ContentPage
 
 		// The app's own header sits above the frame on every page (no Shell title bar), always at the same height.
 		_header = new PageHeader(this) { Back = GoBackAsync };
-		_root = PageHeader.Frame(this, _header);
+		_root = PageHeader.Wrap(this, _header);
 		_root.Add(_frame, 0, 1);
 
 		SetFrame();

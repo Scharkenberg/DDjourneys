@@ -67,7 +67,7 @@ public sealed partial class PageHeader : Grid
 	public static PageHeader Attach(ContentPage page)
 	{
 		var header = new PageHeader(page);
-		Grid root = Frame(page, header);
+		Grid root = Wrap(page, header);
 
 		page.PropertyChanged += (_, e) =>
 		{
@@ -84,7 +84,7 @@ public sealed partial class PageHeader : Grid
 	}
 
 	/// <summary>The root of a page: the header in the first row, the content in the second.</summary>
-	internal static Grid Frame(Page page, PageHeader header)
+	internal static Grid Wrap(Page page, PageHeader header)
 	{
 		Shell.SetNavBarIsVisible(page, false);
 
