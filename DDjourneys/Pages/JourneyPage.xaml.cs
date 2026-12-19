@@ -93,7 +93,7 @@ public partial class JourneyPage : PanePage
 		{
 			if (child is VisualElement element && Grid.GetColumn(element) != 1)
 			{
-				_ = Motion.RevealAsync(element, delay, 240, 8);
+				_ = Motion.RevealAsync(element, delay, 240);
 			}
 		}
 	}

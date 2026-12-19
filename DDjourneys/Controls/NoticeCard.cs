@@ -312,7 +312,7 @@ public sealed partial class NoticeCard : ContentView
 
 		if (Content is VisualElement view)
 		{
-			_ = Motion.RevealAsync(view, 0, 180, 0);
+			_ = Motion.RevealAsync(view, 0, 180);
 		}
 	}
 

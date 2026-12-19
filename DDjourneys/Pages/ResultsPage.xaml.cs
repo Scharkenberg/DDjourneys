@@ -67,7 +67,7 @@ public partial class ResultsPage : PanePage
 
 		int index = Math.Max(0, _vm.Items.IndexOf(model));
 
-		_ = Motion.RevealAsync(card, Math.Min(index, 8) * 50, 280, 14);
+		_ = Motion.RevealAsync(card, Math.Min(index, 8) * 50, 280);
 	}
 
 	private void JourneyTapped(object? sender, TappedEventArgs e)

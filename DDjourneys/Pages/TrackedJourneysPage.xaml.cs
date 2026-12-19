@@ -43,7 +43,7 @@ public partial class TrackedJourneysPage : PanePage
 			return;
 		}
 
-		_ = Motion.RevealAsync(card, Math.Min(_revealed.Count - 1, 8) * 55, 300, 16);
+		_ = Motion.RevealAsync(card, Math.Min(_revealed.Count - 1, 8) * 55, 300);
 	}
 
 	/// <summary>Opens and shows one followed journey (from a notification while the page is open).</summary>

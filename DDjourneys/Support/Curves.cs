@@ -17,16 +17,6 @@ public static class Curves
 	/// <summary>Something leaving: slow start, fast exit. (0.3, 0, 0.8, 0.15).</summary>
 	public static readonly Easing Accelerate = Bezier(0.3, 0, 0.8, 0.15);
 
-	/// <summary>Arrives past its place by a few percent and settles back (ease-out-back): pops, pills, taps.</summary>
-	public static readonly Easing Settle = new(t =>
-	{
-		const double Overshoot = 1.9;
-
-		double u = t - 1;
-
-		return 1 + ((Overshoot + 1) * u * u * u) + (Overshoot * u * u);
-	});
-
 	private static Easing Bezier(double x1, double y1, double x2, double y2) =>
 		new(t => Solve(t, x1, y1, x2, y2));
 

@@ -11,10 +11,10 @@ public enum EntranceStyle
 	/// <summary>Fades in.</summary>
 	Fade,
 
-	/// <summary>Rises from below while it fades in and grows slightly.</summary>
+	/// <summary>Fades in a little quicker (nothing moves vertically: the owner's rule).</summary>
 	Rise,
 
-	/// <summary>Pops in from a smaller size, with a small overshoot.</summary>
+	/// <summary>Fades in slowly (a glance-worthy element).</summary>
 	Zoom,
 
 	/// <summary>Slides in from the right.</summary>
@@ -225,18 +225,7 @@ public static class Motion
 		tap.Tapped += (_, _) => _ = TapAsync(view);
 		view.GestureRecognizers.Add(tap);
 
-		// Hover exists where a mouse does: on a phone the recognizer would only be one more native listener
-		// on every tappable element.
-		if (DeviceInfo.Idiom == DeviceIdiom.Desktop)
-		{
-			var pointer = new PointerGestureRecognizer();
-
-			pointer.PointerEntered += (_, _) => _ = HoverAsync(view, true);
-			pointer.PointerExited += (_, _) => _ = HoverAsync(view, false);
-			view.GestureRecognizers.Add(pointer);
-		}
-
-		// The mouse also shines a soft light on what can be pressed (desktop only).
+		// Hover never scales (a larger element pushes its text past the clipping edge): the mouse also shines a soft light on what can be pressed (desktop only).
 		PointerLight.SetEnabled(view, true);
 	}
 
@@ -265,19 +254,19 @@ public static class Motion
 		switch (GetEnter(view))
 		{
 			case EntranceStyle.Fade:
-				_ = PlayAsync(view, 0, 0, 1, delay, 280, Curves.Emphasized);
+				_ = PlayAsync(view, delay, 280);
 				break;
 
 			case EntranceStyle.Rise:
-				_ = PlayAsync(view, 0, 14, 0.97, delay, 260, Curves.Decelerate);
+				_ = PlayAsync(view, delay, 260);
 				break;
 
 			case EntranceStyle.Zoom:
-				_ = PlayAsync(view, 0, 0, 0.78, delay, 420, Curves.Settle);
+				_ = PlayAsync(view, delay, 420);
 				break;
 
 			case EntranceStyle.Slide:
-				_ = PlayAsync(view, 36, 0, 0.98, delay, 380, Curves.Decelerate);
+				_ = PlayAsync(view, delay, 380, fromX: 36);
 				break;
 
 			case EntranceStyle.Grow:
@@ -303,7 +292,7 @@ public static class Motion
 				return;
 			}
 
-			_ = PlayAsync(view, 0, 12, 0.98, 0, 320, Curves.Decelerate);
+			_ = PlayAsync(view, 0, 320);
 		};
 	}
 
@@ -444,23 +433,15 @@ public static class Motion
 	// ---------------------------------------------------------------- building blocks
 
 	/// <summary>
-	/// Animates a view in from an offset and a scale: opacity, translation and scale together, the move on
-	/// <paramref name="curve"/>. Always leaves the view where it belongs, whatever happens, and never runs twice on
-	/// the same view at once.
+	/// Fades a view in, sliding it from <paramref name="fromX"/> where one is asked for. Owner's rule: nothing moves
+	/// vertically and nothing scales (a scale moves the top edge too), so every entrance, reveal, cascade and pop is
+	/// this fade. Always leaves the view where it belongs, whatever happens, and never runs twice on the same view.
 	/// </summary>
-	private static async Task PlayAsync(VisualElement view, double fromX, double fromY, double fromScale,
-		int delayMs, uint duration, Easing curve)
+	private static async Task PlayAsync(VisualElement view, int delayMs, uint duration, double fromX = 0)
 	{
 		if (!Enabled || !Playing.TryAdd(view, Marker)) return;
 
 		double rest = view.Opacity > 0 ? view.Opacity : 1;
-
-		// Owner's rule: nothing moves vertically during any animation (titles and headers above all). A rise and a
-		// scale (which moves the top edge too) are dropped here, in the one building block, so every entrance,
-		// reveal, cascade and pop is a fade - or a horizontal slide where one was asked for (fromY and fromScale
-		// are kept in the signature for the callers' intent and ignored).
-		_ = fromY;
-		_ = fromScale;
 
 		try
 		{
@@ -486,7 +467,7 @@ public static class Motion
 			else
 			{
 				await Task.WhenAll(view.FadeToAsync(rest, duration, Easing.CubicOut),
-					view.TranslateToAsync(0, 0, duration, curve));
+					view.TranslateToAsync(0, 0, duration, Curves.Decelerate));
 			}
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Entrance skipped: {ex.Message}"); }
@@ -500,7 +481,6 @@ public static class Motion
 		}
 	}
 
-	/// <summary>Fades and lifts a view into place. Always leaves the view fully visible, whatever happens.</summary>
 	/// <summary>Until then, elements that appear do not play their entrance (a larger motion, the panes, is running).</summary>
 	private static long _quietUntil;
 
@@ -510,15 +490,12 @@ public static class Motion
 	public static void QuietEntrances(uint milliseconds) =>
 		_quietUntil = Math.Max(_quietUntil, Environment.TickCount64 + milliseconds);
 
-	public static Task RevealAsync(VisualElement view, int delayMs = 0, uint duration = 300, double rise = 10)
-	{
-		if (IsQuiet) return Task.CompletedTask;
-
-		return PlayAsync(view, 0, rise, 0.985, delayMs, duration, Curves.Decelerate);
-	}
+	/// <summary>Fades a view into place (skipped while entrances are quiet). Always leaves it fully visible.</summary>
+	public static Task RevealAsync(VisualElement view, int delayMs = 0, uint duration = 300) =>
+		IsQuiet ? Task.CompletedTask : PlayAsync(view, delayMs, duration);
 
 	/// <summary>Reveals views one after another (a short wave instead of one big pop).</summary>
-	public static void Cascade(IEnumerable<IView> views, int stepMs = 45, uint duration = 260, double rise = 12, bool page = false)
+	public static void Cascade(IEnumerable<IView> views, int stepMs = 45, uint duration = 260, bool page = false)
 	{
 		if (!Enabled) return;
 
@@ -533,9 +510,7 @@ public static class Motion
 					int delay = Math.Min(index, CascadeCap) * stepMs;
 
 					// A page's own sections are its entrance: they play even while row and card entrances are quiet.
-					_ = page
-						? PlayAsync(element, 0, rise, 1, delay, duration, Curves.Decelerate)
-						: RevealAsync(element, delay, duration, rise);
+					_ = page ? PlayAsync(element, delay, duration) : RevealAsync(element, delay, duration);
 					index++;
 				}
 			}
@@ -647,22 +622,6 @@ public static class Motion
 		}
 	}
 
-	private static async Task HoverAsync(VisualElement view, bool over)
-	{
-		if (!Enabled || Playing.TryGetValue(view, out _)) return;
-
-		// Hover never scales: a larger element pushes its text past the clipping edge of its pane or card.
-		// The highlight comes from the pointer light; a view left scaled by an older build returns to 1.
-		try
-		{
-			if (!over && view.Scale != 1)
-			{
-				await view.ScaleToAsync(1, 120, Curves.Emphasized);
-			}
-		}
-		catch (Exception ex) { DiagnosticLog.Write($"Hover skipped: {ex.Message}"); }
-	}
-
 	/// <summary>One full turn (a refresh icon after it was pressed).</summary>
 	public static async Task SpinAsync(VisualElement view)
 	{
@@ -681,11 +640,8 @@ public static class Motion
 		}
 	}
 
-	/// <summary>Pops a view in (small overshoot): for something that just appeared and deserves a glance.</summary>
-	public static Task PopAsync(VisualElement view)
-	{
-		return PlayAsync(view, 0, 0, 0.8, 0, 380, Curves.Settle);
-	}
+	/// <summary>Fades a view in: for something that just appeared and deserves a glance.</summary>
+	public static Task PopAsync(VisualElement view) => PlayAsync(view, 0, 380);
 
 	/// <summary>Quick press feedback (press in, springy release). Fire and forget.</summary>
 	public static async Task TapAsync(VisualElement view)
@@ -845,7 +801,7 @@ public static class Motion
 		if (sections.Length > 1)
 		{
 			// The sections' wave starts together with the page's own fade, once the page is really on screen.
-			_ = SlideInAsync(content, glide, 280u, () => Cascade(sections, initial ? 50 : 40, initial ? 360u : 300u, 0, page: true));
+			_ = SlideInAsync(content, glide, 280u, () => Cascade(sections, initial ? 50 : 40, initial ? 360u : 300u, page: true));
 		}
 		else
 		{

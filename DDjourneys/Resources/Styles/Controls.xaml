@@ -84,7 +84,6 @@
 		<!--  Generous horizontal padding: Android measures the semibold font a hair too narrow  -->
 		<Setter Property="support:Dense.Padding" Value="12,4" />
 		<Setter Property="support:Dense.MinHeight" Value="28" />
-		<!--  A long text scrolls inside the pill (support:PillScroll, which also sizes and reveals the pill)  -->
 	</Style>
 	<!--  Pill text must never wrap or truncate ("Walk 20 min" -> "Walk 20")  -->
 	<Style Class="ChipLabel" TargetType="Label">
