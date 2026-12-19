@@ -6,7 +6,7 @@ namespace DDjourneys.Controls;
 
 /// <summary>
 /// A line pill: a <c>Chip</c> border in the mode's look (<see cref="ChipLook"/>) around the line name. Two bindings
-/// (<see cref="Look"/>, <see cref="Text"/>) instead of one per colour and shape: lists of rows carry one per row.
+/// (<see cref="Look"/>, <see cref="Text"/>) instead of one per colour and shape: lists carry one chip per row.
 /// A theme-aware look (walk, bike, the marked ride) is followed while the chip is loaded.
 /// </summary>
 public sealed partial class LineChip : Border
@@ -17,14 +17,16 @@ public sealed partial class LineChip : Border
 	public static readonly BindableProperty TextProperty = BindableProperty.Create(nameof(Text), typeof(string),
 		typeof(LineChip), string.Empty, propertyChanged: (chip, _, value) => ((LineChip)chip)._label.Text = (string?)value);
 
-	private readonly Label _label = new() { LineBreakMode = LineBreakMode.TailTruncation, MaximumWidthRequest = 180 };
+	/// <summary>A walk chip leads with the walk icon (the journey card's legs).</summary>
+	public static readonly BindableProperty IsWalkProperty = BindableProperty.Create(nameof(IsWalk), typeof(bool),
+		typeof(LineChip), false, propertyChanged: (chip, _, value) => ((LineChip)chip).OnIsWalkChanged((bool)value));
+
+	private Label _label = NewLabel();
+	private Icon? _icon;
 
 	public LineChip()
 	{
 		StyleClass = ["Chip"];
-		_label.StyleClass = ["ChipLabel"];
-		_label.SetDynamicResource(Label.FontFamilyProperty, "FontSemibold");
-		_label.SetDynamicResource(Label.FontSizeProperty, "FontCaption");
 		Content = _label;
 		Loaded += (_, _) => Follow(Look, true);
 		Unloaded += (_, _) => Follow(Look, false);
@@ -33,6 +35,30 @@ public sealed partial class LineChip : Border
 	public ChipLook? Look { get => (ChipLook?)GetValue(LookProperty); set => SetValue(LookProperty, value); }
 
 	public string Text { get => (string)GetValue(TextProperty); set => SetValue(TextProperty, value); }
+
+	public bool IsWalk { get => (bool)GetValue(IsWalkProperty); set => SetValue(IsWalkProperty, value); }
+
+	private static Label NewLabel()
+	{
+		Label label = new() { LineBreakMode = LineBreakMode.TailTruncation };
+		label.StyleClass = ["ChipLabel"];
+		label.SetDynamicResource(Label.FontFamilyProperty, "FontSemibold");
+		label.SetDynamicResource(Label.FontSizeProperty, "FontCaption");
+		return label;
+	}
+
+	// A fresh label in a fresh row: a view that may already have native views is never moved to another parent.
+	private void OnIsWalkChanged(bool walk)
+	{
+		_label = NewLabel();
+		_label.Text = Text;
+		_icon = walk ? new Icon { Glyph = IconGlyph.Walk, Size = 16, VerticalOptions = LayoutOptions.Center } : null;
+		Content = _icon is null
+			? _label
+			: new HorizontalStackLayout { HorizontalOptions = LayoutOptions.Center, Spacing = 4, Children = { _icon, _label } };
+
+		if (Look is { } look) Paint(look);
+	}
 
 	private void OnLookChanged(ChipLook? old)
 	{
@@ -52,6 +78,7 @@ public sealed partial class LineChip : Border
 	{
 		Stroke = look.Stroke;
 		_label.TextColor = look.Text;
+		_icon?.Color = look.Text;
 	}
 
 	// Subscribed only while loaded: a shared look (the walk's) must not keep every chip it ever painted alive.

@@ -184,6 +184,7 @@
 
 						<controls:LineChip
 							Look="{Binding Look}"
+							MaximumWidthRequest="204"
 							Text="{Binding LineText}"
 							VerticalOptions="Center" />
 

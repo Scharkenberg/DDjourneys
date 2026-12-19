@@ -222,30 +222,11 @@
 						</HorizontalStackLayout.GestureRecognizers>
 						<BindableLayout.ItemTemplate>
 							<DataTemplate x:DataType="support:LegChip">
-								<Border
-									BackgroundColor="{Binding Look.Fill}"
-									Stroke="{Binding Look.Stroke}"
-									StrokeDashArray="{Binding Look.Dashes}"
-									StrokeShape="{Binding Look.Shape}"
-									StrokeThickness="{Binding Look.StrokeThickness}"
-									StyleClass="Chip"
-									VerticalOptions="Center">
-									<HorizontalStackLayout HorizontalOptions="Center" Spacing="4">
-										<controls:Icon
-											Glyph="Walk"
-											IsVisible="{Binding IsWalk}"
-											Size="{StaticResource IconInline}"
-											VerticalOptions="Center"
-											Color="{Binding Look.Text}" />
-										<Label
-											FontFamily="{DynamicResource FontSemibold}"
-											FontSize="{DynamicResource FontCaption}"
-											LineBreakMode="NoWrap"
-											StyleClass="ChipLabel"
-											Text="{Binding Text}"
-											TextColor="{Binding Look.Text}" />
-									</HorizontalStackLayout>
-								</Border>
+								<controls:LineChip
+									IsWalk="{Binding IsWalk}"
+									Look="{Binding Look}"
+									Text="{Binding Text}"
+									VerticalOptions="Center" />
 							</DataTemplate>
 						</BindableLayout.ItemTemplate>
 					</HorizontalStackLayout>

@@ -374,6 +374,7 @@
 																		Spacing="{DynamicResource SpaceS}">
 																		<controls:LineChip
 																			Look="{Binding Look}"
+																			MaximumWidthRequest="204"
 																			Text="{Binding Text}"
 																			VerticalOptions="Center" />
 																		<Border
