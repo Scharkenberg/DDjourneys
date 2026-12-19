@@ -297,11 +297,14 @@ public sealed class JourneyWindowTests
 			return Task.FromResult(JourneyResult.Failure("unexpected_search"));
 		}
 
-		public Task<JourneyResult> GetPreviousAsync(JourneyQuery query, Journey currentJourney, int count = 5, CancellationToken cancellationToken = default) =>
-			Task.FromResult(JourneyResult.Success([]));
-
-		public Task<JourneyResult> GetNextAsync(JourneyQuery query, Journey currentJourney, int count = 5, CancellationToken cancellationToken = default)
+		public Task<JourneyResult> GetAdjacentAsync(JourneyQuery query, Journey currentJourney, bool previous, int count,
+			CancellationToken cancellationToken = default)
 		{
+			if (previous)
+			{
+				return Task.FromResult(JourneyResult.Success([]));
+			}
+
 			ContinuationCalls++;
 			return Task.FromResult(JourneyResult.Success([.. Enumerable.Range(1, count).Select(i => Timetable.BuildForTest(At(8, 30).AddMinutes((i - 1) * 10)))]));
 		}

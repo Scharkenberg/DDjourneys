@@ -177,9 +177,8 @@ public sealed class JourneyService
 				// for 2 after three shown, it answered the first two again), so ask for what is shown plus what is
 				// wanted; Beyond keeps only the new ones.
 				int asked = shown.Count + count;
-				JourneyResult native = previous
-					? await continuation.GetPreviousAsync(query, edge, asked, cancellationToken).ConfigureAwait(false)
-					: await continuation.GetNextAsync(query, edge, asked, cancellationToken).ConfigureAwait(false);
+				JourneyResult native =
+					await continuation.GetAdjacentAsync(query, edge, previous, asked, cancellationToken).ConfigureAwait(false);
 
 				if (native.Outcome == JourneyOutcome.Found)
 				{
@@ -228,66 +227,6 @@ public sealed class JourneyService
 		}
 
 		return outcomes.Best() ?? JourneyResult.Failure("journey_no_providers");
-	}
-
-	/// <summary>
-	/// Gets journeys preceding the supplied journey, using its provider's session where available.
-	/// </summary>
-	public Task<JourneyResult> GetPreviousAsync(JourneyQuery query, Journey currentJourney, int count = 5,
-		CancellationToken cancellationToken = default)
-	{
-		return GetAdjacentAsync(query, currentJourney, previous: true, count, cancellationToken);
-	}
-
-	/// <summary>
-	/// Gets journeys following the supplied journey, using its provider's session where available.
-	/// </summary>
-	public Task<JourneyResult> GetNextAsync(JourneyQuery query, Journey currentJourney, int count = 5,
-		CancellationToken cancellationToken = default)
-	{
-		return GetAdjacentAsync(query, currentJourney, previous: false, count, cancellationToken);
-	}
-
-	private async Task<JourneyResult> GetAdjacentAsync(JourneyQuery query, Journey currentJourney,
-		bool previous, int count, CancellationToken cancellationToken)
-	{
-		var outcomes = new Outcomes();
-
-		foreach (IJourneyProvider provider in Providers)
-		{
-			if (query.Via is not null
-				|| !IsSuitable(provider, query.From, query.To)
-				|| !IsSuitable(provider, currentJourney))
-			{
-				continue;
-			}
-
-			if (provider is not IJourneyContinuationProvider continuation)
-			{
-				continue;
-			}
-
-			JourneyResult result = previous
-				? await continuation.GetPreviousAsync(query, currentJourney, count, cancellationToken).ConfigureAwait(false)
-				: await continuation.GetNextAsync(query, currentJourney, count, cancellationToken).ConfigureAwait(false);
-
-			if (result.Outcome == JourneyOutcome.Found)
-			{
-				return result;
-			}
-
-			outcomes.Add(result);
-		}
-
-		// Use the bounded, provider-independent cursor when native paging is unsupported, has no
-		// session, or returned no adjacent journeys. A real provider failure remains visible.
-		JourneyResult? nativeFailure = outcomes.Best();
-		if (nativeFailure?.Outcome == JourneyOutcome.Failed)
-		{
-			return nativeFailure;
-		}
-
-		return await PageAsync(query, [currentJourney], previous, count, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>

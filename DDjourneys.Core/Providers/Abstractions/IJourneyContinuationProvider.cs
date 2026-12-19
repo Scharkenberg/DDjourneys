@@ -8,15 +8,7 @@ namespace DDjourneys.Core.Providers.Abstractions;
 /// </summary>
 public interface IJourneyContinuationProvider
 {
-	/// <summary>
-	/// Gets earlier journeys than the supplied one.
-	/// </summary>
-	Task<JourneyResult> GetPreviousAsync(JourneyQuery query, Journey currentJourney, int count = 5,
-		CancellationToken cancellationToken = default);
-
-	/// <summary>
-	/// Gets later journeys than the supplied one.
-	/// </summary>
-	Task<JourneyResult> GetNextAsync(JourneyQuery query, Journey currentJourney, int count = 5,
+	/// <summary>Earlier (<paramref name="previous"/>) or later journeys than the supplied one.</summary>
+	Task<JourneyResult> GetAdjacentAsync(JourneyQuery query, Journey currentJourney, bool previous, int count,
 		CancellationToken cancellationToken = default);
 }

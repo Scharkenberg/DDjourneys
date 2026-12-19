@@ -246,17 +246,8 @@ public sealed partial class VvoJourneyProvider :
 	}
 
 	/// <inheritdoc />
-	public Task<JourneyResult> GetPreviousAsync(JourneyQuery query, Journey currentJourney, int count = 5,
-		CancellationToken cancellationToken = default) =>
-		GetAdjacentAsync(query, currentJourney, previous: true, count, cancellationToken);
-
-	/// <inheritdoc />
-	public Task<JourneyResult> GetNextAsync(JourneyQuery query, Journey currentJourney, int count = 5,
-		CancellationToken cancellationToken = default) =>
-		GetAdjacentAsync(query, currentJourney, previous: false, count, cancellationToken);
-
-	private async Task<JourneyResult> GetAdjacentAsync(JourneyQuery query, Journey currentJourney,
-		bool previous, int count, CancellationToken cancellationToken)
+	public async Task<JourneyResult> GetAdjacentAsync(JourneyQuery query, Journey currentJourney, bool previous,
+		int count, CancellationToken cancellationToken = default)
 	{
 		if (CheckEndpoints(query.From, query.To,
 			query.Via is { IsStation: false } ? null : query.Via) is { } unsuitable)
