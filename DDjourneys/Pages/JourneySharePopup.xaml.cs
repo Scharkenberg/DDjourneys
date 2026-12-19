@@ -1,6 +1,5 @@
 using CommunityToolkit.Maui.Extensions;
 using DDjourneys.Core.Diagnostics;
-using DDjourneys.Support;
 
 namespace DDjourneys.Pages;
 
@@ -8,7 +7,7 @@ namespace DDjourneys.Pages;
 /// The choice of how to share a journey (text or image), shown as a popup sheet. The answer is the option the caller
 /// passed in for the tapped row; cancelling answers null.
 /// </summary>
-public partial class JourneySharePopup : ContentView
+public partial class JourneySharePopup : Controls.Sheet
 {
 	private readonly Page _hostPage;
 	private readonly string _textChoice;
@@ -25,8 +24,6 @@ public partial class JourneySharePopup : ContentView
 		_calendarChoice = calendarChoice;
 
 		InitializeComponent();
-
-		Theme.PaintSheetBase(this, SheetBase);
 	}
 
 	private void TextTapped(object? sender, EventArgs e) => Close(_textChoice);

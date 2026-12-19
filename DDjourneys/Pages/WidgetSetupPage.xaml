@@ -6,6 +6,27 @@
 	xmlns:support="clr-namespace:DDjourneys.Support"
 	Title="{localization:Tr Widgets.SetupTitle}">
 
+	<support:PanePage.Resources>
+		<!--  The numbered steps of "how a widget gets onto the board"  -->
+		<Style Class="Step" TargetType="Grid">
+			<Setter Property="Padding" Value="12,10" />
+			<Setter Property="ColumnDefinitions" Value="Auto,*" />
+			<Setter Property="ColumnSpacing" Value="{DynamicResource SpaceM}" />
+		</Style>
+		<Style Class="Step" TargetType="Border">
+			<Setter Property="BackgroundColor" Value="{DynamicResource AccentSoft}" />
+			<Setter Property="HeightRequest" Value="28" />
+			<Setter Property="WidthRequest" Value="28" />
+			<Setter Property="Padding" Value="0" />
+			<Setter Property="StrokeThickness" Value="0" />
+			<Setter Property="StrokeShape" Value="RoundRectangle 14" />
+		</Style>
+		<Style Class="Step" TargetType="Label">
+			<Setter Property="FontFamily" Value="{DynamicResource FontSemibold}" />
+			<Setter Property="TextColor" Value="{DynamicResource Accent}" />
+		</Style>
+	</support:PanePage.Resources>
+
 	<ScrollView>
 		<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceS}">
 
@@ -34,11 +55,8 @@
 							<Border
 								Padding="3"
 								BackgroundColor="{DynamicResource Raised}"
-								StrokeThickness="0">
-								<Border.StrokeShape>
-									<RoundRectangle CornerRadius="6" />
-								</Border.StrokeShape>
-
+								StrokeThickness="0"
+								StrokeShape="RoundRectangle 6">
 								<Grid ColumnDefinitions="*,*" ColumnSpacing="3">
 									<Border
 										x:Name="SegDepartures"
@@ -46,10 +64,8 @@
 										Padding="0,9"
 										support:Themed.Background="Clear"
 										support:Themed.OnBackground="Accent"
-										StrokeThickness="0">
-										<Border.StrokeShape>
-											<RoundRectangle CornerRadius="4" />
-										</Border.StrokeShape>
+										StrokeThickness="0"
+										StrokeShape="RoundRectangle 4">
 										<Border.GestureRecognizers>
 											<TapGestureRecognizer Tapped="OnKindDepartures" />
 										</Border.GestureRecognizers>
@@ -75,10 +91,8 @@
 										Padding="0,9"
 										support:Themed.Background="Clear"
 										support:Themed.OnBackground="Accent"
-										StrokeThickness="0">
-										<Border.StrokeShape>
-											<RoundRectangle CornerRadius="4" />
-										</Border.StrokeShape>
+										StrokeThickness="0"
+										StrokeShape="RoundRectangle 4">
 										<Border.GestureRecognizers>
 											<TapGestureRecognizer Tapped="OnKindRoute" />
 										</Border.GestureRecognizers>
@@ -111,10 +125,8 @@
 								StrokeThickness="1"
 								support:Dense.MinHeight="{StaticResource HitRow}"
 								support:Themed.OnStroke="AccentBrush"
-								support:Themed.Stroke="OutlineBrush">
-								<Border.StrokeShape>
-									<RoundRectangle CornerRadius="4" />
-								</Border.StrokeShape>
+								support:Themed.Stroke="OutlineBrush"
+								StrokeShape="RoundRectangle 4">
 								<Border.GestureRecognizers>
 									<TapGestureRecognizer Tapped="OnStopField" />
 								</Border.GestureRecognizers>
@@ -149,10 +161,8 @@
 								StrokeThickness="1"
 								support:Dense.MinHeight="{StaticResource HitRow}"
 								support:Themed.OnStroke="AccentBrush"
-								support:Themed.Stroke="OutlineBrush">
-								<Border.StrokeShape>
-									<RoundRectangle CornerRadius="4" />
-								</Border.StrokeShape>
+								support:Themed.Stroke="OutlineBrush"
+								StrokeShape="RoundRectangle 4">
 								<Border.GestureRecognizers>
 									<TapGestureRecognizer Tapped="OnFromField" />
 								</Border.GestureRecognizers>
@@ -187,10 +197,8 @@
 								StrokeThickness="1"
 								support:Dense.MinHeight="{StaticResource HitRow}"
 								support:Themed.OnStroke="AccentBrush"
-								support:Themed.Stroke="OutlineBrush">
-								<Border.StrokeShape>
-									<RoundRectangle CornerRadius="4" />
-								</Border.StrokeShape>
+								support:Themed.Stroke="OutlineBrush"
+								StrokeShape="RoundRectangle 4">
 								<Border.GestureRecognizers>
 									<TapGestureRecognizer Tapped="OnToField" />
 								</Border.GestureRecognizers>
@@ -223,10 +231,8 @@
 							Padding="12,4"
 							BackgroundColor="{DynamicResource Raised}"
 							StrokeThickness="0"
-							support:Dense.MinHeight="{StaticResource HitRow}">
-							<Border.StrokeShape>
-								<RoundRectangle CornerRadius="4" />
-							</Border.StrokeShape>
+							support:Dense.MinHeight="{StaticResource HitRow}"
+							StrokeShape="RoundRectangle 4">
 							<Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceM}">
 								<controls:Icon
 									Glyph="Edit"
@@ -305,77 +311,17 @@
 			<Label StyleClass="Section" Text="{localization:Tr Widgets.SetupSummary}" />
 
 			<controls:RowCard>
-				<Grid
-					Padding="12,10"
-					ColumnDefinitions="Auto,*"
-					ColumnSpacing="{DynamicResource SpaceM}">
-					<Border
-						BackgroundColor="{DynamicResource AccentSoft}"
-						HeightRequest="28"
-						Padding="0"
-						StrokeThickness="0"
-						WidthRequest="28">
-						<Border.StrokeShape>
-							<RoundRectangle CornerRadius="14" />
-						</Border.StrokeShape>
-						<Label
-							FontFamily="{DynamicResource FontSemibold}"
-							StyleClass="ChipLabel"
-							Text="1"
-							TextColor="{DynamicResource Accent}" />
-					</Border>
-					<Label
-						Grid.Column="1"
-						Text="{localization:Tr Widgets.SetupStep1}"
-						VerticalOptions="Center" />
+				<Grid StyleClass="Step">
+					<Border StyleClass="Step"><Label StyleClass="ChipLabel,Step" Text="1" /></Border>
+					<Label Grid.Column="1" Text="{localization:Tr Widgets.SetupStep1}" VerticalOptions="Center" />
 				</Grid>
-				<Grid
-					Padding="12,10"
-					ColumnDefinitions="Auto,*"
-					ColumnSpacing="{DynamicResource SpaceM}">
-					<Border
-						BackgroundColor="{DynamicResource AccentSoft}"
-						HeightRequest="28"
-						Padding="0"
-						StrokeThickness="0"
-						WidthRequest="28">
-						<Border.StrokeShape>
-							<RoundRectangle CornerRadius="14" />
-						</Border.StrokeShape>
-						<Label
-							FontFamily="{DynamicResource FontSemibold}"
-							StyleClass="ChipLabel"
-							Text="2"
-							TextColor="{DynamicResource Accent}" />
-					</Border>
-					<Label
-						Grid.Column="1"
-						Text="{localization:Tr Widgets.SetupStep2}"
-						VerticalOptions="Center" />
+				<Grid StyleClass="Step">
+					<Border StyleClass="Step"><Label StyleClass="ChipLabel,Step" Text="2" /></Border>
+					<Label Grid.Column="1" Text="{localization:Tr Widgets.SetupStep2}" VerticalOptions="Center" />
 				</Grid>
-				<Grid
-					Padding="12,10"
-					ColumnDefinitions="Auto,*"
-					ColumnSpacing="{DynamicResource SpaceM}">
-					<Border
-						BackgroundColor="{DynamicResource AccentSoft}"
-						HeightRequest="28"
-						Padding="0"
-						StrokeThickness="0"
-						WidthRequest="28">
-						<Border.StrokeShape>
-							<RoundRectangle CornerRadius="14" />
-						</Border.StrokeShape>
-						<Label
-							FontFamily="{DynamicResource FontSemibold}"
-							StyleClass="ChipLabel"
-							Text="3"
-							TextColor="{DynamicResource Accent}" />
-					</Border>
-					<Label
-						Grid.Column="1"
-						Text="{localization:Tr Widgets.SetupStep3}"
-						VerticalOptions="Center" />
+				<Grid StyleClass="Step">
+					<Border StyleClass="Step"><Label StyleClass="ChipLabel,Step" Text="3" /></Border>
+					<Label Grid.Column="1" Text="{localization:Tr Widgets.SetupStep3}" VerticalOptions="Center" />
 				</Grid>
 			</controls:RowCard>
 

@@ -1,0 +1,84 @@
+using CommunityToolkit.Maui;
+using DDjourneys.Support;
+using Microsoft.Maui.Controls.Shapes;
+
+namespace DDjourneys.Controls;
+
+/// <summary>
+/// A popup sheet in the app's own terms: a <see cref="RowCard"/> with the sheet radius, headed by an accent icon tile,
+/// a title and a line under it; the XAML children are the rows below the header (hairlines between visible rows).
+/// The card is translucent where a window material is on, so it sits on an opaque layer of the page colour instead of
+/// on the dimmed page behind the popup. Shown with <see cref="Options"/>.
+/// </summary>
+[ContentProperty(nameof(Rows))]
+public partial class Sheet : ContentView
+{
+	public static readonly BindableProperty GlyphProperty = BindableProperty.Create(nameof(Glyph), typeof(IconGlyph),
+		typeof(Sheet), IconGlyph.Share, propertyChanged: (sheet, _, value) => ((Sheet)sheet)._icon.Glyph = (IconGlyph)value);
+
+	public static readonly BindableProperty TitleProperty = BindableProperty.Create(nameof(Title), typeof(string),
+		typeof(Sheet), string.Empty, propertyChanged: (sheet, _, value) => ((Sheet)sheet)._title.Text = (string?)value);
+
+	public static readonly BindableProperty SubtitleProperty = BindableProperty.Create(nameof(Subtitle), typeof(string),
+		typeof(Sheet), string.Empty, propertyChanged: (sheet, _, value) => ((Sheet)sheet)._subtitle.Text = (string?)value);
+
+	private readonly Icon _icon = new() { Glyph = IconGlyph.Share, Size = 22, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
+	private readonly Label _title = new() { StyleClass = ["Subtitle"] };
+	private readonly Label _subtitle = new() { StyleClass = ["Caption"], LineBreakMode = LineBreakMode.WordWrap };
+	private readonly RowCard _card = new();
+
+	/// <summary>The sheet radius (4 for controls, 6 for cards, 8 for sheets).</summary>
+	private const double Corner = 8;
+
+	public Sheet()
+	{
+		_icon.SetDynamicResource(Icon.ColorProperty, "Accent");
+
+		Border tile = new() { StrokeThickness = 0, VerticalOptions = LayoutOptions.Center, StrokeShape = new RoundRectangle { CornerRadius = 4 }, Content = _icon };
+		tile.SetDynamicResource(BackgroundColorProperty, "AccentSoft");
+		Dense.SetMinHeight(tile, 40);
+		Dense.SetMinWidth(tile, 40);
+
+		VerticalStackLayout text = new() { Spacing = 2, VerticalOptions = LayoutOptions.Center, Children = { _title, _subtitle } };
+		Grid header = new() { ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star)], Children = { tile, text } };
+		Grid.SetColumn(text, 1);
+		header.SetDynamicResource(Grid.ColumnSpacingProperty, "SpaceM");
+		Dense.SetPadding(header, new Thickness(12));
+
+		_card.StrokeShape = new RoundRectangle { CornerRadius = Corner };
+		_card.Rows.Add(header);
+
+		Border layer = new()
+		{
+			Padding = 0,
+			StrokeThickness = 0,
+			MaximumWidthRequest = 480,
+			HorizontalOptions = LayoutOptions.Center,
+			VerticalOptions = LayoutOptions.Center,
+			StrokeShape = new RoundRectangle { CornerRadius = Corner },
+			Content = _card
+		};
+
+		BackgroundColor = Colors.Transparent;
+		Content = new Grid { Padding = 16, Children = { layer } };
+		Theme.PaintSheetBase(this, layer);
+	}
+
+	public IconGlyph Glyph { get => (IconGlyph)GetValue(GlyphProperty); set => SetValue(GlyphProperty, value); }
+
+	public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
+
+	public string Subtitle { get => (string)GetValue(SubtitleProperty); set => SetValue(SubtitleProperty, value); }
+
+	/// <summary>The rows under the header.</summary>
+	public IList<View> Rows => _card.Rows;
+
+	/// <summary>How every sheet is shown: dimmed page, dismissed by a tap outside; the sheet draws its own shape and surface.</summary>
+	public static PopupOptions Options() => new()
+	{
+		CanBeDismissedByTappingOutsideOfPopup = true,
+		PageOverlayColor = Colors.Black.WithAlpha(0.45f),
+		Shape = null,
+		Shadow = null
+	};
+}

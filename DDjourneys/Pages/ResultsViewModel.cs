@@ -114,8 +114,6 @@ public sealed partial class ResultsViewModel :
 
 	public ObservableCollection<JourneyCardModel> Items { get; } = [];
 
-	public string RouteText { get; private set => SetProperty(ref field, value); } = string.Empty;
-
 	/// <summary>Start and destination, split so the header can put the city under the name.</summary>
 	public string FromName { get; private set => SetProperty(ref field, value); } = string.Empty;
 
@@ -178,9 +176,6 @@ public sealed partial class ResultsViewModel :
 			_query = journeyQuery;
 
 			Bookmark.Refresh();
-
-			RouteText =
-				$"{StopLabel.Compose(journeyQuery.From)} \u2192 " + $"{StopLabel.Compose(journeyQuery.To)}";
 
 			FromName = journeyQuery.From.Name;
 

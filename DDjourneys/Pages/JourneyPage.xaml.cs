@@ -1,4 +1,3 @@
-using CommunityToolkit.Maui;
 using CommunityToolkit.Maui.Core;
 using CommunityToolkit.Maui.Extensions;
 using DDjourneys.Support;
@@ -108,21 +107,8 @@ public partial class JourneyPage : PanePage
 
 	private static async Task<string?> ShowSharePopupAsync(ContentPage page, string[] options)
 	{
-		var popup = new JourneySharePopup(page, options[0], options[1], options[2]);
-
-		IPopupResult<string?> result =
-			await page.ShowPopupAsync<string?>(
-				popup,
-				new PopupOptions
-				{
-					CanBeDismissedByTappingOutsideOfPopup = true,
-					PageOverlayColor = Colors.Black.WithAlpha(0.45f),
-
-					// The sheet draws its own shape, stroke and surface.
-					Shape = null,
-					Shadow = null
-				},
-				CancellationToken.None);
+		IPopupResult<string?> result = await page.ShowPopupAsync<string?>(
+			new JourneySharePopup(page, options[0], options[1], options[2]), Controls.Sheet.Options(), CancellationToken.None);
 
 		return result.WasDismissedByTappingOutsideOfPopup ? null : result.Result;
 	}

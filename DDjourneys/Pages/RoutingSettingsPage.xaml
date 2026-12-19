@@ -89,7 +89,7 @@
 					Description="{localization:Tr Routing.BikeFeederPrivacy}"
 					IsToggled="{Binding BikeFeeder}" />
 				<controls:SliderRow
-					IsVisible="{Binding ShowBikeRadius}"
+					IsVisible="{Binding BikeFeeder}"
 					Title="{localization:Tr Routing.BikeFeederRadius}"
 					Description="{Binding BikeRadiusText}"
 					Maximum="{x:Static local:RoutingSettingsViewModel.MaxBikeRadius}"

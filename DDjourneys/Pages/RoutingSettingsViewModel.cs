@@ -181,18 +181,10 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 		get => _settings.BikeFeeder;
 		set
 		{
-			if (value != _settings.BikeFeeder)
-			{
-				_settings.BikeFeeder = value;
-
-				OnPropertyChanged();
-				OnPropertyChanged(nameof(ShowBikeRadius));
-			}
+			_settings.BikeFeeder = value;
+			OnPropertyChanged();
 		}
 	}
-
-	/// <summary>The radius row of the feeder: hidden while the feeder is off.</summary>
-	public bool ShowBikeRadius => _settings.BikeFeeder;
 
 	public double BikeRadiusKm
 	{
@@ -245,7 +237,7 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 			group.Refresh();
 		}
 
-		Notify(nameof(FootpathMinutes), nameof(FootpathText), nameof(BikeFeeder), nameof(ShowBikeRadius),
-			nameof(BikeRadiusKm), nameof(BikeRadiusText));
+		Notify(nameof(FootpathMinutes), nameof(FootpathText), nameof(BikeFeeder), nameof(BikeRadiusKm),
+			nameof(BikeRadiusText));
 	}
 }

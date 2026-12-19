@@ -1,166 +1,81 @@
-<ContentView
+<controls:Sheet
 	x:Class="DDjourneys.Pages.StopSharePopup"
 	xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
 	xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 	xmlns:controls="clr-namespace:DDjourneys.Controls"
 	xmlns:localization="clr-namespace:DDjourneys.Localization"
 	xmlns:support="clr-namespace:DDjourneys.Support"
-	BackgroundColor="Transparent">
+	Title="{localization:Tr Extras.ShareStop}">
 
-	<!--
-		A sheet in the app's own terms (the JourneySharePopup pattern): the card pattern with rows and
-		dividers, the sheet radius, density-scaled rows and paddings. The card is translucent where a
-		window material is on, so it sits on a solid layer of the page colour (SheetBase, set in code)
-		instead of on the dimmed page behind the popup.
-	-->
-	<Grid
-		Padding="16"
-		HorizontalOptions="Fill"
-		VerticalOptions="Fill">
+	<!--  The code (black on white whatever the theme, the quiet zone is part of the picture; hidden when the stop has
+	      no coordinates) and the text that goes out, so the sender knows what they are sharing.  -->
+	<VerticalStackLayout>
 
-		<Border
-			x:Name="SheetBase"
-			HorizontalOptions="Center"
-			MaximumWidthRequest="480"
-			Padding="0"
-			StrokeThickness="0"
-			VerticalOptions="Center">
-
-			<Border.StrokeShape>
-				<RoundRectangle CornerRadius="{StaticResource CornerSheet}" />
-			</Border.StrokeShape>
+		<VerticalStackLayout
+			x:Name="QrBlock"
+			Padding="12,12,12,4"
+			Spacing="{DynamicResource SpaceS}">
 
 			<Border
 				Padding="0"
-				StyleClass="Card">
+				BackgroundColor="White"
+				HorizontalOptions="Center"
+				StrokeShape="RoundRectangle 4"
+				StrokeThickness="0">
 
-				<Border.StrokeShape>
-					<RoundRectangle CornerRadius="{StaticResource CornerSheet}" />
-				</Border.StrokeShape>
-
-				<VerticalStackLayout>
-
-					<!--  Header: the share and the stop's own name  -->
-					<Grid
-						support:Dense.Padding="12,12"
-						ColumnDefinitions="Auto,*"
-						ColumnSpacing="{DynamicResource SpaceM}">
-
-						<Border
-							support:Dense.MinHeight="{StaticResource HitIcon}"
-							support:Dense.MinWidth="{StaticResource HitIcon}"
-							BackgroundColor="{DynamicResource AccentSoft}"
-							StrokeThickness="0"
-							VerticalOptions="Start">
-
-							<Border.StrokeShape>
-								<RoundRectangle CornerRadius="{StaticResource CornerControl}" />
-							</Border.StrokeShape>
-
-							<controls:Icon
-								Glyph="Share"
-								HorizontalOptions="Center"
-								Size="{StaticResource IconAction}"
-								VerticalOptions="Center"
-								Color="{DynamicResource Accent}" />
-						</Border>
-
-						<VerticalStackLayout
-							Grid.Column="1"
-							Spacing="2"
-							VerticalOptions="Center">
-
-							<Label StyleClass="Subtitle" Text="{localization:Tr Extras.ShareStop}" />
-
-							<Label
-								x:Name="StopNameLabel"
-								LineBreakMode="WordWrap"
-								StyleClass="Caption" />
-						</VerticalStackLayout>
-					</Grid>
-
-					<BoxView StyleClass="Divider" />
-
-					<!--  The code, for showing the phone to someone: black on white whatever the theme,
-					      like the plan pages that stay light paper in dark mode. The quiet zone is part
-					      of the picture. Hidden when the stop has no coordinates.  -->
-					<VerticalStackLayout
-						x:Name="QrBlock"
-						Padding="12,12,12,4"
-						Spacing="{DynamicResource SpaceS}">
-
-						<Border
-							Padding="0"
-							BackgroundColor="White"
-							HorizontalOptions="Center"
-							StrokeThickness="0">
-
-							<Border.StrokeShape>
-								<RoundRectangle CornerRadius="{StaticResource CornerControl}" />
-							</Border.StrokeShape>
-
-							<Image
-								x:Name="QrImage"
-								WidthRequest="280"
-								HeightRequest="280"
-								Aspect="AspectFit"
-								SemanticProperties.Description="{localization:Tr Extras.ShareStopQrCaption}" />
-						</Border>
-
-						<Label
-							HorizontalTextAlignment="Center"
-							LineBreakMode="WordWrap"
-							StyleClass="Caption"
-							Text="{localization:Tr Extras.ShareStopQrCaption}" />
-					</VerticalStackLayout>
-
-					<!--  The text that goes out, shown so the sender knows what they are sharing  -->
-					<VerticalStackLayout
-						Padding="12,8"
-						Spacing="{DynamicResource SpaceS}">
-
-						<Label StyleClass="Caption" Text="{localization:Tr Extras.ShareStopTextCaption}" />
-
-						<Label
-							x:Name="ShareTextLabel"
-							LineBreakMode="WordWrap"
-							StyleClass="Caption" />
-					</VerticalStackLayout>
-
-					<BoxView StyleClass="Divider" />
-
-					<!--  Copy link: the board link alone, for pasting somewhere  -->
-					<controls:SectionRow
-						Glyph="Document"
-						Summary="{localization:Tr Extras.ShareStopCopyHint}"
-						Tapped="CopyTapped"
-						Title="{localization:Tr Extras.ShareStopCopyLink}" />
-
-					<BoxView StyleClass="Divider" />
-
-					<!--  Footer  -->
-					<Grid
-						support:Dense.Padding="12,8"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-
-						<Label
-							x:Name="CopiedLabel"
-							IsVisible="false"
-							StyleClass="Caption"
-							Text="{localization:Tr Extras.ShareStopCopied}"
-							VerticalOptions="Center" />
-
-						<Button
-							Grid.Column="1"
-							support:Dense.MinHeight="{StaticResource HitButton}"
-							Clicked="ShareClicked"
-							StyleClass="Tonal"
-							Text="{localization:Tr Common.Share}"
-							VerticalOptions="Center" />
-					</Grid>
-				</VerticalStackLayout>
+				<Image
+					x:Name="QrImage"
+					WidthRequest="280"
+					HeightRequest="280"
+					Aspect="AspectFit"
+					SemanticProperties.Description="{localization:Tr Extras.ShareStopQrCaption}" />
 			</Border>
-		</Border>
+
+			<Label
+				HorizontalTextAlignment="Center"
+				LineBreakMode="WordWrap"
+				StyleClass="Caption"
+				Text="{localization:Tr Extras.ShareStopQrCaption}" />
+		</VerticalStackLayout>
+
+		<VerticalStackLayout
+			Padding="12,8"
+			Spacing="{DynamicResource SpaceS}">
+
+			<Label StyleClass="Caption" Text="{localization:Tr Extras.ShareStopTextCaption}" />
+
+			<Label
+				x:Name="ShareTextLabel"
+				LineBreakMode="WordWrap"
+				StyleClass="Caption" />
+		</VerticalStackLayout>
+	</VerticalStackLayout>
+
+	<!--  Copy link: the board link alone, for pasting somewhere  -->
+	<controls:SectionRow
+		Glyph="Document"
+		Summary="{localization:Tr Extras.ShareStopCopyHint}"
+		Tapped="CopyTapped"
+		Title="{localization:Tr Extras.ShareStopCopyLink}" />
+
+	<Grid
+		support:Dense.Padding="12,8"
+		ColumnDefinitions="*,Auto"
+		ColumnSpacing="{DynamicResource SpaceM}">
+
+		<Label
+			x:Name="CopiedLabel"
+			IsVisible="false"
+			StyleClass="Caption"
+			Text="{localization:Tr Extras.ShareStopCopied}"
+			VerticalOptions="Center" />
+
+		<Button
+			Grid.Column="1"
+			support:Dense.MinHeight="{StaticResource HitButton}"
+			Clicked="ShareClicked"
+			StyleClass="Tonal"
+			Text="{localization:Tr Common.Share}"
+			VerticalOptions="Center" />
 	</Grid>
-</ContentView>
+</controls:Sheet>

@@ -321,8 +321,6 @@ public sealed partial class JourneyViewModel :
 
 	public JourneyCardModel? Summary { get; private set => SetProperty(ref field, value); }
 
-	public string RouteText { get; private set => SetProperty(ref field, value); } = string.Empty;
-
 	public string DayText { get; private set => SetProperty(ref field, value); } = string.Empty;
 
 	/// <summary>The journey's own notices as ONE card that folds as a whole (the timeline's rule), or null.</summary>
@@ -789,8 +787,6 @@ public sealed partial class JourneyViewModel :
 		Station start = journey.Origin ?? journey.From;
 
 		Station end = journey.Destination ?? journey.To;
-
-		RouteText = $"{StopLabel.Compose(start)} " + $"\u2192 {StopLabel.Compose(end)}";
 
 		FromName = start.Name;
 

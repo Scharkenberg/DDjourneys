@@ -136,9 +136,10 @@ def check_xaml():
 			xml.dom.minidom.parseString(with_namespaces(text).encode("utf-8"))
 		except Exception as e:
 			errors.append(f"{rel(p)}: XAML does not parse: {e}")
+		local = set(re.findall(r'<Style\b[^>]*?\bClass="(\w+)"', text))  # page resources
 		for value in re.findall(r'StyleClass="([^"{]+)"', text):
 			for c in value.replace(",", " ").split():
-				if c not in classes:
+				if c not in classes and c not in local:
 					errors.append(f"{rel(p)}: unknown style class {c}")
 		for size in re.findall(r'\bFontSize="([0-9.]+)"', text):
 			errors.append(f"{rel(p)}: literal FontSize {size} (use a Font* token: text size follows them)")

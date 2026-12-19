@@ -1,9 +1,7 @@
-using CommunityToolkit.Maui;
 using CommunityToolkit.Maui.Extensions;
 using DDjourneys.Core.Contract;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Localization;
-using DDjourneys.Support;
 using DDjourneys.Support.Sharing;
 using Location = DDjourneys.Core.Models.Location;
 
@@ -15,7 +13,7 @@ namespace DDjourneys.Pages;
 /// and the platform share sheet for the text. The one entry for all three stop surfaces (map, board,
 /// zone plan), so they can never disagree.
 /// </summary>
-public partial class StopSharePopup : ContentView
+public partial class StopSharePopup : Controls.Sheet
 {
 	private readonly StopSharePayload _share;
 	private readonly string _text;
@@ -27,7 +25,7 @@ public partial class StopSharePopup : ContentView
 
 		InitializeComponent();
 
-		StopNameLabel.Text = _share.Name;
+		Subtitle = _share.Name;
 		ShareTextLabel.Text = _text;
 
 		if (_share.QrPayload is { } payload)
@@ -41,27 +39,12 @@ public partial class StopSharePopup : ContentView
 		{
 			QrBlock.IsVisible = false;
 		}
-
-		Theme.PaintSheetBase(this, SheetBase);
 	}
 
 	/// <summary>Shows the share of the stop as a popup over the page (or the pane host that lends it).</summary>
 	public static async Task ShowAsync(Page host, Location stop)
 	{
-		var popup = new StopSharePopup(stop);
-
-		await host.ShowPopupAsync(
-			popup,
-			new PopupOptions
-			{
-				CanBeDismissedByTappingOutsideOfPopup = true,
-				PageOverlayColor = Colors.Black.WithAlpha(0.45f),
-
-				// The sheet draws its own shape, stroke and surface.
-				Shape = null,
-				Shadow = null
-			},
-			CancellationToken.None);
+		await host.ShowPopupAsync(new StopSharePopup(stop), Controls.Sheet.Options(), CancellationToken.None);
 	}
 
 	private async void ShareClicked(object? sender, EventArgs e)
