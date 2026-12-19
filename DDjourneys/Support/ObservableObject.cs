@@ -22,6 +22,16 @@ public abstract class ObservableObject : INotifyPropertyChanged
 		return true;
 	}
 
+	/// <summary>SetProperty that also announces the properties derived from this one, when it changed.</summary>
+	protected bool SetProperty<T>(ref T storage, T value, ReadOnlySpan<string> derived,
+		[CallerMemberName] string? propertyName = null)
+	{
+		if (!SetProperty(ref storage, value, propertyName)) return false;
+
+		Notify(derived);
+		return true;
+	}
+
 	protected void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
 		PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 

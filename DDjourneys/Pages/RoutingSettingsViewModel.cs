@@ -140,21 +140,8 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 	/// <summary>The tickets section: shown for a provider that quotes fares (the passenger choice only when it quotes by passenger).</summary>
 	public bool ShowTickets => _providers.Supports(ProviderCapabilities.Fares);
 
-	/// <summary>Whether the passenger owns a Deutschlandticket (see AppSettings): switches the ticket advice of a journey on.</summary>
-	public bool DeutschlandTicket
-	{
-		get => _settings.HasDeutschlandTicket;
-
-		set
-		{
-			if (value != _settings.HasDeutschlandTicket)
-			{
-				_settings.HasDeutschlandTicket = value;
-
-				OnPropertyChanged();
-			}
-		}
-	}
+	/// <summary>The stored settings: plain switches bind them directly (the Deutschlandticket).</summary>
+	public AppSettings Settings => _settings;
 
 	/// <summary>Fastest, fewest changes, least walking, lowest fare.</summary>
 	public bool ShowOptimisation => _providers.Supports(ProviderCapabilities.RouteOptimisation);
@@ -181,15 +168,8 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 		get => _settings.FootpathMinutes;
 		set
 		{
-			int rounded = (int)Math.Round(value);
-
-			if (rounded != _settings.FootpathMinutes)
-			{
-				_settings.FootpathMinutes = rounded;
-			}
-
-			OnPropertyChanged();
-			OnPropertyChanged(nameof(FootpathText));
+			_settings.FootpathMinutes = (int)Math.Round(value);
+			Notify(nameof(FootpathMinutes), nameof(FootpathText));
 		}
 	}
 
@@ -221,15 +201,8 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 
 		set
 		{
-			int rounded = (int)Math.Round(value);
-
-			if (rounded != _settings.BikeFeederRadiusKm)
-			{
-				_settings.BikeFeederRadiusKm = rounded;
-			}
-
-			OnPropertyChanged();
-			OnPropertyChanged(nameof(BikeRadiusText));
+			_settings.BikeFeederRadiusKm = (int)Math.Round(value);
+			Notify(nameof(BikeRadiusKm), nameof(BikeRadiusText));
 		}
 	}
 

@@ -25,17 +25,7 @@ public sealed partial class ProviderRow(ProviderInfo info, IReadOnlyList<string>
 	/// <summary>Localized labels of what the provider supports.</summary>
 	public IReadOnlyList<string> Capabilities { get; } = capabilities;
 
-	public bool IsSelected
-	{
-		get;
-		internal set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(IsNotSelected));
-			}
-		}
-	}
+	public bool IsSelected { get; internal set => SetProperty(ref field, value, [nameof(IsNotSelected)]); }
 
 	public bool IsNotSelected => !IsSelected;
 
@@ -48,13 +38,7 @@ public sealed partial class ProviderRow(ProviderInfo info, IReadOnlyList<string>
 	public bool IsExpanded
 	{
 		get;
-		set
-		{
-			if (SetProperty(ref field, value))
-			{
-				Notify(nameof(ChevronRotation), nameof(ShownCapabilities));
-			}
-		}
+		set => SetProperty(ref field, value, [nameof(ChevronRotation), nameof(ShownCapabilities)]);
 	}
 
 	/// <summary>The capability chips, bound only while the details are open (a folded row builds none).</summary>
@@ -111,11 +95,7 @@ public sealed partial class ProvidersViewModel : DisposableViewModel
 		Build();
 	}
 
-	public IReadOnlyList<ProviderGroup> Groups
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	} = [];
+	public IReadOnlyList<ProviderGroup> Groups { get; private set => SetProperty(ref field, value); } = [];
 
 	private void Select(ProviderRow row)
 	{

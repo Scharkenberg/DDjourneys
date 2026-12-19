@@ -149,17 +149,7 @@ public sealed partial class LegRow : TimelineRow
 	public bool HasDirection => Direction is not null;
 
 	/// <summary>The provider can swap this ride for an earlier or later one (set by the journey page).</summary>
-	public bool CanSwapRide
-	{
-		get;
-		set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(HasActions));
-			}
-		}
-	}
+	public bool CanSwapRide { get; set => SetProperty(ref field, value, [nameof(HasActions)]); }
 
 	/// <summary>Anything to show in the action row below the line.</summary>
 	public bool HasActions => CanShowLive || CanSwapRide;
@@ -179,13 +169,7 @@ public sealed partial class LegRow : TimelineRow
 	public bool IsExpanded
 	{
 		get;
-		set
-		{
-			if (SetProperty(ref field, value))
-			{
-				Notify(nameof(StopsText), nameof(ChevronRotation));
-			}
-		}
+		set => SetProperty(ref field, value, [nameof(StopsText), nameof(ChevronRotation)]);
 	}
 
 	public string StopsText =>

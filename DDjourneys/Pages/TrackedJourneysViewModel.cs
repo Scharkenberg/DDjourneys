@@ -307,17 +307,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 	public bool IsRefreshing { get; set => SetProperty(ref field, value); }
 
-	public string? ErrorText
-	{
-		get;
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(HasError));
-			}
-		}
-	}
+	public string? ErrorText { get; private set => SetProperty(ref field, value, [nameof(HasError)]); }
 
 	public bool HasError => ErrorText is not null;
 
@@ -327,13 +317,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 	public IReadOnlyList<LiveOption> LiveOptions
 	{
 		get;
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(HasLiveOptions));
-			}
-		}
+		private set => SetProperty(ref field, value, [nameof(HasLiveOptions)]);
 	} = [];
 
 	public bool HasLiveOptions => LiveOptions.Count > 0;

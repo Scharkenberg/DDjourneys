@@ -129,26 +129,14 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	public bool CityTilesDownloading
 	{
 		get;
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(HasCityTilesProgress));
-			}
-		}
+		private set => SetProperty(ref field, value, [nameof(HasCityTilesProgress)]);
 	}
 
 	/// <summary>0..1 while the download runs (the bar is hidden at the ends).</summary>
 	public double CityTilesProgress
 	{
 		get;
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(HasCityTilesProgress));
-			}
-		}
+		private set => SetProperty(ref field, value, [nameof(HasCityTilesProgress)]);
 	}
 
 	public bool HasCityTilesProgress => CityTilesDownloading && CityTilesProgress is > 0 and < 1;
@@ -156,23 +144,13 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	public string CityTilesStatus
 	{
 		get;
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(HasCityTilesStatus));
-			}
-		}
+		private set => SetProperty(ref field, value, [nameof(HasCityTilesStatus)]);
 	} = string.Empty;
 
 	public bool HasCityTilesStatus => CityTilesStatus.Length > 0;
 
 	/// <summary>What the offline section says about the downloaded city map (“nothing yet” is honest too).</summary>
-	public string CityTilesSizeText
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	} = string.Empty;
+	public string CityTilesSizeText { get; private set => SetProperty(ref field, value); } = string.Empty;
 
 	private async Task DownloadCityTilesAsync()
 	{
@@ -350,17 +328,8 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		get => _settings.MaxResults;
 		set
 		{
-			int rounded = (int)Math.Round(value);
-
-			// The slider reports fractional values while dragging; only a
-			// whole-step change is stored. Always notify so the slider snaps.
-			if (rounded != _settings.MaxResults)
-			{
-				_settings.MaxResults = rounded;
-			}
-
-			OnPropertyChanged();
-			OnPropertyChanged(nameof(MaxResultsText));
+			_settings.MaxResults = (int)Math.Round(value);
+			Notify(nameof(MaxResults), nameof(MaxResultsText));
 		}
 	}
 
@@ -374,15 +343,8 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		get => _settings.DefaultLeadMinutes;
 		set
 		{
-			int minutes = (int)Math.Round(value);
-
-			if (minutes != _settings.DefaultLeadMinutes)
-			{
-				_settings.DefaultLeadMinutes = minutes;
-			}
-
-			OnPropertyChanged();
-			OnPropertyChanged(nameof(LeadText));
+			_settings.DefaultLeadMinutes = (int)Math.Round(value);
+			Notify(nameof(LeadMinutes), nameof(LeadText));
 		}
 	}
 
@@ -400,15 +362,8 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		get => _settings.GetOffAlarmLeadMinutes;
 		set
 		{
-			int minutes = (int)Math.Round(value);
-
-			if (minutes != _settings.GetOffAlarmLeadMinutes)
-			{
-				_settings.GetOffAlarmLeadMinutes = minutes;
-			}
-
-			OnPropertyChanged();
-			OnPropertyChanged(nameof(GetOffAlarmText));
+			_settings.GetOffAlarmLeadMinutes = (int)Math.Round(value);
+			Notify(nameof(GetOffAlarmMinutes), nameof(GetOffAlarmText));
 		}
 	}
 
@@ -418,34 +373,13 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 			: string.Format(_localization.CurrentStrings.Settings.GetOffAlarmLead,
 				_settings.GetOffAlarmLeadMinutes);
 
-	public bool GetOffAlarmSound
-	{
-		get => _settings.GetOffAlarmSound;
-		set
-		{
-			if (value != _settings.GetOffAlarmSound)
-			{
-				_settings.GetOffAlarmSound = value;
-			}
-
-			OnPropertyChanged();
-		}
-	}
-
 	public double TimeoutSeconds
 	{
 		get => _settings.TimeoutSeconds;
 		set
 		{
-			int stepped = (int)Math.Round(value / 5.0) * 5;
-
-			if (stepped != _settings.TimeoutSeconds)
-			{
-				_settings.TimeoutSeconds = stepped;
-			}
-
-			OnPropertyChanged();
-			OnPropertyChanged(nameof(TimeoutText));
+			_settings.TimeoutSeconds = (int)Math.Round(value / 5.0) * 5;
+			Notify(nameof(TimeoutSeconds), nameof(TimeoutText));
 		}
 	}
 
@@ -535,15 +469,8 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		get => _settings.SearchDelayMs;
 		set
 		{
-			int stepped = (int)Math.Round(value / 100.0) * 100;
-
-			if (stepped != _settings.SearchDelayMs)
-			{
-				_settings.SearchDelayMs = stepped;
-			}
-
-			OnPropertyChanged();
-			OnPropertyChanged(nameof(SearchDelayText));
+			_settings.SearchDelayMs = (int)Math.Round(value / 100.0) * 100;
+			Notify(nameof(SearchDelayMs), nameof(SearchDelayText));
 		}
 	}
 
@@ -555,15 +482,8 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		get => _settings.MinQueryLength;
 		set
 		{
-			int rounded = (int)Math.Round(value);
-
-			if (rounded != _settings.MinQueryLength)
-			{
-				_settings.MinQueryLength = rounded;
-			}
-
-			OnPropertyChanged();
-			OnPropertyChanged(nameof(MinQueryLengthText));
+			_settings.MinQueryLength = (int)Math.Round(value);
+			Notify(nameof(MinQueryLength), nameof(MinQueryLengthText));
 		}
 	}
 

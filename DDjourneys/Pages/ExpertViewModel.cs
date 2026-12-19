@@ -15,12 +15,7 @@ public sealed partial class ExpertViewModel : ObservableObject, IQueryAttributab
 		CopyCommand = new AsyncCommand(CopyAsync);
 	}
 
-	public IReadOnlyList<ExpertSection> Sections
-	{
-		get;
-
-		private set => SetProperty(ref field, value);
-	} = [];
+	public IReadOnlyList<ExpertSection> Sections { get; private set => SetProperty(ref field, value); } = [];
 
 	public AsyncCommand CopyCommand { get; }
 

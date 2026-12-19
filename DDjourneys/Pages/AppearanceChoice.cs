@@ -14,49 +14,21 @@ public sealed partial class AppearanceChoice(string id, ICommand select) : Obser
 	/// <summary>False for the last row of its card (the card's edge is the end).</summary>
 	public bool ShowDivider { get; set; } = true;
 
-	public string Title
-	{
-		get;
-		set => SetProperty(ref field, value);
-	} = string.Empty;
+	public string Title { get; set => SetProperty(ref field, value); } = string.Empty;
 
-	public string Description
-	{
-		get;
-		set => SetProperty(ref field, value);
-	} = string.Empty;
+	public string Description { get; set => SetProperty(ref field, value); } = string.Empty;
 
 	public bool IsSelected { get; set => SetProperty(ref field, value); }
 
-	public Color Bg
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	} = Colors.Transparent;
+	public Color Bg { get; private set => SetProperty(ref field, value); } = Colors.Transparent;
 
-	public Color Raised
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	} = Colors.Transparent;
+	public Color Raised { get; private set => SetProperty(ref field, value); } = Colors.Transparent;
 
-	public Color Outline
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	} = Colors.Transparent;
+	public Color Outline { get; private set => SetProperty(ref field, value); } = Colors.Transparent;
 
-	public Color Accent
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	} = Colors.Transparent;
+	public Color Accent { get; private set => SetProperty(ref field, value); } = Colors.Transparent;
 
-	public Color Ink
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	} = Colors.Transparent;
+	public Color Ink { get; private set => SetProperty(ref field, value); } = Colors.Transparent;
 
 	public void SetSwatch(IReadOnlyDictionary<string, Color> palette)
 	{

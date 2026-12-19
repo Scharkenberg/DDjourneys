@@ -296,41 +296,19 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 			: string.Format(CultureInfo.CurrentCulture, _localization.CurrentStrings.Extras.LiveCount,
 				Rows.Count);
 
-	public string LineFilter
-	{
-		get;
-
-		set => SetProperty(ref field, value ?? string.Empty);
-	} = string.Empty;
+	public string LineFilter { get; set => SetProperty(ref field, value ?? string.Empty); } = string.Empty;
 
 	/// <summary>Entries that were not line numbers and were left out; empty when the input was fine.</summary>
 	public string InputHint
 	{
 		get;
 
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(HasInputHint));
-			}
-		}
+		private set => SetProperty(ref field, value, [nameof(HasInputHint)]);
 	} = string.Empty;
 
 	public bool HasInputHint => InputHint.Length > 0;
 
-	public bool IsStreaming
-	{
-		get;
-
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(IsIdle));
-			}
-		}
-	}
+	public bool IsStreaming { get; private set => SetProperty(ref field, value, [nameof(IsIdle)]); }
 
 	public bool IsIdle => !IsStreaming && _target is null;
 
@@ -338,13 +316,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	{
 		get;
 
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(HasStatus));
-			}
-		}
+		private set => SetProperty(ref field, value, [nameof(HasStatus)]);
 	} = string.Empty;
 
 	public bool HasStatus => Status.Length > 0;

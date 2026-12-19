@@ -92,13 +92,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	{
 		get;
 
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(WatchedBannerText));
-			}
-		}
+		private set => SetProperty(ref field, value, [nameof(WatchedBannerText)]);
 	}
 
 	/// <summary>"2 of your lines are affected by disruptions." — what the banner says (also its description).</summary>
@@ -332,13 +326,8 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	{
 		get;
 
-		set
-		{
-			if (SetProperty(ref field, value))
-			{
-				Notify(nameof(HasVia), nameof(NoVia), nameof(ShowAddVia), nameof(ViaName), nameof(ViaPlace));
-			}
-		}
+		set => SetProperty(ref field, value,
+			[nameof(HasVia), nameof(NoVia), nameof(ShowAddVia), nameof(ViaName), nameof(ViaPlace)]);
 	}
 
 	public bool HasVia => Via is not null;
@@ -453,12 +442,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		}
 	}
 
-	public DateTime MinDate
-	{
-		get;
-
-		private set => SetProperty(ref field, value);
-	} = Format.NowLocal().Date;
+	public DateTime MinDate { get; private set => SetProperty(ref field, value); } = Format.NowLocal().Date;
 
 	public DateTime MaxDate => MinDate.AddYears(1);
 
@@ -493,13 +477,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	{
 		get;
 
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				Notify(nameof(IsNotNow), nameof(WhenText));
-			}
-		}
+		private set => SetProperty(ref field, value, [nameof(IsNotNow), nameof(WhenText)]);
 	}
 
 	public bool IsNotNow => !IsNow;

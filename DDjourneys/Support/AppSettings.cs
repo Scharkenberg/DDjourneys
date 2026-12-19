@@ -626,6 +626,9 @@ public sealed class AppSettings
 		{
 			string text = Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty;
 
+			// An unchanged value is neither stored again nor announced (sliders write on every drag step).
+			if (_shared && Stored.TryGetValue(key, out string? stored) && stored == text) return;
+
 			_prefs.Set(key, text);
 
 			if (_shared)

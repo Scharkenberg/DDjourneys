@@ -149,7 +149,7 @@
 					<controls:SwitchRow
 						Title="{localization:Tr Ticket.DTicketSetting}"
 						Description="{localization:Tr Ticket.DTicketSettingDescription}"
-						IsToggled="{Binding DeutschlandTicket}" />
+						IsToggled="{Binding Settings.HasDeutschlandTicket}" />
 				</Border>
 			</VerticalStackLayout>
 

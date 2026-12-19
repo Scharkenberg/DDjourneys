@@ -236,33 +236,11 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 
 	public string? StopPlace => Stop is null ? null : StopLabel.PlaceFor(Stop.Name, Stop.Place);
 
-	public bool IsArrival
-	{
-		get;
-
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(IsDeparture));
-			}
-		}
-	}
+	public bool IsArrival { get; private set => SetProperty(ref field, value, [nameof(IsDeparture)]); }
 
 	public bool IsDeparture => !IsArrival;
 
-	public bool IsNow
-	{
-		get;
-
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(IsNotNow));
-			}
-		}
-	} = true;
+	public bool IsNow { get; private set => SetProperty(ref field, value, [nameof(IsNotNow)]); } = true;
 
 	public bool IsNotNow => !IsNow;
 
@@ -307,24 +285,9 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		}
 	}
 
-	public string UpdatedText
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	} = string.Empty;
+	public string UpdatedText { get; private set => SetProperty(ref field, value); } = string.Empty;
 
-	public string? ZoneText
-	{
-		get;
-
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(HasZone));
-			}
-		}
-	}
+	public string? ZoneText { get; private set => SetProperty(ref field, value, [nameof(HasZone)]); }
 
 	public bool HasZone => ZoneText is not null;
 
@@ -336,18 +299,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 
 	public bool ShowHint => NoStop && !HasNearby;
 
-	public bool ShowLines
-	{
-		get;
-
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(ShownLines));
-			}
-		}
-	}
+	public bool ShowLines { get; private set => SetProperty(ref field, value, [nameof(ShownLines)]); }
 
 	/// <summary>
 	/// The line rows the section builds: none while it is folded. The lines load with every stop (the filter chips need
@@ -399,13 +351,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	{
 		get;
 
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(HasAccessibilityMessage));
-			}
-		}
+		private set => SetProperty(ref field, value, [nameof(HasAccessibilityMessage)]);
 	} = string.Empty;
 
 	public bool HasAccessibilityMessage => AccessibilityMessage.Length > 0;
@@ -416,13 +362,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	{
 		get;
 
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(HasServicePointsMessage));
-			}
-		}
+		private set => SetProperty(ref field, value, [nameof(HasServicePointsMessage)]);
 	} = string.Empty;
 
 	public bool HasServicePointsMessage => ServicePointsMessage.Length > 0;

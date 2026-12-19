@@ -195,13 +195,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 	{
 		get;
 
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				Notify(nameof(HasYourLines), nameof(HasYourLinesMessage));
-			}
-		}
+		private set => SetProperty(ref field, value, [nameof(HasYourLines), nameof(HasYourLinesMessage)]);
 	} = [];
 
 	public bool HasYourLines => YourLines.Count > 0;
@@ -212,13 +206,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 	{
 		get;
 
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(HasYourLinesMessage));
-			}
-		}
+		private set => SetProperty(ref field, value, [nameof(HasYourLinesMessage)]);
 	} = string.Empty;
 
 	public bool HasYourLinesMessage => YourLinesMessage.Length > 0;

@@ -120,18 +120,7 @@ public sealed partial class JourneyViewModel :
 	/// Set when the journey could not be displayed;
 	/// the page shows it instead of crashing.
 	/// </summary>
-	public string? LoadError
-	{
-		get;
-
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(HasError));
-			}
-		}
-	}
+	public string? LoadError { get; private set => SetProperty(ref field, value, [nameof(HasError)]); }
 
 	public bool HasError => LoadError is not null;
 
@@ -216,13 +205,7 @@ public sealed partial class JourneyViewModel :
 	{
 		get;
 
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(HasAlternativeStatus));
-			}
-		}
+		private set => SetProperty(ref field, value, [nameof(HasAlternativeStatus)]);
 	} = string.Empty;
 
 	public bool HasAlternativeStatus => AlternativeStatus.Length > 0;
@@ -235,13 +218,7 @@ public sealed partial class JourneyViewModel :
 	{
 		get;
 
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(HasHandOffStatus));
-			}
-		}
+		private set => SetProperty(ref field, value, [nameof(HasHandOffStatus)]);
 	} = string.Empty;
 
 	public bool HasHandOffStatus => HandOffStatus.Length > 0;
@@ -291,13 +268,7 @@ public sealed partial class JourneyViewModel :
 	{
 		get;
 
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(ShowTrackingProblem));
-			}
-		}
+		private set => SetProperty(ref field, value, [nameof(ShowTrackingProblem)]);
 	}
 
 	private WatchedJourney? _followed;
@@ -341,19 +312,11 @@ public sealed partial class JourneyViewModel :
 	}
 
 	/// <summary>Start and destination, split so the header can put the city under the name.</summary>
-	public string FromName
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	} = string.Empty;
+	public string FromName { get; private set => SetProperty(ref field, value); } = string.Empty;
 
 	public string? FromPlace { get; private set => SetProperty(ref field, value); }
 
-	public string ToName
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	} = string.Empty;
+	public string ToName { get; private set => SetProperty(ref field, value); } = string.Empty;
 
 	public string? ToPlace { get; private set => SetProperty(ref field, value); }
 
@@ -361,32 +324,16 @@ public sealed partial class JourneyViewModel :
 
 	public JourneyCardModel? Summary { get; private set => SetProperty(ref field, value); }
 
-	public string RouteText
-	{
-		get;
+	public string RouteText { get; private set => SetProperty(ref field, value); } = string.Empty;
 
-		private set => SetProperty(ref field, value);
-	} = string.Empty;
-
-	public string DayText
-	{
-		get;
-
-		private set => SetProperty(ref field, value);
-	} = string.Empty;
+	public string DayText { get; private set => SetProperty(ref field, value); } = string.Empty;
 
 	/// <summary>The journey's own notices as ONE card that folds as a whole (the timeline's rule), or null.</summary>
 	public NoticeRow? JourneyNotice
 	{
 		get;
 
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(HasNotices));
-			}
-		}
+		private set => SetProperty(ref field, value, [nameof(HasNotices)]);
 	}
 
 	public bool HasNotices => JourneyNotice is not null;
@@ -396,13 +343,7 @@ public sealed partial class JourneyViewModel :
 	{
 		get;
 
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				Notify(nameof(HasFares), nameof(ShownFares));
-			}
-		}
+		private set => SetProperty(ref field, value, [nameof(HasFares), nameof(ShownFares)]);
 	} = [];
 
 	/// <summary>The rows the folded section binds: none while it is collapsed (a bound list builds every row, visible or not).</summary>
@@ -415,13 +356,8 @@ public sealed partial class JourneyViewModel :
 	{
 		get;
 
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				Notify(nameof(FaresChevronRotation), nameof(ShownFares), nameof(FaresToggleDescription));
-			}
-		}
+		private set => SetProperty(ref field, value,
+			[nameof(FaresChevronRotation), nameof(ShownFares), nameof(FaresToggleDescription)]);
 	}
 
 	public double FaresChevronRotation => FaresExpanded ? 180 : 0;
@@ -432,33 +368,17 @@ public sealed partial class JourneyViewModel :
 			: _localization.CurrentStrings.Extras.FaresExpand;
 
 	/// <summary>The ticket for the passenger set in the options, named under the section title.</summary>
-	public string FaresSummaryName
-	{
-		get;
-
-		private set => SetProperty(ref field, value);
-	} = string.Empty;
+	public string FaresSummaryName { get; private set => SetProperty(ref field, value); } = string.Empty;
 
 	/// <summary>Its price, shown in the section header.</summary>
-	public string FaresSummaryPrice
-	{
-		get;
-
-		private set => SetProperty(ref field, value);
-	} = string.Empty;
+	public string FaresSummaryPrice { get; private set => SetProperty(ref field, value); } = string.Empty;
 
 	/// <summary>"Zones: Dresden, Radebeul": the zones are the same for every ticket, so they are said once.</summary>
 	public string? FaresZonesText
 	{
 		get;
 
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(HasFaresZones));
-			}
-		}
+		private set => SetProperty(ref field, value, [nameof(HasFaresZones)]);
 	}
 
 	public bool HasFaresZones => !string.IsNullOrWhiteSpace(FaresZonesText);
@@ -468,13 +388,7 @@ public sealed partial class JourneyViewModel :
 	{
 		get;
 
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(HasFaresNotes));
-			}
-		}
+		private set => SetProperty(ref field, value, [nameof(HasFaresNotes)]);
 	}
 
 	public bool HasFaresNotes => !string.IsNullOrWhiteSpace(FaresNotesText);
@@ -484,13 +398,8 @@ public sealed partial class JourneyViewModel :
 	{
 		get;
 
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				Notify(nameof(HasTicketAdviceComparison), nameof(HasTicketAdvice));
-			}
-		}
+		private set => SetProperty(ref field, value,
+			[nameof(HasTicketAdviceComparison), nameof(HasTicketAdvice)]);
 	}
 
 	public bool HasTicketAdviceComparison => !string.IsNullOrWhiteSpace(TicketAdviceComparison);
@@ -500,13 +409,8 @@ public sealed partial class JourneyViewModel :
 	{
 		get;
 
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				Notify(nameof(HasTicketAdviceCoverage), nameof(HasTicketAdvice));
-			}
-		}
+		private set => SetProperty(ref field, value,
+			[nameof(HasTicketAdviceCoverage), nameof(HasTicketAdvice)]);
 	}
 
 	public bool HasTicketAdviceCoverage => !string.IsNullOrWhiteSpace(TicketAdviceCoverage);
@@ -516,13 +420,8 @@ public sealed partial class JourneyViewModel :
 	{
 		get;
 
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				Notify(nameof(HasTicketAdviceAmortization), nameof(HasTicketAdvice));
-			}
-		}
+		private set => SetProperty(ref field, value,
+			[nameof(HasTicketAdviceAmortization), nameof(HasTicketAdvice)]);
 	}
 
 	public bool HasTicketAdviceAmortization => !string.IsNullOrWhiteSpace(TicketAdviceAmortization);

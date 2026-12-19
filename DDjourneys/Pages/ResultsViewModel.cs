@@ -114,40 +114,20 @@ public sealed partial class ResultsViewModel :
 
 	public ObservableCollection<JourneyCardModel> Items { get; } = [];
 
-	public string RouteText
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	} = string.Empty;
+	public string RouteText { get; private set => SetProperty(ref field, value); } = string.Empty;
 
 	/// <summary>Start and destination, split so the header can put the city under the name.</summary>
-	public string FromName
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	} = string.Empty;
+	public string FromName { get; private set => SetProperty(ref field, value); } = string.Empty;
 
 	public string? FromPlace { get; private set => SetProperty(ref field, value); }
 
-	public string ToName
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	} = string.Empty;
+	public string ToName { get; private set => SetProperty(ref field, value); } = string.Empty;
 
 	public string? ToPlace { get; private set => SetProperty(ref field, value); }
 
-	public string WhenText
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	} = string.Empty;
+	public string WhenText { get; private set => SetProperty(ref field, value); } = string.Empty;
 
-	public string StatusText
-	{
-		get;
-		private set { SetProperty(ref field, value); }
-	} = string.Empty;
+	public string StatusText { get; private set => SetProperty(ref field, value); } = string.Empty;
 
 	public bool IsRefreshing { get; set => SetProperty(ref field, value); }
 

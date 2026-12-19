@@ -200,13 +200,7 @@ public sealed partial class NearbyRow(NearbyStop nearby) : ObservableObject
 	{
 		get;
 
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				Notify(nameof(HasPreview), nameof(ShownPreview));
-			}
-		}
+		private set => SetProperty(ref field, value, [nameof(HasPreview), nameof(ShownPreview)]);
 	} = [];
 
 	/// <summary>The row's board has arrived: its next departures (fed by the page's staggered loader).</summary>
@@ -215,18 +209,7 @@ public sealed partial class NearbyRow(NearbyStop nearby) : ObservableObject
 	public bool HasPreview => Preview.Count > 0;
 
 	/// <summary>Collapsed shows one departure; expanded up to three.</summary>
-	public bool IsExpanded
-	{
-		get;
-
-		set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(ShownPreview));
-			}
-		}
-	}
+	public bool IsExpanded { get; set => SetProperty(ref field, value, [nameof(ShownPreview)]); }
 
 	public IReadOnlyList<NearbyPreview> ShownPreview =>
 		(List<NearbyPreview>)[.. Preview.Take(IsExpanded ? 3 : 1)];
@@ -256,13 +239,7 @@ public sealed partial class StopLineRow(StopLine line) : ObservableObject
 	{
 		get;
 
-		set
-		{
-			if (SetProperty(ref field, value))
-			{
-				Notify(nameof(WatchStar), nameof(WatchDescription));
-			}
-		}
+		set => SetProperty(ref field, value, [nameof(WatchStar), nameof(WatchDescription)]);
 	}
 
 	public IconGlyph WatchStar => IsWatched ? IconGlyph.StarFilled : IconGlyph.Star;

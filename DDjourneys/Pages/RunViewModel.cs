@@ -116,27 +116,10 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 	{
 		get;
 
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(CanShowLive));
-			}
-		}
+		private set => SetProperty(ref field, value, [nameof(CanShowLive)]);
 	} = string.Empty;
 
-	public string? Direction
-	{
-		get;
-
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(HasDirection));
-			}
-		}
-	}
+	public string? Direction { get; private set => SetProperty(ref field, value, [nameof(HasDirection)]); }
 
 	public bool HasDirection => !string.IsNullOrWhiteSpace(Direction);
 
@@ -147,13 +130,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 	{
 		get;
 
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				Notify(nameof(WatchStar), nameof(WatchDescription));
-			}
-		}
+		private set => SetProperty(ref field, value, [nameof(WatchStar), nameof(WatchDescription)]);
 	}
 
 	public IconGlyph WatchStar => IsWatched ? IconGlyph.StarFilled : IconGlyph.Star;
@@ -185,13 +162,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 	{
 		get;
 
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(HasOperatingText));
-			}
-		}
+		private set => SetProperty(ref field, value, [nameof(HasOperatingText)]);
 	}
 
 	public bool HasOperatingText => !string.IsNullOrWhiteSpace(OperatingText);
@@ -201,18 +172,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 	/// this very run as part of a followed journey, the plan says to transfer at the end of this ride, and the
 	/// run's own stop list serves the journey's destination after that.
 	/// </summary>
-	public string? StayText
-	{
-		get;
-
-		private set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(HasStayText));
-			}
-		}
-	}
+	public string? StayText { get; private set => SetProperty(ref field, value, [nameof(HasStayText)]); }
 
 	public bool HasStayText => !string.IsNullOrWhiteSpace(StayText);
 

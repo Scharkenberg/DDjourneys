@@ -163,11 +163,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 	public bool IsSearching { get; private set => SetProperty(ref field, value); }
 
 	/// <summary>Hint, "nothing found" or error. Empty when there is nothing to say.</summary>
-	public string Message
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	} = string.Empty;
+	public string Message { get; private set => SetProperty(ref field, value); } = string.Empty;
 
 	public bool HasResults => Results.Count > 0;
 	public bool HasLines => Lines.Count > 0;

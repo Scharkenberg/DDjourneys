@@ -27,32 +27,12 @@ public sealed partial class JourneyActions : ObservableObject
 	/// <summary>The provider can follow journeys at all.</summary>
 	public bool CanFollow { get; set => SetProperty(ref field, value); }
 
-	public bool IsFollowed
-	{
-		get;
-		set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(FollowGlyph));
-			}
-		}
-	}
+	public bool IsFollowed { get; set => SetProperty(ref field, value, [nameof(FollowGlyph)]); }
 
 	/// <summary>Following can be paused (it is followed, running, and not already over).</summary>
 	public bool CanPause { get; set => SetProperty(ref field, value); }
 
-	public bool IsPaused
-	{
-		get;
-		set
-		{
-			if (SetProperty(ref field, value))
-			{
-				OnPropertyChanged(nameof(PauseGlyph));
-			}
-		}
-	}
+	public bool IsPaused { get; set => SetProperty(ref field, value, [nameof(PauseGlyph)]); }
 
 	/// <summary>Pause or resume: shown while it is followed and running or paused.</summary>
 	public bool ShowPause => IsFollowed && (CanPause || IsPaused);
@@ -61,29 +41,13 @@ public sealed partial class JourneyActions : ObservableObject
 
 	public IconGlyph PauseGlyph => IsPaused ? IconGlyph.Play : IconGlyph.Pause;
 
-	public string PdfDescription
-	{
-		get;
-		set => SetProperty(ref field, value);
-	} = string.Empty;
+	public string PdfDescription { get; set => SetProperty(ref field, value); } = string.Empty;
 
-	public string HandOffDescription
-	{
-		get;
-		set => SetProperty(ref field, value);
-	} = string.Empty;
+	public string HandOffDescription { get; set => SetProperty(ref field, value); } = string.Empty;
 
-	public string FollowDescription
-	{
-		get;
-		set => SetProperty(ref field, value);
-	} = string.Empty;
+	public string FollowDescription { get; set => SetProperty(ref field, value); } = string.Empty;
 
-	public string PauseDescription
-	{
-		get;
-		set => SetProperty(ref field, value);
-	} = string.Empty;
+	public string PauseDescription { get; set => SetProperty(ref field, value); } = string.Empty;
 
 	/// <summary>Tells the bindings that pause visibility changed after several flags moved.</summary>
 	public void Touch() => OnPropertyChanged(nameof(ShowPause));
