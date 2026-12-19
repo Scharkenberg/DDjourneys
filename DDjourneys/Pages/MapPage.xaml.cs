@@ -55,19 +55,9 @@ public partial class MapPage : PanePage, IQueryAttributable
 	private IReadOnlyList<TariffZoneShape> _zoneShapes = [];
 	private bool _zonesPrepared;
 
-	// What each static layer last sent: the service hands out the same list while its cache holds, so an
-	// unchanged list in an unchanged theme is told apart by reference, without building or comparing JSON.
-	private readonly Dictionary<string, ParkingSite> _parkingSites = [];
-	private IReadOnlyList<ParkingSite>? _parkingSource;
-	private bool _parkingDark;
-
-	private readonly Dictionary<string, SharedStation> _bikeStations = [];
-	private IReadOnlyList<SharedStation>? _bikesSource;
-	private bool _bikesDark;
-
-	private readonly Dictionary<string, SharedVehicle> _sharedVehicles = [];
-	private IReadOnlyList<SharedVehicle>? _sharedSource;
-	private bool _sharedDark;
+	private readonly StaticLayer<ParkingSite> _parkingLayer = new(ParkingLayer, site => $"p:{site.Id}", "park & ride");
+	private readonly StaticLayer<SharedStation> _stationLayer = new(BikesLayer, StationKey, "bike stations");
+	private readonly StaticLayer<SharedVehicle> _sharedLayer = new(SharedLayer, SharedKey, "vehicles standing free");
 
 	private bool _appeared;
 
@@ -456,15 +446,12 @@ public partial class MapPage : PanePage, IQueryAttributable
 		if (states.TryGetValue(ParkingLayer, out bool parking) && parking != _settings.MapParking)
 		{
 			_settings.MapParking = parking;
-			_parkingSource = null;
 			_ = SendParkingAsync();
 		}
 
 		if (states.TryGetValue(BikesLayer, out bool bikes) && bikes != _settings.MapBikes)
 		{
 			_settings.MapBikes = bikes;
-			_bikesSource = null;
-			_sharedSource = null;
 			_ = SendBikesAsync();
 			UpdateHint(_viewport);
 		}
@@ -599,63 +586,19 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 		if (!_settings.MapParking)
 		{
-			_parkingSites.Clear();
-			_parkingSource = null;
-
-			_ = Map.SetLayerAsync(ParkingLayer, MapScene.Empty);
-
+			_parkingLayer.Clear(Map);
 			return;
 		}
 
-		try
-		{
-			IReadOnlyList<ParkingSite> sites = await _parking.GetSitesAsync();
-
-			// The same counts in the same theme need no second send.
-			bool dark = Theme.IsDark;
-
-			if (ReferenceEquals(sites, _parkingSource) && dark == _parkingDark)
-			{
-				return;
-			}
-
-			ExtrasStrings strings = Strings;
-
-			MapScene layer =
-				new()
-				{
-					Fit = false,
-					Markers =
-						(List<MapMarker>)[.. sites.Select(site => new MapMarker(
-							$"p:{site.Id}",
-							site.Lat,
-							site.Lon,
-							site.HasLive && site.Total > 0
-								? string.Format(CultureInfo.CurrentCulture, strings.ParkingShort, site.Free)
-								: site.Name,
-							MapMarkerKind.Parking,
-							MapScenes.ParkingColor(site),
-							$"{site.Name} · {ParkingText(site)}",
-							site.LiveAt is { } liveAt
-								? string.Format(CultureInfo.CurrentCulture, strings.ParkingUpdated, AgeText(liveAt))
-								: null))]
-				};
-
-			_parkingSource = sites;
-			_parkingDark = dark;
-			_parkingSites.Clear();
-
-			foreach (ParkingSite site in sites)
-			{
-				_parkingSites[$"p:{site.Id}"] = site;
-			}
-
-			await Map.SetLayerAsync(ParkingLayer, layer);
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Map] park & ride failed: {ex.Message}");
-		}
+		ExtrasStrings strings = Strings;
+		await _parkingLayer.SendAsync(Map, () => _parking.GetSitesAsync(), site => new MapMarker($"p:{site.Id}",
+			site.Lat, site.Lon, site.HasLive && site.Total > 0
+				? string.Format(CultureInfo.CurrentCulture, strings.ParkingShort, site.Free)
+				: site.Name,
+			MapMarkerKind.Parking, MapScenes.ParkingColor(site), $"{site.Name} · {ParkingText(site)}",
+			site.LiveAt is { } liveAt
+				? string.Format(CultureInfo.CurrentCulture, strings.ParkingUpdated, AgeText(liveAt))
+				: null));
 	}
 
 	/// <summary>"12 of 47 free" with a live count; "47 spaces · no live count" without one; "no live count" knowing nothing.</summary>
@@ -742,108 +685,75 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 		if (!_settings.MapBikes)
 		{
-			_bikeStations.Clear();
-			_bikesSource = null;
-			_sharedVehicles.Clear();
-			_sharedSource = null;
-
-			_ = Map.SetLayerAsync(BikesLayer, MapScene.Empty);
-			_ = Map.SetLayerAsync(SharedLayer, MapScene.Empty);
-
+			_stationLayer.Clear(Map);
+			_sharedLayer.Clear(Map);
 			return;
 		}
 
-		await Task.WhenAll(SendStationsAsync(), SendSharedAsync());
+		await Task.WhenAll(
+			_stationLayer.SendAsync(Map, () => _bikes.GetStationsAsync(), station => new MapMarker(StationKey(station),
+				station.Lat, station.Lon,
+				station.HasStatus ? station.Bikes.ToString(CultureInfo.InvariantCulture) : string.Empty,
+				station.IsVirtual ? MapMarkerKind.Bike : MapMarkerKind.Dock, MapScenes.BikeColor(station),
+				$"{station.Name} · {BikesText(station)}",
+				station.UpdatedAt is { } reported
+					? string.Format(CultureInfo.CurrentCulture, Strings.ParkingUpdated, AgeText(reported))
+					: null)),
+			_sharedLayer.SendAsync(Map, () => _bikes.GetVehiclesAsync(), vehicle => new MapMarker(SharedKey(vehicle),
+				vehicle.Lat, vehicle.Lon, vehicle.Kind == SharedKind.Scooter ? "s" : "b", MapMarkerKind.Shared,
+				MapScenes.SharedColor(vehicle.OperatorId), SharedText(vehicle)), SharedMinZoom));
 	}
 
-	private async Task SendStationsAsync()
+	/// <summary>
+	/// One static layer of the explore map (park &amp; ride, bike stations, vehicles standing free) and what it last
+	/// sent: the service hands out the same list while its cache holds, so an unchanged list in an unchanged theme is
+	/// told apart by reference, without building or comparing JSON. <see cref="Items"/> answers a marker tap.
+	/// </summary>
+	private sealed class StaticLayer<T>(string id, Func<T, string> key, string what) where T : class
 	{
-		try
+		private IReadOnlyList<T>? _source;
+		private bool _dark;
+
+		public Dictionary<string, T> Items { get; } = [];
+
+		public void Clear(MapView map)
 		{
-			IReadOnlyList<SharedStation> stations = await _bikes.GetStationsAsync();
+			Items.Clear();
+			_source = null;
+			_ = map.SetLayerAsync(id, MapScene.Empty);
+		}
 
-			// The same counts in the same theme need no second send.
-			bool dark = Theme.IsDark;
-
-			if (ReferenceEquals(stations, _bikesSource) && dark == _bikesDark)
+		public async Task SendAsync(MapView map, Func<Task<IReadOnlyList<T>>> fetch, Func<T, MapMarker> marker,
+			double? minZoom = null)
+		{
+			try
 			{
-				return;
-			}
+				IReadOnlyList<T> items = await fetch();
+				bool dark = Theme.IsDark;
 
-			MapScene layer =
-				new()
+				if (ReferenceEquals(items, _source) && dark == _dark)
 				{
-					Fit = false,
-					Markers =
-						(List<MapMarker>)[.. stations.Select(station => new MapMarker(
-							StationKey(station),
-							station.Lat,
-							station.Lon,
-							station.HasStatus ? station.Bikes.ToString(CultureInfo.InvariantCulture) : string.Empty,
-							station.IsVirtual ? MapMarkerKind.Bike : MapMarkerKind.Dock,
-							MapScenes.BikeColor(station),
-							$"{station.Name} · {BikesText(station)}",
-							station.UpdatedAt is { } reported
-								? string.Format(CultureInfo.CurrentCulture, Strings.ParkingUpdated, AgeText(reported))
-								: null))]
-				};
+					return;
+				}
 
-			_bikesSource = stations;
-			_bikesDark = dark;
-			_bikeStations.Clear();
+				MapScene layer =
+					new() { Fit = false, MinZoom = minZoom, Markers = (List<MapMarker>)[.. items.Select(marker)] };
 
-			foreach (SharedStation station in stations)
-			{
-				_bikeStations[StationKey(station)] = station;
-			}
+				_source = items;
+				_dark = dark;
+				Items.Clear();
 
-			await Map.SetLayerAsync(BikesLayer, layer);
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Map] bike stations failed: {ex.Message}");
-		}
-	}
-
-	private async Task SendSharedAsync()
-	{
-		try
-		{
-			IReadOnlyList<SharedVehicle> vehicles = await _bikes.GetVehiclesAsync();
-
-			bool dark = Theme.IsDark;
-
-			if (ReferenceEquals(vehicles, _sharedSource) && dark == _sharedDark)
-			{
-				return;
-			}
-
-			MapScene layer =
-				new()
+				foreach (T item in items)
 				{
-					Fit = false,
-					MinZoom = SharedMinZoom,
-					Markers =
-						(List<MapMarker>)[.. vehicles.Select(vehicle => new MapMarker(SharedKey(vehicle),
-							vehicle.Lat, vehicle.Lon, vehicle.Kind == SharedKind.Scooter ? "s" : "b",
-							MapMarkerKind.Shared, MapScenes.SharedColor(vehicle.OperatorId),
-							SharedText(vehicle)))]
-				};
+					Items[key(item)] = item;
+				}
 
-			_sharedSource = vehicles;
-			_sharedDark = dark;
-			_sharedVehicles.Clear();
-
-			foreach (SharedVehicle vehicle in vehicles)
-			{
-				_sharedVehicles[SharedKey(vehicle)] = vehicle;
+				await map.SetLayerAsync(id, layer);
 			}
-
-			await Map.SetLayerAsync(SharedLayer, layer);
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Map] vehicles standing free failed: {ex.Message}");
+			catch (Exception ex)
+			{
+				DiagnosticLog.Write($"[Map] {what} failed: {ex.Message}");
+			}
 		}
 	}
 
@@ -1118,15 +1028,15 @@ public partial class MapPage : PanePage, IQueryAttributable
 			{
 				await OfferAsync(stop);
 			}
-			else if (_parkingSites.TryGetValue(id, out ParkingSite? site))
+			else if (_parkingLayer.Items.TryGetValue(id, out ParkingSite? site))
 			{
 				await OfferParkingAsync(site);
 			}
-			else if (_bikeStations.TryGetValue(id, out SharedStation? station))
+			else if (_stationLayer.Items.TryGetValue(id, out SharedStation? station))
 			{
 				await OfferBikesAsync(station);
 			}
-			else if (_sharedVehicles.TryGetValue(id, out SharedVehicle? shared))
+			else if (_sharedLayer.Items.TryGetValue(id, out SharedVehicle? shared))
 			{
 				await OfferSharedAsync(shared);
 			}
