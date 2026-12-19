@@ -18,11 +18,7 @@ public abstract class StatusViewModel : DisposableViewModel
 		}
 	} = string.Empty;
 
-	public bool MessageIsError
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	}
+	public bool MessageIsError { get; private set => SetProperty(ref field, value); }
 
 	/// <summary>Shows a failed load.</summary>
 	protected void ShowFailure(string text)

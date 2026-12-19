@@ -98,11 +98,7 @@ public sealed partial class SectionRow : ContentView
 		set => SetValue(GlyphProperty, value);
 	}
 
-	public string Title
-	{
-		get => (string)GetValue(TitleProperty);
-		set => SetValue(TitleProperty, value);
-	}
+	public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
 
 	public string Summary
 	{

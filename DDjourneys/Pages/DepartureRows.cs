@@ -331,12 +331,7 @@ public sealed partial class LineFilterChip(string name, string key, Action<LineF
 	public string Description => string.Format(CultureInfo.CurrentCulture,
 		LocalizationService.Current.CurrentStrings.Departures.LineChipDescription, name);
 
-	public bool IsSelected
-	{
-		get;
-
-		set => SetProperty(ref field, value);
-	}
+	public bool IsSelected { get; set => SetProperty(ref field, value); }
 }
 
 /// <summary>One platform with its accessibility data (Dresden open data).</summary>

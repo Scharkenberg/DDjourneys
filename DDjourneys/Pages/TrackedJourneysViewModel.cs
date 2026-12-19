@@ -300,11 +300,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 	public bool IsEmpty => !HasItems;
 
-	public bool IsRefreshing
-	{
-		get;
-		set => SetProperty(ref field, value);
-	}
+	public bool IsRefreshing { get; set => SetProperty(ref field, value); }
 
 	public string? ErrorText
 	{
@@ -320,11 +316,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 	public bool HasError => ErrorText is not null;
 
-	public bool NotificationsBlocked
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	}
+	public bool NotificationsBlocked { get; private set => SetProperty(ref field, value); }
 
 	/// <summary>Choices for the live notification; empty where the platform has none.</summary>
 	public IReadOnlyList<LiveOption> LiveOptions

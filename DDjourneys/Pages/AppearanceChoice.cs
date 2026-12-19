@@ -26,11 +26,7 @@ public sealed partial class AppearanceChoice(string id, ICommand select) : Obser
 		set => SetProperty(ref field, value);
 	} = string.Empty;
 
-	public bool IsSelected
-	{
-		get;
-		set => SetProperty(ref field, value);
-	}
+	public bool IsSelected { get; set => SetProperty(ref field, value); }
 
 	public Color Bg
 	{

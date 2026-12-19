@@ -161,11 +161,7 @@ public sealed partial class JourneyViewModel :
 	/// <summary>Asks the provider again and shows the same journey with its current times (pull to refresh and the toolbar button).</summary>
 	public AsyncCommand RefreshCommand { get; }
 
-	public bool IsRefreshing
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	}
+	public bool IsRefreshing { get; private set => SetProperty(ref field, value); }
 
 	/// <summary>Opens the printable version of the journey (tr/trippdf).</summary>
 	public AsyncCommand OpenDocumentCommand { get; }
@@ -360,11 +356,7 @@ public sealed partial class JourneyViewModel :
 		private set => SetProperty(ref field, value);
 	} = string.Empty;
 
-	public string? FromPlace
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	}
+	public string? FromPlace { get; private set => SetProperty(ref field, value); }
 
 	public string ToName
 	{
@@ -372,20 +364,11 @@ public sealed partial class JourneyViewModel :
 		private set => SetProperty(ref field, value);
 	} = string.Empty;
 
-	public string? ToPlace
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	}
+	public string? ToPlace { get; private set => SetProperty(ref field, value); }
 
 	public ObservableCollection<TimelineRow> Rows { get; } = [];
 
-	public JourneyCardModel? Summary
-	{
-		get;
-
-		private set => SetProperty(ref field, value);
-	}
+	public JourneyCardModel? Summary { get; private set => SetProperty(ref field, value); }
 
 	public string RouteText
 	{

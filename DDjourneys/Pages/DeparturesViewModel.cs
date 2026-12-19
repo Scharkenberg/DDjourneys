@@ -302,11 +302,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		}
 	}
 
-	public bool IsBusy
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	}
+	public bool IsBusy { get; private set => SetProperty(ref field, value); }
 
 	public bool IsLocating
 	{
@@ -394,12 +390,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	/// <summary>Whether any line is picked (the clear chip appears).</summary>
 	public bool HasLineSelection => _selectedLines.Count > 0;
 
-	public bool ShowAccessibility
-	{
-		get;
-
-		private set => SetProperty(ref field, value);
-	}
+	public bool ShowAccessibility { get; private set => SetProperty(ref field, value); }
 
 	/// <summary>What the lines section holds: how many lines serve the stop (once known).</summary>
 	public string LinesSummary =>
@@ -429,12 +420,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 
 	public bool HasAccessibilityMessage => AccessibilityMessage.Length > 0;
 
-	public bool ShowServicePoints
-	{
-		get;
-
-		private set => SetProperty(ref field, value);
-	}
+	public bool ShowServicePoints { get; private set => SetProperty(ref field, value); }
 
 	public string ServicePointsMessage
 	{

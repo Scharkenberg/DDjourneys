@@ -259,11 +259,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 
 	public bool IsLimited => _only.Count > 0;
 
-	public bool IsBusy
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	}
+	public bool IsBusy { get; private set => SetProperty(ref field, value); }
 
 	public void ApplyQueryAttributes(IDictionary<string, object> query)
 	{

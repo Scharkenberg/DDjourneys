@@ -39,11 +39,7 @@ public sealed partial class NoticeCard : ContentView
 		set => SetValue(TextsProperty, value);
 	}
 
-	public string Text
-	{
-		get => (string)GetValue(TextProperty);
-		set => SetValue(TextProperty, value);
-	}
+	public string Text { get => (string)GetValue(TextProperty); set => SetValue(TextProperty, value); }
 
 	/// <summary>Start unfolded.</summary>
 	public bool Expanded

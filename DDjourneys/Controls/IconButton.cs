@@ -98,17 +98,9 @@ public sealed partial class IconButton : ContentView
 	}
 
 	/// <summary>Ink of the icon; the accent colour by default.</summary>
-	public Color? Color
-	{
-		get => (Color?)GetValue(ColorProperty);
-		set => SetValue(ColorProperty, value);
-	}
+	public Color? Color { get => (Color?)GetValue(ColorProperty); set => SetValue(ColorProperty, value); }
 
-	public double Size
-	{
-		get => (double)GetValue(SizeProperty);
-		set => SetValue(SizeProperty, value);
-	}
+	public double Size { get => (double)GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
 
 	public ICommand? Command
 	{

@@ -51,11 +51,7 @@ public sealed partial class RouteView : ContentView
 		Apply();
 	}
 
-	public string From
-	{
-		get => (string)GetValue(FromProperty);
-		set => SetValue(FromProperty, value);
-	}
+	public string From { get => (string)GetValue(FromProperty); set => SetValue(FromProperty, value); }
 
 	public string? FromPlace
 	{
@@ -63,11 +59,7 @@ public sealed partial class RouteView : ContentView
 		set => SetValue(FromPlaceProperty, value);
 	}
 
-	public string To
-	{
-		get => (string)GetValue(ToProperty);
-		set => SetValue(ToProperty, value);
-	}
+	public string To { get => (string)GetValue(ToProperty); set => SetValue(ToProperty, value); }
 
 	public string? ToPlace
 	{

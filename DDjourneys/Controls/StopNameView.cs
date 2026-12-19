@@ -120,18 +120,10 @@ public sealed partial class StopNameView : ContentView
 	}
 
 	/// <summary>The stop's name.</summary>
-	public string Stop
-	{
-		get => (string)GetValue(StopProperty);
-		set => SetValue(StopProperty, value);
-	}
+	public string Stop { get => (string)GetValue(StopProperty); set => SetValue(StopProperty, value); }
 
 	/// <summary>City, village or region; may be empty.</summary>
-	public string? Place
-	{
-		get => (string?)GetValue(PlaceProperty);
-		set => SetValue(PlaceProperty, value);
-	}
+	public string? Place { get => (string?)GetValue(PlaceProperty); set => SetValue(PlaceProperty, value); }
 
 	/// <summary>Muted lead-in before the name, e.g. "to" in a walking caption.</summary>
 	public string? Prefix
@@ -141,18 +133,10 @@ public sealed partial class StopNameView : ContentView
 	}
 
 	/// <summary>Caption-sized, regular weight name (intermediate stops).</summary>
-	public bool Compact
-	{
-		get => (bool)GetValue(CompactProperty);
-		set => SetValue(CompactProperty, value);
-	}
+	public bool Compact { get => (bool)GetValue(CompactProperty); set => SetValue(CompactProperty, value); }
 
 	/// <summary>Placeholder look: the name is drawn in the muted ink (nothing chosen yet).</summary>
-	public bool Muted
-	{
-		get => (bool)GetValue(MutedProperty);
-		set => SetValue(MutedProperty, value);
-	}
+	public bool Muted { get => (bool)GetValue(MutedProperty); set => SetValue(MutedProperty, value); }
 
 	/// <summary>Horizontal alignment of both lines.</summary>
 	public TextAlignment Alignment

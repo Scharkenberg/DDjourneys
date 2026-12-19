@@ -127,11 +127,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	public bool CityTilesWifiOnly
 	{
 		get => _settings.CityTilesWifiOnly;
-		set
-		{
-			_settings.CityTilesWifiOnly = value;
-			OnPropertyChanged();
-		}
+		set { _settings.CityTilesWifiOnly = value; OnPropertyChanged(); }
 	}
 
 	/// <summary>The honest estimate shown BEFORE the download: the tile count times an average tile weight.</summary>
@@ -363,21 +359,13 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	public bool Animations
 	{
 		get => _settings.Animations;
-		set
-		{
-			_settings.Animations = value;
-			OnPropertyChanged();
-		}
+		set { _settings.Animations = value; OnPropertyChanged(); }
 	}
 
 	public bool ShowTechnicalDetails
 	{
 		get => _settings.ShowTechnicalDetails;
-		set
-		{
-			_settings.ShowTechnicalDetails = value;
-			OnPropertyChanged();
-		}
+		set { _settings.ShowTechnicalDetails = value; OnPropertyChanged(); }
 	}
 
 	// ----- Journeys -----
@@ -497,31 +485,19 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	public bool DefaultArrival
 	{
 		get => _settings.DefaultArrival;
-		set
-		{
-			_settings.DefaultArrival = value;
-			OnPropertyChanged();
-		}
+		set { _settings.DefaultArrival = value; OnPropertyChanged(); }
 	}
 
 	public bool ShowWalkingLegs
 	{
 		get => _settings.ShowWalkingLegs;
-		set
-		{
-			_settings.ShowWalkingLegs = value;
-			OnPropertyChanged();
-		}
+		set { _settings.ShowWalkingLegs = value; OnPropertyChanged(); }
 	}
 
 	public bool ExpandNotices
 	{
 		get => _settings.ExpandNotices;
-		set
-		{
-			_settings.ExpandNotices = value;
-			OnPropertyChanged();
-		}
+		set { _settings.ExpandNotices = value; OnPropertyChanged(); }
 	}
 
 	// ----- Places -----
@@ -529,31 +505,19 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	public bool SearchAddresses
 	{
 		get => _settings.SearchAddresses;
-		set
-		{
-			_settings.SearchAddresses = value;
-			OnPropertyChanged();
-		}
+		set { _settings.SearchAddresses = value; OnPropertyChanged(); }
 	}
 
 	public bool SearchPois
 	{
 		get => _settings.SearchPois;
-		set
-		{
-			_settings.SearchPois = value;
-			OnPropertyChanged();
-		}
+		set { _settings.SearchPois = value; OnPropertyChanged(); }
 	}
 
 	public bool ExactPosition
 	{
 		get => _settings.ExactPosition;
-		set
-		{
-			_settings.ExactPosition = value;
-			OnPropertyChanged();
-		}
+		set { _settings.ExactPosition = value; OnPropertyChanged(); }
 	}
 
 	// ----- Journey display -----
@@ -561,41 +525,25 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	public bool ShowOccupancy
 	{
 		get => _settings.ShowOccupancy;
-		set
-		{
-			_settings.ShowOccupancy = value;
-			OnPropertyChanged();
-		}
+		set { _settings.ShowOccupancy = value; OnPropertyChanged(); }
 	}
 
 	public bool ShowPlatforms
 	{
 		get => _settings.ShowPlatforms;
-		set
-		{
-			_settings.ShowPlatforms = value;
-			OnPropertyChanged();
-		}
+		set { _settings.ShowPlatforms = value; OnPropertyChanged(); }
 	}
 
 	public bool ExpandStops
 	{
 		get => _settings.ExpandStops;
-		set
-		{
-			_settings.ExpandStops = value;
-			OnPropertyChanged();
-		}
+		set { _settings.ExpandStops = value; OnPropertyChanged(); }
 	}
 
 	public bool ExpertView
 	{
 		get => _settings.ExpertView;
-		set
-		{
-			_settings.ExpertView = value;
-			OnPropertyChanged();
-		}
+		set { _settings.ExpertView = value; OnPropertyChanged(); }
 	}
 
 	// ----- Developer options -----

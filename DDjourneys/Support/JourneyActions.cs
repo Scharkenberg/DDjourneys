@@ -20,24 +20,12 @@ public sealed partial class JourneyActions : ObservableObject
 	/// <summary>Scrolls to the notices of the journey.</summary>
 	public ICommand? NoticesCommand { get; init; }
 
-	public bool HasPdf
-	{
-		get;
-		set => SetProperty(ref field, value);
-	}
+	public bool HasPdf { get; set => SetProperty(ref field, value); }
 
-	public bool HasHandOff
-	{
-		get;
-		set => SetProperty(ref field, value);
-	}
+	public bool HasHandOff { get; set => SetProperty(ref field, value); }
 
 	/// <summary>The provider can follow journeys at all.</summary>
-	public bool CanFollow
-	{
-		get;
-		set => SetProperty(ref field, value);
-	}
+	public bool CanFollow { get; set => SetProperty(ref field, value); }
 
 	public bool IsFollowed
 	{
@@ -52,11 +40,7 @@ public sealed partial class JourneyActions : ObservableObject
 	}
 
 	/// <summary>Following can be paused (it is followed, running, and not already over).</summary>
-	public bool CanPause
-	{
-		get;
-		set => SetProperty(ref field, value);
-	}
+	public bool CanPause { get; set => SetProperty(ref field, value); }
 
 	public bool IsPaused
 	{

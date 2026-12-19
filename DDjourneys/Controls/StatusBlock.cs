@@ -50,18 +50,10 @@ public sealed partial class StatusBlock : ContentView
 		Apply();
 	}
 
-	public string Text
-	{
-		get => (string)GetValue(TextProperty);
-		set => SetValue(TextProperty, value);
-	}
+	public string Text { get => (string)GetValue(TextProperty); set => SetValue(TextProperty, value); }
 
 	/// <summary>The text says something failed: warning icon in the delay colour, and the retry button.</summary>
-	public bool IsError
-	{
-		get => (bool)GetValue(IsErrorProperty);
-		set => SetValue(IsErrorProperty, value);
-	}
+	public bool IsError { get => (bool)GetValue(IsErrorProperty); set => SetValue(IsErrorProperty, value); }
 
 	public ICommand? RetryCommand
 	{

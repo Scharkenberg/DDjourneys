@@ -49,18 +49,10 @@ public sealed partial class Icon : Shapes.Shape
 	}
 
 	/// <summary>Ink of the icon; defaults to the body text colour of the theme.</summary>
-	public Color? Color
-	{
-		get => (Color?)GetValue(ColorProperty);
-		set => SetValue(ColorProperty, value);
-	}
+	public Color? Color { get => (Color?)GetValue(ColorProperty); set => SetValue(ColorProperty, value); }
 
 	/// <summary>Edge length in device-independent units.</summary>
-	public double Size
-	{
-		get => (double)GetValue(SizeProperty);
-		set => SetValue(SizeProperty, value);
-	}
+	public double Size { get => (double)GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
 
 	private static void OnGlyphChanged(BindableObject bindable, object? oldValue, object? newValue) =>
 		((Icon)bindable).ApplyGlyph();

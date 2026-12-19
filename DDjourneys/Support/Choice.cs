@@ -19,11 +19,7 @@ public sealed partial class ChoiceOption : ObservableObject
 
 	public string Title => _title();
 
-	public bool IsSelected
-	{
-		get;
-		internal set => SetProperty(ref field, value);
-	}
+	public bool IsSelected { get; internal set => SetProperty(ref field, value); }
 
 	public Command SelectCommand { get; }
 

@@ -140,11 +140,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 
 	public bool HasDirection => !string.IsNullOrWhiteSpace(Direction);
 
-	public ChipLook? Look
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	}
+	public ChipLook? Look { get; private set => SetProperty(ref field, value); }
 
 	/// <summary>Whether the passenger watches the run's line for disruptions (provider-scoped).</summary>
 	public bool IsWatched

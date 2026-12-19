@@ -138,17 +138,9 @@ public sealed partial class WhenPicker : ContentView
 		BuildStrip();
 	}
 
-	public DateTime Date
-	{
-		get => (DateTime)GetValue(DateProperty);
-		set => SetValue(DateProperty, value);
-	}
+	public DateTime Date { get => (DateTime)GetValue(DateProperty); set => SetValue(DateProperty, value); }
 
-	public TimeSpan Time
-	{
-		get => (TimeSpan)GetValue(TimeProperty);
-		set => SetValue(TimeProperty, value);
-	}
+	public TimeSpan Time { get => (TimeSpan)GetValue(TimeProperty); set => SetValue(TimeProperty, value); }
 
 	public DateTime MinimumDate
 	{

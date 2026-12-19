@@ -24,11 +24,7 @@ public sealed partial class Skeleton : ContentView
 	}
 
 	/// <summary>Number of placeholder cards.</summary>
-	public int Count
-	{
-		get => (int)GetValue(CountProperty);
-		set => SetValue(CountProperty, value);
-	}
+	public int Count { get => (int)GetValue(CountProperty); set => SetValue(CountProperty, value); }
 
 	private void Build()
 	{

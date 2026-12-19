@@ -51,11 +51,7 @@ public sealed partial class NoticeView : ContentView
 	}
 
 	/// <summary>The notice as HTML (or plain text wrapped in paragraphs).</summary>
-	public string Html
-	{
-		get => (string)GetValue(HtmlProperty);
-		set => SetValue(HtmlProperty, value);
-	}
+	public string Html { get => (string)GetValue(HtmlProperty); set => SetValue(HtmlProperty, value); }
 
 	/// <summary>A link of the notice was tapped (absolute address; http, https, mailto or tel).</summary>
 	public event EventHandler<Uri>? LinkTapped;

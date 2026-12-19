@@ -12,11 +12,7 @@ public sealed class NoOpJourneyTracker : IJourneyTracker
 
 	public IReadOnlyList<WatchedJourney> Watched => [];
 
-	public event EventHandler? WatchedChanged
-	{
-		add { }
-		remove { }
-	}
+	public event EventHandler? WatchedChanged { add { } remove { } }
 
 	public Task<bool> CanNotifyAsync(CancellationToken cancellationToken = default) => Task.FromResult(false);
 

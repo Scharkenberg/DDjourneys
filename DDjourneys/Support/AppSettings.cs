@@ -43,11 +43,7 @@ public sealed class AppSettings
 	// ----- App -----
 
 	/// <summary>Light/dark mode: "system", "light", "dark" or "sun" (follows sunrise and sunset).</summary>
-	public string ThemeMode
-	{
-		get => Read("themeMode", "system");
-		set => Write("themeMode", value);
-	}
+	public string ThemeMode { get => Read("themeMode", "system"); set => Write("themeMode", value); }
 
 	/// <summary>Id of the colour set from <see cref="ColorCatalog"/>.</summary>
 	public string ThemeColor
@@ -57,18 +53,10 @@ public sealed class AppSettings
 	}
 
 	/// <summary>Dark mode only: pure black surfaces.</summary>
-	public bool ThemePureBlack
-	{
-		get => Read("themePureBlack", true);
-		set => Write("themePureBlack", value);
-	}
+	public bool ThemePureBlack { get => Read("themePureBlack", true); set => Write("themePureBlack", value); }
 
 	/// <summary>UI density id: "compact", "normal" or "touch" (see DensityProfile).</summary>
-	public string UiDensity
-	{
-		get => Read("uiDensity", "normal");
-		set => Write("uiDensity", value);
-	}
+	public string UiDensity { get => Read("uiDensity", "normal"); set => Write("uiDensity", value); }
 
 	/// <summary>App-side text size id: "normal", "large" or "largest" (B11; scales the type-scale tokens).</summary>
 	public string TextSize
@@ -85,11 +73,7 @@ public sealed class AppSettings
 	}
 
 	/// <summary>Journey cards reduced to the time and the next step, in huge type (B11).</summary>
-	public bool SimpleCards
-	{
-		get => Read("simpleCards", false);
-		set => Write("simpleCards", value);
-	}
+	public bool SimpleCards { get => Read("simpleCards", false); set => Write("simpleCards", value); }
 
 	/// <summary>Windows window material: "none", "mica", "micaalt" or "acrylic" (see MaterialProfile; ignored elsewhere).</summary>
 	public string WindowMaterial
@@ -106,11 +90,7 @@ public sealed class AppSettings
 	}
 
 	/// <summary>Font face id from <see cref="FontCatalog"/>.</summary>
-	public string FontFace
-	{
-		get => Read("fontFace", FontCatalog.SystemId);
-		set => Write("fontFace", value);
-	}
+	public string FontFace { get => Read("fontFace", FontCatalog.SystemId); set => Write("fontFace", value); }
 
 	/// <summary>
 	/// One-time migration of the former single "themeId" (or the even older "theme") into mode, colour set and pure black.
@@ -160,27 +140,15 @@ public sealed class AppSettings
 	}
 
 	/// <summary>Subtle transitions and entrance animations. Off = instant UI.</summary>
-	public bool Animations
-	{
-		get => Read("animations", true);
-		set => Write("animations", value);
-	}
+	public bool Animations { get => Read("animations", true); set => Write("animations", value); }
 
 	/// <summary>Adds the technical cause (status line, start of the answer) to error messages and shows technical parts of notices.</summary>
-	public bool ShowTechnicalDetails
-	{
-		get => Read("technical", false);
-		set => Write("technical", value);
-	}
+	public bool ShowTechnicalDetails { get => Read("technical", false); set => Write("technical", value); }
 
 	// ----- Journey / provider -----
 
 	/// <summary>Id of the selected data provider (empty = the first registered one).</summary>
-	public string ProviderId
-	{
-		get => Read("providerId", string.Empty);
-		set => Write("providerId", value);
-	}
+	public string ProviderId { get => Read("providerId", string.Empty); set => Write("providerId", value); }
 
 	/// <summary>How many journeys to request (clamped to 3..10).</summary>
 	public int MaxResults
@@ -197,18 +165,10 @@ public sealed class AppSettings
 	}
 
 	/// <summary>Show walking legs and platform-internal transfers in the timeline.</summary>
-	public bool ShowWalkingLegs
-	{
-		get => Read("walkingLegs", true);
-		set => Write("walkingLegs", value);
-	}
+	public bool ShowWalkingLegs { get => Read("walkingLegs", true); set => Write("walkingLegs", value); }
 
 	/// <summary>Expand the notices of a journey by default.</summary>
-	public bool ExpandNotices
-	{
-		get => Read("expandNotices", false);
-		set => Write("expandNotices", value);
-	}
+	public bool ExpandNotices { get => Read("expandNotices", false); set => Write("expandNotices", value); }
 
 	/// <summary>Minutes before departure at which a newly followed journey starts to be monitored and alerted (1..60).</summary>
 	public int DefaultLeadMinutes
@@ -254,18 +214,10 @@ public sealed class AppSettings
 	}
 
 	/// <summary>The place search also finds points of interest.</summary>
-	public bool SearchPois
-	{
-		get => Read("searchPois", true);
-		set => Write("searchPois", value);
-	}
+	public bool SearchPois { get => Read("searchPois", true); set => Write("searchPois", value); }
 
 	/// <summary>"Use my location" starts at the address the device is at, not at the nearest stop.</summary>
-	public bool ExactPosition
-	{
-		get => Read("exactPosition", false);
-		set => Write("exactPosition", value);
-	}
+	public bool ExactPosition { get => Read("exactPosition", false); set => Write("exactPosition", value); }
 
 	/// <summary>The kinds of places a search for a journey endpoint may return.</summary>
 	public PlaceKinds SearchKinds =>
@@ -283,11 +235,7 @@ public sealed class AppSettings
 	}
 
 	/// <summary>The app opens as if the passenger had tapped the start already: start filled, destination search ready.</summary>
-	public bool StartInput
-	{
-		get => Read("startInput", false);
-		set => Write("startInput", value);
-	}
+	public bool StartInput { get => Read("startInput", false); set => Write("startInput", value); }
 
 	/// <summary>What the start of the input mode is: the device position or a chosen place.</summary>
 	public StartFromKind StartFrom
@@ -306,25 +254,13 @@ public sealed class AppSettings
 	// ----- Journey display -----
 
 	/// <summary>Occupancy dots on stops and rides.</summary>
-	public bool ShowOccupancy
-	{
-		get => Read("showOccupancy", true);
-		set => Write("showOccupancy", value);
-	}
+	public bool ShowOccupancy { get => Read("showOccupancy", true); set => Write("showOccupancy", value); }
 
 	/// <summary>Steig/Gleis lines on stops and interchanges.</summary>
-	public bool ShowPlatforms
-	{
-		get => Read("showPlatforms", true);
-		set => Write("showPlatforms", value);
-	}
+	public bool ShowPlatforms { get => Read("showPlatforms", true); set => Write("showPlatforms", value); }
 
 	/// <summary>Open the intermediate stops of every ride when a journey is shown.</summary>
-	public bool ExpandStops
-	{
-		get => Read("expandStops", false);
-		set => Write("expandStops", value);
-	}
+	public bool ExpandStops { get => Read("expandStops", false); set => Write("expandStops", value); }
 
 	/// <summary>
 	/// Shows the developer options (expert view, log file). Everything diagnostic is hidden and inactive
@@ -381,46 +317,26 @@ public sealed class AppSettings
 	}
 
 	/// <summary>Show the provider's tariff zones on the map. Provider-scoped: only a provider that publishes zone outlines has them.</summary>
-	public bool MapZones
-	{
-		get => Read(Scoped("mapZones"), true);
-		set => Write(Scoped("mapZones"), value);
-	}
+	public bool MapZones { get => Read(Scoped("mapZones"), true); set => Write(Scoped("mapZones"), value); }
 
 	/// <summary>Show park &amp; ride sites with their free spaces on the map. City data: the pref is
 	/// global, not provider-scoped (both shipped providers cover the same region).
 	/// </summary>
-	public bool MapParking
-	{
-		get => Read("mapParking", false);
-		set => Write("mapParking", value);
-	}
+	public bool MapParking { get => Read("mapParking", false); set => Write("mapParking", value); }
 
 	/// <summary>Show shared-bike stations with their live counts on the map. City data like park &amp; ride:
 	/// global, not provider-scoped.</summary>
-	public bool MapBikes
-	{
-		get => Read("mapBikes", false);
-		set => Write("mapBikes", value);
-	}
+	public bool MapBikes { get => Read("mapBikes", false); set => Write("mapBikes", value); }
 
 	/// <summary>Show the vehicles around on the map, live from the shared TLMS stream. City data like the
 	/// other layers: global, not provider-scoped.</summary>
-	public bool MapVehicles
-	{
-		get => Read("mapVehicles", false);
-		set => Write("mapVehicles", value);
-	}
+	public bool MapVehicles { get => Read("mapVehicles", false); set => Write("mapVehicles", value); }
 
 	/// <summary>The library that draws the map: "carto" (vector, needs a key) or "leaflet" (raster tiles, no key).</summary>
 	public MapEngine MapEngine
 	{
 		get => MapAvailability.Engine;
-		set
-		{
-			MapAvailability.SetEngine(value);
-			Changed?.Invoke(this, nameof(MapEngine));
-		}
+		set { MapAvailability.SetEngine(value); Changed?.Invoke(this, nameof(MapEngine)); }
 	}
 
 	/// <summary>Download the offline city map only on an unmetered connection (Wi-Fi or cable; on by default).</summary>

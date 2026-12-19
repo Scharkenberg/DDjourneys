@@ -127,11 +127,7 @@ public sealed partial class ResultsViewModel :
 		private set => SetProperty(ref field, value);
 	} = string.Empty;
 
-	public string? FromPlace
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	}
+	public string? FromPlace { get; private set => SetProperty(ref field, value); }
 
 	public string ToName
 	{
@@ -139,11 +135,7 @@ public sealed partial class ResultsViewModel :
 		private set => SetProperty(ref field, value);
 	} = string.Empty;
 
-	public string? ToPlace
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	}
+	public string? ToPlace { get; private set => SetProperty(ref field, value); }
 
 	public string WhenText
 	{
@@ -154,17 +146,10 @@ public sealed partial class ResultsViewModel :
 	public string StatusText
 	{
 		get;
-		private set
-		{
-			SetProperty(ref field, value);
-		}
+		private set { SetProperty(ref field, value); }
 	} = string.Empty;
 
-	public bool IsRefreshing
-	{
-		get;
-		set => SetProperty(ref field, value);
-	}
+	public bool IsRefreshing { get; set => SetProperty(ref field, value); }
 
 	public bool IsLoading
 	{
@@ -196,11 +181,7 @@ public sealed partial class ResultsViewModel :
 		}
 	}
 
-	public bool HasError
-	{
-		get;
-		private set => SetProperty(ref field, value);
-	}
+	public bool HasError { get; private set => SetProperty(ref field, value); }
 
 	public bool ShowStatus => Items.Count == 0;
 

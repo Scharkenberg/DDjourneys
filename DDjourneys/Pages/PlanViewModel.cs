@@ -415,12 +415,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	public bool HasRecentRoutes => _store.RecentRoutes.Count > 0;
 
 	/// <summary>True while the list is cut short; the toggle then offers the rest.</summary>
-	public bool CanExpandRoutes
-	{
-		get;
-
-		private set => SetProperty(ref field, value);
-	}
+	public bool CanExpandRoutes { get; private set => SetProperty(ref field, value); }
 
 	public bool ShowAllRoutes
 	{
