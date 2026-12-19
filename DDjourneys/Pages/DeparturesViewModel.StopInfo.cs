@@ -229,8 +229,7 @@ public sealed partial class DeparturesViewModel
 			}
 
 			_linesLoaded = true;
-			OnPropertyChanged(nameof(HasLines));
-			OnPropertyChanged(nameof(LinesSummary));
+			Notify(nameof(HasLines), nameof(LinesSummary));
 			RebuildLineChips();
 		}
 		catch (OperationCanceledException)

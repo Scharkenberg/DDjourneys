@@ -596,9 +596,7 @@ public sealed partial class ResultsViewModel :
 
 	private void RefreshContinuationState()
 	{
-		OnPropertyChanged(nameof(CanGoPrevious));
-
-		OnPropertyChanged(nameof(CanGoNext));
+		Notify(nameof(CanGoPrevious), nameof(CanGoNext));
 
 		PreviousCommand.RaiseCanExecuteChanged();
 

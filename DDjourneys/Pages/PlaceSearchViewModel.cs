@@ -633,7 +633,6 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 
 	private void RefreshState()
 	{
-		OnPropertyChanged(nameof(HasResults));
-		OnPropertyChanged(nameof(ShowRecents));
+		Notify(nameof(HasResults), nameof(ShowRecents));
 	}
 }

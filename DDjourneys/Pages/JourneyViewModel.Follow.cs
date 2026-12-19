@@ -39,11 +39,8 @@ public sealed partial class JourneyViewModel
 	{
 		_followed = _journey is null ? null : _tracker.Find(_journey);
 
-		OnPropertyChanged(nameof(IsFollowed));
-		OnPropertyChanged(nameof(IsPaused));
-		OnPropertyChanged(nameof(CanPause));
-		OnPropertyChanged(nameof(CanFollow));
-		OnPropertyChanged(nameof(ShowTrackingProblem));
+		Notify(nameof(IsFollowed), nameof(IsPaused), nameof(CanPause), nameof(CanFollow),
+			nameof(ShowTrackingProblem));
 
 		RefreshActions();
 

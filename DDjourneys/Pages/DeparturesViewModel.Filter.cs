@@ -97,8 +97,7 @@ public sealed partial class DeparturesViewModel
 		// A line without a chip (changed stop, switched provider) must not go on filtering silently.
 		_selectedLines.IntersectWith((List<string>)[.. chips.Select(chip => chip.Key)]);
 
-		OnPropertyChanged(nameof(ShowLineFilter));
-		OnPropertyChanged(nameof(HasLineSelection));
+		Notify(nameof(ShowLineFilter), nameof(HasLineSelection));
 		ApplyLineFilter();
 	}
 

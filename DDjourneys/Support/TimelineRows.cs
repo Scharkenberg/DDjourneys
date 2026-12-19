@@ -183,9 +183,7 @@ public sealed partial class LegRow : TimelineRow
 		{
 			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(nameof(StopsText));
-
-				OnPropertyChanged(nameof(ChevronRotation));
+				Notify(nameof(StopsText), nameof(ChevronRotation));
 			}
 		}
 	}

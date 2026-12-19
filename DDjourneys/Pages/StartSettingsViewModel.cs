@@ -75,15 +75,9 @@ public sealed partial class StartSettingsViewModel : DisposableViewModel
 
 	public void Refresh()
 	{
-		OnPropertyChanged(nameof(StartOnPlanner));
-		OnPropertyChanged(nameof(StartOnMap));
-		OnPropertyChanged(nameof(InputMode));
-		OnPropertyChanged(nameof(UseLocation));
-		OnPropertyChanged(nameof(UsePlace));
-		OnPropertyChanged(nameof(PlaceName));
-		OnPropertyChanged(nameof(PlaceDetail));
-		OnPropertyChanged(nameof(HasPlaceDetail));
-		OnPropertyChanged(nameof(HasPlace));
+		Notify(nameof(StartOnPlanner), nameof(StartOnMap), nameof(InputMode), nameof(UseLocation),
+			nameof(UsePlace), nameof(PlaceName), nameof(PlaceDetail), nameof(HasPlaceDetail),
+			nameof(HasPlace));
 	}
 
 	private void SelectScreen(StartScreen screen)

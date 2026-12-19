@@ -27,4 +27,13 @@ public abstract class ObservableObject : INotifyPropertyChanged
 
 	protected void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
 		PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+
+	/// <summary>Raises the change of several properties, in order.</summary>
+	protected void Notify(params ReadOnlySpan<string> propertyNames)
+	{
+		foreach (string name in propertyNames)
+		{
+			OnPropertyChanged(name);
+		}
+	}
 }

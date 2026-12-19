@@ -88,8 +88,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 				? MapEngine.Leaflet
 				: MapEngine.Carto;
 
-		OnPropertyChanged(nameof(MapEngineIsCarto));
-		OnPropertyChanged(nameof(MapEngineIsLeaflet));
+		Notify(nameof(MapEngineIsCarto), nameof(MapEngineIsLeaflet));
 	}
 
 	public string MapKeyStatus
@@ -108,8 +107,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	{
 		_settings.MapApiKey = _mapKeyDraft.Trim();
 
-		OnPropertyChanged(nameof(MapKeyChanged));
-		OnPropertyChanged(nameof(MapKeyStatus));
+		Notify(nameof(MapKeyChanged), nameof(MapKeyStatus));
 		SaveMapKeyCommand.ChangeCanExecute();
 	}
 
@@ -265,10 +263,8 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	private void OnMapAvailabilityChanged(object? sender, EventArgs e) =>
 		OnUi(() =>
 		{
-			OnPropertyChanged(nameof(MapKeyStatus));
-			OnPropertyChanged(nameof(MapKeyChanged));
-			OnPropertyChanged(nameof(MapEngineIsCarto));
-			OnPropertyChanged(nameof(MapEngineIsLeaflet));
+			Notify(nameof(MapKeyStatus), nameof(MapKeyChanged), nameof(MapEngineIsCarto),
+				nameof(MapEngineIsLeaflet));
 		});
 
 	public AsyncCommand OpenAppearanceCommand { get; }
@@ -313,9 +309,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 	public void RefreshProvider()
 	{
-		OnPropertyChanged(nameof(ProviderText));
-		OnPropertyChanged(nameof(ShowDisruptions));
-		OnPropertyChanged(nameof(DisruptionsSummary));
+		Notify(nameof(ProviderText), nameof(ShowDisruptions), nameof(DisruptionsSummary));
 	}
 
 	/// <summary>Whether the selected provider names route changes (the disruptions entry of the More tab, B4).</summary>
@@ -479,9 +473,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		{
 			_settings.DeveloperOptions = value;
 			OnPropertyChanged();
-			OnPropertyChanged(nameof(Settings));
-			OnPropertyChanged(nameof(LogToFile));
-			OnPropertyChanged(nameof(HasLog));
+			Notify(nameof(Settings), nameof(LogToFile), nameof(HasLog));
 		}
 	}
 
@@ -518,8 +510,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	public void RefreshLog()
 	{
 		LogInfo = DescribeLog();
-		OnPropertyChanged(nameof(HasLog));
-		OnPropertyChanged(nameof(LogInfo));
+		Notify(nameof(HasLog), nameof(LogInfo));
 	}
 
 	private async Task ShareLogAsync()
@@ -671,14 +662,8 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	private void RefreshLocalizedProperties()
 	{
 		RefreshAppearance();
-		OnPropertyChanged(nameof(AvailableLanguages));
-		OnPropertyChanged(nameof(LanguageCode));
-		OnPropertyChanged(nameof(MaxResultsText));
-		OnPropertyChanged(nameof(TimeoutText));
-		OnPropertyChanged(nameof(SearchDelayText));
-		OnPropertyChanged(nameof(MinQueryLengthText));
-		OnPropertyChanged(nameof(Version));
-		OnPropertyChanged(nameof(DisruptionsSummary));
+		Notify(nameof(AvailableLanguages), nameof(LanguageCode), nameof(MaxResultsText), nameof(TimeoutText),
+			nameof(SearchDelayText), nameof(MinQueryLengthText), nameof(Version), nameof(DisruptionsSummary));
 	}
 
 	private void Reset()

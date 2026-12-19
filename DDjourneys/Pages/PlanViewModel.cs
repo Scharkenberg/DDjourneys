@@ -319,17 +319,8 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		{
 			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(nameof(FromText));
-
-				OnPropertyChanged(nameof(FromName));
-
-				OnPropertyChanged(nameof(FromPlace));
-
-				OnPropertyChanged(nameof(NoFrom));
-
-				OnPropertyChanged(nameof(StarOpacityFrom));
-
-				OnPropertyChanged(nameof(FromStar));
+				Notify(nameof(FromText), nameof(FromName), nameof(FromPlace), nameof(NoFrom),
+					nameof(StarOpacityFrom), nameof(FromStar));
 
 				OnRouteChanged();
 			}
@@ -345,11 +336,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		{
 			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(nameof(HasVia));
-				OnPropertyChanged(nameof(NoVia));
-				OnPropertyChanged(nameof(ShowAddVia));
-				OnPropertyChanged(nameof(ViaName));
-				OnPropertyChanged(nameof(ViaPlace));
+				Notify(nameof(HasVia), nameof(NoVia), nameof(ShowAddVia), nameof(ViaName), nameof(ViaPlace));
 			}
 		}
 	}
@@ -381,17 +368,8 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		{
 			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(nameof(ToText));
-
-				OnPropertyChanged(nameof(ToName));
-
-				OnPropertyChanged(nameof(ToPlace));
-
-				OnPropertyChanged(nameof(NoTo));
-
-				OnPropertyChanged(nameof(StarOpacityTo));
-
-				OnPropertyChanged(nameof(ToStar));
+				Notify(nameof(ToText), nameof(ToName), nameof(ToPlace), nameof(NoTo), nameof(StarOpacityTo),
+					nameof(ToStar));
 
 				OnRouteChanged();
 			}
@@ -503,9 +481,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 					IsNow = false;
 				}
 
-				OnPropertyChanged(nameof(WhenText));
-
-				OnPropertyChanged(nameof(IsDeparture));
+				Notify(nameof(WhenText), nameof(IsDeparture));
 			}
 		}
 	}
@@ -521,9 +497,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		{
 			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(nameof(IsNotNow));
-
-				OnPropertyChanged(nameof(WhenText));
+				Notify(nameof(IsNotNow), nameof(WhenText));
 			}
 		}
 	}
@@ -617,9 +591,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 					From = null;
 					To = null;
 					Via = null;
-					OnPropertyChanged(nameof(IsTrackingAvailable));
-					OnPropertyChanged(nameof(HasDepartures));
-					OnPropertyChanged(nameof(HasDisruptions));
+					Notify(nameof(IsTrackingAvailable), nameof(HasDepartures), nameof(HasDisruptions));
 				}
 
 				// The watched-lines banner follows the provider switch (B4).
@@ -788,11 +760,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			_when = new DateTime(value.Year, value.Month, value.Day, value.Hour, value.Minute, 0,
 				DateTimeKind.Unspecified);
 
-			OnPropertyChanged(nameof(Date));
-
-			OnPropertyChanged(nameof(Time));
-
-			OnPropertyChanged(nameof(WhenText));
+			Notify(nameof(Date), nameof(Time), nameof(WhenText));
 		}
 		finally
 		{
@@ -919,11 +887,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			ShowAllRoutes = false;
 		}
 
-		OnPropertyChanged(nameof(HasRecentRoutes));
-
-		OnPropertyChanged(nameof(HasRouteLines));
-
-		OnPropertyChanged(nameof(RoutesToggleText));
+		Notify(nameof(HasRecentRoutes), nameof(HasRouteLines), nameof(RoutesToggleText));
 	}
 
 	private async Task UseRouteAsync(RouteRow? row)
@@ -965,21 +929,8 @@ public sealed partial class PlanViewModel : DisposableViewModel
 					PlaceChips.Add(new PlaceChip(recent, false));
 				}
 
-				OnPropertyChanged(nameof(HasFavourites));
-
-				OnPropertyChanged(nameof(HasSavedRoutes));
-
-				OnPropertyChanged(nameof(HasHome));
-
-				OnPropertyChanged(nameof(HomeName));
-
-				OnPropertyChanged(nameof(HasRecents));
-
-				OnPropertyChanged(nameof(IsPlacesEmpty));
-
-				OnPropertyChanged(nameof(FromStar));
-
-				OnPropertyChanged(nameof(ToStar));
+				Notify(nameof(HasFavourites), nameof(HasSavedRoutes), nameof(HasHome), nameof(HomeName),
+					nameof(HasRecents), nameof(IsPlacesEmpty), nameof(FromStar), nameof(ToStar));
 			});
 	}
 
@@ -987,19 +938,8 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	{
 		UpdateWatchedBanner();
 
-		OnPropertyChanged(nameof(WatchedBannerText));
-
-		OnPropertyChanged(nameof(FromText));
-
-		OnPropertyChanged(nameof(FromName));
-
-		OnPropertyChanged(nameof(ToText));
-
-		OnPropertyChanged(nameof(ToName));
-
-		OnPropertyChanged(nameof(WhenText));
-
-		OnPropertyChanged(nameof(RoutesToggleText));
+		Notify(nameof(WatchedBannerText), nameof(FromText), nameof(FromName), nameof(ToText), nameof(ToName),
+			nameof(WhenText), nameof(RoutesToggleText));
 	}
 
 	private static bool SamePlace(Location a, Location b) =>

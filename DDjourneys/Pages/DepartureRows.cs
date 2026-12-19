@@ -216,8 +216,7 @@ public sealed partial class NearbyRow(NearbyStop nearby) : ObservableObject
 		{
 			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(nameof(HasPreview));
-				OnPropertyChanged(nameof(ShownPreview));
+				Notify(nameof(HasPreview), nameof(ShownPreview));
 			}
 		}
 	} = [];
@@ -273,8 +272,7 @@ public sealed partial class StopLineRow(StopLine line) : ObservableObject
 		{
 			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(nameof(WatchStar));
-				OnPropertyChanged(nameof(WatchDescription));
+				Notify(nameof(WatchStar), nameof(WatchDescription));
 			}
 		}
 	}

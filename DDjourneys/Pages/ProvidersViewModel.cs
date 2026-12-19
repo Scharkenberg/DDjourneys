@@ -52,8 +52,7 @@ public sealed partial class ProviderRow(ProviderInfo info, IReadOnlyList<string>
 		{
 			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(nameof(ChevronRotation));
-				OnPropertyChanged(nameof(ShownCapabilities));
+				Notify(nameof(ChevronRotation), nameof(ShownCapabilities));
 			}
 		}
 	}

@@ -409,9 +409,7 @@ public sealed partial class JourneyViewModel :
 		{
 			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(nameof(HasFares));
-
-				OnPropertyChanged(nameof(ShownFares));
+				Notify(nameof(HasFares), nameof(ShownFares));
 			}
 		}
 	} = [];
@@ -430,11 +428,7 @@ public sealed partial class JourneyViewModel :
 		{
 			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(nameof(FaresChevronRotation));
-
-				OnPropertyChanged(nameof(ShownFares));
-
-				OnPropertyChanged(nameof(FaresToggleDescription));
+				Notify(nameof(FaresChevronRotation), nameof(ShownFares), nameof(FaresToggleDescription));
 			}
 		}
 	}
@@ -503,9 +497,7 @@ public sealed partial class JourneyViewModel :
 		{
 			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(nameof(HasTicketAdviceComparison));
-
-				OnPropertyChanged(nameof(HasTicketAdvice));
+				Notify(nameof(HasTicketAdviceComparison), nameof(HasTicketAdvice));
 			}
 		}
 	}
@@ -521,9 +513,7 @@ public sealed partial class JourneyViewModel :
 		{
 			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(nameof(HasTicketAdviceCoverage));
-
-				OnPropertyChanged(nameof(HasTicketAdvice));
+				Notify(nameof(HasTicketAdviceCoverage), nameof(HasTicketAdvice));
 			}
 		}
 	}
@@ -539,9 +529,7 @@ public sealed partial class JourneyViewModel :
 		{
 			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(nameof(HasTicketAdviceAmortization));
-
-				OnPropertyChanged(nameof(HasTicketAdvice));
+				Notify(nameof(HasTicketAdviceAmortization), nameof(HasTicketAdvice));
 			}
 		}
 	}
@@ -923,10 +911,7 @@ public sealed partial class JourneyViewModel :
 			_journey = journey;
 			UpdateFollowState();
 
-			OnPropertyChanged(nameof(IsHandOffAvailable));
-
-			OnPropertyChanged(nameof(HasLegAlternatives));
-			OnPropertyChanged(nameof(HasDocument));
+			Notify(nameof(IsHandOffAvailable), nameof(HasLegAlternatives), nameof(HasDocument));
 
 			RefreshActions();
 

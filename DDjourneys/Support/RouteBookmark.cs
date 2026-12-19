@@ -55,9 +55,7 @@ public sealed partial class RouteBookmark : ObservableObject
 	/// <summary>Call when start or destination changed.</summary>
 	public void Refresh()
 	{
-		OnPropertyChanged(nameof(IsSaved));
-		OnPropertyChanged(nameof(Glyph));
-		OnPropertyChanged(nameof(Description));
+		Notify(nameof(IsSaved), nameof(Glyph), nameof(Description));
 	}
 
 	// Method handlers (not lambdas): both events hold their subscribers weakly.

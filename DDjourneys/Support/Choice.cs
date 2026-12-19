@@ -112,9 +112,6 @@ public sealed partial class ToggleOption(Func<string> title, Func<string?>? desc
 
 	public void Refresh()
 	{
-		OnPropertyChanged(nameof(Title));
-		OnPropertyChanged(nameof(Description));
-		OnPropertyChanged(nameof(HasDescription));
-		OnPropertyChanged(nameof(IsOn));
+		Notify(nameof(Title), nameof(Description), nameof(HasDescription), nameof(IsOn));
 	}
 }

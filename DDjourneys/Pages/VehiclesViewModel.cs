@@ -228,9 +228,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 					_target = null;
 					_slots.Clear();
 					ShowMyPosition = false;
-					OnPropertyChanged(nameof(IsTracking));
-					OnPropertyChanged(nameof(IsNotTracking));
-					OnPropertyChanged(nameof(IsIdle));
+					Notify(nameof(IsTracking), nameof(IsNotTracking), nameof(IsIdle));
 
 					await StartAsync();
 				});
@@ -238,8 +236,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 		Rows.CollectionChanged +=
 			(_, _) =>
 			{
-				OnPropertyChanged(nameof(CountText));
-				OnPropertyChanged(nameof(HasRows));
+				Notify(nameof(CountText), nameof(HasRows));
 			};
 	}
 
@@ -375,11 +372,9 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 			_target = targets[0];
 			LineFilter = string.Join(", ", targets.Select(item => item.Line).Distinct());
 
-			OnPropertyChanged(nameof(LineFilter));
-			OnPropertyChanged(nameof(IsTracking));
+			Notify(nameof(LineFilter), nameof(IsTracking));
 					OnPropertyChanged(nameof(IsNotTracking));
-			OnPropertyChanged(nameof(TrackText));
-			OnPropertyChanged(nameof(IsIdle));
+			Notify(nameof(TrackText), nameof(IsIdle));
 
 			_ = StartAsync();
 
@@ -891,10 +886,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 
 			// The followed run went with the provider: the page says so (it may be alive on another tab).
 			ShowMyPosition = false;
-			OnPropertyChanged(nameof(IsTracking));
-			OnPropertyChanged(nameof(IsNotTracking));
-			OnPropertyChanged(nameof(TrackText));
-			OnPropertyChanged(nameof(IsIdle));
+			Notify(nameof(IsTracking), nameof(IsNotTracking), nameof(TrackText), nameof(IsIdle));
 		});
 
 	/// <summary>Where the one shared stream stands, as the page says it (connecting, delivering, broken).</summary>

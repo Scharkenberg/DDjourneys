@@ -151,8 +151,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 		{
 			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(nameof(WatchStar));
-				OnPropertyChanged(nameof(WatchDescription));
+				Notify(nameof(WatchStar), nameof(WatchDescription));
 			}
 		}
 	}
@@ -524,8 +523,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 
 			UpdateStayHint();
 
-			OnPropertyChanged(nameof(CanShowMap));
-			OnPropertyChanged(nameof(CanShowLineMap));
+			Notify(nameof(CanShowMap), nameof(CanShowLineMap));
 		}
 		catch (OperationCanceledException)
 		{

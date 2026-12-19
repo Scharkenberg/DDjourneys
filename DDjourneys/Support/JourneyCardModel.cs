@@ -66,12 +66,8 @@ public sealed partial class JourneyCardModel : ObservableObject
 			field = value;
 
 			OnPropertyChanged();
-			OnPropertyChanged(nameof(Detailed));
-			OnPropertyChanged(nameof(ShownChips));
-			OnPropertyChanged(nameof(HasBlockRow));
-			OnPropertyChanged(nameof(HasStatusRow));
-			OnPropertyChanged(nameof(HasLegsRow));
-			OnPropertyChanged(nameof(HasSimpleState));
+			Notify(nameof(Detailed), nameof(ShownChips), nameof(HasBlockRow), nameof(HasStatusRow),
+				nameof(HasLegsRow), nameof(HasSimpleState));
 		}
 	} = SimpleMode.Current.IsOn;
 
@@ -331,19 +327,9 @@ public sealed partial class JourneyCardModel : ObservableObject
 				? string.Format(CultureInfo.CurrentCulture, strings.AccessibilityNotices, NoticesText)
 				: string.Empty);
 
-		OnPropertyChanged(nameof(BlockText));
-		OnPropertyChanged(nameof(HasBlockRow));
-		OnPropertyChanged(nameof(TransfersText));
-		OnPropertyChanged(nameof(ShownChips));
-		OnPropertyChanged(nameof(NoticesText));
-		OnPropertyChanged(nameof(HasNotices));
-		OnPropertyChanged(nameof(HasStatusRow));
-		OnPropertyChanged(nameof(AccessibilityText));
-		OnPropertyChanged(nameof(NextStepText));
-		OnPropertyChanged(nameof(HasNextStep));
-		OnPropertyChanged(nameof(NextStepChip));
-		OnPropertyChanged(nameof(HasNextStepChip));
-		OnPropertyChanged(nameof(ArriveText));
-		OnPropertyChanged(nameof(FactsText));
+		Notify(nameof(BlockText), nameof(HasBlockRow), nameof(TransfersText), nameof(ShownChips),
+			nameof(NoticesText), nameof(HasNotices), nameof(HasStatusRow), nameof(AccessibilityText),
+			nameof(NextStepText), nameof(HasNextStep), nameof(NextStepChip), nameof(HasNextStepChip),
+			nameof(ArriveText), nameof(FactsText));
 	}
 }

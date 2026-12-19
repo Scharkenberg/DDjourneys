@@ -205,8 +205,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 		{
 			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(nameof(HasYourLines));
-				OnPropertyChanged(nameof(HasYourLinesMessage));
+				Notify(nameof(HasYourLines), nameof(HasYourLinesMessage));
 			}
 		}
 	} = [];

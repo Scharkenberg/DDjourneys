@@ -165,11 +165,8 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 	private void OnProviderChanged(object? sender, string providerId) =>
 		OnUi(() =>
 		{
-			OnPropertyChanged(nameof(ShowWalkToStops));
-			OnPropertyChanged(nameof(ShowPassenger));
-			OnPropertyChanged(nameof(ShowTickets));
-			OnPropertyChanged(nameof(ShowOptimisation));
-			OnPropertyChanged(nameof(ShowExtraCharge));
+			Notify(nameof(ShowWalkToStops), nameof(ShowPassenger), nameof(ShowTickets),
+				nameof(ShowOptimisation), nameof(ShowExtraCharge));
 			RefreshAll();
 		});
 
@@ -283,11 +280,7 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 			group.Refresh();
 		}
 
-		OnPropertyChanged(nameof(FootpathMinutes));
-		OnPropertyChanged(nameof(FootpathText));
-		OnPropertyChanged(nameof(BikeFeeder));
-		OnPropertyChanged(nameof(ShowBikeRadius));
-		OnPropertyChanged(nameof(BikeRadiusKm));
-		OnPropertyChanged(nameof(BikeRadiusText));
+		Notify(nameof(FootpathMinutes), nameof(FootpathText), nameof(BikeFeeder), nameof(ShowBikeRadius),
+			nameof(BikeRadiusKm), nameof(BikeRadiusText));
 	}
 }

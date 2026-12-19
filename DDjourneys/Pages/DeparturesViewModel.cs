@@ -222,12 +222,8 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		{
 			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(nameof(StopName));
-				OnPropertyChanged(nameof(StopPlace));
-				OnPropertyChanged(nameof(HasStop));
-				OnPropertyChanged(nameof(NoStop));
-				OnPropertyChanged(nameof(ShowQuickPicks));
-				OnPropertyChanged(nameof(ShowLineFilter));
+				Notify(nameof(StopName), nameof(StopPlace), nameof(HasStop), nameof(NoStop),
+					nameof(ShowQuickPicks), nameof(ShowLineFilter));
 			}
 		}
 	}
@@ -507,11 +503,8 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 			ZoneText = null;
 			Message = string.Empty;
 
-			OnPropertyChanged(nameof(HasLines));
-			OnPropertyChanged(nameof(LinesSummary));
-			OnPropertyChanged(nameof(ServicePointsSummary));
-			OnPropertyChanged(nameof(HasLineSelection));
-			OnPropertyChanged(nameof(ShowLineFilter));
+			Notify(nameof(HasLines), nameof(LinesSummary), nameof(ServicePointsSummary),
+				nameof(HasLineSelection), nameof(ShowLineFilter));
 
 			RefreshQuickPicks();
 		});
@@ -541,8 +534,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		_selectedLines.Clear();
 		ShowCancelled = false;
 		LineChips.Clear();
-		OnPropertyChanged(nameof(HasLineSelection));
-		OnPropertyChanged(nameof(ShowLineFilter));
+		Notify(nameof(HasLineSelection), nameof(ShowLineFilter));
 		Accessibility.Clear();
 		AccessibilityMessage = string.Empty;
 		_accessibilityFor = null;
@@ -551,9 +543,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		_servicePointsLoaded = false;
 		ZoneText = null;
 		Message = string.Empty;
-		OnPropertyChanged(nameof(HasLines));
-		OnPropertyChanged(nameof(LinesSummary));
-		OnPropertyChanged(nameof(ServicePointsSummary));
+		Notify(nameof(HasLines), nameof(LinesSummary), nameof(ServicePointsSummary));
 
 		_ = RefreshAsync();
 		_ = LoadStopInfoAsync(stop);
@@ -839,8 +829,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 				Nearby.Add(new NearbyRow(stop) { Owner = this });
 			}
 
-			OnPropertyChanged(nameof(HasNearby));
-			OnPropertyChanged(nameof(ShowHint));
+			Notify(nameof(HasNearby), nameof(ShowHint));
 
 			if (found.Count == 0)
 			{
@@ -910,8 +899,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	private void WhenChanged()
 	{
 		IsNow = false;
-		OnPropertyChanged(nameof(Date));
-		OnPropertyChanged(nameof(Time));
+		Notify(nameof(Date), nameof(Time));
 		_ = RefreshAsync();
 	}
 
@@ -922,8 +910,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		try
 		{
 			_when = value;
-			OnPropertyChanged(nameof(Date));
-			OnPropertyChanged(nameof(Time));
+			Notify(nameof(Date), nameof(Time));
 		}
 		finally
 		{
@@ -979,16 +966,13 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 			QuickPicks.Add(place);
 		}
 
-		OnPropertyChanged(nameof(HasQuickPicks));
-		OnPropertyChanged(nameof(ShowQuickPicks));
+		Notify(nameof(HasQuickPicks), nameof(ShowQuickPicks));
 	}
 
 	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) =>
 		OnUi(() =>
 		{
-			OnPropertyChanged(nameof(StopName));
-			OnPropertyChanged(nameof(LinesSummary));
-			OnPropertyChanged(nameof(ServicePointsSummary));
+			Notify(nameof(StopName), nameof(LinesSummary), nameof(ServicePointsSummary));
 
 			// Kept rows hold words and colours of when they were built: rebuild them all.
 			Rows.Clear();
