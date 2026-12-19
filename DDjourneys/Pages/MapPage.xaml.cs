@@ -917,11 +917,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 		await OfferRentalAsync(
 			$"{station.Operator} · {station.Name}{Environment.NewLine}{string.Join(" · ", parts)}",
-			station.Lat,
-			station.Lon,
-			station.Operator,
-			station.AppUri,
-			station.AppPackage,
+			station.Lat, station.Lon, station.Operator, station.AppUri, station.AppPackage,
 			station.WebUri ?? station.Website);
 	}
 

@@ -34,11 +34,9 @@ public sealed class VvoApiClient(ApiClient apiClient)
 	/// Finds the stops around a GK4 point (PointFinder "coord:" query; stops assigned to the point come first).
 	/// </summary>
 	public Task<VvoPointResponse?> FindPointsByCoordinatesAsync(double easting, double northing,
-		TimeSpan? timeout = null, CancellationToken cancellationToken = default) =>
-		QueryPointsAsync(
+		TimeSpan? timeout = null, CancellationToken cancellationToken = default) => QueryPointsAsync(
 			FormattableString.Invariant($"coord:{Math.Round(easting):F0}:{Math.Round(northing):F0}"),
-			new VvoPointFinderOptions { Limit = 10, StopsOnly = false, AssignedStops = true },
-			timeout,
+			new VvoPointFinderOptions { Limit = 10, StopsOnly = false, AssignedStops = true }, timeout,
 			cancellationToken);
 
 	private async Task<VvoPointResponse?> QueryPointsAsync(string query, VvoPointFinderOptions options,

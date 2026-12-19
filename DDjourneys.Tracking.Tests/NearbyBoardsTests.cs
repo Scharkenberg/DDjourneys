@@ -48,9 +48,7 @@ public class NearbyBoardsTests
 	public void A_line_filter_keeps_only_its_lines_still_cut_to_the_rows_kept()
 	{
 		IReadOnlyList<Departure> kept = NearbyBoards.Keep(
-			[Dep("11", 0), Dep("66", 5), Dep("11", 9), Dep("66", 12)],
-			keep: 2,
-			lines: ["66"]);
+			[Dep("11", 0), Dep("66", 5), Dep("11", 9), Dep("66", 12)], keep: 2, lines: ["66"]);
 
 		Assert.Equal(["66-5", "66-12"], [.. kept.Select(departure => departure.Id)]);
 	}

@@ -292,10 +292,8 @@ public static class BikeFeeder
 	}
 
 	private static async Task<(NearbyStop Stop, BikeRoute? Route)> AskAsync(
-		Func<double, double, double, double, CancellationToken, Task<BikeRoute?>> route,
-		Location from,
-		NearbyStop stop,
-		CancellationToken cancellationToken)
+		Func<double, double, double, double, CancellationToken, Task<BikeRoute?>> route, Location from,
+		NearbyStop stop, CancellationToken cancellationToken)
 	{
 		try
 		{

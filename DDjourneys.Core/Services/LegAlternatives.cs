@@ -67,12 +67,8 @@ public static class LegAlternatives
 	/// when the rest of the journey cannot be fitted to it.
 	/// </summary>
 	public static async Task<Journey?> ComposeAsync(
-		Func<JourneyQuery, CancellationToken, Task<JourneyResult>> search,
-		JourneyQuery query,
-		Journey journey,
-		int index,
-		bool previous,
-		CancellationToken cancellationToken = default)
+		Func<JourneyQuery, CancellationToken, Task<JourneyResult>> search, JourneyQuery query,
+		Journey journey, int index, bool previous, CancellationToken cancellationToken = default)
 	{
 		if (index < 0
 			|| index >= journey.Legs.Count
@@ -161,12 +157,8 @@ public static class LegAlternatives
 	}
 
 	private static async Task<JourneyLeg?> FindRideAsync(
-		Func<JourneyQuery, CancellationToken, Task<JourneyResult>> search,
-		JourneyQuery query,
-		JourneyLeg ride,
-		DateTimeOffset departure,
-		DateTimeOffset arrival,
-		bool previous,
+		Func<JourneyQuery, CancellationToken, Task<JourneyResult>> search, JourneyQuery query,
+		JourneyLeg ride, DateTimeOffset departure, DateTimeOffset arrival, bool previous,
 		CancellationToken cancellationToken)
 	{
 		// Direct connections only, between exactly these two stops.
@@ -270,13 +262,8 @@ public static class LegAlternatives
 	/// returns the best connection as a run, or null when there is none.
 	/// </summary>
 	private static async Task<JourneySegment> PlanAsync(
-		Func<JourneyQuery, CancellationToken, Task<JourneyResult>> search,
-		JourneyQuery query,
-		Location from,
-		Location to,
-		JourneySearchMode mode,
-		DateTimeOffset at,
-		CancellationToken cancellationToken)
+		Func<JourneyQuery, CancellationToken, Task<JourneyResult>> search, JourneyQuery query, Location from,
+		Location to, JourneySearchMode mode, DateTimeOffset at, CancellationToken cancellationToken)
 	{
 		var sub = new JourneyQuery
 		{

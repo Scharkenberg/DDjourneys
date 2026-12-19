@@ -167,12 +167,8 @@ public static class ViaRouting
 	}
 
 	private static async Task<Journey?> JoinAsync(
-		Func<JourneyQuery, CancellationToken, Task<JourneyResult>> search,
-		JourneyQuery query,
-		Location via,
-		Journey anchor,
-		bool arrival,
-		CancellationToken cancellationToken)
+		Func<JourneyQuery, CancellationToken, Task<JourneyResult>> search, JourneyQuery query, Location via,
+		Journey anchor, bool arrival, CancellationToken cancellationToken)
 	{
 		if (arrival)
 		{

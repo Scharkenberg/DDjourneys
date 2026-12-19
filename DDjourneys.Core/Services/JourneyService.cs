@@ -117,13 +117,9 @@ public sealed class JourneyService
 			if (result.Outcome == JourneyOutcome.Found)
 			{
 				// Exactly the requested number when the timetable allows: top up or cut.
-				IReadOnlyList<Journey> window =
-					await JourneyWindow.FillAsync(
-						(next, token) => SearchWithFeederAsync(provider, next, token),
-						query,
-						result.Journeys,
-						query.MaxResults,
-						cancellationToken).ConfigureAwait(false);
+				IReadOnlyList<Journey> window = await JourneyWindow.FillAsync(
+					(next, token) => SearchWithFeederAsync(provider, next, token), query, result.Journeys,
+					query.MaxResults, cancellationToken).ConfigureAwait(false);
 
 				return JourneyResult.Success(window);
 			}
@@ -187,14 +183,10 @@ public sealed class JourneyService
 
 					if (fresh.Count > 0)
 					{
-						PageResult more =
-							await JourneyWindow.PageAsync(
-								(next, token) => SearchWithFeederAsync(provider, next, token),
-								query,
-								[.. shown, .. fresh],
-								previous,
-								count - fresh.Count,
-								cancellationToken).ConfigureAwait(false);
+						PageResult more = await JourneyWindow.PageAsync(
+							(next, token) => SearchWithFeederAsync(provider, next, token), query,
+							[.. shown, .. fresh], previous, count - fresh.Count,
+							cancellationToken).ConfigureAwait(false);
 
 						return JourneyResult.Success(
 							JourneyWindow.Nearest([.. fresh, .. more.Journeys], query.SearchMode, previous, count));

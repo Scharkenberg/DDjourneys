@@ -526,11 +526,9 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 
 		try
 		{
-			IReadOnlyList<LineCourse> courses =
-				await _lineCourses.BothDirectionsAsync(
-					new TransitLine { Name = row.Line.Name, Mode = row.Line.Mode },
-					row.Line.SeenAt,
-					_settings.TimeoutSeconds);
+			IReadOnlyList<LineCourse> courses = await _lineCourses.BothDirectionsAsync(
+				new TransitLine { Name = row.Line.Name, Mode = row.Line.Mode }, row.Line.SeenAt,
+				_settings.TimeoutSeconds);
 
 			if (courses.Count == 0)
 			{

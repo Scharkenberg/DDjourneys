@@ -86,10 +86,8 @@ public sealed class DeviceLocator
 		}
 		else
 		{
-			fix =
-				await Geolocation.Default.GetLocationAsync(
-					new GeolocationRequest(GeolocationAccuracy.Medium, Timeout),
-					cancellationToken);
+			fix = await Geolocation.Default.GetLocationAsync(
+				new GeolocationRequest(GeolocationAccuracy.Medium, Timeout), cancellationToken);
 		}
 
 		if (fix is null)

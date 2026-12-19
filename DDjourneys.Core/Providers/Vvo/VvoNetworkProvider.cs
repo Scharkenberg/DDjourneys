@@ -194,12 +194,9 @@ public sealed class VvoNetworkProvider :
 			return same;
 		}
 
-		VvoRunResponse? response =
-			await _apiClient.GetDepartureRunAsync(
-				_apiClient.BuildRunAttempts(departure.Id, departure.StopId, departure.IsArrival, token),
-				Matches,
-				Timeout(timeoutSeconds),
-				cancellationToken).ConfigureAwait(false);
+		VvoRunResponse? response = await _apiClient.GetDepartureRunAsync(
+			_apiClient.BuildRunAttempts(departure.Id, departure.StopId, departure.IsArrival, token), Matches,
+			Timeout(timeoutSeconds), cancellationToken).ConfigureAwait(false);
 
 		return response;
 	}

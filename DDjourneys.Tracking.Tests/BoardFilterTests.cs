@@ -35,9 +35,7 @@ public class BoardFilterTests
 	public void By_default_cancelled_rows_are_hidden()
 	{
 		IReadOnlyList<Departure> shown = BoardFilter.Apply(
-			[Dep("11", 0), Dep("66", 5, cancelled: true), Dep("8", 9)],
-			null,
-			showCancelled: false);
+			[Dep("11", 0), Dep("66", 5, cancelled: true), Dep("8", 9)], null, showCancelled: false);
 
 		Assert.Equal(["11-0", "8-9"], [.. shown.Select(departure => departure.Id)]);
 	}
@@ -46,9 +44,7 @@ public class BoardFilterTests
 	public void Several_lines_can_be_picked_at_once()
 	{
 		IReadOnlyList<Departure> shown = BoardFilter.Apply(
-			[Dep("11", 0), Dep("66", 5), Dep("8", 9), Dep("61", 12)],
-			["11", "61"],
-			showCancelled: false);
+			[Dep("11", 0), Dep("66", 5), Dep("8", 9), Dep("61", 12)], ["11", "61"], showCancelled: false);
 
 		Assert.Equal(["11-0", "61-12"], [.. shown.Select(departure => departure.Id)]);
 	}

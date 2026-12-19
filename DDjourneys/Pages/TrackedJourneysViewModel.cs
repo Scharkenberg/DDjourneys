@@ -1019,26 +1019,20 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			ToggleExpandedCommand = new Command(() => ToggleExpanded(journey)),
 			PauseResumeCommand = new AsyncCommand(() => PauseResumeAsync(journey), null, ShowError),
 			StopCommand = new AsyncCommand(() => StopAsync(journey), null, ShowError),
-			ToggleStartAlertCommand =
-				new AsyncCommand(
-					() => ChangeOptionsAsync(journey, o => o with { StartAlert = !o.StartAlert }),
-					null,
-					ShowError),
+			ToggleStartAlertCommand = new AsyncCommand(
+				() => ChangeOptionsAsync(journey, o => o with { StartAlert = !o.StartAlert }), null,
+				ShowError),
 			CycleLeadCommand =
 				new AsyncCommand(
 					() => ChangeOptionsAsync(journey, o => o with { StartLeadMinutes = NextLead(o.StartLeadMinutes) }),
 					null,
 					ShowError),
-			ToggleChangeAlertCommand =
-				new AsyncCommand(
-					() => ChangeOptionsAsync(journey, o => o with { ChangeAlert = !o.ChangeAlert }),
-					null,
-					ShowError),
-			ToggleProblemAlertCommand =
-				new AsyncCommand(
-					() => ChangeOptionsAsync(journey, o => o with { ProblemAlert = !o.ProblemAlert }),
-					null,
-					ShowError)
+			ToggleChangeAlertCommand = new AsyncCommand(
+				() => ChangeOptionsAsync(journey, o => o with { ChangeAlert = !o.ChangeAlert }), null,
+				ShowError),
+			ToggleProblemAlertCommand = new AsyncCommand(
+				() => ChangeOptionsAsync(journey, o => o with { ProblemAlert = !o.ProblemAlert }), null,
+				ShowError)
 		};
 	}
 

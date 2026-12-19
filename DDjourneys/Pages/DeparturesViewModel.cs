@@ -459,11 +459,9 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 					Longitude = stop.Longitude
 				};
 
-			IReadOnlyList<LineCourse> courses =
-				await _lineCourses.BothDirectionsAsync(
-					new TransitLine { Name = row.Line.Name, Mode = row.Line.Mode },
-					station,
-					_settings.TimeoutSeconds);
+			IReadOnlyList<LineCourse> courses = await _lineCourses.BothDirectionsAsync(
+				new TransitLine { Name = row.Line.Name, Mode = row.Line.Mode }, station,
+				_settings.TimeoutSeconds);
 
 			if (courses.Count == 0)
 			{

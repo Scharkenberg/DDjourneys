@@ -78,11 +78,8 @@ public static class JourneyWindow
 	/// earlier for "arrive by"), surplus ones are cut from the far end.
 	/// </summary>
 	public static async Task<IReadOnlyList<Journey>> FillAsync(
-		Func<JourneyQuery, CancellationToken, Task<JourneyResult>> search,
-		JourneyQuery query,
-		IReadOnlyList<Journey> first,
-		int wanted,
-		CancellationToken cancellationToken = default)
+		Func<JourneyQuery, CancellationToken, Task<JourneyResult>> search, JourneyQuery query,
+		IReadOnlyList<Journey> first, int wanted, CancellationToken cancellationToken = default)
 	{
 		wanted = Math.Max(1, wanted);
 
@@ -108,11 +105,8 @@ public static class JourneyWindow
 	/// none of them already shown, ordered like the list.
 	/// </summary>
 	public static async Task<PageResult> PageAsync(
-		Func<JourneyQuery, CancellationToken, Task<JourneyResult>> search,
-		JourneyQuery query,
-		IReadOnlyList<Journey> shown,
-		bool previous,
-		int wanted,
+		Func<JourneyQuery, CancellationToken, Task<JourneyResult>> search, JourneyQuery query,
+		IReadOnlyList<Journey> shown, bool previous, int wanted,
 		CancellationToken cancellationToken = default)
 	{
 		wanted = Math.Max(1, wanted);
