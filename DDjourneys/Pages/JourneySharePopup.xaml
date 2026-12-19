@@ -79,170 +79,29 @@
 						</VerticalStackLayout>
 					</Grid>
 
-					<BoxView StyleClass="Divider" />
+				<BoxView StyleClass="Divider" />
 
-				<Grid
-					support:Dense.MinHeight="{StaticResource HitRow}"
-					support:Dense.Padding="12,8"
-					support:Motion.Feedback="True"
-					ColumnDefinitions="Auto,*,Auto"
-					ColumnSpacing="{DynamicResource SpaceM}"
-					SemanticProperties.Description="{localization:Tr Journey.ShareAsText}">
+				<controls:SectionRow
+					Glyph="Document"
+					Summary="{localization:Tr Journey.ShareTextDescription}"
+					Tapped="TextTapped"
+					Title="{localization:Tr Journey.ShareAsText}" />
 
-					<Border
-						support:Dense.MinHeight="{StaticResource HitIconTight}"
-						support:Dense.MinWidth="{StaticResource HitIconTight}"
-						BackgroundColor="{DynamicResource Raised}"
-						StrokeThickness="0"
-						VerticalOptions="Center">
+				<BoxView StyleClass="Divider" />
 
-						<Border.StrokeShape>
-							<RoundRectangle CornerRadius="{StaticResource CornerControl}" />
-						</Border.StrokeShape>
+				<controls:SectionRow
+					Glyph="Image"
+					Summary="{localization:Tr Journey.ShareImageDescription}"
+					Tapped="ImageTapped"
+					Title="{localization:Tr Journey.ShareAsImage}" />
 
-						<controls:Icon
-							Glyph="Document"
-							HorizontalOptions="Center"
-							Size="{StaticResource IconRow}"
-							VerticalOptions="Center"
-							Color="{DynamicResource Accent}" />
-					</Border>
+				<BoxView StyleClass="Divider" />
 
-					<VerticalStackLayout
-						Grid.Column="1"
-						Spacing="1"
-						VerticalOptions="Center">
-
-						<Label
-							FontFamily="{DynamicResource FontSemibold}"
-							Text="{localization:Tr Journey.ShareAsText}" />
-
-						<Label
-							StyleClass="Caption"
-							Text="{localization:Tr Journey.ShareTextDescription}" />
-					</VerticalStackLayout>
-
-					<controls:Icon
-						Grid.Column="2"
-						Glyph="ChevronRight"
-						Size="{StaticResource IconRow}"
-						VerticalOptions="Center"
-						Color="{DynamicResource InkMuted}" />
-
-					<Grid.GestureRecognizers>
-						<TapGestureRecognizer Tapped="TextTapped" />
-					</Grid.GestureRecognizers>
-				</Grid>
-
-					<BoxView StyleClass="Divider" />
-
-				<Grid
-					support:Dense.MinHeight="{StaticResource HitRow}"
-					support:Dense.Padding="12,8"
-					support:Motion.Feedback="True"
-					ColumnDefinitions="Auto,*,Auto"
-					ColumnSpacing="{DynamicResource SpaceM}"
-					SemanticProperties.Description="{localization:Tr Journey.ShareAsImage}">
-
-					<Border
-						support:Dense.MinHeight="{StaticResource HitIconTight}"
-						support:Dense.MinWidth="{StaticResource HitIconTight}"
-						BackgroundColor="{DynamicResource Raised}"
-						StrokeThickness="0"
-						VerticalOptions="Center">
-
-						<Border.StrokeShape>
-							<RoundRectangle CornerRadius="{StaticResource CornerControl}" />
-						</Border.StrokeShape>
-
-						<controls:Icon
-							Glyph="Image"
-							HorizontalOptions="Center"
-							Size="{StaticResource IconRow}"
-							VerticalOptions="Center"
-							Color="{DynamicResource Accent}" />
-					</Border>
-
-					<VerticalStackLayout
-						Grid.Column="1"
-						Spacing="1"
-						VerticalOptions="Center">
-
-						<Label
-							FontFamily="{DynamicResource FontSemibold}"
-							Text="{localization:Tr Journey.ShareAsImage}" />
-
-						<Label
-							StyleClass="Caption"
-							Text="{localization:Tr Journey.ShareImageDescription}" />
-					</VerticalStackLayout>
-
-					<controls:Icon
-						Grid.Column="2"
-						Glyph="ChevronRight"
-						Size="{StaticResource IconRow}"
-						VerticalOptions="Center"
-						Color="{DynamicResource InkMuted}" />
-
-					<Grid.GestureRecognizers>
-						<TapGestureRecognizer Tapped="ImageTapped" />
-					</Grid.GestureRecognizers>
-				</Grid>
-
-					<BoxView StyleClass="Divider" />
-
-				<Grid
-					support:Dense.MinHeight="{StaticResource HitRow}"
-					support:Dense.Padding="12,8"
-					support:Motion.Feedback="True"
-					ColumnDefinitions="Auto,*,Auto"
-					ColumnSpacing="{DynamicResource SpaceM}"
-					SemanticProperties.Description="{localization:Tr Journey.ShareAsCalendar}">
-
-					<Border
-						support:Dense.MinHeight="{StaticResource HitIconTight}"
-						support:Dense.MinWidth="{StaticResource HitIconTight}"
-						BackgroundColor="{DynamicResource Raised}"
-						StrokeThickness="0"
-						VerticalOptions="Center">
-
-						<Border.StrokeShape>
-							<RoundRectangle CornerRadius="{StaticResource CornerControl}" />
-						</Border.StrokeShape>
-
-						<controls:Icon
-							Glyph="Calendar"
-							HorizontalOptions="Center"
-							Size="{StaticResource IconRow}"
-							VerticalOptions="Center"
-							Color="{DynamicResource Accent}" />
-					</Border>
-
-					<VerticalStackLayout
-						Grid.Column="1"
-						Spacing="1"
-						VerticalOptions="Center">
-
-						<Label
-							FontFamily="{DynamicResource FontSemibold}"
-							Text="{localization:Tr Journey.ShareAsCalendar}" />
-
-						<Label
-							StyleClass="Caption"
-							Text="{localization:Tr Journey.ShareCalendarDescription}" />
-					</VerticalStackLayout>
-
-					<controls:Icon
-						Grid.Column="2"
-						Glyph="ChevronRight"
-						Size="{StaticResource IconRow}"
-						VerticalOptions="Center"
-						Color="{DynamicResource InkMuted}" />
-
-					<Grid.GestureRecognizers>
-						<TapGestureRecognizer Tapped="CalendarTapped" />
-					</Grid.GestureRecognizers>
-				</Grid>
+				<controls:SectionRow
+					Glyph="Calendar"
+					Summary="{localization:Tr Journey.ShareCalendarDescription}"
+					Tapped="CalendarTapped"
+					Title="{localization:Tr Journey.ShareAsCalendar}" />
 
 					<BoxView StyleClass="Divider" />
 

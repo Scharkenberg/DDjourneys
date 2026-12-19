@@ -29,11 +29,11 @@ public partial class JourneySharePopup : ContentView
 		Theme.PaintSheetBase(this, SheetBase);
 	}
 
-	private void TextTapped(object? sender, TappedEventArgs e) => Close(_textChoice);
+	private void TextTapped(object? sender, EventArgs e) => Close(_textChoice);
 
-	private void ImageTapped(object? sender, TappedEventArgs e) => Close(_imageChoice);
+	private void ImageTapped(object? sender, EventArgs e) => Close(_imageChoice);
 
-	private void CalendarTapped(object? sender, TappedEventArgs e) => Close(_calendarChoice);
+	private void CalendarTapped(object? sender, EventArgs e) => Close(_calendarChoice);
 
 	private void CancelClicked(object? sender, EventArgs e) => Close(null);
 

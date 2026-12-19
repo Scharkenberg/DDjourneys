@@ -81,7 +81,7 @@ public partial class StopSharePopup : ContentView
 		}
 	}
 
-	private async void CopyTapped(object? sender, TappedEventArgs e)
+	private async void CopyTapped(object? sender, EventArgs e)
 	{
 		try
 		{

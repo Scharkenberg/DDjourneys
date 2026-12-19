@@ -78,6 +78,8 @@ public sealed partial class SectionRow : ContentView
 		var tap = new TapGestureRecognizer();
 		tap.Tapped += (_, _) =>
 		{
+			Tapped?.Invoke(this, EventArgs.Empty);
+
 			if (Command is { } command && command.CanExecute(null))
 			{
 				command.Execute(null);
@@ -92,6 +94,9 @@ public sealed partial class SectionRow : ContentView
 		ApplyGlyph();
 		RefreshChevron();
 	}
+
+	/// <summary>Raised on every tap, before <see cref="Command"/> runs (code-behind pages).</summary>
+	public event EventHandler? Tapped;
 
 	public IconGlyph Glyph
 	{
