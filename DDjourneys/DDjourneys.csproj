@@ -51,10 +51,10 @@
 	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net11.0-windows10.0.26100.0|AnyCPU'">
 	</PropertyGroup>
 
+	<!-- Partial ReadyToRun (MAUI's default with its startup profiles), not full: measured 31.3 instead of 38.1 MB for the
+	     arm64 APK (the assembly store 8.8 instead of 15.5 MB), and less to map at start. Composite is the default. -->
 	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net11.0-android|AnyCPU'">
 	  <EmbedAssembliesIntoApk>True</EmbedAssembliesIntoApk>
-	  <MauiEnableFullReadyToRun>True</MauiEnableFullReadyToRun>
-	  <PublishReadyToRunComposite>True</PublishReadyToRunComposite>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net11.0-windows10.0.26100.0|AnyCPU'">
@@ -67,6 +67,8 @@
 	<!-- R8 only for Release: there the trimmed assemblies give R8 its keep rules for every Java type the app uses. A
 	     Debug build is not trimmed, gets none, and R8 stripped MAUI's and Material's Java classes (the start died). -->
 	<AndroidLinkTool Condition="'$(Configuration)'=='Release'">r8</AndroidLinkTool>
+	<!-- Only the app's own languages from the AndroidX/Material resources (-0.7 MB of resources.arsc); default resources stay. -->
+	<AndroidAapt2LinkExtraArgs>-c en,de,cs</AndroidAapt2LinkExtraArgs>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(TargetFramework)'=='net11.0-android'">

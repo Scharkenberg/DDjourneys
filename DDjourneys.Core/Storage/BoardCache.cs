@@ -73,7 +73,8 @@ public static class BoardCacheList
 
 		foreach (Departure departure in board.Departures)
 		{
-			departures.Add(DepartureNode(departure));
+			// As a JsonNode: Add<JsonObject> would pick the generic overload (JsonValue.Create<T>, a trim hole, IL2026).
+			departures.Add((JsonNode)DepartureNode(departure));
 		}
 
 		return
