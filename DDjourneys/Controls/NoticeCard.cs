@@ -392,9 +392,6 @@ public sealed partial class NoticeCard : ContentView
 		{
 			await Launcher.Default.OpenAsync(uri);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[NOTICE LINK] Failed to open {uri}: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[NOTICE LINK] Failed to open {uri}: {ex.Message}"); }
 	}
 }

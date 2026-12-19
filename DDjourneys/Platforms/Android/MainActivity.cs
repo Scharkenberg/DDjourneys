@@ -242,9 +242,6 @@ public class MainActivity : MauiAppCompatActivity
 				await bridge.ResumeAsync().ConfigureAwait(false);
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Journey tracking resume failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Journey tracking resume failed: {ex.Message}"); }
 	}
 }

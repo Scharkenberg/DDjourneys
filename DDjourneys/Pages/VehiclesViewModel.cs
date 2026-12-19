@@ -541,10 +541,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 				_dirty = true;
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Vehicles] line course failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Vehicles] line course failed: {ex.Message}"); }
 	}
 
 	private static (IReadOnlyList<int> Lines, IReadOnlyList<string> Ignored) ParseLines(string text)

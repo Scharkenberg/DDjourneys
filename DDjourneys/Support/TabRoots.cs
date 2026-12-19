@@ -51,9 +51,6 @@ public static class TabRoots
 
 			await shell.GoToAsync(route);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Opening '{route}' failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Opening '{route}' failed: {ex.Message}"); }
 	}
 }

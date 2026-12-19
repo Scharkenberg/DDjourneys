@@ -111,10 +111,7 @@ public sealed partial class NoticeView : ContentView
 				DiagnosticLog.Write($"[Notice JS] {message[6..]}");
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Notice] message '{message}' failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Notice] message '{message}' failed: {ex.Message}"); }
 	}
 
 	private Task PushInitAsync()

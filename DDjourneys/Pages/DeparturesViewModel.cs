@@ -449,10 +449,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		{
 			_store.AddRecent(stop);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Remembering the place failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Remembering the place failed: {ex.Message}"); }
 
 		Stop = stop;
 		_current = [];

@@ -296,10 +296,7 @@ public sealed partial class PlanView : ContentView
 				DiagnosticLog.Write($"[Plan JS] {message[6..]}");
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Plan] message '{message}' failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Plan] message '{message}' failed: {ex.Message}"); }
 	}
 
 	private Task PushPlanAsync(IPlanTiles tiles) =>

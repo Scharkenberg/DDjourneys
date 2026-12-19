@@ -308,10 +308,7 @@ public partial class PanePage : ContentPage
 				Arrange(animate: false);
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Panes] rearranging failed: {ex}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Panes] rearranging failed: {ex}"); }
 	}
 
 	// ---------------------------------------------------------------- chain
@@ -465,10 +462,7 @@ public partial class PanePage : ContentPage
 				await Task.WhenAll(slot.TranslateToAsync(PaneWidth(_capacity), 0, 220, Curves.Accelerate),
 					slot.FadeToAsync(0, 180, Curves.Accelerate));
 			}
-			catch (Exception ex)
-			{
-				DiagnosticLog.Write($"Pane exit skipped: {ex.Message}");
-			}
+			catch (Exception ex) { DiagnosticLog.Write($"Pane exit skipped: {ex.Message}"); }
 		}
 
 		slot.Detach();

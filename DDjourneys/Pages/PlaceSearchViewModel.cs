@@ -225,10 +225,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 				Recents.Add(new PlaceRow(place));
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Recents unavailable: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Recents unavailable: {ex.Message}"); }
 	}
 
 	private void OnProviderChanged(object? sender, string providerId)
@@ -342,10 +339,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 				known.Add(place);
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Known places unavailable: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Known places unavailable: {ex.Message}"); }
 
 		return known;
 	}
@@ -547,17 +541,11 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 					_store.AddRecent(place);
 				}
 			}
-			catch (Exception ex)
-			{
-				DiagnosticLog.Write($"Remembering the place failed: {ex.Message}");
-			}
+			catch (Exception ex) { DiagnosticLog.Write($"Remembering the place failed: {ex.Message}"); }
 
 			await Shell.Current.GoToAsync("..", Routes.Answer(place, _targetIsFrom, _target));
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Returning the chosen place failed:\n{ex}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Returning the chosen place failed:\n{ex}"); }
 		finally
 		{
 			_isNavigating = false;

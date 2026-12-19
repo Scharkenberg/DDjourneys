@@ -58,10 +58,7 @@ public sealed partial class MarkdownView : ContentView
 				}
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Markdown not shown: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Markdown not shown: {ex.Message}"); }
 	}
 
 	private View? Build(MarkdownBlock block) =>

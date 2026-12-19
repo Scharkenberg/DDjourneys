@@ -501,10 +501,7 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 
 			await StopActions.RunAsync(action, stop, this, _planner);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Zone plan] stop tap failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Zone plan] stop tap failed: {ex.Message}"); }
 		finally
 		{
 			_busy = false;

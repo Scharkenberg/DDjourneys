@@ -566,10 +566,7 @@ public sealed partial class ResultsViewModel :
 		{
 			ShowError?.Invoke(_localization.CurrentStrings.Common.CouldNotOpenJourney);
 		}
-		catch (Exception inner)
-		{
-			DiagnosticLog.Write($"Reporting failed: {inner.Message}");
-		}
+		catch (Exception inner) { DiagnosticLog.Write($"Reporting failed: {inner.Message}"); }
 	}
 
 	private void ReportContinuationFailure(Exception ex)

@@ -524,10 +524,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		{
 			await WatchedLineStatus.RefreshAsync(_network, _providers.SelectedId);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Checking the watched lines failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Checking the watched lines failed: {ex.Message}"); }
 
 		UpdateWatchedBanner();
 	}

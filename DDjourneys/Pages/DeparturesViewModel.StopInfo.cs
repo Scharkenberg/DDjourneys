@@ -118,10 +118,7 @@ public sealed partial class DeparturesViewModel
 			await MapScenes.OpenAsync(MapScenes.FromStops(null, (Location[])[], (ServicePoint[])[row.Point]),
 				row.Name);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Opening the map failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Opening the map failed: {ex.Message}"); }
 	}
 
 	private async Task OpenMapAsync()
@@ -141,10 +138,7 @@ public sealed partial class DeparturesViewModel
 				Message = strings.MapNoData;
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Opening the map failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Opening the map failed: {ex.Message}"); }
 	}
 
 	private async Task ToggleLinesAsync()
@@ -216,9 +210,6 @@ public sealed partial class DeparturesViewModel
 			RebuildLineChips();
 		}
 		catch (OperationCanceledException) { }
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Stop lines failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Stop lines failed: {ex.Message}"); }
 	}
 }

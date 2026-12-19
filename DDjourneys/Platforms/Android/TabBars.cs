@@ -73,10 +73,7 @@ internal static class TabBars
 				bar.ItemActiveIndicatorColor = ColorStateList.ValueOf(new global::Android.Graphics.Color(pill));
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Tab bar styling failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Tab bar styling failed: {ex.Message}"); }
 	}
 
 	private static readonly WeakReference<BottomNavigationView> LastBar = new(null!);

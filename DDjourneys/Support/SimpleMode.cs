@@ -54,9 +54,6 @@ public sealed class SimpleMode : ObservableObject
 			await Theme.SetTextSizeAsync(on ? TextSizeProfile.LargestId : TextSizeProfile.NormalId,
 				alongside: () => Density.Set(density));
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Simple] applying the look failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Simple] applying the look failed: {ex.Message}"); }
 	}
 }

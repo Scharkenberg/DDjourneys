@@ -121,10 +121,7 @@ public sealed class AppSettings
 				Stored.Clear();
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Appearance migration skipped: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Appearance migration skipped: {ex.Message}"); }
 	}
 
 	/// <summary>UI language as an IETF culture code (for example "en" or "de-DE").</summary>
@@ -636,10 +633,7 @@ public sealed class AppSettings
 
 			Changed?.Invoke(this, name ?? key);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Settings write '{key}' failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Settings write '{key}' failed: {ex.Message}"); }
 	}
 
 	/// <summary>The stored text of a key, null when nothing is stored (a legacy typed value throws, see Read).</summary>

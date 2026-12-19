@@ -114,10 +114,7 @@ public sealed class DeviceLocator
 				string.Create(System.Globalization.CultureInfo.InvariantCulture,
 					$"{latitude:R};{longitude:R};{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}"));
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Remembering the position failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Remembering the position failed: {ex.Message}"); }
 	}
 
 	/// <summary>The last position this app took itself, with the time it was taken; null when there is none.</summary>
@@ -135,10 +132,7 @@ public sealed class DeviceLocator
 				return (latitude, longitude, DateTimeOffset.FromUnixTimeSeconds(seconds));
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Reading the last position failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Reading the last position failed: {ex.Message}"); }
 
 		return null;
 	}

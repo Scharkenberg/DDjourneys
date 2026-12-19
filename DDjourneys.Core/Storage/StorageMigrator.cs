@@ -65,10 +65,7 @@ public sealed class StorageMigrator(IKeyValueStore store, IReadOnlyList<StorageM
 			{
 				_store.Set(VersionKey, reached.ToString(System.Globalization.CultureInfo.InvariantCulture));
 			}
-			catch (Exception ex)
-			{
-				DiagnosticLog.Write($"Storage version not saved: {ex.Message}");
-			}
+			catch (Exception ex) { DiagnosticLog.Write($"Storage version not saved: {ex.Message}"); }
 		}
 
 		return ran;

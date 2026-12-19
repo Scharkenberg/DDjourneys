@@ -611,10 +611,7 @@ public sealed partial class JourneyViewModel :
 			// Beside this page as a pane in a wide window (see Panes).
 			await Panes.GoToAsync(Routes.Vehicles, parameters, this);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Opening the live page failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Opening the live page failed: {ex.Message}"); }
 	}
 
 	private async Task RefreshAsync()
@@ -932,10 +929,7 @@ public sealed partial class JourneyViewModel :
 
 			leg.IsExpanded = !leg.IsExpanded;
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Toggle stops failed:\n{ex}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Toggle stops failed:\n{ex}"); }
 	}
 
 	/// <summary>
@@ -997,9 +991,6 @@ public sealed partial class JourneyViewModel :
 					});
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Share failed:\n{ex}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Share failed:\n{ex}"); }
 	}
 }

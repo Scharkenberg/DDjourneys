@@ -57,10 +57,7 @@ public static class SystemAccessibility
 			contrast = access.HighContrast;
 #endif
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Accessibility settings unreadable: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Accessibility settings unreadable: {ex.Message}"); }
 
 		scale = Math.Clamp(double.IsFinite(scale) && scale > 0 ? scale : 1, 0.8, 3);
 

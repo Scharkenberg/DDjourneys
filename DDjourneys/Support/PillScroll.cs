@@ -226,10 +226,7 @@ public sealed partial class PillScroll : ScrollView
 			// A fade only: a growing pill moves its text up and down (no vertical motion anywhere).
 			await pill.FadeToAsync(1, 160, Easing.CubicOut);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Pill reveal skipped: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Pill reveal skipped: {ex.Message}"); }
 		finally
 		{
 			pill.Opacity = 1;
@@ -260,10 +257,7 @@ public sealed partial class PillScroll : ScrollView
 				await ScrollToAsync(0, 0, true);
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Pill hint skipped: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Pill hint skipped: {ex.Message}"); }
 	}
 
 	private void OnHandlerChanged(object? sender, EventArgs e)

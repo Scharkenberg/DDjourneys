@@ -744,15 +744,9 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			{
 				LiveOptions = CreateLiveOptions(journeys, strings);
 			}
-			catch (Exception ex)
-			{
-				DiagnosticLog.Write($"Live options not built: {ex.Message}");
-			}
+			catch (Exception ex) { DiagnosticLog.Write($"Live options not built: {ex.Message}"); }
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Followed journeys display failed:\n{ex}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Followed journeys display failed:\n{ex}"); }
 	}
 
 	/// <summary>The same as chips: a line each, the mark of a guaranteed change between; the line under way is highlighted.</summary>

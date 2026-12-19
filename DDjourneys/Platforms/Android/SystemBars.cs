@@ -42,20 +42,14 @@ internal static class SystemBars
 			window.SetBackgroundDrawable(new ColorDrawable(native));
 			window.DecorView?.SetBackgroundColor(native);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Window background styling failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Window background styling failed: {ex.Message}"); }
 
 		try
 		{
 			StatusBar.SetColor(color);
 			StatusBar.SetStyle(isDark ? StatusBarStyle.LightContent : StatusBarStyle.DarkContent);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Status bar styling failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Status bar styling failed: {ex.Message}"); }
 
 		try
 		{
@@ -79,9 +73,6 @@ internal static class SystemBars
 				controller.AppearanceLightNavigationBars = !isDark;
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"System bars styling failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"System bars styling failed: {ex.Message}"); }
 	}
 }

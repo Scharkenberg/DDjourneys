@@ -151,10 +151,7 @@ public sealed partial class Skeleton : ContentView
 				}
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Skeleton stopped: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Skeleton stopped: {ex.Message}"); }
 		finally
 		{
 			Opacity = 1;

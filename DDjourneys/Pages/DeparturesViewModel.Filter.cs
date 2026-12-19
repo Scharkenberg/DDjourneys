@@ -141,9 +141,6 @@ public sealed partial class DeparturesViewModel
 			}
 		}
 		catch (OperationCanceledException) { }
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Nearby previews failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Nearby previews failed: {ex.Message}"); }
 	}
 }

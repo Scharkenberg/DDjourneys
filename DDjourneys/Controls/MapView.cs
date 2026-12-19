@@ -610,10 +610,7 @@ public sealed partial class MapView : ContentView
 				await ServeTileAsync(message[5..]);
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Map] message '{message}' failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Map] message '{message}' failed: {ex.Message}"); }
 	}
 
 	/// <summary>
@@ -887,10 +884,7 @@ public sealed partial class MapView : ContentView
 
 			await PushLayersAsync();
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Map] following the theme failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Map] following the theme failed: {ex.Message}"); }
 	}
 
 	private void TryRaiseLayersChanged(string json)
@@ -909,10 +903,7 @@ public sealed partial class MapView : ContentView
 
 			MainThread.BeginInvokeOnMainThread(() => LayersChanged?.Invoke(this, states));
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Map] layer states '{json}' failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Map] layer states '{json}' failed: {ex.Message}"); }
 	}
 
 	// The page reports on a background thread; listeners touch views, so they are called on the UI thread.

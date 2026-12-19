@@ -187,10 +187,7 @@ public sealed partial class IconButton : ContentView
 
 			_ = Motion.TapAsync(_surface);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Icon button feedback skipped: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Icon button feedback skipped: {ex.Message}"); }
 
 		if (!IsEnabled) return;
 

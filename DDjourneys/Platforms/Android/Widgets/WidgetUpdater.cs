@@ -44,10 +44,7 @@ internal static class WidgetUpdater
 						{
 							await UpdateOneAsync(context, id, reason).ConfigureAwait(false);
 						}
-						catch (Exception ex)
-						{
-							DiagnosticLog.Write($"Widget {id} update failed: {ex}");
-						}
+						catch (Exception ex) { DiagnosticLog.Write($"Widget {id} update failed: {ex}"); }
 					})).ConfigureAwait(false);
 	}
 

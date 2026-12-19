@@ -103,10 +103,7 @@ public sealed class ContractInbox
 				await ProcessAsync(next).ConfigureAwait(false);
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Contract delivery failed: {ex}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Contract delivery failed: {ex}"); }
 		finally
 		{
 			lock (_gate)
@@ -326,10 +323,7 @@ public sealed class ContractInbox
 			{
 				if (await MainThread.InvokeOnMainThreadAsync(attempt).ConfigureAwait(false)) return;
 			}
-			catch (Exception ex)
-			{
-				DiagnosticLog.Write($"Contract navigation not ready yet: {ex.Message}");
-			}
+			catch (Exception ex) { DiagnosticLog.Write($"Contract navigation not ready yet: {ex.Message}"); }
 
 			await Task.Delay(RetryDelay).ConfigureAwait(false);
 		}
@@ -444,10 +438,7 @@ public static class ContractEntry
 		{
 			_ = IPlatformApplication.Current?.Services.GetService<ContractInbox>();
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Contract inbox unavailable: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Contract inbox unavailable: {ex.Message}"); }
 	}
 
 	/// <summary>Delivers whatever is queued (called when the UI becomes active).</summary>

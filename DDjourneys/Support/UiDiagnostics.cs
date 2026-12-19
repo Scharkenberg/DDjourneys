@@ -53,10 +53,7 @@ public static class UiDiagnostics
 				{
 					Describe(page, reason);
 				}
-				catch (Exception ex)
-				{
-					DiagnosticLog.Write($"[UI] description failed: {ex.Message}");
-				}
+				catch (Exception ex) { DiagnosticLog.Write($"[UI] description failed: {ex.Message}"); }
 			});
 	}
 
@@ -193,10 +190,7 @@ public static class UiDiagnostics
 			}
 #endif
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[UI] font registry check failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[UI] font registry check failed: {ex.Message}"); }
 	}
 
 	/// <summary>What the platform actually uses for this element, and whether that is what the framework resolves for its font.</summary>

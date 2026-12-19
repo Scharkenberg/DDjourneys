@@ -42,10 +42,7 @@ public partial class PlaceSearchPage : ContentPage
 			QueryEntry.Focus();
 			await QueryEntry.ShowSoftInputAsync(CancellationToken.None);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Focus failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Focus failed: {ex.Message}"); }
 	}
 
 	/// <summary>Closes the keyboard before the page leaves, so the previous page never jumps under it.</summary>
@@ -56,10 +53,7 @@ public partial class PlaceSearchPage : ContentPage
 			QueryEntry.Unfocus();
 			_ = QueryEntry.HideSoftInputAsync(CancellationToken.None);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Hiding keyboard failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Hiding keyboard failed: {ex.Message}"); }
 	}
 
 	protected override bool OnBackButtonPressed()

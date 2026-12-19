@@ -135,10 +135,7 @@ public static class WatchedLineStatus
 			await WatchedLines.CheckAsync(network, providerId, cancellationToken).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException) { }
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Checking the watched lines failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Checking the watched lines failed: {ex.Message}"); }
 	}
 
 	// An answer for another provider says nothing about this one: the quiet period is per provider.

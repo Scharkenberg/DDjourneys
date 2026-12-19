@@ -282,10 +282,7 @@ public sealed partial class AppearanceViewModel : DisposableViewModel
 		{
 			await change();
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Appearance change failed: {ex}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Appearance change failed: {ex}"); }
 		finally
 		{
 			Refresh();

@@ -269,10 +269,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 				return (here.Latitude, here.Longitude, 16, true);
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Map] position for the map failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Map] position for the map failed: {ex.Message}"); }
 
 		if (_store.Recents.FirstOrDefault(
 				stop => stop.IsStation
@@ -379,10 +376,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 			await Map.SetLayerAsync(StopsLayer, new MapScene { Markers = markers, Fit = false });
 		}
 		catch (OperationCanceledException) { }
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Map] stops for the view failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Map] stops for the view failed: {ex.Message}"); }
 	}
 
 	/// <summary>
@@ -721,10 +715,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 				await map.SetLayerAsync(id, layer);
 			}
-			catch (Exception ex)
-			{
-				DiagnosticLog.Write($"[Map] {what} failed: {ex.Message}");
-			}
+			catch (Exception ex) { DiagnosticLog.Write($"[Map] {what} failed: {ex.Message}"); }
 		}
 	}
 
@@ -1007,10 +998,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 				await OfferVehicleAsync(vehicle);
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Map] marker tap failed: {ex}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Map] marker tap failed: {ex}"); }
 		finally
 		{
 			_busy = false;
@@ -1058,10 +1046,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 				await ReturnAsync(place);
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Map] point tap failed: {ex}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Map] point tap failed: {ex}"); }
 		finally
 		{
 			_busy = false;

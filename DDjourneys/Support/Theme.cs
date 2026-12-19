@@ -507,10 +507,7 @@ public static class Theme
 				resources.Remove(key);
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Theme announce failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Theme announce failed: {ex.Message}"); }
 	}
 
 	private static string Normalize(string? mode) =>
@@ -601,10 +598,7 @@ public static class Theme
 				await page.FadeToAsync(0.0, 90, Easing.CubicIn);
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Theme fade-out skipped: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Theme fade-out skipped: {ex.Message}"); }
 
 		try
 		{
@@ -753,10 +747,7 @@ public static class Theme
 			Changed?.Invoke(null, EventArgs.Empty);
 			UiDiagnostics.ThemeChanged();
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Theme apply failed: {ex}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Theme apply failed: {ex}"); }
 		finally
 		{
 			_applying = false;

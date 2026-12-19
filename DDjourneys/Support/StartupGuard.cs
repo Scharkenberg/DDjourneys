@@ -54,9 +54,6 @@ public static class StartupGuard
 			Preferences.Default.Set(FailedKey, 0);
 			FailedStarts = 0;
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Start] guard could not be cleared: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Start] guard could not be cleared: {ex.Message}"); }
 	}
 }

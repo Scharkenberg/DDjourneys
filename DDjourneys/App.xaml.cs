@@ -99,10 +99,7 @@ public partial class App : Application
 						await store.SyncAsync(_settings.CityTilesWifiOnly).ConfigureAwait(false);
 					}
 				}
-				catch (Exception ex)
-				{
-					DiagnosticLog.Write($"[Network map] upkeep failed: {ex.Message}");
-				}
+				catch (Exception ex) { DiagnosticLog.Write($"[Network map] upkeep failed: {ex.Message}"); }
 			});
 	}
 

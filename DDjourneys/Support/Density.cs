@@ -50,10 +50,7 @@ public static class Density
 			_version++;
 			Dense.Refresh();
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Density apply failed: {ex}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Density apply failed: {ex}"); }
 
 		Changed?.Invoke(null, EventArgs.Empty);
 	}
@@ -94,10 +91,7 @@ public static class Density
 				resources.Remove(key);
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Density revalidate failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Density revalidate failed: {ex.Message}"); }
 	}
 
 	private static void WriteTokens()

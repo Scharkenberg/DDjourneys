@@ -207,10 +207,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 		{
 			IsWatched = WatchedLines.Toggle(_providerId, Title);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Watching the line {Title} failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Watching the line {Title} failed: {ex.Message}"); }
 	}
 
 	private async Task OpenMapAsync()
@@ -239,10 +236,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 				Message = _localization.CurrentStrings.Extras.MapNoData;
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Opening the map failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Opening the map failed: {ex.Message}"); }
 	}
 
 	/// <summary>The whole line: the run's window, already loaded, drawn as the line's course.</summary>
@@ -312,10 +306,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 			// Beside this page as a pane in a wide window (see Panes).
 			await Panes.GoToAsync(Routes.Vehicles, parameters, this);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Opening the live page failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Opening the live page failed: {ex.Message}"); }
 	}
 
 	/// <summary>

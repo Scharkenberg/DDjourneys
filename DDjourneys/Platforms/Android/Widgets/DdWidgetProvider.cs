@@ -60,10 +60,7 @@ public abstract class DdWidgetProvider : AppWidgetProvider
 				{
 					await WidgetUpdater.UpdateAsync(context.ApplicationContext ?? context, ids, reason).ConfigureAwait(false);
 				}
-				catch (Exception ex)
-				{
-					DiagnosticLog.Write($"Widget update failed: {ex}");
-				}
+				catch (Exception ex) { DiagnosticLog.Write($"Widget update failed: {ex}"); }
 				finally
 				{
 					pending?.Finish();

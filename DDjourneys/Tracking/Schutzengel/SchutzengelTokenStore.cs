@@ -99,10 +99,7 @@ internal static class SchutzengelTokenStore
 		{
 			SecureStorage.Default.Remove(TokenKey);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[SCHUTZENGEL] Token removal failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[SCHUTZENGEL] Token removal failed: {ex.Message}"); }
 	}
 
 	private static void Remember(string value)
@@ -114,10 +111,7 @@ internal static class SchutzengelTokenStore
 				Preferences.Default.Set(FallbackKey, value);
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[SCHUTZENGEL] Token fallback not saved: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[SCHUTZENGEL] Token fallback not saved: {ex.Message}"); }
 	}
 
 	private static string? ReadFallback()

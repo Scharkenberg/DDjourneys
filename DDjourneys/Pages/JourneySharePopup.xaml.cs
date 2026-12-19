@@ -48,9 +48,6 @@ public partial class JourneySharePopup : ContentView
 		{
 			await _hostPage.ClosePopupAsync(choice, CancellationToken.None);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Share] closing the sheet failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Share] closing the sheet failed: {ex.Message}"); }
 	}
 }

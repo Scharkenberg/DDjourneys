@@ -713,10 +713,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		{
 			action();
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[SCHUTZENGEL] Effect failed: {ex}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[SCHUTZENGEL] Effect failed: {ex}"); }
 	}
 
 	// ----- Types -----

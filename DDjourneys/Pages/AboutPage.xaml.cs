@@ -98,9 +98,6 @@ public partial class AboutPage : ContentPage
 				await Launcher.Default.OpenAsync(uri);
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"About page: link not opened: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"About page: link not opened: {ex.Message}"); }
 	}
 }

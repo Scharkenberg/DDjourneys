@@ -111,9 +111,6 @@ public sealed partial class StartSettingsViewModel : DisposableViewModel
 		{
 			await Shell.Current.GoToAsync(Routes.PlaceSearch, Routes.Pick(Routes.TargetStart, isFrom: true));
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Choosing the start place failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Choosing the start place failed: {ex.Message}"); }
 	}
 }

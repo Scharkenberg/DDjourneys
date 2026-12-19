@@ -123,10 +123,7 @@ internal sealed partial class SchutzengelJourneyTracker
 			}
 		}
 		catch (OperationCanceledException) { }
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[SCHUTZENGEL] Polling loop ended: {ex}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[SCHUTZENGEL] Polling loop ended: {ex}"); }
 		finally
 		{
 			lock (_runtimeGate)

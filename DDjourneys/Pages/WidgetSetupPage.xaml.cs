@@ -486,10 +486,7 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 			ResultsCard.IsVisible = true;
 		}
 		catch (OperationCanceledException) { }
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Widgets] stop search failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Widgets] stop search failed: {ex.Message}"); }
 		finally
 		{
 			if (ReferenceEquals(_search, cancel))

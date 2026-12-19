@@ -489,10 +489,7 @@ public static class Motion
 					view.TranslateToAsync(0, 0, duration, curve));
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Entrance skipped: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Entrance skipped: {ex.Message}"); }
 		finally
 		{
 			view.Opacity = rest;
@@ -543,10 +540,7 @@ public static class Motion
 				}
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Cascade skipped: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Cascade skipped: {ex.Message}"); }
 	}
 
 	/// <summary>Runs a value from one number to another on a curve, calling <paramref name="apply"/> every frame.</summary>
@@ -578,10 +572,7 @@ public static class Motion
 
 			await TweenAsync(view, "Grow", 0, 1, 560, Curves.Emphasized, value => view.ScaleX = value);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Grow skipped: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Grow skipped: {ex.Message}"); }
 		finally
 		{
 			view.ScaleX = 1;
@@ -602,10 +593,7 @@ public static class Motion
 			await view.FadeToAsync(rest * 0.2, 70, Easing.CubicIn);
 			await view.FadeToAsync(rest, 260, Easing.CubicOut);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Tick skipped: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Tick skipped: {ex.Message}"); }
 		finally
 		{
 			view.Opacity = rest;
@@ -638,10 +626,7 @@ public static class Motion
 				}
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Breathe stopped: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Breathe stopped: {ex.Message}"); }
 		finally
 		{
 			view.Opacity = 1;
@@ -655,10 +640,7 @@ public static class Motion
 		{
 			await view.RotateToAsync(to, 300, Curves.Emphasized);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Turn skipped: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Turn skipped: {ex.Message}"); }
 		finally
 		{
 			view.Rotation = to;
@@ -678,10 +660,7 @@ public static class Motion
 				await view.ScaleToAsync(1, 120, Curves.Emphasized);
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Hover skipped: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Hover skipped: {ex.Message}"); }
 	}
 
 	/// <summary>One full turn (a refresh icon after it was pressed).</summary>
@@ -695,10 +674,7 @@ public static class Motion
 
 			await view.RotateToAsync(360, 640, Curves.Emphasized);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Spin skipped: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Spin skipped: {ex.Message}"); }
 		finally
 		{
 			view.Rotation = 0;
@@ -726,10 +702,7 @@ public static class Motion
 			await view.FadeToAsync(rest * 0.6, 70, Easing.CubicOut);
 			await view.FadeToAsync(rest, 220, Easing.CubicOut);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Tap feedback skipped: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Tap feedback skipped: {ex.Message}"); }
 		finally
 		{
 			view.Opacity = rest;
@@ -806,10 +779,7 @@ public static class Motion
 			// it leaves reads as a jolt, and scaling a whole page redraws all of it on every frame.
 			await content.FadeToAsync(0, 120, Curves.Accelerate);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Motion] exit skipped: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Motion] exit skipped: {ex.Message}"); }
 	}
 
 	/// <summary>Shows a page's content again (a navigation that was cancelled or never reached the page).</summary>
@@ -965,10 +935,7 @@ public static class Motion
 					content.TranslateToAsync(0, 0, duration, Curves.Decelerate));
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Motion] entrance skipped: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Motion] entrance skipped: {ex.Message}"); }
 		finally
 		{
 			content.Opacity = 1;

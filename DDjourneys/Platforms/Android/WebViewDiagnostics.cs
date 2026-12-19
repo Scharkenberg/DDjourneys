@@ -90,10 +90,7 @@ internal static class WebViewDiagnostics
 						+ $"OpenGL ES {manager.DeviceConfigurationInfo?.GlEsVersion}"));
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[WebView {name}] memory not read: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[WebView {name}] memory not read: {ex.Message}"); }
 
 		LogWebViewPackages(name);
 	}
@@ -202,10 +199,7 @@ internal static class WebViewDiagnostics
 				DiagnosticLog.Write($"[WebView {name}] the page did not answer the probe within 4 s: its JavaScript is not running (blocked, crashed or not loaded)");
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[WebView {name}] probe failed: {ex}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[WebView {name}] probe failed: {ex}"); }
 	}
 
 	private sealed class ProbeCallback(TaskCompletionSource<string> answer) : Java.Lang.Object, global::Android.Webkit.IValueCallback

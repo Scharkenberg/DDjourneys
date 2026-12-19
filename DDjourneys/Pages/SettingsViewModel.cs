@@ -546,10 +546,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		{
 			await Shell.Current.GoToAsync(Routes.Appearance);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Opening appearance failed: {ex}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Opening appearance failed: {ex}"); }
 	}
 
 	private void SelectLanguage(string? languageCode)
@@ -562,10 +559,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 			_settings.LanguageCode = _localization.LanguageCode;
 			RefreshLocalizedProperties();
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Language change failed: {ex}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Language change failed: {ex}"); }
 	}
 
 	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

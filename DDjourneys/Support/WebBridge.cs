@@ -43,10 +43,7 @@ public static class WebBridge
 				() => web.InvokeJavaScriptAsync<string>(function, StringInfo, [command, json],
 					[StringInfo, StringInfo]));
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[{log}] '{command}' failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[{log}] '{command}' failed: {ex.Message}"); }
 	}
 
 	/// <summary>The form with an argument between the command and the json (the map's layer command: id and payload).</summary>
@@ -59,10 +56,7 @@ public static class WebBridge
 				() => web.InvokeJavaScriptAsync<string>(function, StringInfo, [command, argument, json],
 					[StringInfo, StringInfo, StringInfo]));
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[{log}] '{command}' failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[{log}] '{command}' failed: {ex.Message}"); }
 	}
 
 	/// <summary>
@@ -89,10 +83,7 @@ public static class WebBridge
 			}
 #endif
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Web] background not painted: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Web] background not painted: {ex.Message}"); }
 	}
 
 	/// <summary>The colours of the active app theme, in the form the pages take.</summary>

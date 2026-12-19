@@ -126,9 +126,6 @@ public partial class AppShell : Shell
 					}
 				});
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Page transition skipped: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Page transition skipped: {ex.Message}"); }
 	}
 }

@@ -50,10 +50,7 @@ public sealed partial class AsyncCommand : ICommand
 			{
 				_onError?.Invoke(ex);
 			}
-			catch (Exception inner)
-			{
-				DiagnosticLog.Write($"Command error handler failed: {inner.Message}");
-			}
+			catch (Exception inner) { DiagnosticLog.Write($"Command error handler failed: {inner.Message}"); }
 		}
 		finally
 		{
@@ -111,10 +108,7 @@ public sealed partial class AsyncCommand<T> : ICommand
 			{
 				_onError?.Invoke(ex);
 			}
-			catch (Exception inner)
-			{
-				DiagnosticLog.Write($"Command error handler failed: {inner.Message}");
-			}
+			catch (Exception inner) { DiagnosticLog.Write($"Command error handler failed: {inner.Message}"); }
 		}
 		finally
 		{

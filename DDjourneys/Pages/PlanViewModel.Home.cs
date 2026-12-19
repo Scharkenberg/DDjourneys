@@ -173,10 +173,7 @@ public sealed partial class PlanViewModel
 				}
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Input mode, next step failed: {ex}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Input mode, next step failed: {ex}"); }
 		finally
 		{
 			_inputLocate = null;
@@ -202,10 +199,7 @@ public sealed partial class PlanViewModel
 				From = here;
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Input mode: no start from the position: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Input mode: no start from the position: {ex.Message}"); }
 	}
 
 	/// <summary>
@@ -237,10 +231,7 @@ public sealed partial class PlanViewModel
 				await SearchAsync();
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Take me home failed: {ex}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Take me home failed: {ex}"); }
 	}
 
 	private void GoHome()

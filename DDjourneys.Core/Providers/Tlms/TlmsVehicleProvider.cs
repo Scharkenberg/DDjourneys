@@ -197,10 +197,7 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 						.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, string.Empty, closing.Token)
 						.ConfigureAwait(false);
 				}
-				catch (Exception ex)
-				{
-					DiagnosticLog.Write($"TLMS close failed: {ex.Message}");
-				}
+				catch (Exception ex) { DiagnosticLog.Write($"TLMS close failed: {ex.Message}"); }
 			}
 		}
 	}

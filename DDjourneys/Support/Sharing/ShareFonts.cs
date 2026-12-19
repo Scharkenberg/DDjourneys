@@ -62,10 +62,7 @@ if (preferredFont.ContainsGlyph(codepoint))
 			match = SKFontManager.Default.MatchCharacter(preferred.FamilyName, preferred.FontStyle, null,
 				codepoint);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"No fallback face for U+{codepoint:X4}: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"No fallback face for U+{codepoint:X4}: {ex.Message}"); }
 
 		SKTypeface result = match ?? preferred;
 		_fallbacks[(preferred, codepoint)] = result;

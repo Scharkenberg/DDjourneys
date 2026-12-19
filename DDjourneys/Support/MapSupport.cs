@@ -76,10 +76,7 @@ public static class MapSupport
 				return (MapBlock.Crashed, "previous attempt did not finish");
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Map] crash marker unreadable: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Map] crash marker unreadable: {ex.Message}"); }
 
 		(bool ok, string detail) = Inspect();
 
@@ -162,9 +159,6 @@ public static class MapSupport
 		{
 			Preferences.Default.Set(key, value);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Map] marker '{key}' not stored: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Map] marker '{key}' not stored: {ex.Message}"); }
 	}
 }

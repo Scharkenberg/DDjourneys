@@ -41,10 +41,7 @@ internal static class AndroidShortcuts
 
 			Preferences.Default.Set(SignatureKey, signature);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Publishing the quick actions failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Publishing the quick actions failed: {ex.Message}"); }
 	}
 
 	[System.Runtime.Versioning.SupportedOSPlatform("android25.0")]

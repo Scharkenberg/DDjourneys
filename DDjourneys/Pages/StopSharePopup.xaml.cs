@@ -75,10 +75,7 @@ public partial class StopSharePopup : ContentView
 					Text = _text
 				});
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Share stop failed:\n{ex}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Share stop failed:\n{ex}"); }
 	}
 
 	private async void CopyTapped(object? sender, EventArgs e)
@@ -91,9 +88,6 @@ public partial class StopSharePopup : ContentView
 
 			CopiedLabel.IsVisible = true;
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Copy stop link failed:\n{ex}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Copy stop link failed:\n{ex}"); }
 	}
 }

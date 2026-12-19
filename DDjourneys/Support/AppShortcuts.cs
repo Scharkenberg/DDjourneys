@@ -130,10 +130,7 @@ public static class AppShortcuts
 					{
 						done = await MainThread.InvokeOnMainThreadAsync(() => TryApplyAsync(next)).ConfigureAwait(false);
 					}
-					catch (Exception ex)
-					{
-						DiagnosticLog.Write($"Quick action {next} failed: {ex.Message}");
-					}
+					catch (Exception ex) { DiagnosticLog.Write($"Quick action {next} failed: {ex.Message}"); }
 
 					if (done) break;
 

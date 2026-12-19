@@ -34,10 +34,7 @@ public static class SystemAccent
 			return Color.FromRgb(accent.R, accent.G, accent.B);
 #endif
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"System accent unavailable: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"System accent unavailable: {ex.Message}"); }
 
 		return null;
 	}

@@ -444,10 +444,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 			await Shell.Current.GoToAsync(Routes.Disruption,
 				new ShellNavigationQueryParameters { [Routes.DisruptionData] = row });
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Opening a disruption failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Opening a disruption failed: {ex.Message}"); }
 	}
 
 	protected override void OnDisposing()

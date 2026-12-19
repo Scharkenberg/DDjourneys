@@ -225,10 +225,7 @@ public partial class PlanPage : PanePage, IQueryAttributable
 				await swap.RotateToAsync(swap.Rotation + 180, 220, Easing.CubicOut);
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Swap animation skipped: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Swap animation skipped: {ex.Message}"); }
 	}
 
 	private void PlaceTapped(object? sender, TappedEventArgs e)

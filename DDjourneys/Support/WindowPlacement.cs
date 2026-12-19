@@ -59,10 +59,7 @@ public static class WindowPlacement
 		{
 			Preferences.Default.Remove(Key);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Window placement not forgotten: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Window placement not forgotten: {ex.Message}"); }
 	}
 
 	private static void Restore(Window window)
@@ -89,10 +86,7 @@ public static class WindowPlacement
 				y = py;
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Window placement not restored: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Window placement not restored: {ex.Message}"); }
 
 		DisplayInfo display = DeviceDisplay.Current.MainDisplayInfo;
 		double screenWidth = display.Width / display.Density;
@@ -130,10 +124,7 @@ public static class WindowPlacement
 				string.Join(';', Format(window.Width), Format(window.Height), Format(window.X),
 					Format(window.Y)));
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Window placement not saved: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Window placement not saved: {ex.Message}"); }
 	}
 
 	private static string Format(double value) => Math.Round(value).ToString(CultureInfo.InvariantCulture);

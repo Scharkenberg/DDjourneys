@@ -68,10 +68,7 @@ public sealed class TriasClient
 				}
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[TRIAS] stored versions unreadable: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[TRIAS] stored versions unreadable: {ex.Message}"); }
 	}
 
 	private void Save()
@@ -84,10 +81,7 @@ public sealed class TriasClient
 					';',
 					_working.Select(pair => string.Create(CultureInfo.InvariantCulture, $"{pair.Key}={pair.Value.Minor}@{pair.Value.Since.ToUnixTimeSeconds()}"))));
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[TRIAS] storing the versions failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[TRIAS] storing the versions failed: {ex.Message}"); }
 	}
 
 	/// <summary>The version a kind of request currently uses (1.4 until a downgrade was needed).</summary>

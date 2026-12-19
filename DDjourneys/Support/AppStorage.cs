@@ -57,9 +57,6 @@ public static class AppStorage
 				DiagnosticLog.Write($"Storage upgraded: {string.Join(", ", ran)}");
 			}
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Storage upgrade skipped: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Storage upgrade skipped: {ex.Message}"); }
 	}
 }

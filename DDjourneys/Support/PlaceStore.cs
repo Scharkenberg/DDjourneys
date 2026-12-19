@@ -401,10 +401,7 @@ public sealed class PlaceStore
 		{
 			_weakEventManager.HandleEvent(this, EventArgs.Empty, nameof(Changed));
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"PlaceStore subscriber failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"PlaceStore subscriber failed: {ex.Message}"); }
 	}
 
 	// Stations are identified by provider and provider ID (the same raw ID can mean different stops at
@@ -601,9 +598,6 @@ public sealed class PlaceStore
 
 			_store.Set(key, StoredJson.Write(entries, toNode));
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"PlaceStore save '{key}' failed: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"PlaceStore save '{key}' failed: {ex.Message}"); }
 	}
 }

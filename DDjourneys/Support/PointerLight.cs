@@ -162,10 +162,7 @@ public static class PointerLight
 
 			overlay.IsVisible = true;
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Pointer light skipped: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"Pointer light skipped: {ex.Message}"); }
 	}
 
 	private static void Dim(LightState state)
