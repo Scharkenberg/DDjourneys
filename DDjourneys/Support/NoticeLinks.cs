@@ -1,4 +1,3 @@
-using System.Net.Http.Headers;
 using DDjourneys.Core.Diagnostics;
 
 namespace DDjourneys.Support;

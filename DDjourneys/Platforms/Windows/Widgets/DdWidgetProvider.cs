@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
 using DDjourneys.Core.Widgets;
 using DDjourneys.Platforms.Windows.LiveJourney;
-using DDjourneys.Support.Widgets;
 using Microsoft.Windows.Widgets.Providers;
 
 namespace DDjourneys.Platforms.Windows.Widgets;

@@ -1,5 +1,4 @@
-﻿using Microsoft.Maui.Graphics;
-
+﻿
 namespace DDjourneys.Support;
 
 /// <summary>

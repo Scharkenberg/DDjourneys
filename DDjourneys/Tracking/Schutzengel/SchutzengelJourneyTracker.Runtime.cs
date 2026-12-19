@@ -1,6 +1,4 @@
-using DDjourneys.Core.Api;
 using DDjourneys.Core.Diagnostics;
-using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using DDjourneys.Core.Models;
@@ -10,7 +8,6 @@ using DDjourneys.Core.Providers.Vvo;
 using DDjourneys.Core.Tracking;
 using DDjourneys.Core.Providers.Vvo.Models;
 using DDjourneys.Core.Services;
-using DDjourneys.Core.Storage;
 using DDjourneys.Core.Tracking.Live;
 using DDjourneys.Localization;
 using DDjourneys.Support;

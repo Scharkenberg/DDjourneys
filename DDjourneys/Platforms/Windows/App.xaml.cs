@@ -1,7 +1,6 @@
 ﻿using DDjourneys.Platforms.Windows;
 using DDjourneys.Platforms.Windows.LiveJourney;
 using DDjourneys.Platforms.Windows.Widgets;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 
 // To learn more about WinUI, the WinUI project structure,

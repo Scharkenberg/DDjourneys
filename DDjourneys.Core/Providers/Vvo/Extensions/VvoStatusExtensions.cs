@@ -18,12 +18,6 @@ public static class VvoStatusExtensions
 	}
 
 
-	public static bool IsInvalidRequest(
-		this VvoStatus? status)
-	{
-		return status?.Code == "InvalidRequest";
-	}
-
 
 	public static bool IsServerError(
 		this VvoStatus? status)

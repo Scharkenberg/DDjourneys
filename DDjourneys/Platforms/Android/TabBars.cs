@@ -4,7 +4,6 @@ using Android.Views;
 using AndroidX.Activity;
 using DDjourneys.Core.Diagnostics;
 using Google.Android.Material.BottomNavigation;
-using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Graphics;
 using Microsoft.Maui.Platform;
 

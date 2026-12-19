@@ -1,5 +1,6 @@
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Api;
+using System.Collections.Concurrent;
 using System.Globalization;
 using DDjourneys.Core.Models;
 using DDjourneys.Core.Providers.Vvo;
@@ -19,7 +20,13 @@ public sealed class AppSettings
 	public const int MinResults = 3;
 	public const int MaxResultsLimit = 10;
 
+	// One copy of the stored text per key for the whole process (null: not stored): cards, rows and pages ask the
+	// settings on every build, and each stored read is a platform call (a WinRT settings container, SharedPreferences
+	// over JNI). Only the app's own store is shared this way; every write goes through Write, which keeps it current.
+	private static readonly ConcurrentDictionary<string, string?> Stored = new(StringComparer.Ordinal);
+
 	private readonly IPreferences _prefs;
+	private readonly bool _shared;
 
 	public AppSettings() : this(Preferences.Default)
 	{
@@ -29,6 +36,7 @@ public sealed class AppSettings
 	{
 		ArgumentNullException.ThrowIfNull(prefs);
 		_prefs = prefs;
+		_shared = ReferenceEquals(prefs, Preferences.Default);
 	}
 
 	public event EventHandler<string>? Changed;
@@ -133,6 +141,11 @@ public sealed class AppSettings
 			_prefs.Set("themePureBlack", Convert.ToString(black, CultureInfo.InvariantCulture) ?? string.Empty);
 			_prefs.Remove("themeId");
 			_prefs.Remove("theme");
+
+			if (_shared)
+			{
+				Stored.Clear();
+			}
 		}
 		catch (Exception ex)
 		{
@@ -652,7 +665,7 @@ public sealed class AppSettings
 	{
 		try
 		{
-			string raw = _prefs.Get(key, Convert.ToString(fallback, CultureInfo.InvariantCulture) ?? string.Empty);
+			string raw = StoredText(key) ?? Convert.ToString(fallback, CultureInfo.InvariantCulture) ?? string.Empty;
 
 			object? parsed = typeof(T) switch
 			{
@@ -672,8 +685,15 @@ public sealed class AppSettings
 			{
 				bool stored = _prefs.Get(key, Convert.ToBoolean(fallback, CultureInfo.InvariantCulture));
 
+				string text = Convert.ToString(stored, CultureInfo.InvariantCulture) ?? string.Empty;
+
 				_prefs.Remove(key);
-				_prefs.Set(key, Convert.ToString(stored, CultureInfo.InvariantCulture) ?? string.Empty);
+				_prefs.Set(key, text);
+
+				if (_shared)
+				{
+					Stored[key] = text;
+				}
 
 				return (T)(object)stored;
 			}
@@ -694,13 +714,39 @@ public sealed class AppSettings
 	{
 		try
 		{
-			_prefs.Set(key, Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty);
+			string text = Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty;
+
+			_prefs.Set(key, text);
+
+			if (_shared)
+			{
+				Stored[key] = text;
+			}
+
 			Changed?.Invoke(this, name ?? key);
 		}
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"Settings write '{key}' failed: {ex.Message}");
 		}
+	}
+
+	/// <summary>The stored text of a key, null when nothing is stored (a legacy typed value throws, see Read).</summary>
+	private string? StoredText(string key)
+	{
+		if (_shared && Stored.TryGetValue(key, out string? cached))
+		{
+			return cached;
+		}
+
+		string? raw = _prefs.ContainsKey(key) ? _prefs.Get(key, string.Empty) : null;
+
+		if (_shared)
+		{
+			Stored[key] = raw;
+		}
+
+		return raw;
 	}
 
 	private static string NormalizeCulture(string languageCode) =>

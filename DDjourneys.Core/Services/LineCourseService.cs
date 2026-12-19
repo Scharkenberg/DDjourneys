@@ -94,19 +94,6 @@ public sealed partial class LineCourseService(DepartureService departures)
 			: [firstCourse, secondCourse];
 	}
 
-	/// <summary>The next run of the line from the stop's board (the first of the directions).</summary>
-	public async Task<LineCourse?> ForLineAtStopAsync(
-		TransitLine line,
-		Station stop,
-		int timeoutSeconds = 15,
-		CancellationToken cancellationToken = default)
-	{
-		IReadOnlyList<LineCourse> courses =
-			await BothDirectionsAsync(line, stop, timeoutSeconds, cancellationToken);
-
-		return courses.Count > 0 ? courses[0] : null;
-	}
-
 	/// <summary>What one run detail says about the whole line; null when there is nothing to draw.</summary>
 	public static LineCourse? FromDetail(Departure departure, RunDetail detail)
 	{

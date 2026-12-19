@@ -1,10 +1,8 @@
 using DDjourneys.Core.Diagnostics;
-using System.Collections.ObjectModel;
 using System.Globalization;
 using DDjourneys.Contract;
 using DDjourneys.Controls;
 using DDjourneys.Core.Models;
-using DDjourneys.Core.Providers;
 using DDjourneys.Core.Providers.Abstractions;
 using DDjourneys.Core.Services;
 using DDjourneys.Core.Tracking;

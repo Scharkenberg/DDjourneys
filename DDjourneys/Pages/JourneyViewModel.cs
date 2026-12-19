@@ -11,7 +11,6 @@ using DDjourneys.Core.Tracking;
 using DDjourneys.Localization;
 using DDjourneys.Support;
 using DDjourneys.Support.Sharing;
-using Microsoft.Maui.ApplicationModel.DataTransfer;
 
 namespace DDjourneys.Pages;
 

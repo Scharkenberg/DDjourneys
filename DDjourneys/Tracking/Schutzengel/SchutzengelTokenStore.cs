@@ -1,5 +1,4 @@
 using DDjourneys.Core.Diagnostics;
-using System.Diagnostics;
 using Microsoft.Maui.Storage;
 
 namespace DDjourneys.Tracking.Schutzengel;

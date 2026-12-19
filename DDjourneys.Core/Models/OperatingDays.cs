@@ -15,10 +15,6 @@ public sealed record OperatingDays
 	/// <summary>The provider's wording ("Mo-Fr, not on public holidays"), when it gives one.</summary>
 	public string? Description { get; init; }
 
-	public bool HasContent =>
-		!string.IsNullOrWhiteSpace(Description)
-		|| Weekdays.Count > 0;
-
 	/// <summary>The weekdays the pattern runs on, Monday first. Empty without a usable pattern.</summary>
 	public IReadOnlyList<DayOfWeek> Weekdays
 	{

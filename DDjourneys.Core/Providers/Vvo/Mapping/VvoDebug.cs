@@ -1,5 +1,4 @@
 ﻿using DDjourneys.Core.Diagnostics;
-using DDjourneys.Core.Models;
 using DDjourneys.Core.Providers.Vvo.Models;
 
 namespace DDjourneys.Core.Providers.Vvo.Mapping;

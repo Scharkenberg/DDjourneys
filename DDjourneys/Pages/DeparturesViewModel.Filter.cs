@@ -1,14 +1,10 @@
 using DDjourneys.Core.Diagnostics;
-using System.Collections.ObjectModel;
 using System.Globalization;
 using DDjourneys.Controls;
 using DDjourneys.Core.Models;
-using DDjourneys.Core.Providers;
 using DDjourneys.Core.Providers.Abstractions;
 using DDjourneys.Core.Services;
-using DDjourneys.Localization;
 using DDjourneys.Support;
-using Location = DDjourneys.Core.Models.Location;
 
 namespace DDjourneys.Pages;
 

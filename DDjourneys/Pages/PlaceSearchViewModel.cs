@@ -1,6 +1,5 @@
 using DDjourneys.Core.Diagnostics;
 using System.Collections.ObjectModel;
-using System.Diagnostics;
 using System.Globalization;
 using DDjourneys.Core.Api;
 using DDjourneys.Core.Models;

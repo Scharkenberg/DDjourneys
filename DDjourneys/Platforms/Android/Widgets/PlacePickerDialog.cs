@@ -1,5 +1,4 @@
 using Android.App;
-using Android.Content;
 using Android.Text;
 using Android.Views;
 using Android.Views.InputMethods;

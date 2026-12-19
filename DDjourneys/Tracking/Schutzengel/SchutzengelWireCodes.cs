@@ -1,8 +1,6 @@
-﻿using System.Globalization;
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.RegularExpressions;
 using DDjourneys.Core.Models;
-using DDjourneys.Core.Providers.Vvo.Models;
 
 namespace DDjourneys.Tracking.Schutzengel;
 

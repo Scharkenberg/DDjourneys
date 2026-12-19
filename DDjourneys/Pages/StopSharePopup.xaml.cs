@@ -1,14 +1,10 @@
 using CommunityToolkit.Maui;
-using CommunityToolkit.Maui.Core;
 using CommunityToolkit.Maui.Extensions;
-using CommunityToolkit.Maui.Views;
 using DDjourneys.Core.Contract;
 using DDjourneys.Core.Diagnostics;
-using DDjourneys.Core.Models;
 using DDjourneys.Localization;
 using DDjourneys.Support;
 using DDjourneys.Support.Sharing;
-using Microsoft.Maui.ApplicationModel.DataTransfer;
 using Location = DDjourneys.Core.Models.Location;
 
 namespace DDjourneys.Pages;

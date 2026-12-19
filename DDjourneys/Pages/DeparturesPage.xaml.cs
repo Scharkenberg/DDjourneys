@@ -1,5 +1,4 @@
 using DDjourneys.Core.Diagnostics;
-using DDjourneys.Core.Models;
 using DDjourneys.Localization;
 using DDjourneys.Support;
 using Location = DDjourneys.Core.Models.Location;

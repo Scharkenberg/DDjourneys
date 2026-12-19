@@ -1,7 +1,6 @@
 using DDjourneys.Core.Diagnostics;
 using SkiaSharp;
 using Windows.Data.Pdf;
-using Windows.Foundation;
 using Windows.Storage;
 using Windows.Storage.Streams;
 

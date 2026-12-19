@@ -1,4 +1,3 @@
-using System.Net.Http;
 using DDjourneys.Core.Api;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Providers.Vvo;

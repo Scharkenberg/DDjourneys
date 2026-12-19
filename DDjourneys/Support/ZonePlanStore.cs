@@ -1,4 +1,3 @@
-using System.Net.Http;
 using System.Security.Cryptography;
 using DDjourneys.Core.Api;
 using DDjourneys.Core.Diagnostics;

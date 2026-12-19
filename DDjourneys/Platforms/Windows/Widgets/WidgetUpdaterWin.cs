@@ -5,7 +5,6 @@ using DDjourneys.Core.Widgets;
 using DDjourneys.Localization;
 using DDjourneys.Platforms.Windows.LiveJourney;
 using DDjourneys.Support;
-using DDjourneys.Support.Widgets;
 using Microsoft.Windows.Widgets.Providers;
 
 namespace DDjourneys.Platforms.Windows.Widgets;

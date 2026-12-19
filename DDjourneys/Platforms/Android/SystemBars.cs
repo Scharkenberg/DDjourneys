@@ -4,7 +4,6 @@ using Android.Graphics.Drawables;
 using AndroidX.Core.View;
 using CommunityToolkit.Maui.Core;
 using CommunityToolkit.Maui.Core.Platform;
-using Microsoft.Maui.Graphics;
 using Microsoft.Maui.Platform;
 
 namespace DDjourneys.Platforms.Android;

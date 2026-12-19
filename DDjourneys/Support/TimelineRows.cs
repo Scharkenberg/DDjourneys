@@ -578,7 +578,7 @@ public static class TimelineRowFactory
 						// same stop, or the provider's own access path) must not read as
 						// "walk to the place you are already at".
 						bool insideStop =
-							SameStation(
+							Station.Same(
 								walk.Leg.From,
 								walk.Leg.To);
 
@@ -709,13 +709,13 @@ public static class TimelineRowFactory
 			i >= 2
 			&& items[i - 1] is BoundaryItem
 			&& items[i - 2] is RideItem before
-			&& SameStation(before.Leg.To, leg.From);
+			&& Station.Same(before.Leg.To, leg.From);
 
 		bool arrivalMerged =
 			i + 2 < items.Count
 			&& items[i + 1] is BoundaryItem
 			&& items[i + 2] is RideItem after
-			&& SameStation(leg.To, after.Leg.From);
+			&& Station.Same(leg.To, after.Leg.From);
 
 
 		OccupancyLevel legOccupancy =
@@ -1112,7 +1112,7 @@ public static class TimelineRowFactory
 
 		bool between =
 			ridesAround
-			&& SameStation(
+			&& Station.Same(
 				((RideItem)items[i - 1]).Leg.To,
 				((RideItem)items[i + 1]).Leg.From);
 
@@ -1417,10 +1417,10 @@ public static class TimelineRowFactory
 		BoundaryItem boundary) =>
 		index == 0
 			? boundary.Origin is { } origin
-				&& SameStation(origin, boundary.At)
+				&& Station.Same(origin, boundary.At)
 			: index == items.Count - 1
 				&& items[index - 1] is RideItem ride
-				&& SameStation(ride.Leg.To, boundary.At);
+				&& Station.Same(ride.Leg.To, boundary.At);
 
 
 	/// <summary>A walk before the first or after the last vehicle that the timeline shows.</summary>
@@ -1558,26 +1558,6 @@ public static class TimelineRowFactory
 
 		return null;
 	}
-
-	/// <summary>Two stop references that mean the same place (same provider id, or same name and city).</summary>
-	private static bool SameStation(
-		Station a,
-		Station b) =>
-		!string.IsNullOrWhiteSpace(a.Id)
-		&& !string.IsNullOrWhiteSpace(b.Id)
-			? string.Equals(
-				a.Id,
-				b.Id,
-				StringComparison.OrdinalIgnoreCase)
-			: string.Equals(
-				a.Name,
-				b.Name,
-				StringComparison.CurrentCultureIgnoreCase)
-				&& string.Equals(
-					a.Place,
-					b.Place,
-					StringComparison.CurrentCultureIgnoreCase);
-
 
 	private static bool IsEarly(
 		TimeSpan? delay) =>

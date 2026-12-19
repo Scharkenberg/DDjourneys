@@ -1,7 +1,6 @@
 using DDjourneys.Core.Tracking;
 using DDjourneys.Core.Tracking.Live;
 using DDjourneys.Tracking;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Windows.AppNotifications;
 
 namespace DDjourneys.Platforms.Windows.LiveJourney;

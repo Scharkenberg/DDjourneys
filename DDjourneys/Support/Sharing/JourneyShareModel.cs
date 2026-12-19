@@ -171,7 +171,7 @@ public sealed record JourneyShareModel
 						&& i + 1 < items.Count
 						&& items[i - 1] is RideItem before
 						&& items[i + 1] is RideItem after
-						&& !SameStation(before.Leg.To, after.Leg.From):
+						&& !Station.Same(before.Leg.To, after.Leg.From):
 					// A change that walks to another stop: alight, walk to the boarding stop, board.
 					steps.Add(
 						new ShareStep
@@ -229,7 +229,7 @@ public sealed record JourneyShareModel
 
 		if (firstRide is not null
 			&& steps[0] is { Kind: ShareStepKind.Ride } first
-			&& (string.Equals(first.From, startLabel, StringComparison.CurrentCultureIgnoreCase) || SameStation(firstRide.From, start)))
+			&& (string.Equals(first.From, startLabel, StringComparison.CurrentCultureIgnoreCase) || Station.Same(firstRide.From, start)))
 		{
 			steps[0] = first with { StartsJourney = true };
 		}
@@ -249,7 +249,7 @@ public sealed record JourneyShareModel
 		// only a destination reached on foot (an address, a POI, another stop) gets its own arrival step.
 		if (lastRide is not null
 			&& steps[^1] is { Kind: ShareStepKind.Ride } last
-			&& (string.Equals(last.To, endLabel, StringComparison.CurrentCultureIgnoreCase) || SameStation(lastRide.To, end)))
+			&& (string.Equals(last.To, endLabel, StringComparison.CurrentCultureIgnoreCase) || Station.Same(lastRide.To, end)))
 		{
 			steps[^1] = last with { EndsJourney = true };
 		}
@@ -294,12 +294,6 @@ public sealed record JourneyShareModel
 			BlockReason = JourneyBlockText.Reason(journey.Block, text)
 		};
 	}
-
-	private static bool SameStation(Station a, Station b) =>
-		!string.IsNullOrWhiteSpace(a.Id) && !string.IsNullOrWhiteSpace(b.Id)
-			? string.Equals(a.Id, b.Id, StringComparison.OrdinalIgnoreCase)
-			: string.Equals(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase)
-				&& string.Equals(a.Place, b.Place, StringComparison.CurrentCultureIgnoreCase);
 
 	private static ShareStep Ride(JourneyLeg leg, JourneyStrings text) =>
 		new()

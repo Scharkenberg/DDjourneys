@@ -23,9 +23,6 @@ public enum MapBlock
 /// </summary>
 public static class MapSupport
 {
-	/// <summary>Smallest Chromium major version of the web view that runs MapLibre GL 6 (an ES2022 module: class static blocks arrived in 94).</summary>
-	public const int MinimumChromium = 94;
-
 	private const string PendingKey = "map.pending";
 	private const string CrashedKey = "map.crashed";
 

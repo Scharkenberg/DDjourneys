@@ -16,7 +16,6 @@ using DDjourneys.Core.Tracking.Live;
 using DDjourneys.Localization;
 using DDjourneys.Pages;
 using DDjourneys.Support;
-using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Foldable;
 using Microsoft.Maui.LifecycleEvents;
 
@@ -170,7 +169,6 @@ public static class MauiProgram
 #endif
 		builder.Services.AddSingleton<NetworkService>();
 
-		builder.Services.AddSingleton<JourneyProviderDiagnostics>();
 		builder.Services.AddSingleton<BrouterClient>();
 		builder.Services.AddSingleton<JourneyService>(
 			services => new JourneyService(

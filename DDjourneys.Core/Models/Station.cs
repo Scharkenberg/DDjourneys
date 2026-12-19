@@ -53,6 +53,13 @@ public sealed class Station
 	/// <summary>Whether <see cref="Platform"/> is a platform (Steig) or a track (Gleis).</summary>
 	public PlatformKind PlatformKind { get; init; }
 
+	/// <summary>The same stop: by id when both carry one, else by name in the same place (case ignored).</summary>
+	public static bool Same(Station a, Station b) =>
+		!string.IsNullOrWhiteSpace(a.Id) && !string.IsNullOrWhiteSpace(b.Id)
+			? string.Equals(a.Id, b.Id, StringComparison.OrdinalIgnoreCase)
+			: string.Equals(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase)
+				&& string.Equals(a.Place, b.Place, StringComparison.CurrentCultureIgnoreCase);
+
 	public override string ToString()
 	{
 		return string.IsNullOrWhiteSpace(Place)

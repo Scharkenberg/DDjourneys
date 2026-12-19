@@ -1,5 +1,4 @@
-﻿using Microsoft.Maui.Controls.Xaml;
-
+﻿
 namespace DDjourneys.Localization;
 
 [ContentProperty(nameof(Key))]

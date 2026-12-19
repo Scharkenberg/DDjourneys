@@ -4,7 +4,6 @@ using DDjourneys.Support;
 using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Media;
 using Application = Microsoft.UI.Xaml.Application;
 using ResourceDictionary = Microsoft.UI.Xaml.ResourceDictionary;
 using SolidColorBrush = Microsoft.UI.Xaml.Media.SolidColorBrush;

@@ -1,6 +1,5 @@
 using DDjourneys.Core.Models;
 using DDjourneys.Core.Providers.Vvo.Models;
-using DDjourneys.Core.Providers.Vvo.Parsing;
 
 namespace DDjourneys.Core.Providers.Vvo.Mapping;
 
