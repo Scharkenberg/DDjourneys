@@ -24,18 +24,12 @@
 			<Label StyleClass="Section" Text="{localization:Tr Settings.Language}" />
 
 			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout BindableLayout.ItemsSource="{Binding AvailableLanguages}">
-
+				<VerticalStackLayout BindableLayout.ItemsSource="{Binding Languages.Options}">
 					<BindableLayout.ItemTemplate>
-						<DataTemplate x:DataType="localization:LocalizationPack">
-							<controls:CheckRow
-								Title="{Binding DisplayName}"
-								IsSelected="{Binding IsSelected}"
-								Command="{Binding Source={RelativeSource AncestorType={x:Type local:SettingsViewModel}}, x:DataType=local:SettingsViewModel, Path=SelectLanguageCommand}"
-								CommandParameter="{Binding Code}" />
+						<DataTemplate x:DataType="support:ChoiceOption">
+							<controls:CheckRow Title="{Binding Title}" IsSelected="{Binding IsSelected}" Command="{Binding SelectCommand}" />
 						</DataTemplate>
 					</BindableLayout.ItemTemplate>
-
 				</VerticalStackLayout>
 			</Border>
 
@@ -355,104 +349,71 @@
 				StyleClass="Tonal"
 				Text="{localization:Tr Settings.ResetJourneySettings}" />
 
-			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout>
+			<controls:RowCard>
+				<controls:SwitchRow
+					Title="{localization:Tr Settings.DeveloperOptions}"
+					Description="{localization:Tr Settings.DeveloperOptionsDescription}"
+					IsToggled="{Binding DeveloperOptions}" />
 
-					<controls:SwitchRow
-						Title="{localization:Tr Settings.DeveloperOptions}"
-						Description="{localization:Tr Settings.DeveloperOptionsDescription}"
-						IsToggled="{Binding DeveloperOptions}" />
+				<controls:SwitchRow
+					Title="{localization:Tr Settings.ExpertView}"
+					Description="{localization:Tr Settings.ExpertViewDescription}"
+					IsToggled="{Binding Settings.ExpertView}"
+					IsVisible="{Binding DeveloperOptions}" />
 
-					<VerticalStackLayout IsVisible="{Binding DeveloperOptions}">
+				<controls:SwitchRow
+					Title="{localization:Tr Settings.LogToFile}"
+					Description="{localization:Tr Settings.LogToFileDescription}"
+					IsToggled="{Binding LogToFile}"
+					IsVisible="{Binding DeveloperOptions}" />
 
-						<BoxView StyleClass="Divider" />
+				<VerticalStackLayout IsVisible="{Binding HasLog}">
+					<Label
+						Margin="12,8,12,0"
+						LineBreakMode="CharacterWrap"
+						StyleClass="Faint"
+						Text="{Binding LogInfo}" />
 
-						<controls:SwitchRow
-							Title="{localization:Tr Settings.ExpertView}"
-							Description="{localization:Tr Settings.ExpertViewDescription}"
-							IsToggled="{Binding Settings.ExpertView}" />
-
-						<BoxView StyleClass="Divider" />
-
-						<controls:SwitchRow
-							Title="{localization:Tr Settings.LogToFile}"
-							Description="{localization:Tr Settings.LogToFileDescription}"
-							IsToggled="{Binding LogToFile}" />
-
-						<VerticalStackLayout IsVisible="{Binding HasLog}">
-							<BoxView StyleClass="Divider" />
-
-							<Label
-								Margin="12,8,12,0"
-								LineBreakMode="CharacterWrap"
-								StyleClass="Faint"
-								Text="{Binding LogInfo}" />
-
-							<FlexLayout
-								support:Dense.Padding="12,8"
-								AlignContent="Start"
-								AlignItems="Start"
-								Wrap="Wrap">
-								<Button
-									Margin="0,4,8,4"
-									Command="{Binding ShareLogCommand}"
-									StyleClass="Tonal"
-									Text="{localization:Tr Settings.ShareLog}" />
-								<Button
-									Margin="0,4,0,4"
-									Command="{Binding ClearLogCommand}"
-									StyleClass="Tonal"
-									Text="{localization:Tr Settings.ClearLog}" />
-							</FlexLayout>
-						</VerticalStackLayout>
-
-						<BoxView StyleClass="Divider" />
-
-						<VerticalStackLayout support:Dense.Padding="12,8" Spacing="6">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.InterfaceVersions}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Settings.InterfaceVersionsDescription}" />
-							<Label
-								FontSize="{DynamicResource FontMicro}"
-								LineBreakMode="CharacterWrap"
-								Text="{Binding InterfaceReport}" />
-							<Button
-								Margin="0,4,0,4"
-								Command="{Binding CopyInterfacesCommand}"
-								HorizontalOptions="Start"
-								StyleClass="Tonal"
-								Text="{localization:Tr Settings.CopyInterfaces}" />
-						</VerticalStackLayout>
-
-					</VerticalStackLayout>
-
+					<FlexLayout
+						support:Dense.Padding="12,8"
+						AlignContent="Start"
+						AlignItems="Start"
+						Wrap="Wrap">
+						<Button
+							Margin="0,4,8,4"
+							Command="{Binding ShareLogCommand}"
+							StyleClass="Tonal"
+							Text="{localization:Tr Settings.ShareLog}" />
+						<Button
+							Margin="0,4,0,4"
+							Command="{Binding ClearLogCommand}"
+							StyleClass="Tonal"
+							Text="{localization:Tr Settings.ClearLog}" />
+					</FlexLayout>
 				</VerticalStackLayout>
-			</Border>
 
-			<Border Padding="0" StyleClass="Card">
-				<Grid
-					support:Dense.MinHeight="{StaticResource HitRow}"
-					support:Dense.Padding="12,8"
-					support:Motion.Feedback="True"
-					ColumnDefinitions="*,Auto"
-					ColumnSpacing="{DynamicResource SpaceM}"
-					SemanticProperties.Description="{localization:Tr Settings.About}">
-					<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-						<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.About}" />
-						<Label StyleClass="Caption" Text="{localization:Tr Settings.AboutEntryDescription}" />
-					</VerticalStackLayout>
+				<VerticalStackLayout support:Dense.Padding="12,8" IsVisible="{Binding DeveloperOptions}" Spacing="6">
+					<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.InterfaceVersions}" />
+					<Label StyleClass="Caption" Text="{localization:Tr Settings.InterfaceVersionsDescription}" />
+					<Label
+						FontSize="{DynamicResource FontMicro}"
+						LineBreakMode="CharacterWrap"
+						Text="{Binding InterfaceReport}" />
+					<Button
+						Margin="0,4,0,4"
+						Command="{Binding CopyInterfacesCommand}"
+						HorizontalOptions="Start"
+						StyleClass="Tonal"
+						Text="{localization:Tr Settings.CopyInterfaces}" />
+				</VerticalStackLayout>
+			</controls:RowCard>
 
-					<controls:Icon
-						Grid.Column="1"
-						Glyph="Info"
-						Size="{StaticResource IconRow}"
-						VerticalOptions="Center"
-						Color="{DynamicResource InkMuted}" />
-
-					<Grid.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding OpenAboutCommand}" />
-					</Grid.GestureRecognizers>
-				</Grid>
-			</Border>
+			<controls:RowCard>
+				<controls:SectionRow
+					Title="{localization:Tr Settings.About}"
+					Summary="{localization:Tr Settings.AboutEntryDescription}"
+					Route="{x:Static support:Routes.About}" />
+			</controls:RowCard>
 
 			<Label
 				Margin="0,8"

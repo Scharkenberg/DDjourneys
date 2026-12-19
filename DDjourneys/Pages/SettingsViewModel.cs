@@ -29,11 +29,11 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 		ListenToLocalization(_localization, RefreshLocalizedProperties);
 
-		SelectLanguageCommand = new Command<string>(SelectLanguage);
+		Languages = ChoiceGroup.Of<string>(() => _localization.LanguageCode, SelectLanguage,
+			[.. _localization.AvailableLanguages.Select(pack => (pack.Code, (Func<string>)(() => pack.DisplayName)))]);
 		ResetCommand = new Command(Reset);
 		ShareLogCommand = new AsyncCommand(ShareLogAsync);
 		ClearLogCommand = new Command(ClearLog);
-		OpenAboutCommand = new AsyncCommand(() => TabRoots.OpenAsync(Routes.About));
 		CopyInterfacesCommand = new AsyncCommand(CopyInterfacesAsync);
 		SaveMapKeyCommand = new Command(SaveMapKey, () => MapKeyChanged);
 		SelectMapEngineCommand = new Command<string>(SelectMapEngine);
@@ -234,7 +234,8 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 				nameof(MapEngineIsLeaflet));
 		});
 
-	public Command<string> SelectLanguageCommand { get; }
+	/// <summary>The UI languages, one row each (the names are their own, never translated).</summary>
+	public ChoiceGroup Languages { get; }
 	public Command ResetCommand { get; }
 
 	/// <summary>The plain stored switches; the page binds them directly (<c>Settings.ShowPlatforms</c>).</summary>
@@ -250,7 +251,6 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 	public AsyncCommand ShareLogCommand { get; }
 	public Command ClearLogCommand { get; }
-	public AsyncCommand OpenAboutCommand { get; }
 	public AsyncCommand CopyInterfacesCommand { get; }
 
 	/// <summary>Build and the version of every interface, as the log file starts with it (see <see cref="AppInterfaces"/>).</summary>
@@ -295,11 +295,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 	// ----- Localization -----
 
-	public IReadOnlyList<LocalizationPack> AvailableLanguages => _localization.AvailableLanguages;
 
-	public string LanguageCode => _localization.LanguageCode;
-
-	// ----- Appearance -----
 
 	// ----- Journeys -----
 
@@ -371,10 +367,6 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 	public const double MaxResultsLimit = AppSettings.MaxResultsLimit;
 
-	// ----- Places -----
-
-	// ----- Journey display -----
-
 	// ----- Developer options -----
 
 	public bool DeveloperOptions
@@ -400,7 +392,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	}
 
 	/// <summary>There is a log (or one is being written) to share or delete.</summary>
-	public bool HasLog => LogToFile || DiagnosticLog.Exists;
+	public bool HasLog => DeveloperOptions && (LogToFile || DiagnosticLog.Exists);
 
 	/// <summary>Where the log file is, how big it is, and why writing failed if it did.</summary>
 	public string LogInfo { get; private set; } = DescribeLog();
@@ -510,10 +502,8 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	/// <summary>Called when the page (re)appears, e.g. after returning from the appearance page.</summary>
 	public void RefreshAppearance() => OnPropertyChanged(nameof(AppearanceSummary));
 
-	private void SelectLanguage(string? languageCode)
+	private void SelectLanguage(string languageCode)
 	{
-		if (string.IsNullOrWhiteSpace(languageCode)) return;
-
 		try
 		{
 			_localization.SetLanguage(languageCode);
@@ -526,7 +516,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	private void RefreshLocalizedProperties()
 	{
 		RefreshAppearance();
-		Notify(nameof(AvailableLanguages), nameof(LanguageCode), nameof(MaxResultsText), nameof(TimeoutText),
+		Notify(nameof(MaxResultsText), nameof(TimeoutText),
 			nameof(SearchDelayText), nameof(MinQueryLengthText), nameof(Version), nameof(DisruptionsSummary));
 	}
 

@@ -404,25 +404,13 @@
 						Text="{Binding Text}"
 						TextColor="{DynamicResource InkMuted}" />
 
-					<Border
+					<controls:ChipButton
 						HorizontalOptions="Start"
 						SemanticProperties.Description="{Binding Label}"
-						StyleClass="ChipButton"
-						support:Motion.Feedback="True">
-						<HorizontalStackLayout Spacing="6">
-							<controls:Icon
-								Glyph="External"
-								Size="{StaticResource IconInline}"
-								VerticalOptions="Center"
-								Color="{DynamicResource Accent}" />
-							<Label Text="{Binding Label}" VerticalOptions="Center" />
-						</HorizontalStackLayout>
-						<Border.GestureRecognizers>
-							<TapGestureRecognizer
-								Command="{Binding Owner.OpenBookingCommand}"
-								CommandParameter="{Binding .}" />
-						</Border.GestureRecognizers>
-					</Border>
+						Glyph="External"
+						Text="{Binding Label}"
+						Command="{Binding Owner.OpenBookingCommand}"
+						CommandParameter="{Binding .}" />
 				</VerticalStackLayout>
 			</Grid>
 		</DataTemplate>
@@ -923,19 +911,11 @@
 							Text="{Binding FaresZonesText}" />
 
 						<!--  The zones the ticket counts, seen: the fare zone plan with both ends of the journey marked.  -->
-						<Border HorizontalOptions="Start" StyleClass="ChipButton" support:Motion.Feedback="True">
-							<HorizontalStackLayout Spacing="6">
-								<controls:Icon
-									Glyph="Map"
-									Size="{StaticResource IconInline}"
-									VerticalOptions="Center"
-									Color="{DynamicResource Accent}" />
-								<Label Text="{localization:Tr Extras.ZonePlanShow}" VerticalOptions="Center" />
-							</HorizontalStackLayout>
-							<Border.GestureRecognizers>
-								<TapGestureRecognizer Command="{Binding ShowZonePlanCommand}" />
-							</Border.GestureRecognizers>
-						</Border>
+						<controls:ChipButton
+							HorizontalOptions="Start"
+							Glyph="Map"
+							Text="{localization:Tr Extras.ZonePlanShow}"
+							Command="{Binding ShowZonePlanCommand}" />
 
 						<Label
 							IsVisible="{Binding HasFaresNotes}"

@@ -1,0 +1,57 @@
+using System.Windows.Input;
+using DDjourneys.Support;
+
+namespace DDjourneys.Controls;
+
+/// <summary>
+/// A tappable chip (the <c>ChipButton</c> style: one height, square corners): an optional icon and one line of
+/// semibold text. A toggle keeps its colours with <c>support:Themed</c> on the element (<c>IsOn</c> +
+/// <c>OnBackground</c>), the rule for every chip that can be on.
+/// </summary>
+public sealed partial class ChipButton : Border
+{
+	public static readonly BindableProperty TextProperty = BindableProperty.Create(nameof(Text), typeof(string),
+		typeof(ChipButton), string.Empty, propertyChanged: (chip, _, value) => ((ChipButton)chip)._label.Text = (string?)value);
+
+	/// <summary>An accent icon in front of the text (set once, from XAML).</summary>
+	public static readonly BindableProperty GlyphProperty = BindableProperty.Create(nameof(Glyph), typeof(IconGlyph),
+		typeof(ChipButton), IconGlyph.None, propertyChanged: (chip, _, value) => ((ChipButton)chip).Lead((IconGlyph)value));
+
+	public static readonly BindableProperty CommandProperty =
+		BindableProperty.Create(nameof(Command), typeof(ICommand), typeof(ChipButton));
+
+	public static readonly BindableProperty CommandParameterProperty =
+		BindableProperty.Create(nameof(CommandParameter), typeof(object), typeof(ChipButton));
+
+	private readonly Label _label = new() { LineBreakMode = LineBreakMode.NoWrap, VerticalOptions = LayoutOptions.Center };
+
+	public ChipButton()
+	{
+		StyleClass = ["ChipButton"];
+		_label.SetDynamicResource(Label.FontFamilyProperty, "FontSemibold");
+		Content = _label;
+		Motion.SetFeedback(this, true);
+
+		TapGestureRecognizer tap = new();
+		tap.Tapped += (_, _) => { if (Command?.CanExecute(CommandParameter) == true) Command.Execute(CommandParameter); };
+		GestureRecognizers.Add(tap);
+	}
+
+	public string Text { get => (string)GetValue(TextProperty); set => SetValue(TextProperty, value); }
+
+	public IconGlyph Glyph { get => (IconGlyph)GetValue(GlyphProperty); set => SetValue(GlyphProperty, value); }
+
+	public ICommand? Command { get => (ICommand?)GetValue(CommandProperty); set => SetValue(CommandProperty, value); }
+
+	public object? CommandParameter { get => GetValue(CommandParameterProperty); set => SetValue(CommandParameterProperty, value); }
+
+	// Built before the handler exists (XAML sets it first): no view with native views changes parent.
+	private void Lead(IconGlyph glyph)
+	{
+		if (glyph == IconGlyph.None || Content != _label) return;
+
+		Icon icon = new() { Glyph = glyph, Size = 16, VerticalOptions = LayoutOptions.Center };
+		icon.SetDynamicResource(Icon.ColorProperty, "Accent");
+		Content = new HorizontalStackLayout { Spacing = 6, Children = { icon, _label } };
+	}
+}

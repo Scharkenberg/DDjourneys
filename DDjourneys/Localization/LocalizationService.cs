@@ -47,18 +47,10 @@ public sealed partial class LocalizationService : INotifyPropertyChanged
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(pack.Code);
 		ArgumentException.ThrowIfNullOrWhiteSpace(pack.DisplayName);
-		ArgumentNullException.ThrowIfNull(pack.Strings);
 
 		string code = Normalize(pack.Code);
 
 		_packs[code] = pack;
-
-		if (_current is not null)
-		{
-			pack.IsSelected = string.Equals(pack.Code, _current.Code, StringComparison.OrdinalIgnoreCase);
-		}
-
-		OnPropertyChanged(nameof(AvailableLanguages));
 	}
 
 	public bool Contains(string languageCode)
@@ -74,14 +66,7 @@ public sealed partial class LocalizationService : INotifyPropertyChanged
 
 		LocalizationPack pack = ResolvePack(languageCode);
 
-		if (_current is not null &&
-			!ReferenceEquals(_current, pack))
-		{
-			_current.IsSelected = false;
-		}
-
 		_current = pack;
-		_current.IsSelected = true;
 
 		LanguageCode = pack.Code;
 
@@ -92,9 +77,6 @@ public sealed partial class LocalizationService : INotifyPropertyChanged
 		CultureInfo.DefaultThreadCurrentCulture = culture;
 		CultureInfo.DefaultThreadCurrentUICulture = culture;
 
-		OnPropertyChanged(nameof(CurrentLanguagePack));
-		OnPropertyChanged(nameof(CurrentStrings));
-		OnPropertyChanged(nameof(AvailableLanguages));
 		OnPropertyChanged(string.Empty);
 	}
 

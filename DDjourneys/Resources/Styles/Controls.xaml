@@ -146,8 +146,11 @@
 	</Style>
 
 
-	<!--  Tappable chip: NOT a pill (interactive)  -->
-	<Style Class="ChipButton" TargetType="Border">
+	<!--  Tappable chip: NOT a pill (interactive); controls:ChipButton wears it  -->
+	<Style
+		ApplyToDerivedTypes="True"
+		Class="ChipButton"
+		TargetType="Border">
 		<Setter Property="BackgroundColor" Value="{DynamicResource Raised}" />
 		<Setter Property="StrokeThickness" Value="0" />
 		<Setter Property="StrokeShape" Value="RoundRectangle 4" />

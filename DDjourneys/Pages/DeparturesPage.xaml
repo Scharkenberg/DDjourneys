@@ -140,52 +140,40 @@
 						<HorizontalStackLayout Padding="12,8" Spacing="{DynamicResource SpaceS}">
 
 							<!--  Every line again (appears while a line is picked)  -->
-							<Border
+							<controls:ChipButton
 								IsVisible="{Binding HasLineSelection}"
-								StyleClass="ChipButton"
-								support:Motion.Feedback="True"
 								support:Themed.Background="Clear"
-								SemanticProperties.Description="{localization:Tr Departures.AllLines}">
-								<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Departures.AllLines}" />
-								<Border.GestureRecognizers>
-									<TapGestureRecognizer Command="{Binding ClearLineFilterCommand}" />
-								</Border.GestureRecognizers>
-							</Border>
+								SemanticProperties.Description="{localization:Tr Departures.AllLines}"
+								Text="{localization:Tr Departures.AllLines}"
+								Command="{Binding ClearLineFilterCommand}" />
 
 							<HorizontalStackLayout BindableLayout.ItemsSource="{Binding LineChips}" Spacing="{DynamicResource SpaceS}">
 								<BindableLayout.ItemTemplate>
 									<DataTemplate x:DataType="local:LineFilterChip">
-										<Border
-											StyleClass="ChipButton"
-											support:Motion.Feedback="True"
+										<controls:ChipButton
 											support:Themed.Background="Clear"
 											support:Themed.IsOn="{Binding IsSelected}"
 											support:Themed.OnBackground="AccentSoft"
 											SemanticProperties.Description="{Binding Description}"
-											SemanticProperties.Hint="{localization:Tr Departures.OnlyThisLine}">
-											<Label FontFamily="{DynamicResource FontSemibold}" Text="{Binding Name}" />
-											<Border.GestureRecognizers>
-												<TapGestureRecognizer Command="{Binding ToggleCommand}" />
+											SemanticProperties.Hint="{localization:Tr Departures.OnlyThisLine}"
+											Text="{Binding Name}"
+											Command="{Binding ToggleCommand}">
+											<controls:ChipButton.GestureRecognizers>
 												<LongPressGestureRecognizer Command="{Binding OnlyCommand}" />
-											</Border.GestureRecognizers>
-										</Border>
+											</controls:ChipButton.GestureRecognizers>
+										</controls:ChipButton>
 									</DataTemplate>
 								</BindableLayout.ItemTemplate>
 							</HorizontalStackLayout>
 
 							<!--  Cancelled rows: hidden by default, struck through when shown  -->
-							<Border
-								StyleClass="ChipButton"
-								support:Motion.Feedback="True"
+							<controls:ChipButton
 								support:Themed.Background="Clear"
 								support:Themed.IsOn="{Binding ShowCancelled}"
 								support:Themed.OnBackground="AccentSoft"
-								SemanticProperties.Description="{localization:Tr Departures.ShowCancelled}">
-								<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Departures.ShowCancelled}" />
-								<Border.GestureRecognizers>
-									<TapGestureRecognizer Command="{Binding ToggleCancelledCommand}" />
-								</Border.GestureRecognizers>
-							</Border>
+								SemanticProperties.Description="{localization:Tr Departures.ShowCancelled}"
+								Text="{localization:Tr Departures.ShowCancelled}"
+								Command="{Binding ToggleCancelledCommand}" />
 						</HorizontalStackLayout>
 					</ScrollView>
 				</Border>
