@@ -10,6 +10,4 @@ public partial class DisruptionsPage : PlainPage
 		InitializeComponent();
 		Bind(vm);
 	}
-
-	protected override bool Cascade => false;
 }
