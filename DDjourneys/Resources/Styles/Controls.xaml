@@ -65,7 +65,10 @@
 	</Style>
 
 	<!--  Surfaces. Classes: Card (16), Chip (pill). Tone and outline, no shadows.  -->
-	<Style Class="Card" TargetType="Border">
+	<Style
+		ApplyToDerivedTypes="True"
+		Class="Card"
+		TargetType="Border">
 		<Setter Property="BackgroundColor" Value="{DynamicResource Surface}" />
 		<Setter Property="Stroke" Value="{DynamicResource OutlineBrush}" />
 		<Setter Property="StrokeThickness" Value="1" />

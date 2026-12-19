@@ -41,81 +41,61 @@
 
 			<Label StyleClass="Section" Text="{localization:Tr Settings.Appearance}" />
 
-			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout>
+			<controls:RowCard>
+				<controls:SwitchRow
+					Title="{localization:Tr Settings.Animations}"
+					Description="{localization:Tr Settings.AnimationsDescription}"
+					IsToggled="{Binding Settings.Animations}" />
 
-					<controls:SwitchRow
-						Title="{localization:Tr Settings.Animations}"
-						Description="{localization:Tr Settings.AnimationsDescription}"
-						IsToggled="{Binding Settings.Animations}" />
-
-					<BoxView StyleClass="Divider" />
-
-					<controls:SwitchRow
-						Title="{localization:Tr Settings.TechnicalDetails}"
-						Description="{localization:Tr Settings.TechnicalDetailsDescription}"
-						IsToggled="{Binding Settings.ShowTechnicalDetails}" />
-
-				</VerticalStackLayout>
-			</Border>
+				<controls:SwitchRow
+					Title="{localization:Tr Settings.TechnicalDetails}"
+					Description="{localization:Tr Settings.TechnicalDetailsDescription}"
+					IsToggled="{Binding Settings.ShowTechnicalDetails}" />
+			</controls:RowCard>
 
 			<Label StyleClass="Section" Text="{localization:Tr Settings.MapSection}" />
 
 			<!--  Where the map and the network plan live: the same pages the planner's map button opens  -->
-			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout>
-					<controls:SectionRow
-						Title="{localization:Tr Extras.MapTitle}"
-						Summary="{localization:Tr Extras.MapOpenSummary}"
-						Route="{x:Static support:Routes.Map}" />
+			<controls:RowCard>
+				<controls:SectionRow
+					Title="{localization:Tr Extras.MapTitle}"
+					Summary="{localization:Tr Extras.MapOpenSummary}"
+					Route="{x:Static support:Routes.Map}" />
 
-					<BoxView StyleClass="Divider" />
+				<controls:SectionRow
+					Title="{localization:Tr Extras.NetworkMap}"
+					Summary="{localization:Tr Extras.NetworkMapSummary}"
+					Route="{x:Static support:Routes.NetworkMap}" />
 
-					<controls:SectionRow
-						Title="{localization:Tr Extras.NetworkMap}"
-						Summary="{localization:Tr Extras.NetworkMapSummary}"
-						Route="{x:Static support:Routes.NetworkMap}" />
-
-						<BoxView IsVisible="{Binding ShowDisruptions}" StyleClass="Divider" />
-
-						<!--  B4: route changes, with the watched lines' own count  -->
-						<controls:SectionRow
-							Title="{localization:Tr Disruptions.Title}"
-							Summary="{Binding DisruptionsSummary}"
-							Route="{x:Static support:Routes.Disruptions}"
-							IsVisible="{Binding ShowDisruptions}" />
-					</VerticalStackLayout>
-				</Border>
+				<!--  B4: route changes, with the watched lines' own count  -->
+				<controls:SectionRow
+					Title="{localization:Tr Disruptions.Title}"
+					Summary="{Binding DisruptionsSummary}"
+					Route="{x:Static support:Routes.Disruptions}"
+					IsVisible="{Binding ShowDisruptions}" />
+			</controls:RowCard>
 
 			<!--  Which library draws the map: CARTO vector (needs a key and WebGL 2) or Leaflet raster (anything)  -->
-			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout>
-
-					<VerticalStackLayout support:Dense.Padding="12,8" Spacing="1">
-						<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.MapEngineTitle}" />
-						<Label StyleClass="Caption" Text="{localization:Tr Settings.MapEngineDescription}" />
-					</VerticalStackLayout>
-
-					<BoxView StyleClass="Divider" />
-
-					<controls:CheckRow
-						Title="{localization:Tr Settings.MapEngineCarto}"
-						Description="{localization:Tr Settings.MapEngineCartoDescription}"
-						IsSelected="{Binding MapEngineIsCarto}"
-						Command="{Binding SelectMapEngineCommand}"
-						CommandParameter="carto" />
-
-					<BoxView StyleClass="Divider" />
-
-					<controls:CheckRow
-						Title="{localization:Tr Settings.MapEngineLeaflet}"
-						Description="{localization:Tr Settings.MapEngineLeafletDescription}"
-						IsSelected="{Binding MapEngineIsLeaflet}"
-						Command="{Binding SelectMapEngineCommand}"
-						CommandParameter="leaflet" />
-
+			<controls:RowCard>
+				<VerticalStackLayout support:Dense.Padding="12,8" Spacing="1">
+					<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.MapEngineTitle}" />
+					<Label StyleClass="Caption" Text="{localization:Tr Settings.MapEngineDescription}" />
 				</VerticalStackLayout>
-			</Border>
+
+				<controls:CheckRow
+					Title="{localization:Tr Settings.MapEngineCarto}"
+					Description="{localization:Tr Settings.MapEngineCartoDescription}"
+					IsSelected="{Binding MapEngineIsCarto}"
+					Command="{Binding SelectMapEngineCommand}"
+					CommandParameter="carto" />
+
+				<controls:CheckRow
+					Title="{localization:Tr Settings.MapEngineLeaflet}"
+					Description="{localization:Tr Settings.MapEngineLeafletDescription}"
+					IsSelected="{Binding MapEngineIsLeaflet}"
+					Command="{Binding SelectMapEngineCommand}"
+					CommandParameter="leaflet" />
+			</controls:RowCard>
 
 			<!--  The basemap needs the user's own CARTO key; without a usable one the map stays off  -->
 			<Border
@@ -151,281 +131,223 @@
 			<!--  B7: the offline city map download, and the departure boards kept per stop  -->
 			<Label StyleClass="Section" Text="{localization:Tr Settings.OfflineSection}" />
 
-			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout>
+			<controls:RowCard>
+				<VerticalStackLayout support:Dense.Padding="12,8" Spacing="6">
+					<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.OfflineCityMap}" />
+					<Label StyleClass="Caption" Text="{localization:Tr Settings.OfflineCityMapDescription}" />
+					<Label StyleClass="Faint" Text="{Binding CityTilesEstimate}" />
 
-					<VerticalStackLayout support:Dense.Padding="12,8" Spacing="6">
-						<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.OfflineCityMap}" />
-						<Label StyleClass="Caption" Text="{localization:Tr Settings.OfflineCityMapDescription}" />
-						<Label StyleClass="Faint" Text="{Binding CityTilesEstimate}" />
+					<ProgressBar
+						IsVisible="{Binding HasCityTilesProgress}"
+						Progress="{Binding CityTilesProgress}"
+						ProgressColor="{DynamicResource Accent}" />
 
-						<ProgressBar
-							IsVisible="{Binding HasCityTilesProgress}"
-							Progress="{Binding CityTilesProgress}"
-							ProgressColor="{DynamicResource Accent}" />
+					<Label
+						IsVisible="{Binding HasCityTilesStatus}"
+						StyleClass="Faint"
+						Text="{Binding CityTilesStatus}" />
 
-						<Label
-							IsVisible="{Binding HasCityTilesStatus}"
-							StyleClass="Faint"
-							Text="{Binding CityTilesStatus}" />
-
-						<Button
-							Command="{Binding DownloadCityTilesCommand}"
-							HorizontalOptions="Start"
-							StyleClass="Tonal"
-							Text="{localization:Tr Settings.OfflineDownload}" />
-					</VerticalStackLayout>
-
-					<BoxView StyleClass="Divider" />
-
-					<controls:SwitchRow
-						Title="{localization:Tr Settings.OfflineWifiOnly}"
-						Description="{localization:Tr Settings.OfflineWifiOnlyDescription}"
-						IsToggled="{Binding Settings.CityTilesWifiOnly}" />
-
-					<BoxView StyleClass="Divider" />
-
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.OfflineOnDevice}" />
-							<Label StyleClass="Caption" Text="{Binding CityTilesSizeText}" />
-						</VerticalStackLayout>
-
-						<Button
-							Grid.Column="1"
-							Command="{Binding RemoveCityTilesCommand}"
-							StyleClass="Tonal"
-							Text="{localization:Tr Settings.OfflineRemove}"
-							VerticalOptions="Center" />
-					</Grid>
-
-					<BoxView StyleClass="Divider" />
-
-					<!--  Informational only: the boards are kept automatically, nothing to press here  -->
-					<VerticalStackLayout support:Dense.Padding="12,8" Spacing="1">
-						<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.OfflineBoardsTitle}" />
-						<Label StyleClass="Caption" Text="{localization:Tr Settings.OfflineBoardsDescription}" />
-					</VerticalStackLayout>
+					<Button
+						Command="{Binding DownloadCityTilesCommand}"
+						HorizontalOptions="Start"
+						StyleClass="Tonal"
+						Text="{localization:Tr Settings.OfflineDownload}" />
 				</VerticalStackLayout>
-			</Border>
+
+				<controls:SwitchRow
+					Title="{localization:Tr Settings.OfflineWifiOnly}"
+					Description="{localization:Tr Settings.OfflineWifiOnlyDescription}"
+					IsToggled="{Binding Settings.CityTilesWifiOnly}" />
+
+				<Grid
+					support:Dense.MinHeight="{StaticResource HitRow}"
+					support:Dense.Padding="12,8"
+					ColumnDefinitions="*,Auto"
+					ColumnSpacing="{DynamicResource SpaceM}">
+
+					<VerticalStackLayout Spacing="1" VerticalOptions="Center">
+						<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.OfflineOnDevice}" />
+						<Label StyleClass="Caption" Text="{Binding CityTilesSizeText}" />
+					</VerticalStackLayout>
+
+					<Button
+						Grid.Column="1"
+						Command="{Binding RemoveCityTilesCommand}"
+						StyleClass="Tonal"
+						Text="{localization:Tr Settings.OfflineRemove}"
+						VerticalOptions="Center" />
+				</Grid>
+
+				<!--  Informational only: the boards are kept automatically, nothing to press here  -->
+				<VerticalStackLayout support:Dense.Padding="12,8" Spacing="1">
+					<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.OfflineBoardsTitle}" />
+					<Label StyleClass="Caption" Text="{localization:Tr Settings.OfflineBoardsDescription}" />
+				</VerticalStackLayout>
+			</controls:RowCard>
 
 			<Label StyleClass="Section" Text="{localization:Tr Settings.JourneyOptions}" />
 
-			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout>
+			<controls:RowCard>
+				<!--  Provider: opens the list of data providers  -->
+				<controls:SectionRow
+					Title="{localization:Tr Provider.Title}"
+					Summary="{Binding ProviderText}"
+					Route="{x:Static support:Routes.Providers}" />
 
-					<!--  Provider: opens the list of data providers  -->
-					<controls:SectionRow
-						Title="{localization:Tr Provider.Title}"
-						Summary="{Binding ProviderText}"
-						Route="{x:Static support:Routes.Providers}" />
+				<!--  Windows only: the widgets of the Widgets Board  -->
+				<controls:SectionRow
+					Title="{localization:Tr Widgets.SetupTitle}"
+					Summary="{localization:Tr Widgets.SetupSummary}"
+					Route="{x:Static support:Routes.WidgetSetup}"
+					IsVisible="{Binding ShowWindowsWidgets}" />
 
-					<BoxView IsVisible="{Binding ShowWindowsWidgets}" StyleClass="Divider" />
+				<VerticalStackLayout support:Dense.Padding="12,8" Spacing="4">
+					<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.Results}" />
 
-					<!--  Windows only: the widgets of the Widgets Board  -->
-					<controls:SectionRow
-						Title="{localization:Tr Widgets.SetupTitle}"
-						Summary="{localization:Tr Widgets.SetupSummary}"
-						Route="{x:Static support:Routes.WidgetSetup}"
-						IsVisible="{Binding ShowWindowsWidgets}" />
+					<Label StyleClass="Caption" Text="{Binding MaxResultsText}" />
 
-					<BoxView StyleClass="Divider" />
-
-					<VerticalStackLayout support:Dense.Padding="12,8" Spacing="4">
-						<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.Results}" />
-
-						<Label StyleClass="Caption" Text="{Binding MaxResultsText}" />
-
-						<Slider
-							Maximum="{x:Static local:SettingsViewModel.MaxResultsLimit}"
-							Minimum="{x:Static local:SettingsViewModel.MinResults}"
-							SemanticProperties.Description="{localization:Tr Settings.Results}"
-							Value="{Binding MaxResults}" />
-					</VerticalStackLayout>
-
-					<BoxView StyleClass="Divider" />
-
-					<VerticalStackLayout support:Dense.Padding="12,8" Spacing="4">
-						<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.LeadMinutes}" />
-
-						<Label StyleClass="Caption" Text="{Binding LeadText}" />
-
-						<Slider
-							Maximum="60"
-							Minimum="1"
-							SemanticProperties.Description="{localization:Tr Settings.LeadMinutes}"
-							Value="{Binding LeadMinutes}" />
-					</VerticalStackLayout>
-
-					<BoxView StyleClass="Divider" />
-
-					<!--  B5: the get-off alarm of a followed journey (0/1/2/3 minutes; off at 0)  -->
-					<VerticalStackLayout support:Dense.Padding="12,8" Spacing="4">
-						<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.GetOffAlarmTitle}" />
-
-						<Label StyleClass="Caption" Text="{Binding GetOffAlarmText}" />
-
-						<Slider
-							Maximum="{x:Static local:SettingsViewModel.GetOffAlarmCeiling}"
-							Minimum="{x:Static local:SettingsViewModel.GetOffAlarmFloor}"
-							SemanticProperties.Description="{localization:Tr Settings.GetOffAlarmTitle}"
-							SemanticProperties.Hint="{localization:Tr Settings.GetOffAlarmDescription}"
-							Value="{Binding GetOffAlarmMinutes}" />
-					</VerticalStackLayout>
-
-					<BoxView StyleClass="Divider" />
-
-					<!--  B5: the get-off alarm's sound (the alerts channel with sound, or gentle without)  -->
-					<controls:SwitchRow
-						Title="{localization:Tr Settings.GetOffAlarmSound}"
-						Description="{localization:Tr Settings.GetOffAlarmSoundDescription}"
-						IsToggled="{Binding Settings.GetOffAlarmSound}" />
-
-					<BoxView StyleClass="Divider" />
-
-					<VerticalStackLayout support:Dense.Padding="12,8" Spacing="4">
-						<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.RequestTimeout}" />
-
-						<Label StyleClass="Caption" Text="{Binding TimeoutText}" />
-
-						<Slider
-							Maximum="60"
-							Minimum="5"
-							SemanticProperties.Description="{localization:Tr Settings.RequestTimeout}"
-							Value="{Binding TimeoutSeconds}" />
-					</VerticalStackLayout>
-
-					<BoxView StyleClass="Divider" />
-
-					<controls:SwitchRow
-						Title="{localization:Tr Settings.ArriveBy}"
-						Description="{localization:Tr Settings.ArriveByDescription}"
-						IsToggled="{Binding Settings.DefaultArrival}" />
-
-					<BoxView StyleClass="Divider" />
-
-					<controls:SwitchRow
-						Title="{localization:Tr Settings.WalkingLegs}"
-						Description="{localization:Tr Settings.WalkingLegsDescription}"
-						IsToggled="{Binding Settings.ShowWalkingLegs}" />
-
-					<BoxView StyleClass="Divider" />
-
-					<controls:SwitchRow
-						Title="{localization:Tr Settings.ExpandNotices}"
-						Description="{localization:Tr Settings.ExpandNoticesDescription}"
-						IsToggled="{Binding Settings.ExpandNotices}" />
-
-					<BoxView StyleClass="Divider" />
-
-					<controls:SectionRow
-						Title="{localization:Tr Settings.RoutingEntry}"
-						Summary="{localization:Tr Settings.RoutingEntryDescription}"
-						Route="{x:Static support:Routes.Routing}" />
-
-					<BoxView StyleClass="Divider" />
-
-					<controls:SectionRow
-						Title="{localization:Tr Settings.StartEntry}"
-						Summary="{localization:Tr Settings.StartEntryDescription}"
-						Route="{x:Static support:Routes.StartSettings}" />
-
+					<Slider
+						Maximum="{x:Static local:SettingsViewModel.MaxResultsLimit}"
+						Minimum="{x:Static local:SettingsViewModel.MinResults}"
+						SemanticProperties.Description="{localization:Tr Settings.Results}"
+						Value="{Binding MaxResults}" />
 				</VerticalStackLayout>
-			</Border>
+
+				<VerticalStackLayout support:Dense.Padding="12,8" Spacing="4">
+					<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.LeadMinutes}" />
+
+					<Label StyleClass="Caption" Text="{Binding LeadText}" />
+
+					<Slider
+						Maximum="60"
+						Minimum="1"
+						SemanticProperties.Description="{localization:Tr Settings.LeadMinutes}"
+						Value="{Binding LeadMinutes}" />
+				</VerticalStackLayout>
+
+				<!--  B5: the get-off alarm of a followed journey (0/1/2/3 minutes; off at 0)  -->
+				<VerticalStackLayout support:Dense.Padding="12,8" Spacing="4">
+					<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.GetOffAlarmTitle}" />
+
+					<Label StyleClass="Caption" Text="{Binding GetOffAlarmText}" />
+
+					<Slider
+						Maximum="{x:Static local:SettingsViewModel.GetOffAlarmCeiling}"
+						Minimum="{x:Static local:SettingsViewModel.GetOffAlarmFloor}"
+						SemanticProperties.Description="{localization:Tr Settings.GetOffAlarmTitle}"
+						SemanticProperties.Hint="{localization:Tr Settings.GetOffAlarmDescription}"
+						Value="{Binding GetOffAlarmMinutes}" />
+				</VerticalStackLayout>
+
+				<!--  B5: the get-off alarm's sound (the alerts channel with sound, or gentle without)  -->
+				<controls:SwitchRow
+					Title="{localization:Tr Settings.GetOffAlarmSound}"
+					Description="{localization:Tr Settings.GetOffAlarmSoundDescription}"
+					IsToggled="{Binding Settings.GetOffAlarmSound}" />
+
+				<VerticalStackLayout support:Dense.Padding="12,8" Spacing="4">
+					<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.RequestTimeout}" />
+
+					<Label StyleClass="Caption" Text="{Binding TimeoutText}" />
+
+					<Slider
+						Maximum="60"
+						Minimum="5"
+						SemanticProperties.Description="{localization:Tr Settings.RequestTimeout}"
+						Value="{Binding TimeoutSeconds}" />
+				</VerticalStackLayout>
+
+				<controls:SwitchRow
+					Title="{localization:Tr Settings.ArriveBy}"
+					Description="{localization:Tr Settings.ArriveByDescription}"
+					IsToggled="{Binding Settings.DefaultArrival}" />
+
+				<controls:SwitchRow
+					Title="{localization:Tr Settings.WalkingLegs}"
+					Description="{localization:Tr Settings.WalkingLegsDescription}"
+					IsToggled="{Binding Settings.ShowWalkingLegs}" />
+
+				<controls:SwitchRow
+					Title="{localization:Tr Settings.ExpandNotices}"
+					Description="{localization:Tr Settings.ExpandNoticesDescription}"
+					IsToggled="{Binding Settings.ExpandNotices}" />
+
+				<controls:SectionRow
+					Title="{localization:Tr Settings.RoutingEntry}"
+					Summary="{localization:Tr Settings.RoutingEntryDescription}"
+					Route="{x:Static support:Routes.Routing}" />
+
+				<controls:SectionRow
+					Title="{localization:Tr Settings.StartEntry}"
+					Summary="{localization:Tr Settings.StartEntryDescription}"
+					Route="{x:Static support:Routes.StartSettings}" />
+			</controls:RowCard>
 
 			<Label StyleClass="Section" Text="{localization:Tr PlaceSearch.Title}" />
 
-			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout>
+			<controls:RowCard>
+				<controls:SwitchRow
+					Title="{localization:Tr Extras.SearchAddresses}"
+					Description="{localization:Tr Extras.SearchAddressesDescription}"
+					IsToggled="{Binding Settings.SearchAddresses}" />
 
-					<controls:SwitchRow
-						Title="{localization:Tr Extras.SearchAddresses}"
-						Description="{localization:Tr Extras.SearchAddressesDescription}"
-						IsToggled="{Binding Settings.SearchAddresses}" />
+				<controls:SwitchRow
+					Title="{localization:Tr Extras.SearchPois}"
+					Description="{localization:Tr Extras.SearchPoisDescription}"
+					IsToggled="{Binding Settings.SearchPois}" />
 
-					<BoxView StyleClass="Divider" />
-
-					<controls:SwitchRow
-						Title="{localization:Tr Extras.SearchPois}"
-						Description="{localization:Tr Extras.SearchPoisDescription}"
-						IsToggled="{Binding Settings.SearchPois}" />
-
-					<BoxView StyleClass="Divider" />
-
-					<controls:SwitchRow
-						Title="{localization:Tr Extras.ExactPosition}"
-						Description="{localization:Tr Extras.ExactPositionDescription}"
-						IsToggled="{Binding Settings.ExactPosition}" />
-				</VerticalStackLayout>
-			</Border>
+				<controls:SwitchRow
+					Title="{localization:Tr Extras.ExactPosition}"
+					Description="{localization:Tr Extras.ExactPositionDescription}"
+					IsToggled="{Binding Settings.ExactPosition}" />
+			</controls:RowCard>
 
 			<Label StyleClass="Section" Text="{localization:Tr Settings.JourneyDisplay}" />
 
-			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout>
+			<controls:RowCard>
+				<controls:SwitchRow
+					Title="{localization:Tr Settings.Occupancy}"
+					Description="{localization:Tr Settings.OccupancyDescription}"
+					IsToggled="{Binding Settings.ShowOccupancy}" />
 
-					<BoxView StyleClass="Divider" />
+				<controls:SwitchRow
+					Title="{localization:Tr Settings.Platforms}"
+					Description="{localization:Tr Settings.PlatformsDescription}"
+					IsToggled="{Binding Settings.ShowPlatforms}" />
 
-					<controls:SwitchRow
-						Title="{localization:Tr Settings.Occupancy}"
-						Description="{localization:Tr Settings.OccupancyDescription}"
-						IsToggled="{Binding Settings.ShowOccupancy}" />
-
-					<BoxView StyleClass="Divider" />
-
-					<controls:SwitchRow
-						Title="{localization:Tr Settings.Platforms}"
-						Description="{localization:Tr Settings.PlatformsDescription}"
-						IsToggled="{Binding Settings.ShowPlatforms}" />
-
-					<BoxView StyleClass="Divider" />
-
-					<controls:SwitchRow
-						Title="{localization:Tr Settings.ExpandStops}"
-						Description="{localization:Tr Settings.ExpandStopsDescription}"
-						IsToggled="{Binding Settings.ExpandStops}" />
-
-				</VerticalStackLayout>
-			</Border>
+				<controls:SwitchRow
+					Title="{localization:Tr Settings.ExpandStops}"
+					Description="{localization:Tr Settings.ExpandStopsDescription}"
+					IsToggled="{Binding Settings.ExpandStops}" />
+			</controls:RowCard>
 
 			<Label StyleClass="Section" Text="{localization:Tr Settings.PlaceSearch}" />
 
-			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout>
+			<controls:RowCard>
+				<VerticalStackLayout support:Dense.Padding="12,8" Spacing="4">
+					<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.SearchDelay}" />
 
-					<VerticalStackLayout support:Dense.Padding="12,8" Spacing="4">
-						<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.SearchDelay}" />
+					<Label StyleClass="Caption" Text="{Binding SearchDelayText}" />
 
-						<Label StyleClass="Caption" Text="{Binding SearchDelayText}" />
-
-						<Slider
-							Maximum="{x:Static local:SettingsViewModel.MaxSearchDelay}"
-							Minimum="{x:Static local:SettingsViewModel.MinSearchDelay}"
-							SemanticProperties.Description="{localization:Tr Settings.SearchDelay}"
-							Value="{Binding SearchDelayMs}" />
-					</VerticalStackLayout>
-
-					<BoxView StyleClass="Divider" />
-
-					<VerticalStackLayout support:Dense.Padding="12,8" Spacing="4">
-						<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.MinQueryLength}" />
-
-						<Label StyleClass="Caption" Text="{Binding MinQueryLengthText}" />
-
-						<Slider
-							Maximum="{x:Static local:SettingsViewModel.MinQueryLengthCeiling}"
-							Minimum="{x:Static local:SettingsViewModel.MinQueryLengthFloor}"
-							SemanticProperties.Description="{localization:Tr Settings.MinQueryLength}"
-							Value="{Binding MinQueryLength}" />
-					</VerticalStackLayout>
-
+					<Slider
+						Maximum="{x:Static local:SettingsViewModel.MaxSearchDelay}"
+						Minimum="{x:Static local:SettingsViewModel.MinSearchDelay}"
+						SemanticProperties.Description="{localization:Tr Settings.SearchDelay}"
+						Value="{Binding SearchDelayMs}" />
 				</VerticalStackLayout>
-			</Border>
+
+				<VerticalStackLayout support:Dense.Padding="12,8" Spacing="4">
+					<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.MinQueryLength}" />
+
+					<Label StyleClass="Caption" Text="{Binding MinQueryLengthText}" />
+
+					<Slider
+						Maximum="{x:Static local:SettingsViewModel.MinQueryLengthCeiling}"
+						Minimum="{x:Static local:SettingsViewModel.MinQueryLengthFloor}"
+						SemanticProperties.Description="{localization:Tr Settings.MinQueryLength}"
+						Value="{Binding MinQueryLength}" />
+				</VerticalStackLayout>
+			</controls:RowCard>
 
 			<Button
 				Margin="0,8,0,0"

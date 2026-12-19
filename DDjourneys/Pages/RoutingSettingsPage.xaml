@@ -97,27 +97,24 @@
 			<Label StyleClass="Section" Text="{localization:Tr Routing.SectionBike}" />
 
 			<!--  Bike to the stop: the feeder is off by default; the radius only matters while it is on  -->
-			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout>
-					<controls:SwitchRow
-						Title="{localization:Tr Routing.BikeFeeder}"
-						Description="{localization:Tr Routing.BikeFeederPrivacy}"
-						IsToggled="{Binding BikeFeeder}" />
-					<BoxView IsVisible="{Binding ShowBikeRadius}" StyleClass="Divider" />
-					<VerticalStackLayout
-						IsVisible="{Binding ShowBikeRadius}"
-						support:Dense.Padding="12,8"
-						Spacing="4">
-						<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Routing.BikeFeederRadius}" />
-						<Label StyleClass="Caption" Text="{Binding BikeRadiusText}" />
-						<Slider
-							Maximum="{x:Static local:RoutingSettingsViewModel.MaxBikeRadius}"
-							Minimum="{x:Static local:RoutingSettingsViewModel.MinBikeRadius}"
-							SemanticProperties.Description="{localization:Tr Routing.BikeFeederRadius}"
-							Value="{Binding BikeRadiusKm}" />
-					</VerticalStackLayout>
+			<controls:RowCard>
+				<controls:SwitchRow
+					Title="{localization:Tr Routing.BikeFeeder}"
+					Description="{localization:Tr Routing.BikeFeederPrivacy}"
+					IsToggled="{Binding BikeFeeder}" />
+				<VerticalStackLayout
+					IsVisible="{Binding ShowBikeRadius}"
+					support:Dense.Padding="12,8"
+					Spacing="4">
+					<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Routing.BikeFeederRadius}" />
+					<Label StyleClass="Caption" Text="{Binding BikeRadiusText}" />
+					<Slider
+						Maximum="{x:Static local:RoutingSettingsViewModel.MaxBikeRadius}"
+						Minimum="{x:Static local:RoutingSettingsViewModel.MinBikeRadius}"
+						SemanticProperties.Description="{localization:Tr Routing.BikeFeederRadius}"
+						Value="{Binding BikeRadiusKm}" />
 				</VerticalStackLayout>
-			</Border>
+			</controls:RowCard>
 
 			<Label StyleClass="Section" Text="{localization:Tr Routing.SectionAccessibility}" />
 

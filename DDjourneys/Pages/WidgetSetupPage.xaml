@@ -304,84 +304,80 @@
 			<!--  How a widget gets onto the board (there is no way to pin one from the app)  -->
 			<Label StyleClass="Section" Text="{localization:Tr Widgets.SetupSummary}" />
 
-			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout>
-					<Grid
-						Padding="12,10"
-						ColumnDefinitions="Auto,*"
-						ColumnSpacing="{DynamicResource SpaceM}">
-						<Border
-							BackgroundColor="{DynamicResource AccentSoft}"
-							HeightRequest="28"
-							Padding="0"
-							StrokeThickness="0"
-							WidthRequest="28">
-							<Border.StrokeShape>
-								<RoundRectangle CornerRadius="14" />
-							</Border.StrokeShape>
-							<Label
-								FontFamily="{DynamicResource FontSemibold}"
-								StyleClass="ChipLabel"
-								Text="1"
-								TextColor="{DynamicResource Accent}" />
-						</Border>
+			<controls:RowCard>
+				<Grid
+					Padding="12,10"
+					ColumnDefinitions="Auto,*"
+					ColumnSpacing="{DynamicResource SpaceM}">
+					<Border
+						BackgroundColor="{DynamicResource AccentSoft}"
+						HeightRequest="28"
+						Padding="0"
+						StrokeThickness="0"
+						WidthRequest="28">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="14" />
+						</Border.StrokeShape>
 						<Label
-							Grid.Column="1"
-							Text="{localization:Tr Widgets.SetupStep1}"
-							VerticalOptions="Center" />
-					</Grid>
-					<BoxView StyleClass="Divider" />
-					<Grid
-						Padding="12,10"
-						ColumnDefinitions="Auto,*"
-						ColumnSpacing="{DynamicResource SpaceM}">
-						<Border
-							BackgroundColor="{DynamicResource AccentSoft}"
-							HeightRequest="28"
-							Padding="0"
-							StrokeThickness="0"
-							WidthRequest="28">
-							<Border.StrokeShape>
-								<RoundRectangle CornerRadius="14" />
-							</Border.StrokeShape>
-							<Label
-								FontFamily="{DynamicResource FontSemibold}"
-								StyleClass="ChipLabel"
-								Text="2"
-								TextColor="{DynamicResource Accent}" />
-						</Border>
+							FontFamily="{DynamicResource FontSemibold}"
+							StyleClass="ChipLabel"
+							Text="1"
+							TextColor="{DynamicResource Accent}" />
+					</Border>
+					<Label
+						Grid.Column="1"
+						Text="{localization:Tr Widgets.SetupStep1}"
+						VerticalOptions="Center" />
+				</Grid>
+				<Grid
+					Padding="12,10"
+					ColumnDefinitions="Auto,*"
+					ColumnSpacing="{DynamicResource SpaceM}">
+					<Border
+						BackgroundColor="{DynamicResource AccentSoft}"
+						HeightRequest="28"
+						Padding="0"
+						StrokeThickness="0"
+						WidthRequest="28">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="14" />
+						</Border.StrokeShape>
 						<Label
-							Grid.Column="1"
-							Text="{localization:Tr Widgets.SetupStep2}"
-							VerticalOptions="Center" />
-					</Grid>
-					<BoxView StyleClass="Divider" />
-					<Grid
-						Padding="12,10"
-						ColumnDefinitions="Auto,*"
-						ColumnSpacing="{DynamicResource SpaceM}">
-						<Border
-							BackgroundColor="{DynamicResource AccentSoft}"
-							HeightRequest="28"
-							Padding="0"
-							StrokeThickness="0"
-							WidthRequest="28">
-							<Border.StrokeShape>
-								<RoundRectangle CornerRadius="14" />
-							</Border.StrokeShape>
-							<Label
-								FontFamily="{DynamicResource FontSemibold}"
-								StyleClass="ChipLabel"
-								Text="3"
-								TextColor="{DynamicResource Accent}" />
-						</Border>
+							FontFamily="{DynamicResource FontSemibold}"
+							StyleClass="ChipLabel"
+							Text="2"
+							TextColor="{DynamicResource Accent}" />
+					</Border>
+					<Label
+						Grid.Column="1"
+						Text="{localization:Tr Widgets.SetupStep2}"
+						VerticalOptions="Center" />
+				</Grid>
+				<Grid
+					Padding="12,10"
+					ColumnDefinitions="Auto,*"
+					ColumnSpacing="{DynamicResource SpaceM}">
+					<Border
+						BackgroundColor="{DynamicResource AccentSoft}"
+						HeightRequest="28"
+						Padding="0"
+						StrokeThickness="0"
+						WidthRequest="28">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="14" />
+						</Border.StrokeShape>
 						<Label
-							Grid.Column="1"
-							Text="{localization:Tr Widgets.SetupStep3}"
-							VerticalOptions="Center" />
-					</Grid>
-				</VerticalStackLayout>
-			</Border>
+							FontFamily="{DynamicResource FontSemibold}"
+							StyleClass="ChipLabel"
+							Text="3"
+							TextColor="{DynamicResource Accent}" />
+					</Border>
+					<Label
+						Grid.Column="1"
+						Text="{localization:Tr Widgets.SetupStep3}"
+						VerticalOptions="Center" />
+				</Grid>
+			</controls:RowCard>
 
 			<!--  The board's own error says nothing: what Windows has on record for this app, to copy  -->
 			<Border Padding="0" StyleClass="Card">
