@@ -213,24 +213,12 @@
 										ColumnSpacing="{DynamicResource SpaceM}"
 										SemanticProperties.Description="{Binding Description}">
 
-										<Border
-											BackgroundColor="{Binding Look.Fill}"
-											StrokeDashArray="{Binding Look.Dashes}"
-											StrokeShape="{Binding Look.Shape}"
-											StrokeThickness="{Binding Look.StrokeThickness}"
-											StyleClass="Chip"
-											Stroke="{Binding Look.Stroke}"
+										<controls:LineChip
 											HorizontalOptions="Start"
+											Look="{Binding Look}"
+											Text="{Binding LineText}"
 											VerticalOptions="Center"
-											WidthRequest="{StaticResource ChipLineWidth}">
-											<Label
-												FontFamily="{DynamicResource FontSemibold}"
-												FontSize="{DynamicResource FontCaption}"
-												LineBreakMode="TailTruncation"
-												StyleClass="ChipLabel"
-												Text="{Binding LineText}"
-												TextColor="{Binding Look.Text}" />
-										</Border>
+											WidthRequest="{StaticResource ChipLineWidth}" />
 
 										<VerticalStackLayout
 											Grid.Column="1"
@@ -338,24 +326,12 @@
 												<BindableLayout.ItemTemplate>
 													<DataTemplate x:DataType="local:NearbyPreview">
 														<HorizontalStackLayout Margin="0,0,10,0" Spacing="4">
-															<Border
-																BackgroundColor="{Binding Look.Fill}"
-																StrokeDashArray="{Binding Look.Dashes}"
-																StrokeShape="{Binding Look.Shape}"
-																StrokeThickness="{Binding Look.StrokeThickness}"
-																StyleClass="Chip"
-																Stroke="{Binding Look.Stroke}"
+															<controls:LineChip
 																HorizontalOptions="Start"
+																Look="{Binding Look}"
+																Text="{Binding LineText}"
 																VerticalOptions="Center"
-																WidthRequest="{StaticResource ChipLineWidth}">
-																	<Label
-																		FontFamily="{DynamicResource FontSemibold}"
-																		FontSize="{DynamicResource FontCaption}"
-																		LineBreakMode="TailTruncation"
-																		StyleClass="ChipLabel"
-																		Text="{Binding LineText}"
-																		TextColor="{Binding Look.Text}" />
-																</Border>
+																WidthRequest="{StaticResource ChipLineWidth}" />
 															<Label
 																StyleClass="Caption"
 																Text="{Binding TimeText}"
@@ -416,24 +392,12 @@
 												support:Dense.Padding="12,8"
 												ColumnDefinitions="68,*,Auto,Auto"
 												ColumnSpacing="{DynamicResource SpaceM}">
-												<Border
-													BackgroundColor="{Binding Look.Fill}"
-													StrokeDashArray="{Binding Look.Dashes}"
-													StrokeShape="{Binding Look.Shape}"
-													StrokeThickness="{Binding Look.StrokeThickness}"
-													StyleClass="Chip"
-													Stroke="{Binding Look.Stroke}"
+												<controls:LineChip
 													HorizontalOptions="Start"
+													Look="{Binding Look}"
+													Text="{Binding LineText}"
 													VerticalOptions="Start"
-													WidthRequest="{StaticResource ChipLineWidth}">
-													<Label
-														FontFamily="{DynamicResource FontSemibold}"
-														FontSize="{DynamicResource FontCaption}"
-														LineBreakMode="TailTruncation"
-														StyleClass="ChipLabel"
-														Text="{Binding LineText}"
-														TextColor="{Binding Look.Text}" />
-												</Border>
+													WidthRequest="{StaticResource ChipLineWidth}" />
 												<Label
 													Grid.Column="1"
 													StyleClass="Caption"

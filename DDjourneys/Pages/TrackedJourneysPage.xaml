@@ -218,23 +218,11 @@
 																<DataTemplate x:DataType="local:LinePart">
 																	<Grid VerticalOptions="Center">
 																		<!--  The same chip as on the journey card: the mode's colour and shape; the ride under way has the accent as its outline  -->
-																		<Border
-																			BackgroundColor="{Binding Look.Fill}"
+																		<controls:LineChip
 																			IsVisible="{Binding IsLine}"
-																			Stroke="{Binding Look.Stroke}"
-																			StrokeDashArray="{Binding Look.Dashes}"
-																			StrokeShape="{Binding Look.Shape}"
-																			StrokeThickness="{Binding Look.StrokeThickness}"
-																			StyleClass="Chip"
-																			VerticalOptions="Center">
-																			<Label
-																				FontFamily="{DynamicResource FontSemibold}"
-																				FontSize="{DynamicResource FontCaption}"
-																				LineBreakMode="NoWrap"
-																				StyleClass="ChipLabel"
-																				Text="{Binding Text}"
-																				TextColor="{Binding Look.Text}" />
-																		</Border>
+																			Look="{Binding Look}"
+																			Text="{Binding Text}"
+																			VerticalOptions="Center" />
 																		<Label
 																			FontSize="{DynamicResource FontCaption}"
 																			IsVisible="{Binding IsMark}"
@@ -384,23 +372,10 @@
 																		IsVisible="{Binding IsRideHeader}"
 																		SemanticProperties.Description="{Binding Description}"
 																		Spacing="{DynamicResource SpaceS}">
-																		<Border
-																			BackgroundColor="{Binding Look.Fill}"
-																			Stroke="{Binding Look.Stroke}"
-																			StrokeDashArray="{Binding Look.Dashes}"
-																			StrokeShape="{Binding Look.Shape}"
-																			StrokeThickness="{Binding Look.StrokeThickness}"
-																			StyleClass="Chip"
-																			VerticalOptions="Center">
-																			<Label
-																				FontFamily="{DynamicResource FontSemibold}"
-																				FontSize="{DynamicResource FontCaption}"
-																				LineBreakMode="TailTruncation"
-																				MaximumWidthRequest="180"
-																				StyleClass="ChipLabel"
-																				Text="{Binding Text}"
-																				TextColor="{Binding Look.Text}" />
-																		</Border>
+																		<controls:LineChip
+																			Look="{Binding Look}"
+																			Text="{Binding Text}"
+																			VerticalOptions="Center" />
 																		<Border
 																			Padding="10,3"
 																			BackgroundColor="{DynamicResource AccentSoft}"

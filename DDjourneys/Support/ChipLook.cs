@@ -70,6 +70,9 @@ public sealed partial class ChipLook : System.ComponentModel.INotifyPropertyChan
 
 	public Color Fill { get; }
 
+	/// <summary>Whether text or rim follow the theme (the look then announces <see cref="Text"/> and <see cref="Stroke"/>).</summary>
+	internal bool FollowsTheme => _themeKey is not null || _strokeKey is not null;
+
 	/// <summary>The theme key the text follows, if any (a marked copy keeps it).</summary>
 	internal string? ThemeKey => _themeKey;
 

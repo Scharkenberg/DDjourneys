@@ -12,21 +12,10 @@
 			<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceM}">
 
 				<Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="{DynamicResource SpaceM}">
-					<Border
-						BackgroundColor="{Binding Look.Fill}"
-						StrokeDashArray="{Binding Look.Dashes}"
-						StrokeShape="{Binding Look.Shape}"
-						StrokeThickness="{Binding Look.StrokeThickness}"
-						StyleClass="Chip"
-						Stroke="{Binding Look.Stroke}"
-						VerticalOptions="Center">
-						<Label
-							FontFamily="{DynamicResource FontSemibold}"
-							FontSize="{DynamicResource FontCaption}"
-							StyleClass="ChipLabel"
-							Text="{Binding Title}"
-							TextColor="{Binding Look.Text}" />
-					</Border>
+					<controls:LineChip
+						Look="{Binding Look}"
+						Text="{Binding Title}"
+						VerticalOptions="Center" />
 
 					<Label
 						Grid.Column="1"

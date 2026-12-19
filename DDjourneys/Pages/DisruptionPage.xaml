@@ -14,21 +14,10 @@
 			<FlexLayout AlignContent="Start" AlignItems="Start" BindableLayout.ItemsSource="{Binding Lines}" IsVisible="{Binding HasLines}" Wrap="Wrap">
 				<BindableLayout.ItemTemplate>
 					<DataTemplate x:DataType="local:DisruptionLineRow">
-						<Border
+						<controls:LineChip
+							Look="{Binding Look}"
 							Margin="0,0,6,6"
-							BackgroundColor="{Binding Look.Fill}"
-							Stroke="{Binding Look.Stroke}"
-							StrokeDashArray="{Binding Look.Dashes}"
-							StrokeShape="{Binding Look.Shape}"
-							StrokeThickness="{Binding Look.StrokeThickness}"
-							StyleClass="Chip">
-							<Label
-								FontFamily="{DynamicResource FontSemibold}"
-								FontSize="{DynamicResource FontCaption}"
-								StyleClass="ChipLabel"
-								Text="{Binding Name}"
-								TextColor="{Binding Look.Text}" />
-						</Border>
+							Text="{Binding Name}" />
 					</DataTemplate>
 				</BindableLayout.ItemTemplate>
 			</FlexLayout>

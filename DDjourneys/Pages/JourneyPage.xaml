@@ -182,25 +182,10 @@
 
 					<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
 
-						<Border
-							BackgroundColor="{Binding Look.Fill}"
-							Stroke="{Binding Look.Stroke}"
-							StrokeDashArray="{Binding Look.Dashes}"
-							StrokeShape="{Binding Look.Shape}"
-							StrokeThickness="{Binding Look.StrokeThickness}"
-							StyleClass="Chip"
-							VerticalOptions="Center">
-
-							<!--  A plain centred label (a line name is short; a long one is cut): no scroller per leg  -->
-							<Label
-								FontFamily="{DynamicResource FontSemibold}"
-								FontSize="{DynamicResource FontCaption}"
-								LineBreakMode="TailTruncation"
-								MaximumWidthRequest="180"
-								StyleClass="ChipLabel"
-								Text="{Binding LineText}"
-								TextColor="{Binding Look.Text}" />
-						</Border>
+						<controls:LineChip
+							Look="{Binding Look}"
+							Text="{Binding LineText}"
+							VerticalOptions="Center" />
 
 						<!--  Direction: the same soft pill as a ride heading on the followed-journeys page  -->
 						<Border

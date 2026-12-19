@@ -95,24 +95,12 @@
 											support:Motion.Feedback="True"
 											ColumnDefinitions="56,*,Auto"
 											ColumnSpacing="{DynamicResource SpaceM}">
-												<Border
-													BackgroundColor="{Binding Look.Fill}"
-													StrokeDashArray="{Binding Look.Dashes}"
-													StrokeShape="{Binding Look.Shape}"
-													StrokeThickness="{Binding Look.StrokeThickness}"
-													StyleClass="Chip"
-													Stroke="{Binding Look.Stroke}"
+												<controls:LineChip
 													HorizontalOptions="Start"
+													Look="{Binding Look}"
+													Text="{Binding Name}"
 													VerticalOptions="Center"
-													WidthRequest="{StaticResource ChipLineWidth}">
-														<Label
-															FontFamily="{DynamicResource FontSemibold}"
-															FontSize="{DynamicResource FontCaption}"
-															LineBreakMode="TailTruncation"
-															StyleClass="ChipLabel"
-															Text="{Binding Name}"
-															TextColor="{Binding Look.Text}" />
-													</Border>
+													WidthRequest="{StaticResource ChipLineWidth}" />
 												<VerticalStackLayout
 													Grid.Column="1"
 													Spacing="1"
