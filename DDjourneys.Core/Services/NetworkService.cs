@@ -49,7 +49,8 @@ public sealed class NetworkService
 		string? key = string.IsNullOrWhiteSpace(stop.Id) ? null : $"{provider.GetType().FullName}|{stop.Id}";
 
 		IReadOnlyList<StopLine> lines = await _stopLines.GetOrFetchAsync(key,
-			() => provider.GetStopLinesAsync(stop, cancellationToken), found => found.Count > 0).ConfigureAwait(false);
+			() => provider.GetStopLinesAsync(stop, cancellationToken), found => found.Count > 0)
+			.ConfigureAwait(false);
 
 		// The lines of a stop are the line search's candidates too (a side effect, never a request of its own).
 		if (_lineIndex is not null && provider is IProviderDescriptor described && lines.Count > 0)
