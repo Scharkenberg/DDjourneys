@@ -1,8 +1,6 @@
 ﻿namespace DDjourneys.Core.Models;
 
-/// <summary>
-/// Represents a public transport stop or station.
-/// </summary>
+/// <summary>Represents a public transport stop or station.</summary>
 public sealed class Station
 {
 	/// <summary>
@@ -10,32 +8,22 @@ public sealed class Station
 	/// </summary>
 	public required string Id { get; init; }
 
-	/// <summary>
-	/// Stable id of the provider that issued <see cref="Id"/> (see <c>ProviderInfo.Id</c>).
-	/// </summary>
+	/// <summary>Stable id of the provider that issued <see cref="Id"/> (see <c>ProviderInfo.Id</c>).</summary>
 	public string ProviderId { get; init; } = string.Empty;
 
 	/// <summary>Provider-qualified stop key ("vvo:33000028"); null when the station has no id.</summary>
 	public string? StopKey => ProviderKey.Compose(ProviderId, Id);
 
-	/// <summary>
-	/// Human-readable stop name.
-	/// </summary>
+	/// <summary>Human-readable stop name.</summary>
 	public required string Name { get; init; }
 
-	/// <summary>
-	/// City or locality containing the station.
-	/// </summary>
+	/// <summary>City or locality containing the station.</summary>
 	public string? Place { get; init; }
 
-	/// <summary>
-	/// Geographic latitude in WGS84 coordinates.
-	/// </summary>
+	/// <summary>Geographic latitude in WGS84 coordinates.</summary>
 	public double? Latitude { get; init; }
 
-	/// <summary>
-	/// Geographic longitude in WGS84 coordinates.
-	/// </summary>
+	/// <summary>Geographic longitude in WGS84 coordinates.</summary>
 	public double? Longitude { get; init; }
 
 	/// <summary>

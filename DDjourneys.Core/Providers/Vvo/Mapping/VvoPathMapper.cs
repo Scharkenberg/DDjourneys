@@ -2,9 +2,7 @@ using DDjourneys.Core.Providers.Vvo.Models;
 
 namespace DDjourneys.Core.Providers.Vvo.Mapping;
 
-/// <summary>
-/// Map geometry of a partial route and of a run (GK4 pairs to WGS84).
-/// </summary>
+/// <summary>Map geometry of a partial route and of a run (GK4 pairs to WGS84).</summary>
 public static class VvoPathMapper
 {
 	public static IReadOnlyList<(double Latitude, double Longitude)> MapPath(VvoRoute route,

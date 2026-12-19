@@ -1062,9 +1062,7 @@ public sealed partial class JourneyViewModel :
 		}
 	}
 
-	/// <summary>
-	/// Inserts or removes a leg's intermediate stops directly below its row.
-	/// </summary>
+	/// <summary>Inserts or removes a leg's intermediate stops directly below its row.</summary>
 	private void ToggleStops(LegRow? leg)
 	{
 		try

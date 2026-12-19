@@ -1,8 +1,6 @@
 namespace DDjourneys.Core.Models;
 
-/// <summary>
-/// Represents the occupancy level of a vehicle or stop.
-/// </summary>
+/// <summary>Represents the occupancy level of a vehicle or stop.</summary>
 public enum OccupancyLevel
 {
 	/// <summary>Occupancy information is not available.</summary>
@@ -81,24 +79,16 @@ public sealed class Vehicle
 	/// </summary>
 	public string? ProductName { get; init; }
 
-	/// <summary>
-	/// VVO data link identifier.
-	/// </summary>
+	/// <summary>VVO data link identifier.</summary>
 	public string? DlId { get; init; }
 
-	/// <summary>
-	/// Provider-independent identifier.
-	/// </summary>
+	/// <summary>Provider-independent identifier.</summary>
 	public string? StatelessId { get; init; }
 
-	/// <summary>
-	/// Current occupancy level of the vehicle.
-	/// </summary>
+	/// <summary>Current occupancy level of the vehicle.</summary>
 	public OccupancyLevel Occupancy { get; init; } = OccupancyLevel.Unknown;
 
-	/// <summary>
-	/// Optional vehicle accessibility information.
-	/// </summary>
+	/// <summary>Optional vehicle accessibility information.</summary>
 	public AccessibilityInfo? Accessibility { get; init; }
 
 	/// <summary>
@@ -109,30 +99,20 @@ public sealed class Vehicle
 	public GeoPosition? Position { get; init; }
 }
 
-/// <summary>
-/// Accessibility properties of a vehicle.
-/// </summary>
+/// <summary>Accessibility properties of a vehicle.</summary>
 public sealed class AccessibilityInfo
 {
-	/// <summary>
-	/// Whether wheelchair access is available.
-	/// </summary>
+	/// <summary>Whether wheelchair access is available.</summary>
 	public bool? WheelchairAccessible { get; init; }
 
-	/// <summary>
-	/// Whether bicycle transport is available.
-	/// </summary>
+	/// <summary>Whether bicycle transport is available.</summary>
 	public bool? BicycleAccessible { get; init; }
 
-	/// <summary>
-	/// Whether the vehicle has low-floor access.
-	/// </summary>
+	/// <summary>Whether the vehicle has low-floor access.</summary>
 	public bool? LowFloor { get; init; }
 }
 
-/// <summary>
-/// Geographic vehicle position.
-/// </summary>
+/// <summary>Geographic vehicle position.</summary>
 public sealed class GeoPosition
 {
 	public double Latitude { get; init; }

@@ -22,14 +22,10 @@ public enum JourneyOutcome
 	Failed
 }
 
-/// <summary>
-/// Represents the outcome of a journey search.
-/// </summary>
+/// <summary>Represents the outcome of a journey search.</summary>
 public sealed class JourneyResult
 {
-	/// <summary>
-	/// Journeys returned by the provider.
-	/// </summary>
+	/// <summary>Journeys returned by the provider.</summary>
 	public IReadOnlyList<Journey> Journeys { get; init; } = [];
 
 	/// <summary>
@@ -42,9 +38,7 @@ public sealed class JourneyResult
 	/// </summary>
 	public IReadOnlyList<string> Notices { get; init; } = [];
 
-	/// <summary>
-	/// How the provider answered; see <see cref="JourneyOutcome"/>.
-	/// </summary>
+	/// <summary>How the provider answered; see <see cref="JourneyOutcome"/>.</summary>
 	public JourneyOutcome Outcome { get; init; } = JourneyOutcome.Failed;
 
 	/// <summary>
@@ -68,9 +62,7 @@ public sealed class JourneyResult
 	/// </summary>
 	public string? ErrorDetail { get; init; }
 
-	/// <summary>
-	/// Indicates whether any journeys are available.
-	/// </summary>
+	/// <summary>Indicates whether any journeys are available.</summary>
 	public bool HasJourneys => Journeys.Count > 0;
 
 	/// <summary>
@@ -87,9 +79,7 @@ public sealed class JourneyResult
 		};
 	}
 
-	/// <summary>
-	/// Creates a failed result: the provider could not answer.
-	/// </summary>
+	/// <summary>Creates a failed result: the provider could not answer.</summary>
 	public static JourneyResult Failure(string message, string? detail = null)
 	{
 		return new JourneyResult
@@ -100,9 +90,7 @@ public sealed class JourneyResult
 		};
 	}
 
-	/// <summary>
-	/// Creates a result for a provider that cannot answer this kind of request at all.
-	/// </summary>
+	/// <summary>Creates a result for a provider that cannot answer this kind of request at all.</summary>
 	public static JourneyResult NotSuitable(string reason)
 	{
 		return new JourneyResult

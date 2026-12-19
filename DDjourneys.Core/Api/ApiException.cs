@@ -2,9 +2,7 @@ using System.Text;
 
 namespace DDjourneys.Core.Api;
 
-/// <summary>
-/// Represents an HTTP or API communication failure.
-/// </summary>
+/// <summary>Represents an HTTP or API communication failure.</summary>
 /// <remarks>
 /// <see cref="Exception.Message"/> is empty for failures without an answer (no connection, timeout):
 /// callers show their own localized text then, and <see cref="Detail"/> still carries the cause for logs.
@@ -17,29 +15,19 @@ public class ApiException(string message, int? statusCode = null, bool isTransie
 	/// <summary>How much of an error body is copied into <see cref="Exception.Message"/>.</summary>
 	public const int MaxBodyCharactersInMessage = 300;
 
-	/// <summary>
-	/// HTTP status code returned by the server.
-	/// </summary>
+	/// <summary>HTTP status code returned by the server.</summary>
 	public int? StatusCode { get; } = statusCode;
 
-	/// <summary>
-	/// Indicates whether retrying the request may succeed.
-	/// </summary>
+	/// <summary>Indicates whether retrying the request may succeed.</summary>
 	public bool IsTransient { get; } = isTransient;
 
-	/// <summary>
-	/// Complete response body returned by the server, if available.
-	/// </summary>
+	/// <summary>Complete response body returned by the server, if available.</summary>
 	public string? ResponseBody { get; } = responseBody;
 
-	/// <summary>
-	/// Server requested delay before retrying the request.
-	/// </summary>
+	/// <summary>Server requested delay before retrying the request.</summary>
 	public TimeSpan? RetryAfter { get; } = retryAfter;
 
-	/// <summary>
-	/// Text for logs and diagnostic UI: the message, or the cause when there is no message.
-	/// </summary>
+	/// <summary>Text for logs and diagnostic UI: the message, or the cause when there is no message.</summary>
 	public string Detail =>
 		!string.IsNullOrWhiteSpace(Message) ? Message : InnerException?.Message ?? string.Empty;
 

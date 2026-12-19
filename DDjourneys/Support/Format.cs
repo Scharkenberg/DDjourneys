@@ -72,9 +72,7 @@ public static class Format
 		};
 	}
 
-	/// <summary>
-	/// Returns the localized passenger-visible name of a transport mode.
-	/// </summary>
+	/// <summary>Returns the localized passenger-visible name of a transport mode.</summary>
 	public static string TransportMode(TransitMode mode)
 	{
 		TransportStrings strings = LocalizationService.Current.CurrentStrings.Transport;
@@ -97,15 +95,11 @@ public static class Format
 		};
 	}
 
-	/// <summary>
-	/// Null-safe time; "–" when the provider gave none.
-	/// </summary>
+	/// <summary>Null-safe time; "–" when the provider gave none.</summary>
 	public static string TimeOrDash(DateTimeOffset? value) =>
 		value is { } v && v != default ? Time(v) : "\u2013";
 
-	/// <summary>
-	/// Null-safe duration between two moments; "–" when either is unknown.
-	/// </summary>
+	/// <summary>Null-safe duration between two moments; "–" when either is unknown.</summary>
 	public static string Duration(DateTimeOffset? start, DateTimeOffset? end) =>
 		start is { } a && end is { } b && a != default && b != default ? Duration(b - a) : "\u2013";
 

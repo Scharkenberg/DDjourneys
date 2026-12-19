@@ -11,19 +11,13 @@ namespace DDjourneys.Core.Models;
 /// </summary>
 public sealed class JourneyLeg
 {
-	/// <summary>
-	/// Type of movement performed during this leg.
-	/// </summary>
+	/// <summary>Type of movement performed during this leg.</summary>
 	public required TransitMode Mode { get; init; }
 
-	/// <summary>
-	/// Origin stop/location.
-	/// </summary>
+	/// <summary>Origin stop/location.</summary>
 	public required Station From { get; init; }
 
-	/// <summary>
-	/// Destination stop/location.
-	/// </summary>
+	/// <summary>Destination stop/location.</summary>
 	public required Station To { get; init; }
 
 	/// <summary>
@@ -34,9 +28,7 @@ public sealed class JourneyLeg
 	/// </summary>
 	public IReadOnlyList<StopTime> Stops { get; init; } = [];
 
-	/// <summary>
-	/// Geometry of this movement segment in WGS84 coordinates.
-	/// </summary>
+	/// <summary>Geometry of this movement segment in WGS84 coordinates.</summary>
 	public IReadOnlyList<(double Latitude, double Longitude)> Path { get; init; } = [];
 
 	/// <summary>
@@ -49,14 +41,10 @@ public sealed class JourneyLeg
 	/// <summary>The days the service runs on, when the provider says (TRIAS <c>OperatingDays</c>).</summary>
 	public OperatingDays? OperatingDays { get; init; }
 
-	/// <summary>
-	/// Physical vehicle information if supplied.
-	/// </summary>
+	/// <summary>Physical vehicle information if supplied.</summary>
 	public Vehicle? Vehicle { get; init; }
 
-	/// <summary>
-	/// Scheduled departure time.
-	/// </summary>
+	/// <summary>Scheduled departure time.</summary>
 	public DateTimeOffset? ScheduledDeparture { get; init; }
 
 	/// <summary>
@@ -66,9 +54,7 @@ public sealed class JourneyLeg
 	/// </summary>
 	public DateTimeOffset? RealtimeDeparture { get; init; }
 
-	/// <summary>
-	/// Scheduled arrival time.
-	/// </summary>
+	/// <summary>Scheduled arrival time.</summary>
 	public DateTimeOffset? ScheduledArrival { get; init; }
 
 	/// <summary>
@@ -78,29 +64,19 @@ public sealed class JourneyLeg
 	/// </summary>
 	public DateTimeOffset? RealtimeArrival { get; init; }
 
-	/// <summary>
-	/// Platform information at departure.
-	/// </summary>
+	/// <summary>Platform information at departure.</summary>
 	public string? DeparturePlatform { get; init; }
 
-	/// <summary>
-	/// Platform (Steig) or track (Gleis) at departure.
-	/// </summary>
+	/// <summary>Platform (Steig) or track (Gleis) at departure.</summary>
 	public PlatformKind DeparturePlatformKind { get; init; }
 
-	/// <summary>
-	/// Platform information at arrival.
-	/// </summary>
+	/// <summary>Platform information at arrival.</summary>
 	public string? ArrivalPlatform { get; init; }
 
-	/// <summary>
-	/// Platform (Steig) or track (Gleis) at arrival.
-	/// </summary>
+	/// <summary>Platform (Steig) or track (Gleis) at arrival.</summary>
 	public PlatformKind ArrivalPlatformKind { get; init; }
 
-	/// <summary>
-	/// Whether this leg has been cancelled.
-	/// </summary>
+	/// <summary>Whether this leg has been cancelled.</summary>
 	public bool IsCancelled { get; init; }
 
 	/// <summary>
@@ -118,9 +94,7 @@ public sealed class JourneyLeg
 	/// </summary>
 	public bool IsRide => Mode.IsRide();
 
-	/// <summary>
-	/// Effective departure time using realtime data when available.
-	/// </summary>
+	/// <summary>Effective departure time using realtime data when available.</summary>
 	public DateTimeOffset? EffectiveDeparture
 	{
 		get
@@ -129,9 +103,7 @@ public sealed class JourneyLeg
 		}
 	}
 
-	/// <summary>
-	/// Provider-independent identifier of this movement segment.
-	/// </summary>
+	/// <summary>Provider-independent identifier of this movement segment.</summary>
 	public string? Id { get; init; }
 
 	/// <summary>
@@ -155,9 +127,7 @@ public sealed class JourneyLeg
 	/// <summary>The provider's own object this leg was mapped from (diagnostics only).</summary>
 	public object? ProviderData { get; init; }
 
-	/// <summary>
-	/// Effective arrival time using realtime data when available.
-	/// </summary>
+	/// <summary>Effective arrival time using realtime data when available.</summary>
 	public DateTimeOffset? EffectiveArrival
 	{
 		get
@@ -166,15 +136,11 @@ public sealed class JourneyLeg
 		}
 	}
 
-	/// <summary>
-	/// Gets the delay compared with the timetable.
-	/// </summary>
+	/// <summary>Gets the delay compared with the timetable.</summary>
 	public TimeSpan? DepartureDelay =>
 		RealtimeDeparture.HasValue ? RealtimeDeparture.Value - ScheduledDeparture : null;
 
-	/// <summary>
-	/// Gets the delay compared with the timetable.
-	/// </summary>
+	/// <summary>Gets the delay compared with the timetable.</summary>
 	public TimeSpan? ArrivalDelay =>
 		RealtimeArrival.HasValue ? RealtimeArrival.Value - ScheduledArrival : null;
 }

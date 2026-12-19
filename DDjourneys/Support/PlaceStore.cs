@@ -10,9 +10,7 @@ using Location = DDjourneys.Core.Models.Location;
 
 namespace DDjourneys.Support;
 
-/// <summary>
-/// One searched connection: where the passenger wanted to go, and from where.
-/// </summary>
+/// <summary>One searched connection: where the passenger wanted to go, and from where.</summary>
 public sealed record RoutePair(Location From, Location To);
 
 /// <summary>
@@ -55,9 +53,7 @@ public sealed class PlaceStore
 	private Location? _home;
 	private readonly WeakEventManager _weakEventManager = new();
 
-	/// <summary>
-	/// Raised after any change to recents or favourites.
-	/// </summary>
+	/// <summary>Raised after any change to recents or favourites.</summary>
 	public event EventHandler? Changed
 	{
 		add => _weakEventManager.AddEventHandler(value, nameof(Changed));
@@ -125,9 +121,7 @@ public sealed class PlaceStore
 		target.AddRange(items);
 	}
 
-	/// <summary>
-	/// Most recently used first.
-	/// </summary>
+	/// <summary>Most recently used first.</summary>
 	public IReadOnlyList<Location> Recents
 	{
 		get
@@ -139,9 +133,7 @@ public sealed class PlaceStore
 		}
 	}
 
-	/// <summary>
-	/// In the order they were added.
-	/// </summary>
+	/// <summary>In the order they were added.</summary>
 	public IReadOnlyList<Location> Favourites
 	{
 		get

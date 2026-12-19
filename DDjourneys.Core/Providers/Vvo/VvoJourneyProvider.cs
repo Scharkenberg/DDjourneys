@@ -7,9 +7,7 @@ using DDjourneys.Core.Providers.Vvo.Requests;
 
 namespace DDjourneys.Core.Providers.Vvo;
 
-/// <summary>
-/// Provides journey planning using the VVO WebAPI.
-/// </summary>
+/// <summary>Provides journey planning using the VVO WebAPI.</summary>
 public sealed partial class VvoJourneyProvider :
 	IJourneyProvider,
 	IJourneyContinuationProvider,

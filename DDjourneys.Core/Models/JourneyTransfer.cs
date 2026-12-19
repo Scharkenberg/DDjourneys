@@ -48,9 +48,7 @@ public sealed class JourneyTransfer
 
 	public TransferKind Kind { get; init; } = TransferKind.Unknown;
 
-	/// <summary>
-	/// Geometry of the transfer movement in WGS84 coordinates.
-	/// </summary>
+	/// <summary>Geometry of the transfer movement in WGS84 coordinates.</summary>
 	public IReadOnlyList<(double Latitude, double Longitude)> Path { get; init; } = [];
 
 	/// <summary>

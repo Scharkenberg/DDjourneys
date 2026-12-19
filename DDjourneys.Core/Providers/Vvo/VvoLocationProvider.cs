@@ -8,9 +8,7 @@ using Location = DDjourneys.Core.Models.Location;
 
 namespace DDjourneys.Core.Providers.Vvo;
 
-/// <summary>
-/// Provides location search using the VVO WebAPI.
-/// </summary>
+/// <summary>Provides location search using the VVO WebAPI.</summary>
 public sealed class VvoLocationProvider(VvoApiClient apiClient) : ILocationProvider, IProviderDescriptor
 {
 	private readonly VvoApiClient _apiClient = apiClient;

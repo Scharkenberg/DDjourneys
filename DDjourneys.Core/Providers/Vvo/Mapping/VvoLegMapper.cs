@@ -4,9 +4,7 @@ using DDjourneys.Core.Providers.Vvo.Parsing;
 
 namespace DDjourneys.Core.Providers.Vvo.Mapping;
 
-/// <summary>
-/// One movement leg of a VVO route: stops, line, vehicle, times, platforms.
-/// </summary>
+/// <summary>One movement leg of a VVO route: stops, line, vehicle, times, platforms.</summary>
 public static class VvoLegMapper
 {
 	public static JourneyLeg MapLeg(VvoPartialRoute route, Station? previousDestination, Station? nextOrigin,

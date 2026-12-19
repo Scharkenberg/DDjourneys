@@ -16,15 +16,11 @@ public closed class TimelineRow : ObservableObject
 
 	public string Description { get; init; } = string.Empty;
 
-	/// <summary>
-	/// Position used to stagger the entrance animation.
-	/// </summary>
+	/// <summary>Position used to stagger the entrance animation.</summary>
 	public int Index { get; set; }
 }
 
-/// <summary>
-/// A stop where a leg starts or ends (or the journey's walking start/end).
-/// </summary>
+/// <summary>A stop where a leg starts or ends (or the journey's walking start/end).</summary>
 public sealed partial class StopRow : TimelineRow
 {
 	public required string Time { get; init; }
@@ -58,9 +54,7 @@ public sealed partial class StopRow : TimelineRow
 	public bool IsNotServed { get; init; }
 }
 
-/// <summary>
-/// A stop between departure and arrival, shown when a leg is expanded.
-/// </summary>
+/// <summary>A stop between departure and arrival, shown when a leg is expanded.</summary>
 public sealed partial class IntermediateRow : TimelineRow
 {
 	public required string Time { get; init; }
@@ -82,9 +76,7 @@ public sealed partial class IntermediateRow : TimelineRow
 	public bool HasOccupancy => Occupancy != OccupancyLevel.Unknown;
 }
 
-/// <summary>
-/// Line, direction and duration of a ride, with the expand toggle.
-/// </summary>
+/// <summary>Line, direction and duration of a ride, with the expand toggle.</summary>
 public sealed partial class LegRow : TimelineRow
 {
 	/// <summary>The journey view model whose commands the row's buttons run (bound directly: no ancestor lookup per row).</summary>
@@ -225,9 +217,7 @@ public sealed partial class WalkRow : TimelineRow
 	public bool HasCaption => CaptionPrefix is not null || CaptionName.Length > 0;
 }
 
-/// <summary>
-/// Arrival of one ride and departure of the next, at the same place.
-/// </summary>
+/// <summary>Arrival of one ride and departure of the next, at the same place.</summary>
 public sealed partial class InterchangeRow : TimelineRow
 {
 	public required string ArrivalTime { get; init; }
@@ -294,9 +284,7 @@ public sealed partial class InterchangeRow : TimelineRow
 	public bool HasDepartureDelay => DepartureDelay is not null;
 }
 
-/// <summary>
-/// A message from the provider (leg notice, or a note on a boundary).
-/// </summary>
+/// <summary>A message from the provider (leg notice, or a note on a boundary).</summary>
 public sealed partial class NoticeRow : TimelineRow
 {
 	public required string Text { get; init; }
@@ -364,9 +352,7 @@ public sealed partial class OnDemandRow : TimelineRow
 	public string Label => ContactText ?? LinkText;
 }
 
-/// <summary>
-/// What the timeline shows; comes from the user's settings.
-/// </summary>
+/// <summary>What the timeline shows; comes from the user's settings.</summary>
 public sealed record TimelineOptions(
 	bool ShowWalking = true,
 	bool ExpandNotices = false,

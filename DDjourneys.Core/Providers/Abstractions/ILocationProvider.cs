@@ -3,14 +3,10 @@ using Location = DDjourneys.Core.Models.Location;
 
 namespace DDjourneys.Core.Providers.Abstractions;
 
-/// <summary>
-/// Provides location search functionality.
-/// </summary>
+/// <summary>Provides location search functionality.</summary>
 public interface ILocationProvider
 {
-	/// <summary>
-	/// Searches for locations matching the supplied query.
-	/// </summary>
+	/// <summary>Searches for locations matching the supplied query.</summary>
 	Task<IReadOnlyList<Location>> SearchAsync(string query, TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default);
 
@@ -29,9 +25,7 @@ public interface ILocationProvider
 			: [.. found.Where(place => kinds.HasFlag(place.Kind.ToFlag()))];
 	}
 
-	/// <summary>
-	/// Searches for locations near the given coordinates.
-	/// </summary>
+	/// <summary>Searches for locations near the given coordinates.</summary>
 	Task<IReadOnlyList<Location>> SearchByCoordinatesAsync(double latitude, double longitude,
 		TimeSpan? timeout = null, CancellationToken cancellationToken = default);
 

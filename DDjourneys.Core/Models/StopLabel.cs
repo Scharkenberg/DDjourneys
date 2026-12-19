@@ -1,8 +1,6 @@
 namespace DDjourneys.Core.Models;
 
-/// <summary>
-/// Composes the display label of a stop: the name always followed by its city/region.
-/// </summary>
+/// <summary>Composes the display label of a stop: the name always followed by its city/region.</summary>
 public static partial class StopLabel
 {
 	[System.Text.RegularExpressions.GeneratedRegex(@"^(?<name>.*\S)\s*\((?<place>[^\d()]{3,40})\)$")]

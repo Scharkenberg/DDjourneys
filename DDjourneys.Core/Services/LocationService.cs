@@ -5,9 +5,7 @@ using Location = DDjourneys.Core.Models.Location;
 
 namespace DDjourneys.Core.Services;
 
-/// <summary>
-/// Provides location lookup functionality.
-/// </summary>
+/// <summary>Provides location lookup functionality.</summary>
 public sealed class LocationService
 {
 	private readonly IEnumerable<ILocationProvider> _providers;
@@ -21,9 +19,7 @@ public sealed class LocationService
 		_registry = registry;
 	}
 
-	/// <summary>
-	/// Searches for locations matching user input.
-	/// </summary>
+	/// <summary>Searches for locations matching user input.</summary>
 	public Task<IReadOnlyList<Location>> SearchAsync(string query, TimeSpan? timeout = null,
 		PlaceKinds kinds = PlaceKinds.Stops, CancellationToken cancellationToken = default)
 	{

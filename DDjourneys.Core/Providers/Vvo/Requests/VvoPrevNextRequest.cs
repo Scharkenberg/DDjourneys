@@ -17,15 +17,11 @@ public sealed class VvoPrevNextRequest : VvoTripRequest
 	[JsonPropertyName("previous")]
 	public bool Previous { get; init; }
 
-	/// <summary>
-	/// Number of earlier connections requested.
-	/// </summary>
+	/// <summary>Number of earlier connections requested.</summary>
 	[JsonPropertyName("numberprev")]
 	public int NumberPrevious { get; init; }
 
-	/// <summary>
-	/// Number of later connections requested.
-	/// </summary>
+	/// <summary>Number of later connections requested.</summary>
 	[JsonPropertyName("numbernext")]
 	public int NumberNext { get; init; }
 }

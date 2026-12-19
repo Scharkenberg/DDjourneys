@@ -1,8 +1,6 @@
 namespace DDjourneys.Support;
 
-/// <summary>
-/// Shell route names. Pages are registered as they are added.
-/// </summary>
+/// <summary>Shell route names. Pages are registered as they are added.</summary>
 public static class Routes
 {
 	public const string Plan = "plan";

@@ -1,18 +1,12 @@
 ﻿namespace DDjourneys.Core.Models;
 
-/// <summary>
-/// Describes a request to find journeys between two locations.
-/// </summary>
+/// <summary>Describes a request to find journeys between two locations.</summary>
 public sealed class JourneyQuery
 {
-	/// <summary>
-	/// Starting station or location.
-	/// </summary>
+	/// <summary>Starting station or location.</summary>
 	public required Location From { get; init; }
 
-	/// <summary>
-	/// Destination station or location.
-	/// </summary>
+	/// <summary>Destination station or location.</summary>
 	public required Location To { get; init; }
 
 	/// <summary>
@@ -27,9 +21,7 @@ public sealed class JourneyQuery
 	/// </summary>
 	public DateTimeOffset DateTime { get; init; } = DateTimeOffset.Now;
 
-	/// <summary>
-	/// Whether DateTime represents departure or arrival.
-	/// </summary>
+	/// <summary>Whether DateTime represents departure or arrival.</summary>
 	public JourneySearchMode SearchMode { get; init; } = JourneySearchMode.Departure;
 
 	/// <summary>
@@ -46,18 +38,12 @@ public sealed class JourneyQuery
 	public RoutingPreferences Routing { get; init; } = RoutingPreferences.Default;
 }
 
-/// <summary>
-/// Defines how the requested time is interpreted.
-/// </summary>
+/// <summary>Defines how the requested time is interpreted.</summary>
 public enum JourneySearchMode
 {
-	/// <summary>
-	/// Find journeys leaving after the requested time.
-	/// </summary>
+	/// <summary>Find journeys leaving after the requested time.</summary>
 	Departure = 0,
 
-	/// <summary>
-	/// Find journeys arriving before the requested time.
-	/// </summary>
+	/// <summary>Find journeys arriving before the requested time.</summary>
 	Arrival = 1
 }

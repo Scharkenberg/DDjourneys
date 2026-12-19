@@ -5,9 +5,7 @@ using DDjourneys.Core.Providers.Vvo.Parsing;
 
 namespace DDjourneys.Core.Providers.Vvo.Mapping;
 
-/// <summary>
-/// Maps VVO provider DTOs into DDjourneys domain models: orchestrates the sub-mappers.
-/// </summary>
+/// <summary>Maps VVO provider DTOs into DDjourneys domain models: orchestrates the sub-mappers.</summary>
 public static class VvoJourneyMapper
 {
 	/// <summary>The provider-native route a mapped journey came from, with the response's session and status: what tracking needs as raw data.</summary>

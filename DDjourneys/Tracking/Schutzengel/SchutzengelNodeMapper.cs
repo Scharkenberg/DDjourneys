@@ -7,9 +7,7 @@ using static DDjourneys.Tracking.Schutzengel.SchutzengelWireCodes;
 
 namespace DDjourneys.Tracking.Schutzengel;
 
-/// <summary>
-/// Stop nodes and map points (coordinates) of the raw data.
-/// </summary>
+/// <summary>Stop nodes and map points (coordinates) of the raw data.</summary>
 internal static class SchutzengelNodeMapper
 {
 	internal static JsonObject NodeObject(VvoStop stop, JourneyLeg leg, int stopIndex,

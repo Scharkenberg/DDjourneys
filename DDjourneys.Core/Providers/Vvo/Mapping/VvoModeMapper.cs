@@ -3,9 +3,7 @@ using DDjourneys.Core.Providers.Vvo.Models;
 
 namespace DDjourneys.Core.Providers.Vvo.Mapping;
 
-/// <summary>
-/// Transport mode and occupancy vocabulary of VVO.
-/// </summary>
+/// <summary>Transport mode and occupancy vocabulary of VVO.</summary>
 public static class VvoModeMapper
 {
 	public static TransitMode MapMode(VvoMot? mot)

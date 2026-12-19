@@ -1,8 +1,6 @@
 ﻿namespace DDjourneys.Core.Models;
 
-/// <summary>
-/// Represents a passenger-visible public transport service.
-/// </summary>
+/// <summary>Represents a passenger-visible public transport service.</summary>
 public sealed class TransitLine
 {
 	/// <summary>
@@ -15,9 +13,7 @@ public sealed class TransitLine
 	/// </summary>
 	public required string Name { get; init; }
 
-	/// <summary>
-	/// Type of transport used by this line.
-	/// </summary>
+	/// <summary>Type of transport used by this line.</summary>
 	public required TransitMode Mode { get; init; }
 
 	/// <summary>
@@ -51,9 +47,7 @@ public sealed class TransitLine
 	public override string ToString() => Name;
 }
 
-/// <summary>
-/// Standardized transport categories used by DDjourneys.
-/// </summary>
+/// <summary>Standardized transport categories used by DDjourneys.</summary>
 public enum TransitMode
 {
 	Unknown = 0,

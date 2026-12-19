@@ -32,9 +32,7 @@ public static class VvoCoordinateConverter
 		return (Latitude: result[1], Longitude: result[0]);
 	}
 
-	/// <summary>
-	/// Converts a WGS84 point to GK4 (the form the PointFinder coordinate query takes).
-	/// </summary>
+	/// <summary>Converts a WGS84 point to GK4 (the form the PointFinder coordinate query takes).</summary>
 	/// <returns>False when the point is not finite or lies outside zone 4 (the result would be meaningless).</returns>
 	public static bool TryToGk4(double latitude, double longitude,
 		out (double Easting, double Northing) result)

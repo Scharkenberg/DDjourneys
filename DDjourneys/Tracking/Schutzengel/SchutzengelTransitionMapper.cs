@@ -7,9 +7,7 @@ using static DDjourneys.Tracking.Schutzengel.SchutzengelNodeMapper;
 
 namespace DDjourneys.Tracking.Schutzengel;
 
-/// <summary>
-/// Transitions between two movement legs: walks, accessibility steps, vehicle changes.
-/// </summary>
+/// <summary>Transitions between two movement legs: walks, accessibility steps, vehicle changes.</summary>
 internal static class SchutzengelTransitionMapper
 {
 	internal static IReadOnlyList<JsonObject> BuildTransitions(VvoRoute route, Journey journey, int legIndex,

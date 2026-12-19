@@ -8,9 +8,7 @@ namespace DDjourneys.Core.Models;
 /// </summary>
 public sealed class StopTime
 {
-	/// <summary>
-	/// Station where this event occurs.
-	/// </summary>
+	/// <summary>Station where this event occurs.</summary>
 	public required Station Station { get; init; }
 
 	/// <summary>
@@ -41,19 +39,13 @@ public sealed class StopTime
 	/// </summary>
 	public DateTimeOffset? RealtimeDeparture { get; init; }
 
-	/// <summary>
-	/// Platform or track information.
-	/// </summary>
+	/// <summary>Platform or track information.</summary>
 	public string? Platform { get; init; }
 
-	/// <summary>
-	/// Whether <see cref="Platform"/> is a platform (Steig) or a track (Gleis).
-	/// </summary>
+	/// <summary>Whether <see cref="Platform"/> is a platform (Steig) or a track (Gleis).</summary>
 	public PlatformKind PlatformKind { get; init; }
 
-	/// <summary>
-	/// Whether this stop has been cancelled (arrival, departure or both).
-	/// </summary>
+	/// <summary>Whether this stop has been cancelled (arrival, departure or both).</summary>
 	public bool IsCancelled { get; init; }
 
 	/// <summary>
@@ -75,35 +67,25 @@ public sealed class StopTime
 	public bool CannotAlight =>
 		IsArrivalCancelled || (IsCancelled && !IsArrivalCancelled && !IsDepartureCancelled);
 
-	/// <summary>
-	/// Current occupancy level at this stop.
-	/// </summary>
+	/// <summary>Current occupancy level at this stop.</summary>
 	public OccupancyLevel Occupancy { get; init; } = OccupancyLevel.Unknown;
 
 	/// <summary>The provider's own object this stop was mapped from (diagnostics only).</summary>
 	public object? ProviderData { get; init; }
 
-	/// <summary>
-	/// Effective arrival time using realtime data if available.
-	/// </summary>
+	/// <summary>Effective arrival time using realtime data if available.</summary>
 	public DateTimeOffset? EffectiveArrival => RealtimeArrival ?? ScheduledArrival;
 
-	/// <summary>
-	/// Effective departure time using realtime data if available.
-	/// </summary>
+	/// <summary>Effective departure time using realtime data if available.</summary>
 	public DateTimeOffset? EffectiveDeparture => RealtimeDeparture ?? ScheduledDeparture;
 
-	/// <summary>
-	/// Arrival delay compared with timetable.
-	/// </summary>
+	/// <summary>Arrival delay compared with timetable.</summary>
 	public TimeSpan? ArrivalDelay =>
 		RealtimeArrival.HasValue && ScheduledArrival.HasValue
 			? RealtimeArrival.Value - ScheduledArrival.Value
 			: null;
 
-	/// <summary>
-	/// Departure delay compared with timetable.
-	/// </summary>
+	/// <summary>Departure delay compared with timetable.</summary>
 	public TimeSpan? DepartureDelay =>
 		RealtimeDeparture.HasValue && ScheduledDeparture.HasValue
 			? RealtimeDeparture.Value - ScheduledDeparture.Value

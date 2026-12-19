@@ -5,9 +5,7 @@ using static DDjourneys.Tracking.Schutzengel.SchutzengelWireCodes;
 
 namespace DDjourneys.Tracking.Schutzengel;
 
-/// <summary>
-/// Price and fare-zone fields of the raw data.
-/// </summary>
+/// <summary>Price and fare-zone fields of the raw data.</summary>
 internal static partial class SchutzengelTariffMapper
 {
 	internal static int ParsePrice(string? price)

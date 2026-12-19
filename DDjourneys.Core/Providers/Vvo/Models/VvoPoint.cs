@@ -26,14 +26,10 @@ public sealed class VvoPoint
 	/// </summary>
 	public string Type { get; init; } = string.Empty;
 
-	/// <summary>
-	/// City or locality.
-	/// </summary>
+	/// <summary>City or locality.</summary>
 	public string Place { get; init; } = string.Empty;
 
-	/// <summary>
-	/// Human-readable name.
-	/// </summary>
+	/// <summary>Human-readable name.</summary>
 	public string? Name { get; init; }
 
 	/// <summary>
@@ -50,9 +46,7 @@ public sealed class VvoPoint
 	/// </summary>
 	public string? Coordinate2 { get; init; }
 
-	/// <summary>
-	/// Remaining provider-specific fields.
-	/// </summary>
+	/// <summary>Remaining provider-specific fields.</summary>
 	public IReadOnlyList<string> AdditionalData { get; init; } = [];
 
 	/// <summary>
@@ -109,9 +103,7 @@ public sealed class VvoPoint
 		}
 	}
 
-	/// <summary>
-	/// Parses a raw pipe-delimited PointFinder response entry into a VVO point.
-	/// </summary>
+	/// <summary>Parses a raw pipe-delimited PointFinder response entry into a VVO point.</summary>
 	/// <param name="raw">
 	/// The original VVO PointFinder string.
 	/// </param>

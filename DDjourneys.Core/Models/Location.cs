@@ -29,29 +29,19 @@ public sealed class Location
 	/// </summary>
 	public required string Name { get; init; }
 
-	/// <summary>
-	/// Optional locality or city.
-	/// </summary>
+	/// <summary>Optional locality or city.</summary>
 	public string? Place { get; init; }
 
-	/// <summary>
-	/// Latitude in WGS84 coordinates.
-	/// </summary>
+	/// <summary>Latitude in WGS84 coordinates.</summary>
 	public double? Latitude { get; init; }
 
-	/// <summary>
-	/// Longitude in WGS84 coordinates.
-	/// </summary>
+	/// <summary>Longitude in WGS84 coordinates.</summary>
 	public double? Longitude { get; init; }
 
-	/// <summary>
-	/// What this is. Stored places from before addresses existed are stops.
-	/// </summary>
+	/// <summary>What this is. Stored places from before addresses existed are stops.</summary>
 	public PlaceKind Kind { get; init; } = PlaceKind.Stop;
 
-	/// <summary>
-	/// Indicates whether this location represents a public transport stop.
-	/// </summary>
+	/// <summary>Indicates whether this location represents a public transport stop.</summary>
 	public bool IsStation => Kind == PlaceKind.Stop && !string.IsNullOrWhiteSpace(Id);
 
 	/// <summary>The router can start or end here (stop, address, point of interest or an exact position).</summary>

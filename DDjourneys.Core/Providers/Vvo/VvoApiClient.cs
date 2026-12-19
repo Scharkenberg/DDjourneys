@@ -9,25 +9,19 @@ using DDjourneys.Core.Providers.Vvo.Serialization;
 
 namespace DDjourneys.Core.Providers.Vvo;
 
-/// <summary>
-/// Provides access to the VVO WebAPI.
-/// </summary>
+/// <summary>Provides access to the VVO WebAPI.</summary>
 public sealed class VvoApiClient(ApiClient apiClient)
 {
 	private const string BaseUrl = InterfaceSchemas.VvoWebApiUrl;
 
 	private readonly ApiClient _apiClient = apiClient;
 
-	/// <summary>
-	/// Searches for locations using VVO PointFinder.
-	/// </summary>
+	/// <summary>Searches for locations using VVO PointFinder.</summary>
 	public Task<VvoPointResponse?> FindPointsAsync(string query, TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default) =>
 		FindPointsAsync(query, new VvoPointFinderOptions(), timeout, cancellationToken);
 
-	/// <summary>
-	/// Searches for locations using VVO PointFinder with every documented option.
-	/// </summary>
+	/// <summary>Searches for locations using VVO PointFinder with every documented option.</summary>
 	public Task<VvoPointResponse?> FindPointsAsync(string query, VvoPointFinderOptions options,
 		TimeSpan? timeout = null, CancellationToken cancellationToken = default)
 	{
@@ -72,16 +66,12 @@ public sealed class VvoApiClient(ApiClient apiClient)
 
 	private static string Flag(bool value) => value ? "true" : "false";
 
-	/// <summary>
-	/// Searches for journeys using the VVO trip planner.
-	/// </summary>
+	/// <summary>Searches for journeys using the VVO trip planner.</summary>
 	public Task<VvoTripResponse?> GetTripsAsync(VvoTripRequest request, TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default) => PostAsync("tr/trips", request,
 			VvoJsonContext.Default.VvoTripRequest, VvoJsonContext.Default.VvoTripResponse, timeout, cancellationToken);
 
-	/// <summary>
-	/// Gets earlier or later connections from a VVO trip-planning session.
-	/// </summary>
+	/// <summary>Gets earlier or later connections from a VVO trip-planning session.</summary>
 	public Task<VvoTripResponse?> GetPreviousNextTripsAsync(VvoPrevNextRequest request,
 		TimeSpan? timeout = null, CancellationToken cancellationToken = default) => PostAsync("tr/prevnext",
 			request, VvoJsonContext.Default.VvoPrevNextRequest, VvoJsonContext.Default.VvoTripResponse, timeout,

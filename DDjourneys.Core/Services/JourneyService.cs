@@ -5,9 +5,7 @@ using DDjourneys.Core.Providers.Abstractions;
 
 namespace DDjourneys.Core.Services;
 
-/// <summary>
-/// Provides journey search functionality.
-/// </summary>
+/// <summary>Provides journey search functionality.</summary>
 /// <remarks>
 /// This service acts as the application-facing entry point for journey
 /// planning. It delegates the actual search to registered journey providers.
@@ -35,9 +33,7 @@ public sealed class JourneyService
 	private readonly StopAreaService? _stops;
 	private readonly BrouterClient? _brouter;
 
-	/// <summary>
-	/// Creates a new journey service.
-	/// </summary>
+	/// <summary>Creates a new journey service.</summary>
 	/// <param name="providers">All registered journey providers.</param>
 	/// <param name="registry">When given, only the provider the user selected is asked.</param>
 	public JourneyService(IEnumerable<IJourneyProvider> providers, ProviderRegistry? registry = null,

@@ -4,9 +4,7 @@ using DDjourneys.Core.Models;
 
 namespace DDjourneys.Tracking.Schutzengel;
 
-/// <summary>
-/// Numeric codes of the Schutzengel wire format and the VVO/domain vocabulary mapped onto them.
-/// </summary>
+/// <summary>Numeric codes of the Schutzengel wire format and the VVO/domain vocabulary mapped onto them.</summary>
 internal static class SchutzengelWireCodes
 {
 	internal const int TransportationCategoryMot = 0;
