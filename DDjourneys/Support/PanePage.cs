@@ -1,4 +1,5 @@
 using DDjourneys.Core.Diagnostics;
+using DDjourneys.Localization;
 
 namespace DDjourneys.Support;
 
@@ -74,6 +75,22 @@ public partial class PanePage : ContentPage
 	internal int Capacity => _capacity;
 
 	// ---------------------------------------------------------------- dialogs (a lent page has no window)
+
+	/// <summary>Opens a page from this one (a pane beside it in a wide window, see Panes); a failure is shown.</summary>
+	protected async Task NavigateAsync(string route, ShellNavigationQueryParameters parameters)
+	{
+		try
+		{
+			await Panes.GoToAsync(route, parameters, this);
+		}
+		catch (Exception ex)
+		{
+			DiagnosticLog.Write($"Navigation to '{route}' failed:\n{ex}");
+
+			CommonStrings common = LocalizationService.Current.CurrentStrings.Common;
+			await DisplayAlertAsync(common.NavigationError, UserError.Text(ex), common.Ok);
+		}
+	}
 
 	public new Task DisplayAlertAsync(string? title, string? message, string cancel) =>
 		_host is { } host
@@ -184,9 +201,7 @@ public partial class PanePage : ContentPage
 	}
 
 	/// <summary>A new instance of the page took over its view model: let go of the view model without disposing it.</summary>
-	protected virtual void OnRetired()
-	{
-	}
+	protected virtual void OnRetired() { }
 
 	internal void LeaveForGood()
 	{
@@ -234,9 +249,7 @@ public partial class PanePage : ContentPage
 
 	/// <summary>The page's own content was hidden behind deeper panes of its chain, or came back into view. A
 	/// lent page is told through OnAppearing/OnDisappearing instead; this is for the page the chain stands on.</summary>
-	protected virtual void OnOwnVisibility(bool shown)
-	{
-	}
+	protected virtual void OnOwnVisibility(bool shown) { }
 
 	private void SyncPanes()
 	{

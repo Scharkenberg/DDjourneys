@@ -1,3 +1,5 @@
+using Location = DDjourneys.Core.Models.Location;
+
 namespace DDjourneys.Support;
 
 /// <summary>Shell route names. Pages are registered as they are added.</summary>
@@ -106,4 +108,24 @@ public static class Routes
 	/// <summary>The detail page of one disruption or network notice, and its query key.</summary>
 	public const string Disruption = "disruption";
 	public const string DisruptionData = "DisruptionData";
+
+	/// <summary>The query of a place search, or of the map in pick mode, for one purpose (none: the planner's ends).</summary>
+	public static ShellNavigationQueryParameters Pick(string? target, bool isFrom = false, bool onMap = false)
+	{
+		ShellNavigationQueryParameters query = new() { [TargetIsFrom] = isFrom };
+
+		if (target is not null) query[Target] = target;
+		if (onMap) query[MapMode] = MapModePick;
+
+		return query;
+	}
+
+	/// <summary>The answer of a place search or pick map: the chosen place, back to the page that asked.</summary>
+	public static ShellNavigationQueryParameters Answer(Location place, bool isFrom, string? target) =>
+		new() { [SelectedPlace] = place, [TargetIsFrom] = isFrom, [Target] = target ?? string.Empty };
+
+	/// <summary>The place a place search or pick map answered for this purpose; null for none or another purpose.</summary>
+	public static Location? Picked(IDictionary<string, object> query, string target) =>
+		query.TryGetValue(SelectedPlace, out object? picked) && picked is Location place
+			&& query.TryGetValue(Target, out object? purpose) && Equals(purpose, target) ? place : null;
 }

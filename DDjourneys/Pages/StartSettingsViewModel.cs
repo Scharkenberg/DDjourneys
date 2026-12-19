@@ -109,13 +109,7 @@ public sealed partial class StartSettingsViewModel : DisposableViewModel
 	{
 		try
 		{
-			await Shell.Current.GoToAsync(
-				Routes.PlaceSearch,
-				new ShellNavigationQueryParameters
-				{
-					[Routes.TargetIsFrom] = true,
-					[Routes.Target] = Routes.TargetStart
-				});
+			await Shell.Current.GoToAsync(Routes.PlaceSearch, Routes.Pick(Routes.TargetStart, isFrom: true));
 		}
 		catch (Exception ex)
 		{

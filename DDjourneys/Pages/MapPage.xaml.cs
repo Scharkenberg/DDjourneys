@@ -1068,13 +1068,5 @@ public partial class MapPage : PanePage, IQueryAttributable
 		}
 	}
 
-	private Task ReturnAsync(Location place) =>
-		Shell.Current.GoToAsync(
-			"..",
-			new ShellNavigationQueryParameters
-			{
-				[Routes.SelectedPlace] = place,
-				[Routes.TargetIsFrom] = _isFrom,
-				[Routes.Target] = _target ?? string.Empty
-			});
+	private Task ReturnAsync(Location place) => Shell.Current.GoToAsync("..", Routes.Answer(place, _isFrom, _target));
 }

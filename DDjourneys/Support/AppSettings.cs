@@ -28,9 +28,7 @@ public sealed class AppSettings
 	private readonly IPreferences _prefs;
 	private readonly bool _shared;
 
-	public AppSettings() : this(Preferences.Default)
-	{
-	}
+	public AppSettings() : this(Preferences.Default) { }
 
 	public AppSettings(IPreferences prefs)
 	{

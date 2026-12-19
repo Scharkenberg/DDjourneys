@@ -53,7 +53,5 @@ public sealed partial class ImagePlanTiles : IPlanTiles
 		}
 	}
 
-	public void Dispose()
-	{
-	}
+	public void Dispose() { }
 }

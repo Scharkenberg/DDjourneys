@@ -15,9 +15,7 @@ public sealed partial class LocalizationService : INotifyPropertyChanged
 
 	private LocalizationPack? _current;
 
-	private LocalizationService()
-	{
-	}
+	private LocalizationService() { }
 
 	public event PropertyChangedEventHandler? PropertyChanged
 	{

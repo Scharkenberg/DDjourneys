@@ -50,9 +50,7 @@ namespace DDjourneys.Core.Providers.Vvo.Serialization;
 [JsonSerializable(typeof(GbfsStationStatus))]
 [JsonSerializable(typeof(GbfsFreeBikeStatus))]
 [JsonSerializable(typeof(GbfsVehicleTypes))]
-internal sealed partial class VvoJsonContext : JsonSerializerContext
-{
-}
+internal sealed partial class VvoJsonContext : JsonSerializerContext;
 
 /// <summary>Source-generated metadata of the VVO DTOs for code outside this assembly.</summary>
 public static class VvoJson

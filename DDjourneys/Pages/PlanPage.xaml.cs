@@ -21,26 +21,9 @@ public partial class PlanPage : PanePage, IQueryAttributable
 		_localization = LocalizationService.Current;
 		BindingContext = _vm = vm;
 
-		vm.OpenPlaceSearch = isFrom => NavigateAsync(Routes.PlaceSearch,
-			new ShellNavigationQueryParameters { [Routes.TargetIsFrom] = isFrom });
-
-		vm.OpenViaSearch = () =>
-			NavigateAsync(
-				Routes.PlaceSearch,
-				new ShellNavigationQueryParameters
-				{
-					[Routes.TargetIsFrom] = false,
-					[Routes.Target] = Routes.TargetVia
-				});
-
-		vm.OpenHomeSearch = () =>
-			NavigateAsync(
-				Routes.PlaceSearch,
-				new ShellNavigationQueryParameters
-				{
-					[Routes.TargetIsFrom] = false,
-					[Routes.Target] = Routes.TargetHome
-				});
+		vm.OpenPlaceSearch = isFrom => NavigateAsync(Routes.PlaceSearch, Routes.Pick(null, isFrom));
+		vm.OpenViaSearch = () => NavigateAsync(Routes.PlaceSearch, Routes.Pick(Routes.TargetVia));
+		vm.OpenHomeSearch = () => NavigateAsync(Routes.PlaceSearch, Routes.Pick(Routes.TargetHome));
 
 		vm.OpenResults = query =>
 			NavigateAsync(Routes.Results, new ShellNavigationQueryParameters { [Routes.Query] = query });
@@ -155,14 +138,7 @@ public partial class PlanPage : PanePage, IQueryAttributable
 	private void ToMapClicked(object? sender, EventArgs e) => _ = OpenMapAsync(false);
 
 	/// <summary>The map in pick mode: the tapped stop or point answers like the place search.</summary>
-	private Task OpenMapAsync(bool isFrom) =>
-		NavigateAsync(
-			Routes.Map,
-			new ShellNavigationQueryParameters
-			{
-				[Routes.MapMode] = Routes.MapModePick,
-				[Routes.TargetIsFrom] = isFrom
-			});
+	private Task OpenMapAsync(bool isFrom) => NavigateAsync(Routes.Map, Routes.Pick(null, isFrom, onMap: true));
 
 	/// <summary>After a hand-over with one end open: asks for the start / the destination.</summary>
 	public void PickStart() => _vm.PickFromCommand.Execute(null);
@@ -193,30 +169,21 @@ public partial class PlanPage : PanePage, IQueryAttributable
 
 	public void ApplyQueryAttributes(IDictionary<string, object> query)
 	{
-		if (query.TryGetValue(Routes.SelectedPlace,
-			out object? picked) && picked is Location stopOver && query.TryGetValue(Routes.Target,
-			out object? purpose) && purpose is string name && name == Routes.TargetVia)
+		if (Routes.Picked(query, Routes.TargetVia) is { } stopOver)
 		{
 			_vm.Via = stopOver;
 
 			return;
 		}
 
-		if (query.TryGetValue(Routes.SelectedPlace, out object? homePick)
-			&& homePick is Location home
-			&& query.TryGetValue(Routes.Target, out object? homePurpose)
-			&& homePurpose is string homeName
-			&& homeName == Routes.TargetHome)
+		if (Routes.Picked(query, Routes.TargetHome) is { } home)
 		{
 			_vm.SetHome(home);
 
 			return;
 		}
 
-		if (query.TryGetValue(
-				Routes.SelectedPlace,
-				out object? chosen)
-			&& chosen is Location place
+		if (query.TryGetValue(Routes.SelectedPlace, out object? chosen) && chosen is Location place
 			&& query.TryGetValue(Routes.TargetIsFrom, out object? target) && target is bool isFrom)
 		{
 			if (isFrom)
@@ -230,22 +197,6 @@ public partial class PlanPage : PanePage, IQueryAttributable
 
 			// Input mode: the other end may still be missing (next loop pass: the search page is still closing).
 			Dispatcher.Dispatch(() => _ = _vm.ContinueInputModeAsync(isFrom));
-		}
-	}
-
-	private async Task NavigateAsync(string route, ShellNavigationQueryParameters parameters)
-	{
-		try
-		{
-			// A page that may stand beside this one opens as a pane in a wide window (see Panes).
-			await Panes.GoToAsync(route, parameters, this);
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Navigation to '{route}' failed:\n{ex}");
-
-			await DisplayAlertAsync(_localization.CurrentStrings.Common.NavigationError, UserError.Text(ex),
-				_localization.CurrentStrings.Common.Ok);
 		}
 	}
 

@@ -19,9 +19,7 @@ public sealed class InProcessTrackingRuntime : ITrackingRuntime
 {
 	public bool TryKeepAlive() => true;
 
-	public void Release()
-	{
-	}
+	public void Release() { }
 }
 
 /// <summary>Whether the user lets the app post the notifications that carry live updates.</summary>

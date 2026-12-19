@@ -86,7 +86,5 @@ public abstract class DisposableViewModel : ObservableObject, IDisposable
 	}
 
 	/// <summary>Cancel pending work here (searches, polling); subscriptions are released afterwards.</summary>
-	protected virtual void OnDisposing()
-	{
-	}
+	protected virtual void OnDisposing() { }
 }

@@ -42,9 +42,7 @@ internal sealed class SchutzengelApi
 
 	internal SchutzengelApi(HttpClient http)
 		: this(http, static _ => Task.FromResult<string?>(null), static (_, _) => Task.CompletedTask,
-			static () => { })
-	{
-	}
+			static () => { }) { }
 
 	internal SchutzengelApi(HttpClient http, Func<CancellationToken, Task<string?>> loadToken,
 		Func<string, CancellationToken, Task> saveToken, Action removeToken)

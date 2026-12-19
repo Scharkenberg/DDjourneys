@@ -35,19 +35,11 @@ public sealed class NoLiveJourneySurface : ILiveJourneySurface
 {
 	public bool IsSupported => false;
 
-	public void Show(LiveJourneyContent content)
-	{
-	}
+	public void Show(LiveJourneyContent content) { }
 
-	public void Dismiss()
-	{
-	}
+	public void Dismiss() { }
 
-	public void ShowAlert(JourneyAlert alert)
-	{
-	}
+	public void ShowAlert(JourneyAlert alert) { }
 
-	public void ClearAlerts(string planId)
-	{
-	}
+	public void ClearAlerts(string planId) { }
 }

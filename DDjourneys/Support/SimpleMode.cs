@@ -14,9 +14,7 @@ public sealed class SimpleMode : ObservableObject
 {
 	private static readonly AppSettings Settings = new();
 
-	private SimpleMode()
-	{
-	}
+	private SimpleMode() { }
 
 	public static SimpleMode Current { get; } = new();
 

@@ -552,14 +552,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 				DiagnosticLog.Write($"Remembering the place failed: {ex.Message}");
 			}
 
-			await Shell.Current.GoToAsync(
-				"..",
-				new ShellNavigationQueryParameters
-				{
-					[Routes.SelectedPlace] = place,
-					[Routes.TargetIsFrom] = _targetIsFrom,
-					[Routes.Target] = _target ?? string.Empty
-				});
+			await Shell.Current.GoToAsync("..", Routes.Answer(place, _targetIsFrom, _target));
 		}
 		catch (Exception ex)
 		{

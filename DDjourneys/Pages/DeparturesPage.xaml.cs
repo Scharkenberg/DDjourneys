@@ -1,5 +1,3 @@
-using DDjourneys.Core.Diagnostics;
-using DDjourneys.Localization;
 using DDjourneys.Support;
 using Location = DDjourneys.Core.Models.Location;
 
@@ -10,7 +8,6 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 	private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(30);
 
 	private readonly DeparturesViewModel _vm;
-	private readonly LocalizationService _localization;
 	private IDispatcherTimer? _timer;
 
 	public DeparturesPage(DeparturesViewModel vm)
@@ -18,7 +15,6 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 		InitializeComponent();
 		Motion.Prepare(this);
 
-		_localization = LocalizationService.Current;
 		BindingContext = _vm = vm;
 
 		LiveRow.Command = new Command(() => _ = NavigateAsync(Routes.Vehicles, []));
@@ -26,14 +22,7 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 		// The stop name scrolls sideways; on Android the scroller keeps the tap from the row, so it is forwarded.
 		StopLine.Tapped += (_, _) => vm.PickStopCommand.Execute(null);
 
-		vm.OpenPlaceSearch = () =>
-			NavigateAsync(
-				Routes.PlaceSearch,
-				new ShellNavigationQueryParameters
-				{
-					[Routes.TargetIsFrom] = false,
-					[Routes.Target] = Routes.TargetDepartures
-				});
+		vm.OpenPlaceSearch = () => NavigateAsync(Routes.PlaceSearch, Routes.Pick(Routes.TargetDepartures));
 
 		vm.OpenRun = departure => NavigateAsync(Routes.Run,
 			new ShellNavigationQueryParameters { [Routes.DepartureData] = departure });
@@ -51,14 +40,7 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 
 	/// <summary>The map in pick mode: a tapped stop becomes the stop of the board.</summary>
 	private void MapClicked(object? sender, EventArgs e) =>
-		_ = NavigateAsync(
-			Routes.Map,
-			new ShellNavigationQueryParameters
-			{
-				[Routes.MapMode] = Routes.MapModePick,
-				[Routes.TargetIsFrom] = false,
-				[Routes.Target] = Routes.TargetDepartures
-			});
+		_ = NavigateAsync(Routes.Map, Routes.Pick(Routes.TargetDepartures, onMap: true));
 
 	/// <summary>Shares the stop of the board: the sheet with the QR code, the text and the links.</summary>
 	private void ShareClicked(object? sender, EventArgs e)
@@ -74,11 +56,7 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 
 	public void ApplyQueryAttributes(IDictionary<string, object> query)
 	{
-		if (query.TryGetValue(Routes.SelectedPlace, out object? picked)
-			&& picked is Location place
-			&& query.TryGetValue(Routes.Target, out object? purpose)
-			&& purpose is string name
-			&& name == Routes.TargetDepartures)
+		if (Routes.Picked(query, Routes.TargetDepartures) is { } place)
 		{
 			_vm.SetStop(place);
 
@@ -186,21 +164,5 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 		};
 
 		return timer;
-	}
-
-	private async Task NavigateAsync(string route, ShellNavigationQueryParameters parameters)
-	{
-		try
-		{
-			// A page that may stand beside this one opens as a pane in a wide window (see Panes).
-			await Panes.GoToAsync(route, parameters, this);
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Navigation to '{route}' failed:\n{ex}");
-
-			await DisplayAlertAsync(_localization.CurrentStrings.Common.NavigationError, UserError.Text(ex),
-				_localization.CurrentStrings.Common.Ok);
-		}
 	}
 }
