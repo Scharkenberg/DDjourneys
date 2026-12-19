@@ -15,31 +15,10 @@
 			<Label StyleClass="Section" Text="{localization:Tr Settings.Theme}" />
 
 			<Border Padding="0" StyleClass="Card">
-				<Grid
-					support:Dense.MinHeight="{StaticResource HitRow}"
-					support:Dense.Padding="12,8"
-					support:Motion.Feedback="True"
-					ColumnDefinitions="*,Auto"
-					ColumnSpacing="{DynamicResource SpaceM}">
-					<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-						<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.AppearanceTitle}" />
-						<Label
-							LineBreakMode="TailTruncation"
-							StyleClass="Caption"
-							Text="{Binding AppearanceSummary}" />
-					</VerticalStackLayout>
-
-					<controls:Icon
-						Grid.Column="1"
-						Glyph="ChevronRight"
-						Size="{StaticResource IconRow}"
-						VerticalOptions="Center"
-						Color="{DynamicResource InkMuted}" />
-
-					<Grid.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding OpenAppearanceCommand}" />
-					</Grid.GestureRecognizers>
-				</Grid>
+				<controls:SectionRow
+					Title="{localization:Tr Settings.AppearanceTitle}"
+					Summary="{Binding AppearanceSummary}"
+					Command="{Binding OpenAppearanceCommand}" />
 			</Border>
 
 			<Label StyleClass="Section" Text="{localization:Tr Settings.Language}" />
@@ -103,83 +82,26 @@
 			<!--  Where the map and the network plan live: the same pages the planner's map button opens  -->
 			<Border Padding="0" StyleClass="Card">
 				<VerticalStackLayout>
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8"
-						support:Motion.Feedback="True"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Extras.MapTitle}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Extras.MapOpenSummary}" />
-						</VerticalStackLayout>
-
-						<controls:Icon
-							Grid.Column="1"
-							Glyph="ChevronRight"
-							Size="{StaticResource IconRow}"
-							VerticalOptions="Center"
-							Color="{DynamicResource InkMuted}" />
-
-						<Grid.GestureRecognizers>
-							<TapGestureRecognizer Command="{Binding OpenExploreMapCommand}" />
-						</Grid.GestureRecognizers>
-					</Grid>
+					<controls:SectionRow
+						Title="{localization:Tr Extras.MapTitle}"
+						Summary="{localization:Tr Extras.MapOpenSummary}"
+						Command="{Binding OpenExploreMapCommand}" />
 
 					<BoxView StyleClass="Divider" />
 
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8"
-						support:Motion.Feedback="True"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Extras.NetworkMap}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Extras.NetworkMapSummary}" />
-						</VerticalStackLayout>
-
-						<controls:Icon
-							Grid.Column="1"
-							Glyph="ChevronRight"
-							Size="{StaticResource IconRow}"
-							VerticalOptions="Center"
-							Color="{DynamicResource InkMuted}" />
-
-						<Grid.GestureRecognizers>
-							<TapGestureRecognizer Command="{Binding OpenNetworkMapCommand}" />
-						</Grid.GestureRecognizers>
-					</Grid>
+					<controls:SectionRow
+						Title="{localization:Tr Extras.NetworkMap}"
+						Summary="{localization:Tr Extras.NetworkMapSummary}"
+						Command="{Binding OpenNetworkMapCommand}" />
 
 						<BoxView IsVisible="{Binding ShowDisruptions}" StyleClass="Divider" />
 
 						<!--  B4: route changes, with the watched lines' own count  -->
-						<Grid
-							IsVisible="{Binding ShowDisruptions}"
-							support:Dense.MinHeight="{StaticResource HitRow}"
-							support:Dense.Padding="12,8"
-							support:Motion.Feedback="True"
-							ColumnDefinitions="*,Auto"
-							ColumnSpacing="{DynamicResource SpaceM}">
-							<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-								<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Disruptions.Title}" />
-								<Label
-									LineBreakMode="TailTruncation"
-									StyleClass="Caption"
-									Text="{Binding DisruptionsSummary}" />
-							</VerticalStackLayout>
-
-							<controls:Icon
-								Grid.Column="1"
-								Glyph="ChevronRight"
-								Size="{StaticResource IconRow}"
-								VerticalOptions="Center"
-								Color="{DynamicResource InkMuted}" />
-
-							<Grid.GestureRecognizers>
-								<TapGestureRecognizer Command="{Binding OpenDisruptionsCommand}" />
-							</Grid.GestureRecognizers>
-						</Grid>
+						<controls:SectionRow
+							Title="{localization:Tr Disruptions.Title}"
+							Summary="{Binding DisruptionsSummary}"
+							Command="{Binding OpenDisruptionsCommand}"
+							IsVisible="{Binding ShowDisruptions}" />
 					</VerticalStackLayout>
 				</Border>
 
@@ -352,61 +274,19 @@
 				<VerticalStackLayout>
 
 					<!--  Provider: opens the list of data providers  -->
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8"
-						support:Motion.Feedback="True"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Provider.Title}" />
-							<Label
-								LineBreakMode="TailTruncation"
-								StyleClass="Caption"
-								Text="{Binding ProviderText}" />
-						</VerticalStackLayout>
-
-						<controls:Icon
-							Grid.Column="1"
-							Glyph="ChevronRight"
-							Size="{StaticResource IconRow}"
-							VerticalOptions="Center"
-							Color="{DynamicResource InkMuted}" />
-
-						<Grid.GestureRecognizers>
-							<TapGestureRecognizer Command="{Binding OpenProvidersCommand}" />
-						</Grid.GestureRecognizers>
-					</Grid>
+					<controls:SectionRow
+						Title="{localization:Tr Provider.Title}"
+						Summary="{Binding ProviderText}"
+						Command="{Binding OpenProvidersCommand}" />
 
 					<BoxView IsVisible="{Binding ShowWindowsWidgets}" StyleClass="Divider" />
 
 					<!--  Windows only: the widgets of the Widgets Board  -->
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8"
-						support:Motion.Feedback="True"
-						IsVisible="{Binding ShowWindowsWidgets}"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Widgets.SetupTitle}" />
-							<Label
-								LineBreakMode="TailTruncation"
-								StyleClass="Caption"
-								Text="{localization:Tr Widgets.SetupSummary}" />
-						</VerticalStackLayout>
-
-						<controls:Icon
-							Grid.Column="1"
-							Glyph="ChevronRight"
-							Size="{StaticResource IconRow}"
-							VerticalOptions="Center"
-							Color="{DynamicResource InkMuted}" />
-
-						<Grid.GestureRecognizers>
-							<TapGestureRecognizer Command="{Binding OpenWidgetsCommand}" />
-						</Grid.GestureRecognizers>
-					</Grid>
+					<controls:SectionRow
+						Title="{localization:Tr Widgets.SetupTitle}"
+						Summary="{localization:Tr Widgets.SetupSummary}"
+						Command="{Binding OpenWidgetsCommand}"
+						IsVisible="{Binding ShowWindowsWidgets}" />
 
 					<BoxView StyleClass="Divider" />
 
@@ -497,53 +377,17 @@
 
 					<BoxView StyleClass="Divider" />
 
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8"
-						support:Motion.Feedback="True"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.RoutingEntry}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Settings.RoutingEntryDescription}" />
-						</VerticalStackLayout>
-
-						<controls:Icon
-							Grid.Column="1"
-							Glyph="ChevronRight"
-							Size="{StaticResource IconRow}"
-							VerticalOptions="Center"
-							Color="{DynamicResource InkMuted}" />
-
-						<Grid.GestureRecognizers>
-							<TapGestureRecognizer Command="{Binding OpenRoutingCommand}" />
-						</Grid.GestureRecognizers>
-					</Grid>
+					<controls:SectionRow
+						Title="{localization:Tr Settings.RoutingEntry}"
+						Summary="{localization:Tr Settings.RoutingEntryDescription}"
+						Command="{Binding OpenRoutingCommand}" />
 
 					<BoxView StyleClass="Divider" />
 
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8"
-						support:Motion.Feedback="True"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.StartEntry}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Settings.StartEntryDescription}" />
-						</VerticalStackLayout>
-
-						<controls:Icon
-							Grid.Column="1"
-							Glyph="ChevronRight"
-							Size="{StaticResource IconRow}"
-							VerticalOptions="Center"
-							Color="{DynamicResource InkMuted}" />
-
-						<Grid.GestureRecognizers>
-							<TapGestureRecognizer Command="{Binding OpenStartCommand}" />
-						</Grid.GestureRecognizers>
-					</Grid>
+					<controls:SectionRow
+						Title="{localization:Tr Settings.StartEntry}"
+						Summary="{localization:Tr Settings.StartEntryDescription}"
+						Command="{Binding OpenStartCommand}" />
 
 				</VerticalStackLayout>
 			</Border>

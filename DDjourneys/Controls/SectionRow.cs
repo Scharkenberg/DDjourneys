@@ -12,7 +12,7 @@ public sealed partial class SectionRow : ContentView
 {
 	public static readonly BindableProperty GlyphProperty =
 		BindableProperty.Create(nameof(Glyph), typeof(IconGlyph), typeof(SectionRow), IconGlyph.None,
-			propertyChanged: (row, _, value) => ((SectionRow)row)._icon.Glyph = (IconGlyph)value!);
+			propertyChanged: (row, _, _) => ((SectionRow)row).ApplyGlyph());
 
 	public static readonly BindableProperty TitleProperty =
 		BindableProperty.Create(nameof(Title), typeof(string), typeof(SectionRow), string.Empty,
@@ -89,6 +89,7 @@ public sealed partial class SectionRow : ContentView
 
 		Content = grid;
 
+		ApplyGlyph();
 		RefreshChevron();
 	}
 
@@ -123,6 +124,19 @@ public sealed partial class SectionRow : ContentView
 	{
 		get => (ICommand?)GetValue(CommandProperty);
 		set => SetValue(CommandProperty, value);
+	}
+
+	/// <summary>A row without a glyph starts with its text: the icon column then takes no room.</summary>
+	private void ApplyGlyph()
+	{
+		bool hasGlyph = Glyph != IconGlyph.None;
+
+		_icon.Glyph = Glyph;
+		_icon.IsVisible = hasGlyph;
+
+		View text = (View)_title.Parent;
+		Grid.SetColumn(text, hasGlyph ? 1 : 0);
+		Grid.SetColumnSpan(text, hasGlyph ? 1 : 2);
 	}
 
 	private void RefreshChevron()
