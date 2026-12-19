@@ -31,6 +31,7 @@ Journey planner for DVB/VVO (Dresden), .NET 11 MAUI / C# 15. Repo: `Scharkenberg
   - `Mapping/MapScene`, `MapTheme`: map JSON for the web view.
   - `Models/TrackTarget`, `RunMatcher`: identify the one vehicle run for a tapped journey leg or departure (line number, course projection ≤220 m, time ±4 min, heading check).
 - `DDjourneys` (MAUI): Pages (XAML + ViewModel), Controls, Support, Localization, Platforms/Android, `Resources/Raw/wwwroot`.
+- Pages outside the panes that only bind, fade in and dispose (settings pages, Disruptions, Expert) derive from `Support/PlainPage` (XAML root `support:PlainPage`, `Bind(vm)` after `InitializeComponent`).
 - Pages: Plan, PlaceSearch, Results, Journey, Departures, Disruptions (+ Disruption detail), Map, Vehicles, Run, Settings, Providers. Routes in `Support/Routes.cs`, registered in `AppShell.xaml.cs`; DI in `MauiProgram.cs`.
 
 ## Shell: phone tab bar
