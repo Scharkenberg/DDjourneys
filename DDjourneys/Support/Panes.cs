@@ -31,6 +31,8 @@ public static class Panes
 	public static async Task GoToAsync(string route, ShellNavigationQueryParameters parameters,
 		object? from = null)
 	{
+		Perf.Mark($"go to {route}");
+
 		if (Shell.Current is not { } shell) return;
 
 		if (from is not null

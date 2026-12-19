@@ -51,10 +51,12 @@
 	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net11.0-windows10.0.26100.0|AnyCPU'">
 	</PropertyGroup>
 
-	<!-- Partial ReadyToRun (MAUI's default with its startup profiles), not full: measured 31.3 instead of 38.1 MB for the
-	     arm64 APK (the assembly store 8.8 instead of 15.5 MB), and less to map at start. Composite is the default. -->
+	<!-- Full ReadyToRun: partial R2R (MAUI's startup profile only) saved 7 MB of APK (31.3 instead of 38.1) but left
+	     every page outside the profile to the JIT on its first open - latency comes first (owner, 2026-12-19). -->
 	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net11.0-android|AnyCPU'">
 	  <EmbedAssembliesIntoApk>True</EmbedAssembliesIntoApk>
+	  <MauiEnableFullReadyToRun>True</MauiEnableFullReadyToRun>
+	  <PublishReadyToRunComposite>True</PublishReadyToRunComposite>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net11.0-windows10.0.26100.0|AnyCPU'">

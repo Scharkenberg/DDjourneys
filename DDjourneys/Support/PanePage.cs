@@ -444,7 +444,7 @@ public partial class PanePage : ContentPage
 
 		if (content is not null)
 		{
-			// Motion.Prepare hid the content for a page entrance; a pane has its own.
+			// A page that hid its content on purpose (the planner in input mode) shows it in a pane.
 			content.Opacity = 1;
 			content.TranslationX = 0;
 		}

@@ -35,18 +35,41 @@ public partial class PlaceSearchPage : ContentPage
 		base.OnAppearing();
 		Motion.EnterPage(this);
 
-		// The page must be attached and laid out before the field can take focus; a short delay
-		// also lets the page transition finish, so the keyboard does not fight it.
-		Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(180), () => _ = ShowKeyboardAsync());
+		// The field takes focus the moment it is in the window (no fixed delay).
+		if (QueryEntry.IsLoaded)
+		{
+			_ = ShowKeyboardAsync(retry: true);
+		}
+		else
+		{
+			QueryEntry.Loaded += EntryLoaded;
+		}
 	}
 
-	private async Task ShowKeyboardAsync()
+	private void EntryLoaded(object? sender, EventArgs e)
+	{
+		QueryEntry.Loaded -= EntryLoaded;
+		_ = ShowKeyboardAsync(retry: true);
+	}
+
+	private async Task ShowKeyboardAsync(bool retry)
 	{
 		try
 		{
 			if (!IsLoaded || QueryEntry.IsFocused) return;
 
-			QueryEntry.Focus();
+			if (!QueryEntry.Focus())
+			{
+				DiagnosticLog.Write($"[Perf] search field refused focus{(retry ? ", once more in 120 ms" : "")}");
+
+				if (retry)
+				{
+					Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(120), () => _ = ShowKeyboardAsync(retry: false));
+				}
+
+				return;
+			}
+
 			await QueryEntry.ShowSoftInputAsync(CancellationToken.None);
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Focus failed: {ex.Message}"); }
@@ -78,10 +101,9 @@ public partial class PlaceSearchPage : ContentPage
 
 	private void PlaceTapped(object? sender, TappedEventArgs e)
 	{
-		if (sender is VisualElement { BindingContext: PlaceRow place } row)
+		if (sender is BindableObject { BindingContext: PlaceRow place })
 		{
 			HideKeyboard();
-			_ = Motion.TapAsync(row);
 			_vm.SelectPlaceCommand.Execute(place.Place);
 		}
 	}
@@ -90,22 +112,15 @@ public partial class PlaceSearchPage : ContentPage
 	private void LocationTapped(object? sender, TappedEventArgs e)
 	{
 		HideKeyboard();
-
-		if (sender is VisualElement row)
-		{
-			_ = Motion.TapAsync(row);
-		}
-
 		_vm.UseLocationCommand.Execute(null);
 	}
 
 	/// <summary>A line row of the line search: shows the course of the whole line (the page stays under the map).</summary>
 	private void LineTapped(object? sender, TappedEventArgs e)
 	{
-		if (sender is VisualElement { BindingContext: LineRow line } row)
+		if (sender is BindableObject { BindingContext: LineRow line })
 		{
 			HideKeyboard();
-			_ = Motion.TapAsync(row);
 			_vm.SelectLineCommand.Execute(line);
 		}
 	}

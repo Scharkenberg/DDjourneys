@@ -58,7 +58,6 @@
 
 											<Border
 												ClassId="{Binding PlanId}"
-												Loaded="CardLoaded"
 												SemanticProperties.Description="{Binding AccessibilityText}"
 												StyleClass="Card"
 												support:Themed.IsOn="{Binding IsFocused}"

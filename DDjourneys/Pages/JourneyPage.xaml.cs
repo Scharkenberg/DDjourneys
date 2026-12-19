@@ -63,36 +63,18 @@ public partial class JourneyPage : PanePage
 	}
 
 	/// <summary>
-	/// Only the text column of a row slides in; the rail and node column stays put, so the
-	/// timeline line never appears broken while rows stagger in.
+	/// The stops a tap unfolds fade in (their text column only: the rail stays whole). The rest of the timeline appears
+	/// in place.
 	/// </summary>
 	private void RowLoaded(object? sender, EventArgs e)
 	{
-		// Only the stops a tap unfolds wave in. The rest of the timeline appears in place: a refresh or a new
-		// journey re-running the wave over every row looked restless and cost two animations per row.
 		if (!Motion.Enabled || sender is not Grid grid || grid.BindingContext is not IntermediateRow) return;
-
-		// The wave runs from the ride down: its position among the stops unfolded together.
-		int position = 0;
-
-		if (grid.Parent is Layout layout)
-		{
-			int index = layout.IndexOf(grid);
-
-			while (index - position - 1 >= 0
-				&& layout[index - position - 1] is BindableObject { BindingContext: IntermediateRow })
-			{
-				position++;
-			}
-		}
-
-		int delay = Math.Min(position, 8) * 30;
 
 		foreach (IView child in grid.Children.ToArray())
 		{
 			if (child is VisualElement element && Grid.GetColumn(element) != 1)
 			{
-				_ = Motion.RevealAsync(element, delay, 240);
+				_ = Motion.RevealAsync(element);
 			}
 		}
 	}

@@ -11,7 +11,8 @@ namespace DDjourneys.Support;
 /// to a <see cref="Border"/> by putting its content and the overlay into one grid. Never later: moving live content into
 /// a new parent on hover broke the layout of cards on Windows (stale measures, flicker). Other layouts are left alone.
 /// Nothing happens on touch devices or while animations are off.
-/// <para><c>support:PointerLight.Enabled="True"</c>; Cards get it from their style, <c>Motion.Feedback</c> elements with it.</para>
+/// <para><c>support:PointerLight.Enabled="True"</c>; Cards get it from their style, <c>Motion.Feedback</c> elements with it (and a
+/// stronger light while pressed, <see cref="Press"/>).</para>
 /// </summary>
 public static class PointerLight
 {
@@ -72,6 +73,24 @@ public static class PointerLight
 		pointer.PointerExited += (_, _) => Dim(state);
 
 		view.GestureRecognizers.Add(pointer);
+	}
+
+	/// <summary>
+	/// The pressed state on desktop: the light under the pointer gets stronger while the button is held. False when the
+	/// element has no light (the caller dims it instead).
+	/// </summary>
+	public static bool Press(View view, bool pressed)
+	{
+		if (!States.TryGetValue(view, out LightState? state) || state.Overlay is not { } overlay) return false;
+
+		state.Pressed = pressed;
+
+		if (pressed || overlay.IsVisible)
+		{
+			Paint(state, overlay);
+		}
+
+		return true;
 	}
 
 	private static void OnHandlerChanging(object? sender, HandlerChangingEventArgs e)
@@ -149,27 +168,33 @@ public static class PointerLight
 
 			if (state.Overlay is not { } overlay) return;
 
-			Color glow = Theme.IsDark ? Colors.White : Theme.ColorOf("Accent", Colors.White);
-
-			double x = Math.Clamp(position.X / view.Width, 0, 1);
-			double y = Math.Clamp(position.Y / view.Height, 0, 1);
-
-			overlay.Background =
-				new RadialGradientBrush(
-					[
-						new GradientStop(glow.WithAlpha((float)state.Glow), 0f),
-						new GradientStop(glow.WithAlpha((float)(state.Glow * 0.35)), 0.5f),
-						new GradientStop(glow.WithAlpha(0f), 1f)],
-					new Point(x, y),
-					Radius);
-
-			overlay.IsVisible = true;
+			state.At = new Point(Math.Clamp(position.X / view.Width, 0, 1), Math.Clamp(position.Y / view.Height, 0, 1));
+			Paint(state, overlay);
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Pointer light skipped: {ex.Message}"); }
 	}
 
+	private static void Paint(LightState state, BoxView overlay)
+	{
+		Color glow = Theme.IsDark ? Colors.White : Theme.ColorOf("Accent", Colors.White);
+		double strength = state.Pressed ? Math.Min(0.5, state.Glow * 2.2) : state.Glow;
+
+		overlay.Background =
+			new RadialGradientBrush(
+				[
+					new GradientStop(glow.WithAlpha((float)strength), 0f),
+					new GradientStop(glow.WithAlpha((float)(strength * 0.35)), 0.5f),
+					new GradientStop(glow.WithAlpha(0f), 1f)],
+				state.At,
+				Radius);
+
+		overlay.IsVisible = true;
+	}
+
 	private static void Dim(LightState state)
 	{
+		state.Pressed = false;
+
 		if (state.Overlay is { } overlay)
 		{
 			overlay.IsVisible = false;
@@ -186,5 +211,10 @@ public static class PointerLight
 		public bool Blocked { get; set; }
 
 		public long LastTicks { get; set; }
+
+		/// <summary>Where the pointer was last, relative to the element (0..1).</summary>
+		public Point At { get; set; } = new(0.5, 0.5);
+
+		public bool Pressed { get; set; }
 	}
 }

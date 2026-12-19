@@ -240,11 +240,6 @@ public partial class PlanPage : PanePage, IQueryAttributable
 	{
 		if (sender is BindableObject { BindingContext: PlaceChip { Place: var place } })
 		{
-			if (sender is VisualElement chip)
-			{
-				_ = Motion.TapAsync(chip);
-			}
-
 			_vm.UsePlace(place);
 		}
 	}

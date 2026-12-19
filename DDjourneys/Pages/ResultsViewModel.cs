@@ -602,13 +602,13 @@ public sealed partial class ResultsViewModel :
 	{
 		if (!_tracker.IsAvailable || !_providers.Supports(ProviderCapabilities.Tracking)) return null;
 
-		var actions = new JourneyActions
+		JourneyActions actions = null!;
+
+		actions = new JourneyActions
 		{
 			FollowCommand =
 				new AsyncCommand(
-					() => _tracker.Find(journey) is null
-						? JourneyFollowing.FollowAsync(_tracker, journey, _query)
-						: JourneyFollowing.StopAsync(_tracker, journey),
+					() => ToggleFollowAsync(actions, journey),
 					null,
 					ex => ShowError?.Invoke(
 						string.Format(CultureInfo.CurrentCulture,
@@ -620,6 +620,23 @@ public sealed partial class ResultsViewModel :
 		ShowFollowState(actions, journey);
 
 		return actions;
+	}
+
+	/// <summary>The bell flips with the tap; the service's answer (or a failure) sets the truth afterwards.</summary>
+	private async Task ToggleFollowAsync(JourneyActions actions, Journey journey)
+	{
+		bool follow = _tracker.Find(journey) is null;
+
+		actions.IsFollowed = follow;
+
+		try
+		{
+			await (follow ? JourneyFollowing.FollowAsync(_tracker, journey, _query) : JourneyFollowing.StopAsync(_tracker, journey));
+		}
+		finally
+		{
+			ShowFollowState(actions, journey);
+		}
 	}
 
 	private void ShowFollowState(JourneyActions actions, Journey journey)

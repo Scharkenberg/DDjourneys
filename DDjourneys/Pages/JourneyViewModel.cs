@@ -190,9 +190,38 @@ public sealed partial class JourneyViewModel :
 		Actions.Touch();
 	}
 
-	private Task ToggleFollowAsync() => IsFollowed ? StopFollowingAsync() : FollowJourneyAsync();
+	/// <summary>The bell flips with the tap; the service's answer (or a failure) sets the truth afterwards.</summary>
+	private async Task ToggleFollowAsync()
+	{
+		bool follow = !IsFollowed;
 
-	private Task TogglePauseAsync() => IsPaused || CanPause ? SetPausedAsync(!IsPaused) : Task.CompletedTask;
+		Actions.IsFollowed = follow;
+
+		try
+		{
+			await (follow ? FollowJourneyAsync() : StopFollowingAsync());
+		}
+		finally
+		{
+			UpdateFollowState();
+		}
+	}
+
+	private async Task TogglePauseAsync()
+	{
+		if (!(IsPaused || CanPause)) return;
+
+		Actions.IsPaused = !IsPaused;
+
+		try
+		{
+			await SetPausedAsync(!IsPaused);
+		}
+		finally
+		{
+			UpdateFollowState();
+		}
+	}
 
 	public bool HasDocument =>
 		_query is not null

@@ -295,8 +295,6 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 	// ----- Localization -----
 
-
-
 	// ----- Journeys -----
 
 	public double MaxResults
@@ -441,7 +439,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		get => _settings.SearchDelayMs;
 		set
 		{
-			_settings.SearchDelayMs = (int)Math.Round(value / 100.0) * 100;
+			_settings.SearchDelayMs = (int)Math.Round(value / 50.0) * 50;
 			Notify(nameof(SearchDelayMs), nameof(SearchDelayText));
 		}
 	}

@@ -1,11 +1,10 @@
-using DDjourneys.Core.Diagnostics;
 using DDjourneys.Support;
 using System.Windows.Input;
 
 namespace DDjourneys.Controls;
 
 /// <summary>
-/// A tappable icon with a full-size touch target and a soft pressed state. Used wherever a text
+/// A tappable icon with a full-size touch target and a pressed state on touch-down. Used wherever a text
 /// glyph used to stand in for a button, so every control in the app shares one icon family.
 /// </summary>
 public sealed partial class IconButton : ContentView
@@ -71,6 +70,9 @@ public sealed partial class IconButton : ContentView
 		// Back to the transparent token, not RemoveDynamicResource (MAUI keeps one registration per property).
 		pointer.PointerExited += (_, _) => _surface.SetDynamicResource(BackgroundColorProperty, "Clear");
 		_surface.GestureRecognizers.Add(pointer);
+
+		// The pressed state on touch-down (a ripple on Android, a dip under the mouse elsewhere).
+		PressFeedback.Attach(_surface, round: true);
 
 		Dense.SetMinHeight(_surface, 40);
 		Dense.SetMinWidth(_surface, 40);
@@ -176,18 +178,11 @@ public sealed partial class IconButton : ContentView
 
 	private void OnTapped(object? sender, TappedEventArgs e)
 	{
-		// The feedback plays beside the action, not before it: waiting for the animation made every icon
-		// answer a third of a second late, and let a second tap in that time run the action twice.
-		try
+		// The pressed state was shown on touch-down; only the refresh icon turns once beside its action.
+		if (Glyph == IconGlyph.Refresh)
 		{
-			if (Glyph == IconGlyph.Refresh)
-			{
-				_ = Motion.SpinAsync(_icon);
-			}
-
-			_ = Motion.TapAsync(_surface);
+			_ = Motion.SpinAsync(_icon);
 		}
-		catch (Exception ex) { DiagnosticLog.Write($"Icon button feedback skipped: {ex.Message}"); }
 
 		if (!IsEnabled) return;
 

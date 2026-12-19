@@ -581,14 +581,54 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		await _tracker.DeleteAsync(journey.PlanId);
 	}
 
-	private Task PauseResumeAsync(WatchedJourney journey) =>
-		_tracker.SetActiveAsync(journey.PlanId, journey.Status == WatchStatus.Deactivated);
+	/// <summary>
+	/// What a tap changed on a card, shown at once (the service answers after a round trip and a full sync): the card
+	/// shows it until the request is over, then the truth again - a failure flips it back and says why.
+	/// </summary>
+	private readonly Dictionary<string, WatchedJourney> _pending = [];
+
+	private async Task ShowAtOnceAsync(WatchedJourney shown, Func<Task> request)
+	{
+		_pending[shown.PlanId] = shown;
+		Rebuild();
+
+		try
+		{
+			await request();
+		}
+		finally
+		{
+			_pending.Remove(shown.PlanId);
+			Rebuild();
+		}
+	}
+
+	private Task PauseResumeAsync(WatchedJourney journey)
+	{
+		bool resume = journey.Status == WatchStatus.Deactivated;
+
+		WatchedJourney shown =
+			resume
+				? journey with
+				{
+					Status = journey.Departure <= DateTimeOffset.UtcNow ? WatchStatus.Active : WatchStatus.Planned,
+					Phase = TrackingPhase.Planned
+				}
+				: journey with { Status = WatchStatus.Deactivated, Phase = TrackingPhase.Paused };
+
+		return ShowAtOnceAsync(shown, () => _tracker.SetActiveAsync(journey.PlanId, resume));
+	}
 
 	private AsyncCommand<TrackedRow> OptionCommand(Func<WatchOptions, WatchOptions> change) =>
 		new(row => ChangeOptionsAsync(row.Journey, change), null, ShowError);
 
-	private Task ChangeOptionsAsync(WatchedJourney journey, Func<WatchOptions, WatchOptions> change) =>
-		_tracker.SetOptionsAsync(journey.PlanId, change(journey.Options));
+	private Task ChangeOptionsAsync(WatchedJourney journey, Func<WatchOptions, WatchOptions> change)
+	{
+		WatchOptions options = change(journey.Options);
+
+		return ShowAtOnceAsync(journey with { Options = options },
+			() => _tracker.SetOptionsAsync(journey.PlanId, options));
+	}
 
 	/// <summary>
 	/// Switches one day of a repeating journey. The service refuses with HTTP 400 and its reason as the
@@ -658,7 +698,9 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 			DateTimeOffset now = DateTimeOffset.UtcNow;
 
-			List<WatchedJourney> journeys = [.. _tracker.Watched.Select(item => Reconcile(item, now))];
+			List<WatchedJourney> journeys =
+				[.. _tracker.Watched.Select(item =>
+					Reconcile(_pending.TryGetValue(item.PlanId, out WatchedJourney? shown) ? shown : item, now))];
 
 			TrackingStrings strings = _localization.CurrentStrings.Tracking;
 

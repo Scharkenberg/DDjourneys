@@ -1,4 +1,3 @@
-using DDjourneys.Controls;
 using DDjourneys.Localization;
 using DDjourneys.Support;
 
@@ -55,26 +54,10 @@ public partial class ResultsPage : PanePage
 		LeaveIfGone(args);
 	}
 
-	private void CardLoaded(object? sender, EventArgs e)
-	{
-		if (!Motion.Enabled || sender is not JourneyCard card || card.BindingContext
-				is not JourneyCardModel model || model.Revealed)
-		{
-			return;
-		}
-
-		model.Revealed = true;
-
-		int index = Math.Max(0, _vm.Items.IndexOf(model));
-
-		_ = Motion.RevealAsync(card, Math.Min(index, 8) * 50, 280);
-	}
-
 	private void JourneyTapped(object? sender, TappedEventArgs e)
 	{
-		if (sender is VisualElement { BindingContext: JourneyCardModel model } card)
+		if (sender is BindableObject { BindingContext: JourneyCardModel model })
 		{
-			_ = Motion.TapAsync(card);
 			_vm.OpenJourneyCommand.Execute(model.Journey);
 		}
 	}

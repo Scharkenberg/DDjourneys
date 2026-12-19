@@ -1,4 +1,3 @@
-using DDjourneys.Core.Diagnostics;
 using DDjourneys.Pages;
 using DDjourneys.Support;
 
@@ -70,55 +69,16 @@ public partial class AppShell : Shell
 	}
 
 	/// <summary>
-	/// Page transition, exit half: the page that is left slides away and fades while the shell switches (the entrance
-	/// half is <see cref="Motion.EnterPage"/>: a fade-through). Deliberately no navigation deferral: the shell throws
-	/// when a second navigation starts while one is deferred, and a double tap must stay harmless.
+	/// A navigation starts: the page that comes is built without late-content fades. Nothing is animated here - the
+	/// system's switch is instant and the page left stays as it is until it is covered. Deliberately no navigation
+	/// deferral: the shell throws when a second navigation starts while one is deferred, and a double tap must stay harmless.
 	/// </summary>
 	private void OnNavigating(object? sender, ShellNavigatingEventArgs e)
 	{
 		// Pages moving between the Shell stack and panes (the window width changed) are no navigation the user made.
-		if (Panes.IsRearranging) return;
+		if (Panes.IsRearranging || e.Cancelled) return;
 
-		try
-		{
-			bool back = e.Source is ShellNavigationSource.Pop or ShellNavigationSource.PopToRoot;
-			bool forward = e.Source is ShellNavigationSource.Push;
-
-			if (!Motion.Enabled || e.Cancelled) return;
-
-			// A tab switch has no direction: the tab's page fades in, nothing glides and nothing is faded out
-			// (the page left stays as it is on its tab).
-			if (e.Source is ShellNavigationSource.ShellSectionChanged)
-			{
-				Motion.NavigationStarting(back: false, sideways: false);
-				return;
-			}
-
-			if (!(back || forward)) return;
-
-			// Back at a root raises a Pop that pops nothing (the app is about to close): no exit animation.
-			if (back && (CurrentItem?.CurrentItem?.Stack.Count ?? 0) <= 1 && Navigation.ModalStack.Count == 0)
-			{
-				return;
-			}
-
-			Motion.NavigationStarting(back);
-
-			if (CurrentPage is not ContentPage leaving) return;
-
-			_ = Motion.ExitPageAsync(leaving, back);
-
-			// If the navigation was cancelled the page is still the current one: show it again.
-			leaving.Dispatcher.DispatchDelayed(
-				TimeSpan.FromMilliseconds(1200),
-				() =>
-				{
-					if (CurrentPage == leaving)
-					{
-						Motion.Restore(leaving);
-					}
-				});
-		}
-		catch (Exception ex) { DiagnosticLog.Write($"Page transition skipped: {ex.Message}"); }
+		Perf.Mark($"shell navigating ({e.Source})");
+		Motion.NavigationStarting(e.Source.ToString());
 	}
 }

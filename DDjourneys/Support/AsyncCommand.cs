@@ -6,6 +6,9 @@ namespace DDjourneys.Support;
 /// <summary>
 /// An ICommand for async work that cannot crash the app: exceptions are caught and reported,
 /// cancellation is ignored, and it refuses to run twice at once (double taps, impatient users).
+/// A run is NOT reported through <see cref="CanExecute"/>: a button that greys out while its command runs (a navigation
+/// runs until the next page is built) reads as a sticky tap, and a row command made every row's button flash. A page that
+/// wants a busy look shows its own (spinner, skeleton).
 /// </summary>
 public sealed partial class AsyncCommand : ICommand
 {
@@ -23,7 +26,7 @@ public sealed partial class AsyncCommand : ICommand
 
 	public event EventHandler? CanExecuteChanged;
 
-	public bool CanExecute(object? parameter) => !_running && (_canExecute?.Invoke() ?? true);
+	public bool CanExecute(object? parameter) => _canExecute?.Invoke() ?? true;
 
 	public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
 
@@ -32,10 +35,9 @@ public sealed partial class AsyncCommand : ICommand
 
 	public async Task ExecuteAsync()
 	{
-		if (!CanExecute(null)) return;
+		if (_running || !CanExecute(null)) return;
 
 		_running = true;
-		RaiseCanExecuteChanged();
 
 		try
 		{
@@ -55,7 +57,6 @@ public sealed partial class AsyncCommand : ICommand
 		finally
 		{
 			_running = false;
-			RaiseCanExecuteChanged();
 		}
 	}
 }
@@ -63,8 +64,7 @@ public sealed partial class AsyncCommand : ICommand
 /// <summary>
 /// Typed variant. A parameter of the wrong type is ignored, never cast blindly. One command serves many buttons (the
 /// rows of a list), each with its own parameter, so the parameter travels with the call: it is never kept in the command
-/// (the buttons ask <see cref="CanExecute"/> with their own parameters, and the change notification that a run raises
-/// makes every one of them ask again, which used to leave the last row's parameter behind for the run in progress).
+/// (the buttons ask <see cref="CanExecute"/> with their own parameters).
 /// </summary>
 public sealed partial class AsyncCommand<T> : ICommand
 {
@@ -82,18 +82,16 @@ public sealed partial class AsyncCommand<T> : ICommand
 
 	public event EventHandler? CanExecuteChanged;
 
-	public bool CanExecute(object? parameter) =>
-		!_running && parameter is T value && (_canExecute?.Invoke(value) ?? true);
+	public bool CanExecute(object? parameter) => parameter is T value && (_canExecute?.Invoke(value) ?? true);
 
 	public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
 
 	// Total try/catch: async void is safe here because nothing can escape.
 	public async void Execute(object? parameter)
 	{
-		if (!CanExecute(parameter) || parameter is not T value) return;
+		if (_running || !CanExecute(parameter) || parameter is not T value) return;
 
 		_running = true;
-		RaiseCanExecuteChanged();
 
 		try
 		{
@@ -113,7 +111,6 @@ public sealed partial class AsyncCommand<T> : ICommand
 		finally
 		{
 			_running = false;
-			RaiseCanExecuteChanged();
 		}
 	}
 }

@@ -94,7 +94,6 @@ public sealed partial class Skeleton : ContentView
 
 		card.SetDynamicResource(VisualElement.BackgroundColorProperty, "Surface");
 		card.SetDynamicResource(Border.PaddingProperty, "PadCard");
-		Motion.SetEnter(card, false);
 
 		return card;
 	}

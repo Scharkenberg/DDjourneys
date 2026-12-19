@@ -74,7 +74,6 @@
 		<Setter Property="StrokeThickness" Value="1" />
 		<Setter Property="StrokeShape" Value="RoundRectangle 6" />
 		<Setter Property="Padding" Value="{DynamicResource PadCard}" />
-		<Setter Property="support:Motion.Enter" Value="True" />
 		<Setter Property="support:Motion.OnShow" Value="True" />
 		<Setter Property="support:PointerLight.Enabled" Value="True" />
 	</Style>
@@ -171,7 +170,6 @@
 		<Setter Property="CharacterSpacing" Value="0.5" />
 		<Setter Property="TextTransform" Value="Uppercase" />
 		<Setter Property="Margin" Value="4,8,0,0" />
-		<Setter Property="support:Motion.Enter" Value="True" />
 	</Style>
 	<Style Class="Subtitle" TargetType="Label">
 		<Setter Property="FontFamily" Value="{DynamicResource FontSemibold}" />
