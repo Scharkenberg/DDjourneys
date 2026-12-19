@@ -23,8 +23,7 @@ public sealed record PlaceRow(Location Place)
 	{
 		get
 		{
-			ExtrasStrings strings =
-				LocalizationService.Current.CurrentStrings.Extras;
+			ExtrasStrings strings = LocalizationService.Current.CurrentStrings.Extras;
 
 			return Place.Kind switch
 			{
@@ -44,11 +43,9 @@ public sealed record PlaceRow(Location Place)
 /// </summary>
 public sealed record LineRow(IndexedLine Line)
 {
-	public string Name =>
-		Line.Name;
+	public string Name => Line.Name;
 
-	public ChipLook Look =>
-		ModeChips.For(Line.Mode);
+	public ChipLook Look => ModeChips.For(Line.Mode);
 
 	/// <summary>"Line 11 — show course".</summary>
 	public string Title =>
@@ -78,8 +75,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 
 	private readonly ProviderRegistry _providers;
 	private string _providerId;
-	private string CacheKey(string text) =>
-	$"{_providerId}\0{(int)Kinds}\0{text}";
+	private string CacheKey(string text) => $"{_providerId}\0{(int)Kinds}\0{text}";
 
 	/// <summary>
 	/// What this search may return: stops only when the place is for the departure monitor or a stop
@@ -158,10 +154,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 
 		LoadRecents();
 
-		SetMessage(
-			Recents.Count == 0
-				? MessageKind.Hint
-				: MessageKind.None);
+		SetMessage(Recents.Count == 0 ? MessageKind.Hint : MessageKind.None);
 	}
 
 	public AsyncCommand<Location> SelectPlaceCommand { get; }
@@ -203,26 +196,16 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 
 	public bool HasResults => Results.Count > 0;
 	public bool HasLines => Lines.Count > 0;
-	public bool ShowRecents =>
-		Query.Trim().Length == 0 && Recents.Count > 0;
+	public bool ShowRecents => Query.Trim().Length == 0 && Recents.Count > 0;
 
 	public void ApplyQueryAttributes(IDictionary<string, object> query)
 	{
-		if (query.TryGetValue(
-				Routes.TargetIsFrom,
-				out object? value)
-			&& value is bool isFrom)
+		if (query.TryGetValue(Routes.TargetIsFrom, out object? value) && value is bool isFrom)
 		{
 			_targetIsFrom = isFrom;
 		}
 
-		_target =
-			query.TryGetValue(
-				Routes.Target,
-				out object? target)
-			&& target is string name
-				? name
-				: null;
+		_target = query.TryGetValue(Routes.Target, out object? target) && target is string name ? name : null;
 
 		OnPropertyChanged(nameof(PageTitle));
 	}
@@ -236,8 +219,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 			_ => _localization.CurrentStrings.PlaceSearch.Title
 		};
 
-	protected override void OnDisposing() =>
-		Cancel();
+	protected override void OnDisposing() => Cancel();
 
 	/// <summary>Stops a pending search (page left). Safe to call any time.</summary>
 	public void Cancel()
@@ -274,8 +256,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 		}
 		catch (Exception ex)
 		{
-			DiagnosticLog.Write(
-				$"Recents unavailable: {ex.Message}");
+			DiagnosticLog.Write($"Recents unavailable: {ex.Message}");
 		}
 	}
 
@@ -328,12 +309,8 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 			SetMessage(
 				text.Length switch
 				{
-					0 when Recents.Count == 0 =>
-						MessageKind.Hint,
-
-					0 =>
-						MessageKind.None,
-
+					0 when Recents.Count == 0 => MessageKind.Hint,
+					0 => MessageKind.None,
 					_ =>
 						MessageKind.TooShort
 				});
@@ -370,8 +347,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 	/// Home, favourites and recents whose name (or place) contains the text, ignoring case and accents, in that
 	/// order and without repeats; only stops where the search looks for stops only.
 	/// </summary>
-	private List<Location> Known(
-		string text)
+	private List<Location> Known(string text)
 	{
 		CompareInfo compare = CultureInfo.InvariantCulture.CompareInfo;
 		const CompareOptions loose = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
@@ -404,16 +380,14 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 		}
 		catch (Exception ex)
 		{
-			DiagnosticLog.Write(
-				$"Known places unavailable: {ex.Message}");
+			DiagnosticLog.Write($"Known places unavailable: {ex.Message}");
 		}
 
 		return known;
 	}
 
 	/// <summary>The places in this order, each once (by id, else by name), merged into the shown rows.</summary>
-	private void Show(
-		List<Location> places)
+	private void Show(List<Location> places)
 	{
 		HashSet<string> seen = [with(StringComparer.Ordinal)];
 
@@ -430,9 +404,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 	/// Newest search wins. Never throws: it is started fire-and-forget.
 	/// The awaits resume on the UI thread, so the collections may be changed here.
 	/// </summary>
-	private async Task SearchAsync(
-		string text,
-		CancellationTokenSource cts)
+	private async Task SearchAsync(string text, CancellationTokenSource cts)
 	{
 		CancellationToken token = cts.Token;
 		string key = CacheKey(text);
@@ -466,8 +438,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 				Remember(key, found);
 			}
 
-			if (token.IsCancellationRequested
-				|| !ReferenceEquals(_search, cts))
+			if (token.IsCancellationRequested || !ReferenceEquals(_search, cts))
 			{
 				return;
 			}
@@ -476,10 +447,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 			// taken down and built again on each answer. The known places stay on top.
 			Show([.. _known, .. found]);
 
-			SetMessage(
-				Results.Count == 0
-					? MessageKind.NoResults
-					: MessageKind.None);
+			SetMessage(Results.Count == 0 ? MessageKind.NoResults : MessageKind.None);
 		}
 		catch (OperationCanceledException)
 			when (token.IsCancellationRequested)
@@ -489,8 +457,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 		catch (Exception ex)
 		{
 			// Includes provider errors and HTTP timeouts (cancellation without our token).
-			DiagnosticLog.Write(
-				$"Place search failed:\n{ex}");
+			DiagnosticLog.Write($"Place search failed:\n{ex}");
 
 			if (ReferenceEquals(_search, cts))
 			{
@@ -516,8 +483,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 					// No answer or an HTTP error: localized text. The technical cause (status line, start
 					// of the response) is added in technical-details mode only.
 					string? detail =
-						_settings.ShowTechnicalDetails
-						&& ex is ApiException
+						_settings.ShowTechnicalDetails && ex is ApiException
 						{
 							Detail.Length: > 0
 						} api
@@ -545,9 +511,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 		}
 	}
 
-	private void Remember(
-	string key,
-	IReadOnlyList<Location> found)
+	private void Remember(string key, IReadOnlyList<Location> found)
 	{
 		if (_cache.TryAdd(key, found))
 		{
@@ -639,8 +603,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 			}
 			catch (Exception ex)
 			{
-				DiagnosticLog.Write(
-					$"Remembering the place failed: {ex.Message}");
+				DiagnosticLog.Write($"Remembering the place failed: {ex.Message}");
 			}
 
 			await Shell.Current.GoToAsync(
@@ -654,8 +617,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 		}
 		catch (Exception ex)
 		{
-			DiagnosticLog.Write(
-				$"Returning the chosen place failed:\n{ex}");
+			DiagnosticLog.Write($"Returning the chosen place failed:\n{ex}");
 		}
 		finally
 		{
@@ -663,9 +625,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 		}
 	}
 
-	private void OnLocalizationChanged(
-		object? sender,
-		System.ComponentModel.PropertyChangedEventArgs e)
+	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
 	{
 		MainThread.BeginInvokeOnMainThread(() =>
 		{
@@ -679,26 +639,16 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 		});
 	}
 
-	private void SetMessage(
-		MessageKind kind,
-		string? text = null)
+	private void SetMessage(MessageKind kind, string? text = null)
 	{
 		_messageKind = kind;
 
 		Message = text ?? kind switch
 		{
-			MessageKind.Hint =>
-				_localization.CurrentStrings.PlaceSearch.Hint,
-
-			MessageKind.TooShort =>
-				_localization.CurrentStrings.PlaceSearch.TypeAtLeastThreeCharacters,
-
-			MessageKind.NoResults =>
-				_localization.CurrentStrings.PlaceSearch.NoPlacesFound,
-
-			MessageKind.ServiceUnavailable =>
-				_localization.CurrentStrings.PlaceSearch.CouldNotReachService,
-
+			MessageKind.Hint => _localization.CurrentStrings.PlaceSearch.Hint,
+			MessageKind.TooShort => _localization.CurrentStrings.PlaceSearch.TypeAtLeastThreeCharacters,
+			MessageKind.NoResults => _localization.CurrentStrings.PlaceSearch.NoPlacesFound,
+			MessageKind.ServiceUnavailable => _localization.CurrentStrings.PlaceSearch.CouldNotReachService,
 			_ =>
 				text ?? string.Empty
 		};

@@ -6,8 +6,7 @@ namespace DDjourneys.Tracking.Tests;
 public sealed class MarkdownDocumentTests
 {
 	private static T Single<T>(string markdown)
-		where T : MarkdownBlock =>
-		Assert.IsType<T>(Assert.Single(MarkdownDocument.Parse(markdown)));
+		where T : MarkdownBlock => Assert.IsType<T>(Assert.Single(MarkdownDocument.Parse(markdown)));
 
 	[Theory]
 	[InlineData("# One", 1, "One")]
@@ -26,8 +25,7 @@ public sealed class MarkdownDocumentTests
 	[Theory]
 	[InlineData("#NoSpace")]
 	[InlineData("####### Seven")]
-	public void A_hash_without_the_space_is_a_paragraph(string line) =>
-		Single<MarkdownParagraph>(line);
+	public void A_hash_without_the_space_is_a_paragraph(string line) => Single<MarkdownParagraph>(line);
 
 	[Fact]
 	public void Lines_of_one_paragraph_are_joined_with_a_space()
@@ -196,8 +194,7 @@ public sealed class MarkdownDocumentTests
 	[InlineData(null)]
 	[InlineData("")]
 	[InlineData("   \n\n  ")]
-	public void Nothing_is_an_empty_document(string? text) =>
-		Assert.Empty(MarkdownDocument.Parse(text));
+	public void Nothing_is_an_empty_document(string? text) => Assert.Empty(MarkdownDocument.Parse(text));
 
 	[Fact]
 	public void An_image_is_shown_as_its_description()

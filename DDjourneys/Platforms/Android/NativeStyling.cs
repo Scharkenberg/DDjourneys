@@ -158,8 +158,7 @@ internal static class NativeStyling
 	{
 		for (int i = Inputs.Count - 1; i >= 0; i--)
 		{
-			if (!Inputs[i].TryGetTarget(out global::Android.Views.View? view)
-				|| view.Handle == IntPtr.Zero)
+			if (!Inputs[i].TryGetTarget(out global::Android.Views.View? view) || view.Handle == IntPtr.Zero)
 			{
 				Inputs.RemoveAt(i);
 
@@ -237,8 +236,7 @@ internal static class NativeStyling
 		// the whole window here meant one JNI call and one managed wrapper per native view, per layout pass -
 		// thousands on a full page, and the garbage of it; the whole-window sweep is kept for the moments that
 		// can bring in something new (resume, theme change).
-		public void OnGlobalLayout() =>
-			SweepInputs();
+		public void OnGlobalLayout() => SweepInputs();
 
 		public static void Sweep(global::Android.Views.View? view)
 		{
@@ -373,8 +371,6 @@ internal static class NativeStyling
 			return;
 		}
 
-		view.BackgroundTintList =
-			ColorStateList.ValueOf(
-				global::Android.Graphics.Color.Transparent);
+		view.BackgroundTintList = ColorStateList.ValueOf(global::Android.Graphics.Color.Transparent);
 	}
 }

@@ -12,8 +12,7 @@ namespace DDjourneys.Core.Providers.Vvo.Mapping;
 /// </summary>
 public static partial class VvoFareMapper
 {
-	public static IReadOnlyList<JourneyFare> Map(
-		VvoRoute route)
+	public static IReadOnlyList<JourneyFare> Map(VvoRoute route)
 	{
 		ArgumentNullException.ThrowIfNull(route);
 
@@ -51,8 +50,7 @@ public static partial class VvoFareMapper
 		// the observed answer - leaves the fares exactly the two.
 		foreach (VvoTicket ticket in route.Tickets)
 		{
-			if (string.IsNullOrWhiteSpace(ticket.Name)
-				|| ParsePrice(ticket.Price) is not { } price)
+			if (string.IsNullOrWhiteSpace(ticket.Name) || ParsePrice(ticket.Price) is not { } price)
 			{
 				continue;
 			}
@@ -85,14 +83,11 @@ public static partial class VvoFareMapper
 
 		return words.Contains("tages") || words.Contains("day")
 			? FareKind.Day
-			: words.Contains("einzel") || words.Contains("single")
-				? FareKind.Single
-				: FareKind.Other;
+			: words.Contains("einzel") || words.Contains("single") ? FareKind.Single : FareKind.Other;
 	}
 
 	/// <summary>"2,70" or "2.70" (also "2,70 €"): the decimal, or null when there is no usable price.</summary>
-	public static decimal? ParsePrice(
-		string? text)
+	public static decimal? ParsePrice(string? text)
 	{
 		if (string.IsNullOrWhiteSpace(text))
 		{
@@ -100,38 +95,23 @@ public static partial class VvoFareMapper
 		}
 
 		string number =
-			new string(
-				[.. text.Where(character => char.IsAsciiDigit(character) || character is ',' or '.')])
+			new string([.. text.Where(character => char.IsAsciiDigit(character) || character is ',' or '.')])
 				.Replace(',', '.');
 
-		return decimal.TryParse(
-			number,
-			NumberStyles.Number,
-			CultureInfo.InvariantCulture,
-			out decimal value)
-			&& value > 0
-				? value
-				: null;
+		return decimal.TryParse(number, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal value)
+			&& value > 0 ? value : null;
 	}
 
-	private static string? Level(
-		string? text) =>
-		string.IsNullOrWhiteSpace(text)
-			? null
-			: text.Trim();
+	private static string? Level(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
-	private static string? Clean(
-		string? text) =>
-		string.IsNullOrWhiteSpace(text)
-			? null
-			: text.ReplaceLineEndings(" ").Trim();
+	private static string? Clean(string? text) =>
+		string.IsNullOrWhiteSpace(text) ? null : text.ReplaceLineEndings(" ").Trim();
 
 	/// <summary>"TZ Dresden (1), TZ Radebeul (2)" -> "Dresden, Radebeul".</summary>
 	[System.Text.RegularExpressions.GeneratedRegex(@"^TZ\s|\s*\(\d+\)")]
 	private static partial System.Text.RegularExpressions.Regex ZoneNoise();
 
-	private static string? CleanZones(
-		string? text)
+	private static string? CleanZones(string? text)
 	{
 		if (string.IsNullOrWhiteSpace(text))
 		{
@@ -140,12 +120,9 @@ public static partial class VvoFareMapper
 
 		string[] zones =
 			[.. text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-				.Select(zone => ZoneNoise().Replace(zone, string.Empty).Trim())
-				.Where(zone => zone.Length > 0)
+				.Select(zone => ZoneNoise().Replace(zone, string.Empty).Trim()).Where(zone => zone.Length > 0)
 				.Distinct()];
 
-		return zones.Length == 0
-			? null
-			: string.Join(", ", zones);
+		return zones.Length == 0 ? null : string.Join(", ", zones);
 	}
 }

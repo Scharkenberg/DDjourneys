@@ -88,9 +88,7 @@ public partial class AboutPage : ContentPage
 	/// <summary>The document for a UI language code ("de", "de-DE": German; anything else: English).</summary>
 	public static string ResourceFor(string? languageCode) =>
 		languageCode is { } code
-		&& code.StartsWith("de", StringComparison.OrdinalIgnoreCase)
-			? GermanResourceName
-			: ResourceName;
+		&& code.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? GermanResourceName : ResourceName;
 
 	private static async void OnLinkTapped(object? sender, string address)
 	{

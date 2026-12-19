@@ -283,8 +283,7 @@ public sealed class ContractLinkTests
 
 public sealed class ContractReplyTests
 {
-	private static ContractRequest Request(string uri) =>
-		ContractParser.ParseUri(uri).Request!;
+	private static ContractRequest Request(string uri) => ContractParser.ParseUri(uri).Request!;
 
 	[Fact]
 	public void Success_goes_to_x_success_and_keeps_the_existing_query_and_fragment()
@@ -400,8 +399,7 @@ public sealed class JourneyPayloadTests
 					Line = new TransitLine { Name = "A,B", Mode = TransitMode.Bus },
 					ScheduledDeparture = new DateTimeOffset(2026, 10, 5, 8, 45, 0, zone),
 					ScheduledArrival = new DateTimeOffset(2026, 10, 5, 9, 5, 0, zone)
-				}
-			]
+				}]
 		};
 	}
 
@@ -448,7 +446,6 @@ public sealed class JourneyPayloadTests
 	public void Mode_names_are_snake_case(TransitMode mode, string expected) =>
 		Assert.Equal(expected, JourneyPayload.ModeName(mode));
 }
-
 
 public sealed class ContractShortFormTests
 {
@@ -554,7 +551,6 @@ public sealed class ContractShortFormTests
 		Assert.Equal("Postplatz", Valid(ContractLinks.Plan(null, hellerau, via: new ContractPlace("Postplatz", null, null, null)).ToString()).Via!.Name);
 	}
 }
-
 
 public sealed class ContractIntentsTests
 {

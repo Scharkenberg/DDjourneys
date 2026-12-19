@@ -186,8 +186,7 @@ public sealed partial class Icon : Shapes.Shape
 				return cached;
 			}
 
-			if (new Shapes.PathGeometryConverter()
-				.ConvertFromInvariantString(data) is Shapes.Geometry parsed)
+			if (new Shapes.PathGeometryConverter().ConvertFromInvariantString(data) is Shapes.Geometry parsed)
 			{
 				Geometries[data] = parsed;
 				return parsed;

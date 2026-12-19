@@ -87,7 +87,4 @@ public sealed record WatchedJourney(
 	IReadOnlyList<WatchedNotice>? Notices = null);
 
 /// <summary>One message of a followed journey. The reference client lists all of them, newest first.</summary>
-public sealed record WatchedNotice(
-	DateTimeOffset? Time,
-	string Text,
-	bool IsProblem);
+public sealed record WatchedNotice(DateTimeOffset? Time, string Text, bool IsProblem);

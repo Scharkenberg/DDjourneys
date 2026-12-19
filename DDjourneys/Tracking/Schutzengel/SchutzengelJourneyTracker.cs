@@ -118,8 +118,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	private volatile string? _livePlanId;
 
 	// Immutable copy of the cached trips for readers outside the gate (GetTrip).
-	private volatile Dictionary<string, TripTimeline> _timelines =
-		new(StringComparer.Ordinal);
+	private volatile Dictionary<string, TripTimeline> _timelines = new(StringComparer.Ordinal);
 
 	private readonly Func<int>? _defaultLeadMinutes;
 
@@ -220,9 +219,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		{
 			WatchedJourney?[] found = [.. parts.Select(Find)];
 
-			return found.All(item => item is not null)
-				? found[0]
-				: null;
+			return found.All(item => item is not null) ? found[0] : null;
 		}
 
 		string? key = JourneyFingerprint.Of(journey);
@@ -298,10 +295,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 			foreach (Journey part in parts)
 			{
 				WatchedJourney followed =
-					await FollowAsync(
-						part,
-						first is null ? replacesPlanId : null,
-						cancellationToken)
+					await FollowAsync(part, first is null ? replacesPlanId : null, cancellationToken)
 					.ConfigureAwait(false);
 
 				first ??= followed;
@@ -573,13 +567,10 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 			FollowedEndpoint? endpoints = FollowedEndpoints.Find(planId);
 
 			Location? from =
-				await ResolveStopAsync(riskStation).ConfigureAwait(false)
-				?? endpoints?.From
+				await ResolveStopAsync(riskStation).ConfigureAwait(false) ?? endpoints?.From
 				?? await (_planner?.NearMeAsync() ?? Task.FromResult<Location?>(null)).ConfigureAwait(false);
 
-			Location? to =
-				endpoints?.To
-				?? await ResolveStopAsync(destinationName).ConfigureAwait(false);
+			Location? to = endpoints?.To ?? await ResolveStopAsync(destinationName).ConfigureAwait(false);
 
 			if (to is null || _planner is null)
 			{

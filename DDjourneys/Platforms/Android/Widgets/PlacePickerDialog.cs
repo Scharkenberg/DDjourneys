@@ -95,8 +95,7 @@ internal sealed class PlacePickerDialog
 		input.TextChanged += (_, _) => OnTyped(input.Text ?? string.Empty);
 
 		_dialog =
-			new AlertDialog.Builder(_activity)
-				.SetView(layout)!
+			new AlertDialog.Builder(_activity).SetView(layout)!
 				.SetNegativeButton(LocalizationService.Current.CurrentStrings.Common.Cancel, (_, _) => { })!
 				.Create()!;
 
@@ -125,10 +124,8 @@ internal sealed class PlacePickerDialog
 			&& string.Equals(_registry.SelectedId, _providerId, StringComparison.OrdinalIgnoreCase))
 		{
 			IEnumerable<Location> own =
-				(_store.Home is { } home ? new[] { home } : [])
-					.Concat(_store.Favourites)
-					.Concat(_store.Recents)
-					.Where(place => place.IsRoutable)
+				(_store.Home is { } home ? new[] { home } : []).Concat(_store.Favourites)
+					.Concat(_store.Recents).Where(place => place.IsRoutable)
 					.DistinctBy(place => place.StopKey ?? place.Id ?? place.Name);
 
 			foreach (Location place in own.Take(12))
@@ -164,8 +161,7 @@ internal sealed class PlacePickerDialog
 	{
 		try
 		{
-			if (!await Quietly.DelayAsync(Debounce, token).ConfigureAwait(false)
-				|| _locations is null)
+			if (!await Quietly.DelayAsync(Debounce, token).ConfigureAwait(false) || _locations is null)
 			{
 				return;
 			}
@@ -175,17 +171,13 @@ internal sealed class PlacePickerDialog
 			using (_registry?.Override(_providerId))
 			{
 				found =
-					await _locations
-						.SearchAsync(query, TimeSpan.FromSeconds(8), _kinds, token)
+					await _locations.SearchAsync(query, TimeSpan.FromSeconds(8), _kinds, token)
 						.ConfigureAwait(false);
 			}
 
 			var entries =
-				found
-					.Where(place => place.IsRoutable)
-					.Take(30)
-					.Select(place => (Text(place), new WidgetPlace(place)))
-					.ToList();
+				found.Where(place => place.IsRoutable).Take(30)
+					.Select(place => (Text(place), new WidgetPlace(place))).ToList();
 
 			// Checked where the list is filled: a search that was replaced while its answer waited for the UI
 			// thread must not overwrite what the newer one (or the cleared field) shows.
@@ -228,7 +220,5 @@ internal sealed class PlacePickerDialog
 	}
 
 	private static string Text(Location place) =>
-		string.IsNullOrWhiteSpace(place.Place)
-			? place.Name
-			: $"{place.Name}, {place.Place}";
+		string.IsNullOrWhiteSpace(place.Place) ? place.Name : $"{place.Name}, {place.Place}";
 }

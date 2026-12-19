@@ -59,8 +59,7 @@ public sealed partial class Skeleton : ContentView
 			[
 				new ColumnDefinition(GridLength.Auto),
 				new ColumnDefinition(GridLength.Star),
-				new ColumnDefinition(GridLength.Auto)
-			],
+				new ColumnDefinition(GridLength.Auto)],
 			ColumnSpacing = 12
 		};
 
@@ -73,8 +72,7 @@ public sealed partial class Skeleton : ContentView
 			ColumnDefinitions =
 			[
 				new ColumnDefinition(GridLength.Star),
-				new ColumnDefinition(GridLength.Star)
-			]
+				new ColumnDefinition(GridLength.Star)]
 		};
 
 		places.Add(Bar(stop, 12), 0);

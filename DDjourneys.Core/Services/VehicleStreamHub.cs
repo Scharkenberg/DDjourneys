@@ -63,9 +63,7 @@ public sealed class VehicleStreamHub : IDisposable
 	/// <summary>Where the stream stands; fired on a background thread - consumers marshal before touching views.</summary>
 	public event Action<VehicleStreamState>? StateChanged;
 
-	public VehicleStreamHub(
-		IEnumerable<ILiveVehicleProvider> providers,
-		TimeSpan? linger = null)
+	public VehicleStreamHub(IEnumerable<ILiveVehicleProvider> providers, TimeSpan? linger = null)
 	{
 		_provider = providers.FirstOrDefault();
 		_linger = linger ?? DefaultLinger;
@@ -107,8 +105,7 @@ public sealed class VehicleStreamHub : IDisposable
 
 			// A session that was asked to end (the linger ran out) is as good as gone: a consumer arriving in
 			// the moment before it winds down starts a fresh one instead of being completed with it.
-			if ((!_running || _session is { IsCancellationRequested: true })
-				&& _provider is not null)
+			if ((!_running || _session is { IsCancellationRequested: true }) && _provider is not null)
 			{
 				_running = true;
 				start = new CancellationTokenSource();
@@ -135,15 +132,9 @@ public sealed class VehicleStreamHub : IDisposable
 		{
 			_channels.Remove(channel);
 
-			if (_channels.Count == 0
-					&& _running
-					&& _lingerTimer is null)
+			if (_channels.Count == 0 && _running && _lingerTimer is null)
 			{
-				arm = new Timer(
-					_ => CloseAfterLinger(),
-					null,
-					_linger,
-					Timeout.InfiniteTimeSpan);
+				arm = new Timer(_ => CloseAfterLinger(), null, _linger, Timeout.InfiniteTimeSpan);
 				_lingerTimer = arm;
 			}
 		}
@@ -182,9 +173,7 @@ public sealed class VehicleStreamHub : IDisposable
 			try
 			{
 				await foreach (LiveVehicle vehicle in
-					_provider!.StreamAsync(
-						new VehicleFilter(),
-						token))
+					_provider!.StreamAsync(new VehicleFilter(), token))
 				{
 					if (token.IsCancellationRequested)
 					{

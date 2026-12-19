@@ -7,7 +7,7 @@ namespace DDjourneys.Core.Providers.Vvo.Serialization;
 /// <summary>
 /// Converts Microsoft JSON dates used by the VVO WebAPI
 /// into DateTimeOffset values.
-/// 
+///
 /// Example:
 /// /Date(1512770460000+0100)/
 /// </summary>
@@ -15,7 +15,6 @@ public sealed class VvoDateTimeOffsetConverter
 	: JsonConverter<DateTimeOffset?>
 {
 	private const string Prefix = "/Date(";
-
 
 	public override DateTimeOffset? Read(
 		ref Utf8JsonReader reader,
@@ -27,44 +26,29 @@ public sealed class VvoDateTimeOffsetConverter
 			return null;
 		}
 
-
 		if (reader.TokenType != JsonTokenType.String)
 		{
-			throw new JsonException(
-				"Expected a JSON string containing a VVO date.");
+			throw new JsonException("Expected a JSON string containing a VVO date.");
 		}
 
-
 		string? value = reader.GetString();
-
 
 		if (string.IsNullOrWhiteSpace(value))
 		{
 			return null;
 		}
 
-
 		if (!value.StartsWith(Prefix, StringComparison.Ordinal) ||
 			!value.EndsWith(")/", StringComparison.Ordinal))
 		{
-			throw new JsonException(
-				$"Invalid VVO date format: {value}");
+			throw new JsonException($"Invalid VVO date format: {value}");
 		}
 
+		string inner = value[6..^2];
 
-		string inner =
-			value[6..^2];
+		int timezoneIndex = inner.IndexOfAny(['+', '-']);
 
-
-		int timezoneIndex =
-			inner.IndexOfAny(['+', '-']);
-
-
-		string millisecondsPart =
-			timezoneIndex >= 0
-				? inner[..timezoneIndex]
-				: inner;
-
+		string millisecondsPart = timezoneIndex >= 0 ? inner[..timezoneIndex] : inner;
 
 		if (!long.TryParse(
 				millisecondsPart,
@@ -72,24 +56,15 @@ public sealed class VvoDateTimeOffsetConverter
 				CultureInfo.InvariantCulture,
 				out long milliseconds))
 		{
-			throw new JsonException(
-				$"Invalid VVO timestamp: {value}");
+			throw new JsonException($"Invalid VVO timestamp: {value}");
 		}
 
-
-		DateTimeOffset result =
-			DateTimeOffset.FromUnixTimeMilliseconds(
-				milliseconds);
-
+		DateTimeOffset result = DateTimeOffset.FromUnixTimeMilliseconds(milliseconds);
 
 		return result;
 	}
 
-
-	public override void Write(
-		Utf8JsonWriter writer,
-		DateTimeOffset? value,
-		JsonSerializerOptions options)
+	public override void Write(Utf8JsonWriter writer, DateTimeOffset? value, JsonSerializerOptions options)
 	{
 		if (value is null)
 		{
@@ -97,12 +72,8 @@ public sealed class VvoDateTimeOffsetConverter
 			return;
 		}
 
+		long milliseconds = value.Value.ToUnixTimeMilliseconds();
 
-		long milliseconds =
-			value.Value.ToUnixTimeMilliseconds();
-
-
-		writer.WriteStringValue(
-			$"/Date({milliseconds}+0000)/");
+		writer.WriteStringValue($"/Date({milliseconds}+0000)/");
 	}
 }

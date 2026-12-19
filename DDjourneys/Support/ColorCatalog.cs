@@ -202,10 +202,7 @@ public static class ColorCatalog
 	}
 
 	private static Rgb ToRgb(Color c) =>
-		new(
-			(byte)Math.Round(c.Red * 255),
-			(byte)Math.Round(c.Green * 255),
-			(byte)Math.Round(c.Blue * 255));
+		new((byte)Math.Round(c.Red * 255), (byte)Math.Round(c.Green * 255), (byte)Math.Round(c.Blue * 255));
 
 	private static Color ToColor(Rgb c) => Color.FromRgb(c.R, c.G, c.B);
 

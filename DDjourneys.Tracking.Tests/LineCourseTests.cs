@@ -67,8 +67,7 @@ public class LineCourseTests
 			Stop("b", "Waschplan", 51.02, 13.76, 3),
 			Stop("c", "Bühlau", 51.05, 13.80, 9),
 			Stop("b", "Waschplan", 51.02, 13.76, 40),   // the chained journey turns around: same station id
-			Stop("a", "Prohlis", 51.00, 13.75, 50)
-		];
+			Stop("a", "Prohlis", 51.00, 13.75, 50)];
 
 		IReadOnlyList<RunStop> deduplicated = LineCourseService.Deduplicate(window);
 
@@ -152,8 +151,7 @@ public class LineCourseTests
 			Dep("8", "H", "Bühlau", "run-h"),
 			Dep("8", "H", "Bühlau", "run-h-later", stateless: "voe:11008: :H:j26"),
 			Dep("8", "R", "Prohlis", "run-r"),
-			Dep("66", "H", "Niederwartha", "run-other-line")
-		]);
+			Dep("66", "H", "Niederwartha", "run-other-line")]);
 
 		LineCourseService service = new(new DepartureService([provider]));
 
@@ -236,8 +234,7 @@ public class LineCourseTests
 			[
 				Stop("a", "Prohlis", 51.00, 13.75),
 				Stop("b", "Waschplan", 51.02, 13.76, 3),
-				Stop("c", "Bühlau", 51.05, 13.80, 9)
-			]);
+				Stop("c", "Bühlau", 51.05, 13.80, 9)]);
 		}
 
 		public Task<RunDetail> GetRunDetailAsync(

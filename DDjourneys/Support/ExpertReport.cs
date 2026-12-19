@@ -28,10 +28,7 @@ public static class ExpertReport
 	{
 		ArgumentNullException.ThrowIfNull(journey);
 
-		ExpertStrings strings =
-			LocalizationService.Current
-				.CurrentStrings
-				.Expert;
+		ExpertStrings strings = LocalizationService.Current.CurrentStrings.Expert;
 
 		var sections =
 			new List<ExpertSection>
@@ -41,41 +38,29 @@ public static class ExpertReport
 
 		for (int i = 0; i < journey.Legs.Count; i++)
 		{
-			sections.Add(
-				Leg(
-					journey.Legs[i],
-					i,
-					strings));
+			sections.Add(Leg(journey.Legs[i], i, strings));
 		}
 
 		if (journey.Transfers.Count > 0)
 		{
-			sections.Add(
-				Transfers(
-					journey,
-					strings));
+			sections.Add(Transfers(journey, strings));
 		}
 
 		return sections;
 	}
 
-
 	/// <summary>The whole report as copyable text.</summary>
-	public static string ToText(
-		IEnumerable<ExpertSection> sections)
+	public static string ToText(IEnumerable<ExpertSection> sections)
 	{
-		var text =
-			new StringBuilder();
+		var text = new StringBuilder();
 
 		foreach (ExpertSection section in sections)
 		{
-			text.AppendLine(
-				$"## {section.Title}");
+			text.AppendLine($"## {section.Title}");
 
 			foreach (ExpertEntry entry in section.Entries)
 			{
-				text.AppendLine(
-					$"{entry.Key}: {entry.Value}");
+				text.AppendLine($"{entry.Key}: {entry.Value}");
 			}
 
 			text.AppendLine();
@@ -84,10 +69,7 @@ public static class ExpertReport
 		return text.ToString().TrimEnd();
 	}
 
-
-	private static ExpertSection Overview(
-		Journey journey,
-		ExpertStrings strings)
+	private static ExpertSection Overview(Journey journey, ExpertStrings strings)
 	{
 		List<ExpertEntry> entries = [];
 
@@ -110,16 +92,10 @@ public static class ExpertReport
 
 		AddProvider(entries, journey.ProviderData, "Provider");
 
-		return new ExpertSection(
-			strings.Journey,
-			entries);
+		return new ExpertSection(strings.Journey, entries);
 	}
 
-
-	private static ExpertSection Leg(
-		JourneyLeg leg,
-		int index,
-		ExpertStrings strings)
+	private static ExpertSection Leg(JourneyLeg leg, int index, ExpertStrings strings)
 	{
 		List<ExpertEntry> entries = [];
 
@@ -185,13 +161,10 @@ public static class ExpertReport
 					$"cancelled {stop.IsCancelled}"
 				};
 
-			if (stop.Station.Latitude is { } lat
-				&& stop.Station.Longitude is { } lon)
+			if (stop.Station.Latitude is { } lat && stop.Station.Longitude is { } lon)
 			{
 				detail.Add(
-					string.Create(
-						CultureInfo.InvariantCulture,
-						$"wgs84 {lat:0.00000}, {lon:0.00000}"));
+					string.Create(CultureInfo.InvariantCulture, $"wgs84 {lat:0.00000}, {lon:0.00000}"));
 			}
 
 			foreach (ExpertEntry raw in Dump(stop.ProviderData, string.Empty))
@@ -205,9 +178,7 @@ public static class ExpertReport
 			entries.Add(
 				new ExpertEntry(
 					$"{strings.Stops} {i + 1}: {StopLabel.Compose(stop.Station)}",
-					string.Join(
-						Environment.NewLine,
-						detail)));
+					string.Join(Environment.NewLine, detail)));
 		}
 
 		return new ExpertSection(
@@ -215,10 +186,7 @@ public static class ExpertReport
 			entries);
 	}
 
-
-	private static ExpertSection Transfers(
-		Journey journey,
-		ExpertStrings strings)
+	private static ExpertSection Transfers(Journey journey, ExpertStrings strings)
 	{
 		List<ExpertEntry> entries = [];
 
@@ -248,43 +216,26 @@ public static class ExpertReport
 			}
 
 			entries.Add(
-				new ExpertEntry(
-					$"{strings.Transfers} {i + 1}",
-					string.Join(
-						Environment.NewLine,
-						detail)));
+				new ExpertEntry($"{strings.Transfers} {i + 1}", string.Join(Environment.NewLine, detail)));
 		}
 
-		return new ExpertSection(
-			strings.Transfers,
-			entries);
+		return new ExpertSection(strings.Transfers, entries);
 	}
 
-
-	private static void AddProvider(
-		List<ExpertEntry> entries,
-		object? data,
-		string prefix)
+	private static void AddProvider(List<ExpertEntry> entries, object? data, string prefix)
 	{
 		foreach (ExpertEntry entry in Dump(data, string.Empty))
 		{
-			entries.Add(
-				new ExpertEntry(
-					$"{prefix}.{entry.Key}",
-					entry.Value));
+			entries.Add(new ExpertEntry($"{prefix}.{entry.Key}", entry.Value));
 		}
 	}
-
 
 	/// <summary>
 	/// Public readable properties of a provider object, flattened: scalars as text, string lists joined,
 	/// nested objects with a dotted prefix. Lists of objects (stops, partial routes) and the long map
 	/// geometry are only counted.
 	/// </summary>
-	internal static IEnumerable<ExpertEntry> Dump(
-		object? data,
-		string prefix,
-		int depth = 0)
+	internal static IEnumerable<ExpertEntry> Dump(object? data, string prefix, int depth = 0)
 	{
 		if (data is null || depth > 3)
 		{
@@ -320,10 +271,7 @@ public static class ExpertReport
 
 			string name = property.Name;
 
-			string key =
-				prefix.Length == 0
-					? name
-					: $"{prefix}.{name}";
+			string key = prefix.Length == 0 ? name : $"{prefix}.{name}";
 
 			object? value = property.Get(data);
 
@@ -359,17 +307,12 @@ public static class ExpertReport
 					break;
 
 				case IEnumerable list when value is not string:
-					yield return new ExpertEntry(
-						key,
-						$"[{list.Cast<object?>().Count()}]");
+					yield return new ExpertEntry(key, $"[{list.Cast<object?>().Count()}]");
 
 					break;
 
 				default:
-					if (value.GetType().IsPrimitive
-						|| value is Enum
-						|| value is decimal
-						|| value is TimeSpan)
+					if (value.GetType().IsPrimitive || value is Enum || value is decimal || value is TimeSpan)
 					{
 						yield return new ExpertEntry(
 							key,
@@ -388,10 +331,8 @@ public static class ExpertReport
 		}
 	}
 
-
 	/// <summary>The leaf elements and attributes of a TRIAS element, as path = text.</summary>
-	private static IEnumerable<ExpertEntry> DumpXml(
-		XElement root)
+	private static IEnumerable<ExpertEntry> DumpXml(XElement root)
 	{
 		foreach (XElement leaf in root.DescendantsAndSelf().Where(e => !e.HasElements))
 		{
@@ -405,20 +346,14 @@ public static class ExpertReport
 			string path =
 				string.Join(
 					".",
-					leaf.AncestorsAndSelf()
-						.Reverse()
-						.SkipWhile(e => e != root)
+					leaf.AncestorsAndSelf().Reverse().SkipWhile(e => e != root)
 						.Select(e => e.Name.LocalName));
 
 			yield return new ExpertEntry(path, Clip(text));
 		}
 	}
 
-
-	private static void Add(
-		List<ExpertEntry> entries,
-		string key,
-		string? value)
+	private static void Add(List<ExpertEntry> entries, string key, string? value)
 	{
 		if (!string.IsNullOrWhiteSpace(value))
 		{
@@ -426,32 +361,17 @@ public static class ExpertReport
 		}
 	}
 
-
-	private static string Describe(
-		Station station) =>
+	private static string Describe(Station station) =>
 		string.IsNullOrWhiteSpace(station.Id)
 			? StopLabel.Compose(station)
 			: $"{StopLabel.Compose(station)} [{station.Id}]";
 
+	private static string? Platform(string? name, PlatformKind kind) =>
+		string.IsNullOrWhiteSpace(name) ? null : $"{name} ({kind})";
 
-	private static string? Platform(
-		string? name,
-		PlatformKind kind) =>
-		string.IsNullOrWhiteSpace(name)
-			? null
-			: $"{name} ({kind})";
+	private static string? Stamp(DateTimeOffset? time) =>
+		time?.ToString("yyyy-MM-dd HH:mm:ss zzz", CultureInfo.InvariantCulture);
 
-
-	private static string? Stamp(
-		DateTimeOffset? time) =>
-		time?.ToString(
-			"yyyy-MM-dd HH:mm:ss zzz",
-			CultureInfo.InvariantCulture);
-
-
-	private static string Clip(
-		string text) =>
-		text.Length <= MaxValueLength
-			? text
-			: text[..MaxValueLength] + "…";
+	private static string Clip(string text) =>
+		text.Length <= MaxValueLength ? text : text[..MaxValueLength] + "…";
 }

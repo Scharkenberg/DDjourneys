@@ -7,8 +7,7 @@ public sealed class PaletteBuilderTests
 	public static TheoryData<string> Seeds =>
 	[
 		"#000000", "#FFFFFF", "#808080", "#FF0000", "#00FF00", "#0000FF", "#FFFF00",
-		"#6750A4", "#D0BCFF", "#1B6EF3", "#0B6E8A", "#FFD400", "#B91C1C", "#5CC0DA"
-	];
+		"#6750A4", "#D0BCFF", "#1B6EF3", "#0B6E8A", "#FFD400", "#B91C1C", "#5CC0DA"];
 
 	[Theory]
 	[MemberData(nameof(Seeds))]

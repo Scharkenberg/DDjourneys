@@ -51,20 +51,17 @@ public sealed partial class VehicleRow : ObservableObject
 				return string.Empty;
 			}
 
-			return Format.Delay(delay)
-				?? LocalizationService.Current.CurrentStrings.Extras.LiveOnTime;
+			return Format.Delay(delay) ?? LocalizationService.Current.CurrentStrings.Extras.LiveOnTime;
 		}
 	}
 
-	public bool HasDelay =>
-		Vehicle.Delay is not null;
+	public bool HasDelay => Vehicle.Delay is not null;
 
 	public string SourceText
 	{
 		get
 		{
-			ExtrasStrings strings =
-				LocalizationService.Current.CurrentStrings.Extras;
+			ExtrasStrings strings = LocalizationService.Current.CurrentStrings.Extras;
 
 			return Vehicle.Source switch
 			{
@@ -79,11 +76,9 @@ public sealed partial class VehicleRow : ObservableObject
 	{
 		get
 		{
-			ExtrasStrings strings =
-				LocalizationService.Current.CurrentStrings.Extras;
+			ExtrasStrings strings = LocalizationService.Current.CurrentStrings.Extras;
 
-			double seconds =
-				Math.Max(0, (DateTimeOffset.UtcNow - Vehicle.Time).TotalSeconds);
+			double seconds = Math.Max(0, (DateTimeOffset.UtcNow - Vehicle.Time).TotalSeconds);
 
 			return seconds < 90
 				? string.Format(CultureInfo.CurrentCulture, strings.LiveSecondsAgo, (int)seconds)
@@ -91,8 +86,7 @@ public sealed partial class VehicleRow : ObservableObject
 		}
 	}
 
-	public string Description =>
-		$"{LineText}, {RunText}, {DelayText}, {AgeText}";
+	public string Description => $"{LineText}, {RunText}, {DelayText}, {AgeText}";
 
 	public void Update(LiveVehicle vehicle)
 	{
@@ -148,7 +142,6 @@ public sealed partial class VehicleRow : ObservableObject
 
 	private (string? Delay, bool HasDelay, string? Source, string? Age) _shown;
 }
-
 
 /// <summary>Live positions of the vehicles of chosen lines (TLMS), on a map and in a list.</summary>
 public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttributable
@@ -231,17 +224,11 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 			() => providers.SelectionChanged -= OnProviderChanged);
 
 		// The one shared stream tells the page where it stands; the page maps it to its own texts.
-		Subscribe(
-			() => hub.StateChanged += OnHubStateChanged,
-			() => hub.StateChanged -= OnHubStateChanged);
+		Subscribe(() => hub.StateChanged += OnHubStateChanged, () => hub.StateChanged -= OnHubStateChanged);
 
-		StartCommand =
-			new AsyncCommand(
-				StartAsync);
+		StartCommand = new AsyncCommand(StartAsync);
 
-		StopCommand =
-			new Command(
-				Stop);
+		StopCommand = new Command(Stop);
 
 		FocusCommand =
 			new Command<VehicleRow>(
@@ -293,8 +280,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	/// <summary>One run is followed (opened from a journey or a departure), not a whole line.</summary>
 	public bool IsNotTracking => !IsTracking;
 
-	public bool IsTracking =>
-		_target is not null;
+	public bool IsTracking => _target is not null;
 
 	/// <summary>
 	/// B5: snap the device position onto the stops of the run being followed and show it as "you are probably
@@ -328,15 +314,12 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 				_slots.Count > 1
 					? string.Join(" \u00B7 ", _slots.Select(slot => slot.Target.Line))
 					: target.Line,
-				_slots.Count > 1
-					? string.Empty
-					: target.Direction ?? string.Empty).Trim()
+				_slots.Count > 1 ? string.Empty : target.Direction ?? string.Empty).Trim()
 			: string.Empty;
 
 	public ObservableCollection<VehicleRow> Rows { get; } = [];
 
-	public bool HasRows =>
-		Rows.Count > 0;
+	public bool HasRows => Rows.Count > 0;
 
 	public string CountText =>
 		Rows.Count == 0
@@ -367,8 +350,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 		}
 	} = string.Empty;
 
-	public bool HasInputHint =>
-		InputHint.Length > 0;
+	public bool HasInputHint => InputHint.Length > 0;
 
 	public bool IsStreaming
 	{
@@ -383,9 +365,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 		}
 	}
 
-	public bool IsIdle =>
-		!IsStreaming
-		&& _target is null;
+	public bool IsIdle => !IsStreaming && _target is null;
 
 	public string Status
 	{
@@ -400,11 +380,9 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 		}
 	} = string.Empty;
 
-	public bool HasStatus =>
-		Status.Length > 0;
+	public bool HasStatus => Status.Length > 0;
 
-	public void ApplyQueryAttributes(
-		IDictionary<string, object> query)
+	public void ApplyQueryAttributes(IDictionary<string, object> query)
 	{
 		if ((query.TryGetValue(Routes.TrackSet, out object? set) && set is IReadOnlyList<TrackTarget> many
 				? many.Where(item => item.IsUsable).ToList()
@@ -441,8 +419,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	}
 
 	/// <summary>A new page shows the map: the next tick publishes the scene again.</summary>
-	public void RequestScene() =>
-		_dirty = true;
+	public void RequestScene() => _dirty = true;
 
 	/// <summary>Called by the page's timer: texts move on, the map gets the newest positions.</summary>
 	public void Tick()
@@ -471,17 +448,14 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 			Status = strings.LiveWaiting;
 		}
 
-		if (!IsStreaming
-			|| !HasStatus
-			|| Status == strings.LiveError)
+		if (!IsStreaming || !HasStatus || Status == strings.LiveError)
 		{
 			return;
 		}
 
 		if (_target is null)
 		{
-			if (Rows.Count == 0
-				&& DateTimeOffset.UtcNow - _startedAt > EmptyAfterLines)
+			if (Rows.Count == 0 && DateTimeOffset.UtcNow - _startedAt > EmptyAfterLines)
 			{
 				Status = strings.LiveEmpty;
 			}
@@ -513,8 +487,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 
 		foreach (CoursePoint point in target.Course)
 		{
-			if (point.Time is { } time
-				&& (last is null || time > last))
+			if (point.Time is { } time && (last is null || time > last))
 			{
 				last = time;
 			}
@@ -557,10 +530,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 			this,
 			_slots.Count > 0
 				? MapScenes.FromTracks((List<TrackTarget>)[.. _slots.Select(slot => slot.Target)], (List<LiveVehicle?>)[.. _slots.Select(slot => slot.Matched)], false, you)
-				: WithCourse(
-					MapScenes.FromVehicles(
-					Rows.Select(row => row.Vehicle),
-						fit)));
+				: WithCourse(MapScenes.FromVehicles(Rows.Select(row => row.Vehicle), fit)));
 	}
 
 	/// <summary>
@@ -568,9 +538,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	/// the positions (a map of only spots says nothing about where the line goes).
 	/// </summary>
 	private MapScene WithCourse(MapScene vehicles) =>
-		_courseLines is not { Count: > 0 }
-			? vehicles
-			: new MapScene
+		_courseLines is not { Count: > 0 } ? vehicles : new MapScene
 			{
 				Markers = (List<MapMarker>)[.. (_courseMarkers ?? []), .. vehicles.Markers],
 				Lines = _courseLines,
@@ -581,10 +549,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	/// next to it carries the line's departure board, and the board carries the course (both directions).</summary>
 	private void LoadCourse()
 	{
-		if (_courseTried
-			|| _target is not null
-			|| _activeLines.Count == 0
-			|| Rows.Count == 0)
+		if (_courseTried || _target is not null || _activeLines.Count == 0 || Rows.Count == 0)
 		{
 			return;
 		}
@@ -650,8 +615,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 				lines.AddRange(course.Lines);
 			}
 
-			if (lines.Count > 0
-				&& ReferenceEquals(_stream, stream))
+			if (lines.Count > 0 && ReferenceEquals(_stream, stream))
 			{
 				_courseMarkers = markers;
 				_courseLines = lines;
@@ -819,8 +783,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 		_previous.TryGetValue(vehicle.Key, out LiveVehicle? before);
 
 		// Keep the older position as the reference for the direction of travel until it is far enough away.
-		if (before is null
-			|| RunMatcherMoved(before, vehicle))
+		if (before is null || RunMatcherMoved(before, vehicle))
 		{
 			_previous[vehicle.Key] = vehicle;
 		}
@@ -835,8 +798,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	{
 		double? score = RunMatcher.Score(slot.Target, vehicle, before);
 
-		if (slot.Matched is not null
-			&& slot.Matched.Key == vehicle.Key)
+		if (slot.Matched is not null && slot.Matched.Key == vehicle.Key)
 		{
 			if (score is null)
 			{
@@ -864,8 +826,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 			|| DateTimeOffset.UtcNow - slot.Seen > TimeSpan.FromSeconds(150)
 			|| slot.Score == double.MaxValue;
 
-		if (stale
-			|| value + 45 < slot.Score)
+		if (stale || value + 45 < slot.Score)
 		{
 			// Only this slot's earlier vehicle leaves the list; other followed runs keep theirs.
 			if (slot.Matched is { } old
@@ -883,9 +844,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 		}
 	}
 
-	private static bool RunMatcherMoved(
-		LiveVehicle from,
-		LiveVehicle to) =>
+	private static bool RunMatcherMoved(LiveVehicle from, LiveVehicle to) =>
 		Math.Abs(from.Latitude - to.Latitude) * 110_540 > 25
 		|| Math.Abs(from.Longitude - to.Longitude) * 70_000 > 25;
 
@@ -1037,9 +996,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	{
 		try
 		{
-			while (!cancellationToken.IsCancellationRequested
-				&& ShowMyPosition
-				&& _target is not null)
+			while (!cancellationToken.IsCancellationRequested && ShowMyPosition && _target is not null)
 			{
 				try
 				{
@@ -1117,17 +1074,12 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	/// <summary>A page seen again continues its stream where it was: the lines it had, not what is typed but not started.</summary>
 	public void ResumeStream()
 	{
-		if (ShowMyPosition
-			&& _target is not null
-			&& _positionLoop is null
-			&& !IsDisposed)
+		if (ShowMyPosition && _target is not null && _positionLoop is null && !IsDisposed)
 		{
 			_ = StartMyPositionAsync();
 		}
 
-		if (!IsStreaming
-			|| _stream is not null
-			|| IsDisposed)
+		if (!IsStreaming || _stream is not null || IsDisposed)
 		{
 			return;
 		}
@@ -1140,6 +1092,5 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 		_ = ConnectAsync(cts, _activeLines);
 	}
 
-	protected override void OnDisposing() =>
-		Stop();
+	protected override void OnDisposing() => Stop();
 }

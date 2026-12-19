@@ -43,8 +43,7 @@ internal static class WindowsJumpList
 
 	private static JumpListItem Entry(AppShortcut shortcut, string label)
 	{
-		JumpListItem item =
-			JumpListItem.CreateWithArguments(AppShortcuts.ArgumentsFor(shortcut), label);
+		JumpListItem item = JumpListItem.CreateWithArguments(AppShortcuts.ArgumentsFor(shortcut), label);
 
 		// An empty group name puts the entry under "Tasks".
 		item.GroupName = string.Empty;

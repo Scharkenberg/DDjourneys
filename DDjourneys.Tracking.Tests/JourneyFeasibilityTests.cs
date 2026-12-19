@@ -109,9 +109,7 @@ public sealed class JourneyFeasibilityTests
 	public void A_connection_is_broken_when_the_next_vehicle_leaves_before_the_first_arrives()
 	{
 		Journey journey =
-			Of(
-				Ride(A, B, At(17, 21), At(17, 27), liveArr: At(17, 34)),
-				Ride(B, C, At(17, 32), At(17, 36)));
+			Of(Ride(A, B, At(17, 21), At(17, 27), liveArr: At(17, 34)), Ride(B, C, At(17, 32), At(17, 36)));
 
 		JourneyBlock block = Assert.IsType<JourneyBlock>(journey.Block);
 
@@ -123,9 +121,7 @@ public sealed class JourneyFeasibilityTests
 	public void A_tight_but_reachable_connection_is_not_broken()
 	{
 		Journey journey =
-			Of(
-				Ride(A, B, At(17, 21), At(17, 27), liveArr: At(17, 31)),
-				Ride(B, C, At(17, 32), At(17, 36)));
+			Of(Ride(A, B, At(17, 21), At(17, 27), liveArr: At(17, 31)), Ride(B, C, At(17, 32), At(17, 36)));
 
 		Assert.Null(journey.Block);
 	}
@@ -136,8 +132,7 @@ public sealed class JourneyFeasibilityTests
 		JourneyLeg[] legs =
 		[
 			Ride(A, B, At(17, 21), At(17, 27), liveArr: At(17, 34)),
-			Ride(B, C, At(17, 32), At(17, 36))
-		];
+			Ride(B, C, At(17, 32), At(17, 36))];
 
 		Journey journey =
 			new()
@@ -154,8 +149,7 @@ public sealed class JourneyFeasibilityTests
 						NextLegIndex = 1,
 						IsEnsured = true,
 						IsGuaranteed = true
-					}
-				]
+					}]
 			};
 
 		Assert.Null(journey.Block);
@@ -168,8 +162,7 @@ public sealed class JourneyFeasibilityTests
 		JourneyLeg[] legs =
 		[
 			Ride(A, B, At(17, 21), At(17, 27), last: Stop(B, arrivalCancelled: true)),
-			Ride(B, C, At(17, 32), At(17, 36))
-		];
+			Ride(B, C, At(17, 32), At(17, 36))];
 
 		Journey journey =
 			new()

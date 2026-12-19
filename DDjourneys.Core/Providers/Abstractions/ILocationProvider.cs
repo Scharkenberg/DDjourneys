@@ -27,17 +27,12 @@ public interface ILocationProvider
 		CancellationToken cancellationToken = default)
 	{
 		IReadOnlyList<Location> found =
-			await SearchAsync(
-				query,
-				timeout,
-				cancellationToken)
-				.ConfigureAwait(false);
+			await SearchAsync(query, timeout, cancellationToken).ConfigureAwait(false);
 
 		return kinds == PlaceKinds.All
 			? found
 			: [.. found.Where(place => kinds.HasFlag(place.Kind.ToFlag()))];
 	}
-
 
 	/// <summary>
 	/// Searches for locations near the given coordinates.
@@ -56,6 +51,5 @@ public interface ILocationProvider
 		double latitude,
 		double longitude,
 		TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default) =>
-		Task.FromResult<Location?>(null);
+		CancellationToken cancellationToken = default) => Task.FromResult<Location?>(null);
 }

@@ -35,7 +35,6 @@ public sealed class JourneyService
 	private readonly StopAreaService? _stops;
 	private readonly BrouterClient? _brouter;
 
-
 	/// <summary>
 	/// Creates a new journey service.
 	/// </summary>
@@ -47,8 +46,7 @@ public sealed class JourneyService
 		StopAreaService? stops = null,
 		BrouterClient? brouter = null)
 	{
-		ArgumentNullException.ThrowIfNull(
-			providers);
+		ArgumentNullException.ThrowIfNull(providers);
 
 		_all = providers;
 		_registry = registry;
@@ -56,13 +54,9 @@ public sealed class JourneyService
 		_brouter = brouter;
 	}
 
-
 	/// <summary>The providers eligible for the current selection, in registration order.</summary>
 	private IEnumerable<IJourneyProvider> Providers =>
-		_registry is null
-			? _all
-			: _all.Where(_registry.IsSelected);
-
+		_registry is null ? _all : _all.Where(_registry.IsSelected);
 
 	/// <summary>
 	/// Searches for journeys matching the supplied query, topped up to <see cref="JourneyQuery.MaxResults"/>
@@ -71,11 +65,7 @@ public sealed class JourneyService
 	public Task<JourneyResult> SearchAsync(
 		JourneyQuery query,
 		CancellationToken cancellationToken = default) =>
-		SearchCoreAsync(
-			query,
-			fill: true,
-			cancellationToken);
-
+		SearchCoreAsync(query, fill: true, cancellationToken);
 
 	/// <summary>
 	/// The provider's first answer only, shaped like the list (no second request): a page shows it at once
@@ -84,11 +74,7 @@ public sealed class JourneyService
 	public Task<JourneyResult> SearchFirstAsync(
 		JourneyQuery query,
 		CancellationToken cancellationToken = default) =>
-		SearchCoreAsync(
-			query,
-			fill: false,
-			cancellationToken);
-
+		SearchCoreAsync(query, fill: false, cancellationToken);
 
 	/// <summary>
 	/// The journeys missing from a first answer (<see cref="SearchFirstAsync"/>) up to
@@ -101,81 +87,53 @@ public sealed class JourneyService
 		IReadOnlyList<Journey> shown,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(
-			query);
+		ArgumentNullException.ThrowIfNull(query);
 
-		ArgumentNullException.ThrowIfNull(
-			shown);
+		ArgumentNullException.ThrowIfNull(shown);
 
-		int missing =
-			Math.Max(1, query.MaxResults) - shown.Count;
+		int missing = Math.Max(1, query.MaxResults) - shown.Count;
 
-		if (missing <= 0
-			|| shown.Count == 0)
+		if (missing <= 0 || shown.Count == 0)
 		{
 			return [];
 		}
 
 		// The same path as earlier/later: the provider's own continuation first (VVO tr/prevnext, one round
 		// trip for the next journeys of the session), time windows only for what it does not bring.
-		bool previous =
-			query.SearchMode == JourneySearchMode.Arrival;
+		bool previous = query.SearchMode == JourneySearchMode.Arrival;
 
 		JourneyResult more =
-			await PageAsync(
-				query,
-				shown,
-				previous,
-				missing,
-				cancellationToken)
-			.ConfigureAwait(false);
+			await PageAsync(query, shown, previous, missing, cancellationToken).ConfigureAwait(false);
 
-		return more.Outcome == JourneyOutcome.Found
-			? more.Journeys
-			: [];
+		return more.Outcome == JourneyOutcome.Found ? more.Journeys : [];
 	}
-
 
 	private async Task<JourneyResult> SearchCoreAsync(
 		JourneyQuery query,
 		bool fill,
 		CancellationToken cancellationToken)
 	{
-		ArgumentNullException.ThrowIfNull(
-			query);
+		ArgumentNullException.ThrowIfNull(query);
 
 		var outcomes = new Outcomes();
 
 		foreach (IJourneyProvider provider
 			in Providers)
 		{
-			if (!IsSuitable(
-				provider,
-				query.From,
-				query.To))
+			if (!IsSuitable(provider, query.From, query.To))
 			{
-				outcomes.Add(
-					JourneyResult.NotSuitable(
-						"journey_endpoint_other_provider"));
+				outcomes.Add(JourneyResult.NotSuitable("journey_endpoint_other_provider"));
 
 				continue;
 			}
 
 			JourneyResult result =
-				await SearchWithFeederAsync(
-					provider,
-					query,
-					cancellationToken)
-				.ConfigureAwait(false);
+				await SearchWithFeederAsync(provider, query, cancellationToken).ConfigureAwait(false);
 
-			if (result.Outcome == JourneyOutcome.Found
-				&& !fill)
+			if (result.Outcome == JourneyOutcome.Found && !fill)
 			{
 				return JourneyResult.Success(
-					JourneyWindow.Shape(
-						result.Journeys,
-						query.SearchMode,
-						query.MaxResults));
+					JourneyWindow.Shape(result.Journeys, query.SearchMode, query.MaxResults));
 			}
 
 			if (result.Outcome == JourneyOutcome.Found)
@@ -187,22 +145,16 @@ public sealed class JourneyService
 						query,
 						result.Journeys,
 						query.MaxResults,
-						cancellationToken)
-					.ConfigureAwait(false);
+						cancellationToken).ConfigureAwait(false);
 
-				return JourneyResult.Success(
-					window);
+				return JourneyResult.Success(window);
 			}
 
-			outcomes.Add(
-				result);
+			outcomes.Add(result);
 		}
 
-		return outcomes.Best()
-			?? JourneyResult.Failure(
-				"journey_no_providers");
+		return outcomes.Best() ?? JourneyResult.Failure("journey_no_providers");
 	}
-
 
 	/// <summary>
 	/// The next <paramref name="count"/> journeys before (<paramref name="previous"/>) or after the
@@ -216,11 +168,9 @@ public sealed class JourneyService
 		int count,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(
-			query);
+		ArgumentNullException.ThrowIfNull(query);
 
-		ArgumentNullException.ThrowIfNull(
-			shown);
+		ArgumentNullException.ThrowIfNull(shown);
 
 		var outcomes = new Outcomes();
 
@@ -232,13 +182,9 @@ public sealed class JourneyService
 					query.From,
 					query.To)
 				|| shown.Any(
-					journey => !IsSuitable(
-						provider,
-						journey)))
+					journey => !IsSuitable(provider, journey)))
 			{
-				outcomes.Add(
-					JourneyResult.NotSuitable(
-						"journey_endpoint_other_provider"));
+				outcomes.Add(JourneyResult.NotSuitable("journey_endpoint_other_provider"));
 
 				continue;
 			}
@@ -284,8 +230,7 @@ public sealed class JourneyService
 								[.. shown, .. fresh],
 								previous,
 								count - fresh.Count,
-								cancellationToken)
-							.ConfigureAwait(false);
+								cancellationToken).ConfigureAwait(false);
 
 						return JourneyResult.Success(
 							JourneyWindow.Nearest([.. fresh, .. more.Journeys], query.SearchMode, previous, count));
@@ -304,26 +249,18 @@ public sealed class JourneyService
 					shown,
 					previous,
 					count,
-					cancellationToken)
-				.ConfigureAwait(false);
+					cancellationToken).ConfigureAwait(false);
 
 			if (page.Journeys.Count > 0)
 			{
-				return JourneyResult.Success(
-					page.Journeys);
+				return JourneyResult.Success(page.Journeys);
 			}
 
-			outcomes.Add(
-				page.Failure
-				?? JourneyResult.Success(
-					[]));
+			outcomes.Add(page.Failure ?? JourneyResult.Success([]));
 		}
 
-		return outcomes.Best()
-			?? JourneyResult.Failure(
-				"journey_no_providers");
+		return outcomes.Best() ?? JourneyResult.Failure("journey_no_providers");
 	}
-
 
 	/// <summary>
 	/// Gets journeys preceding the supplied journey, using its provider's session where available.
@@ -334,15 +271,12 @@ public sealed class JourneyService
 		int count = 5,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(
-			query);
+		ArgumentNullException.ThrowIfNull(query);
 
-		ArgumentNullException.ThrowIfNull(
-			currentJourney);
+		ArgumentNullException.ThrowIfNull(currentJourney);
 
 		return GetAdjacentAsync(query, currentJourney, previous: true, count, cancellationToken);
 	}
-
 
 	/// <summary>
 	/// Gets journeys following the supplied journey, using its provider's session where available.
@@ -353,11 +287,9 @@ public sealed class JourneyService
 		int count = 5,
 		CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(
-			query);
+		ArgumentNullException.ThrowIfNull(query);
 
-		ArgumentNullException.ThrowIfNull(
-			currentJourney);
+		ArgumentNullException.ThrowIfNull(currentJourney);
 
 		return GetAdjacentAsync(query, currentJourney, previous: false, count, cancellationToken);
 	}
@@ -408,7 +340,6 @@ public sealed class JourneyService
 		return await PageAsync(query, [currentJourney], previous, count, cancellationToken).ConfigureAwait(false);
 	}
 
-
 	/// <summary>
 	/// The connection with one ride replaced by the previous or next one. The provider that issued the journey is
 	/// asked first (a continuation of its own session); its answer counts only when the ride really moved to the wanted
@@ -427,8 +358,7 @@ public sealed class JourneyService
 
 		IJourneyProvider? issuer =
 			Providers.FirstOrDefault(
-				candidate => IsSuitable(candidate, journey)
-					&& IsSuitable(candidate, query.From, query.To));
+				candidate => IsSuitable(candidate, journey) && IsSuitable(candidate, query.From, query.To));
 
 		if (issuer is null)
 		{
@@ -442,8 +372,7 @@ public sealed class JourneyService
 			try
 			{
 				native =
-					await extras
-						.GetLegAlternativeAsync(query, journey, legIndex, previous, cancellationToken)
+					await extras.GetLegAlternativeAsync(query, journey, legIndex, previous, cancellationToken)
 						.ConfigureAwait(false);
 			}
 			catch (OperationCanceledException)
@@ -475,11 +404,8 @@ public sealed class JourneyService
 			return JourneyResult.Success([composed]);
 		}
 
-		return native is { Outcome: JourneyOutcome.Failed }
-			? native
-			: JourneyResult.Success([]);
+		return native is { Outcome: JourneyOutcome.Failed } ? native : JourneyResult.Success([]);
 	}
-
 
 	/// <summary>Downloads the printable version of the journey; null when it is not available.</summary>
 	public async Task<JourneyDocument?> GetJourneyDocumentAsync(
@@ -491,31 +417,23 @@ public sealed class JourneyService
 		ArgumentNullException.ThrowIfNull(journey);
 
 		IJourneyExtrasProvider? provider =
-			_all
-				.OfType<IJourneyExtrasProvider>()
+			_all.OfType<IJourneyExtrasProvider>()
 				.FirstOrDefault(
 					candidate => candidate is IJourneyProvider journeyProvider
 						&& (_registry?.IsSelected(journeyProvider) ?? true)
 						&& IsSuitable(journeyProvider, journey));
 
-		return provider is null
-			? null
-			: await provider
-				.GetJourneyDocumentAsync(query, journey, cancellationToken)
-				.ConfigureAwait(false);
+		return provider is null ? null : await provider
+				.GetJourneyDocumentAsync(query, journey, cancellationToken).ConfigureAwait(false);
 	}
 
-
 	/// <summary>Address of a printable version of the journey, or null when its provider has none.</summary>
-	public Uri? GetJourneyDocumentUri(
-		JourneyQuery query,
-		Journey journey)
+	public Uri? GetJourneyDocumentUri(JourneyQuery query, Journey journey)
 	{
 		ArgumentNullException.ThrowIfNull(query);
 		ArgumentNullException.ThrowIfNull(journey);
 
-		return _all
-			.OfType<IJourneyExtrasProvider>()
+		return _all.OfType<IJourneyExtrasProvider>()
 			.Where(
 				candidate => candidate is IJourneyProvider journeyProvider
 					&& (_registry?.IsSelected(journeyProvider) ?? true)
@@ -523,7 +441,6 @@ public sealed class JourneyService
 			.Select(provider => provider.GetJourneyDocumentUri(query, journey))
 			.FirstOrDefault(uri => uri is not null);
 	}
-
 
 	/// <summary>
 	/// A provider that declares its id is only asked about places it issued. Places without a provider
@@ -542,10 +459,7 @@ public sealed class JourneyService
 		JourneyQuery query,
 		CancellationToken cancellationToken)
 	{
-		if (_stops is null
-			|| _brouter is null
-			|| query.Via is not null
-			|| !BikeFeeder.Applies(query))
+		if (_stops is null || _brouter is null || query.Via is not null || !BikeFeeder.Applies(query))
 		{
 			return await SearchAsync(provider, query, cancellationToken).ConfigureAwait(false);
 		}
@@ -557,8 +471,7 @@ public sealed class JourneyService
 					_stops.GetStopsAsync,
 					_brouter.RouteAsync,
 					query,
-					cancellationToken)
-				.ConfigureAwait(false);
+					cancellationToken).ConfigureAwait(false);
 
 		if (feeder.Journeys.Count > 0)
 		{
@@ -613,8 +526,7 @@ public sealed class JourneyService
 
 		if (direct.Outcome == JourneyOutcome.Found)
 		{
-					Journey[] passing = [.. direct.Journeys
-						.Where(journey => ViaRouting.Passes(journey, via)
+					Journey[] passing = [.. direct.Journeys.Where(journey => ViaRouting.Passes(journey, via)
 							&& ViaRouting.KeepsDwell(journey, via, query.Routing.ViaMinutes))];
 
 			if (passing.Length > 0)
@@ -630,8 +542,7 @@ public sealed class JourneyService
 		}
 
 		IReadOnlyList<Journey> built =
-			await ViaRouting
-				.ComposeAsync(provider.SearchAsync, query, cancellationToken)
+			await ViaRouting.ComposeAsync(provider.SearchAsync, query, cancellationToken)
 				.ConfigureAwait(false);
 
 		if (built.Count > 0)
@@ -645,24 +556,15 @@ public sealed class JourneyService
 		}
 
 		// Nothing either way: what the provider said about the stop-over is the answer (a failure stays a failure).
-		return direct.Outcome == JourneyOutcome.Found
-			? JourneyResult.Success([])
-			: direct;
+		return direct.Outcome == JourneyOutcome.Found ? JourneyResult.Success([]) : direct;
 	}
 
-
-	private static bool IsSuitable(
-		IJourneyProvider provider,
-		Location from,
-		Location to) =>
+	private static bool IsSuitable(IJourneyProvider provider, Location from, Location to) =>
 		provider is not IProviderDescriptor descriptor
 		|| IsOwnedBy(descriptor.Info.Id, from)
 			&& IsOwnedBy(descriptor.Info.Id, to);
 
-
-	private static bool IsSuitable(
-		IJourneyProvider provider,
-		Journey journey) =>
+	private static bool IsSuitable(IJourneyProvider provider, Journey journey) =>
 		provider is not IProviderDescriptor descriptor
 		|| string.IsNullOrWhiteSpace(journey.ProviderId)
 		|| string.Equals(
@@ -670,17 +572,13 @@ public sealed class JourneyService
 			journey.ProviderId,
 			StringComparison.OrdinalIgnoreCase);
 
-
-	private static bool IsOwnedBy(
-		string providerId,
-		Location location) =>
+	private static bool IsOwnedBy(string providerId, Location location) =>
 		!location.IsStation
 		|| string.IsNullOrWhiteSpace(location.ProviderId)
 		|| string.Equals(
 			location.ProviderId,
 			providerId,
 			StringComparison.OrdinalIgnoreCase);
-
 
 	/// <summary>
 	/// Collects what the providers that did not find anything answered, and picks what to report.
@@ -697,8 +595,7 @@ public sealed class JourneyService
 		private JourneyResult? _empty;
 		private JourneyResult? _notSuitable;
 
-		public void Add(
-			JourneyResult result)
+		public void Add(JourneyResult result)
 		{
 			switch (result.Outcome)
 			{
@@ -716,9 +613,6 @@ public sealed class JourneyService
 			}
 		}
 
-		public JourneyResult? Best() =>
-			_failed
-			?? _empty
-			?? _notSuitable;
+		public JourneyResult? Best() => _failed ?? _empty ?? _notSuitable;
 	}
 }

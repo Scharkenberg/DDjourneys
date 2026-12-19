@@ -58,9 +58,7 @@ public static class JourneyWindow
 
 	/// <summary>The time a list in this mode is ordered by: departure, or arrival for "arrive by".</summary>
 	public static DateTimeOffset? SortKey(Journey journey, JourneySearchMode mode) =>
-		mode == JourneySearchMode.Arrival
-			? PlannedEnd(journey)
-			: PlannedStart(journey);
+		mode == JourneySearchMode.Arrival ? PlannedEnd(journey) : PlannedStart(journey);
 
 	/// <summary>Stable key for duplicate detection, including journeys with incomplete timetable data.</summary>
 	public static string IdentityOf(Journey journey) =>
@@ -74,11 +72,8 @@ public static class JourneyWindow
 
 	/// <summary>Orders by the mode's key; journeys without a key go last; equal keys keep their order.</summary>
 	public static List<Journey> Order(IEnumerable<Journey> journeys, JourneySearchMode mode) =>
-		[.. journeys
-			.Select((journey, index) => (journey, index, key: SortKey(journey, mode)))
-			.OrderBy(item => item.key is null)
-			.ThenBy(item => item.key)
-			.ThenBy(item => item.index)
+		[.. journeys.Select((journey, index) => (journey, index, key: SortKey(journey, mode)))
+			.OrderBy(item => item.key is null).ThenBy(item => item.key).ThenBy(item => item.index)
 			.Select(item => item.journey)];
 
 	/// <summary>
@@ -106,13 +101,7 @@ public static class JourneyWindow
 			bool later = query.SearchMode == JourneySearchMode.Departure;
 
 			PageResult more =
-				await PageAsync(
-					search,
-					query,
-					all,
-					previous: !later,
-					wanted - all.Count,
-					cancellationToken)
+				await PageAsync(search, query, all, previous: !later, wanted - all.Count, cancellationToken)
 				.ConfigureAwait(false);
 
 			// A failure while topping up is not a failure of the search: what was found stays.
@@ -148,11 +137,7 @@ public static class JourneyWindow
 		DateTimeOffset? boundary = edge is null ? query.DateTime : SortKey(edge, query.SearchMode);
 
 		DateTimeOffset? cursor =
-			edge is null
-				? query.DateTime
-				: previous
-					? PlannedEnd(edge)
-					: PlannedStart(edge);
+			edge is null ? query.DateTime : previous ? PlannedEnd(edge) : PlannedStart(edge);
 
 		if (boundary is null || cursor is null)
 		{
@@ -169,13 +154,9 @@ public static class JourneyWindow
 
 			// Earlier: what arrives up to the first journey; later: what departs from the last one on.
 			JourneyQuery step =
-				Copy(
-					query,
-					cursor.Value,
-					previous ? JourneySearchMode.Arrival : JourneySearchMode.Departure);
+				Copy(query, cursor.Value, previous ? JourneySearchMode.Arrival : JourneySearchMode.Departure);
 
-			JourneyResult result =
-				await search(step, cancellationToken).ConfigureAwait(false);
+			JourneyResult result = await search(step, cancellationToken).ConfigureAwait(false);
 
 			if (result.Outcome is JourneyOutcome.Failed or JourneyOutcome.NotSuitable)
 			{
@@ -207,9 +188,7 @@ public static class JourneyWindow
 
 			// Always move on, even if the provider only repeated itself.
 			cursor =
-				next is null
-					? (previous ? cursor - Step : cursor + Step)
-					: previous
+				next is null ? (previous ? cursor - Step : cursor + Step) : previous
 						? Earliest(next.Value, cursor.Value - Step)
 						: Latest(next.Value, cursor.Value + Step);
 		}
@@ -217,10 +196,7 @@ public static class JourneyWindow
 		List<Journey> page = Order(found, query.SearchMode);
 
 		// Keep the journeys closest to the list: the latest of the earlier ones, the first of the later ones.
-		page =
-			previous
-				? [.. page.Skip(Math.Max(0, page.Count - wanted))]
-				: [.. page.Take(wanted)];
+		page = previous ? [.. page.Skip(Math.Max(0, page.Count - wanted))] : [.. page.Take(wanted)];
 
 		return new PageResult(page, page.Count == 0 ? failure : null);
 	}
@@ -241,9 +217,7 @@ public static class JourneyWindow
 		List<Journey> ordered = Order(shown, mode);
 
 		DateTimeOffset? boundary =
-			ordered.Count == 0
-				? null
-				: SortKey(previous ? ordered[0] : ordered[^1], mode);
+			ordered.Count == 0 ? null : SortKey(previous ? ordered[0] : ordered[^1], mode);
 
 		HashSet<string> seen = [with(StringComparer.Ordinal), .. shown.Select(IdentityOf)];
 
@@ -265,25 +239,17 @@ public static class JourneyWindow
 		List<Journey> ordered = Order(Distinct(page), mode);
 		count = Math.Max(1, count);
 
-		return previous
-			? [.. ordered.Skip(Math.Max(0, ordered.Count - count))]
-			: [.. ordered.Take(count)];
+		return previous ? [.. ordered.Skip(Math.Max(0, ordered.Count - count))] : [.. ordered.Take(count)];
 	}
 
 	/// <summary>
 	/// An answer as a list shows it, without asking again: distinct, ordered, at most <paramref name="wanted"/>
 	/// journeys from the end the search mode keeps (see <see cref="FillAsync"/> for the topped-up form).
 	/// </summary>
-	public static List<Journey> Shape(
-		IEnumerable<Journey> journeys,
-		JourneySearchMode mode,
-		int wanted) =>
+	public static List<Journey> Shape(IEnumerable<Journey> journeys, JourneySearchMode mode, int wanted) =>
 		Trim(Order(Distinct(journeys), mode), mode, Math.Max(1, wanted));
 
-	private static List<Journey> Trim(
-		List<Journey> ordered,
-		JourneySearchMode mode,
-		int wanted)
+	private static List<Journey> Trim(List<Journey> ordered, JourneySearchMode mode, int wanted)
 	{
 		if (ordered.Count <= wanted)
 		{
@@ -303,10 +269,7 @@ public static class JourneyWindow
 		return [.. journeys.Where(journey => seen.Add(IdentityOf(journey)))];
 	}
 
-	private static JourneyQuery Copy(
-		JourneyQuery query,
-		DateTimeOffset time,
-		JourneySearchMode mode) =>
+	private static JourneyQuery Copy(JourneyQuery query, DateTimeOffset time, JourneySearchMode mode) =>
 		new()
 		{
 			From = query.From,
@@ -325,6 +288,4 @@ public static class JourneyWindow
 }
 
 /// <summary>A page of journeys; <see cref="Failure"/> is set only when nothing could be found because a search failed.</summary>
-public sealed record PageResult(
-	IReadOnlyList<Journey> Journeys,
-	JourneyResult? Failure);
+public sealed record PageResult(IReadOnlyList<Journey> Journeys, JourneyResult? Failure);

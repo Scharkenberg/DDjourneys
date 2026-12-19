@@ -55,8 +55,7 @@ public sealed class NetworkMapStore(ApiClient api)
 
 		try
 		{
-			if (!force
-					&& Cached(path) is { } file)
+			if (!force && Cached(path) is { } file)
 			{
 				return new NetworkMapFile(file, Fresh: true);
 			}
@@ -123,8 +122,7 @@ public sealed class NetworkMapStore(ApiClient api)
 
 	private async Task<VvoNetworkMapCatalog> FindCatalogAsync(CancellationToken cancellationToken)
 	{
-		string html = await api
-				.GetAsync(VvoNetworkMap.PageUrl, cancellationToken: cancellationToken)
+		string html = await api.GetAsync(VvoNetworkMap.PageUrl, cancellationToken: cancellationToken)
 				.ConfigureAwait(false);
 
 		VvoNetworkMapCatalog catalog = VvoNetworkMap.FromHtml(html);
@@ -138,8 +136,7 @@ public sealed class NetworkMapStore(ApiClient api)
 
 	/// <summary>A plan on the device is shown whatever its age: the plans hardly change, and the weekly
 	/// <see cref="SyncAsync"/> (or the refresh button) brings the new edition - a page never downloads because a file is old.</summary>
-	private static string? Cached(string path) =>
-			File.Exists(path) ? path : null;
+	private static string? Cached(string path) => File.Exists(path) ? path : null;
 
 	private const string CheckedKey = "networkMapsCheckedAt";
 

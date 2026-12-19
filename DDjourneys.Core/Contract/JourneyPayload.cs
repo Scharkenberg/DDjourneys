@@ -50,11 +50,8 @@ public static class JourneyPayload
 		string lines =
 			string.Join(
 				',',
-				journey.Legs
-					.Where(leg => leg.IsRide)
-					.Select(leg => leg.Line?.Name)
-					.Where(name => !string.IsNullOrWhiteSpace(name))
-					.Select(name => name!.Replace(',', ' ')));
+				journey.Legs.Where(leg => leg.IsRide).Select(leg => leg.Line?.Name)
+					.Where(name => !string.IsNullOrWhiteSpace(name)).Select(name => name!.Replace(',', ' ')));
 
 		if (lines.Length > 0)
 		{
@@ -204,7 +201,5 @@ public static class JourneyPayload
 	private static DateTimeOffset? Differs(DateTimeOffset? realtime, DateTimeOffset? planned) =>
 		realtime is { } live
 		&& planned is { } plan
-		&& Math.Abs((live - plan).TotalMinutes) >= 1
-			? live
-			: null;
+		&& Math.Abs((live - plan).TotalMinutes) >= 1 ? live : null;
 }

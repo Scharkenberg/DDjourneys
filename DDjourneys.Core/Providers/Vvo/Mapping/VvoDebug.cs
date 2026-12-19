@@ -12,8 +12,7 @@ internal static class VvoDebug
 			return;
 		}
 
-		DiagnosticLog.Write(
-			$"========== VVO ROUTE Duration={route.Duration} ==========");
+		DiagnosticLog.Write($"========== VVO ROUTE Duration={route.Duration} ==========");
 
 		foreach (var pr in route.PartialRoutes)
 		{
@@ -52,8 +51,7 @@ internal static class VvoDebug
 			}
 			else
 			{
-				DiagnosticLog.Write(
-					"  NO STOPS");
+				DiagnosticLog.Write("  NO STOPS");
 			}
 		}
 	}

@@ -18,8 +18,7 @@ public sealed class GermanUiStrings : IUiStrings
 		Share = "Teilen",
 		Search = "Suchen",
 		Clear = "Leeren",
-		CouldNotReachService =
-			"Der Fahrplandienst ist nicht erreichbar.",
+		CouldNotReachService = "Der Fahrplandienst ist nicht erreichbar.",
 		SomethingWentWrong = "Etwas ist schiefgelaufen.",
 		NavigationError = "Navigationsfehler.",
 		CouldNotOpenJourney = "Verbindung konnte nicht ge\u00f6ffnet werden."
@@ -32,10 +31,8 @@ public sealed class GermanUiStrings : IUiStrings
 		ToPlaceholder = "Nach",
 		ChooseStart = "Start w\u00e4hlen",
 		ChooseDestination = "Ziel w\u00e4hlen",
-		ToggleFavouriteFrom =
-			"Start als Favorit umschalten",
-		ToggleFavouriteTo =
-			"Ziel als Favorit umschalten",
+		ToggleFavouriteFrom = "Start als Favorit umschalten",
+		ToggleFavouriteTo = "Ziel als Favorit umschalten",
 		SwapDescription = "Start und Ziel tauschen",
 		SearchJourneys = "Verbindungen suchen",
 		Departure = "Abfahrt",
@@ -48,8 +45,7 @@ public sealed class GermanUiStrings : IUiStrings
 		ShowAllSearches = "Alle {0} anzeigen",
 		ShowFewer = "Weniger anzeigen",
 		ForgetSearch = "Diese Suche entfernen",
-		StartAndDestinationRequired =
-			"Start und Ziel sind erforderlich.",
+		StartAndDestinationRequired = "Start und Ziel sind erforderlich.",
 		UseLocationFrom = "Meinen Standort als Start verwenden",
 		UseLocationTo = "Meinen Standort als Ziel verwenden",
 		SetHome = "Zuhause ändern",
@@ -330,15 +326,11 @@ public sealed class GermanUiStrings : IUiStrings
 	public PlaceSearchStrings PlaceSearch { get; } = new()
 	{
 		Title = "Ort wählen",
-		SearchPlaceholder =
-			"Bahnhof, Haltestelle oder Adresse",
-		Hint =
-			"Bahnhof, Haltestelle oder Adresse eingeben.",
-		TypeAtLeastThreeCharacters =
-			"Mindestens 3 Zeichen eingeben.",
+		SearchPlaceholder = "Bahnhof, Haltestelle oder Adresse",
+		Hint = "Bahnhof, Haltestelle oder Adresse eingeben.",
+		TypeAtLeastThreeCharacters = "Mindestens 3 Zeichen eingeben.",
 		NoPlacesFound = "Keine Orte gefunden.",
-		CouldNotReachService =
-			"Der Fahrplandienst ist nicht erreichbar. Verbindung prüfen.",
+		CouldNotReachService = "Der Fahrplandienst ist nicht erreichbar. Verbindung prüfen.",
 		SearchForPlace = "Nach einem Ort suchen",
 
 		// B1 — line-centric departures
@@ -351,12 +343,9 @@ public sealed class GermanUiStrings : IUiStrings
 	{
 		Title = "Verbindungen",
 		Loading = "Verbindungen werden geladen...",
-		NoConnections =
-		"Für diese Zeit wurden keine Verbindungen gefunden.",
-		JourneysCouldNotBeDisplayed =
-		"Die Verbindungen konnten nicht angezeigt werden.",
-		SearchServiceUnavailable =
-		"Der Fahrplandienst ist nicht erreichbar.",
+		NoConnections = "Für diese Zeit wurden keine Verbindungen gefunden.",
+		JourneysCouldNotBeDisplayed = "Die Verbindungen konnten nicht angezeigt werden.",
+		SearchServiceUnavailable = "Der Fahrplandienst ist nicht erreichbar.",
 		PlacesNotUsable =
 		"Diese Orte lassen sich mit dem gewählten Datenanbieter nicht verwenden. Wähle sie bitte neu aus.",
 		Refresh = "Aktualisieren",
@@ -383,10 +372,8 @@ public sealed class GermanUiStrings : IUiStrings
 		NotServed = "Halt f\u00e4llt aus",
 		InProgress = "Unterwegs",
 		Cancelled = "Ausgefallen",
-		CouldNotBeDisplayed =
-			"Diese Verbindung konnte nicht angezeigt werden.",
-		ShowOrHideIntermediateStops =
-			"Zwischenhalte ein- oder ausblenden",
+		CouldNotBeDisplayed = "Diese Verbindung konnte nicht angezeigt werden.",
+		ShowOrHideIntermediateStops = "Zwischenhalte ein- oder ausblenden",
 		Walk = "Zu Fu\u00df",
 		ShareTitle = "Verbindung teilen",
 		ShareAsText = "Als Text",
@@ -400,7 +387,6 @@ public sealed class GermanUiStrings : IUiStrings
 		ShareChooseFormat = "Format auswählen.",
 		HandOff = "Diese Verbindung \u00FCbernehmen",
 		HandOffFailed = "Die Verbindung konnte nicht an die andere App \u00FCbergeben werden.",
-
 		Direct = "Direkt",
 		OneTransfer = "1 Umstieg",
 		SimpleArrive = "Ankunft {0}",
@@ -408,11 +394,9 @@ public sealed class GermanUiStrings : IUiStrings
 		MultipleTransfers = "{0} Umstiege",
 		OneNotice = "1 Hinweis",
 		MultipleNotices = "{0} Hinweise",
-		AccessibilitySummary =
-			"Abfahrt {0}, Ankunft {1}, {2}, {3}",
+		AccessibilitySummary = "Abfahrt {0}, Ankunft {1}, {2}, {3}",
 		AccessibilityArrivalDelay = ", Ankunft {0}",
 		AccessibilityNotices = ", {0}",
-
 		HideStops = "Haltestellen ausblenden",
 		OneStop = "1 Halt",
 		MultipleStops = "{0} Halte",
@@ -420,14 +404,12 @@ public sealed class GermanUiStrings : IUiStrings
 		ContinueFrom = "ab",
 		ImmediateChange = "Sofortiger Umstieg",
 		ToChange = "Puffer",
-		ConnectionMayBeMissed =
-			"Anschluss kann verpasst werden",
+		ConnectionMayBeMissed = "Anschluss kann verpasst werden",
 		NotPossible = "Nicht m\u00f6glich",
 		BlockRideCancelled = "Linie {0} f\u00e4llt aus",
 		BlockNotServed = "{0} wird nicht bedient",
 		BlockConnection = "Anschluss in {0} nicht erreichbar",
-		ConnectionGuaranteed =
-			"Gesicherter Anschluss: Das n\u00e4chste Fahrzeug wartet",
+		ConnectionGuaranteed = "Gesicherter Anschluss: Das n\u00e4chste Fahrzeug wartet",
 		ConnectionUnreachable = "Anschluss nicht erreichbar",
 		ChangeAt = "Umstieg bei",
 		Platform = "Steig",
@@ -438,10 +420,8 @@ public sealed class GermanUiStrings : IUiStrings
 		TransferLead = "Umstieg:",
 		TransfersLead = "Umstiege:",
 		LowFloor = "Niederflur",
-		WheelchairAccessible =
-			"Rollstuhlgerecht",
-		BicycleAccessible =
-			"Fahrradmitnahme m\u00f6glich",
+		WheelchairAccessible = "Rollstuhlgerecht",
+		BicycleAccessible = "Fahrradmitnahme m\u00f6glich",
 		Depart = "Abfahrt",
 		Arrive = "Ankunft",
 		ShowFullNotice = "Den vollst\u00e4ndigen Hinweis anzeigen",
@@ -554,11 +534,9 @@ public sealed class GermanUiStrings : IUiStrings
 		FontInterTight = "Inter Tight",
 		FontInterTightDescription = "Kompakt und klar",
 		Animations = "Animationen",
-		AnimationsDescription =
-			"Unaufdringliche \u00dcberg\u00e4nge und Effekte",
+		AnimationsDescription = "Unaufdringliche \u00dcberg\u00e4nge und Effekte",
 		TechnicalDetails = "Technische Details",
-		TechnicalDetailsDescription =
-			"Technische Ursache bei Fehlern und Hinweisen anzeigen",
+		TechnicalDetailsDescription = "Technische Ursache bei Fehlern und Hinweisen anzeigen",
 		Results = "Ergebnisse",
 		ResultsDescription = "Verbindungen pro Suche",
 		RequestTimeout = "Zeitlimit",
@@ -566,16 +544,12 @@ public sealed class GermanUiStrings : IUiStrings
 		LeadMinutesDescription = "F\u00fcr neu verfolgte Verbindungen: {0} Min. vor Abfahrt (je Verbindung \u00e4nderbar)",
 		RequestTimeoutDescription = "Abbruch nach {0} s",
 		ArriveBy = "Ankunft bis",
-		ArriveByDescription =
-			"Planer im Ankunftsmodus \u00f6ffnen",
+		ArriveByDescription = "Planer im Ankunftsmodus \u00f6ffnen",
 		WalkingLegs = "Fu\u00dfwege",
-		WalkingLegsDescription =
-			"Fu\u00dfwege in der Zeitlinie anzeigen",
+		WalkingLegsDescription = "Fu\u00dfwege in der Zeitlinie anzeigen",
 		ExpandNotices = "Hinweise ausklappen",
-		ExpandNoticesDescription =
-			"Verbindungshinweise standardm\u00e4\u00dfig \u00f6ffnen",
-		ResetJourneySettings =
-			"Verbindungseinstellungen zur\u00fccksetzen",
+		ExpandNoticesDescription = "Verbindungshinweise standardm\u00e4\u00dfig \u00f6ffnen",
+		ResetJourneySettings = "Verbindungseinstellungen zur\u00fccksetzen",
 		JourneyDisplay = "Verbindungsanzeige",
 		Occupancy = "Auslastung",
 		OccupancyDescription = "Punkte in den Verbindungsdetails zeigen, wie voll ein Fahrzeug ist",

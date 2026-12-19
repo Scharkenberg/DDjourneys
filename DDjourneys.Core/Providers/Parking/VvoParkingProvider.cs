@@ -23,16 +23,11 @@ public sealed partial class VvoParkingProvider(ApiClient apiClient) : IParkingPr
 		CancellationToken cancellationToken = default)
 	{
 		string json =
-			await apiClient.GetAsync(
-				InterfaceSchemas.VvoPurUrl,
-				timeout,
-				cancellationToken)
+			await apiClient.GetAsync(InterfaceSchemas.VvoPurUrl, timeout, cancellationToken)
 				.ConfigureAwait(false);
 
 		VvoParkingSite[]? sites =
-			JsonSerializer.Deserialize(
-				json,
-				VvoJsonContext.Default.VvoParkingSiteArray);
+			JsonSerializer.Deserialize(json, VvoJsonContext.Default.VvoParkingSiteArray);
 
 		if (sites is null || sites.Length == 0)
 		{
@@ -44,19 +39,14 @@ public sealed partial class VvoParkingProvider(ApiClient apiClient) : IParkingPr
 
 		if (Array.Exists(sites, static site => site.FreeNow is null))
 		{
-			live =
-				JsonSerializer.Deserialize(
-					json,
-					VvoJsonContext.Default.VvoParkingSiteLiveArray);
+			live = JsonSerializer.Deserialize(json, VvoJsonContext.Default.VvoParkingSiteLiveArray);
 		}
 
 		return MapSites(sites, live);
 	}
 
 	/// <summary>The observed sites: numbers where the file has them, sensor counts where it has sensors, nothing where neither can be trusted.</summary>
-	internal static IReadOnlyList<ParkingSite> MapSites(
-		VvoParkingSite[] sites,
-		VvoParkingSiteLive[]? live)
+	internal static IReadOnlyList<ParkingSite> MapSites(VvoParkingSite[] sites, VvoParkingSiteLive[]? live)
 	{
 		List<ParkingSite> mapped = new(sites.Length);
 
@@ -74,15 +64,11 @@ public sealed partial class VvoParkingProvider(ApiClient apiClient) : IParkingPr
 	}
 
 	/// <summary>One site: skipped when it cannot be placed or named at all.</summary>
-	internal static ParkingSite? MapSite(
-		VvoParkingSite site,
-		VvoParkingSiteLive? live)
+	internal static ParkingSite? MapSite(VvoParkingSite site, VvoParkingSiteLive? live)
 	{
 		string id = First(site.Id, site.Ppid) ?? string.Empty;
 
-		if (id.Length == 0
-			|| site.Latitude is not { } latitude
-			|| site.Longitude is not { } longitude)
+		if (id.Length == 0 || site.Latitude is not { } latitude || site.Longitude is not { } longitude)
 		{
 			return null;
 		}

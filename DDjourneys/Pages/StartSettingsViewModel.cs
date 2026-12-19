@@ -36,14 +36,11 @@ public sealed partial class StartSettingsViewModel : DisposableViewModel
 	public AsyncCommand PickPlaceCommand { get; }
 
 	/// <summary>The app has tabs (the phone), so the start screen can be chosen; everywhere else the planner always opens.</summary>
-	public bool HasTabs =>
-		TabRoots.Enabled;
+	public bool HasTabs => TabRoots.Enabled;
 
-	public bool StartOnPlanner =>
-		_settings.StartScreen != StartScreen.Map;
+	public bool StartOnPlanner => _settings.StartScreen != StartScreen.Map;
 
-	public bool StartOnMap =>
-		!StartOnPlanner;
+	public bool StartOnMap => !StartOnPlanner;
 
 	public bool InputMode
 	{
@@ -56,24 +53,18 @@ public sealed partial class StartSettingsViewModel : DisposableViewModel
 		}
 	}
 
-	public bool UseLocation =>
-		_settings.StartFrom == StartFromKind.Location;
+	public bool UseLocation => _settings.StartFrom == StartFromKind.Location;
 
-	public bool UsePlace =>
-		!UseLocation;
+	public bool UsePlace => !UseLocation;
 
 	public string PlaceName =>
-		_settings.StartFromPlace?.Name
-		?? _localization.CurrentStrings.Settings.StartPlaceNone;
+		_settings.StartFromPlace?.Name ?? _localization.CurrentStrings.Settings.StartPlaceNone;
 
-	public string? PlaceDetail =>
-		_settings.StartFromPlace?.Place;
+	public string? PlaceDetail => _settings.StartFromPlace?.Place;
 
-	public bool HasPlaceDetail =>
-		!string.IsNullOrWhiteSpace(PlaceDetail);
+	public bool HasPlaceDetail => !string.IsNullOrWhiteSpace(PlaceDetail);
 
-	public bool HasPlace =>
-		_settings.StartFromPlace is not null;
+	public bool HasPlace => _settings.StartFromPlace is not null;
 
 	/// <summary>The chosen place comes back from the place search.</summary>
 	public void SetPlace(Location place)

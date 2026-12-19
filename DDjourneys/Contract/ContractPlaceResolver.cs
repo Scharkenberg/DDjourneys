@@ -44,8 +44,7 @@ public sealed class ContractPlaceResolver(
 		Location? to = await ResolveAsync(request.To, "to", cancellationToken).ConfigureAwait(false);
 		Location? via = await ResolveAsync(request.Via, "via", cancellationToken).ConfigureAwait(false);
 
-		if (request.Command == ContractCommand.Pick
-			&& (from is null || to is null))
+		if (request.Command == ContractCommand.Pick && (from is null || to is null))
 		{
 			throw new ContractRefusal(
 				ContractErrorCode.PlaceNotFound,
@@ -125,9 +124,7 @@ public sealed class ContractPlaceResolver(
 			return null;
 		}
 
-		if (ContractKeywords.IsKnown(place.Name)
-			&& place.StopKey is null
-			&& !place.HasCoordinates)
+		if (ContractKeywords.IsKnown(place.Name) && place.StopKey is null && !place.HasCoordinates)
 		{
 			return await KeywordAsync(place.Name!).ConfigureAwait(false);
 		}
@@ -164,9 +161,7 @@ public sealed class ContractPlaceResolver(
 		{
 			return new Location
 			{
-				Name =
-					place.Name
-					?? FormattableString.Invariant($"{latitude:0.#####}, {longitude:0.#####}"),
+				Name = place.Name ?? FormattableString.Invariant($"{latitude:0.#####}, {longitude:0.#####}"),
 				Latitude = latitude,
 				Longitude = longitude
 			};

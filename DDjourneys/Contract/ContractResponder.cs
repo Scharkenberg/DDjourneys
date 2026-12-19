@@ -21,9 +21,7 @@ public sealed class ContractResponder(ICallbackLauncher launcher, Func<Uri, Task
 	/// would start another app (or a web page) by itself. A companion app of the project is answered at
 	/// once; for anything else the person is asked first, and without an answer nothing is opened.
 	/// </summary>
-	public async Task<bool> SendAutomaticAsync(
-		ContractReply reply,
-		ContractCallbacks callbacks)
+	public async Task<bool> SendAutomaticAsync(ContractReply reply, ContractCallbacks callbacks)
 	{
 		ArgumentNullException.ThrowIfNull(reply);
 		ArgumentNullException.ThrowIfNull(callbacks);
@@ -37,8 +35,7 @@ public sealed class ContractResponder(ICallbackLauncher launcher, Func<Uri, Task
 				return false;
 			}
 
-			if (!ContractCallbackPolicy.IsCompanion(uri)
-				&& !await confirm(uri).ConfigureAwait(false))
+			if (!ContractCallbackPolicy.IsCompanion(uri) && !await confirm(uri).ConfigureAwait(false))
 			{
 				DiagnosticLog.Write($"[Contract v{ContractVersion.Current}] reply to '{uri.Scheme}' not sent: not confirmed");
 

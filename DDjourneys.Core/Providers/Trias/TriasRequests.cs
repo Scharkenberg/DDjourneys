@@ -28,15 +28,13 @@ internal static class TriasRequests
 					new XElement(S + "RequestorRef", "OpenService"),
 					new XElement(T + "RequestPayload", payload))));
 
-	private static string Number(double value) =>
-		value.ToString("F6", CultureInfo.InvariantCulture);
+	private static string Number(double value) => value.ToString("F6", CultureInfo.InvariantCulture);
 
 	private static string Stamp(DateTimeOffset value) =>
 		value.ToString("yyyy-MM-dd'T'HH:mm:ssK", CultureInfo.InvariantCulture);
 
 	/// <summary>A DHID has three parts ("de:14612:28": stop place); more is a stop point (a platform).</summary>
-	private static bool IsStopPlace(string id) =>
-		id.Count(character => character == ':') <= 2;
+	private static bool IsStopPlace(string id) => id.Count(character => character == ':') <= 2;
 
 	private static XElement Position(double latitude, double longitude) =>
 		new(
@@ -47,15 +45,13 @@ internal static class TriasRequests
 	/// <summary>The children of a location reference: a stop by id, anything else by position.</summary>
 	private static IEnumerable<XElement> LocationParts(Location place)
 	{
-		if (place.Kind == PlaceKind.Stop
-			&& !string.IsNullOrWhiteSpace(place.Id))
+		if (place.Kind == PlaceKind.Stop && !string.IsNullOrWhiteSpace(place.Id))
 		{
 			yield return new XElement(
 				T + (IsStopPlace(place.Id) ? "StopPlaceRef" : "StopPointRef"),
 				place.Id);
 		}
-		else if (place.Latitude is { } latitude
-			&& place.Longitude is { } longitude)
+		else if (place.Latitude is { } latitude && place.Longitude is { } longitude)
 		{
 			yield return Position(latitude, longitude);
 		}
@@ -64,13 +60,10 @@ internal static class TriasRequests
 			yield return new XElement(T + "StopPlaceRef", place.Id);
 		}
 
-		yield return new XElement(
-			T + "LocationName",
-			new XElement(T + "Text", place.Name));
+		yield return new XElement(T + "LocationName", new XElement(T + "Text", place.Name));
 	}
 
-	private static XElement LocationRef(Location place) =>
-		new(T + "LocationRef", LocationParts(place));
+	private static XElement LocationRef(Location place) => new(T + "LocationRef", LocationParts(place));
 
 	private static IEnumerable<XElement> PtModeFilter(ModeFilter modes)
 	{
@@ -104,17 +97,11 @@ internal static class TriasRequests
 			allowed.Select(mode => new XElement(T + "PtMode", mode)));
 	}
 
-	public static XDocument LocationByName(
-		string name,
-		PlaceKinds kinds,
-		int limit,
-		TriasDialect dialect) =>
+	public static XDocument LocationByName(string name, PlaceKinds kinds, int limit, TriasDialect dialect) =>
 		Envelope(
 			new XElement(
 				T + "LocationInformationRequest",
-				new XElement(
-					T + "InitialInput",
-					new XElement(T + "LocationName", name)),
+				new XElement(T + "InitialInput", new XElement(T + "LocationName", name)),
 				Restrictions(kinds, limit, dialect)),
 			dialect);
 
@@ -127,9 +114,7 @@ internal static class TriasRequests
 		Envelope(
 			new XElement(
 				T + "LocationInformationRequest",
-				new XElement(
-					T + "InitialInput",
-					Position(latitude, longitude)),
+				new XElement(T + "InitialInput", Position(latitude, longitude)),
 				Restrictions(kinds, limit, dialect)),
 			dialect);
 
@@ -192,15 +177,9 @@ internal static class TriasRequests
 
 	public static XDocument Trip(JourneyQuery query, TriasDialect dialect)
 	{
-		var origin =
-			new XElement(
-				T + "Origin",
-				LocationRef(query.From));
+		var origin = new XElement(T + "Origin", LocationRef(query.From));
 
-		var destination =
-			new XElement(
-				T + "Destination",
-				LocationRef(query.To));
+		var destination = new XElement(T + "Destination", LocationRef(query.To));
 
 		// The time belongs to the end the passenger fixed.
 		if (query.SearchMode == JourneySearchMode.Arrival)
@@ -212,18 +191,11 @@ internal static class TriasRequests
 			origin.Add(new XElement(T + "DepArrTime", Stamp(query.DateTime)));
 		}
 
-		var request =
-			new XElement(
-				T + "TripRequest",
-				origin,
-				destination);
+		var request = new XElement(T + "TripRequest", origin, destination);
 
 		if (query.Via is { } via)
 		{
-			request.Add(
-				new XElement(
-					T + "Via",
-					new XElement(T + "ViaPoint", LocationParts(via))));
+			request.Add(new XElement(T + "Via", new XElement(T + "ViaPoint", LocationParts(via))));
 		}
 
 		request.Add(TripParams(query, dialect));
@@ -242,17 +214,12 @@ internal static class TriasRequests
 		parameters.Add(PtModeFilter(routing.Modes));
 
 		// TripMobilityFilterGroup: NoSingleStep, NoStairs, NoEscalator, NoElevator, NoRamp, LevelEntrance, ..., WalkSpeed
-		bool noStairs =
-			routing.AvoidStairs
-			|| routing.Accessibility != AccessibilityNeed.None;
+		bool noStairs = routing.AvoidStairs || routing.Accessibility != AccessibilityNeed.None;
 
-		bool noEscalator =
-			routing.AvoidEscalators
-			|| routing.Accessibility == AccessibilityNeed.High;
+		bool noEscalator = routing.AvoidEscalators || routing.Accessibility == AccessibilityNeed.High;
 
 		bool noSingleStep =
-			routing.Entrance != EntranceNeed.Any
-			|| routing.Accessibility == AccessibilityNeed.High;
+			routing.Entrance != EntranceNeed.Any || routing.Accessibility == AccessibilityNeed.High;
 
 		if (noSingleStep)
 		{
@@ -274,8 +241,7 @@ internal static class TriasRequests
 			parameters.Add(new XElement(T + "NoElevator", "false"));
 		}
 
-		if (dialect.HasMobilityAdditions
-			&& routing.Entrance == EntranceNeed.NoStep)
+		if (dialect.HasMobilityAdditions && routing.Entrance == EntranceNeed.NoStep)
 		{
 			parameters.Add(new XElement(T + "LevelEntrance", "true"));
 		}
@@ -302,9 +268,7 @@ internal static class TriasRequests
 		if (routing.MaxTransfers is MaxTransfers.Two or MaxTransfers.One)
 		{
 			parameters.Add(
-				new XElement(
-					T + "InterchangeLimit",
-					routing.MaxTransfers == MaxTransfers.Two ? "2" : "1"));
+				new XElement(T + "InterchangeLimit", routing.MaxTransfers == MaxTransfers.Two ? "2" : "1"));
 		}
 
 		string algorithm =
@@ -313,9 +277,7 @@ internal static class TriasRequests
 				RouteOptimisation.FewestChanges => "minChanges",
 				RouteOptimisation.LeastWalking => "leastWalking",
 				RouteOptimisation.LowestFare => "leastCost",
-				_ => routing.FewestTransfers
-					? "minChanges"
-					: "fastest"
+				_ => routing.FewestTransfers ? "minChanges" : "fastest"
 			};
 
 		parameters.Add(new XElement(T + "AlgorithmType", algorithm));
@@ -340,8 +302,7 @@ internal static class TriasRequests
 		}
 
 		// FaresParam is the last element of the sequence. Adult is the server's default and is not sent.
-		if (dialect.HasMobilityAdditions
-			&& routing.Passenger != PassengerCategory.Adult)
+		if (dialect.HasMobilityAdditions && routing.Passenger != PassengerCategory.Adult)
 		{
 			parameters.Add(
 				new XElement(
@@ -358,9 +319,7 @@ internal static class TriasRequests
 			new XElement(
 				T + "Location",
 				LocationRef(query.Stop),
-				new XElement(
-					T + "DepArrTime",
-					Stamp(query.Time ?? DateTimeOffset.Now)));
+				new XElement(T + "DepArrTime", Stamp(query.Time ?? DateTimeOffset.Now)));
 
 		var parameters = new XElement(T + "Params");
 
@@ -377,12 +336,7 @@ internal static class TriasRequests
 
 		parameters.Add(new XElement(T + "IncludeRealtimeData", "true"));
 
-		return Envelope(
-			new XElement(
-				T + "StopEventRequest",
-				location,
-				parameters),
-			dialect);
+		return Envelope(new XElement(T + "StopEventRequest", location, parameters), dialect);
 	}
 
 	/// <summary>

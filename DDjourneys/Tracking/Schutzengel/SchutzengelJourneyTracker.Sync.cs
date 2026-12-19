@@ -79,8 +79,7 @@ internal sealed partial class SchutzengelJourneyTracker
 				{
 					await LoadSummaryAsync(entry, token).ConfigureAwait(false);
 					await LoadTripAsync(entry, token).ConfigureAwait(false);
-				})
-				.ConfigureAwait(false);
+				}).ConfigureAwait(false);
 		}
 
 		// B4: the periodic pass checks the ride lines of the live journey (the auto-watch of W1-B4b); a forced
@@ -116,8 +115,7 @@ internal sealed partial class SchutzengelJourneyTracker
 
 		string? planId = _livePlanId;
 
-		if (planId is not { Length: > 0 }
-			|| !_entries.TryGetValue(planId, out WatchEntry? entry)
+		if (planId is not { Length: > 0 } || !_entries.TryGetValue(planId, out WatchEntry? entry)
 			|| entry.Status != WatchStatus.Active // a journey that only waits shows no disruption line
 			|| entry.Summary?.Lines is not { Count: > 0 } lines)
 		{
@@ -225,11 +223,9 @@ internal sealed partial class SchutzengelJourneyTracker
 
 			int missing = _missingPlanCounts.TryGetValue(vanished, out int count) ? count + 1 : 1;
 			bool listedLongAgo =
-				!_lastListed.TryGetValue(vanished, out DateTimeOffset seen)
-				|| localNow - seen >= VanishGrace;
+				!_lastListed.TryGetValue(vanished, out DateTimeOffset seen) || localNow - seen >= VanishGrace;
 
-			if (missing >= MissingPlanConfirmations
-				&& listedLongAgo)
+			if (missing >= MissingPlanConfirmations && listedLongAgo)
 			{
 				_missingPlanCounts.Remove(vanished);
 				_lastListed.Remove(vanished);
@@ -315,8 +311,7 @@ internal sealed partial class SchutzengelJourneyTracker
 	{
 		SchutzengelPlanInfo info = entry.Info;
 
-		if (info.Deactivated
-			|| info.ActiveTripId is not { Length: > 0 } tripId)
+		if (info.Deactivated || info.ActiveTripId is not { Length: > 0 } tripId)
 		{
 			return;
 		}

@@ -113,8 +113,7 @@ internal sealed partial class SchutzengelJourneyTracker
 		views.Sort(CompareViews);
 
 		_timelines =
-			_entries
-				.Where(item => item.Value.Timeline is not null)
+			_entries.Where(item => item.Value.Timeline is not null)
 				.ToDictionary(item => item.Key, item => item.Value.Timeline!, StringComparer.Ordinal);
 
 		effects.ShouldRun = run;
@@ -182,9 +181,7 @@ internal sealed partial class SchutzengelJourneyTracker
 	}
 
 	private static string NoticeKey(SchutzengelNotice notice) =>
-		string.Create(
-			CultureInfo.InvariantCulture,
-			$"{notice.Time?.ToUnixTimeMilliseconds()}|{notice.Text}");
+		string.Create(CultureInfo.InvariantCulture, $"{notice.Time?.ToUnixTimeMilliseconds()}|{notice.Text}");
 
 	private const string DismissedNoticePrefix = "tracking.dismissed_notice.";
 
@@ -221,8 +218,7 @@ internal sealed partial class SchutzengelJourneyTracker
 		return RunAsync(
 			() =>
 			{
-				if (_entries.TryGetValue(planId, out WatchEntry? entry)
-					&& entry.Notices.Count > 0)
+				if (_entries.TryGetValue(planId, out WatchEntry? entry) && entry.Notices.Count > 0)
 				{
 					string key = NoticeKey(entry.Notices[^1]);
 
@@ -329,10 +325,7 @@ internal sealed partial class SchutzengelJourneyTracker
 				newest.Time,
 				journeyOver,
 				snapshot.Risk is not null,
-				now).IsVisible
-				&& !IsBoardingDone(entry, newest, snapshot)
-				? newest
-				: null;
+				now).IsVisible && !IsBoardingDone(entry, newest, snapshot) ? newest : null;
 
 		bool freshRisk = latest is { Severity: SchutzengelNoticeSeverity.ConnectionRisk };
 
@@ -391,8 +384,7 @@ internal sealed partial class SchutzengelJourneyTracker
 			periodic,
 			entry.Summary?.EnsuredChanges,
 			(List<WatchedNotice>)
-			[.. entry.Notices
-				.OrderByDescending(item => item.Time ?? DateTimeOffset.MinValue)
+			[.. entry.Notices.OrderByDescending(item => item.Time ?? DateTimeOffset.MinValue)
 				.Select(item => new WatchedNotice(item.Time, item.Text, item.Severity != SchutzengelNoticeSeverity.Information))]);
 	}
 
@@ -509,8 +501,7 @@ internal sealed partial class SchutzengelJourneyTracker
 			&& GetOffAlarm.Due(
 				end.Effective,
 				GetOffAlarm.Lead(_getOffLeadMinutes?.Invoke() ?? GetOffAlarm.DefaultLead),
-				now)
-			&& entry.GetOffAlertedEpisode != snapshot.EpisodeIndex)
+				now) && entry.GetOffAlertedEpisode != snapshot.EpisodeIndex)
 		{
 			entry.GetOffAlertedEpisode = snapshot.EpisodeIndex;
 
@@ -521,10 +512,7 @@ internal sealed partial class SchutzengelJourneyTracker
 					end.Name,
 					DDjourneys.Support.Format.TimeOrDash(end.Effective));
 
-			bool gentle =
-				_getOffAlarmSound is { } sound
-					? !sound()
-					: false;
+			bool gentle = _getOffAlarmSound is { } sound ? !sound() : false;
 
 			effects.Actions.Add(
 				() => _surface.ShowAlert(
@@ -574,20 +562,20 @@ internal sealed partial class SchutzengelJourneyTracker
 				break;
 
 			case TrackingPhase.Arrived when entry.LastStatus == WatchStatus.Active:
-				{
-					string destination = entry.Summary?.Destination ?? snapshot.Destination ?? string.Empty;
+			{
+				string destination = entry.Summary?.Destination ?? snapshot.Destination ?? string.Empty;
 
-					effects.Actions.Add(
-						() => _surface.ShowAlert(
-							new JourneyAlert(
-							planId,
-							JourneyAlertKind.Arrived,
-							strings.NotifArrivedTitle,
-							destination)));
+				effects.Actions.Add(
+					() => _surface.ShowAlert(
+						new JourneyAlert(
+						planId,
+						JourneyAlertKind.Arrived,
+						strings.NotifArrivedTitle,
+						destination)));
 
-					effects.Events.Add(new JourneyTrackingEvent(JourneyTrackingEventKind.Arrived, State(destination)));
-					break;
-				}
+				effects.Events.Add(new JourneyTrackingEvent(JourneyTrackingEventKind.Arrived, State(destination)));
+				break;
+			}
 
 			case TrackingPhase.InProgress or TrackingPhase.AtInterchange
 				when entry.LastPhase is TrackingPhase.AtRisk:
@@ -674,9 +662,7 @@ internal sealed partial class SchutzengelJourneyTracker
 
 		// A paused journey is shown, but it is not "the live journey" of the overview.
 		_livePlanId =
-			content is { PlanId.Length: > 0, Phase: not TrackingPhase.Paused }
-				? content.PlanId
-				: null;
+			content is { PlanId.Length: > 0, Phase: not TrackingPhase.Paused } ? content.PlanId : null;
 
 		if (content is null)
 		{
@@ -726,8 +712,7 @@ internal sealed partial class SchutzengelJourneyTracker
 			?? candidates.OrderBy(view => view.Departure ?? DateTimeOffset.MaxValue).FirstOrDefault();
 	}
 
-	private static string StateKey(WatchEntry entry) =>
-		$"{entry.Phase}|{entry.Snapshot.EpisodeIndex}";
+	private static string StateKey(WatchEntry entry) => $"{entry.Phase}|{entry.Snapshot.EpisodeIndex}";
 
 	private static bool Before(DateTimeOffset? left, DateTimeOffset? right) =>
 		(left ?? DateTimeOffset.MaxValue) < (right ?? DateTimeOffset.MaxValue);

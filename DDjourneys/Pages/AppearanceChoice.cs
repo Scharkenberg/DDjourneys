@@ -6,7 +6,6 @@ namespace DDjourneys.Pages;
 /// <summary>One row of the appearance page: a localized title, a description, an optional colour swatch and the selection mark.</summary>
 public sealed partial class AppearanceChoice(string id, ICommand select) : ObservableObject
 {
-
 	public string Id { get; } = id;
 
 	/// <summary>Selects this row (the card's command, called with <see cref="Id"/>).</summary>

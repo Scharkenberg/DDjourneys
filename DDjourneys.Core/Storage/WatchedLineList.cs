@@ -8,9 +8,7 @@ namespace DDjourneys.Core.Storage;
 /// A line the passenger watches for disruptions: the provider it belongs to (the same line name means
 /// different things elsewhere) and the line's name as the stop's lines named it.
 /// </summary>
-public sealed record WatchedLine(
-	string ProviderId,
-	string Name);
+public sealed record WatchedLine(string ProviderId, string Name);
 
 /// <summary>
 /// The watched lines as a stored list (versioned envelope, one entry per provider and line). Two lines are
@@ -27,16 +25,11 @@ public static class WatchedLineList
 		return read.Items;
 	}
 
-	public static string Write(IReadOnlyList<WatchedLine> lines) =>
-		StoredJson.Write(lines, ToNode);
+	public static string Write(IReadOnlyList<WatchedLine> lines) => StoredJson.Write(lines, ToNode);
 
 	/// <summary>Whether <paramref name="providerId"/>'s list knows this line (the same-line rule applies).</summary>
-	public static bool Contains(
-		IReadOnlyList<WatchedLine> lines,
-		string providerId,
-		string? name) =>
-		name is { Length: > 0 }
-			&& lines.Any(line =>
+	public static bool Contains(IReadOnlyList<WatchedLine> lines, string providerId, string? name) =>
+		name is { Length: > 0 } && lines.Any(line =>
 				string.Equals(line.ProviderId, providerId, StringComparison.OrdinalIgnoreCase)
 					&& LineCourseService.SameLine(line.Name, name));
 

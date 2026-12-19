@@ -49,10 +49,7 @@ public static class AppShortcuts
 		}
 	}
 
-	public static string IdOf(AppShortcut shortcut) =>
-		shortcut == AppShortcut.Home
-			? HomeId
-			: DeparturesId;
+	public static string IdOf(AppShortcut shortcut) => shortcut == AppShortcut.Home ? HomeId : DeparturesId;
 
 	public static AppShortcut? Parse(string? id) =>
 		id?.Trim().ToLowerInvariant() switch
@@ -63,8 +60,7 @@ public static class AppShortcuts
 		};
 
 	/// <summary>The launch arguments of a jump list entry for <paramref name="shortcut"/>.</summary>
-	public static string ArgumentsFor(AppShortcut shortcut) =>
-		$"{ArgumentKey}={IdOf(shortcut)}";
+	public static string ArgumentsFor(AppShortcut shortcut) => $"{ArgumentKey}={IdOf(shortcut)}";
 
 	/// <summary>Reads <c>shortcut=home</c> out of a launch argument string (other arguments are ignored).</summary>
 	public static AppShortcut? ParseArguments(string? arguments)

@@ -24,13 +24,10 @@ internal static class TriasXml
 	{
 		string? value = element?.Value;
 
-		return string.IsNullOrWhiteSpace(value)
-			? null
-			: value.Trim();
+		return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 	}
 
-	public static string? ChildText(this XElement? element, string name) =>
-		element.Child(name).Text();
+	public static string? ChildText(this XElement? element, string name) => element.Child(name).Text();
 
 	/// <summary>
 	/// Text of an international text element: <c>&lt;X&gt;&lt;Text&gt;...&lt;/Text&gt;&lt;/X&gt;</c> (or plain text).
@@ -43,19 +40,13 @@ internal static class TriasXml
 		}
 
 		XElement? leaf =
-			element
-				.DescendantsAndSelf()
+			element.DescendantsAndSelf()
 				.FirstOrDefault(child => !child.HasElements && child.Name.LocalName == "Text");
 
-		return leaf is not null
-			? leaf.Text()
-			: element.HasElements
-				? null
-				: element.Text();
+		return leaf is not null ? leaf.Text() : element.HasElements ? null : element.Text();
 	}
 
-	public static string? ChildLabel(this XElement? element, string name) =>
-		element.Child(name).Label();
+	public static string? ChildLabel(this XElement? element, string name) => element.Child(name).Label();
 
 	public static bool Flag(this XElement? element) =>
 		string.Equals(element.Text(), "true", StringComparison.OrdinalIgnoreCase);
@@ -66,9 +57,7 @@ internal static class TriasXml
 			element.Text(),
 			CultureInfo.InvariantCulture,
 			DateTimeStyles.AssumeUniversal,
-			out DateTimeOffset value)
-			? value
-			: null;
+			out DateTimeOffset value) ? value : null;
 
 	public static TimeSpan? Duration(this XElement? element)
 	{
@@ -90,20 +79,12 @@ internal static class TriasXml
 	}
 
 	public static double? Number(this XElement? element) =>
-		double.TryParse(
-			element.Text(),
-			NumberStyles.Float,
-			CultureInfo.InvariantCulture,
-			out double value)
+		double.TryParse(element.Text(), NumberStyles.Float, CultureInfo.InvariantCulture, out double value)
 			? value
 			: null;
 
 	public static decimal? Decimal(this XElement? element) =>
-		decimal.TryParse(
-			element.Text(),
-			NumberStyles.Float,
-			CultureInfo.InvariantCulture,
-			out decimal value)
+		decimal.TryParse(element.Text(), NumberStyles.Float, CultureInfo.InvariantCulture, out decimal value)
 			? value
 			: null;
 }

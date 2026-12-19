@@ -29,7 +29,6 @@ public sealed class VvoDepartureRequest
 	public string Format { get; init; } = "json";
 }
 
-
 /// <summary>Course of a run (POST dm/trip).</summary>
 public sealed class VvoDepartureRunRequest
 {
@@ -53,7 +52,6 @@ public sealed class VvoDepartureRunRequest
 	[JsonPropertyName("format")]
 	public string Format { get; init; } = "json";
 }
-
 
 /// <summary>Alternative connection for one leg (POST tr/prevnextmove). Note the lower-case ids, as documented.</summary>
 public sealed class VvoPrevNextMoveRequest
@@ -93,7 +91,6 @@ public sealed class VvoPrevNextMoveRequest
 	public string Format { get; init; } = "json";
 }
 
-
 /// <summary>Route changes (POST rc).</summary>
 public sealed class VvoRouteChangesRequest
 {
@@ -104,14 +101,12 @@ public sealed class VvoRouteChangesRequest
 	public string Format { get; init; } = "json";
 }
 
-
 /// <summary>Lines with route changes (POST rc/lines).</summary>
 public sealed class VvoChangedLinesRequest
 {
 	[JsonPropertyName("format")]
 	public string Format { get; init; } = "json";
 }
-
 
 /// <summary>Lines of a stop (POST stt/lines).</summary>
 public sealed class VvoStopLinesRequest
@@ -122,7 +117,6 @@ public sealed class VvoStopLinesRequest
 	[JsonPropertyName("format")]
 	public string Format { get; init; } = "json";
 }
-
 
 /// <summary>Map markers in a box of GK4 coordinates (POST map/pins). The values are strings, as documented.</summary>
 public sealed class VvoMapPinsRequest
@@ -147,14 +141,12 @@ public sealed class VvoMapPinsRequest
 	public string Format { get; init; } = "json";
 }
 
-
 /// <summary>Tariff zone polygons (POST map/polygons).</summary>
 public sealed class VvoMapPolygonsRequest
 {
 	[JsonPropertyName("format")]
 	public string Format { get; init; } = "json";
 }
-
 
 /// <summary>What the PointFinder is asked (GET tr/pointfinder).</summary>
 public sealed record VvoPointFinderOptions

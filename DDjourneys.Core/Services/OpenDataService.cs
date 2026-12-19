@@ -10,16 +10,14 @@ public sealed class OpenDataService
 {
 	private readonly IOpenDataProvider? _provider;
 
-	public OpenDataService(
-		IEnumerable<IOpenDataProvider> providers)
+	public OpenDataService(IEnumerable<IOpenDataProvider> providers)
 	{
 		ArgumentNullException.ThrowIfNull(providers);
 
 		_provider = providers.FirstOrDefault();
 	}
 
-	public bool IsAvailable =>
-		_provider is not null;
+	public bool IsAvailable => _provider is not null;
 
 	// City open data changes rarely; ten minutes keep a page that is opened again from asking twice.
 	private readonly TtlCache<IReadOnlyList<StopAccessibility>> _accessibility = new(TimeSpan.FromMinutes(10));
@@ -38,8 +36,7 @@ public sealed class OpenDataService
 
 		string? key = string.IsNullOrWhiteSpace(stop.Id) ? null : $"{stop.Id}|{stop.Name}";
 
-		if (key is not null
-			&& _accessibility.TryGet(key, out IReadOnlyList<StopAccessibility>? cached))
+		if (key is not null && _accessibility.TryGet(key, out IReadOnlyList<StopAccessibility>? cached))
 		{
 			return cached;
 		}
@@ -47,8 +44,7 @@ public sealed class OpenDataService
 		IReadOnlyList<StopAccessibility> found =
 			await provider.GetStopAccessibilityAsync(stop, timeout, cancellationToken).ConfigureAwait(false);
 
-		if (key is not null
-			&& found.Count > 0)
+		if (key is not null && found.Count > 0)
 		{
 			_accessibility.Set(key, found);
 		}

@@ -43,7 +43,6 @@ public enum MapMarkerKind
 	Shared
 }
 
-
 /// <summary>One marker. <see cref="Id"/> is stable so a moving marker is updated, not recreated.</summary>
 public sealed record MapMarker(
 	string Id,
@@ -55,7 +54,6 @@ public sealed record MapMarker(
 	string? Title = null,
 	string? Subtitle = null);
 
-
 /// <summary>A path on the map.</summary>
 public sealed record MapLine(
 	IReadOnlyList<(double Latitude, double Longitude)> Points,
@@ -63,7 +61,6 @@ public sealed record MapLine(
 	bool Dashed = false,
 	int Weight = 5,
 	double Opacity = 1);
-
 
 /// <summary>A filled area on the map (a tariff zone): an outline, a fill colour and a label inside it.</summary>
 public sealed record MapPolygon(
@@ -74,7 +71,6 @@ public sealed record MapPolygon(
 	string? Label = null,
 	double? LabelLat = null,
 	double? LabelLon = null);
-
 
 /// <summary>
 /// Everything one map shows. The map itself (MapLibre GL in a HybridWebView) is told about it as JSON; this type
@@ -97,10 +93,7 @@ public sealed class MapScene
 	/// <summary>For a layer: the map zoom from which its markers are shown (dense layers stay off the city view).</summary>
 	public double? MinZoom { get; init; }
 
-	public bool IsEmpty =>
-		Markers.Count == 0
-		&& Lines.Count == 0
-		&& Polygons.Count == 0;
+	public bool IsEmpty => Markers.Count == 0 && Lines.Count == 0 && Polygons.Count == 0;
 
 	private static string KindName(MapMarkerKind kind) =>
 		kind switch
@@ -182,10 +175,7 @@ public sealed class MapScene
 
 			foreach (MapLine line in Lines)
 			{
-				var points =
-					line.Points
-						.Where(point => IsValid(point.Latitude, point.Longitude))
-						.ToArray();
+				var points = line.Points.Where(point => IsValid(point.Latitude, point.Longitude)).ToArray();
 
 				if (points.Length < 2)
 				{
@@ -219,9 +209,7 @@ public sealed class MapScene
 			foreach (MapPolygon polygon in Polygons)
 			{
 				var points =
-					polygon.Points
-						.Where(point => IsValid(point.Latitude, point.Longitude))
-						.ToArray();
+					polygon.Points.Where(point => IsValid(point.Latitude, point.Longitude)).ToArray();
 
 				// Fewer than three distinct points draw nothing.
 				if (points.Distinct().Count() < 3)

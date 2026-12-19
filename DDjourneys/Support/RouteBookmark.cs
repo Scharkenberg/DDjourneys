@@ -45,14 +45,10 @@ public sealed partial class RouteBookmark : ObservableObject
 	public ICommand ToggleCommand { get; }
 
 	/// <summary>The current connection is saved.</summary>
-	public bool IsSaved =>
-		_route() is { } route
-		&& _store.FindSavedRoute(route.From, route.To) is not null;
+	public bool IsSaved => _route() is { } route && _store.FindSavedRoute(route.From, route.To) is not null;
 
 	public IconGlyph Glyph =>
-		_hideWhenUnavailable && _route() is null
-			? IconGlyph.None
-			: IsSaved
+		_hideWhenUnavailable && _route() is null ? IconGlyph.None : IsSaved
 				? IconGlyph.BookmarkFilled
 				: IconGlyph.Bookmark;
 
@@ -71,8 +67,7 @@ public sealed partial class RouteBookmark : ObservableObject
 	}
 
 	// Method handlers (not lambdas): both events hold their subscribers weakly.
-	private void OnStoreChanged(object? sender, EventArgs e) =>
-		MainThread.BeginInvokeOnMainThread(Refresh);
+	private void OnStoreChanged(object? sender, EventArgs e) => MainThread.BeginInvokeOnMainThread(Refresh);
 
 	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) =>
 		MainThread.BeginInvokeOnMainThread(Refresh);
@@ -101,10 +96,7 @@ public sealed partial class RouteBookmark : ObservableObject
 		else
 		{
 			_store.AddSavedRoute(
-				new SavedRoute(
-					$"{route.From.Name} \u2192 {route.To.Name}",
-					route.From,
-					route.To));
+				new SavedRoute($"{route.From.Name} \u2192 {route.To.Name}", route.From, route.To));
 
 			message = strings.RouteSaved;
 		}

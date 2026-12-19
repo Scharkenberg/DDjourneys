@@ -84,12 +84,7 @@ public static class VvoJourneyMapper
 
 		var mappedParts =
 			new List<
-				(
-					VvoPartialRoute Route,
-					JourneyLeg? Leg,
-					int? LegIndex
-				)>();
-
+				(VvoPartialRoute Route, JourneyLeg? Leg, int? LegIndex)>();
 
 		// First pass: map movement legs only.
 		// Transfer/accessibility instructions remain out of Journey.Legs.
@@ -107,8 +102,7 @@ public static class VvoJourneyMapper
 
 			if (VvoTransferMapper.IsTransfer(partialRoute))
 			{
-				mappedParts.Add(
-					(partialRoute, null, null));
+				mappedParts.Add((partialRoute, null, null));
 
 				continue;
 			}
@@ -123,18 +117,11 @@ public static class VvoJourneyMapper
 					route.RouteCancelled,
 					path);
 
-			int legIndex =
-				legs.Count;
+			int legIndex = legs.Count;
 
-			var firstStop =
-				partialRoute.RegularStops.Count > 0
-					? partialRoute.RegularStops[0]
-					: null;
+			var firstStop = partialRoute.RegularStops.Count > 0 ? partialRoute.RegularStops[0] : null;
 
-			var lastStop =
-				partialRoute.RegularStops.Count > 0
-					? partialRoute.RegularStops[^1]
-					: null;
+			var lastStop = partialRoute.RegularStops.Count > 0 ? partialRoute.RegularStops[^1] : null;
 
 			DiagnosticLog.Write(
 	$"""
@@ -155,18 +142,15 @@ public static class VvoJourneyMapper
 
 			legs.Add(leg);
 
-			mappedParts.Add(
-				(partialRoute, leg, legIndex));
+			mappedParts.Add((partialRoute, leg, legIndex));
 		}
-
 
 		// Nothing but a footpath (origin and destination are a short walk apart): the walk is the journey.
 		bool walkOnly = false;
 
 		if (legs.Count == 0)
 		{
-			JourneyLeg? walk =
-				WalkOnly(route, origin, destination, requested, arrival);
+			JourneyLeg? walk = WalkOnly(route, origin, destination, requested, arrival);
 
 			if (walk is null)
 			{
@@ -177,28 +161,24 @@ public static class VvoJourneyMapper
 			walkOnly = true;
 		}
 
-
 		// Second pass: map transfer instructions with exact
 		// surrounding leg indices.
 		for (int i = 0;
 			!walkOnly && i < mappedParts.Count;
 			i++)
 		{
-			var (partRoute, _, _) =
-				mappedParts[i];
+			var (partRoute, _, _) = mappedParts[i];
 
 			if (!VvoTransferMapper.IsTransfer(partRoute))
 			{
 				continue;
 			}
 
-
 			JourneyLeg? previousLeg = null;
 			int? previousLegIndex = null;
 
 			JourneyLeg? nextLeg = null;
 			int? nextLegIndex = null;
-
 
 			for (int previous = i - 1;
 				previous >= 0;
@@ -207,13 +187,11 @@ public static class VvoJourneyMapper
 				if (mappedParts[previous].Leg is { } leg)
 				{
 					previousLeg = leg;
-					previousLegIndex =
-						mappedParts[previous].LegIndex;
+					previousLegIndex = mappedParts[previous].LegIndex;
 
 					break;
 				}
 			}
-
 
 			for (int next = i + 1;
 				next < mappedParts.Count;
@@ -222,13 +200,11 @@ public static class VvoJourneyMapper
 				if (mappedParts[next].Leg is { } leg)
 				{
 					nextLeg = leg;
-					nextLegIndex =
-						mappedParts[next].LegIndex;
+					nextLegIndex = mappedParts[next].LegIndex;
 
 					break;
 				}
 			}
-
 
 			transfers.Add(
 	VvoTransferMapper.MapTransfer(
@@ -239,7 +215,6 @@ public static class VvoJourneyMapper
 		nextLegIndex,
 		VvoPathMapper.MapPath(route, partRoute)));
 		}
-
 
 		if (legs.Count == 0)
 		{
@@ -266,49 +241,19 @@ public static class VvoJourneyMapper
 
 		return new Journey
 		{
-			From =
-				legs[0].From,
-
-			To =
-				legs[^1].To,
-
-			Origin =
-				VvoStopMapper.WithPlaceFrom(
-					origin,
-					legs[0].From),
-
-			Destination =
-				VvoStopMapper.WithPlaceFrom(
-					destination,
-					legs[^1].To),
-
-			Legs =
-				legs,
-
-			Transfers =
-				transfers,
-
-			Id =
-				route.RouteId.ToString(
-					System.Globalization.CultureInfo.InvariantCulture),
-
-			ProviderId =
-				VvoProviderInfo.Id,
-
-			ProviderData =
-				route,
-
-			Fares =
-				VvoFareMapper.Map(route),
-
-			Context =
-				string.IsNullOrWhiteSpace(sessionId)
-					? null
-					: sessionId,
-
+			From = legs[0].From,
+			To = legs[^1].To,
+			Origin = VvoStopMapper.WithPlaceFrom(origin, legs[0].From),
+			Destination = VvoStopMapper.WithPlaceFrom(destination, legs[^1].To),
+			Legs = legs,
+			Transfers = transfers,
+			Id = route.RouteId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+			ProviderId = VvoProviderInfo.Id,
+			ProviderData = route,
+			Fares = VvoFareMapper.Map(route),
+			Context = string.IsNullOrWhiteSpace(sessionId) ? null : sessionId,
 			PlannedDuration =
-				TimeSpan.FromMinutes(
-					route.Duration)
+				TimeSpan.FromMinutes(route.Duration)
 		};
 	}
 
@@ -330,41 +275,29 @@ public static class VvoJourneyMapper
 			parts.FirstOrDefault(
 				part => string.Equals(part.Mot?.Type, "Footpath", StringComparison.OrdinalIgnoreCase));
 
-		if (footpath is null
-			|| parts.Any(part => !VvoTransferMapper.IsTransfer(part)))
+		if (footpath is null || parts.Any(part => !VvoTransferMapper.IsTransfer(part)))
 		{
 			return null;
 		}
 
-		StopTime[] listed =
-			[.. parts
-				.SelectMany(part => part.RegularStops)
-				.Select(VvoStopMapper.MapStop)];
+		StopTime[] listed = [.. parts.SelectMany(part => part.RegularStops).Select(VvoStopMapper.MapStop)];
 
 		Station? from = origin ?? listed.FirstOrDefault()?.Station;
 		Station? to = destination ?? listed.LastOrDefault()?.Station;
 
-		if (from is null
-			|| to is null)
+		if (from is null || to is null)
 		{
 			return null;
 		}
 
-		int minutes =
-			parts.Sum(part => Math.Max(0, part.Duration));
+		int minutes = parts.Sum(part => Math.Max(0, part.Duration));
 
-		TimeSpan duration =
-			TimeSpan.FromMinutes(
-				minutes > 0
-					? minutes
-					: Math.Max(1, route.Duration));
+		TimeSpan duration = TimeSpan.FromMinutes(minutes > 0 ? minutes : Math.Max(1, route.Duration));
 
 		DateTimeOffset? start = listed.FirstOrDefault()?.ScheduledDeparture ?? listed.FirstOrDefault()?.ScheduledArrival;
 		DateTimeOffset? end = listed.LastOrDefault()?.ScheduledArrival ?? listed.LastOrDefault()?.ScheduledDeparture;
 
-		if (start is null
-			&& end is null
-			&& requested is { } asked)
+		if (start is null && end is null && requested is { } asked)
 		{
 			if (arrival)
 			{

@@ -81,8 +81,7 @@ public sealed class FareBorrower(
 						DateTime = start - TimeSpan.FromMinutes(3),
 						MaxResults = 8
 					},
-					cancellationToken)
-				.ConfigureAwait(false);
+					cancellationToken).ConfigureAwait(false);
 
 			string[] wanted = Rides(journey);
 
@@ -136,8 +135,7 @@ public sealed class FareBorrower(
 			await locations.SearchAsync(
 				source.Name,
 				kinds: station ? PlaceKinds.Stops : PlaceKinds.All,
-				cancellationToken: cancellationToken)
-			.ConfigureAwait(false);
+				cancellationToken: cancellationToken).ConfigureAwait(false);
 
 		List<Location> fitting = [.. found.Where(place => !station || place.IsStation)];
 
@@ -151,8 +149,7 @@ public sealed class FareBorrower(
 		Location best =
 			fitting
 				.OrderBy(place => string.Equals(place.Name, source.Name, StringComparison.OrdinalIgnoreCase) ? 0 : 1)
-				.ThenBy(place => Metres(place, source))
-				.First();
+				.ThenBy(place => Metres(place, source)).First();
 
 		DiagnosticLog.Write($"[Fares] '{source.Name}' -> '{best.Name}' ({Metres(best, source):F0} m)");
 
@@ -188,7 +185,6 @@ public sealed class FareBorrower(
 
 	/// <summary>The lines of the rides in order, as written without spaces and case.</summary>
 	private static string[] Rides(Journey journey) =>
-		[.. journey.Legs
-			.Where(leg => leg.IsRide)
+		[.. journey.Legs.Where(leg => leg.IsRide)
 			.Select(leg => string.Concat((leg.Line?.Name ?? string.Empty).Where(character => !char.IsWhiteSpace(character))).ToUpperInvariant())];
 }

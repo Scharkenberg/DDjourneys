@@ -12,9 +12,7 @@ public partial class PlanPage : PanePage, IQueryAttributable
 	private readonly AppSettings _settings;
 	private readonly LocalizationService _localization;
 
-	public PlanPage(
-		PlanViewModel vm,
-		AppSettings settings)
+	public PlanPage(PlanViewModel vm, AppSettings settings)
 	{
 		InitializeComponent();
 		Motion.Prepare(this);
@@ -69,10 +67,7 @@ public partial class PlanPage : PanePage, IQueryAttributable
 				_localization.CurrentStrings.Common.Ok);
 
 		// B4: the watched-lines banner leads to the disruptions page (beside this page in a wide window).
-		vm.OpenWatchedDisruptions = () =>
-			NavigateAsync(
-				Routes.Disruptions,
-				[]);
+		vm.OpenWatchedDisruptions = () => NavigateAsync(Routes.Disruptions, []);
 	}
 
 	protected override void OnAppearing()
@@ -166,14 +161,11 @@ public partial class PlanPage : PanePage, IQueryAttributable
 
 	/// <summary>An external request (contract): fill the planner and, when asked, search.</summary>
 	/// <summary>The quick action "take me home".</summary>
-	public Task TakeMeHomeAsync() =>
-		_vm.TakeMeHomeAsync();
+	public Task TakeMeHomeAsync() => _vm.TakeMeHomeAsync();
 
-	private void FromMapClicked(object? sender, EventArgs e) =>
-		_ = OpenMapAsync(true);
+	private void FromMapClicked(object? sender, EventArgs e) => _ = OpenMapAsync(true);
 
-	private void ToMapClicked(object? sender, EventArgs e) =>
-		_ = OpenMapAsync(false);
+	private void ToMapClicked(object? sender, EventArgs e) => _ = OpenMapAsync(false);
 
 	/// <summary>The map in pick mode: the tapped stop or point answers like the place search.</summary>
 	private Task OpenMapAsync(bool isFrom) =>
@@ -186,11 +178,9 @@ public partial class PlanPage : PanePage, IQueryAttributable
 			});
 
 	/// <summary>After a hand-over with one end open: asks for the start / the destination.</summary>
-	public void PickStart() =>
-		_vm.PickFromCommand.Execute(null);
+	public void PickStart() => _vm.PickFromCommand.Execute(null);
 
-	public void PickDestination() =>
-		_vm.PickToCommand.Execute(null);
+	public void PickDestination() => _vm.PickToCommand.Execute(null);
 
 	public void ApplyContract(ResolvedPlan plan)
 	{
@@ -214,8 +204,7 @@ public partial class PlanPage : PanePage, IQueryAttributable
 		}
 	}
 
-	public void ApplyQueryAttributes(
-		IDictionary<string, object> query)
+	public void ApplyQueryAttributes(IDictionary<string, object> query)
 	{
 		if (query.TryGetValue(
 				Routes.SelectedPlace,
@@ -223,9 +212,7 @@ public partial class PlanPage : PanePage, IQueryAttributable
 			&& picked is Location stopOver
 			&& query.TryGetValue(
 				Routes.Target,
-				out object? purpose)
-			&& purpose is string name
-			&& name == Routes.TargetVia)
+				out object? purpose) && purpose is string name && name == Routes.TargetVia)
 		{
 			_vm.Via = stopOver;
 
@@ -249,8 +236,7 @@ public partial class PlanPage : PanePage, IQueryAttributable
 			&& chosen is Location place
 			&& query.TryGetValue(
 				Routes.TargetIsFrom,
-				out object? target)
-			&& target is bool isFrom)
+				out object? target) && target is bool isFrom)
 		{
 			if (isFrom)
 			{
@@ -266,22 +252,16 @@ public partial class PlanPage : PanePage, IQueryAttributable
 		}
 	}
 
-	private async Task NavigateAsync(
-		string route,
-		ShellNavigationQueryParameters parameters)
+	private async Task NavigateAsync(string route, ShellNavigationQueryParameters parameters)
 	{
 		try
 		{
 			// A page that may stand beside this one opens as a pane in a wide window (see Panes).
-			await Panes.GoToAsync(
-				route,
-				parameters,
-				this);
+			await Panes.GoToAsync(route, parameters, this);
 		}
 		catch (Exception ex)
 		{
-			DiagnosticLog.Write(
-				$"Navigation to '{route}' failed:\n{ex}");
+			DiagnosticLog.Write($"Navigation to '{route}' failed:\n{ex}");
 
 			await DisplayAlertAsync(
 				_localization.CurrentStrings.Common.NavigationError,
@@ -292,61 +272,36 @@ public partial class PlanPage : PanePage, IQueryAttributable
 
 	// The three root pages: on the phone the app switches to their tab, everywhere else they are pushed
 	// (see TabRoots; none of them pairs as a pane).
-	private async void SettingsClicked(
-		object? sender,
-		EventArgs e) =>
+	private async void SettingsClicked(object? sender, EventArgs e) =>
 		await TabRoots.OpenAsync(Routes.Settings);
 
 	/// <summary>The map on its own: stops around, tariff zones, park &amp; ride, bikes, vehicles (the layers button).</summary>
-	private async void MapClicked(
-		object? sender,
-		EventArgs e) =>
-		await TabRoots.OpenAsync(Routes.Map);
+	private async void MapClicked(object? sender, EventArgs e) => await TabRoots.OpenAsync(Routes.Map);
 
-	private async void DeparturesClicked(
-		object? sender,
-		EventArgs e) =>
+	private async void DeparturesClicked(object? sender, EventArgs e) =>
 		await TabRoots.OpenAsync(Routes.Departures);
 
-	private async void DisruptionsClicked(
-		object? sender,
-		EventArgs e) =>
-		await NavigateAsync(
-			Routes.Disruptions,
-			[]);
+	private async void DisruptionsClicked(object? sender, EventArgs e) =>
+		await NavigateAsync(Routes.Disruptions, []);
 
-	private async void TrackedClicked(
-		object? sender,
-		EventArgs e) =>
-		await NavigateAsync(
-			Routes.Tracked,
-			[]);
+	private async void TrackedClicked(object? sender, EventArgs e) => await NavigateAsync(Routes.Tracked, []);
 
-	private async void SwapClicked(
-		object? sender,
-		EventArgs e)
+	private async void SwapClicked(object? sender, EventArgs e)
 	{
 		try
 		{
-			if (sender is VisualElement swap
-				&& _settings.Animations)
+			if (sender is VisualElement swap && _settings.Animations)
 			{
-				await swap.RotateToAsync(
-					swap.Rotation + 180,
-					220,
-					Easing.CubicOut);
+				await swap.RotateToAsync(swap.Rotation + 180, 220, Easing.CubicOut);
 			}
 		}
 		catch (Exception ex)
 		{
-			DiagnosticLog.Write(
-				$"Swap animation skipped: {ex.Message}");
+			DiagnosticLog.Write($"Swap animation skipped: {ex.Message}");
 		}
 	}
 
-	private void PlaceTapped(
-		object? sender,
-		TappedEventArgs e)
+	private void PlaceTapped(object? sender, TappedEventArgs e)
 	{
 		if (sender is BindableObject { BindingContext: PlaceChip { Place: var place } })
 		{
@@ -359,13 +314,7 @@ public partial class PlanPage : PanePage, IQueryAttributable
 		}
 	}
 
-	private void FromTapped(
-		object? sender,
-		TappedEventArgs e) =>
-		_vm.PickFromCommand.Execute(null);
+	private void FromTapped(object? sender, TappedEventArgs e) => _vm.PickFromCommand.Execute(null);
 
-	private void ToTapped(
-		object? sender,
-		TappedEventArgs e) =>
-		_vm.PickToCommand.Execute(null);
+	private void ToTapped(object? sender, TappedEventArgs e) => _vm.PickToCommand.Execute(null);
 }

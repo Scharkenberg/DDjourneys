@@ -11,8 +11,7 @@ public interface INetworkInfoProvider
 		CancellationToken cancellationToken = default);
 
 	/// <summary>Lines that currently have a route change.</summary>
-	Task<IReadOnlyList<DisruptionLine>> GetDisruptedLinesAsync(
-		CancellationToken cancellationToken = default);
+	Task<IReadOnlyList<DisruptionLine>> GetDisruptedLinesAsync(CancellationToken cancellationToken = default);
 
 	/// <summary>Lines that serve a stop, with their directions.</summary>
 	Task<IReadOnlyList<StopLine>> GetStopLinesAsync(

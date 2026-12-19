@@ -91,8 +91,7 @@ internal static class LiveJourneyNotification
 	private static NotificationManager? Manager =>
 		Context.GetSystemService(Context.NotificationService) as NotificationManager;
 
-	private static TrackingStrings Strings =>
-		LocalizationService.Current.CurrentStrings.Tracking;
+	private static TrackingStrings Strings => LocalizationService.Current.CurrentStrings.Tracking;
 
 	// ----- Live notification -----
 
@@ -127,8 +126,7 @@ internal static class LiveJourneyNotification
 		}
 	}
 
-	public static Notification BuildFallback() =>
-		Build(SchutzengelLiveContent.Monitoring(Strings));
+	public static Notification BuildFallback() => Build(SchutzengelLiveContent.Monitoring(Strings));
 
 	public static void Dismiss()
 	{
@@ -155,18 +153,11 @@ internal static class LiveJourneyNotification
 				? new Notification.Builder(context, LiveChannelId)
 				: new Notification.Builder(context);
 
-		builder
-			.SetSmallIcon(ResourceId(StatusIconName, global::Android.Resource.Drawable.IcMenuDirections))!
-			.SetColor(PhaseColor(content.Phase))!
-			.SetContentTitle(content.Title)!
-			.SetContentText(content.Text)!
-			.SetOngoing(content.Ongoing)!
-			.SetOnlyAlertOnce(true)!
-			.SetAutoCancel(!content.Ongoing)!
-			.SetCategory(Notification.CategoryProgress)!
-			.SetVisibility(NotificationVisibility.Public)!
-			.SetSortKey("0")!
-			.SetShowWhen(false);
+		builder.SetSmallIcon(ResourceId(StatusIconName, global::Android.Resource.Drawable.IcMenuDirections))!
+			.SetColor(PhaseColor(content.Phase))!.SetContentTitle(content.Title)!
+			.SetContentText(content.Text)!.SetOngoing(content.Ongoing)!.SetOnlyAlertOnce(true)!
+			.SetAutoCancel(!content.Ongoing)!.SetCategory(Notification.CategoryProgress)!
+			.SetVisibility(NotificationVisibility.Public)!.SetSortKey("0")!.SetShowWhen(false);
 
 		if (content.SubText is { Length: > 0 } sub)
 		{
@@ -181,8 +172,7 @@ internal static class LiveJourneyNotification
 
 		if (content.PlanId.Length > 0)
 		{
-			builder.SetDeleteIntent(
-				ActionIntent(context, ActionDismissed, content.PlanId));
+			builder.SetDeleteIntent(ActionIntent(context, ActionDismissed, content.PlanId));
 
 			if (content.Ongoing)
 			{
@@ -235,13 +225,9 @@ internal static class LiveJourneyNotification
 	/// </summary>
 	private static void ApplyCountdown(Notification.Builder builder, LiveJourneyContent content)
 	{
-		if (content.When is { } when
-			&& when > DateTimeOffset.UtcNow)
+		if (content.When is { } when && when > DateTimeOffset.UtcNow)
 		{
-			builder
-				.SetWhen(when.ToUnixTimeMilliseconds())!
-				.SetShowWhen(true)!
-				.SetUsesChronometer(true)!
+			builder.SetWhen(when.ToUnixTimeMilliseconds())!.SetShowWhen(true)!.SetUsesChronometer(true)!
 				.SetChronometerCountDown(true);
 		}
 	}
@@ -276,8 +262,7 @@ internal static class LiveJourneyNotification
 	{
 		Context context = Context;
 
-		int id =
-			context.Resources?.GetIdentifier(name, "drawable", context.PackageName) ?? 0;
+		int id = context.Resources?.GetIdentifier(name, "drawable", context.PackageName) ?? 0;
 
 		return id != 0 ? id : fallback;
 	}
@@ -334,8 +319,7 @@ internal static class LiveJourneyNotification
 
 			if (i < content.Segments.Count - 1 && boundary > 0 && boundary < total)
 			{
-				style.AddProgressPoint(
-					new Notification.ProgressStyle.Point(boundary).SetColor(PointColor));
+				style.AddProgressPoint(new Notification.ProgressStyle.Point(boundary).SetColor(PointColor));
 			}
 		}
 
@@ -390,13 +374,9 @@ internal static class LiveJourneyNotification
 
 			builder
 				.SetSmallIcon(ResourceId(StatusIconName, global::Android.Resource.Drawable.IcMenuDirections))!
-				.SetColor(color)!
-				.SetContentTitle(title)!
-				.SetContentText(text)!
-				.SetStyle(new Notification.BigTextStyle().BigText(text))!
-				.SetAutoCancel(true)!
-				.SetShowWhen(true)!
-				.SetWhen(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())!
+				.SetColor(color)!.SetContentTitle(title)!.SetContentText(text)!
+				.SetStyle(new Notification.BigTextStyle().BigText(text))!.SetAutoCancel(true)!
+				.SetShowWhen(true)!.SetWhen(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())!
 				.SetVisibility(NotificationVisibility.Public)!
 				.SetSortKey(kind is JourneyAlertKind.Problem ? "1" : "2")!
 				.SetCategory(silent ? Notification.CategoryStatus : Notification.CategoryEvent);
@@ -460,8 +440,7 @@ internal static class LiveJourneyNotification
 
 			foreach (StatusBarNotification item in active ?? [])
 			{
-				if (item.Id != SummaryNotificationId
-					&& item.Notification?.Group == GroupKey)
+				if (item.Id != SummaryNotificationId && item.Notification?.Group == GroupKey)
 				{
 					alerts.Add(item);
 				}
@@ -496,12 +475,8 @@ internal static class LiveJourneyNotification
 
 			builder
 				.SetSmallIcon(ResourceId(StatusIconName, global::Android.Resource.Drawable.IcMenuDirections))!
-				.SetColor(AccentColor)!
-				.SetContentTitle(appName)!
-				.SetContentText(Strings.ChannelAlerts)!
-				.SetOnlyAlertOnce(true)!
-				.SetAutoCancel(true)!
-				.SetShowWhen(false);
+				.SetColor(AccentColor)!.SetContentTitle(appName)!.SetContentText(Strings.ChannelAlerts)!
+				.SetOnlyAlertOnce(true)!.SetAutoCancel(true)!.SetShowWhen(false);
 
 			ApplyGroup(builder, summary: true);
 
@@ -563,8 +538,7 @@ internal static class LiveJourneyNotification
 		{
 			Intent target =
 				new Intent(context, typeof(global::DDjourneys.Platforms.Android.MainActivity))
-					.SetAction(ActionOpen)!
-					.PutExtra(ExtraPlanId, planId)!
+					.SetAction(ActionOpen)!.PutExtra(ExtraPlanId, planId)!
 					.SetFlags(ActivityFlags.NewTask | ActivityFlags.SingleTop | ActivityFlags.ClearTop)!;
 
 			return PendingIntent.GetActivity(
@@ -604,8 +578,7 @@ internal static class LiveJourneyNotification
 	{
 		Intent target =
 				new Intent(context, typeof(global::DDjourneys.Platforms.Android.MainActivity))
-						.SetAction(action)!
-						.PutExtra(ExtraPlanId, planId)!
+						.SetAction(action)!.PutExtra(ExtraPlanId, planId)!
 						.SetFlags(ActivityFlags.NewTask | ActivityFlags.SingleTop | ActivityFlags.ClearTop)!;
 
 		return PendingIntent.GetActivity(
@@ -625,16 +598,13 @@ internal static class LiveJourneyNotification
 		new Notification.Action.Builder(
 				Icon.CreateWithResource(context, iconResource),
 				label,
-				ActivityIntent(context, action, planId))
-			.Build()!;
+				ActivityIntent(context, action, planId)).Build()!;
 
 	private static PendingIntent? ActionIntent(Context context, string action, string planId)
 	{
 		Intent intent =
-			new Intent(context, typeof(JourneyNotificationActionReceiver))
-				.SetAction(action)!
-				.SetPackage(context.PackageName)!
-				.PutExtra(ExtraPlanId, planId)!;
+			new Intent(context, typeof(JourneyNotificationActionReceiver)).SetAction(action)!
+				.SetPackage(context.PackageName)!.PutExtra(ExtraPlanId, planId)!;
 
 		return PendingIntent.GetBroadcast(
 			context,
@@ -652,8 +622,7 @@ internal static class LiveJourneyNotification
 		new Notification.Action.Builder(
 			Icon.CreateWithResource(context, iconResource),
 			label,
-			ActionIntent(context, action, planId))
-			.Build()!;
+			ActionIntent(context, action, planId)).Build()!;
 
 	private static int RequestCode(string action, string planId)
 	{

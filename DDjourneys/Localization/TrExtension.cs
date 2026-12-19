@@ -1,5 +1,4 @@
-﻿
-namespace DDjourneys.Localization;
+﻿namespace DDjourneys.Localization;
 
 [ContentProperty(nameof(Key))]
 public sealed class TrExtension : IMarkupExtension<BindingBase>
@@ -20,6 +19,5 @@ public sealed class TrExtension : IMarkupExtension<BindingBase>
 		};
 	}
 
-	object IMarkupExtension.ProvideValue(IServiceProvider serviceProvider) =>
-		ProvideValue(serviceProvider);
+	object IMarkupExtension.ProvideValue(IServiceProvider serviceProvider) => ProvideValue(serviceProvider);
 }

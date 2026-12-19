@@ -195,8 +195,7 @@ public class ParkingTests
 		FakeParkingProvider provider = new(
 		[
 			new List<ParkingSite> { new("a", "Alpha", 51.0, 13.7, 40, 7, DateTimeOffset.UtcNow) },
-			new List<ParkingSite> { new("b", "Beta", 51.1, 13.8, 30, 3, DateTimeOffset.UtcNow) }
-		]);
+			new List<ParkingSite> { new("b", "Beta", 51.1, 13.8, 30, 3, DateTimeOffset.UtcNow) }]);
 
 		ParkingService service = new([provider]);
 

@@ -126,8 +126,6 @@ public sealed partial class RouteView : ContentView
 
 		_arrow.Size = Math.Max(14, NameFontSize - 2);
 
-		SemanticProperties.SetDescription(
-			this,
-			$"{From} → {To}");
+		SemanticProperties.SetDescription(this, $"{From} → {To}");
 	}
 }

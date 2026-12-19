@@ -10,8 +10,7 @@ public sealed record LineDisruptionReport(
 	string Fingerprint,
 	IReadOnlyList<Disruption> Active)
 {
-	public bool HasActive =>
-		Active.Count > 0;
+	public bool HasActive => Active.Count > 0;
 }
 
 public enum LineDisruptionChangeKind
@@ -85,8 +84,7 @@ public static class LineDisruptions
 
 		string joined = string.Join(
 			';',
-			active
-				.Select(change => $"{change.Id}|{change.Published?.ToUnixTimeSeconds() ?? 0}")
+			active.Select(change => $"{change.Id}|{change.Published?.ToUnixTimeSeconds() ?? 0}")
 				.OrderBy(entry => entry, StringComparer.Ordinal));
 
 		// FNV-1a over the joined entries (the same stable hash the alert ids of the live notification use).
@@ -157,8 +155,7 @@ public static class LineDisruptions
 
 		foreach (string name in watched
 			.Where(line => string.Equals(line.ProviderId, providerId, StringComparison.OrdinalIgnoreCase))
-			.Select(line => line.Name)
-			.Concat(ephemeralLines))
+			.Select(line => line.Name).Concat(ephemeralLines))
 		{
 			if (name is { Length: > 0 })
 			{

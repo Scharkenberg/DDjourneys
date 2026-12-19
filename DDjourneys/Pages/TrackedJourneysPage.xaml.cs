@@ -47,11 +47,9 @@ public partial class TrackedJourneysPage : PanePage
 	}
 
 	/// <summary>Opens and shows one followed journey (from a notification while the page is open).</summary>
-	public void Focus(string? planId) =>
-		_vm.Focus(planId);
+	public void Focus(string? planId) => _vm.Focus(planId);
 
-	protected override void OnNavigatedFrom(
-		NavigatedFromEventArgs args)
+	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
 	{
 		base.OnNavigatedFrom(args);
 
@@ -130,9 +128,7 @@ public partial class TrackedJourneysPage : PanePage
 		try
 		{
 			Element? card =
-				Scroller
-					.GetVisualTreeDescendants()
-					.OfType<Border>()
+				Scroller.GetVisualTreeDescendants().OfType<Border>()
 					.FirstOrDefault(border => border.ClassId == target);
 
 			if (card is null)

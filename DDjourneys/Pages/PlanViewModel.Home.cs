@@ -29,8 +29,7 @@ public sealed partial class PlanViewModel
 
 		try
 		{
-			(double Latitude, double Longitude)? position =
-				await _locator.LocateAsync();
+			(double Latitude, double Longitude)? position = await _locator.LocateAsync();
 
 			if (position is not { } here)
 			{
@@ -47,8 +46,7 @@ public sealed partial class PlanViewModel
 				return null;
 			}
 
-			TimeSpan timeout =
-				TimeSpan.FromSeconds(_settings.TimeoutSeconds);
+			TimeSpan timeout = TimeSpan.FromSeconds(_settings.TimeoutSeconds);
 
 			// "Start at my exact position": the address at the position, not the nearest stop.
 			if (_settings.ExactPosition
@@ -61,17 +59,13 @@ public sealed partial class PlanViewModel
 			}
 
 			IReadOnlyList<Location> stops =
-				await _locations.SearchByCoordinatesAsync(
-					here.Latitude,
-					here.Longitude,
-					timeout: timeout);
+				await _locations.SearchByCoordinatesAsync(here.Latitude, here.Longitude, timeout: timeout);
 
 			if (stops.Count == 0)
 			{
 				if (!quiet)
 				{
-					await TellAsync(
-						_localization.CurrentStrings.Plan.NoStopNearby);
+					await TellAsync(_localization.CurrentStrings.Plan.NoStopNearby);
 				}
 
 				return null;
@@ -85,9 +79,7 @@ public sealed partial class PlanViewModel
 		}
 	}
 
-
-	private async Task UseLocationAsync(
-		bool isFrom)
+	private async Task UseLocationAsync(bool isFrom)
 	{
 		if (await FindStopNearMeAsync() is not { } stop)
 		{
@@ -103,7 +95,6 @@ public sealed partial class PlanViewModel
 			To = stop;
 		}
 	}
-
 
 	/// <summary>Home is chosen like any place: searched for, or picked from the favourites, recents or the device position.</summary>
 	private async Task SetHomeAsync()
@@ -121,7 +112,6 @@ public sealed partial class PlanViewModel
 
 		_store.SetHome(place);
 	}
-
 
 	/// <summary>
 	/// The input mode (a setting): the search for the destination opens AT ONCE, ready for typing, and the start
@@ -224,8 +214,7 @@ public sealed partial class PlanViewModel
 	{
 		try
 		{
-			if (await FindStopNearMeAsync(quiet: true) is { } here
-				&& From is null)
+			if (await FindStopNearMeAsync(quiet: true) is { } here && From is null)
 			{
 				From = here;
 			}
@@ -235,7 +224,6 @@ public sealed partial class PlanViewModel
 			DiagnosticLog.Write($"Input mode: no start from the position: {ex.Message}");
 		}
 	}
-
 
 	/// <summary>
 	/// The quick action "take me home": from the stop nearest to the device to the home stop, now, and search.
@@ -247,8 +235,7 @@ public sealed partial class PlanViewModel
 		{
 			if (_store.Home is not { } home)
 			{
-				await TellAsync(
-					_localization.CurrentStrings.Extras.ShortcutNoHome);
+				await TellAsync(_localization.CurrentStrings.Extras.ShortcutNoHome);
 
 				return;
 			}
@@ -276,7 +263,6 @@ public sealed partial class PlanViewModel
 		}
 	}
 
-
 	private void GoHome()
 	{
 		if (_store.Home is { } home)
@@ -285,9 +271,7 @@ public sealed partial class PlanViewModel
 		}
 	}
 
-
-	private async Task UseSavedRouteAsync(
-		SavedRoute? route)
+	private async Task UseSavedRouteAsync(SavedRoute? route)
 	{
 		if (route is null)
 		{

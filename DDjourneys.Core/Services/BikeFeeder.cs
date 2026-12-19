@@ -81,8 +81,7 @@ public static class BikeFeeder
 
 	/// <summary>True when the journey starts with the feeder leg (a bike leg in front of the first ride).</summary>
 	public static bool IsFeeder(Journey journey) =>
-		journey.Legs.Count > 0
-		&& journey.Legs[0].Mode == TransitMode.Bike;
+		journey.Legs.Count > 0 && journey.Legs[0].Mode == TransitMode.Bike;
 
 	/// <summary>
 	/// The feeder journeys of one provider: the boarding stop is chosen from the stops within the radius (the
@@ -134,10 +133,8 @@ public static class BikeFeeder
 		}
 
 		NearbyStop[] asked =
-			[.. stops
-				.Where(stop => stop.Stop.Latitude is not null && stop.Stop.Longitude is not null)
-				.OrderBy(stop => stop.DistanceMeters)
-				.Take(MaxCandidates)];
+			[.. stops.Where(stop => stop.Stop.Latitude is not null && stop.Stop.Longitude is not null)
+				.OrderBy(stop => stop.DistanceMeters).Take(MaxCandidates)];
 
 		if (asked.Length == 0)
 		{
@@ -149,8 +146,7 @@ public static class BikeFeeder
 		// The tracks are asked in parallel: offline, every candidate would otherwise hold the search for its
 		// own timeout.
 		(NearbyStop Stop, BikeRoute? Route)[] tracks =
-			await Task.WhenAll(
-				asked.Select(stop => AskAsync(route, from, stop, cancellationToken)))
+			await Task.WhenAll(asked.Select(stop => AskAsync(route, from, stop, cancellationToken)))
 			.ConfigureAwait(false);
 
 		(Location Stop, BikeRoute Route)[] reachable =
@@ -233,13 +229,10 @@ public static class BikeFeeder
 
 		TimeSpan fastest = candidates.Min(candidate => candidate.Route.Duration);
 
-		return candidates
-			.Where(candidate => candidate.Route.Duration <= fastest + ComparableRide)
-			.OrderBy(candidate => candidate.Route.AscentMeters)
-			.ThenBy(candidate => candidate.Route.Duration)
+		return candidates.Where(candidate => candidate.Route.Duration <= fastest + ComparableRide)
+			.OrderBy(candidate => candidate.Route.AscentMeters).ThenBy(candidate => candidate.Route.Duration)
 			.ThenBy(candidate => candidate.Route.DistanceMeters)
-			.ThenBy(candidate => candidate.Stop.Id, StringComparer.Ordinal)
-			.First();
+			.ThenBy(candidate => candidate.Stop.Id, StringComparer.Ordinal).First();
 	}
 
 	/// <summary>
@@ -284,8 +277,7 @@ public static class BikeFeeder
 		BikeRoute track,
 		Journey transit)
 	{
-		if (transit.Legs.Count == 0
-			|| JourneyWindow.PlannedStart(transit) is not { } boards)
+		if (transit.Legs.Count == 0 || JourneyWindow.PlannedStart(transit) is not { } boards)
 		{
 			return null;
 		}

@@ -109,10 +109,8 @@ public sealed partial class PdfPlanTiles : IPlanTiles
 
 			// One drawing per tile, however often the page asks for it.
 			byte[]? png = await _running
-				.GetOrAdd(file, path => new Lazy<Task<byte[]?>>(() => DrawAsync(tile, path)))
-				.Value
-				.WaitAsync(cancellationToken)
-				.ConfigureAwait(false);
+				.GetOrAdd(file, path => new Lazy<Task<byte[]?>>(() => DrawAsync(tile, path))).Value
+				.WaitAsync(cancellationToken).ConfigureAwait(false);
 
 			return png is null ? null : new MemoryStream(png, writable: false);
 		}
@@ -209,8 +207,7 @@ public sealed partial class PdfPlanTiles : IPlanTiles
 
 						await _running
 							.GetOrAdd(file, path => new Lazy<Task<byte[]?>>(() => DrawAsync(tile, path, low: true)))
-							.Value
-							.ConfigureAwait(false);
+							.Value.ConfigureAwait(false);
 					}
 				}
 			}
@@ -340,16 +337,12 @@ public sealed partial class PdfPlanTiles : IPlanTiles
 			Drawing.Release();
 		}
 
-		if (SizeOf(png) is not (int width, int height)
-			|| width != pixelWidth
-			|| height != pixelHeight)
+		if (SizeOf(png) is not (int width, int height) || width != pixelWidth || height != pixelHeight)
 		{
 			throw new InvalidDataException($"drawn as {SizeOf(png)?.ToString() ?? "no PNG"}, wanted {pixelWidth}x{pixelHeight}");
 		}
 
-		return pixelWidth == full && pixelHeight == full
-			? png
-			: Pad(png, full);
+		return pixelWidth == full && pixelHeight == full ? png : Pad(png, full);
 	}
 
 	/// <summary>Width and height from the PNG header (IHDR), without decoding.</summary>

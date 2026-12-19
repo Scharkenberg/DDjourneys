@@ -9,10 +9,7 @@ namespace DDjourneys.Core.Providers.Vvo.Mapping;
 /// <summary>Maps the departure monitor, route change, line and map DTOs of the VVO WebAPI to the app's models.</summary>
 public static partial class VvoNetworkMapper
 {
-	public static DepartureBoard MapBoard(
-		VvoDepartureResponse response,
-		Location stop,
-		bool isArrival)
+	public static DepartureBoard MapBoard(VvoDepartureResponse response, Location stop, bool isArrival)
 	{
 		ArgumentNullException.ThrowIfNull(response);
 		ArgumentNullException.ThrowIfNull(stop);
@@ -24,22 +21,16 @@ public static partial class VvoNetworkMapper
 			StopName = response.Name ?? stop.Name,
 			StopPlace = VvoPlaces.Resolve(response.Place ?? stop.Place),
 			Departures =
-				[.. response.Departures
-					.Select(departure => MapDeparture(departure, stopId, isArrival))
+				[.. response.Departures.Select(departure => MapDeparture(departure, stopId, isArrival))
 					.OfType<Departure>()]
 		};
 	}
 
-	public static Departure? MapDeparture(
-		VvoDeparture departure,
-		string stopId,
-		bool isArrival)
+	public static Departure? MapDeparture(VvoDeparture departure, string stopId, bool isArrival)
 	{
-		DateTimeOffset? scheduled =
-			departure.ScheduledTime ?? departure.RealTime;
+		DateTimeOffset? scheduled = departure.ScheduledTime ?? departure.RealTime;
 
-		if (scheduled is not { } plan
-			|| string.IsNullOrWhiteSpace(departure.Id))
+		if (scheduled is not { } plan || string.IsNullOrWhiteSpace(departure.Id))
 		{
 			return null;
 		}
@@ -67,15 +58,12 @@ public static partial class VvoNetworkMapper
 		};
 	}
 
-	public static IReadOnlyList<RunStop> MapRun(
-		VvoRunResponse response) =>
-		[.. response.Stops
-			.Where(stop => !string.IsNullOrWhiteSpace(stop.Name))
+	public static IReadOnlyList<RunStop> MapRun(VvoRunResponse response) =>
+		[.. response.Stops.Where(stop => !string.IsNullOrWhiteSpace(stop.Name))
 			.Select(
 				stop =>
 				{
-					(double Latitude, double Longitude)? position =
-						Position(stop.Latitude, stop.Longitude);
+					(double Latitude, double Longitude)? position = Position(stop.Latitude, stop.Longitude);
 
 					return new RunStop
 					{
@@ -105,17 +93,13 @@ public static partial class VvoNetworkMapper
 		IReadOnlySet<string>? planned = null)
 	{
 		Dictionary<string, DisruptionLine> lines =
-			response.Lines
-				.Select(MapLine)
-				.OfType<DisruptionLine>()
-				.GroupBy(line => line.Id)
+			response.Lines.Select(MapLine).OfType<DisruptionLine>().GroupBy(line => line.Id)
 				.ToDictionary(group => group.Key, group => group.First());
 
 		return new DisruptionReport
 		{
 			Changes =
-				[.. response.Changes
-					.Where(change => !string.IsNullOrWhiteSpace(change.Id))
+				[.. response.Changes.Where(change => !string.IsNullOrWhiteSpace(change.Id))
 					.Select(
 						change =>
 							new Disruption
@@ -128,8 +112,7 @@ public static partial class VvoNetworkMapper
 								AffectsRouting = change.TripRequestInclude,
 								Published = change.PublishDate,
 								Lines =
-									[.. change.LineIds
-										.Select(id => lines.GetValueOrDefault(id))
+									[.. change.LineIds.Select(id => lines.GetValueOrDefault(id))
 										.OfType<DisruptionLine>()],
 								Periods =
 									[.. change.ValidityPeriods
@@ -142,8 +125,7 @@ public static partial class VvoNetworkMapper
 												})]
 							})],
 			Banners =
-				[.. response.Banners
-					.Where(banner => !string.IsNullOrWhiteSpace(banner.Title))
+				[.. response.Banners.Where(banner => !string.IsNullOrWhiteSpace(banner.Title))
 					.Select(
 						banner =>
 							new NetworkBanner
@@ -156,11 +138,9 @@ public static partial class VvoNetworkMapper
 		};
 	}
 
-	public static DisruptionLine? MapLine(
-		VvoChangedLine line)
+	public static DisruptionLine? MapLine(VvoChangedLine line)
 	{
-		if (string.IsNullOrWhiteSpace(line.Id)
-			|| string.IsNullOrWhiteSpace(line.Name))
+		if (string.IsNullOrWhiteSpace(line.Id) || string.IsNullOrWhiteSpace(line.Name))
 		{
 			return null;
 		}
@@ -174,10 +154,8 @@ public static partial class VvoNetworkMapper
 		};
 	}
 
-	public static IReadOnlyList<StopLine> MapStopLines(
-		VvoStopLinesResponse response) =>
-		[.. response.Lines
-			.Where(line => !string.IsNullOrWhiteSpace(line.Name))
+	public static IReadOnlyList<StopLine> MapStopLines(VvoStopLinesResponse response) =>
+		[.. response.Lines.Where(line => !string.IsNullOrWhiteSpace(line.Name))
 			.Select(
 				line =>
 					new StopLine
@@ -186,31 +164,27 @@ public static partial class VvoNetworkMapper
 						Mode = ModeOf(line.Mot),
 						RouteChangeIds = [.. line.Changes],
 						Directions =
-							[.. line.Directions
-								.Where(direction => !string.IsNullOrWhiteSpace(direction.Name))
+							[.. line.Directions.Where(direction => !string.IsNullOrWhiteSpace(direction.Name))
 								.Select(
 									direction =>
 										new StopLineDirection
 										{
 											Name = direction.Name!.Trim(),
 											Timetables =
-												[.. direction.TimeTables
-													.Select(table => table.Name)
+												[.. direction.TimeTables.Select(table => table.Name)
 													.Where(name => !string.IsNullOrWhiteSpace(name))
 													.Select(name => name!)]
 										})]
 					})];
 
-	public static TransitMode ModeOf(
-		string? mot) =>
+	public static TransitMode ModeOf(string? mot) =>
 		VvoModeMapper.MapMode(
 			new VvoMot
 			{
 				Type = mot
 			});
 
-	public static DepartureState StateOf(
-		string? state) =>
+	public static DepartureState StateOf(string? state) =>
 		state?.Trim().ToLowerInvariant() switch
 		{
 			"intime" => DepartureState.InTime,
@@ -219,8 +193,7 @@ public static partial class VvoNetworkMapper
 			_ => DepartureState.Unknown
 		};
 
-	private static RunPosition RunPositionOf(
-		string? position) =>
+	private static RunPosition RunPositionOf(string? position) =>
 		position?.Trim().ToLowerInvariant() switch
 		{
 			"previous" => RunPosition.Previous,
@@ -231,19 +204,14 @@ public static partial class VvoNetworkMapper
 		};
 
 	/// <summary>A GK4 pair as the API names it (first "latitude", second "longitude") to WGS84.</summary>
-	public static (double Latitude, double Longitude)? Position(
-		double first,
-		double second) =>
+	public static (double Latitude, double Longitude)? Position(double first, double second) =>
 		VvoCoordinateConverter.TryFromPointFields(
 			first.ToString("F0", CultureInfo.InvariantCulture),
 			second.ToString("F0", CultureInfo.InvariantCulture),
-			out (double Latitude, double Longitude) result)
-			? result
-			: null;
+			out (double Latitude, double Longitude) result) ? result : null;
 
 	/// <summary>The provider sends HTML in titles and descriptions; the app shows text.</summary>
-	public static string PlainText(
-		string? html)
+	public static string PlainText(string? html)
 	{
 		if (string.IsNullOrWhiteSpace(html))
 		{

@@ -10,27 +10,23 @@ public sealed class JourneyQuery
 	/// </summary>
 	public required Location From { get; init; }
 
-
 	/// <summary>
 	/// Destination station or location.
 	/// </summary>
 	public required Location To { get; init; }
-
 
 	/// <summary>
 	/// Optional intermediate stop, address, or point of interest the journey has to pass through.
 	/// </summary>
 	public Location? Via { get; init; }
 
-
 	/// <summary>
 	/// Requested date and time.
-	/// 
+	///
 	/// Interpretation depends on SearchMode.
 	/// </summary>
 	public DateTimeOffset DateTime { get; init; }
 		= DateTimeOffset.Now;
-
 
 	/// <summary>
 	/// Whether DateTime represents departure or arrival.
@@ -38,10 +34,9 @@ public sealed class JourneyQuery
 	public JourneySearchMode SearchMode { get; init; }
 		= JourneySearchMode.Departure;
 
-
 	/// <summary>
 	/// Maximum number of journeys requested.
-	/// 
+	///
 	/// Used as a hint for providers that support limiting results.
 	/// </summary>
 	public int MaxResults { get; init; }
@@ -52,9 +47,7 @@ public sealed class JourneyQuery
 
 	/// <summary>Routing wishes (transfers, walking pace, modes, accessibility).</summary>
 	public RoutingPreferences Routing { get; init; } = RoutingPreferences.Default;
-
 }
-
 
 /// <summary>
 /// Defines how the requested time is interpreted.
@@ -65,7 +58,6 @@ public enum JourneySearchMode
 	/// Find journeys leaving after the requested time.
 	/// </summary>
 	Departure = 0,
-
 
 	/// <summary>
 	/// Find journeys arriving before the requested time.

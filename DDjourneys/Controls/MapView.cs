@@ -183,8 +183,7 @@ public sealed partial class MapView : ContentView
 				RowDefinitions =
 				[
 					new RowDefinition(GridLength.Star),
-					new RowDefinition(GridLength.Auto)
-				],
+					new RowDefinition(GridLength.Auto)],
 				RowSpacing = 0,
 				Children =
 				{
@@ -199,9 +198,7 @@ public sealed partial class MapView : ContentView
 
 		ApplyAvailability();
 
-		SemanticProperties.SetDescription(
-			this,
-			LocalizationService.Current.CurrentStrings.Extras.MapTitle);
+		SemanticProperties.SetDescription(this, LocalizationService.Current.CurrentStrings.Extras.MapTitle);
 
 		HandlerChanged += OnHandlerChanged;
 	}
@@ -442,9 +439,7 @@ public sealed partial class MapView : ContentView
 	{
 		for (Element? element = Parent; element is not null; element = element.Parent)
 		{
-			if (element is Page page
-				&& page.Window?.Height is { } height
-				&& height > 0)
+			if (element is Page page && page.Window?.Height is { } height && height > 0)
 			{
 				return Math.Max(MinHeight, height * WindowShare);
 			}
@@ -755,9 +750,7 @@ public sealed partial class MapView : ContentView
 
 				ApplyAvailability();
 
-				if (!_pageReady
-					|| !_ready
-					|| !keyChanged)
+				if (!_pageReady || !_ready || !keyChanged)
 				{
 					return;
 				}
@@ -791,9 +784,7 @@ public sealed partial class MapView : ContentView
 		ApplyAvailability();
 
 		// A native map is created by ApplyAvailability itself; a page that is already loaded is told to go on.
-		if (attached
-			&& _bootReceived
-			&& !IsNative)
+		if (attached && _bootReceived && !IsNative)
 		{
 			await StartPageAsync(true);
 		}
@@ -818,8 +809,7 @@ public sealed partial class MapView : ContentView
 #endif
 		bool attached = _grid.Children.Contains(_web);
 
-		if (attached
-			&& (!wanted || native || engine != _engine))
+		if (attached && (!wanted || native || engine != _engine))
 		{
 			DiagnosticLog.Write($"[Map] web view removed ({(wanted ? "engine changed" : "map not wanted")})");
 
@@ -839,8 +829,7 @@ public sealed partial class MapView : ContentView
 		}
 
 #if ANDROID
-		if (_native is { } current
-			&& (!wanted || !native))
+		if (_native is { } current && (!wanted || !native))
 		{
 			DiagnosticLog.Write($"[Map] native map removed ({(wanted ? "engine changed" : "map not wanted")})");
 
@@ -854,9 +843,7 @@ public sealed partial class MapView : ContentView
 			_ready = false;
 		}
 
-		if (wanted
-			&& native
-			&& _native is null)
+		if (wanted && native && _native is null)
 		{
 			DiagnosticLog.Write("[Map] starting the native map");
 
@@ -879,9 +866,7 @@ public sealed partial class MapView : ContentView
 		}
 #endif
 
-		if (wanted
-			&& !native
-			&& !attached)
+		if (wanted && !native && !attached)
 		{
 			DiagnosticLog.Write($"[Map] loading the map page ({engine})");
 
@@ -905,10 +890,7 @@ public sealed partial class MapView : ContentView
 
 		ExtrasStrings strings = LocalizationService.Current.CurrentStrings.Extras;
 
-		_noticeText.Text =
-			block == MapBlock.Crashed
-				? strings.MapCrashed
-				: strings.MapUnsupported;
+		_noticeText.Text = block == MapBlock.Crashed ? strings.MapCrashed : strings.MapUnsupported;
 
 		// What can be done about it: try the vector map anyway (it may work, or end the app: that is remembered), use
 		// Leaflet, or look at the settings.
@@ -989,8 +971,7 @@ public sealed partial class MapView : ContentView
 
 	private async Task PushLayerAsync(string id)
 	{
-		if (!_ready
-			|| !_layers.TryGetValue(id, out MapScene? layer))
+		if (!_ready || !_layers.TryGetValue(id, out MapScene? layer))
 		{
 			return;
 		}
@@ -1010,8 +991,7 @@ public sealed partial class MapView : ContentView
 
 	private async Task PushModeAsync()
 	{
-		if (!_ready
-			|| _mode is not { } mode)
+		if (!_ready || _mode is not { } mode)
 		{
 			return;
 		}
@@ -1033,8 +1013,7 @@ public sealed partial class MapView : ContentView
 
 	private async Task PushSceneAsync()
 	{
-		if (!_ready
-			|| _scene is not { } scene)
+		if (!_ready || _scene is not { } scene)
 		{
 			return;
 		}
@@ -1127,8 +1106,7 @@ public sealed partial class MapView : ContentView
 
 	private void OnChinMoved(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
 	{
-		if (_chinView is null
-			|| !_draggingHeight)
+		if (_chinView is null || !_draggingHeight)
 		{
 			return;
 		}
@@ -1140,8 +1118,7 @@ public sealed partial class MapView : ContentView
 
 	private void OnChinReleased(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
 	{
-		if (_chinView is not { } view
-			|| !_draggingHeight)
+		if (_chinView is not { } view || !_draggingHeight)
 		{
 			return;
 		}
@@ -1174,9 +1151,7 @@ public sealed partial class MapView : ContentView
 
 		public bool OnTouch(Android.Views.View? view, Android.Views.MotionEvent? motion)
 		{
-			if (view is null
-				|| motion is null
-				|| !_map.ResizableByGrip)
+			if (view is null || motion is null || !_map.ResizableByGrip)
 			{
 				return false;
 			}

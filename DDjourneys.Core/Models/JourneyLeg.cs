@@ -115,13 +115,11 @@ public sealed class JourneyLeg
 	public IReadOnlyList<string> Notices { get; init; }
 		= [];
 
-
 	/// <summary>
 	/// True for a scheduled public-transport ride; false for walking, taxi and on-demand legs
 	/// (see <see cref="TransitModeExtensions.IsRide"/>).
 	/// </summary>
 	public bool IsRide => Mode.IsRide();
-
 
 	/// <summary>
 	/// Effective departure time using realtime data when available.
@@ -130,13 +128,9 @@ public sealed class JourneyLeg
 	{
 		get
 		{
-			return RealtimeDeparture
-				?? (ScheduledDeparture != default
-					? ScheduledDeparture
-					: null);
+			return RealtimeDeparture ?? (ScheduledDeparture != default ? ScheduledDeparture : null);
 		}
 	}
-
 
 	/// <summary>
 	/// Provider-independent identifier of this movement segment.
@@ -171,28 +165,19 @@ public sealed class JourneyLeg
 	{
 		get
 		{
-			return RealtimeArrival
-				?? (ScheduledArrival != default
-					? ScheduledArrival
-					: null);
+			return RealtimeArrival ?? (ScheduledArrival != default ? ScheduledArrival : null);
 		}
 	}
-
 
 	/// <summary>
 	/// Gets the delay compared with the timetable.
 	/// </summary>
 	public TimeSpan? DepartureDelay =>
-		RealtimeDeparture.HasValue
-			? RealtimeDeparture.Value - ScheduledDeparture
-			: null;
-
+		RealtimeDeparture.HasValue ? RealtimeDeparture.Value - ScheduledDeparture : null;
 
 	/// <summary>
 	/// Gets the delay compared with the timetable.
 	/// </summary>
 	public TimeSpan? ArrivalDelay =>
-		RealtimeArrival.HasValue
-			? RealtimeArrival.Value - ScheduledArrival
-			: null;
+		RealtimeArrival.HasValue ? RealtimeArrival.Value - ScheduledArrival : null;
 }

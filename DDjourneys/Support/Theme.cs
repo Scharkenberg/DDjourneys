@@ -58,17 +58,13 @@ public static class Theme
 
 	/// <summary>The page background of the palette in effect; the system bars wear it.</summary>
 	public static Color BarColor =>
-		Solid.TryGetValue("Bg", out Color? color) && color is not null
-			? color
-			: IsDark
+		Solid.TryGetValue("Bg", out Color? color) && color is not null ? color : IsDark
 				? Colors.Black
 				: Colors.White;
 
 	/// <summary>What is in effect: the chosen mode, or what the sun mode resolved to (diagnostics).</summary>
 	public static string EffectiveMode =>
-		Mode == ModeSun
-			? IsDark ? ModeDark + " (sun)" : ModeLight + " (sun)"
-			: Mode;
+		Mode == ModeSun ? IsDark ? ModeDark + " (sun)" : ModeLight + " (sun)" : Mode;
 
 	/// <summary>Whether the palette currently in effect is a dark one.</summary>
 	public static bool IsDark { get; private set; }
@@ -94,8 +90,7 @@ public static class Theme
 	public static string TextSize { get; private set; } = Core.Theming.TextSizeProfile.NormalId;
 
 	/// <summary>The factor of <see cref="TextSize"/> on the type-scale tokens and the row scaling.</summary>
-	public static double TextFactor =>
-		Core.Theming.TextSizeProfile.FactorOf(TextSize);
+	public static double TextFactor => Core.Theming.TextSizeProfile.FactorOf(TextSize);
 
 	public static void Initialize(Application app, AppSettings settings)
 	{
@@ -470,8 +465,7 @@ public static class Theme
 		set.Add(value);
 	}
 
-	private static object? Normalize(object? value) =>
-		value is SolidColorBrush brush ? brush.Color : value;
+	private static object? Normalize(object? value) => value is SolidColorBrush brush ? brush.Color : value;
 
 	private static bool IsCurrent(object? now, object wanted) =>
 		Equals(now, wanted)

@@ -19,14 +19,12 @@ internal static class NativeStyling
 		"TextControlBorderBrush",
 		"TextControlBorderBrushPointerOver",
 		"TextControlBorderBrushFocused",
-		"TextControlBorderBrushDisabled"
-	];
+		"TextControlBorderBrushDisabled"];
 
 	private static readonly string[] ThicknessKeys =
 	[
 		"TextControlBorderThemeThickness",
-		"TextControlBorderThemeThicknessFocused"
-	];
+		"TextControlBorderThemeThicknessFocused"];
 
 	public static void Install() =>
 		EntryHandler.Mapper.AppendToMapping(

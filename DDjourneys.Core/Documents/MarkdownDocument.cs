@@ -312,9 +312,7 @@ public static class MarkdownDocument
 	{
 		string compact = trimmed.Replace(" ", string.Empty, StringComparison.Ordinal);
 
-		return compact.Length >= 3
-			&& compact[0] is '-' or '*' or '_'
-			&& compact.All(c => c == compact[0]);
+		return compact.Length >= 3 && compact[0] is '-' or '*' or '_' && compact.All(c => c == compact[0]);
 	}
 
 	private static (bool Ordered, int Number, string Text)? ListMarkerOf(string line)
@@ -457,9 +455,7 @@ public static class MarkdownDocument
 				continue;
 			}
 
-			if (merged.Count > 0
-				&& merged[^1].Style == inline.Style
-				&& merged[^1].Url == inline.Url)
+			if (merged.Count > 0 && merged[^1].Style == inline.Style && merged[^1].Url == inline.Url)
 			{
 				merged[^1] = merged[^1] with { Text = merged[^1].Text + inline.Text };
 			}
@@ -518,9 +514,7 @@ public static class MarkdownDocument
 
 		target = target.Trim('<', '>');
 
-		return target.Length == 0
-			? null
-			: (text[(start + 1)..labelEnd], target, close + 1);
+		return target.Length == 0 ? null : (text[(start + 1)..labelEnd], target, close + 1);
 	}
 
 	private static (string Target, int End)? AutoLinkAt(string text, int start)
@@ -541,8 +535,7 @@ public static class MarkdownDocument
 
 	private static (string Target, int End)? BareUrlAt(string text, int start)
 	{
-		if (!IsWebAddress(text.AsSpan(start))
-			|| (start > 0 && char.IsLetterOrDigit(text[start - 1])))
+		if (!IsWebAddress(text.AsSpan(start)) || (start > 0 && char.IsLetterOrDigit(text[start - 1])))
 		{
 			return null;
 		}
@@ -560,9 +553,7 @@ public static class MarkdownDocument
 			end--;
 		}
 
-		return end - start > 8
-			? (text[start..end], end)
-			: null;
+		return end - start > 8 ? (text[start..end], end) : null;
 	}
 
 	private static bool IsWebAddress(ReadOnlySpan<char> text) =>

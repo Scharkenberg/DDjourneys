@@ -857,9 +857,7 @@ public static class Motion
 
 		content.Opacity = 0;
 
-		page.Dispatcher.DispatchDelayed(
-			TimeSpan.FromMilliseconds(1500),
-			() => content.Opacity = 1);
+		page.Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(1500), () => content.Opacity = 1);
 	}
 
 	/// <summary>Called by the shell when a navigation starts, so entrance and exit move in the right direction.</summary>

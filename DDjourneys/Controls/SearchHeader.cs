@@ -151,8 +151,7 @@ public sealed partial class SearchHeader : ContentView
 				ColumnDefinitions =
 				[
 					new ColumnDefinition(GridLength.Star),
-					new ColumnDefinition(GridLength.Auto)
-				],
+					new ColumnDefinition(GridLength.Auto)],
 				ColumnSpacing = 8
 			};
 
@@ -169,9 +168,7 @@ public sealed partial class SearchHeader : ContentView
 
 		Content = grid;
 
-		_route.SetDynamicResource(
-			RouteView.NameFontSizeProperty,
-			NameFontSizeKey);
+		_route.SetDynamicResource(RouteView.NameFontSizeProperty, NameFontSizeKey);
 
 		Apply();
 	}

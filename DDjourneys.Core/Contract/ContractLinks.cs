@@ -58,10 +58,7 @@ public static class ContractLinks
 	/// A <c>departures</c> link: the board of a place (the stop nearest to the device when none is given); with
 	/// <paramref name="arrivals"/> the arrivals.
 	/// </summary>
-	public static Uri Departures(
-		ContractPlace? at = null,
-		bool arrivals = false,
-		DateTimeOffset? time = null)
+	public static Uri Departures(ContractPlace? at = null, bool arrivals = false, DateTimeOffset? time = null)
 	{
 		List<KeyValuePair<string, string>> pairs = [];
 
@@ -81,8 +78,7 @@ public static class ContractLinks
 	}
 
 	/// <summary>A <c>home</c> link: from where the device is to the user's home, now.</summary>
-	public static Uri Home() =>
-		Create(ContractCommand.Home, []);
+	public static Uri Home() => Create(ContractCommand.Home, []);
 
 	/// <summary>A <c>map</c> link: the map, centred on <paramref name="at"/> (else on the user).</summary>
 	public static Uri Map(ContractPlace? at = null)
@@ -96,9 +92,7 @@ public static class ContractLinks
 
 	/// <summary>A <c>disruptions</c> link, limited to a line when given.</summary>
 	public static Uri Disruptions(string? line = null) =>
-		Create(
-			ContractCommand.Disruptions,
-			string.IsNullOrWhiteSpace(line) ? [] : [new("line", line)]);
+		Create(ContractCommand.Disruptions, string.IsNullOrWhiteSpace(line) ? [] : [new("line", line)]);
 
 	/// <summary>A <c>live</c> link: the live vehicles of the line number(s), "3" or "3,11".</summary>
 	public static Uri Live(string line)

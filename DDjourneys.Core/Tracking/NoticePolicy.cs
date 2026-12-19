@@ -88,8 +88,6 @@ public static class NoticePolicy
 
 		DateTimeOffset expires = issued + age;
 
-		return now <= expires
-			? new NoticeVisibility(true, expires)
-			: NoticeVisibility.Hidden;
+		return now <= expires ? new NoticeVisibility(true, expires) : NoticeVisibility.Hidden;
 	}
 }

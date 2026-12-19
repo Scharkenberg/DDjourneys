@@ -18,7 +18,6 @@ public sealed class VvoDepartureResponse
 	public IReadOnlyList<VvoDeparture> Departures { get; init; } = [];
 }
 
-
 public sealed class VvoDeparture
 {
 	[JsonPropertyName("Id")]
@@ -58,7 +57,6 @@ public sealed class VvoDeparture
 	public string? Occupancy { get; init; }
 }
 
-
 public sealed class VvoRunResponse
 {
 	[JsonPropertyName("Status")]
@@ -71,7 +69,6 @@ public sealed class VvoRunResponse
 	[JsonConverter(typeof(VvoMapDataConverter))]
 	public IReadOnlyList<string> MapData { get; init; } = [];
 }
-
 
 public sealed class VvoRunStop
 {
@@ -110,7 +107,6 @@ public sealed class VvoRunStop
 	public string? Occupancy { get; init; }
 }
 
-
 public sealed class VvoRouteChangesResponse
 {
 	[JsonPropertyName("Status")]
@@ -125,7 +121,6 @@ public sealed class VvoRouteChangesResponse
 	[JsonPropertyName("Lines")]
 	public IReadOnlyList<VvoChangedLine> Lines { get; init; } = [];
 }
-
 
 public sealed class VvoRouteChange
 {
@@ -156,7 +151,6 @@ public sealed class VvoRouteChange
 	public IReadOnlyList<VvoValidityPeriod> ValidityPeriods { get; init; } = [];
 }
 
-
 public sealed class VvoValidityPeriod
 {
 	[JsonPropertyName("Begin")]
@@ -165,7 +159,6 @@ public sealed class VvoValidityPeriod
 	[JsonPropertyName("End")]
 	public DateTimeOffset? End { get; init; }
 }
-
 
 public sealed class VvoBanner
 {
@@ -185,7 +178,6 @@ public sealed class VvoBanner
 	public bool TripRequestInclude { get; init; }
 }
 
-
 public sealed class VvoChangedLine
 {
 	[JsonPropertyName("Id")]
@@ -204,7 +196,6 @@ public sealed class VvoChangedLine
 	public IReadOnlyList<VvoDiva> Divas { get; init; } = [];
 }
 
-
 public sealed class VvoChangedLinesResponse
 {
 	[JsonPropertyName("Status")]
@@ -214,7 +205,6 @@ public sealed class VvoChangedLinesResponse
 	public IReadOnlyList<VvoChangedLine> Lines { get; init; } = [];
 }
 
-
 public sealed class VvoStopLinesResponse
 {
 	[JsonPropertyName("Status")]
@@ -223,7 +213,6 @@ public sealed class VvoStopLinesResponse
 	[JsonPropertyName("Lines")]
 	public IReadOnlyList<VvoStopLine> Lines { get; init; } = [];
 }
-
 
 public sealed class VvoStopLine
 {
@@ -243,7 +232,6 @@ public sealed class VvoStopLine
 	public VvoDiva? Diva { get; init; }
 }
 
-
 public sealed class VvoStopLineDirection
 {
 	[JsonPropertyName("Name")]
@@ -252,7 +240,6 @@ public sealed class VvoStopLineDirection
 	[JsonPropertyName("TimeTables")]
 	public IReadOnlyList<VvoTimeTable> TimeTables { get; init; } = [];
 }
-
 
 public sealed class VvoTimeTable
 {
@@ -263,7 +250,6 @@ public sealed class VvoTimeTable
 	public string? Name { get; init; }
 }
 
-
 public sealed class VvoMapPinsResponse
 {
 	[JsonPropertyName("Status")]
@@ -273,7 +259,6 @@ public sealed class VvoMapPinsResponse
 	[JsonPropertyName("Pins")]
 	public IReadOnlyList<string> Pins { get; init; } = [];
 }
-
 
 public sealed class VvoMapPolygonsResponse
 {

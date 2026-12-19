@@ -27,8 +27,7 @@ public static class JourneyBlockText
 			JourneyBlockKind.RideCancelled => strings.Cancelled,
 			JourneyBlockKind.BoardingNotServed or JourneyBlockKind.AlightingNotServed =>
 				string.Format(culture, strings.BlockNotServed, stop),
-			JourneyBlockKind.ConnectionBroken =>
-				string.Format(culture, strings.BlockConnection, stop),
+			JourneyBlockKind.ConnectionBroken => string.Format(culture, strings.BlockConnection, stop),
 			_ => string.Empty
 		};
 	}
@@ -38,9 +37,7 @@ public static class JourneyBlockText
 	{
 		string reason = Reason(block, strings);
 
-		return block is null
-			? string.Empty
-			: reason.Length > 0
+		return block is null ? string.Empty : reason.Length > 0
 				? $"{strings.NotPossible} · {reason}"
 				: strings.NotPossible;
 	}

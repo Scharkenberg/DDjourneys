@@ -89,9 +89,7 @@ public class LineIndexTests
 		index.Remember("p", Line("1"), Stop("Postplatz"));
 		index.Remember("p", Line("66"), Stop("Postplatz"));
 
-		Assert.Equal(
-			["1", "11", "111"],
-			[.. index.Search("p", "1").Select(line => line.Name)]);
+		Assert.Equal(["1", "11", "111"], [.. index.Search("p", "1").Select(line => line.Name)]);
 		Assert.Empty(index.Search("p", "9"));
 	}
 

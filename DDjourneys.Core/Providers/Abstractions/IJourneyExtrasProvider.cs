@@ -16,9 +16,7 @@ public interface IJourneyExtrasProvider
 		CancellationToken cancellationToken = default);
 
 	/// <summary>Address of a printable (PDF) version of the journey, or null when there is none.</summary>
-	Uri? GetJourneyDocumentUri(
-		JourneyQuery query,
-		Journey journey);
+	Uri? GetJourneyDocumentUri(JourneyQuery query, Journey journey);
 
 	/// <summary>Downloads the printable version; null when the provider could not deliver it.</summary>
 	Task<JourneyDocument?> GetJourneyDocumentAsync(

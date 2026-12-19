@@ -14,8 +14,7 @@ namespace DDjourneys.Core.Providers.OpenData;
 /// </summary>
 public sealed class DresdenOpenDataProvider : IOpenDataProvider
 {
-	private const string Base =
-		InterfaceSchemas.OpenDataUrl;
+	private const string Base = InterfaceSchemas.OpenDataUrl;
 
 	private const string AccessibilityLayer = "L1233";
 
@@ -23,8 +22,7 @@ public sealed class DresdenOpenDataProvider : IOpenDataProvider
 
 	private readonly ApiClient _apiClient;
 
-	public DresdenOpenDataProvider(
-		ApiClient apiClient)
+	public DresdenOpenDataProvider(ApiClient apiClient)
 	{
 		ArgumentNullException.ThrowIfNull(apiClient);
 
@@ -39,24 +37,16 @@ public sealed class DresdenOpenDataProvider : IOpenDataProvider
 	{
 		ArgumentNullException.ThrowIfNull(stop);
 
-		if (stop.Latitude is not { } latitude
-			|| stop.Longitude is not { } longitude)
+		if (stop.Latitude is not { } latitude || stop.Longitude is not { } longitude)
 		{
 			return [];
 		}
 
 		IReadOnlyList<Feature> features =
-			await QueryAsync(
-				AccessibilityLayer,
-				latitude,
-				longitude,
-				150,
-				timeout,
-				cancellationToken)
+			await QueryAsync(AccessibilityLayer, latitude, longitude, 150, timeout, cancellationToken)
 				.ConfigureAwait(false);
 
-		List<StopAccessibility> all =
-			[.. features.Select(ToAccessibility)];
+		List<StopAccessibility> all = [.. features.Select(ToAccessibility)];
 
 		// The box also catches neighbouring stops: keep the ones with the stop's own name when there are any.
 		string wanted = Normalize(stop.Name);
@@ -81,18 +71,11 @@ public sealed class DresdenOpenDataProvider : IOpenDataProvider
 		CancellationToken cancellationToken = default)
 	{
 		IReadOnlyList<Feature> features =
-			await QueryAsync(
-				ServicePointLayer,
-				latitude,
-				longitude,
-				radiusMeters,
-				timeout,
-				cancellationToken)
+			await QueryAsync(ServicePointLayer, latitude, longitude, radiusMeters, timeout, cancellationToken)
 				.ConfigureAwait(false);
 
 		return
-			[.. features
-				.Where(feature => feature.Latitude is not null && feature.Longitude is not null)
+			[.. features.Where(feature => feature.Latitude is not null && feature.Longitude is not null)
 				.Select(
 					feature =>
 					{
@@ -118,10 +101,8 @@ public sealed class DresdenOpenDataProvider : IOpenDataProvider
 										feature.Latitude!.Value,
 										feature.Longitude!.Value))
 						};
-					})
-				.Where(point => point.DistanceMeters <= radiusMeters * 1.25)
-				.OrderBy(point => point.DistanceMeters)
-				.Take(25)];
+					}).Where(point => point.DistanceMeters <= radiusMeters * 1.25)
+				.OrderBy(point => point.DistanceMeters).Take(25)];
 	}
 
 	private static StopAccessibility ToAccessibility(Feature feature) =>
@@ -139,9 +120,7 @@ public sealed class DresdenOpenDataProvider : IOpenDataProvider
 			Longitude = feature.Longitude
 		};
 
-	private static string? FirstText(
-		IReadOnlyDictionary<string, string> properties,
-		params string[] names)
+	private static string? FirstText(IReadOnlyDictionary<string, string> properties, params string[] names)
 	{
 		foreach (string name in names)
 		{
@@ -159,10 +138,7 @@ public sealed class DresdenOpenDataProvider : IOpenDataProvider
 	}
 
 	private static string Normalize(string text) =>
-		string.Concat(
-			text
-				.Where(char.IsLetterOrDigit)
-				.Select(char.ToLowerInvariant));
+		string.Concat(text.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant));
 
 	/// <summary>Features inside a box of <paramref name="radiusMeters"/> around a position.</summary>
 	private async Task<IReadOnlyList<Feature>> QueryAsync(
@@ -181,10 +157,7 @@ public sealed class DresdenOpenDataProvider : IOpenDataProvider
 				CultureInfo.InvariantCulture,
 				$"{Base}/{layer}/items?limit=200&bbox={longitude - dLongitude:F6},{latitude - dLatitude:F6},{longitude + dLongitude:F6},{latitude + dLatitude:F6}");
 
-		string json =
-			await _apiClient
-				.GetAsync(uri, timeout, cancellationToken)
-				.ConfigureAwait(false);
+		string json = await _apiClient.GetAsync(uri, timeout, cancellationToken).ConfigureAwait(false);
 
 		return ParseFeatures(json);
 	}
@@ -237,11 +210,7 @@ public sealed class DresdenOpenDataProvider : IOpenDataProvider
 						? FirstPosition(coordinates)
 						: null;
 
-				found.Add(
-					new Feature(
-						properties,
-						point?.Latitude,
-						point?.Longitude));
+				found.Add(new Feature(properties, point?.Latitude, point?.Longitude));
 			}
 		}
 		catch (JsonException)

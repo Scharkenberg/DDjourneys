@@ -401,9 +401,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 					return;
 				}
 
-				if (AppVisibility.IsShown
-					&& !IsDisposed
-					&& (_courses.Count > 0 || NeedsClock()))
+				if (AppVisibility.IsShown && !IsDisposed && (_courses.Count > 0 || NeedsClock()))
 				{
 					Rebuild(keepRows: true);
 				}
@@ -414,8 +412,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		}
 	}
 
-	protected override void OnDisposing() =>
-		StopObserving();
+	protected override void OnDisposing() => StopObserving();
 
 	public void StopObserving()
 	{
@@ -436,10 +433,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			{
 				// The first pass always asks (the page just opened). After that, with nothing followed there is nothing to
 				// fetch (a new follow brings its own data and raises WatchedChanged); after a failure the page keeps retrying.
-				if (first
-					|| (AppVisibility.IsShown
-						&& (_tracker.Watched.Count > 0
-							|| ErrorText is not null)))
+				if (first || (AppVisibility.IsShown && (_tracker.Watched.Count > 0 || ErrorText is not null)))
 				{
 					await RefreshCoreAsync(poll: !first, cancellationToken);
 				}
@@ -678,14 +672,12 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		IReadOnlyList<DayOfWeek>? picked = journey.Options.Weekdays;
 
 		return
-		[
-			.. WatchOptions.RepeatChoices(ProviderTime.Local(departure).DayOfWeek)
+		[.. WatchOptions.RepeatChoices(ProviderTime.Local(departure).DayOfWeek)
 				.Select(day => new RepeatDay(
 					culture.DateTimeFormat.GetAbbreviatedDayName(day),
 					culture.DateTimeFormat.GetDayName(day),
 					picked?.Contains(day) == true,
-					new AsyncCommand(() => ToggleRepeatAsync(journey, day), null, ShowError)))
-		];
+					new AsyncCommand(() => ToggleRepeatAsync(journey, day), null, ShowError)))];
 	}
 
 	private void ToggleCourse(WatchedJourney journey)
@@ -698,8 +690,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		Rebuild();
 	}
 
-	private Task SelectLiveAsync(string? planId) =>
-		_tracker.SetPreferredLivePlanAsync(planId);
+	private Task SelectLiveAsync(string? planId) => _tracker.SetPreferredLivePlanAsync(planId);
 
 	private void ToggleExpanded(WatchedJourney journey)
 	{
@@ -824,9 +815,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 	{
 		string[] lines = [.. journey.Lines.Where(item => !string.IsNullOrWhiteSpace(item))];
 
-		bool marks =
-			journey.EnsuredChanges is { } ensured
-			&& ensured.Count == lines.Length - 1;
+		bool marks = journey.EnsuredChanges is { } ensured && ensured.Count == lines.Length - 1;
 
 		bool underWay = journey.Phase == TrackingPhase.InProgress;
 		bool found = false;
@@ -868,8 +857,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		DateTimeOffset limit = DateTimeOffset.UtcNow - TimeSpan.FromMinutes(3);
 
 		// Rides that are over have no vehicle to look for; when all are, show them anyway.
-		List<FollowedRide> pending =
-			[.. rides.Where(ride => ride.Arrival is null || ride.Arrival > limit)];
+		List<FollowedRide> pending = [.. rides.Where(ride => ride.Arrival is null || ride.Arrival > limit)];
 
 		List<TrackTarget> targets = [];
 
@@ -962,10 +950,8 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 				// The departure time is in the subtitle already: nothing new to say about a journey that has not started.
 				WatchStatus.Planned when journey.Phase == TrackingPhase.Planned && journey.Departure is not null =>
 					string.Empty,
-
 				WatchStatus.Recent when journey.Phase == TrackingPhase.Arrived =>
 					string.Format(culture, strings.ArrivedAt, Format.TimeOrDash(journey.Arrival)),
-
 				_ => PhaseText(journey.Phase, strings)
 			};
 
@@ -1103,8 +1089,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 					Subtitle = strings.LiveAutomaticHint,
 					IsSelected = preferred is null,
 					SelectCommand = new AsyncCommand(() => SelectLiveAsync(null), null, ShowError)
-				}
-			];
+				}];
 
 		foreach (WatchedJourney journey in candidates)
 		{

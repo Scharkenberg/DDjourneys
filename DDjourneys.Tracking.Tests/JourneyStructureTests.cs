@@ -131,10 +131,7 @@ public sealed class JourneyStructureTests
 	[Fact]
 	public void Vvo_path_without_map_data_is_empty()
 	{
-		Assert.Empty(
-			VvoPathMapper.MapPath(
-				new VvoRoute(),
-				new VvoPartialRoute { MapDataIndex = 3 }));
+		Assert.Empty(VvoPathMapper.MapPath(new VvoRoute(), new VvoPartialRoute { MapDataIndex = 3 }));
 	}
 
 	// ----- Schutzengel sub-mappers -----
@@ -174,8 +171,7 @@ public sealed class JourneyStructureTests
 
 	// ----- Helpers -----
 
-	private static VvoPartialRoute Route(string type) =>
-		new() { Mot = new VvoMot { Type = type } };
+	private static VvoPartialRoute Route(string type) => new() { Mot = new VvoMot { Type = type } };
 
 	private static Journey Build(params JourneyLeg[] legs) => Build(legs, "vvo");
 

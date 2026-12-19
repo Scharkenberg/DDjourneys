@@ -5,11 +5,7 @@ namespace DDjourneys.Localization;
 
 public sealed partial class LocalizationPack : INotifyPropertyChanged
 {
-
-	public LocalizationPack(
-		string code,
-		string displayName,
-		IUiStrings strings)
+	public LocalizationPack(string code, string displayName, IUiStrings strings)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(code);
 		ArgumentException.ThrowIfNullOrWhiteSpace(displayName);

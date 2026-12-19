@@ -14,8 +14,7 @@ public partial class AppearancePage : ContentPage
 		BindingContext = vm;
 	}
 
-	protected override void OnNavigatedFrom(
-		NavigatedFromEventArgs args)
+	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
 	{
 		base.OnNavigatedFrom(args);
 

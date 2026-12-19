@@ -121,7 +121,6 @@ public sealed class DeparturesStrings
 	public required string CachedBoardUpdating { get; init; }
 }
 
-
 public sealed class DisruptionsStrings
 {
 	public required string Title { get; init; }
@@ -140,7 +139,6 @@ public sealed class DisruptionsStrings
 	public required string Refresh { get; init; }
 	public required string Details { get; init; }
 }
-
 
 public sealed class PlaceSearchStrings
 {
@@ -844,7 +842,6 @@ public sealed class ExtrasStrings
 	public required string ShareStopCopied { get; init; }
 }
 // </extras>
-
 
 /// <summary>Home screen widgets: the texts on the widget and in its settings.</summary>
 public sealed class WidgetStrings

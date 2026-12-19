@@ -28,9 +28,7 @@ internal static class AndroidWidgetLocation
 			return known;
 		}
 
-		return app is { } fix && now - fix.At <= MaxAppAge
-			? fix
-			: null;
+		return app is { } fix && now - fix.At <= MaxAppAge ? fix : null;
 	}
 
 	/// <summary>True when the app may read the device position at all (foreground permission).</summary>

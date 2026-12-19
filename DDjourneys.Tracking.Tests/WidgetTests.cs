@@ -166,8 +166,7 @@ public sealed class WidgetTests
 					new WidgetRow { Kind = WidgetRowKind.Header, Main = "Current stop" },
 					new WidgetRow { Main = "just left", At = now.AddSeconds(-30) },
 					new WidgetRow { Main = "later", At = now.AddMinutes(12) },
-					new WidgetRow { Main = "no time" }
-				]
+					new WidgetRow { Main = "no time" }]
 			};
 
 		Assert.Equal(["Current stop", "just left", "later", "no time"], snapshot.Upcoming(now).Select(row => row.Main));
@@ -180,8 +179,7 @@ public sealed class WidgetTests
 			new ProviderRegistry(
 				[
 					new ProviderInfo("a", "A", "A", "X", "X", ProviderCapabilities.Journeys),
-					new ProviderInfo("b", "B", "B", "X", "X", ProviderCapabilities.Journeys)
-				],
+					new ProviderInfo("b", "B", "B", "X", "X", ProviderCapabilities.Journeys)],
 				() => "a");
 
 		Assert.Equal("a", registry.SelectedId);

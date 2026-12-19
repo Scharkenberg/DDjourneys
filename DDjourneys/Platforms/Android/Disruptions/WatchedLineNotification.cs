@@ -59,13 +59,10 @@ internal static class WatchedLineNotification
 			builder
 				.SetSmallIcon(ResourceId(StatusIconName, global::Android.Resource.Drawable.IcMenuDirections))!
 				.SetContentTitle(LocalizationService.Current.CurrentStrings.WatchedLines.NotifTitle)!
-				.SetContentText(text)!
-				.SetStyle(new Notification.BigTextStyle().BigText(text))!
-				.SetAutoCancel(true)!
-				.SetShowWhen(true)!
+				.SetContentText(text)!.SetStyle(new Notification.BigTextStyle().BigText(text))!
+				.SetAutoCancel(true)!.SetShowWhen(true)!
 				.SetWhen(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())!
-				.SetVisibility(NotificationVisibility.Public)!
-				.SetCategory(Notification.CategoryEvent);
+				.SetVisibility(NotificationVisibility.Public)!.SetCategory(Notification.CategoryEvent);
 
 			if (OpenDisruptionsIntent(context) is { } open)
 			{
@@ -85,8 +82,7 @@ internal static class WatchedLineNotification
 	{
 		Context context = Context;
 
-		int id =
-			context.Resources?.GetIdentifier(name, "drawable", context.PackageName) ?? 0;
+		int id = context.Resources?.GetIdentifier(name, "drawable", context.PackageName) ?? 0;
 
 		return id != 0 ? id : fallback;
 	}

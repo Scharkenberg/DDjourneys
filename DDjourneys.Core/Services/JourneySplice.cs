@@ -7,9 +7,7 @@ namespace DDjourneys.Core.Services;
 /// null means "outside the run" (the walk before the first leg, the walk after the last one, or the joint to a
 /// neighbouring run).
 /// </summary>
-public sealed record JourneySegment(
-	IReadOnlyList<JourneyLeg> Legs,
-	IReadOnlyList<JourneyTransfer> Transfers)
+public sealed record JourneySegment(IReadOnlyList<JourneyLeg> Legs, IReadOnlyList<JourneyTransfer> Transfers)
 {
 	public static JourneySegment Empty { get; } = new([], []);
 
@@ -109,15 +107,10 @@ public static class JourneySplice
 
 			foreach (JourneyTransfer transfer in segment.Transfers)
 			{
-				int? previous =
-					transfer.PreviousLegIndex is { } p
-						? p + offset
-						: first ? null : offset - 1;
+				int? previous = transfer.PreviousLegIndex is { } p ? p + offset : first ? null : offset - 1;
 
 				int? next =
-					transfer.NextLegIndex is { } n
-						? n + offset
-						: last ? null : offset + segment.Legs.Count;
+					transfer.NextLegIndex is { } n ? n + offset : last ? null : offset + segment.Legs.Count;
 
 				transfers.Add(Reindex(transfer, previous, next));
 			}

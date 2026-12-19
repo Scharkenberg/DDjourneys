@@ -18,8 +18,7 @@ public partial class RunPage : PanePage
 		Motion.EnterPage(this);
 	}
 
-	protected override void OnNavigatedFrom(
-		NavigatedFromEventArgs args)
+	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
 	{
 		base.OnNavigatedFrom(args);
 

@@ -19,29 +19,18 @@ public sealed class OnDemandTests
 	[InlineData("Tram", TransitMode.Tram)]
 	[InlineData("Train", TransitMode.RegionalTrain)]
 	[InlineData("Footpath", TransitMode.Walk)]
-	public void On_demand_runs_are_marked_by_their_mot_type(
-		string type,
-		TransitMode expected)
+	public void On_demand_runs_are_marked_by_their_mot_type(string type, TransitMode expected)
 	{
-		Assert.Equal(
-			expected,
-			VvoModeMapper.MapMode(
-				new VvoMot { Type = type, Name = "alita 76" }));
+		Assert.Equal(expected, VvoModeMapper.MapMode(new VvoMot { Type = type, Name = "alita 76" }));
 	}
 
 	[Fact]
 	public void A_taxi_said_by_the_line_name_alone_stays_a_taxi()
 	{
-		Assert.Equal(
-			TransitMode.Taxi,
-			VvoModeMapper.MapMode(
-				new VvoMot { Name = "Taxi" }));
+		Assert.Equal(TransitMode.Taxi, VvoModeMapper.MapMode(new VvoMot { Name = "Taxi" }));
 
 		// A type of its own wins over the name: a PlusBus named "Taxi" is a bus.
-		Assert.Equal(
-			TransitMode.Bus,
-			VvoModeMapper.MapMode(
-				new VvoMot { Type = "PlusBus", Name = "Taxi" }));
+		Assert.Equal(TransitMode.Bus, VvoModeMapper.MapMode(new VvoMot { Type = "PlusBus", Name = "Taxi" }));
 	}
 
 	[Fact]
@@ -62,7 +51,6 @@ public sealed class OnDemandTests
 				{
 					PartialRouteId = 3,
 					Duration = 12,
-
 					Mot =
 						new VvoMot
 						{
@@ -70,9 +58,7 @@ public sealed class OnDemandTests
 							Name = "alita 76",
 							Direction = "Wilder Mann"
 						},
-
 					BookingLink = "0351 8526555",
-
 					RegularStops =
 					[
 						new VvoStop
@@ -86,7 +72,6 @@ public sealed class OnDemandTests
 							Latitude = 4500000,
 							Longitude = 5650000
 						},
-
 						new VvoStop
 						{
 							DataId = "z",
@@ -97,8 +82,7 @@ public sealed class OnDemandTests
 							DepartureTime = start.AddMinutes(12),
 							Latitude = 4500100,
 							Longitude = 5650100
-						}
-					]
+						}]
 				},
 				previousDestination: null,
 				nextOrigin: null,
@@ -129,15 +113,9 @@ public sealed class OnDemandTests
 			OnDemandBooking.LinkOf("https://alita.example/booking").ToString());
 
 		// A phone number becomes a tel: link, written the way the data writes it.
-		Assert.Equal(
-			"tel:03518526555",
-			OnDemandBooking.LinkOf("0351 8526555").ToString());
-		Assert.Equal(
-			"tel:+493518526555",
-			OnDemandBooking.LinkOf("+49 351 8526555").ToString());
-		Assert.Equal(
-			"tel:+493518526555",
-			OnDemandBooking.LinkOf("tel:+493518526555").ToString());
+		Assert.Equal("tel:03518526555", OnDemandBooking.LinkOf("0351 8526555").ToString());
+		Assert.Equal("tel:+493518526555", OnDemandBooking.LinkOf("+49 351 8526555").ToString());
+		Assert.Equal("tel:+493518526555", OnDemandBooking.LinkOf("tel:+493518526555").ToString());
 
 		// Everything else - nothing, a text that is no number, an address - is the authority's page.
 		Assert.Equal(

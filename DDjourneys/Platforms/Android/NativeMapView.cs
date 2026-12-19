@@ -45,8 +45,7 @@ internal sealed class NativeMapView : Microsoft.Maui.Controls.View
 		_pending.Clear();
 	}
 
-	internal void Raise(string message) =>
-		MessageReceived?.Invoke(this, message);
+	internal void Raise(string message) => MessageReceived?.Invoke(this, message);
 }
 
 /// <summary>Creates the native map for <see cref="NativeMapView"/> and releases it the moment the view goes.</summary>
@@ -55,8 +54,7 @@ internal sealed class NativeMapHandler() : ViewHandler<NativeMapView, DdNativeMa
 	public static readonly IPropertyMapper<NativeMapView, NativeMapHandler> Mapper =
 		new PropertyMapper<NativeMapView, NativeMapHandler>(ViewMapper);
 
-	protected override DdNativeMap CreatePlatformView() =>
-		new(Context, new Listener(this));
+	protected override DdNativeMap CreatePlatformView() => new(Context, new Listener(this));
 
 	protected override void ConnectHandler(DdNativeMap platformView)
 	{
@@ -77,7 +75,6 @@ internal sealed class NativeMapHandler() : ViewHandler<NativeMapView, DdNativeMa
 
 	private sealed class Listener(NativeMapHandler handler) : Java.Lang.Object, IDdMapListener
 	{
-		public void OnMessage(string? message) =>
-			handler.VirtualView?.Raise(message ?? string.Empty);
+		public void OnMessage(string? message) => handler.VirtualView?.Raise(message ?? string.Empty);
 	}
 }

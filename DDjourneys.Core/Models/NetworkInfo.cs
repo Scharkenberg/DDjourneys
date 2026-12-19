@@ -12,14 +12,12 @@ public sealed class DisruptionLine
 	public string? Operator { get; init; }
 }
 
-
 public sealed class DisruptionPeriod
 {
 	public DateTimeOffset? Begin { get; init; }
 
 	public DateTimeOffset? End { get; init; }
 }
-
 
 /// <summary>A route change: construction, detour, closure, disruption.</summary>
 public sealed class Disruption
@@ -54,7 +52,6 @@ public sealed class Disruption
 				&& (period.End is null || period.End >= moment));
 }
 
-
 /// <summary>A general notice of the network (not tied to a line).</summary>
 public sealed class NetworkBanner
 {
@@ -67,7 +64,6 @@ public sealed class NetworkBanner
 	public DateTimeOffset? Modified { get; init; }
 }
 
-
 public sealed class DisruptionReport
 {
 	public static DisruptionReport Empty { get; } = new();
@@ -77,7 +73,6 @@ public sealed class DisruptionReport
 	public IReadOnlyList<NetworkBanner> Banners { get; init; } = [];
 }
 
-
 public sealed class StopLineDirection
 {
 	public required string Name { get; init; }
@@ -85,7 +80,6 @@ public sealed class StopLineDirection
 	/// <summary>Names of the timetables (e.g. holiday schedules).</summary>
 	public IReadOnlyList<string> Timetables { get; init; } = [];
 }
-
 
 /// <summary>A line that serves a stop.</summary>
 public sealed class StopLine
@@ -100,7 +94,6 @@ public sealed class StopLine
 	public IReadOnlyList<string> RouteChangeIds { get; init; } = [];
 }
 
-
 /// <summary>A stop near a position.</summary>
 public sealed class NearbyStop
 {
@@ -108,7 +101,6 @@ public sealed class NearbyStop
 
 	public int DistanceMeters { get; init; }
 }
-
 
 /// <summary>A tariff zone (fare area) of the network.</summary>
 /// <summary>
@@ -132,12 +124,8 @@ public sealed class TariffZone
 	/// <summary>Display colour as "#RRGGBB", when the provider names one.</summary>
 	public string? Color { get; init; }
 
-	public override string ToString() =>
-		string.IsNullOrWhiteSpace(Name)
-			? Number
-			: $"{Number} · {Name}";
+	public override string ToString() => string.IsNullOrWhiteSpace(Name) ? Number : $"{Number} · {Name}";
 }
-
 
 /// <summary>Great-circle distance, for ranking and showing "how far".</summary>
 public static class GeoMath
@@ -154,8 +142,7 @@ public static class GeoMath
 		double dLon = ToRadians(longitude2 - longitude1);
 
 		double a =
-			(Math.Sin(dLat / 2) * Math.Sin(dLat / 2))
-			+ (Math.Cos(ToRadians(latitude1))
+			(Math.Sin(dLat / 2) * Math.Sin(dLat / 2)) + (Math.Cos(ToRadians(latitude1))
 				* Math.Cos(ToRadians(latitude2))
 				* Math.Sin(dLon / 2)
 				* Math.Sin(dLon / 2));
@@ -163,6 +150,5 @@ public static class GeoMath
 		return EarthRadiusMeters * 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
 	}
 
-	private static double ToRadians(double degrees) =>
-		degrees * Math.PI / 180;
+	private static double ToRadians(double degrees) => degrees * Math.PI / 180;
 }

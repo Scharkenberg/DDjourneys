@@ -38,13 +38,11 @@ public static class OperatingDaysText
 		ArgumentNullException.ThrowIfNull(days);
 		ArgumentNullException.ThrowIfNull(culture);
 
-		static int Index(DayOfWeek day) =>
-			day == DayOfWeek.Sunday ? 7 : (int)day;
+		static int Index(DayOfWeek day) => day == DayOfWeek.Sunday ? 7 : (int)day;
 
 		int[] ordered = [.. days.Select(Index).Distinct().Order()];
 
-		string Name(int index) =>
-			culture.DateTimeFormat.AbbreviatedDayNames[index % 7].TrimEnd('.');
+		string Name(int index) => culture.DateTimeFormat.AbbreviatedDayNames[index % 7].TrimEnd('.');
 
 		List<string> parts = [];
 

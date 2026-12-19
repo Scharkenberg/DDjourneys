@@ -94,16 +94,11 @@ public sealed partial class ChipLook : System.ComponentModel.INotifyPropertyChan
 	/// <summary>A fresh shape per binding (shapes must not be shared between views).</summary>
 	public IShape Shape => new RoundRectangle { CornerRadius = Corners };
 
-	public DoubleCollection Dashes =>
-		Dashed
-			? [3, 2]
-			: [];
+	public DoubleCollection Dashes => Dashed ? [3, 2] : [];
 
 	internal static Color ThemeColor(string key, Color fallback) =>
 		Application.Current?.Resources.TryGetValue(key, out object? value) == true
-		&& value is Color color
-			? color
-			: fallback;
+		&& value is Color color ? color : fallback;
 }
 
 /// <summary>
@@ -136,26 +131,13 @@ public static class ModeChips
 
 		return mode switch
 		{
-			TransitMode.Tram =>
-				Solid(fill, Pill),
-
-			TransitMode.Bus =>
-				Solid(fill, Square),
-
-			TransitMode.SuburbanRail =>
-				Solid(fill, Leaf),
-
-			TransitMode.Ferry =>
-				Solid(fill, LeafMirrored),
-
-			TransitMode.CableCar =>
-				Solid(fill, Pill, 2),
-
-			TransitMode.Walk =>
-				WalkLook,
-
-			TransitMode.Bike =>
-				BikeLook,
+			TransitMode.Tram => Solid(fill, Pill),
+			TransitMode.Bus => Solid(fill, Square),
+			TransitMode.SuburbanRail => Solid(fill, Leaf),
+			TransitMode.Ferry => Solid(fill, LeafMirrored),
+			TransitMode.CableCar => Solid(fill, Pill, 2),
+			TransitMode.Walk => WalkLook,
+			TransitMode.Bike => BikeLook,
 
 			// Trains and everything else
 			_ =>

@@ -69,10 +69,7 @@ public sealed class ContractReply
 				: [new KeyValuePair<string, string>("parameter", failure.Parameter)]);
 	}
 
-	public static ContractReply Failure(
-		ContractRequest request,
-		ContractErrorCode code,
-		string message)
+	public static ContractReply Failure(ContractRequest request, ContractErrorCode code, string message)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
@@ -136,8 +133,7 @@ public sealed class ContractReply
 		}
 
 		var kept =
-			Pairs()
-				.Where(pair => !droppable.Contains(pair.Key, StringComparer.Ordinal))
+			Pairs().Where(pair => !droppable.Contains(pair.Key, StringComparer.Ordinal))
 				.Append(new("truncated", "1"));
 
 		return new Uri(Append(target.OriginalString, kept), UriKind.Absolute);
@@ -156,10 +152,7 @@ public sealed class ContractReply
 		}
 
 		var builder = new StringBuilder(uri);
-		char separator =
-			uri.Contains('?')
-				? (uri[^1] is '?' or '&' ? '\0' : '&')
-				: '?';
+		char separator = uri.Contains('?') ? (uri[^1] is '?' or '&' ? '\0' : '&') : '?';
 
 		foreach ((string key, string value) in pairs)
 		{
@@ -190,6 +183,5 @@ public static class ContractCapabilities
 			new("commands", string.Join(',', Enum.GetValues<ContractCommand>().Select(command => command.Name()))),
 			new("android.action", ContractVersion.AndroidAction),
 			new("keywords", string.Join(',', ContractKeywords.Here, ContractKeywords.Home, ContractKeywords.Start)),
-			new("android.intents", "view:ddjourneys,view:geo")
-		];
+			new("android.intents", "view:ddjourneys,view:geo")];
 }

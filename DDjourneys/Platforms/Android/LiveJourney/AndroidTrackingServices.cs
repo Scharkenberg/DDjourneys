@@ -10,11 +10,9 @@ internal sealed class AndroidLiveJourneySurface : ILiveJourneySurface
 {
 	public bool IsSupported => true;
 
-	public void Show(LiveJourneyContent content) =>
-		LiveJourneyNotification.Show(content);
+	public void Show(LiveJourneyContent content) => LiveJourneyNotification.Show(content);
 
-	public void Dismiss() =>
-		LiveJourneyNotification.Dismiss();
+	public void Dismiss() => LiveJourneyNotification.Dismiss();
 
 	public void ShowAlert(JourneyAlert alert)
 	{
@@ -23,18 +21,15 @@ internal sealed class AndroidLiveJourneySurface : ILiveJourneySurface
 		LiveJourneyNotification.ShowAlert(alert.PlanId, alert.Kind, alert.Title, alert.Text, alert.Gentle);
 	}
 
-	public void ClearAlerts(string planId) =>
-		LiveJourneyNotification.ClearAlerts(planId);
+	public void ClearAlerts(string planId) => LiveJourneyNotification.ClearAlerts(planId);
 }
 
 /// <summary>A data-sync foreground service keeps polling alive with the screen off.</summary>
 internal sealed class AndroidTrackingRuntime : ITrackingRuntime
 {
-	public bool TryKeepAlive() =>
-		JourneyTrackingForegroundService.TryStart();
+	public bool TryKeepAlive() => JourneyTrackingForegroundService.TryStart();
 
-	public void Release() =>
-		JourneyTrackingForegroundService.Stop();
+	public void Release() => JourneyTrackingForegroundService.Stop();
 }
 
 /// <summary>POST_NOTIFICATIONS (Android 13+) and the user's per-app notification switch.</summary>

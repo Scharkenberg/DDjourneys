@@ -13,19 +13,15 @@ public sealed class LocationService
 	private readonly IEnumerable<ILocationProvider> _providers;
 	private readonly ProviderRegistry? _registry;
 
-
 	/// <param name="providers">All registered location providers.</param>
 	/// <param name="registry">When given, the provider the user selected answers.</param>
-	public LocationService(
-		IEnumerable<ILocationProvider> providers,
-		ProviderRegistry? registry = null)
+	public LocationService(IEnumerable<ILocationProvider> providers, ProviderRegistry? registry = null)
 	{
 		ArgumentNullException.ThrowIfNull(providers);
 
 		_providers = providers;
 		_registry = registry;
 	}
-
 
 	/// <summary>
 	/// Searches for locations matching user input.
@@ -37,19 +33,12 @@ public sealed class LocationService
 	CancellationToken cancellationToken = default)
 	{
 		ILocationProvider? provider =
-			_registry is null
-				? _providers.FirstOrDefault()
-				: _providers.FirstOrDefault(_registry.IsSelected);
+			_registry is null ? _providers.FirstOrDefault() : _providers.FirstOrDefault(_registry.IsSelected);
 
 		return provider is null
 			? Task.FromResult<IReadOnlyList<Location>>([])
-			: provider.SearchAsync(
-				query,
-				kinds,
-				timeout,
-				cancellationToken);
+			: provider.SearchAsync(query, kinds, timeout, cancellationToken);
 	}
-
 
 	/// <summary>
 	/// Finds the stops around a position (e.g. the device's), nearest first. Routing needs a stop, so a
@@ -62,19 +51,12 @@ public sealed class LocationService
 		CancellationToken cancellationToken = default)
 	{
 		ILocationProvider? provider =
-			_registry is null
-				? _providers.FirstOrDefault()
-				: _providers.FirstOrDefault(_registry.IsSelected);
+			_registry is null ? _providers.FirstOrDefault() : _providers.FirstOrDefault(_registry.IsSelected);
 
 		return provider is null
 			? Task.FromResult<IReadOnlyList<Location>>([])
-			: provider.SearchByCoordinatesAsync(
-				latitude,
-				longitude,
-				timeout,
-				cancellationToken);
+			: provider.SearchByCoordinatesAsync(latitude, longitude, timeout, cancellationToken);
 	}
-
 
 	/// <summary>The address at a position, or null (see <see cref="ILocationProvider.ResolveAddressAsync"/>).</summary>
 	public Task<Location?> ResolveAddressAsync(
@@ -84,16 +66,10 @@ public sealed class LocationService
 		CancellationToken cancellationToken = default)
 	{
 		ILocationProvider? provider =
-			_registry is null
-				? _providers.FirstOrDefault()
-				: _providers.FirstOrDefault(_registry.IsSelected);
+			_registry is null ? _providers.FirstOrDefault() : _providers.FirstOrDefault(_registry.IsSelected);
 
 		return provider is null
 			? Task.FromResult<Location?>(null)
-			: provider.ResolveAddressAsync(
-				latitude,
-				longitude,
-				timeout,
-				cancellationToken);
+			: provider.ResolveAddressAsync(latitude, longitude, timeout, cancellationToken);
 	}
 }

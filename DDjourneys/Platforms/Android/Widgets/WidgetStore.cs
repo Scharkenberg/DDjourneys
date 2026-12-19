@@ -13,29 +13,21 @@ internal static class WidgetStore
 {
 	private static readonly AndroidWidgetStore Store = new();
 
-	private static string Id(int id) =>
-		id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+	private static string Id(int id) => id.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-	public static WidgetConfig? LoadConfig(int id) =>
-		Store.LoadConfig(Id(id));
+	public static WidgetConfig? LoadConfig(int id) => Store.LoadConfig(Id(id));
 
-	public static void SaveConfig(int id, WidgetConfig config) =>
-		Store.SaveConfig(Id(id), config);
+	public static void SaveConfig(int id, WidgetConfig config) => Store.SaveConfig(Id(id), config);
 
-	public static WidgetSnapshot? LoadSnapshot(int id) =>
-		Store.LoadSnapshot(Id(id));
+	public static WidgetSnapshot? LoadSnapshot(int id) => Store.LoadSnapshot(Id(id));
 
-	public static void SaveSnapshot(int id, WidgetSnapshot snapshot) =>
-		Store.SaveSnapshot(Id(id), snapshot);
+	public static void SaveSnapshot(int id, WidgetSnapshot snapshot) => Store.SaveSnapshot(Id(id), snapshot);
 
 	/// <summary>When the snapshot was last fetched from the network (also after a failed attempt is not recorded).</summary>
-	public static DateTimeOffset? LastFetched(int id) =>
-		Store.LastFetched(Id(id));
+	public static DateTimeOffset? LastFetched(int id) => Store.LastFetched(Id(id));
 
 	/// <summary>Forgets the data (not the settings): after a change of settings the old rows are about something else.</summary>
-	public static void ClearSnapshot(int id) =>
-		Store.ClearSnapshot(Id(id));
+	public static void ClearSnapshot(int id) => Store.ClearSnapshot(Id(id));
 
-	public static void Remove(int id) =>
-		Store.Remove(Id(id));
+	public static void Remove(int id) => Store.Remove(Id(id));
 }

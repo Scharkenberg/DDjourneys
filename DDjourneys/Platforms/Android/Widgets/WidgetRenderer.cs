@@ -46,19 +46,11 @@ internal static class WidgetRenderer
 		Header(context, views, layout, snapshot, refreshing, strings);
 
 		List<WidgetRow> rows =
-			needsSetup || snapshot is null
-				? []
-				: Fit(snapshot.Upcoming(DateTimeOffset.UtcNow), layout.Rows);
+			needsSetup || snapshot is null ? [] : Fit(snapshot.Upcoming(DateTimeOffset.UtcNow), layout.Rows);
 
 		string message =
-			needsSetup
-				? strings.SetUp
-				: snapshot is null
-					? strings.Loading
-					: rows.Count == 0
-						? snapshot.Message.Length > 0
-							? snapshot.Message
-							: snapshot.IsStale
+			needsSetup ? strings.SetUp : snapshot is null ? strings.Loading : rows.Count == 0
+						? snapshot.Message.Length > 0 ? snapshot.Message : snapshot.IsStale
 								? strings.RefreshFailed
 								: string.Empty
 						: string.Empty;
@@ -101,9 +93,7 @@ internal static class WidgetRenderer
 	}
 
 	private static string Title(WidgetKind kind, WidgetSnapshot? snapshot, WidgetStrings strings) =>
-		snapshot is { Title.Length: > 0 }
-			? snapshot.Title
-			: kind switch
+		snapshot is { Title.Length: > 0 } ? snapshot.Title : kind switch
 			{
 				WidgetKind.Route => strings.NameRoute,
 				WidgetKind.Departures => strings.NameDepartures,
@@ -214,9 +204,7 @@ internal static class WidgetRenderer
 			time,
 			WidgetResources.ColorOf(
 				context,
-				header
-					? "widget_muted"
-					: row.DelayLevel switch
+				header ? "widget_muted" : row.DelayLevel switch
 					{
 						WidgetDelay.Cancelled => "widget_cancelled",
 						WidgetDelay.Late => "widget_late",

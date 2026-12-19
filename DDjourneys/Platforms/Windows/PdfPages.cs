@@ -77,8 +77,7 @@ public static partial class PdfPages
 			return Exact(png, pixelWidth, pixelHeight);
 		}
 
-		private static int Ask(int pixels) =>
-			Math.Max(1, (int)Math.Round(pixels / s_scale));
+		private static int Ask(int pixels) => Math.Max(1, (int)Math.Round(pixels / s_scale));
 
 		private async Task<byte[]> DrawAsync(
 			double left,

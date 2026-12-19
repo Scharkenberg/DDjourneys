@@ -21,8 +21,7 @@ public sealed class TriasVersioningTests
 		+ "<TripResult><ResultId>1</ResultId></TripResult>"
 		+ "</TripResponse></DeliveryPayload></ServiceDelivery></Trias>";
 
-	private static string VersionOf(string body) =>
-		XDocument.Parse(body).Root!.Attribute("version")!.Value;
+	private static string VersionOf(string body) => XDocument.Parse(body).Root!.Attribute("version")!.Value;
 
 	private static TriasClient ClientAccepting(string acceptedVersion, List<string> seen) =>
 		new(
@@ -70,10 +69,7 @@ public sealed class TriasVersioningTests
 		TriasClient client = ClientAccepting("1.2", seen);
 
 		XDocument response =
-			await client.SendAsync(
-				TriasRequestKind.Trip,
-				dialect => Trip(dialect),
-				CancellationToken.None);
+			await client.SendAsync(TriasRequestKind.Trip, dialect => Trip(dialect), CancellationToken.None);
 
 		Assert.Equal(["1.4", "1.3", "1.2"], seen);
 		Assert.Contains(response.Descendants(), element => element.Name.LocalName == "TripResult");
@@ -133,9 +129,7 @@ public sealed class TriasVersioningTests
 	public void Trip_parameters_follow_the_schema_sequence()
 	{
 		XElement parameters =
-			Trip(TriasDialect.Latest)
-				.Descendants()
-				.First(element => element.Name.LocalName == "Params");
+			Trip(TriasDialect.Latest).Descendants().First(element => element.Name.LocalName == "Params");
 
 		string[] names = [.. parameters.Elements().Select(element => element.Name.LocalName)];
 
@@ -154,11 +148,8 @@ public sealed class TriasVersioningTests
 	public void Older_versions_drop_the_newer_content_flags()
 	{
 		string[] names =
-			[.. Trip(new TriasDialect(2))
-				.Descendants()
-				.First(element => element.Name.LocalName == "Params")
-				.Elements()
-				.Select(element => element.Name.LocalName)];
+			[.. Trip(new TriasDialect(2)).Descendants().First(element => element.Name.LocalName == "Params")
+				.Elements().Select(element => element.Name.LocalName)];
 
 		Assert.DoesNotContain("IncludeSituationInfo", names);
 		Assert.DoesNotContain("IncludeEstimatedTimes", names);
@@ -175,8 +166,7 @@ public sealed class TriasVersioningTests
 	public void No_transfers_is_not_sent_as_a_limit()
 	{
 		bool hasLimit =
-			Trip(TriasDialect.Latest, MaxTransfers.None)
-				.Descendants()
+			Trip(TriasDialect.Latest, MaxTransfers.None).Descendants()
 				.Any(element => element.Name.LocalName == "InterchangeLimit");
 
 		Assert.False(hasLimit);
@@ -188,10 +178,7 @@ public sealed class TriasVersioningTests
 		XDocument request = TriasRequests.TripInfo("ref:1", "2026-10-05", TriasDialect.Latest);
 
 		string[] names =
-			[.. request
-				.Descendants()
-				.First(element => element.Name.LocalName == "Params")
-				.Elements()
+			[.. request.Descendants().First(element => element.Name.LocalName == "Params").Elements()
 				.Select(element => element.Name.LocalName)];
 
 		Assert.Equal(
@@ -225,15 +212,13 @@ public sealed class TriasVersioningTests
 	{
 		XDocument response =
 			XDocument.Parse(
-				"<Trias><TripResponse>"
-				+ "<TripResponseContext><Situations><PtSituation>"
+				"<Trias><TripResponse>" + "<TripResponseContext><Situations><PtSituation>"
 				+ "<SituationNumber>S1</SituationNumber><Summary>Line 3 diverted</Summary><Description>Because of works</Description>"
 				+ "</PtSituation></Situations></TripResponseContext>"
 				+ "<TripResult><ResultId>r</ResultId><Trip><TripId>t</TripId>"
 				+ "<TripLeg><LegId>1</LegId><TimedLeg><Service><SituationFullRef><SituationNumber>S1</SituationNumber></SituationFullRef></Service></TimedLeg></TripLeg>"
 				+ "<SituationFullRef><SituationNumber>S1</SituationNumber></SituationFullRef>"
-				+ "</Trip></TripResult>"
-				+ "</TripResponse></Trias>");
+				+ "</Trip></TripResult>" + "</TripResponse></Trias>");
 
 		Journey journey =
 			Assert.Single(

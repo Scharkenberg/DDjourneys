@@ -10,16 +10,12 @@ using DDjourneys.Support;
 namespace DDjourneys.Pages;
 
 /// <summary>A line named by a route change.</summary>
-public sealed record DisruptionLineRow(
-	DisruptionLine Line)
+public sealed record DisruptionLineRow(DisruptionLine Line)
 {
-	public string Name =>
-		Line.Name;
+	public string Name => Line.Name;
 
-	public ChipLook Look =>
-		ModeChips.For(Line.Mode);
+	public ChipLook Look => ModeChips.For(Line.Mode);
 }
-
 
 /// <summary>
 /// One entry of the list: a route change or a general notice of the network. The list shows the title, the lines,
@@ -46,8 +42,7 @@ public sealed partial class DisruptionRow : ObservableObject
 		Description = change.Description;
 		Html = HtmlOf(change.DescriptionHtml, change.Description);
 
-		Lines =
-			(List<DisruptionLineRow>)[.. change.Lines.Select(line => new DisruptionLineRow(line))];
+		Lines = (List<DisruptionLineRow>)[.. change.Lines.Select(line => new DisruptionLineRow(line))];
 	}
 
 	public DisruptionRow(NetworkBanner banner)
@@ -76,24 +71,17 @@ public sealed partial class DisruptionRow : ObservableObject
 
 	public IReadOnlyList<DisruptionLineRow> Lines { get; }
 
-	public bool HasLines =>
-		Lines.Count > 0;
+	public bool HasLines => Lines.Count > 0;
 
-	public bool AffectsRouting =>
-		_change?.AffectsRouting == true;
+	public bool AffectsRouting => _change?.AffectsRouting == true;
 
 	public string KindText
 	{
 		get
 		{
-			DisruptionsStrings strings =
-				LocalizationService.Current.CurrentStrings.Disruptions;
+			DisruptionsStrings strings = LocalizationService.Current.CurrentStrings.Disruptions;
 
-			return IsBanner
-				? strings.Notices
-				: _change!.IsPlanned
-					? strings.Planned
-					: strings.ShortTerm;
+			return IsBanner ? strings.Notices : _change!.IsPlanned ? strings.Planned : strings.ShortTerm;
 		}
 	}
 
@@ -105,60 +93,45 @@ public sealed partial class DisruptionRow : ObservableObject
 			string text =
 				string.Join(
 					" ",
-					Description.Split(
-						['\r', '\n', '\t', ' '],
-						StringSplitOptions.RemoveEmptyEntries));
+					Description.Split(['\r', '\n', '\t', ' '], StringSplitOptions.RemoveEmptyEntries));
 
-			return text.Length <= ExcerptLength
-				? text
-				: text[..ExcerptLength].TrimEnd() + "…";
+			return text.Length <= ExcerptLength ? text : text[..ExcerptLength].TrimEnd() + "…";
 		}
 	}
 
-	public bool HasExcerpt =>
-		Excerpt.Length > 0;
+	public bool HasExcerpt => Excerpt.Length > 0;
 
 	/// <summary>The first validity period, as "from – until".</summary>
 	public string? PeriodText
 	{
 		get
 		{
-			DisruptionPeriod? period =
-				_change is { Periods: [var first, ..] }
-					? first
-					: null;
+			DisruptionPeriod? period = _change is { Periods: [var first, ..] } ? first : null;
 
 			if (period is null)
 			{
 				return null;
 			}
 
-			DisruptionsStrings strings =
-				LocalizationService.Current.CurrentStrings.Disruptions;
+			DisruptionsStrings strings = LocalizationService.Current.CurrentStrings.Disruptions;
 
 			string? begin = Stamp(period.Begin);
 			string? end = Stamp(period.End);
 
 			return (begin, end) switch
 			{
-				(not null, not null) =>
-					string.Format(CultureInfo.CurrentCulture, strings.Range, begin, end),
-				(not null, null) =>
-					string.Format(CultureInfo.CurrentCulture, strings.From, begin),
-				(null, not null) =>
-					string.Format(CultureInfo.CurrentCulture, strings.Until, end),
+				(not null, not null) => string.Format(CultureInfo.CurrentCulture, strings.Range, begin, end),
+				(not null, null) => string.Format(CultureInfo.CurrentCulture, strings.From, begin),
+				(null, not null) => string.Format(CultureInfo.CurrentCulture, strings.Until, end),
 				_ => null
 			};
 		}
 	}
 
-	public bool HasPeriod =>
-		PeriodText is not null;
+	public bool HasPeriod => PeriodText is not null;
 
 	public string Summary =>
-		string.Join(
-			", ",
-			new[] { KindText, Title, PeriodText }.Where(part => !string.IsNullOrEmpty(part)));
+		string.Join(", ", new[] { KindText, Title, PeriodText }.Where(part => !string.IsNullOrEmpty(part)));
 
 	private static string HtmlOf(string html, string plain)
 	{
@@ -168,17 +141,13 @@ public sealed partial class DisruptionRow : ObservableObject
 		}
 
 		return string.Concat(
-			plain
-				.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+			plain.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
 				.Select(line => $"<p>{System.Net.WebUtility.HtmlEncode(line)}</p>"));
 	}
 
 	private static string? Stamp(DateTimeOffset? value) =>
-		value is { } moment
-			? Format.ToWall(moment).ToString("g", CultureInfo.CurrentCulture)
-			: null;
+		value is { } moment ? Format.ToWall(moment).ToString("g", CultureInfo.CurrentCulture) : null;
 }
-
 
 /// <summary>
 /// Route changes of the network (rc): construction, detours and short-term disruptions, filterable by line
@@ -199,9 +168,7 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 	// Rows reach the screen in small batches: building dozens of cards in one go freezes the page.
 	private const int BatchSize = 10;
 
-	public DisruptionsViewModel(
-		NetworkService network,
-		ProviderRegistry providers)
+	public DisruptionsViewModel(NetworkService network, ProviderRegistry providers)
 	{
 		ArgumentNullException.ThrowIfNull(network);
 		ArgumentNullException.ThrowIfNull(providers);
@@ -215,9 +182,7 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 			() => providers.SelectionChanged += OnProviderChanged,
 			() => providers.SelectionChanged -= OnProviderChanged);
 
-		RefreshCommand =
-			new AsyncCommand(
-				LoadAsync);
+		RefreshCommand = new AsyncCommand(LoadAsync);
 
 		ShowAllCommand =
 			new Command(
@@ -228,9 +193,7 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 					_ = RebuildAsync();
 				});
 
-		OpenCommand =
-			new AsyncCommand<DisruptionRow>(
-				OpenAsync);
+		OpenCommand = new AsyncCommand<DisruptionRow>(OpenAsync);
 	}
 
 	public AsyncCommand RefreshCommand { get; }
@@ -258,8 +221,7 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 		}
 	} = [];
 
-	public bool HasYourLines =>
-		YourLines.Count > 0;
+	public bool HasYourLines => YourLines.Count > 0;
 
 	/// <summary>What the pinned section says when there is nothing to pin: how to watch lines (none watched
 	/// yet), or that none of them has a current change.</summary>
@@ -276,8 +238,7 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 		}
 	} = string.Empty;
 
-	public bool HasYourLinesMessage =>
-		YourLinesMessage.Length > 0;
+	public bool HasYourLinesMessage => YourLinesMessage.Length > 0;
 
 	public bool ShortTermOnly
 	{
@@ -306,8 +267,7 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 		}
 	} = string.Empty;
 
-	public bool IsLimited =>
-		_only.Count > 0;
+	public bool IsLimited => _only.Count > 0;
 
 	public bool IsBusy
 	{
@@ -335,8 +295,7 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 		private set => SetProperty(ref field, value);
 	}
 
-	public void ApplyQueryAttributes(
-		IDictionary<string, object> query)
+	public void ApplyQueryAttributes(IDictionary<string, object> query)
 	{
 		// Opened from a departure: the disruptions of its line (shown in the filter, so it can be cleared).
 		if (query.TryGetValue(Routes.LineName, out object? line)
@@ -346,8 +305,7 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 			Filter = lineName;
 		}
 
-		if (query.TryGetValue(Routes.ChangeIds, out object? value)
-			&& value is string ids)
+		if (query.TryGetValue(Routes.ChangeIds, out object? value) && value is string ids)
 		{
 			_only =
 				[.. ids.Split(
@@ -403,10 +361,7 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 
 		try
 		{
-			DisruptionReport report =
-				await _network.GetDisruptionsAsync(
-					ShortTermOnly,
-					cts.Token);
+			DisruptionReport report = await _network.GetDisruptionsAsync(ShortTermOnly, cts.Token);
 
 			if (cts.IsCancellationRequested || IsDisposed)
 			{
@@ -431,8 +386,7 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 		{
 			DiagnosticLog.Write($"Disruptions failed: {ex}");
 
-			Message =
-				UserError.Text(ex);
+			Message = UserError.Text(ex);
 			MessageIsError = true;
 		}
 		finally
@@ -448,9 +402,7 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 	/// Line filter: names separated by comma, semicolon or space. A name matches a line exactly ("7" is line 7, not
 	/// 17 or S7); letters alone match every line with that prefix and a number ("S" is S1, S2, ...).
 	/// </summary>
-	private static bool MatchesLines(
-		Disruption change,
-		string[] names) =>
+	private static bool MatchesLines(Disruption change, string[] names) =>
 		change.Lines.Any(
 			line => names.Any(
 				name => string.Equals(line.Name, name, StringComparison.CurrentCultureIgnoreCase)
@@ -474,8 +426,7 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 		DateTimeOffset now = DateTimeOffset.UtcNow;
 
 		YourLines =
-				(List<DisruptionRow>)[.. _changes
-						.Where(change => change.IsActiveAt(now)
+				(List<DisruptionRow>)[.. _changes.Where(change => change.IsActiveAt(now)
 							&& watched.Any(name => LineDisruptions.AffectsLine(change, name)))
 						.Select(change => new DisruptionRow(change) { Owner = this })];
 
@@ -487,8 +438,7 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 								: string.Empty;
 	}
 
-	private async Task RebuildAsync(
-		bool debounce = false)
+	private async Task RebuildAsync(bool debounce = false)
 	{
 		_build?.Cancel();
 
@@ -531,12 +481,9 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 
 			// General notices of the network lead the list, unless the list is narrowed down.
 			DisruptionRow[] entries =
-				[
-					.. names.Length == 0 && _only.Count == 0
+				[.. names.Length == 0 && _only.Count == 0
 						? _banners.Select(banner => new DisruptionRow(banner) { Owner = this })
-						: [],
-					.. shown.Select(change => new DisruptionRow(change) { Owner = this })
-				];
+						: [],.. shown.Select(change => new DisruptionRow(change) { Owner = this })];
 
 			Rows.Clear();
 
@@ -562,9 +509,7 @@ public sealed partial class DisruptionsViewModel : DisposableViewModel, IQueryAt
 			}
 
 			Message =
-				entries.Length == 0 && _loaded
-					? _localization.CurrentStrings.Disruptions.None
-					: string.Empty;
+				entries.Length == 0 && _loaded ? _localization.CurrentStrings.Disruptions.None : string.Empty;
 		}
 		catch (OperationCanceledException)
 		{

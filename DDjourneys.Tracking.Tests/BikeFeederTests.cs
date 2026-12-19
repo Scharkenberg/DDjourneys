@@ -113,8 +113,7 @@ public sealed class BikeFeederTests
 		(Location Stop, BikeRoute Route) boarding = BikeFeeder.Board(
 			[
 				(one, Track(minutes: 9, ascent: 12)),
-				(two, Track(minutes: 6, ascent: 12))
-			]);
+				(two, Track(minutes: 6, ascent: 12))]);
 
 		Assert.Equal("2", boarding.Stop.Id);
 	}

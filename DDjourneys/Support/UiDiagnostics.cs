@@ -240,9 +240,7 @@ public static class UiDiagnostics
 			}
 
 			static string Describe(global::Android.Graphics.Typeface? face) =>
-				face is null
-					? "null"
-					: $"style {face.Style}"
+				face is null ? "null" : $"style {face.Style}"
 						+ (OperatingSystem.IsAndroidVersionAtLeast(28) ? $", weight {face.Weight}" : string.Empty)
 						+ $", #{face.GetHashCode():X}";
 #elif WINDOWS

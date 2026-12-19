@@ -27,10 +27,7 @@ public sealed record TrackedStop(
 	public DateTimeOffset? Effective => Realtime ?? Scheduled;
 
 	/// <summary>Real-time minus planned; null without real-time data.</summary>
-	public TimeSpan? Delay =>
-		Realtime is { } actual && Scheduled is { } planned
-			? actual - planned
-			: null;
+	public TimeSpan? Delay => Realtime is { } actual && Scheduled is { } planned ? actual - planned : null;
 }
 
 /// <summary>A ride or a walk of a followed journey. A walk has only its two ends as stops.</summary>
@@ -69,10 +66,7 @@ public sealed record TrackedSegment(
 /// The full course of a followed journey at one moment: every segment with every stop. Rebuilt
 /// from the cached real-time data on each request, so it moves with the clock between polls.
 /// </summary>
-public sealed record TrackedTrip(
-	string PlanId,
-	IReadOnlyList<TrackedSegment> Segments,
-	DateTimeOffset At)
+public sealed record TrackedTrip(string PlanId, IReadOnlyList<TrackedSegment> Segments, DateTimeOffset At)
 {
 	public bool IsEmpty => Segments.Count == 0;
 }
@@ -89,8 +83,7 @@ public static class LivePlanSelector
 	{
 		ArgumentNullException.ThrowIfNull(eligible);
 
-		if (preferred is not null
-			&& eligible.Contains(preferred, StringComparer.Ordinal))
+		if (preferred is not null && eligible.Contains(preferred, StringComparer.Ordinal))
 		{
 			return preferred;
 		}

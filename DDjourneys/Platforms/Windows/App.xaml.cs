@@ -80,5 +80,4 @@ namespace DDjourneys.WinUI
 			}
 		}
 	}
-
 }

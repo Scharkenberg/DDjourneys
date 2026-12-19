@@ -28,14 +28,12 @@ public static partial class VvoNoticeParser
 		Mixed
 	}
 
-
 	private sealed class AnchorContext(string? href)
 	{
 		public string? Href { get; } = href;
 
 		public StringBuilder Text { get; } = new();
 	}
-
 
 	private sealed class HtmlTag
 	{
@@ -47,7 +45,6 @@ public static partial class VvoNoticeParser
 
 		public string Attributes { get; init; } = string.Empty;
 	}
-
 
 	private static readonly HashSet<string> KnownHtmlTags =
 		new(StringComparer.OrdinalIgnoreCase)
@@ -119,51 +116,36 @@ public static partial class VvoNoticeParser
 			"wbr"
 		};
 
-
 	[GeneratedRegex(@"<\s*/?\s*(?:a|abbr|address|article|aside|b|big|blockquote|body|br|caption|center|code|col|del|details|div|em|figcaption|figure|font|footer|h[1-6]|head|header|hr|i|img|ins|li|main|mark|nav|ol|p|pre|q|rp|rt|s|script|section|small|span|strike|strong|style|sub|summary|sup|table|tbody|td|tfoot|th|thead|tr|u|ul|wbr)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
 	private static partial Regex KnownHtmlTagRegex();
-
 
 	[GeneratedRegex(@"&(?:#\d+|#x[0-9a-f]+|[a-z][a-z0-9]+);", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
 	private static partial Regex HtmlEntityRegex();
 
-
 	[GeneratedRegex(@"(?m)^\s{0,3}(?:#{1,6}\s|[-*+]\s|\d+[.)]\s|>\s)", RegexOptions.CultureInvariant)]
 	private static partial Regex MarkdownBlockRegex();
-
 
 	[GeneratedRegex(@"(?:\[[^\]\r\n]+\]\(\s*(?:<[^>\r\n]+>|[^)\r\n]+)\s*\)|\*\*[^*\r\n]+\*\*|__[^_\r\n]+__|`[^`\r\n]+`)", RegexOptions.CultureInvariant)]
 	private static partial Regex MarkdownInlineRegex();
 
-
 	[GeneratedRegex(@"(?<image>!?)[\[](?<text>[^\]\r\n]+)[\]]\(\s*(?:<(?<angle>[^>\r\n]+)>|(?<url>[^)\r\n]+))\s*\)", RegexOptions.CultureInvariant)]
 	private static partial Regex MarkdownLinkRegex();
-
 
 	[GeneratedRegex(@"<(?<url>(?:https?://|mailto:|tel:)[^>\r\n]+)>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
 	private static partial Regex MarkdownAutolinkRegex();
 
-
 	[GeneratedRegex(@"(?<name>[A-Za-z_:][A-Za-z0-9_.:-]*)(?:\s*=\s*(?:""(?<double>[^""]*)""|'(?<single>[^']*)'|(?<bare>[^\s""'=<>`]+)))?", RegexOptions.CultureInvariant)]
 	private static partial Regex HtmlAttributeRegex();
 
-
-	public static IReadOnlyList<string> Parse(
-		IEnumerable<string>? notices)
+	public static IReadOnlyList<string> Parse(IEnumerable<string>? notices)
 	{
 		if (notices is null)
 		{
 			return [];
 		}
 
-
-		return
-			[.. notices
-				.Select(Parse)
-				.Where(static value =>
-					!string.IsNullOrWhiteSpace(value))];
+		return [.. notices.Select(Parse).Where(static value => !string.IsNullOrWhiteSpace(value))];
 	}
-
 
 	public static string Parse(string? notice)
 	{
@@ -172,48 +154,31 @@ public static partial class VvoNoticeParser
 			return string.Empty;
 		}
 
+		string normalized = NormalizeLineEndings(notice);
 
-		string normalized =
-			NormalizeLineEndings(notice);
-
-
-		MarkupMode mode =
-			DetectMode(normalized);
-
+		MarkupMode mode = DetectMode(normalized);
 
 		string result =
 			mode switch
 			{
-				MarkupMode.Html =>
-					ParseHtml(normalized),
-
-				MarkupMode.Mixed =>
-					ParseMixed(normalized),
-
-				MarkupMode.Markdown =>
-					ParseMarkdown(normalized),
-
+				MarkupMode.Html => ParseHtml(normalized),
+				MarkupMode.Mixed => ParseMixed(normalized),
+				MarkupMode.Markdown => ParseMarkdown(normalized),
 				_ =>
 					NormalizePlainText(normalized)
 			};
 
-
 		return NormalizeOutput(result);
 	}
 
-
 	private static MarkupMode DetectMode(string text)
 	{
-		bool html =
-			KnownHtmlTagRegex().IsMatch(text)
-			|| HtmlEntityRegex().IsMatch(text);
-
+		bool html = KnownHtmlTagRegex().IsMatch(text) || HtmlEntityRegex().IsMatch(text);
 
 		bool markdown =
 			MarkdownBlockRegex().IsMatch(text)
 			|| MarkdownInlineRegex().IsMatch(text)
 			|| MarkdownAutolinkRegex().IsMatch(text);
-
 
 		return (html, markdown) switch
 		{
@@ -224,15 +189,12 @@ public static partial class VvoNoticeParser
 		};
 	}
 
-
 	private static string ParseMixed(string text)
 	{
 		// HTML is parsed first so that HTML tags cannot destroy Markdown
 		// content. Markdown links are then materialized as visible text.
-		return ParseMarkdown(
-			ParseHtml(text));
+		return ParseMarkdown(ParseHtml(text));
 	}
-
 
 	private static string ParseMarkdown(string text)
 	{
@@ -241,136 +203,80 @@ public static partial class VvoNoticeParser
 				text,
 				static match =>
 				{
-					string label =
-						match.Groups["text"].Value;
+					string label = match.Groups["text"].Value;
 
 					string url =
 						match.Groups["angle"].Success
 							? match.Groups["angle"].Value
 							: match.Groups["url"].Value;
 
-					bool image =
-						match.Groups["image"].Value == "!";
+					bool image = match.Groups["image"].Value == "!";
 
-
-					return image
-						? CleanInlineText(label)
-						: FormatLink(label, url);
+					return image ? CleanInlineText(label) : FormatLink(label, url);
 				});
 
-
-		result =
-			MarkdownAutolinkRegex().Replace(
-				result,
-				static match =>
-					match.Groups["url"].Value);
-
+		result = MarkdownAutolinkRegex().Replace(result, static match => match.Groups["url"].Value);
 
 		return WebUtility.HtmlDecode(result);
 	}
 
-
 	private static string ParseHtml(string text)
 	{
-		var output =
-			new StringBuilder(text.Length);
+		var output = new StringBuilder(text.Length);
 
-
-		var anchors =
-			new Stack<AnchorContext>();
-
+		var anchors = new Stack<AnchorContext>();
 
 		for (int index = 0; index < text.Length;)
 		{
 			if (text[index] != '<')
 			{
-				int next =
-					text.IndexOf('<', index);
-
+				int next = text.IndexOf('<', index);
 
 				if (next < 0)
 				{
 					next = text.Length;
 				}
 
-
-				AppendText(
-					output,
-					anchors,
-					text[index..next]);
-
+				AppendText(output, anchors, text[index..next]);
 
 				index = next;
 				continue;
 			}
 
-
 			// HTML comment.
-			if (text.AsSpan(index).StartsWith(
-				"<!--",
-				StringComparison.Ordinal))
+			if (text.AsSpan(index).StartsWith("<!--", StringComparison.Ordinal))
 			{
-				int end =
-					text.IndexOf(
-						"-->",
-						index + 4,
-						StringComparison.Ordinal);
+				int end = text.IndexOf("-->", index + 4, StringComparison.Ordinal);
 
-
-				index =
-					end < 0
-						? text.Length
-						: end + 3;
-
+				index = end < 0 ? text.Length : end + 3;
 
 				continue;
 			}
 
-
-			if (!TryReadTag(
-				text,
-				index,
-				out int endExclusive,
-				out string raw))
+			if (!TryReadTag(text, index, out int endExclusive, out string raw))
 			{
 				// A '<' that does not form a complete tag is ordinary text: the sign itself, and reading goes
 				// on behind it (taking the whole rest as text would let every later tag through raw).
-				AppendText(
-					output,
-					anchors,
-					"<");
+				AppendText(output, anchors, "<");
 
 				index++;
 				continue;
 			}
 
-
 			// Markdown-style autolinks: <https://...>
-			if (TryReadAngleBracketUrl(
-				raw,
-				out string? angleUrl)
-				&& angleUrl is not null)
+			if (TryReadAngleBracketUrl(raw, out string? angleUrl) && angleUrl is not null)
 			{
-				AppendText(
-					output,
-					anchors,
-					angleUrl);
-
+				AppendText(output, anchors, angleUrl);
 
 				index = endExclusive;
 				continue;
 			}
 
-
-			if (!TryParseTag(
-				raw,
-				out HtmlTag? tag)
-				|| tag is null)
+			if (!TryParseTag(raw, out HtmlTag? tag) || tag is null)
 			{
 				index = endExclusive;
 				continue;
 			}
-
 
 			if (!KnownHtmlTags.Contains(tag.Name))
 			{
@@ -380,7 +286,6 @@ public static partial class VvoNoticeParser
 				continue;
 			}
 
-
 			if (!tag.IsClosing
 				&& (tag.Name.Equals(
 						"script",
@@ -389,59 +294,33 @@ public static partial class VvoNoticeParser
 						"style",
 						StringComparison.OrdinalIgnoreCase)))
 			{
-				index =
-					SkipElement(
-						text,
-						endExclusive,
-						tag.Name);
-
+				index = SkipElement(text, endExclusive, tag.Name);
 
 				continue;
 			}
 
-
-			ProcessTag(
-				output,
-				anchors,
-				tag);
-
+			ProcessTag(output, anchors, tag);
 
 			index = endExclusive;
 		}
-
 
 		// A malformed provider response may omit </a>.
 		// Flush any outstanding anchors rather than losing their content.
 		while (anchors.Count > 0)
 		{
-			AnchorContext anchor =
-				anchors.Pop();
+			AnchorContext anchor = anchors.Pop();
 
-
-			AppendLink(
-				output,
-				anchors,
-				anchor.Text.ToString(),
-				anchor.Href);
+			AppendLink(output, anchors, anchor.Text.ToString(), anchor.Href);
 		}
-
 
 		return output.ToString();
 	}
 
-
-	private static void ProcessTag(
-		StringBuilder output,
-		Stack<AnchorContext> anchors,
-		HtmlTag tag)
+	private static void ProcessTag(StringBuilder output, Stack<AnchorContext> anchors, HtmlTag tag)
 	{
-		StringBuilder target =
-			CurrentTarget(output, anchors);
+		StringBuilder target = CurrentTarget(output, anchors);
 
-
-		if (tag.Name.Equals(
-			"a",
-			StringComparison.OrdinalIgnoreCase))
+		if (tag.Name.Equals("a", StringComparison.OrdinalIgnoreCase))
 		{
 			if (tag.IsClosing)
 			{
@@ -450,164 +329,85 @@ public static partial class VvoNoticeParser
 					return;
 				}
 
+				AnchorContext anchor = anchors.Pop();
 
-				AnchorContext anchor =
-					anchors.Pop();
-
-
-				AppendLink(
-					output,
-					anchors,
-					anchor.Text.ToString(),
-					anchor.Href);
-
+				AppendLink(output, anchors, anchor.Text.ToString(), anchor.Href);
 
 				return;
 			}
 
-
-			string? href =
-				GetAttribute(
-					tag.Attributes,
-					"href");
-
+			string? href = GetAttribute(tag.Attributes, "href");
 
 			if (tag.IsSelfClosing)
 			{
-				AppendLink(
-					output,
-					anchors,
-					string.Empty,
-					href);
-
+				AppendLink(output, anchors, string.Empty, href);
 
 				return;
 			}
 
-
-			anchors.Push(
-				new AnchorContext(href));
-
+			anchors.Push(new AnchorContext(href));
 
 			return;
 		}
 
-
-		if (tag.Name.Equals(
-			"img",
-			StringComparison.OrdinalIgnoreCase)
-			&& !tag.IsClosing)
+		if (tag.Name.Equals("img", StringComparison.OrdinalIgnoreCase) && !tag.IsClosing)
 		{
-			string? alt =
-				GetAttribute(
-					tag.Attributes,
-					"alt");
+			string? alt = GetAttribute(tag.Attributes, "alt");
 
-
-			string? src =
-				GetAttribute(
-					tag.Attributes,
-					"src");
-
+			string? src = GetAttribute(tag.Attributes, "src");
 
 			if (!string.IsNullOrWhiteSpace(alt))
 			{
-				AppendText(
-					output,
-					anchors,
-					alt);
+				AppendText(output, anchors, alt);
 			}
 			else if (!string.IsNullOrWhiteSpace(src))
 			{
-				AppendText(
-					output,
-					anchors,
-					src);
+				AppendText(output, anchors, src);
 			}
 
-
 			return;
 		}
 
-
-		if (tag.Name.Equals(
-			"br",
-			StringComparison.OrdinalIgnoreCase))
+		if (tag.Name.Equals("br", StringComparison.OrdinalIgnoreCase))
 		{
-			AppendNewLine(
-				output,
-				anchors);
-
+			AppendNewLine(output, anchors);
 
 			return;
 		}
 
-
-		if (tag.Name.Equals(
-			"wbr",
-			StringComparison.OrdinalIgnoreCase))
+		if (tag.Name.Equals("wbr", StringComparison.OrdinalIgnoreCase))
 		{
-			AppendText(
-				output,
-				anchors,
-				" ");
-
+			AppendText(output, anchors, " ");
 
 			return;
 		}
 
-
-		if (tag.Name.Equals(
-			"hr",
-			StringComparison.OrdinalIgnoreCase))
+		if (tag.Name.Equals("hr", StringComparison.OrdinalIgnoreCase))
 		{
-			AppendNewLine(
-				output,
-				anchors);
+			AppendNewLine(output, anchors);
 
+			AppendText(output, anchors, "—");
 
-			AppendText(
-				output,
-				anchors,
-				"—");
-
-
-			AppendNewLine(
-				output,
-				anchors);
-
+			AppendNewLine(output, anchors);
 
 			return;
 		}
 
-
-		if (tag.Name.Equals(
-			"li",
-			StringComparison.OrdinalIgnoreCase))
+		if (tag.Name.Equals("li", StringComparison.OrdinalIgnoreCase))
 		{
 			if (tag.IsClosing)
 			{
-				AppendNewLine(
-					output,
-					anchors);
+				AppendNewLine(output, anchors);
 			}
 			else
 			{
-				AppendNewLine(
-					output,
-					anchors);
+				AppendNewLine(output, anchors);
 
-
-				AppendText(
-					output,
-					anchors,
-					"• ");
+				AppendText(output, anchors, "• ");
 			}
-
 
 			return;
 		}
-
 
 		if (tag.Name.Equals(
 			"td",
@@ -616,39 +416,26 @@ public static partial class VvoNoticeParser
 				"th",
 				StringComparison.OrdinalIgnoreCase))
 		{
-			if (!tag.IsClosing
-				&& target.Length > 0
-				&& !EndsWithWhitespace(target))
+			if (!tag.IsClosing && target.Length > 0 && !EndsWithWhitespace(target))
 			{
 				target.Append(" · ");
 			}
 
-
 			return;
 		}
 
-
-		if (tag.Name.Equals(
-			"tr",
-			StringComparison.OrdinalIgnoreCase))
+		if (tag.Name.Equals("tr", StringComparison.OrdinalIgnoreCase))
 		{
-			AppendNewLine(
-				output,
-				anchors);
-
+			AppendNewLine(output, anchors);
 
 			return;
 		}
-
 
 		if (IsBlockTag(tag.Name))
 		{
-			AppendNewLine(
-				output,
-				anchors);
+			AppendNewLine(output, anchors);
 		}
 	}
-
 
 	private static bool IsBlockTag(string name)
 	{
@@ -685,49 +472,29 @@ public static partial class VvoNoticeParser
 			|| name.Equals("h6", StringComparison.OrdinalIgnoreCase);
 	}
 
-
-	private static void AppendText(
-		StringBuilder output,
-		Stack<AnchorContext> anchors,
-		string value)
+	private static void AppendText(StringBuilder output, Stack<AnchorContext> anchors, string value)
 	{
 		if (value.Length == 0)
 		{
 			return;
 		}
 
+		value = WebUtility.HtmlDecode(value);
 
-		value =
-			WebUtility.HtmlDecode(value);
-
-
-		CurrentTarget(
-			output,
-			anchors)
-			.Append(value);
+		CurrentTarget(output, anchors).Append(value);
 	}
 
-
-	private static void AppendNewLine(
-		StringBuilder output,
-		Stack<AnchorContext> anchors)
+	private static void AppendNewLine(StringBuilder output, Stack<AnchorContext> anchors)
 	{
-		StringBuilder target =
-			CurrentTarget(
-				output,
-				anchors);
+		StringBuilder target = CurrentTarget(output, anchors);
 
-
-		if (target.Length == 0
-			|| target[^1] == '\n')
+		if (target.Length == 0 || target[^1] == '\n')
 		{
 			return;
 		}
 
-
 		target.Append('\n');
 	}
-
 
 	private static void AppendLink(
 		StringBuilder output,
@@ -735,55 +502,34 @@ public static partial class VvoNoticeParser
 		string? label,
 		string? href)
 	{
-		string link =
-			FormatLink(
-				label,
-				href);
-
+		string link = FormatLink(label, href);
 
 		if (link.Length > 0)
 		{
-			CurrentTarget(
-				output,
-				anchors)
-				.Append(link);
+			CurrentTarget(output, anchors).Append(link);
 		}
 	}
 
-
-	private static StringBuilder CurrentTarget(
-		StringBuilder output,
-		Stack<AnchorContext> anchors)
+	private static StringBuilder CurrentTarget(StringBuilder output, Stack<AnchorContext> anchors)
 	{
-		return anchors.Count == 0
-			? output
-			: anchors.Peek().Text;
+		return anchors.Count == 0 ? output : anchors.Peek().Text;
 	}
 
-
-	private static string FormatLink(
-		string? label,
-		string? href)
+	private static string FormatLink(string? label, string? href)
 	{
-		string cleanLabel =
-			CleanInlineText(label);
+		string cleanLabel = CleanInlineText(label);
 
-
-		string cleanHref =
-			CleanInlineText(href);
-
+		string cleanHref = CleanInlineText(href);
 
 		if (cleanLabel.Length == 0)
 		{
 			return cleanHref;
 		}
 
-
 		if (cleanHref.Length == 0)
 		{
 			return cleanLabel;
 		}
-
 
 		if (string.Equals(
 			NormalizeUrlForComparison(cleanLabel),
@@ -793,157 +539,100 @@ public static partial class VvoNoticeParser
 			return cleanLabel;
 		}
 
-
 		return $"{cleanLabel} ({cleanHref})";
 	}
 
-
-	private static string CleanInlineText(
-		string? value)
+	private static string CleanInlineText(string? value)
 	{
 		if (string.IsNullOrWhiteSpace(value))
 		{
 			return string.Empty;
 		}
 
-
 		string text =
-			WebUtility.HtmlDecode(value)
-				.Replace('\u00A0', ' ')
-				.Replace('\uFEFF', ' ')
-				.Replace('\r', ' ')
-				.Replace('\n', ' ')
-				.Replace('\t', ' ');
+			WebUtility.HtmlDecode(value).Replace('\u00A0', ' ').Replace('\uFEFF', ' ').Replace('\r', ' ')
+				.Replace('\n', ' ').Replace('\t', ' ');
 
-
-		while (text.Contains(
-			"  ",
-			StringComparison.Ordinal))
+		while (text.Contains("  ", StringComparison.Ordinal))
 		{
-			text =
-				text.Replace(
-					"  ",
-					" ",
-					StringComparison.Ordinal);
+			text = text.Replace("  ", " ", StringComparison.Ordinal);
 		}
-
 
 		return text.Trim();
 	}
 
-
-	private static string NormalizeUrlForComparison(
-		string value)
+	private static string NormalizeUrlForComparison(string value)
 	{
-		if (!Uri.TryCreate(
-			value,
-			UriKind.Absolute,
-			out Uri? uri))
+		if (!Uri.TryCreate(value, UriKind.Absolute, out Uri? uri))
 		{
 			return value.TrimEnd('/');
 		}
 
-
 		return uri.GetComponents(
 				UriComponents.SchemeAndServer
 				| UriComponents.PathAndQuery,
-				UriFormat.UriEscaped)
-			.TrimEnd('/');
+				UriFormat.UriEscaped).TrimEnd('/');
 	}
 
-
-	private static string? GetAttribute(
-		string attributes,
-		string wantedName)
+	private static string? GetAttribute(string attributes, string wantedName)
 	{
 		foreach (Match match in
 			HtmlAttributeRegex().Matches(attributes))
 		{
-			string name =
-				match.Groups["name"].Value;
+			string name = match.Groups["name"].Value;
 
-
-			if (!name.Equals(
-				wantedName,
-				StringComparison.OrdinalIgnoreCase))
+			if (!name.Equals(wantedName, StringComparison.OrdinalIgnoreCase))
 			{
 				continue;
 			}
-
 
 			if (match.Groups["double"].Success)
 			{
 				return match.Groups["double"].Value;
 			}
 
-
 			if (match.Groups["single"].Success)
 			{
 				return match.Groups["single"].Value;
 			}
 
-
 			return match.Groups["bare"].Value;
 		}
-
 
 		return null;
 	}
 
-
-	private static bool TryParseTag(
-		string raw,
-		out HtmlTag? tag)
+	private static bool TryParseTag(string raw, out HtmlTag? tag)
 	{
 		tag = null;
 
-
-		if (raw.Length < 3
-			|| raw[0] != '<'
-			|| raw[^1] != '>')
+		if (raw.Length < 3 || raw[0] != '<' || raw[^1] != '>')
 		{
 			return false;
 		}
 
+		string inner = raw[1..^1].Trim();
 
-		string inner =
-			raw[1..^1].Trim();
-
-
-		if (inner.Length == 0
-			|| inner[0] == '!'
-			|| inner[0] == '?')
+		if (inner.Length == 0 || inner[0] == '!' || inner[0] == '?')
 		{
 			return false;
 		}
 
-
-		bool closing =
-			inner.Length > 0
-			&& inner[0] == '/';
-
+		bool closing = inner.Length > 0 && inner[0] == '/';
 
 		if (closing)
 		{
-			inner =
-				inner[1..].TrimStart();
+			inner = inner[1..].TrimStart();
 		}
 
-
-		bool selfClosing =
-			inner.Length > 0
-			&& inner[^1] == '/';
-
+		bool selfClosing = inner.Length > 0 && inner[^1] == '/';
 
 		if (selfClosing)
 		{
-			inner =
-				inner[..^1].TrimEnd();
+			inner = inner[..^1].TrimEnd();
 		}
 
-
 		int nameLength = 0;
-
 
 		while (nameLength < inner.Length
 			&& (char.IsLetterOrDigit(inner[nameLength])
@@ -952,22 +641,14 @@ public static partial class VvoNoticeParser
 			nameLength++;
 		}
 
-
 		if (nameLength == 0)
 		{
 			return false;
 		}
 
+		string name = inner[..nameLength];
 
-		string name =
-			inner[..nameLength];
-
-
-		string attributes =
-			nameLength < inner.Length
-				? inner[nameLength..]
-				: string.Empty;
-
+		string attributes = nameLength < inner.Length ? inner[nameLength..] : string.Empty;
 
 		tag =
 			new HtmlTag
@@ -978,16 +659,10 @@ public static partial class VvoNoticeParser
 				Attributes = attributes
 			};
 
-
 		return true;
 	}
 
-
-	private static bool TryReadTag(
-		string text,
-		int start,
-		out int endExclusive,
-		out string raw)
+	private static bool TryReadTag(string text, int start, out int endExclusive, out string raw)
 	{
 		endExclusive = start;
 		raw = string.Empty;
@@ -1000,17 +675,13 @@ public static partial class VvoNoticeParser
 			return false;
 		}
 
-
 		char quote = '\0';
-
 
 		for (int index = start + 1;
 			index < text.Length;
 			index++)
 		{
-			char c =
-				text[index];
-
+			char c = text[index];
 
 			if (quote != '\0')
 			{
@@ -1019,10 +690,8 @@ public static partial class VvoNoticeParser
 					quote = '\0';
 				}
 
-
 				continue;
 			}
-
 
 			if (c is '\'' or '"')
 			{
@@ -1030,44 +699,29 @@ public static partial class VvoNoticeParser
 				continue;
 			}
 
-
 			if (c == '>')
 			{
-				endExclusive =
-					index + 1;
+				endExclusive = index + 1;
 
-
-				raw =
-					text[start..endExclusive];
-
+				raw = text[start..endExclusive];
 
 				return true;
 			}
 		}
 
-
 		return false;
 	}
 
-
-	private static bool TryReadAngleBracketUrl(
-		string raw,
-		out string? url)
+	private static bool TryReadAngleBracketUrl(string raw, out string? url)
 	{
 		url = null;
 
-
-		if (raw.Length < 3
-			|| raw[0] != '<'
-			|| raw[^1] != '>')
+		if (raw.Length < 3 || raw[0] != '<' || raw[^1] != '>')
 		{
 			return false;
 		}
 
-
-		string candidate =
-			raw[1..^1].Trim();
-
+		string candidate = raw[1..^1].Trim();
 
 		if (candidate.StartsWith(
 				"http://",
@@ -1086,123 +740,77 @@ public static partial class VvoNoticeParser
 			return true;
 		}
 
-
 		return false;
 	}
 
-
-	private static int SkipElement(
-		string text,
-		int start,
-		string elementName)
+	private static int SkipElement(string text, int start, string elementName)
 	{
-		string closing =
-			$"</{elementName}";
+		string closing = $"</{elementName}";
 
-
-		int index =
-			text.IndexOf(
-				closing,
-				start,
-				StringComparison.OrdinalIgnoreCase);
-
+		int index = text.IndexOf(closing, start, StringComparison.OrdinalIgnoreCase);
 
 		if (index < 0)
 		{
 			return text.Length;
 		}
 
+		int end = text.IndexOf('>', index);
 
-		int end =
-			text.IndexOf(
-				'>',
-				index);
-
-
-		return end < 0
-			? text.Length
-			: end + 1;
+		return end < 0 ? text.Length : end + 1;
 	}
 
-
-	private static string NormalizePlainText(
-		string text)
+	private static string NormalizePlainText(string text)
 	{
 		// Plain notes can still contain HTML entities without actually
 		// containing HTML markup. Decode them but otherwise leave content alone.
 		return WebUtility.HtmlDecode(text);
 	}
 
-
-	private static string NormalizeOutput(
-		string value)
+	private static string NormalizeOutput(string value)
 	{
 		if (string.IsNullOrEmpty(value))
 		{
 			return string.Empty;
 		}
 
-
 		value =
-			value
-				.Replace("\r\n", "\n", StringComparison.Ordinal)
-				.Replace('\r', '\n')
-				.Replace('\u00A0', ' ')
-				.Replace('\uFEFF', ' ')
-				.Replace("\u200B", string.Empty, StringComparison.Ordinal)
+			value.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Replace('\u00A0', ' ')
+				.Replace('\uFEFF', ' ').Replace("\u200B", string.Empty, StringComparison.Ordinal)
 				.Replace("\u200C", string.Empty, StringComparison.Ordinal)
 				.Replace("\u200D", string.Empty, StringComparison.Ordinal);
 
-
-		string[] lines =
-			value.Split('\n');
-
+		string[] lines = value.Split('\n');
 
 		int first = 0;
 
-
-		while (first < lines.Length
-			&& string.IsNullOrWhiteSpace(lines[first]))
+		while (first < lines.Length && string.IsNullOrWhiteSpace(lines[first]))
 		{
 			first++;
 		}
 
+		int last = lines.Length - 1;
 
-		int last =
-			lines.Length - 1;
-
-
-		while (last >= first
-			&& string.IsNullOrWhiteSpace(lines[last]))
+		while (last >= first && string.IsNullOrWhiteSpace(lines[last]))
 		{
 			last--;
 		}
-
 
 		if (first > last)
 		{
 			return string.Empty;
 		}
 
-
-		var output =
-			new StringBuilder(value.Length);
-
+		var output = new StringBuilder(value.Length);
 
 		bool previousBlank = false;
-
 
 		for (int index = first;
 			index <= last;
 			index++)
 		{
-			string line =
-				lines[index].Trim();
+			string line = lines[index].Trim();
 
-
-			bool blank =
-				line.Length == 0;
-
+			bool blank = line.Length == 0;
 
 			// Allow a maximum of one completely blank line between
 			// paragraphs/sections.
@@ -1211,37 +819,26 @@ public static partial class VvoNoticeParser
 				continue;
 			}
 
-
 			if (output.Length > 0)
 			{
 				output.Append('\n');
 			}
 
-
 			output.Append(line);
-
 
 			previousBlank = blank;
 		}
 
-
 		return output.ToString();
 	}
 
-
-	private static string NormalizeLineEndings(
-		string value)
+	private static string NormalizeLineEndings(string value)
 	{
-		return value
-			.Replace("\r\n", "\n", StringComparison.Ordinal)
-			.Replace('\r', '\n');
+		return value.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n');
 	}
 
-
-	private static bool EndsWithWhitespace(
-		StringBuilder value)
+	private static bool EndsWithWhitespace(StringBuilder value)
 	{
-		return value.Length > 0
-			&& char.IsWhiteSpace(value[^1]);
+		return value.Length > 0 && char.IsWhiteSpace(value[^1]);
 	}
 }

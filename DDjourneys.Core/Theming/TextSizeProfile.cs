@@ -40,6 +40,5 @@ public static class TextSizeProfile
 		("FontSubtitle", 18),
 		("FontTitle", 24),
 		("FontHeadline", 28),
-		("FontTime", 28)
-	];
+		("FontTime", 28)];
 }

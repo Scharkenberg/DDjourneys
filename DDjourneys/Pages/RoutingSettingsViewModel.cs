@@ -38,8 +38,7 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 				Mode(ModeFilter.Train, s => s.Train),
 				Mode(ModeFilter.Cableway, s => s.Cableway),
 				Mode(ModeFilter.Ferry, s => s.Ferry),
-				Mode(ModeFilter.HailedSharedTaxi, s => s.HailedSharedTaxi)
-			];
+				Mode(ModeFilter.HailedSharedTaxi, s => s.HailedSharedTaxi)];
 
 		Transfers =
 			new ChoiceGroup(
@@ -48,8 +47,7 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 					((int)MaxTransfers.Unlimited, () => Strings.TransfersUnlimited),
 					((int)MaxTransfers.Two, () => Strings.TransfersTwo),
 					((int)MaxTransfers.One, () => Strings.TransfersOne),
-					((int)MaxTransfers.None, () => Strings.TransfersNone)
-				],
+					((int)MaxTransfers.None, () => Strings.TransfersNone)],
 				() => (int)_settings.MaxTransfers,
 				value => _settings.MaxTransfers = (MaxTransfers)value);
 
@@ -65,8 +63,7 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 					(20, () => ViaStayText(20)),
 					(30, () => ViaStayText(30)),
 					(45, () => ViaStayText(45)),
-					(60, () => ViaStayText(60))
-				],
+					(60, () => ViaStayText(60))],
 				() => Math.Max(1, _settings.ViaMinutes),
 				value => _settings.ViaMinutes = value);
 
@@ -78,8 +75,7 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 					((int)WalkingPace.Slow, () => Strings.PaceSlow),
 					((int)WalkingPace.Normal, () => Strings.PaceNormal),
 					((int)WalkingPace.Fast, () => Strings.PaceFast),
-					((int)WalkingPace.VeryFast, () => Strings.PaceVeryFast)
-				],
+					((int)WalkingPace.VeryFast, () => Strings.PaceVeryFast)],
 				() => (int)_settings.WalkingPace,
 				value => _settings.WalkingPace = (WalkingPace)value);
 
@@ -89,8 +85,7 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 				[
 					((int)AccessibilityNeed.None, () => Strings.AccessNone),
 					((int)AccessibilityNeed.Medium, () => Strings.AccessMedium),
-					((int)AccessibilityNeed.High, () => Strings.AccessHigh)
-				],
+					((int)AccessibilityNeed.High, () => Strings.AccessHigh)],
 				() => (int)_settings.Accessibility,
 				value => _settings.Accessibility = (AccessibilityNeed)value);
 
@@ -101,8 +96,7 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 					((int)RouteOptimisation.Fastest, () => ExtraStrings.OptFastest),
 					((int)RouteOptimisation.FewestChanges, () => ExtraStrings.OptFewestChanges),
 					((int)RouteOptimisation.LeastWalking, () => ExtraStrings.OptLeastWalking),
-					((int)RouteOptimisation.LowestFare, () => ExtraStrings.OptLowestFare)
-				],
+					((int)RouteOptimisation.LowestFare, () => ExtraStrings.OptLowestFare)],
 				() => (int)_settings.Optimisation,
 				value => _settings.Optimisation = (RouteOptimisation)value);
 
@@ -112,8 +106,7 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 				[
 					((int)EntranceNeed.Any, () => Strings.EntranceAny),
 					((int)EntranceNeed.SmallStep, () => Strings.EntranceSmallStep),
-					((int)EntranceNeed.NoStep, () => Strings.EntranceNoStep)
-				],
+					((int)EntranceNeed.NoStep, () => Strings.EntranceNoStep)],
 				() => (int)_settings.Entrance,
 				value => _settings.Entrance = (EntranceNeed)value);
 
@@ -124,8 +117,7 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 					((int)PassengerCategory.Adult, () => ExtraStrings.PassengerAdult),
 					((int)PassengerCategory.Youth, () => ExtraStrings.PassengerYouth),
 					((int)PassengerCategory.Child, () => ExtraStrings.PassengerChild),
-					((int)PassengerCategory.Senior, () => ExtraStrings.PassengerSenior)
-				],
+					((int)PassengerCategory.Senior, () => ExtraStrings.PassengerSenior)],
 				() => (int)_settings.Passenger,
 				value => _settings.Passenger = (PassengerCategory)value);
 
@@ -135,8 +127,7 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 				[
 					((int)ExtraChargeFilter.Any, () => Strings.ExtraChargeAny),
 					((int)ExtraChargeFilter.None, () => Strings.ExtraChargeNone),
-					((int)ExtraChargeFilter.LocalTraffic, () => Strings.ExtraChargeLocal)
-				],
+					((int)ExtraChargeFilter.LocalTraffic, () => Strings.ExtraChargeLocal)],
 				() => (int)_settings.ExtraCharge,
 				value => _settings.ExtraCharge = (ExtraChargeFilter)value);
 
@@ -151,8 +142,7 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 					{
 						_settings.AlternativeStops = value;
 						return true;
-					})
-			];
+					})];
 
 		More =
 			(List<ToggleOption>)
@@ -183,8 +173,7 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 					{
 						_settings.FewestTransfers = value;
 						return true;
-					})
-			];
+					})];
 
 		ResetCommand = new Command(Reset);
 	}
@@ -295,10 +284,7 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 		}
 	}
 
-	public string FootpathText =>
-		string.Format(
-			Strings.FootpathDescription,
-			_settings.FootpathMinutes);
+	public string FootpathText => string.Format(Strings.FootpathDescription, _settings.FootpathMinutes);
 
 	/// <summary>The feeder applies to the next search; the radius row appears only while it is on.</summary>
 	public bool BikeFeeder
@@ -338,31 +324,21 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 		}
 	}
 
-	public string BikeRadiusText =>
-		string.Format(
-			Strings.BikeFeederRadiusText,
-			_settings.BikeFeederRadiusKm);
+	public string BikeRadiusText => string.Format(Strings.BikeFeederRadiusText, _settings.BikeFeederRadiusKm);
 
-	private ExtrasStrings ExtraStrings =>
-		_localization.CurrentStrings.Extras;
+	private ExtrasStrings ExtraStrings => _localization.CurrentStrings.Extras;
 
-	private RoutingStrings Strings =>
-		_localization.CurrentStrings.Routing;
+	private RoutingStrings Strings => _localization.CurrentStrings.Routing;
 
 	/// <summary>One switch per mode; the last remaining mode cannot be switched off.</summary>
-	private ToggleOption Mode(
-		ModeFilter mode,
-		Func<RoutingStrings, string> title) =>
+	private ToggleOption Mode(ModeFilter mode, Func<RoutingStrings, string> title) =>
 		new(
 			() => title(Strings),
 			null,
 			() => _settings.Modes.HasFlag(mode),
 			value =>
 			{
-				ModeFilter next =
-					value
-						? _settings.Modes | mode
-						: _settings.Modes & ~mode;
+				ModeFilter next = value ? _settings.Modes | mode : _settings.Modes & ~mode;
 
 				if (next == ModeFilter.None)
 				{
@@ -379,9 +355,7 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 		RefreshAll();
 	}
 
-	private void OnLocalizationChanged(
-		object? sender,
-		System.ComponentModel.PropertyChangedEventArgs e) =>
+	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) =>
 		MainThread.BeginInvokeOnMainThread(
 			() =>
 			{

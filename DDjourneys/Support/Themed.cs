@@ -146,8 +146,7 @@ public static class Themed
 		}
 	}
 
-	private static BindableProperty BackgroundTarget() =>
-		VisualElement.BackgroundColorProperty;
+	private static BindableProperty BackgroundTarget() => VisualElement.BackgroundColorProperty;
 
 	private static BindableProperty? TextTarget(VisualElement element) =>
 		element switch

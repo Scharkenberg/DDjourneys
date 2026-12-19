@@ -26,8 +26,7 @@ public sealed class TriasProvider :
 	/// <summary>Stop positions looked up so far by stop place (null: asked, no position known).</summary>
 	private readonly ConcurrentDictionary<string, GeoPosition?> _positions = new(StringComparer.Ordinal);
 
-	public ProviderInfo Info =>
-		TriasProviderInfo.Value;
+	public ProviderInfo Info => TriasProviderInfo.Value;
 
 	public TriasProvider(TriasClient client)
 	{
@@ -36,16 +35,14 @@ public sealed class TriasProvider :
 		_client = client;
 	}
 
-	private static TimeSpan Timeout(int seconds) =>
-		TimeSpan.FromSeconds(Math.Clamp(seconds, 5, 60));
+	private static TimeSpan Timeout(int seconds) => TimeSpan.FromSeconds(Math.Clamp(seconds, 5, 60));
 
 	private static bool IsOurs(Location place) =>
 		string.IsNullOrWhiteSpace(place.ProviderId)
 		|| string.Equals(place.ProviderId, TriasProviderInfo.Id, StringComparison.OrdinalIgnoreCase);
 
 	private static bool IsUsable(Location place) =>
-		!string.IsNullOrWhiteSpace(place.Id)
-		|| (place.Latitude is not null && place.Longitude is not null);
+		!string.IsNullOrWhiteSpace(place.Id) || (place.Latitude is not null && place.Longitude is not null);
 
 	// ---------- Journeys ----------
 
@@ -55,9 +52,7 @@ public sealed class TriasProvider :
 	{
 		ArgumentNullException.ThrowIfNull(query);
 
-		if (!IsOurs(query.From)
-			|| !IsOurs(query.To)
-			|| (query.Via is { } via && !IsOurs(via)))
+		if (!IsOurs(query.From) || !IsOurs(query.To) || (query.Via is { } via && !IsOurs(via)))
 		{
 			return JourneyResult.NotSuitable("trias_endpoint_other_provider");
 		}
@@ -75,11 +70,9 @@ public sealed class TriasProvider :
 						TriasRequestKind.Trip,
 						dialect => TriasRequests.Trip(query, dialect),
 						cancellationToken,
-						Timeout(query.TimeoutSeconds))
-					.ConfigureAwait(false);
+						Timeout(query.TimeoutSeconds)).ConfigureAwait(false);
 
-			IReadOnlyList<Journey> journeys =
-				TriasMapper.MapJourneys(response, query.From, query.To);
+			IReadOnlyList<Journey> journeys = TriasMapper.MapJourneys(response, query.From, query.To);
 
 			// The schema cannot say "no transfers" (InterchangeLimit is a positive integer).
 			if (query.Routing.MaxTransfers == MaxTransfers.None)
@@ -92,12 +85,9 @@ public sealed class TriasProvider :
 				return JourneyResult.Success(journeys);
 			}
 
-			if (TriasMapper.Error(response) is { } error
-				&& !TriasMapper.IsNoResult(error.Code))
+			if (TriasMapper.Error(response) is { } error && !TriasMapper.IsNoResult(error.Code))
 			{
-				return JourneyResult.Failure(
-					error.Code ?? "trias_error",
-					error.Text);
+				return JourneyResult.Failure(error.Code ?? "trias_error", error.Text);
 			}
 
 			return JourneyResult.Success([]);
@@ -138,13 +128,9 @@ public sealed class TriasProvider :
 					TriasRequestKind.Locations,
 					dialect => TriasRequests.LocationByName(query, kinds, 12, dialect),
 					cancellationToken,
-					timeout)
-				.ConfigureAwait(false);
+					timeout).ConfigureAwait(false);
 
-		return
-			[.. TriasMapper
-				.MapLocations(response)
-				.Where(place => kinds.HasFlag(place.Kind.ToFlag()))];
+		return [.. TriasMapper.MapLocations(response).Where(place => kinds.HasFlag(place.Kind.ToFlag()))];
 	}
 
 	public async Task<IReadOnlyList<Location>> SearchByCoordinatesAsync(
@@ -159,13 +145,9 @@ public sealed class TriasProvider :
 					TriasRequestKind.Locations,
 					dialect => TriasRequests.LocationByPosition(latitude, longitude, PlaceKinds.Stops, 10, dialect),
 					cancellationToken,
-					timeout)
-				.ConfigureAwait(false);
+					timeout).ConfigureAwait(false);
 
-		return
-			[.. TriasMapper
-				.MapLocations(response)
-				.Where(place => place.Kind == PlaceKind.Stop)];
+		return [.. TriasMapper.MapLocations(response).Where(place => place.Kind == PlaceKind.Stop)];
 	}
 
 	public async Task<Location?> ResolveAddressAsync(
@@ -180,12 +162,9 @@ public sealed class TriasProvider :
 					TriasRequestKind.Locations,
 					dialect => TriasRequests.LocationByPosition(latitude, longitude, PlaceKinds.Addresses, 3, dialect),
 					cancellationToken,
-					timeout)
-				.ConfigureAwait(false);
+					timeout).ConfigureAwait(false);
 
-		return TriasMapper
-			.MapLocations(response)
-			.FirstOrDefault(place => place.Kind == PlaceKind.Address);
+		return TriasMapper.MapLocations(response).FirstOrDefault(place => place.Kind == PlaceKind.Address);
 	}
 
 	// ---------- Stops in an area ----------
@@ -224,9 +203,7 @@ public sealed class TriasProvider :
 		{
 			foreach (Location place in places)
 			{
-				if (place.Kind == PlaceKind.Stop
-					&& place.Latitude is not null
-					&& place.Longitude is not null)
+				if (place.Kind == PlaceKind.Stop && place.Latitude is not null && place.Longitude is not null)
 				{
 					string key = place.StopKey ?? place.Id ?? $"{place.Latitude:F5},{place.Longitude:F5}";
 
@@ -251,8 +228,7 @@ public sealed class TriasProvider :
 							TriasRequestKind.Locations,
 							dialect => TriasRequests.LocationByArea(latitude, longitude, Math.Min(radius, 2000), Math.Min(limit, 100), dialect),
 							cancellationToken,
-							Timeout(10))
-						.ConfigureAwait(false);
+							Timeout(10)).ConfigureAwait(false);
 
 				Add(TriasMapper.MapLocations(response));
 
@@ -290,9 +266,7 @@ public sealed class TriasProvider :
 					{
 						Stop = place,
 						DistanceMeters = (int)Math.Round(GeoMath.DistanceMeters(latitude, longitude, place.Latitude!.Value, place.Longitude!.Value))
-					})
-				.Where(stop => stop.DistanceMeters <= radius * 1.5)
-				.OrderBy(stop => stop.DistanceMeters)
+					}).Where(stop => stop.DistanceMeters <= radius * 1.5).OrderBy(stop => stop.DistanceMeters)
 				.Take(limit)];
 	}
 
@@ -366,8 +340,7 @@ public sealed class TriasProvider :
 									TriasRequestKind.Locations,
 									dialect => TriasRequests.LocationByPosition(cell.Latitude, cell.Longitude, PlaceKinds.Stops, 40, dialect),
 									cancellationToken,
-									Timeout(10))
-								.ConfigureAwait(false);
+									Timeout(10)).ConfigureAwait(false);
 
 						List<Location> places = [.. TriasMapper.MapLocations(response)];
 
@@ -388,8 +361,7 @@ public sealed class TriasProvider :
 					{
 						gate.Release();
 					}
-				}))
-			.ConfigureAwait(false);
+				})).ConfigureAwait(false);
 
 		foreach (List<Location>? places in answers)
 		{
@@ -421,8 +393,7 @@ public sealed class TriasProvider :
 					TriasRequestKind.StopEvent,
 					dialect => TriasRequests.StopEvents(query, dialect),
 					cancellationToken,
-					Timeout(query.TimeoutSeconds))
-				.ConfigureAwait(false);
+					Timeout(query.TimeoutSeconds)).ConfigureAwait(false);
 
 		return TriasMapper.MapBoard(response, query.Stop, query.IsArrival);
 	}
@@ -456,12 +427,10 @@ public sealed class TriasProvider :
 		CancellationToken cancellationToken)
 	{
 		string[] missing =
-			[.. stops
-				.Where(stop => stop.Station.Latitude is null
+			[.. stops.Where(stop => stop.Station.Latitude is null
 					&& !string.IsNullOrWhiteSpace(stop.Station.Id)
 					&& !_positions.ContainsKey(stop.Station.Id))
-				.Select(stop => stop.Station.Id)
-				.Distinct(StringComparer.Ordinal)];
+				.Select(stop => stop.Station.Id).Distinct(StringComparer.Ordinal)];
 
 		if (missing.Length > 0)
 		{
@@ -527,12 +496,10 @@ public sealed class TriasProvider :
 					TriasRequestKind.Locations,
 					dialect => TriasRequests.LocationByRef(id, dialect),
 					cancellationToken,
-					Timeout(8))
-				.ConfigureAwait(false);
+					Timeout(8)).ConfigureAwait(false);
 
 		Location? place =
-			TriasMapper
-				.MapLocations(response)
+			TriasMapper.MapLocations(response)
 				.FirstOrDefault(item => item.Latitude is not null && item.Longitude is not null);
 
 		return place is { Latitude: { } latitude, Longitude: { } longitude }
@@ -590,8 +557,7 @@ public sealed class TriasProvider :
 						TriasRequestKind.TripInfo,
 						dialect => TriasRequests.TripInfo(journeyRef, day, dialect),
 						cancellationToken,
-						Timeout(timeoutSeconds))
-					.ConfigureAwait(false);
+						Timeout(timeoutSeconds)).ConfigureAwait(false);
 
 			RunDetail detail = TriasMapper.MapRun(response, TriasMapper.StationId(departure.StopId));
 

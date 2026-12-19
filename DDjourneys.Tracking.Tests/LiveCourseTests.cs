@@ -54,8 +54,7 @@ public sealed class InPlaceChangeTests
 			true, null, null,
 			[
 				new TrackedStop(from, null, null, TrackedStopState.Upcoming, fromPlatform),
-				new TrackedStop(to, null, null, TrackedStopState.Upcoming, toPlatform)
-			],
+				new TrackedStop(to, null, null, TrackedStopState.Upcoming, toPlatform)],
 			false, false);
 
 	[Fact]

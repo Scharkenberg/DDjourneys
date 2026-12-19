@@ -17,8 +17,7 @@ public sealed class SchutzengelTrackerContractTests
 		"planRealtime?trip_id=trip%209",
 		"notifications?trip_id=trip%209",
 		"planSetOptions",
-		"activatePlan"
-	];
+		"activatePlan"];
 
 	[Fact]
 	public async Task Account_creation_uses_documented_path_and_returns_plain_token()
@@ -26,40 +25,24 @@ public sealed class SchutzengelTrackerContractTests
 		var handler =
 			new RecordingHandler(
 				_ =>
-					new HttpResponseMessage(
-						HttpStatusCode.OK)
+					new HttpResponseMessage(HttpStatusCode.OK)
 					{
 						Content =
-							new StringContent(
-								"anonymous-token")
+							new StringContent("anonymous-token")
 					});
 
+		var api = new SchutzengelApi(new HttpClient(handler));
 
-		var api =
-			new SchutzengelApi(
-				new HttpClient(handler));
+		string token = await api.CreateAccountAsync(CancellationToken.None);
 
-
-		string token =
-			await api.CreateAccountAsync(
-				CancellationToken.None);
-
-
-		Assert.Equal(
-			"anonymous-token",
-			token);
-
+		Assert.Equal("anonymous-token", token);
 
 		Assert.Equal(
 			"https://m.dvb.de/schutzengel/api/create-account",
 			handler.Requests.Single().Uri);
 
-
-		Assert.Equal(
-			HttpMethod.Post,
-			handler.Requests.Single().Method);
+		Assert.Equal(HttpMethod.Post, handler.Requests.Single().Method);
 	}
-
 
 	[Fact]
 	public async Task Authenticated_requests_use_Authentication_bearer_header_and_plan_payload()
@@ -67,151 +50,73 @@ public sealed class SchutzengelTrackerContractTests
 		var handler =
 			new RecordingHandler(
 				_ =>
-					new HttpResponseMessage(
-						HttpStatusCode.OK)
+					new HttpResponseMessage(HttpStatusCode.OK)
 					{
 						Content =
-							new StringContent(
-								"{\"plan_id\":\"p-42\",\"trip_id\":\"t-42\"}")
+							new StringContent("{\"plan_id\":\"p-42\",\"trip_id\":\"t-42\"}")
 					});
 
+		var api = new SchutzengelApi(new HttpClient(handler));
 
-		var api =
-			new SchutzengelApi(
-				new HttpClient(handler));
+		api.Authenticate("anonymous-token");
 
-
-		api.Authenticate(
-			"anonymous-token");
-
-
-		using var result =
-			await api.CreatePlanAsync(
-				"{\"legs\":[]}",
-				CancellationToken.None);
-
+		using var result = await api.CreatePlanAsync("{\"legs\":[]}", CancellationToken.None);
 
 		Assert.Equal(
 			"https://m.dvb.de/schutzengel/plans",
 			handler.Requests.Single().Uri);
 
+		Assert.Equal("Bearer anonymous-token", handler.Requests.Single().Authentication);
 
-		Assert.Equal(
-			"Bearer anonymous-token",
-			handler.Requests.Single().Authentication);
+		Assert.Contains("\"legs\":[]", handler.Requests.Single().Body);
 
-
-		Assert.Contains(
-			"\"legs\":[]",
-			handler.Requests.Single().Body);
-
-
-		Assert.Equal(
-			"p-42",
-			result.RootElement
-				.GetProperty("plan_id")
-				.GetString());
+		Assert.Equal("p-42", result.RootElement.GetProperty("plan_id").GetString());
 	}
-
 
 	[Fact]
 	public void Journey_translation_uses_the_actual_schutzengel_schema()
 	{
-		DateTimeOffset departure =
-			new(
-				2026,
-				10,
-				2,
-				8,
-				0,
-				0,
-				TimeSpan.FromHours(2));
+		DateTimeOffset departure = new(2026, 10, 2, 8, 0, 0, TimeSpan.FromHours(2));
 
+		Station from = Station("a", "Origin", 51.0400, 13.7000);
 
-		Station from =
-			Station(
-				"a",
-				"Origin",
-				51.0400,
-				13.7000);
-
-
-		Station to =
-			Station(
-				"z",
-				"Destination",
-				51.0500,
-				13.7100);
-
+		Station to = Station("z", "Destination", 51.0500, 13.7100);
 
 		var journey =
 			new Journey
 			{
 				Id = "journey-7",
-
-				From =
-					from,
-
-				To =
-					to,
-
+				From = from,
+				To = to,
 				Legs =
 				[
 					new JourneyLeg
 					{
 						Id = "0",
-
-						Mode =
-							TransitMode.Tram,
-
-						From =
-							from,
-
-						To =
-							to,
-
+						Mode = TransitMode.Tram,
+						From = from,
+						To = to,
 						Stops =
 						[
 							new StopTime
 							{
-								Station =
-									from,
-
+								Station = from,
 								ScheduledDeparture =
 									departure
 							},
-
 							new StopTime
 							{
-								Station =
-									to,
-
+								Station = to,
 								ScheduledArrival =
 									departure.AddMinutes(10)
-							}
-						],
-
+							}],
 						Path =
 						[
-							(
-								51.0400,
-								13.7000),
-
-							(
-								51.0450,
-								13.7050),
-
-							(
-								51.0500,
-								13.7100)
-						],
-
-						ScheduledDeparture =
-							departure,
-
-						ScheduledArrival =
-							departure.AddMinutes(10),
-
+							(51.0400, 13.7000),
+							(51.0450, 13.7050),
+							(51.0500, 13.7100)],
+						ScheduledDeparture = departure,
+						ScheduledArrival = departure.AddMinutes(10),
 						Line =
 							new TransitLine
 							{
@@ -219,10 +124,8 @@ public sealed class SchutzengelTrackerContractTests
 								Mode = TransitMode.Tram,
 								Destination = "Destination"
 							}
-					}
-				]
+					}]
 			};
-
 
 		System.Text.Json.Nodes.JsonObject rawData =
 			new()
@@ -230,214 +133,84 @@ public sealed class SchutzengelTrackerContractTests
 				["source"] = "test"
 			};
 
+		using JsonDocument plan = JsonDocument.Parse(SchutzengelPlanTranslator.Serialize(journey, rawData));
 
-		using JsonDocument plan =
-			JsonDocument.Parse(
-				SchutzengelPlanTranslator.Serialize(
-					journey,
-					rawData));
+		JsonElement root = plan.RootElement;
 
+		Assert.False(root.TryGetProperty("trip_reference", out _));
 
-		JsonElement root =
-			plan.RootElement;
+		Assert.Equal("test", root.GetProperty("rawData").GetProperty("source").GetString());
 
+		JsonElement episode = root.GetProperty("journey").GetProperty("episodes")[0];
 
-		Assert.False(
-			root.TryGetProperty(
-				"trip_reference",
-				out _));
+		Assert.Equal("public", episode.GetProperty("type").GetString());
 
+		Assert.Equal("vvo", episode.GetProperty("api").GetString());
 
-		Assert.Equal(
-			"test",
-			root.GetProperty(
-				"rawData")
-				.GetProperty(
-					"source")
-				.GetString());
+		Assert.Equal("0", episode.GetProperty("id").GetString());
 
+		Assert.Equal("TRAM", episode.GetProperty("mot").GetProperty("type").GetString());
 
-		JsonElement episode =
-			root
-				.GetProperty("journey")
-				.GetProperty("episodes")[0];
+		Assert.Equal("3", episode.GetProperty("mot").GetProperty("name").GetString());
 
+		Assert.Equal(2, episode.GetProperty("allStations").GetArrayLength());
 
-		Assert.Equal(
-			"public",
-			episode.GetProperty("type").GetString());
+		Assert.Equal("a", episode.GetProperty("from").GetProperty("id").GetString());
 
+		Assert.Equal("z", episode.GetProperty("to").GetProperty("id").GetString());
 
-		Assert.Equal(
-			"vvo",
-			episode.GetProperty("api").GetString());
+		JsonElement polyline = episode.GetProperty("polyline");
 
+		Assert.Equal(3, polyline.GetArrayLength());
 
-		Assert.Equal(
-			"0",
-			episode.GetProperty("id").GetString());
+		Assert.Equal(51.0450, polyline[1].GetProperty("lat").GetDouble(), precision: 6);
 
-
-		Assert.Equal(
-			"TRAM",
-			episode
-				.GetProperty("mot")
-				.GetProperty("type")
-				.GetString());
-
-
-		Assert.Equal(
-			"3",
-			episode
-				.GetProperty("mot")
-				.GetProperty("name")
-				.GetString());
-
-
-		Assert.Equal(
-			2,
-			episode
-				.GetProperty("allStations")
-				.GetArrayLength());
-
-
-		Assert.Equal(
-			"a",
-			episode
-				.GetProperty("from")
-				.GetProperty("id")
-				.GetString());
-
-
-		Assert.Equal(
-			"z",
-			episode
-				.GetProperty("to")
-				.GetProperty("id")
-				.GetString());
-
-
-		JsonElement polyline =
-			episode.GetProperty(
-				"polyline");
-
-
-		Assert.Equal(
-			3,
-			polyline.GetArrayLength());
-
-
-		Assert.Equal(
-			51.0450,
-			polyline[1]
-				.GetProperty("lat")
-				.GetDouble(),
-			precision: 6);
-
-
-		Assert.Equal(
-			13.7050,
-			polyline[1]
-				.GetProperty("lon")
-				.GetDouble(),
-			precision: 6);
+		Assert.Equal(13.7050, polyline[1].GetProperty("lon").GetDouble(), precision: 6);
 	}
-
 
 	[Fact]
 	public void Vvo_raw_data_reconstructs_provider_native_connection_shape()
 	{
-		DateTimeOffset departure =
-			new(
-				2026,
-				10,
-				2,
-				8,
-				0,
-				0,
-				TimeSpan.Zero);
+		DateTimeOffset departure = new(2026, 10, 2, 8, 0, 0, TimeSpan.Zero);
 
+		Station from = Station("a", "Origin", 51.0400, 13.7000);
 
-		Station from =
-			Station(
-				"a",
-				"Origin",
-				51.0400,
-				13.7000);
-
-
-		Station to =
-			Station(
-				"z",
-				"Destination",
-				51.0500,
-				13.7100);
-
+		Station to = Station("z", "Destination", 51.0500, 13.7100);
 
 		var journey =
 			new Journey
 			{
 				Id = "0",
-
-				From =
-					from,
-
-				To =
-					to,
-
+				From = from,
+				To = to,
 				Legs =
 				[
 					new JourneyLeg
 					{
 						Id = "0",
-
-						Mode =
-							TransitMode.Tram,
-
-						From =
-							from,
-
-						To =
-							to,
-
+						Mode = TransitMode.Tram,
+						From = from,
+						To = to,
 						Stops =
 						[
 							new StopTime
 							{
-								Station =
-									from,
-
+								Station = from,
 								ScheduledDeparture =
 									departure
 							},
-
 							new StopTime
 							{
-								Station =
-									to,
-
+								Station = to,
 								ScheduledArrival =
 									departure.AddMinutes(10)
-							}
-						],
-
+							}],
 						Path =
 						[
-							(
-								51.0400,
-								13.7000),
-
-							(
-								51.0500,
-								13.7100)
-						],
-
-						ScheduledDeparture =
-							departure,
-
-						ScheduledArrival =
-							departure.AddMinutes(10),
-
+							(51.0400, 13.7000),
+							(51.0500, 13.7100)],
+						ScheduledDeparture = departure,
+						ScheduledArrival = departure.AddMinutes(10),
 						Line =
 							new TransitLine
 							{
@@ -445,10 +218,8 @@ public sealed class SchutzengelTrackerContractTests
 								Mode = TransitMode.Tram,
 								Destination = "Destination"
 							}
-					}
-				]
+					}]
 			};
-
 
 		var route =
 			new VvoRoute
@@ -461,14 +232,12 @@ public sealed class SchutzengelTrackerContractTests
 				FareZoneDestination = 10,
 				FareZoneNames = "TZ Dresden (10)",
 				Duration = 10,
-
 				PartialRoutes =
 				[
 					new VvoPartialRoute
 					{
 						PartialRouteId = 0,
 						Duration = 10,
-
 						Mot =
 							new VvoMot
 							{
@@ -476,7 +245,6 @@ public sealed class SchutzengelTrackerContractTests
 								Name = "3",
 								Direction = "Destination"
 							},
-
 						RegularStops =
 						[
 							new VvoStop
@@ -490,7 +258,6 @@ public sealed class SchutzengelTrackerContractTests
 								Latitude = 4500000,
 								Longitude = 5650000
 							},
-
 							new VvoStop
 							{
 								DataId = "z",
@@ -501,12 +268,9 @@ public sealed class SchutzengelTrackerContractTests
 								DepartureTime = departure.AddMinutes(10),
 								Latitude = 4501000,
 								Longitude = 5651000
-							}
-						]
-					}
-				]
+							}]
+					}]
 			};
-
 
 		System.Text.Json.Nodes.JsonObject raw =
 			SchutzengelRawDataTranslator.Translate(
@@ -518,83 +282,30 @@ public sealed class SchutzengelTrackerContractTests
 					Code = "Ok"
 				});
 
+		using JsonDocument document = JsonDocument.Parse(raw.ToJsonString());
 
-		using JsonDocument document =
-			JsonDocument.Parse(
-				raw.ToJsonString());
+		JsonElement root = document.RootElement;
 
+		Assert.Equal("12", root.GetProperty("id").GetString());
 
-		JsonElement root =
-			document.RootElement;
+		Assert.Equal(360, root.GetProperty("price").GetInt32());
 
+		Assert.Equal("voe", root.GetProperty("tariffInformation").GetProperty("network").GetString());
 
-		Assert.Equal(
-			"12",
-			root.GetProperty("id").GetString());
+		JsonElement partial = root.GetProperty("partialConnections")[0];
 
+		Assert.Equal(1, partial.GetProperty("mot").GetProperty("type").GetInt32());
 
-		Assert.Equal(
-			360,
-			root.GetProperty("price").GetInt32());
+		Assert.Equal(0, partial.GetProperty("mot").GetProperty("category").GetInt32());
 
+		JsonElement node = partial.GetProperty("nodes")[0];
 
-		Assert.Equal(
-			"voe",
-			root.GetProperty("tariffInformation")
-				.GetProperty("network")
-				.GetString());
+		Assert.Equal(51.0400, node.GetProperty("location").GetProperty("latitude").GetDouble(), precision: 6);
 
+		Assert.Equal(1, node.GetProperty("location").GetProperty("projection").GetInt32());
 
-		JsonElement partial =
-			root
-				.GetProperty("partialConnections")[0];
-
-
-		Assert.Equal(
-			1,
-			partial
-				.GetProperty("mot")
-				.GetProperty("type")
-				.GetInt32());
-
-
-		Assert.Equal(
-			0,
-			partial
-				.GetProperty("mot")
-				.GetProperty("category")
-				.GetInt32());
-
-
-		JsonElement node =
-			partial
-				.GetProperty("nodes")[0];
-
-
-		Assert.Equal(
-			51.0400,
-			node
-				.GetProperty("location")
-				.GetProperty("latitude")
-				.GetDouble(),
-			precision: 6);
-
-
-		Assert.Equal(
-			1,
-			node
-				.GetProperty("location")
-				.GetProperty("projection")
-				.GetInt32());
-
-
-		Assert.Equal(
-			"session-1",
-			root
-				.GetProperty("sessionId")
-				.GetString());
+		Assert.Equal("session-1", root.GetProperty("sessionId").GetString());
 	}
-
 
 	[Fact]
 	public async Task Deactivation_and_delete_use_separate_lifecycle_endpoints()
@@ -602,76 +313,36 @@ public sealed class SchutzengelTrackerContractTests
 		var handler =
 			new RecordingHandler(
 				_ =>
-					new HttpResponseMessage(
-						HttpStatusCode.OK)
+					new HttpResponseMessage(HttpStatusCode.OK)
 					{
 						Content =
 							new StringContent("{}")
 					});
 
+		var api = new SchutzengelApi(new HttpClient(handler));
 
-		var api =
-			new SchutzengelApi(
-				new HttpClient(handler));
+		api.Authenticate("token");
 
+		using var paused = await api.DeactivateAsync("p-1", CancellationToken.None);
 
-		api.Authenticate(
-			"token");
+		using var deleted = await api.DeletePlanAsync("p-1", CancellationToken.None);
 
+		using var allDeleted = await api.DeleteAllPlansAsync(CancellationToken.None);
 
-		using var paused =
-			await api.DeactivateAsync(
-				"p-1",
-				CancellationToken.None);
+		Assert.EndsWith("/schutzengel/deactivatePlan", handler.Requests[0].Uri);
 
+		Assert.Equal(HttpMethod.Delete, handler.Requests[1].Method);
 
-		using var deleted =
-			await api.DeletePlanAsync(
-				"p-1",
-				CancellationToken.None);
+		Assert.EndsWith("/schutzengel/plan", handler.Requests[1].Uri);
 
+		using JsonDocument deleteBody = JsonDocument.Parse(handler.Requests[1].Body);
 
-		using var allDeleted =
-			await api.DeleteAllPlansAsync(
-				CancellationToken.None);
+		Assert.Equal("p-1", deleteBody.RootElement.GetProperty("plan_id").GetString());
 
+		Assert.Equal(HttpMethod.Delete, handler.Requests[2].Method);
 
-		Assert.EndsWith(
-			"/schutzengel/deactivatePlan",
-			handler.Requests[0].Uri);
-
-
-		Assert.Equal(
-			HttpMethod.Delete,
-			handler.Requests[1].Method);
-
-
-		Assert.EndsWith(
-			"/schutzengel/plan",
-			handler.Requests[1].Uri);
-
-		using JsonDocument deleteBody =
-			JsonDocument.Parse(
-				handler.Requests[1].Body);
-
-		Assert.Equal(
-			"p-1",
-			deleteBody
-				.RootElement
-				.GetProperty("plan_id")
-				.GetString());
-
-
-		Assert.Equal(
-			HttpMethod.Delete,
-			handler.Requests[2].Method);
-
-
-		Assert.EndsWith(
-			"/schutzengel/allPlans",
-			handler.Requests[2].Uri);
+		Assert.EndsWith("/schutzengel/allPlans", handler.Requests[2].Uri);
 	}
-
 
 	[Fact]
 	public async Task Remaining_service_calls_use_the_documented_endpoint_names_and_bearer_header()
@@ -679,44 +350,24 @@ public sealed class SchutzengelTrackerContractTests
 		var handler =
 			new RecordingHandler(
 				_ =>
-					new HttpResponseMessage(
-						HttpStatusCode.OK)
+					new HttpResponseMessage(HttpStatusCode.OK)
 					{
 						Content =
 							new StringContent("{}")
 					});
 
+		var api = new SchutzengelApi(new HttpClient(handler));
 
-		var api =
-			new SchutzengelApi(
-				new HttpClient(handler));
+		api.Authenticate("token-9");
 
+		using var time = await api.GetServerTimeAsync(TestContext.Current.CancellationToken);
 
-		api.Authenticate(
-			"token-9");
+		using var all = await api.GetAllPlansAsync(TestContext.Current.CancellationToken);
 
-
-		using var time =
-			await api.GetServerTimeAsync(
-				TestContext.Current.CancellationToken);
-
-
-		using var all =
-			await api.GetAllPlansAsync(
-				TestContext.Current.CancellationToken);
-
-
-		using var realtime =
-			await api.GetRealtimeAsync(
-				"trip 9",
-				TestContext.Current.CancellationToken);
-
+		using var realtime = await api.GetRealtimeAsync("trip 9", TestContext.Current.CancellationToken);
 
 		using var notifications =
-			await api.GetNotificationsAsync(
-				"trip 9",
-				TestContext.Current.CancellationToken);
-
+			await api.GetNotificationsAsync("trip 9", TestContext.Current.CancellationToken);
 
 		using var options =
 			await api.SetOptionsAsync(
@@ -724,70 +375,37 @@ public sealed class SchutzengelTrackerContractTests
 				SchutzengelOptions.Default,
 				TestContext.Current.CancellationToken);
 
-
-		using var activated =
-			await api.ActivateAsync(
-				"plan-9",
-				TestContext.Current.CancellationToken);
-
+		using var activated = await api.ActivateAsync("plan-9", TestContext.Current.CancellationToken);
 
 		Assert.Equal(
 			ExpectedRequestPaths,
 			handler.Requests
-				.Select(
-					request =>
-						new Uri(request.Uri)
-							.PathAndQuery
-							.Split('/')
-							.Last())
-				.ToArray());
+				.Select(request => new Uri(request.Uri).PathAndQuery.Split('/').Last()).ToArray());
 
-
-		Assert.All(
-			handler.Requests,
-			request =>
-				Assert.Equal(
-					"Bearer token-9",
-					request.Authentication));
+		Assert.All(handler.Requests, request => Assert.Equal("Bearer token-9", request.Authentication));
 	}
-
 
 	[Fact]
 	public async Task Windows_tracker_is_a_noop_and_reports_unavailable()
 	{
-		var tracker =
-			new NoOpJourneyTracker();
-
+		var tracker = new NoOpJourneyTracker();
 
 		var journey =
 			new Journey
 			{
-				From =
-					Station(
-						"from",
-						"Start"),
-
-				To =
-					Station(
-						"to",
-						"End"),
-
+				From = Station("from", "Start"),
+				To = Station("to", "End"),
 				Legs =
 					[]
 			};
 
+		Assert.False(tracker.IsAvailable);
 
-		Assert.False(
-			tracker.IsAvailable);
+		Assert.Empty(tracker.Watched);
 
-		Assert.Empty(
-			tracker.Watched);
+		Assert.Null(tracker.Find(journey));
 
-		Assert.Null(
-			tracker.Find(journey));
-
-		Assert.False(
-			await tracker.CanNotifyAsync(TestContext.Current.CancellationToken));
+		Assert.False(await tracker.CanNotifyAsync(TestContext.Current.CancellationToken));
 
 		await Assert.ThrowsAsync<NotSupportedException>(
 			() => tracker.FollowAsync(journey, cancellationToken: TestContext.Current.CancellationToken));
@@ -796,21 +414,14 @@ public sealed class SchutzengelTrackerContractTests
 
 		await tracker.DeleteAllAsync(TestContext.Current.CancellationToken);
 
-
 		await foreach (JourneyTrackingEvent _ in
 			tracker.Events)
 		{
-			Assert.Fail(
-				"No-op tracker must not emit updates.");
+			Assert.Fail("No-op tracker must not emit updates.");
 		}
 	}
 
-
-	private static Station Station(
-		string id,
-		string name,
-		double? latitude = null,
-		double? longitude = null)
+	private static Station Station(string id, string name, double? latitude = null, double? longitude = null)
 	{
 		return new Station
 		{
@@ -822,22 +433,14 @@ public sealed class SchutzengelTrackerContractTests
 		};
 	}
 
-
-	private sealed class RecordingHandler(
-		Func<
-			HttpRequestMessage,
-			HttpResponseMessage> responseFactory) :
+	private sealed class RecordingHandler(Func< HttpRequestMessage, HttpResponseMessage> responseFactory) :
 		HttpMessageHandler
 	{
-		public List<CapturedRequest> Requests { get; } =
-			[];
-
+		public List<CapturedRequest> Requests { get; } = [];
 
 		private readonly Func<
 			HttpRequestMessage,
-			HttpResponseMessage> _responseFactory =
-				responseFactory;
-
+			HttpResponseMessage> _responseFactory = responseFactory;
 
 		protected override async Task<HttpResponseMessage> SendAsync(
 			HttpRequestMessage request,
@@ -847,26 +450,14 @@ public sealed class SchutzengelTrackerContractTests
 				new CapturedRequest(
 					request.Method,
 					request.RequestUri!.ToString(),
-					request.Headers.TryGetValues(
-						"Authentication",
-						out var values)
-						? values.Single()
-						: null,
+					request.Headers.TryGetValues("Authentication", out var values) ? values.Single() : null,
 					request.Content is null
 						? string.Empty
-						: await request.Content.ReadAsStringAsync(
-							cancellationToken)));
+						: await request.Content.ReadAsStringAsync(cancellationToken)));
 
-
-			return _responseFactory(
-				request);
+			return _responseFactory(request);
 		}
 	}
 
-
-	private sealed record CapturedRequest(
-		HttpMethod Method,
-		string Uri,
-		string? Authentication,
-		string Body);
+	private sealed record CapturedRequest(HttpMethod Method, string Uri, string? Authentication, string Body);
 }

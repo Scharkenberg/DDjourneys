@@ -13,10 +13,7 @@ namespace DDjourneys.Support;
 /// <summary>
 /// One searched connection: where the passenger wanted to go, and from where.
 /// </summary>
-public sealed record RoutePair(
-	Location From,
-	Location To);
-
+public sealed record RoutePair(Location From, Location To);
 
 /// <summary>
 /// Remembers recent and favourite places, and the connections that were searched,
@@ -63,56 +60,40 @@ public sealed class PlaceStore
 	/// </summary>
 	public event EventHandler? Changed
 	{
-		add =>
-			_weakEventManager.AddEventHandler(
-				value,
-				nameof(Changed));
+		add => _weakEventManager.AddEventHandler(value, nameof(Changed));
 
-		remove =>
-			_weakEventManager.RemoveEventHandler(
-				value,
-				nameof(Changed));
+		remove => _weakEventManager.RemoveEventHandler(value, nameof(Changed));
 	}
-
 
 	public PlaceStore()
 		: this(new PreferencesKeyValueStore())
 	{
 	}
 
-
 	/// <param name="store">Where the lists live.</param>
 	/// <param name="providers">
 	/// Whose lists are shown: the selected provider's, switching with the selection. Without it the store
 	/// serves the VVO lists (the original keys).
 	/// </param>
-	public PlaceStore(
-		IKeyValueStore store,
-		ProviderRegistry? providers = null)
+	public PlaceStore(IKeyValueStore store, ProviderRegistry? providers = null)
 	{
 		ArgumentNullException.ThrowIfNull(store);
 
 		_store = store;
 		_scope = providers?.SelectedId ?? LegacyProviderId;
 
-		_recents =
-			Load(RecentsKey);
+		_recents = Load(RecentsKey);
 
-		_favourites =
-			Load(FavouritesKey);
+		_favourites = Load(FavouritesKey);
 
-		_routes =
-			LoadRoutes();
+		_routes = LoadRoutes();
 
-		_savedRoutes =
-			LoadSavedRoutes();
+		_savedRoutes = LoadSavedRoutes();
 
-		_home =
-			Load(HomeKey).FirstOrDefault();
+		_home = Load(HomeKey).FirstOrDefault();
 
 		providers?.SelectionChanged += OnProviderChanged;
 	}
-
 
 	private string _scope;
 
@@ -121,7 +102,6 @@ public sealed class PlaceStore
 		|| string.Equals(_scope, LegacyProviderId, StringComparison.OrdinalIgnoreCase)
 			? key
 			: $"{key}@{_scope}";
-
 
 	/// <summary>Switches to the lists of the newly selected provider; nothing of the previous one stays loaded.</summary>
 	private void OnProviderChanged(object? sender, string providerId)
@@ -141,13 +121,11 @@ public sealed class PlaceStore
 		RaiseChanged();
 	}
 
-
 	private static void Replace<T>(List<T> target, List<T> items)
 	{
 		target.Clear();
 		target.AddRange(items);
 	}
-
 
 	/// <summary>
 	/// Most recently used first.
@@ -163,7 +141,6 @@ public sealed class PlaceStore
 		}
 	}
 
-
 	/// <summary>
 	/// In the order they were added.
 	/// </summary>
@@ -178,7 +155,6 @@ public sealed class PlaceStore
 		}
 	}
 
-
 	/// <summary>The place the passenger calls home, if one was set.</summary>
 	public Location? Home
 	{
@@ -190,7 +166,6 @@ public sealed class PlaceStore
 			}
 		}
 	}
-
 
 	/// <summary>Named connections, newest first.</summary>
 	public IReadOnlyList<SavedRoute> SavedRoutes
@@ -204,7 +179,6 @@ public sealed class PlaceStore
 		}
 	}
 
-
 	/// <summary>Most recently searched first.</summary>
 	public IReadOnlyList<RoutePair> RecentRoutes
 	{
@@ -217,35 +191,26 @@ public sealed class PlaceStore
 		}
 	}
 
-
 	/// <summary>
 	/// Remembers a searched connection. Searching the same connection again moves it back to the
 	/// top instead of adding a second entry.
 	/// </summary>
-	public void AddRecentRoute(
-		Location from,
-		Location to)
+	public void AddRecentRoute(Location from, Location to)
 	{
 		ArgumentNullException.ThrowIfNull(from);
 		ArgumentNullException.ThrowIfNull(to);
 
 		lock (_gate)
 		{
-			string key =
-				RouteKeyOf(from, to);
+			string key = RouteKeyOf(from, to);
 
-			_routes.RemoveAll(
-				route => RouteKeyOf(route.From, route.To) == key);
+			_routes.RemoveAll(route => RouteKeyOf(route.From, route.To) == key);
 
-			_routes.Insert(
-				0,
-				new RoutePair(from, to));
+			_routes.Insert(0, new RoutePair(from, to));
 
 			if (_routes.Count > MaxRoutes)
 			{
-				_routes.RemoveRange(
-					MaxRoutes,
-					_routes.Count - MaxRoutes);
+				_routes.RemoveRange(MaxRoutes, _routes.Count - MaxRoutes);
 			}
 
 			SaveRoutes();
@@ -254,19 +219,15 @@ public sealed class PlaceStore
 		RaiseChanged();
 	}
 
-
-	public void RemoveRecentRoute(
-		RoutePair route)
+	public void RemoveRecentRoute(RoutePair route)
 	{
 		ArgumentNullException.ThrowIfNull(route);
 
 		lock (_gate)
 		{
-			string key =
-				RouteKeyOf(route.From, route.To);
+			string key = RouteKeyOf(route.From, route.To);
 
-			if (_routes.RemoveAll(
-					item => RouteKeyOf(item.From, item.To) == key) == 0)
+			if (_routes.RemoveAll(item => RouteKeyOf(item.From, item.To) == key) == 0)
 			{
 				return;
 			}
@@ -276,7 +237,6 @@ public sealed class PlaceStore
 
 		RaiseChanged();
 	}
-
 
 	public void ClearRecentRoutes()
 	{
@@ -294,48 +254,34 @@ public sealed class PlaceStore
 		RaiseChanged();
 	}
 
-
-	public void SetHome(
-		Location place)
+	public void SetHome(Location place)
 	{
-		ArgumentNullException.ThrowIfNull(
-			place);
+		ArgumentNullException.ThrowIfNull(place);
 
 		lock (_gate)
 		{
 			_home = place;
 
-			Save(
-				HomeKey,
-				[place]);
+			Save(HomeKey, [place]);
 		}
 
 		RaiseChanged();
 	}
 
-
-
 	/// <summary>Keeps a named connection; a connection with the same name is replaced.</summary>
-	public void AddSavedRoute(
-		SavedRoute route)
+	public void AddSavedRoute(SavedRoute route)
 	{
-		ArgumentNullException.ThrowIfNull(
-			route);
+		ArgumentNullException.ThrowIfNull(route);
 
 		lock (_gate)
 		{
-			_savedRoutes.RemoveAll(
-				r => SameName(r, route));
+			_savedRoutes.RemoveAll(r => SameName(r, route));
 
-			_savedRoutes.Insert(
-				0,
-				route);
+			_savedRoutes.Insert(0, route);
 
 			if (_savedRoutes.Count > MaxSavedRoutes)
 			{
-				_savedRoutes.RemoveRange(
-					MaxSavedRoutes,
-					_savedRoutes.Count - MaxSavedRoutes);
+				_savedRoutes.RemoveRange(MaxSavedRoutes, _savedRoutes.Count - MaxSavedRoutes);
 			}
 
 			SaveSavedRoutes();
@@ -344,11 +290,8 @@ public sealed class PlaceStore
 		RaiseChanged();
 	}
 
-
 	/// <summary>The saved connection between exactly these two places, if there is one.</summary>
-	public SavedRoute? FindSavedRoute(
-		Location from,
-		Location to)
+	public SavedRoute? FindSavedRoute(Location from, Location to)
 	{
 		ArgumentNullException.ThrowIfNull(from);
 		ArgumentNullException.ThrowIfNull(to);
@@ -359,23 +302,17 @@ public sealed class PlaceStore
 			string toKey = KeyOf(to);
 
 			return _savedRoutes.FirstOrDefault(
-				route => KeyOf(route.From) == fromKey
-					&& KeyOf(route.To) == toKey);
+				route => KeyOf(route.From) == fromKey && KeyOf(route.To) == toKey);
 		}
 	}
 
-
-
-	public void RemoveSavedRoute(
-		SavedRoute route)
+	public void RemoveSavedRoute(SavedRoute route)
 	{
-		ArgumentNullException.ThrowIfNull(
-			route);
+		ArgumentNullException.ThrowIfNull(route);
 
 		lock (_gate)
 		{
-			if (_savedRoutes.RemoveAll(
-				r => SameName(r, route)) == 0)
+			if (_savedRoutes.RemoveAll(r => SameName(r, route)) == 0)
 			{
 				return;
 			}
@@ -386,49 +323,31 @@ public sealed class PlaceStore
 		RaiseChanged();
 	}
 
+	private static bool SameName(SavedRoute a, SavedRoute b) =>
+		string.Equals(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
 
-	private static bool SameName(
-		SavedRoute a,
-		SavedRoute b) =>
-		string.Equals(
-			a.Name,
-			b.Name,
-			StringComparison.OrdinalIgnoreCase);
-
-
-	public void AddRecent(
-		Location place)
+	public void AddRecent(Location place)
 	{
-		ArgumentNullException.ThrowIfNull(
-			place);
+		ArgumentNullException.ThrowIfNull(place);
 
 		lock (_gate)
 		{
-			string key =
-				KeyOf(place);
+			string key = KeyOf(place);
 
-			_recents.RemoveAll(
-				p => KeyOf(p) == key);
+			_recents.RemoveAll(p => KeyOf(p) == key);
 
-			_recents.Insert(
-				0,
-				place);
+			_recents.Insert(0, place);
 
 			if (_recents.Count > MaxRecents)
 			{
-				_recents.RemoveRange(
-					MaxRecents,
-					_recents.Count - MaxRecents);
+				_recents.RemoveRange(MaxRecents, _recents.Count - MaxRecents);
 			}
 
-			Save(
-				RecentsKey,
-				_recents);
+			Save(RecentsKey, _recents);
 		}
 
 		RaiseChanged();
 	}
-
 
 	public void ClearRecents()
 	{
@@ -441,47 +360,33 @@ public sealed class PlaceStore
 
 			_recents.Clear();
 
-			Save(
-				RecentsKey,
-				_recents);
+			Save(RecentsKey, _recents);
 		}
 
 		RaiseChanged();
 	}
 
-
-	public bool IsFavourite(
-		Location place)
+	public bool IsFavourite(Location place)
 	{
-		ArgumentNullException.ThrowIfNull(
-			place);
+		ArgumentNullException.ThrowIfNull(place);
 
 		lock (_gate)
 		{
-			string key =
-				KeyOf(place);
+			string key = KeyOf(place);
 
-			return _favourites.Any(
-				p => KeyOf(p) == key);
+			return _favourites.Any(p => KeyOf(p) == key);
 		}
 	}
 
-
-	public void SetFavourite(
-		Location place,
-		bool isFavourite)
+	public void SetFavourite(Location place, bool isFavourite)
 	{
-		ArgumentNullException.ThrowIfNull(
-			place);
+		ArgumentNullException.ThrowIfNull(place);
 
 		lock (_gate)
 		{
-			string key =
-				KeyOf(place);
+			string key = KeyOf(place);
 
-			bool exists =
-				_favourites.Any(
-					p => KeyOf(p) == key);
+			bool exists = _favourites.Any(p => KeyOf(p) == key);
 
 			if (exists == isFavourite)
 			{
@@ -490,23 +395,18 @@ public sealed class PlaceStore
 
 			if (isFavourite)
 			{
-				_favourites.Add(
-					place);
+				_favourites.Add(place);
 			}
 			else
 			{
-				_favourites.RemoveAll(
-					p => KeyOf(p) == key);
+				_favourites.RemoveAll(p => KeyOf(p) == key);
 			}
 
-			Save(
-				FavouritesKey,
-				_favourites);
+			Save(FavouritesKey, _favourites);
 		}
 
 		RaiseChanged();
 	}
-
 
 	/// <summary>
 	/// Rewrites every stored list in the current format (readable entries only). Part of the storage
@@ -543,39 +443,26 @@ public sealed class PlaceStore
 		}
 	}
 
-
 	private void RaiseChanged()
 	{
 		try
 		{
-			_weakEventManager.HandleEvent(
-				this,
-				EventArgs.Empty,
-				nameof(Changed));
+			_weakEventManager.HandleEvent(this, EventArgs.Empty, nameof(Changed));
 		}
 		catch (Exception ex)
 		{
-			DiagnosticLog.Write(
-				$"PlaceStore subscriber failed: {ex.Message}");
+			DiagnosticLog.Write($"PlaceStore subscriber failed: {ex.Message}");
 		}
 	}
 
-
 	// Stations are identified by provider and provider ID (the same raw ID can mean different stops at
 	// different providers); free-form places by name and position.
-	private static string RouteKeyOf(
-		Location from,
-		Location to) =>
-		$"{KeyOf(from)}>{KeyOf(to)}";
+	private static string RouteKeyOf(Location from, Location to) => $"{KeyOf(from)}>{KeyOf(to)}";
 
-
-	private static string KeyOf(
-		Location place) =>
+	private static string KeyOf(Location place) =>
 		place.StopKey is { } stopKey
 			? $"id:{stopKey}"
-			: FormattableString.Invariant(
-				$"{place.Name}|{place.Place}|{place.Latitude}|{place.Longitude}");
-
+			: FormattableString.Invariant($"{place.Name}|{place.Place}|{place.Latitude}|{place.Longitude}");
 
 	// Stored shape is independent of the domain model,
 	// so the model can evolve without invalidating stored data.
@@ -590,25 +477,14 @@ public sealed class PlaceStore
 		string? ProviderId = null,
 		string? Kind = null);
 
-
 	/// <summary>Stored shape of a connection: the two endpoints, nothing else.</summary>
-	private sealed record RouteEntry(
-		Entry? From,
-		Entry? To);
-
+	private sealed record RouteEntry(Entry? From, Entry? To);
 
 	/// <summary>Stored shape of a named connection.</summary>
-	private sealed record SavedRouteEntry(
-		string Name,
-		Entry? From,
-		Entry? To);
+	private sealed record SavedRouteEntry(string Name, Entry? From, Entry? To);
 
-
-	private static JsonNode? EntryNode(
-		Entry? entry) =>
-		entry is null
-			? null
-			: new JsonObject
+	private static JsonNode? EntryNode(Entry? entry) =>
+		entry is null ? null : new JsonObject
 			{
 				["Id"] = entry.Id,
 				["Name"] = entry.Name,
@@ -619,18 +495,14 @@ public sealed class PlaceStore
 				["Kind"] = entry.Kind
 			};
 
-
-	private static JsonNode? RouteNode(
-		RouteEntry entry) =>
+	private static JsonNode? RouteNode(RouteEntry entry) =>
 		new JsonObject
 		{
 			["From"] = EntryNode(entry.From),
 			["To"] = EntryNode(entry.To)
 		};
 
-
-	private static JsonNode? SavedRouteNode(
-		SavedRouteEntry entry) =>
+	private static JsonNode? SavedRouteNode(SavedRouteEntry entry) =>
 		new JsonObject
 		{
 			["Name"] = entry.Name,
@@ -638,12 +510,9 @@ public sealed class PlaceStore
 			["To"] = EntryNode(entry.To)
 		};
 
-
-	private static Entry? ParseEntry(
-		JsonElement element)
+	private static Entry? ParseEntry(JsonElement element)
 	{
-		string? name =
-			StoredJson.String(element, "Name");
+		string? name = StoredJson.String(element, "Name");
 
 		if (string.IsNullOrWhiteSpace(name))
 		{
@@ -660,9 +529,7 @@ public sealed class PlaceStore
 			StoredJson.String(element, "Kind"));
 	}
 
-
-	private static RouteEntry? ParseRoute(
-		JsonElement element)
+	private static RouteEntry? ParseRoute(JsonElement element)
 	{
 		if (!StoredJson.TryGet(element, "From", out JsonElement from)
 			|| !StoredJson.TryGet(element, "To", out JsonElement to)
@@ -675,9 +542,7 @@ public sealed class PlaceStore
 		return new RouteEntry(fromEntry, toEntry);
 	}
 
-
-	private static SavedRouteEntry? ParseSavedRoute(
-		JsonElement element)
+	private static SavedRouteEntry? ParseSavedRoute(JsonElement element)
 	{
 		if (StoredJson.String(element, "Name") is not { } name
 			|| string.IsNullOrWhiteSpace(name)
@@ -689,85 +554,50 @@ public sealed class PlaceStore
 		return new SavedRouteEntry(name, route.From, route.To);
 	}
 
-
 	private List<SavedRoute> LoadSavedRoutes() =>
 		[.. LoadList(SavedRoutesKey, ParseSavedRoute)
-			.Select(
-				entry =>
-					new SavedRoute(
-						entry.Name,
-						ToLocation(entry.From!),
-						ToLocation(entry.To!)))
+			.Select(entry => new SavedRoute(entry.Name, ToLocation(entry.From!), ToLocation(entry.To!)))
 			.Take(MaxSavedRoutes)];
-
 
 	private void SaveSavedRoutes() =>
 		SaveList(
 			SavedRoutesKey,
 			_savedRoutes.Select(
-				route =>
-					new SavedRouteEntry(
-						route.Name,
-						ToEntry(route.From),
-						ToEntry(route.To))),
+				route => new SavedRouteEntry(route.Name, ToEntry(route.From), ToEntry(route.To))),
 			SavedRouteNode);
-
 
 	private List<RoutePair> LoadRoutes() =>
 		[.. LoadList(RoutesKey, ParseRoute)
-			.Select(
-				entry =>
-					new RoutePair(
-						ToLocation(entry.From!),
-						ToLocation(entry.To!)))
-			.Take(MaxRoutes)];
-
+			.Select(entry => new RoutePair(ToLocation(entry.From!), ToLocation(entry.To!))).Take(MaxRoutes)];
 
 	private void SaveRoutes() =>
 		SaveList(
 			RoutesKey,
-			_routes.Select(
-				route =>
-					new RouteEntry(
-						ToEntry(route.From),
-						ToEntry(route.To))),
+			_routes.Select(route => new RouteEntry(ToEntry(route.From), ToEntry(route.To))),
 			RouteNode);
 
-
-	private static Entry ToEntry(
-		Location place) =>
+	private static Entry ToEntry(Location place) =>
 		new(
 			place.Id,
 			place.Name,
 			place.Place,
 			place.Latitude,
 			place.Longitude,
-			string.IsNullOrWhiteSpace(place.ProviderId)
-				? null
-				: place.ProviderId,
-			place.Kind == PlaceKind.Stop
-				? null
-				: place.Kind.ToString());
-
+			string.IsNullOrWhiteSpace(place.ProviderId) ? null : place.ProviderId,
+			place.Kind == PlaceKind.Stop ? null : place.Kind.ToString());
 
 	/// <summary>
 	/// Before provider ids existed the app only spoke to VVO, so a stored stop without a provider
 	/// belongs to VVO. Free-form places have no provider.
 	/// </summary>
-	private static Location ToLocation(
-		Entry entry)
+	private static Location ToLocation(Entry entry)
 	{
 		string providerId =
 			!string.IsNullOrWhiteSpace(entry.ProviderId)
 				? entry.ProviderId
-				: string.IsNullOrWhiteSpace(entry.Id)
-					? string.Empty
-					: LegacyProviderId;
+				: string.IsNullOrWhiteSpace(entry.Id) ? string.Empty : LegacyProviderId;
 
-		PlaceKind placeKind =
-			Enum.TryParse(entry.Kind, out PlaceKind kind)
-				? kind
-				: PlaceKind.Stop;
+		PlaceKind placeKind = Enum.TryParse(entry.Kind, out PlaceKind kind) ? kind : PlaceKind.Stop;
 
 		// VVO leaves out Dresden; entries stored before that was made explicit get it now.
 		string? place =
@@ -787,45 +617,29 @@ public sealed class PlaceStore
 		};
 	}
 
+	private List<Location> Load(string key) => [.. LoadList(key, ParseEntry).Select(ToLocation)];
 
-	private List<Location> Load(
-		string key) =>
-		[.. LoadList(key, ParseEntry)
-			.Select(ToLocation)];
-
-
-	private void Save(
-		string key,
-		List<Location> places) =>
-		SaveList(
-			key,
-			places.Select(ToEntry),
-			EntryNode);
-
+	private void Save(string key, List<Location> places) => SaveList(key, places.Select(ToEntry), EntryNode);
 
 	/// <summary>
 	/// Reads a stored list: the text itself, else the fallback copy of the write before it. A text that
 	/// cannot be understood at all is set aside under "&lt;key&gt;.corrupt" (kept for diagnosis, never read).
 	/// </summary>
-	private List<T> LoadList<T>(
-		string key,
-		Func<JsonElement, T?> parse)
+	private List<T> LoadList<T>(string key, Func<JsonElement, T?> parse)
 		where T : class
 	{
 		foreach (string candidate in new[] { key, key + PreviousSuffix })
 		{
 			try
 			{
-				string? text =
-					_store.Get(candidate);
+				string? text = _store.Get(candidate);
 
 				if (string.IsNullOrWhiteSpace(text))
 				{
 					continue;
 				}
 
-				StoredRead<T> read =
-					StoredJson.Read(text, parse);
+				StoredRead<T> read = StoredJson.Read(text, parse);
 
 				if (!read.Recognized)
 				{
@@ -848,38 +662,29 @@ public sealed class PlaceStore
 			}
 			catch (Exception ex)
 			{
-				DiagnosticLog.Write(
-					$"PlaceStore load '{candidate}' failed: {ex.Message}");
+				DiagnosticLog.Write($"PlaceStore load '{candidate}' failed: {ex.Message}");
 			}
 		}
 
 		return [];
 	}
 
-
-	private void SaveList<T>(
-		string key,
-		IEnumerable<T> entries,
-		Func<T, JsonNode?> toNode)
+	private void SaveList<T>(string key, IEnumerable<T> entries, Func<T, JsonNode?> toNode)
 	{
 		try
 		{
-			string? previous =
-				_store.Get(key);
+			string? previous = _store.Get(key);
 
 			if (!string.IsNullOrWhiteSpace(previous))
 			{
 				_store.Set(key + PreviousSuffix, previous);
 			}
 
-			_store.Set(
-				key,
-				StoredJson.Write(entries, toNode));
+			_store.Set(key, StoredJson.Write(entries, toNode));
 		}
 		catch (Exception ex)
 		{
-			DiagnosticLog.Write(
-				$"PlaceStore save '{key}' failed: {ex.Message}");
+			DiagnosticLog.Write($"PlaceStore save '{key}' failed: {ex.Message}");
 		}
 	}
 }

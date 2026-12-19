@@ -22,8 +22,7 @@ public static class MapScenes
 	/// A theme colour by reference ("@Key|#fallback"): <see cref="Resolve"/> turns it into the current colour each time
 	/// the scene is sent, so maps follow theme changes.
 	/// </summary>
-	private static string ThemeRef(string key, string fallback) =>
-		$"@{key}|{fallback}";
+	private static string ThemeRef(string key, string fallback) => $"@{key}|{fallback}";
 
 	/// <summary>A scene colour as it is drawn now: theme references resolved, plain colours unchanged.</summary>
 	public static string Resolve(string color)
@@ -43,8 +42,7 @@ public static class MapScenes
 	private static string Hex(Color color) =>
 		$"#{(int)Math.Round(color.Red * 255):X2}{(int)Math.Round(color.Green * 255):X2}{(int)Math.Round(color.Blue * 255):X2}";
 
-	private static ExtrasStrings Strings =>
-		LocalizationService.Current.CurrentStrings.Extras;
+	private static ExtrasStrings Strings => LocalizationService.Current.CurrentStrings.Extras;
 
 	/// <summary>
 	/// One tariff zone as a map polygon: the provider's own colour (the accent when it names none) over a
@@ -107,45 +105,27 @@ public static class MapScenes
 			parameters[Routes.MapNotice] = notice;
 		}
 
-		await Panes.GoToAsync(
-			Routes.Map,
-			parameters,
-			from);
+		await Panes.GoToAsync(Routes.Map, parameters, from);
 
 		return true;
 	}
 
-	public static string ModeColor(TransitMode mode) =>
-		Hex(ModeColors.For(mode));
+	public static string ModeColor(TransitMode mode) => Hex(ModeColors.For(mode));
 
-	private static (double Latitude, double Longitude)? Position(
-		double? latitude,
-		double? longitude) =>
-		latitude is { } lat
-		&& longitude is { } lon
-		&& !(lat == 0 && lon == 0)
-			? (lat, lon)
-			: null;
+	private static (double Latitude, double Longitude)? Position(double? latitude, double? longitude) =>
+		latitude is { } lat && longitude is { } lon && !(lat == 0 && lon == 0) ? (lat, lon) : null;
 
 	private static (double Latitude, double Longitude) ToPosition(RunStop stop) =>
 			(stop.Station.Latitude ?? 0, stop.Station.Longitude ?? 0);
 
 	private static (double Latitude, double Longitude)? Position(Station? station) =>
-		station is null
-			? null
-			: Position(station.Latitude, station.Longitude);
+		station is null ? null : Position(station.Latitude, station.Longitude);
 
 	private static (double Latitude, double Longitude)? FirstOf(
-		IReadOnlyList<(double Latitude, double Longitude)> points) =>
-		points.Count > 0
-			? points[0]
-			: null;
+		IReadOnlyList<(double Latitude, double Longitude)> points) => points.Count > 0 ? points[0] : null;
 
 	private static (double Latitude, double Longitude)? LastOf(
-		IReadOnlyList<(double Latitude, double Longitude)> points) =>
-		points.Count > 0
-			? points[^1]
-			: null;
+		IReadOnlyList<(double Latitude, double Longitude)> points) => points.Count > 0 ? points[^1] : null;
 
 	private static IReadOnlyList<(double Latitude, double Longitude)> LegPoints(JourneyLeg leg)
 	{
@@ -155,8 +135,7 @@ public static class MapScenes
 		}
 
 		(double Latitude, double Longitude)[] stops =
-			[.. leg.Stops
-				.Select(stop => Position(stop.Station))
+			[.. leg.Stops.Select(stop => Position(stop.Station))
 				.OfType<(double Latitude, double Longitude)>()];
 
 		if (stops.Length >= 2)
@@ -166,8 +145,7 @@ public static class MapScenes
 
 		return
 			(List<(double Latitude, double Longitude)>)
-			[.. new[] { Position(leg.From), Position(leg.To) }
-				.OfType<(double Latitude, double Longitude)>()];
+			[.. new[] { Position(leg.From), Position(leg.To) }.OfType<(double Latitude, double Longitude)>()];
 	}
 
 	/// <summary>
@@ -192,9 +170,7 @@ public static class MapScenes
 			(start, end) = (end, start);
 		}
 
-		return end - start + 1 >= 2
-			? path.Skip(start).Take(end - start + 1).ToList()
-			: null;
+		return end - start + 1 >= 2 ? path.Skip(start).Take(end - start + 1).ToList() : null;
 	}
 
 	/// <summary>The vertex of the line that is closest to a stop: where a split lands.</summary>
@@ -207,8 +183,7 @@ public static class MapScenes
 
 		for (int index = 0; index < path.Count; index++)
 		{
-			double distance =
-				SquareMeters(at, path[index]);
+			double distance = SquareMeters(at, path[index]);
 
 			if (distance < bestDistance)
 			{
@@ -290,10 +265,7 @@ public static class MapScenes
 						leg.Mode == TransitMode.Walk ? 5 : 6));
 			}
 
-			string lineName =
-				leg.Line?.Name is { Length: > 0 } name
-					? name
-					: Format.TransportMode(leg.Mode);
+			string lineName = leg.Line?.Name is { Length: > 0 } name ? name : Format.TransportMode(leg.Mode);
 
 			// Every stop in between: a small quiet knot on the line (the name is in its popup).
 			for (int stopIndex = 1; stopIndex < leg.Stops.Count - 1; stopIndex++)
@@ -316,8 +288,7 @@ public static class MapScenes
 			}
 
 			// Boarding and alighting stops; the start and end markers stand for the first and the last of them.
-			if (index > 0
-				&& (Position(leg.From) ?? FirstOf(points)) is { } board)
+			if (index > 0 && (Position(leg.From) ?? FirstOf(points)) is { } board)
 			{
 				markers.Add(
 					new MapMarker(
@@ -331,8 +302,7 @@ public static class MapScenes
 						$"{lineName} · {Format.TimeOrDash(leg.EffectiveDeparture)}"));
 			}
 
-			if (index < journey.Legs.Count - 1
-				&& (Position(leg.To) ?? LastOf(points)) is { } alight)
+			if (index < journey.Legs.Count - 1 && (Position(leg.To) ?? LastOf(points)) is { } alight)
 			{
 				markers.Add(
 					new MapMarker(
@@ -363,8 +333,7 @@ public static class MapScenes
 
 			lines.Add(new MapLine(transfer.Path, WalkColor, true, 4));
 
-			if (transfer.PreviousLegIndex is { } previous
-				&& transfer.NextLegIndex is { } next)
+			if (transfer.PreviousLegIndex is { } previous && transfer.NextLegIndex is { } next)
 			{
 				for (int gap = Math.Max(0, previous); gap < next && gap < covered.Length; gap++)
 				{
@@ -388,8 +357,7 @@ public static class MapScenes
 				continue;
 			}
 
-			if (Position(alight) is { } alightAt
-				&& Position(board) is { } boardAt)
+			if (Position(alight) is { } alightAt && Position(board) is { } boardAt)
 			{
 				lines.Add(
 					new MapLine(
@@ -452,10 +420,8 @@ public static class MapScenes
 		string color = ModeColor(mode);
 
 		var located =
-			stops
-				.Select((stop, index) => (Stop: stop, Index: index, Position: Position(stop.Station)))
-				.Where(item => item.Position is not null)
-				.ToArray();
+			stops.Select((stop, index) => (Stop: stop, Index: index, Position: Position(stop.Station)))
+				.Where(item => item.Position is not null).ToArray();
 
 		List<MapMarker> markers = [];
 		List<MapLine> lines = [];
@@ -468,12 +434,7 @@ public static class MapScenes
 				Stretch(path, located[0].Position!.Value, located[^1].Position!.Value)
 				?? located.Select(item => item.Position!.Value).ToList();
 
-			lines.Add(
-				new MapLine(
-					course,
-					color,
-					false,
-					5));
+			lines.Add(new MapLine(course, color, false, 5));
 		}
 
 		for (int index = 0; index < located.Length; index++)
@@ -499,8 +460,7 @@ public static class MapScenes
 		}
 
 		// Where the provider says the vehicle is (TRIAS CurrentPosition), on top of the stops.
-		if (vehicle is not null
-			&& Position(vehicle.Latitude, vehicle.Longitude) is { } reported)
+		if (vehicle is not null && Position(vehicle.Latitude, vehicle.Longitude) is { } reported)
 		{
 			markers.Add(
 				new MapMarker(
@@ -546,8 +506,7 @@ public static class MapScenes
 			string color = ModeColor(course.Mode);
 			bool further = index > 0;
 
-			List<RunStop> located =
-				[.. course.Stops.Where(stop => Position(stop.Station) is not null)];
+			List<RunStop> located = [.. course.Stops.Where(stop => Position(stop.Station) is not null)];
 
 			// The geometry: the window's path when there is one, else the stops as a polyline.
 			IReadOnlyList<(double Latitude, double Longitude)> geometry =
@@ -628,13 +587,9 @@ public static class MapScenes
 	}
 
 	public static string DelayColor(TimeSpan? delay) =>
-		delay is not { } value
-			? ThemeRef("InkMuted", "#607D8B")
-			: value.TotalMinutes >= 5
+		delay is not { } value ? ThemeRef("InkMuted", "#607D8B") : value.TotalMinutes >= 5
 				? ThemeRef("Cancelled", "#B91C1C")
-				: value.TotalMinutes >= 1
-					? ThemeRef("Delay", "#9A5B00")
-					: ThemeRef("OnTime", "#15803D");
+				: value.TotalMinutes >= 1 ? ThemeRef("Delay", "#9A5B00") : ThemeRef("OnTime", "#15803D");
 
 	/// <summary>
 	/// The colour of a park &amp; ride site by how full it is: green while a fifth of it is free (and at least
@@ -651,9 +606,7 @@ public static class MapScenes
 			return ThemeRef("InkMuted", "#607D8B");
 		}
 
-		return site.Free == 0
-			? ThemeRef("Cancelled", "#B91C1C")
-			: site.Free > Math.Max(5, site.Total * 0.2)
+		return site.Free == 0 ? ThemeRef("Cancelled", "#B91C1C") : site.Free > Math.Max(5, site.Total * 0.2)
 				? ThemeRef("OnTime", "#15803D")
 				: ThemeRef("Delay", "#9A5B00");
 	}
@@ -669,9 +622,7 @@ public static class MapScenes
 			return ThemeRef("InkMuted", "#607D8B");
 		}
 
-		return station.Bikes >= 3
-			? ThemeRef("OnTime", "#15803D")
-			: ThemeRef("Delay", "#9A5B00");
+		return station.Bikes >= 3 ? ThemeRef("OnTime", "#15803D") : ThemeRef("Delay", "#9A5B00");
 	}
 
 	/// <summary>
@@ -686,10 +637,7 @@ public static class MapScenes
 			_ => ThemeRef("InkMuted", "#607D8B")
 		};
 
-	public static MapScene FromVehicles(
-		IEnumerable<LiveVehicle> vehicles,
-		bool fit,
-		string? idPrefix = null)
+	public static MapScene FromVehicles(IEnumerable<LiveVehicle> vehicles, bool fit, string? idPrefix = null)
 	{
 		ArgumentNullException.ThrowIfNull(vehicles);
 
@@ -751,8 +699,7 @@ public static class MapScenes
 		}
 
 		// B5: the honest position of the passenger - snapped onto the stops, clearly an estimate.
-		if (you is { } here
-			&& Position(here.Latitude, here.Longitude) is { } mine)
+		if (you is { } here && Position(here.Latitude, here.Longitude) is { } mine)
 		{
 			markers.Add(
 				new MapMarker(
@@ -786,23 +733,15 @@ public static class MapScenes
 
 		// The vehicle's whole itinerary when it is known (the sliding window of the run answer); the run
 		// itself otherwise. Both are built positioned-only, so the ride's span indexes the list as is.
-		IReadOnlyList<CoursePoint> source =
-			target.Itinerary ?? target.Course;
+		IReadOnlyList<CoursePoint> source = target.Itinerary ?? target.Course;
 
-		var points =
-			source
-				.Where(point => Position(point.Latitude, point.Longitude) is not null)
-				.ToArray();
+		var points = source.Where(point => Position(point.Latitude, point.Longitude) is not null).ToArray();
 
 		// The ride within the itinerary: boarding to alighting. Without a span (no itinerary, or one that
 		// does not contain the leg's stops) every stop is the ride's, as the map has always drawn it.
-		bool NoSpan() =>
-			target.RideStart < 0
-			|| target.RideEnd < target.RideStart;
+		bool NoSpan() => target.RideStart < 0 || target.RideEnd < target.RideStart;
 
-		bool Ride(int index) =>
-			NoSpan()
-			|| (index >= target.RideStart && index <= target.RideEnd);
+		bool Ride(int index) => NoSpan() || (index >= target.RideStart && index <= target.RideEnd);
 
 		if (points.Length >= 2)
 		{
@@ -815,13 +754,7 @@ public static class MapScenes
 					last: (points[^1].Latitude, points[^1].Longitude))
 				?? points.Select(point => (point.Latitude, point.Longitude)).ToList();
 
-			lines.Add(
-				new MapLine(
-					course,
-					color,
-					false,
-					5,
-					0.4));
+			lines.Add(new MapLine(course, color, false, 5, 0.4));
 		}
 
 		for (int index = 0; index < points.Length; index++)
@@ -837,17 +770,13 @@ public static class MapScenes
 					MapMarkerKind.Stop,
 					Ride(index) ? color : DullColor,
 					point.Name,
-					point.Time is { } time
-						? Format.Time(time)
-						: null));
+					point.Time is { } time ? Format.Time(time) : null));
 		}
 
 		if (vehicle is not null)
 		{
 			string delay =
-				vehicle.Delay is null
-					? string.Empty
-					: Format.Delay(vehicle.Delay) ?? strings.LiveOnTime;
+				vehicle.Delay is null ? string.Empty : Format.Delay(vehicle.Delay) ?? strings.LiveOnTime;
 
 			markers.Add(
 				new MapMarker(
@@ -880,8 +809,7 @@ public static class MapScenes
 
 		List<MapMarker> markers = [];
 
-		if (stop is not null
-			&& Position(stop.Latitude, stop.Longitude) is { } here)
+		if (stop is not null && Position(stop.Latitude, stop.Longitude) is { } here)
 		{
 			markers.Add(
 				new MapMarker(

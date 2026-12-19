@@ -26,8 +26,7 @@ public sealed class VvoNetworkProvider :
 	private IReadOnlyList<ZonePolygon>? _zones;
 	private DateTimeOffset _zonesExpire;
 
-	public VvoNetworkProvider(
-		VvoApiClient apiClient)
+	public VvoNetworkProvider(VvoApiClient apiClient)
 	{
 		ArgumentNullException.ThrowIfNull(apiClient);
 
@@ -35,8 +34,7 @@ public sealed class VvoNetworkProvider :
 	}
 
 	/// <inheritdoc />
-	public ProviderInfo Info =>
-		VvoProviderInfo.Value;
+	public ProviderInfo Info => VvoProviderInfo.Value;
 
 	/// <inheritdoc />
 	public async Task<DepartureBoard> GetDeparturesAsync(
@@ -65,8 +63,7 @@ public sealed class VvoNetworkProvider :
 					$"/Date({wanted.ToUnixTimeMilliseconds()}+0000)/",
 					wanted.ToString("yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture),
 					$"/Date({wanted.ToUnixTimeMilliseconds()}{(wanted.Offset < TimeSpan.Zero ? '-' : '+')}{Math.Abs(wanted.Offset.Hours):00}{Math.Abs(wanted.Offset.Minutes):00})/",
-					wanted.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture)
-				]
+					wanted.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture)]
 				: [null];
 
 		DepartureBoard best = DepartureBoard.Empty;
@@ -86,8 +83,7 @@ public sealed class VvoNetworkProvider :
 						ModesOfTransport = ModesOf(query.Modes)
 					},
 					Timeout(query.TimeoutSeconds),
-					cancellationToken)
-					.ConfigureAwait(false);
+					cancellationToken).ConfigureAwait(false);
 
 			DepartureBoard board =
 				response is null
@@ -150,11 +146,7 @@ public sealed class VvoNetworkProvider :
 		Departure departure,
 		int timeoutSeconds = 15,
 		CancellationToken cancellationToken = default) =>
-		(await GetRunDetailAsync(
-				departure,
-				timeoutSeconds,
-				cancellationToken)
-			.ConfigureAwait(false)).Stops;
+		(await GetRunDetailAsync(departure, timeoutSeconds, cancellationToken).ConfigureAwait(false)).Stops;
 
 	/// <inheritdoc />
 	public async Task<RunDetail> GetRunDetailAsync(
@@ -163,15 +155,9 @@ public sealed class VvoNetworkProvider :
 		CancellationToken cancellationToken = default)
 	{
 		VvoRunResponse? response =
-			await GetRunResponseAsync(
-					departure,
-					timeoutSeconds,
-					cancellationToken)
-				.ConfigureAwait(false);
+			await GetRunResponseAsync(departure, timeoutSeconds, cancellationToken).ConfigureAwait(false);
 
-		return response is null
-			? new RunDetail([])
-			: new RunDetail(VvoNetworkMapper.MapRun(response))
+		return response is null ? new RunDetail([]) : new RunDetail(VvoNetworkMapper.MapRun(response))
 			{
 				Path = VvoPathMapper.MapRunPath(response)
 			};
@@ -193,8 +179,7 @@ public sealed class VvoNetworkProvider :
 		// tripid names the line's course, not one run (kiliankoe's webapi.md, "Run identity"): the run is the
 		// next real-time departure at stopid at or after time. So the time is the run's own real-time
 		// departure here, a minute early, and the answer is checked against its scheduled time.
-		DateTimeOffset token =
-			departure.Effective.AddSeconds(-60);
+		DateTimeOffset token = departure.Effective.AddSeconds(-60);
 
 		DiagnosticLog.Write(
 			$"[VVO run] departure trip '{departure.Id}' stop {departure.StopId} line {departure.Line.Name} "
@@ -214,8 +199,7 @@ public sealed class VvoNetworkProvider :
 				return candidate.Stops.Count > 0;
 			}
 
-			bool same =
-				Math.Abs((scheduled - departure.Scheduled).TotalSeconds) < 90;
+			bool same = Math.Abs((scheduled - departure.Scheduled).TotalSeconds) < 90;
 
 			DiagnosticLog.Write(
 				$"[VVO run] Current '{current.Name}' scheduled {scheduled:O}, wanted {departure.Scheduled:O}: {(same ? "same run" : "DIFFERENT run")}");
@@ -225,15 +209,10 @@ public sealed class VvoNetworkProvider :
 
 		VvoRunResponse? response =
 			await _apiClient.GetDepartureRunAsync(
-				_apiClient.BuildRunAttempts(
-					departure.Id,
-					departure.StopId,
-					departure.IsArrival,
-					token),
+				_apiClient.BuildRunAttempts(departure.Id, departure.StopId, departure.IsArrival, token),
 				Matches,
 				Timeout(timeoutSeconds),
-				cancellationToken)
-				.ConfigureAwait(false);
+				cancellationToken).ConfigureAwait(false);
 
 		return response;
 	}
@@ -250,9 +229,7 @@ public sealed class VvoNetworkProvider :
 		{
 			VvoRouteChangesResponse? response = await full.ConfigureAwait(false);
 
-			return response is null
-				? DisruptionReport.Empty
-				: VvoNetworkMapper.MapDisruptions(response);
+			return response is null ? DisruptionReport.Empty : VvoNetworkMapper.MapDisruptions(response);
 		}
 
 		// Short-term = what the full list has beyond the list without short-term changes; the Type field cannot be relied on for it
@@ -292,13 +269,9 @@ public sealed class VvoNetworkProvider :
 		CancellationToken cancellationToken = default)
 	{
 		VvoChangedLinesResponse? response =
-			await _apiClient.GetChangedLinesAsync(cancellationToken: cancellationToken)
-				.ConfigureAwait(false);
+			await _apiClient.GetChangedLinesAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
 
-		return response is null
-			? []
-			: [.. response.Lines
-				.Select(VvoNetworkMapper.MapLine)
+		return response is null ? [] : [.. response.Lines.Select(VvoNetworkMapper.MapLine)
 				.OfType<DisruptionLine>()];
 	}
 
@@ -318,9 +291,7 @@ public sealed class VvoNetworkProvider :
 			await _apiClient.GetStopLinesAsync(stop.Id, cancellationToken: cancellationToken)
 				.ConfigureAwait(false);
 
-		return response is null
-			? []
-			: VvoNetworkMapper.MapStopLines(response);
+		return response is null ? [] : VvoNetworkMapper.MapStopLines(response);
 	}
 
 	/// <inheritdoc />
@@ -352,8 +323,7 @@ public sealed class VvoNetworkProvider :
 		int radius = Math.Clamp(radiusMeters, 100, 10_000);
 
 		// GK4 is metric (scale 1 on the central meridian, about 1.0001 in Saxony): a box in metres is a box here.
-		static string Metres(double value) =>
-			Math.Round(value).ToString("F0", CultureInfo.InvariantCulture);
+		static string Metres(double value) => Math.Round(value).ToString("F0", CultureInfo.InvariantCulture);
 
 		VvoMapPinsResponse? response =
 			await _apiClient.GetMapPinsAsync(
@@ -365,8 +335,7 @@ public sealed class VvoNetworkProvider :
 					NorthEastLongitude = Metres(centre.Easting + radius),
 					PinTypes = ["Stop"]
 				},
-				cancellationToken: cancellationToken)
-				.ConfigureAwait(false);
+				cancellationToken: cancellationToken).ConfigureAwait(false);
 
 		if (response is null)
 		{
@@ -402,8 +371,7 @@ public sealed class VvoNetworkProvider :
 						{
 							Stop = stop,
 							DistanceMeters = (int)Math.Round(GeoMath.DistanceMeters(latitude, longitude, stop.Latitude!.Value, stop.Longitude!.Value))
-						})
-				.Where(nearby => nearby.DistanceMeters <= radius * 1.45)
+						}).Where(nearby => nearby.DistanceMeters <= radius * 1.45)
 				.OrderBy(nearby => nearby.DistanceMeters)];
 
 		DiagnosticLog.Write($"[Stops] VVO map/pins read: {stops.Count} stops of {response.Pins.Count} pins ({unreadable} not stops), {result.Count} inside the box");
@@ -442,8 +410,7 @@ public sealed class VvoNetworkProvider :
 		}
 
 		string? name =
-			fields.Skip(2)
-				.Select(field => field.Trim())
+			fields.Skip(2).Select(field => field.Trim())
 				.FirstOrDefault(field => field.Length > 0 && !double.TryParse(field, NumberStyles.Float, CultureInfo.InvariantCulture, out _));
 
 		string? place = fields.Length > 3 && fields[2].Trim() is { Length: > 0 } p && p != name ? p : null;
@@ -477,15 +444,11 @@ public sealed class VvoNetworkProvider :
 	public async Task<IReadOnlyList<TariffZoneShape>> GetTariffZonesAsync(
 		CancellationToken cancellationToken = default)
 	{
-		IReadOnlyList<ZonePolygon> zones =
-			await LoadZonesAsync(cancellationToken)
-				.ConfigureAwait(false);
+		IReadOnlyList<ZonePolygon> zones = await LoadZonesAsync(cancellationToken).ConfigureAwait(false);
 
 		// Zone-number order: the same picture on every load, whatever the wire order was.
 		return
-			(IReadOnlyList<TariffZoneShape>)[.. zones
-					.Select(ToShape)
-					.OfType<TariffZoneShape>()
+			(IReadOnlyList<TariffZoneShape>)[.. zones.Select(ToShape).OfType<TariffZoneShape>()
 					.OrderBy(shape => shape.Number)];
 	}
 
@@ -502,23 +465,16 @@ public sealed class VvoNetworkProvider :
 			return null;
 		}
 
-		IReadOnlyList<ZonePolygon> zones =
-			await LoadZonesAsync(cancellationToken)
-				.ConfigureAwait(false);
+		IReadOnlyList<ZonePolygon> zones = await LoadZonesAsync(cancellationToken).ConfigureAwait(false);
 
 		// Smaller zones first: inner zones may lie inside the area of an outer one.
-		return zones
-			.Where(zone => zone.Contains(point.Easting, point.Northing))
-			.OrderBy(zone => zone.Area)
-			.FirstOrDefault()
-			?.Zone;
+		return zones.Where(zone => zone.Contains(point.Easting, point.Northing)).OrderBy(zone => zone.Area)
+			.FirstOrDefault()?.Zone;
 	}
 
-	private async Task<IReadOnlyList<ZonePolygon>> LoadZonesAsync(
-		CancellationToken cancellationToken)
+	private async Task<IReadOnlyList<ZonePolygon>> LoadZonesAsync(CancellationToken cancellationToken)
 	{
-		if (_zones is { } cached
-			&& DateTimeOffset.UtcNow < _zonesExpire)
+		if (_zones is { } cached && DateTimeOffset.UtcNow < _zonesExpire)
 		{
 			return cached;
 		}
@@ -527,8 +483,7 @@ public sealed class VvoNetworkProvider :
 
 		try
 		{
-			if (_zones is { } again
-				&& DateTimeOffset.UtcNow < _zonesExpire)
+			if (_zones is { } again && DateTimeOffset.UtcNow < _zonesExpire)
 			{
 				return again;
 			}
@@ -538,9 +493,7 @@ public sealed class VvoNetworkProvider :
 					.ConfigureAwait(false);
 
 			IReadOnlyList<ZonePolygon> zones =
-				[.. (response?.Polygons ?? [])
-					.Select(ZonePolygon.Parse)
-					.OfType<ZonePolygon>()];
+				[.. (response?.Polygons ?? []).Select(ZonePolygon.Parse).OfType<ZonePolygon>()];
 
 			// An answer without zones is a bad answer, not a network without zones: it is not kept, so the next
 			// ask tries again (the rule of every cache here - empty answers and failures are never cached).
@@ -553,9 +506,7 @@ public sealed class VvoNetworkProvider :
 			DateTimeOffset expires = response?.ExpirationTime ?? now + MaxZoneAge;
 
 			_zones = zones;
-			_zonesExpire = expires > now + MaxZoneAge || expires <= now
-				? now + MaxZoneAge
-				: expires;
+			_zonesExpire = expires > now + MaxZoneAge || expires <= now ? now + MaxZoneAge : expires;
 
 			return zones;
 		}
@@ -565,17 +516,12 @@ public sealed class VvoNetworkProvider :
 		}
 	}
 
-	private static IReadOnlyList<string>? ModesOf(
-		ModeFilter modes) =>
-		modes is ModeFilter.None or ModeFilter.All
-			? null
-			: [.. Enum.GetValues<ModeFilter>()
+	private static IReadOnlyList<string>? ModesOf(ModeFilter modes) =>
+		modes is ModeFilter.None or ModeFilter.All ? null : [.. Enum.GetValues<ModeFilter>()
 				.Where(mode => mode is not ModeFilter.None and not ModeFilter.All && modes.HasFlag(mode))
 				.Select(mode => mode.ToString())];
 
-	private static TimeSpan Timeout(
-		int seconds) =>
-		TimeSpan.FromSeconds(Math.Clamp(seconds, 5, 60));
+	private static TimeSpan Timeout(int seconds) => TimeSpan.FromSeconds(Math.Clamp(seconds, 5, 60));
 
 	/// <summary>A zone polygon as a map shape: the ring in WGS84, the centre as the label position.</summary>
 	private static TariffZoneShape? ToShape(ZonePolygon zone)
@@ -590,9 +536,7 @@ public sealed class VvoNetworkProvider :
 		}
 
 		(double Latitude, double Longitude) centre =
-			zone.Centre is { } at
-				? VvoCoordinateConverter.FromGk4(at.X, at.Y)
-				: Centroid(zone.Ring);
+			zone.Centre is { } at ? VvoCoordinateConverter.FromGk4(at.X, at.Y) : Centroid(zone.Ring);
 
 		return new TariffZoneShape(
 			number,
@@ -645,23 +589,19 @@ public sealed class VvoNetworkProvider :
 		{
 			string[] fields = raw.Split('|');
 
-			if (fields.Length < 11
-				|| string.IsNullOrWhiteSpace(fields[0]))
+			if (fields.Length < 11 || string.IsNullOrWhiteSpace(fields[0]))
 			{
 				return null;
 			}
 
 			double[] numbers =
-				[.. fields
-					.Skip(3)
+				[.. fields.Skip(3)
 					.Select(
 						field => double.TryParse(
 							field,
 							NumberStyles.Float,
 							CultureInfo.InvariantCulture,
-							out double value)
-							? value
-							: double.NaN)];
+							out double value) ? value : double.NaN)];
 
 			// The first pair is the centre of the zone; the rest is the outline.
 			List<(double X, double Y)> ring = [];
@@ -694,9 +634,7 @@ public sealed class VvoNetworkProvider :
 			// The centre (the first pair) goes the same way as a ring point, so the label lands inside the zone.
 			(double X, double Y)? centre = null;
 
-			if (numbers.Length >= 2
-				&& !double.IsNaN(numbers[0])
-				&& !double.IsNaN(numbers[1]))
+			if (numbers.Length >= 2 && !double.IsNaN(numbers[0]) && !double.IsNaN(numbers[1]))
 			{
 				if (numbers[0] < 1000)
 				{
@@ -737,8 +675,7 @@ public sealed class VvoNetworkProvider :
 				(double xi, double yi) = _ring[i];
 				(double xj, double yj) = _ring[j];
 
-				if ((yi > y) != (yj > y)
-					&& x < ((xj - xi) * (y - yi) / (yj - yi)) + xi)
+				if ((yi > y) != (yj > y) && x < ((xj - xi) * (y - yi) / (yj - yi)) + xi)
 				{
 					inside = !inside;
 				}

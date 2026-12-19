@@ -156,8 +156,7 @@ public sealed class ContractInbox
 					await _responder
 						.SendAutomaticAsync(
 							ContractReply.Success(request, ContractCapabilities.Values(AppInfo.Current.VersionString)),
-							request.Callbacks)
-						.ConfigureAwait(false);
+							request.Callbacks).ConfigureAwait(false);
 					break;
 
 				case ContractCommand.Tracked:
@@ -189,8 +188,7 @@ public sealed class ContractInbox
 						Routes.Map,
 						await WithinAsync(token => _resolver.ResolveAtAsync(request, token)).ConfigureAwait(false) is { } centre
 							? new ShellNavigationQueryParameters { [Routes.MapAt] = centre }
-							: null)
-						.ConfigureAwait(false);
+							: null).ConfigureAwait(false);
 					break;
 
 				case ContractCommand.Disruptions:
@@ -200,8 +198,7 @@ public sealed class ContractInbox
 						Routes.Disruptions,
 						request.Line is { } filter
 							? new ShellNavigationQueryParameters { [Routes.LineName] = filter }
-							: null)
-						.ConfigureAwait(false);
+							: null).ConfigureAwait(false);
 					break;
 
 				case ContractCommand.Live:
@@ -225,8 +222,7 @@ public sealed class ContractInbox
 			await _responder
 				.SendAutomaticAsync(
 					ContractReply.Failure(request, ContractErrorCode.Internal, "The request took too long."),
-					request.Callbacks)
-				.ConfigureAwait(false);
+					request.Callbacks).ConfigureAwait(false);
 		}
 		catch (Exception ex)
 		{
@@ -235,8 +231,7 @@ public sealed class ContractInbox
 			await _responder
 				.SendAutomaticAsync(
 					ContractReply.Failure(request, ContractErrorCode.Internal, "The request could not be carried out."),
-					request.Callbacks)
-				.ConfigureAwait(false);
+					request.Callbacks).ConfigureAwait(false);
 		}
 	}
 
@@ -321,9 +316,7 @@ public sealed class ContractInbox
 				// The map without a place to centre on is the phone's map tab: switching there unwinds that tab
 				// too. Everywhere else, and every parameterized page (a stop's board, a line's vehicles), is pushed
 				// over the unwound planner as always.
-				if (TabRoots.Enabled
-					&& route == Routes.Map
-					&& parameters is null)
+				if (TabRoots.Enabled && route == Routes.Map && parameters is null)
 				{
 					await shell.GoToAsync($"//{Routes.Map}");
 
@@ -383,9 +376,7 @@ public sealed class ContractInbox
 
 		lock (_gate)
 		{
-			bool duplicate =
-				_lastFingerprint == request.Fingerprint
-				&& now - _lastAt < DuplicateWindow;
+			bool duplicate = _lastFingerprint == request.Fingerprint && now - _lastAt < DuplicateWindow;
 
 			_lastFingerprint = request.Fingerprint;
 			_lastAt = now;
@@ -418,8 +409,7 @@ public static class ContractEntry
 	}
 
 	/// <summary>Parses a link and hands it over. Never throws.</summary>
-	public static void SubmitUri(string? link) =>
-		Submit(ContractParser.ParseUri(link));
+	public static void SubmitUri(string? link) => Submit(ContractParser.ParseUri(link));
 
 	public static void Submit(ContractParseResult result)
 	{

@@ -59,9 +59,7 @@ public static class LineCourseNotices
 
 					return changes.Count == 0
 							? null
-							: string.Join(
-									"\n\n",
-									changes.Select(LineDiversions.NoticeText));
+							: string.Join("\n\n", changes.Select(LineDiversions.NoticeText));
 			}
 			catch (OperationCanceledException)
 			{

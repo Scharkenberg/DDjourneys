@@ -57,8 +57,7 @@ public sealed class LegRunResolver(DepartureService departures)
 						Limit = 30,
 						TimeoutSeconds = timeoutSeconds
 					},
-					cancellationToken)
-				.ConfigureAwait(false);
+					cancellationToken).ConfigureAwait(false);
 
 		if (Pick(board.Departures, leg, line) is not { } departure)
 		{
@@ -66,8 +65,7 @@ public sealed class LegRunResolver(DepartureService departures)
 		}
 
 		RunDetail detail =
-			await departures
-				.GetRunDetailAsync(departure, timeoutSeconds, cancellationToken)
+			await departures.GetRunDetailAsync(departure, timeoutSeconds, cancellationToken)
 				.ConfigureAwait(false);
 
 		return FromRun(detail.Stops, departure, leg, line, detail.Path);
@@ -96,8 +94,7 @@ public sealed class LegRunResolver(DepartureService departures)
 					&& Normalize(departure.Line.Name) == wanted
 					&& (departure.Scheduled - planned).Duration() <= TimeTolerance)
 			.OrderBy(departure => SameDestination(departure.Line.Destination, destination) ? 0 : 1)
-			.ThenBy(departure => (departure.Scheduled - planned).Duration())
-			.FirstOrDefault();
+			.ThenBy(departure => (departure.Scheduled - planned).Duration()).FirstOrDefault();
 	}
 
 	/// <summary>The target from a run's stops: those with a position, in travel order, with their real-time times.</summary>
@@ -128,14 +125,11 @@ public sealed class LegRunResolver(DepartureService departures)
 						stop.Station.Name,
 						stop.Station.Id))];
 
-		IReadOnlyList<CoursePoint> course =
-		PointsOf(RunCourse.Isolate(stops, departure.Scheduled));
+		IReadOnlyList<CoursePoint> course = PointsOf(RunCourse.Isolate(stops, departure.Scheduled));
 
-		IReadOnlyList<CoursePoint> itinerary =
-		PointsOf(stops);
+		IReadOnlyList<CoursePoint> itinerary = PointsOf(stops);
 
-		(int Start, int End)? ride =
-		RideSpan(itinerary, leg);
+		(int Start, int End)? ride = RideSpan(itinerary, leg);
 
 		var target =
 			new TrackTarget
@@ -150,33 +144,25 @@ public sealed class LegRunResolver(DepartureService departures)
 				Path = path is { Count: > 1 } ? path : null
 			};
 
-		return target.IsUsable
-			? target
-			: null;
+		return target.IsUsable ? target : null;
 	}
 
 	/// <summary>
 	/// Where the passenger's ride sits in the itinerary: the boarding stop at the leg's departure time to
 	/// the alighting stop after it. Null when the itinerary does not contain the leg's stops.
 	/// </summary>
-	private static (int Start, int End)? RideSpan(
-		IReadOnlyList<CoursePoint> points,
-		JourneyLeg leg)
+	private static (int Start, int End)? RideSpan(IReadOnlyList<CoursePoint> points, JourneyLeg leg)
 	{
-		int board =
-			Occurrence(points, leg.From, leg.ScheduledDeparture, 0);
+		int board = Occurrence(points, leg.From, leg.ScheduledDeparture, 0);
 
 		if (board < 0)
 		{
 			return null;
 		}
 
-		int alight =
-			Occurrence(points, leg.To, leg.ScheduledArrival, board + 1);
+		int alight = Occurrence(points, leg.To, leg.ScheduledArrival, board + 1);
 
-		return alight > board
-			? (board, alight)
-			: null;
+		return alight > board ? (board, alight) : null;
 	}
 
 	/// <summary>
@@ -215,9 +201,7 @@ public sealed class LegRunResolver(DepartureService departures)
 	}
 
 	/// <summary>By stop id when both carry one (the VVO forms agree), else by name.</summary>
-	private static bool SameStop(
-		CoursePoint point,
-		Station stop) =>
+	private static bool SameStop(CoursePoint point, Station stop) =>
 		!string.IsNullOrEmpty(point.Id) && !string.IsNullOrEmpty(stop.Id)
 			? string.Equals(point.Id, stop.Id, StringComparison.OrdinalIgnoreCase)
 			: string.Equals(point.Name, stop.Name, StringComparison.OrdinalIgnoreCase);

@@ -47,8 +47,7 @@ public sealed class QrCodeTests
 	}
 
 	[Fact]
-	public void A_blank_payload_is_rejected() =>
-		Assert.Throws<ArgumentException>(() => QrCode.Encode(" "));
+	public void A_blank_payload_is_rejected() => Assert.Throws<ArgumentException>(() => QrCode.Encode(" "));
 
 	[Fact]
 	public void A_payload_beyond_the_standard_is_refused()

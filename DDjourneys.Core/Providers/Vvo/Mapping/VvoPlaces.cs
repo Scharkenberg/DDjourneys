@@ -12,16 +12,12 @@ public static class VvoPlaces
 
 	/// <summary>The city of a stop, an address or a place of interest: as sent, else Dresden.</summary>
 	public static string Resolve(string? place) =>
-		string.IsNullOrWhiteSpace(place)
-			? ImplicitCity
-			: place.Trim();
+		string.IsNullOrWhiteSpace(place) ? ImplicitCity : place.Trim();
 
 	/// <summary>
 	/// Same, for a searched location. A bare coordinate has no city of its own (it may lie anywhere), so it
 	/// keeps whatever the provider said.
 	/// </summary>
 	public static string? Resolve(string? place, PlaceKind kind) =>
-		kind == PlaceKind.Coordinate
-			? place
-			: Resolve(place);
+		kind == PlaceKind.Coordinate ? place : Resolve(place);
 }

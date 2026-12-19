@@ -11,13 +11,13 @@ public sealed class PolylineAndSceneTests
 	public void Collinear_points_collapse_to_their_ends()
 	{
 		var line = new List<(double Latitude, double Longitude)>
-			{
-				(51.0000, 13.0000),
-				(51.0001, 13.0200),
-				(51.0002, 13.0400),
-				(51.0003, 13.0600),
-				(51.0004, 13.0800)
-			};
+		{
+			(51.0000, 13.0000),
+			(51.0001, 13.0200),
+			(51.0002, 13.0400),
+			(51.0003, 13.0600),
+			(51.0004, 13.0800)
+		};
 
 		IReadOnlyList<(double Latitude, double Longitude)> simplified = PolylineSimplify.Simplify(line, 50);
 
@@ -31,11 +31,11 @@ public sealed class PolylineAndSceneTests
 	{
 		// About 550 m north of the line through the ends: too far to drop at 300 m, gone at 1 km.
 		var line = new List<(double Latitude, double Longitude)>
-			{
-				(51.0000, 13.0000),
-				(51.0050, 13.0400),
-				(51.0000, 13.0800)
-			};
+		{
+			(51.0000, 13.0000),
+			(51.0050, 13.0400),
+			(51.0000, 13.0800)
+		};
 
 		Assert.Equal(3, PolylineSimplify.Simplify(line, 300).Count);
 		Assert.Equal(2, PolylineSimplify.Simplify(line, 1000).Count);
@@ -46,13 +46,13 @@ public sealed class PolylineAndSceneTests
 	{
 		// The closing point would break the recursion (the segment endpoints coincide); SimplifyRing strips it.
 		var ring = new List<(double Latitude, double Longitude)>
-			{
-				(51.0000, 13.0000),
-				(51.0050, 13.0000),
-				(51.0050, 13.0050),
-				(51.0000, 13.0050),
-				(51.0000, 13.0000)
-			};
+		{
+			(51.0000, 13.0000),
+			(51.0050, 13.0000),
+			(51.0050, 13.0050),
+			(51.0000, 13.0050),
+			(51.0000, 13.0000)
+		};
 
 		IReadOnlyList<(double Latitude, double Longitude)> simplified = PolylineSimplify.SimplifyRing(ring, 4, 5);
 
@@ -97,8 +97,7 @@ public sealed class PolylineAndSceneTests
 						13.05),
 
 					// Two points are not an area: dropped.
-					new MapPolygon([(51.2, 13.2), (51.3, 13.3)], "#ff0000", 0.1)
-				],
+					new MapPolygon([(51.2, 13.2), (51.3, 13.3)], "#ff0000", 0.1)],
 				Fit = false
 			};
 

@@ -107,8 +107,7 @@ public static class WatchedLineStatus
 
 			IReadOnlyList<LineDisruptionReport> affected =
 				LineDisruptions.Report(watched, report.Changes, DateTimeOffset.UtcNow)
-					.Where(line => line.HasActive)
-					.ToArray();
+					.Where(line => line.HasActive).ToArray();
 
 			lock (Gate)
 			{

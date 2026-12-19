@@ -32,11 +32,9 @@ public static class BoardCacheList
 	/// <summary>How many boards are kept: about a place list's length, the stops a person really looks at.</summary>
 	public const int Capacity = 30;
 
-	public static IReadOnlyList<CachedBoard> Parse(string? json) =>
-		StoredJson.Read(json, ReadEntry).Items;
+	public static IReadOnlyList<CachedBoard> Parse(string? json) => StoredJson.Read(json, ReadEntry).Items;
 
-	public static string Write(IReadOnlyList<CachedBoard> boards) =>
-		StoredJson.Write(boards, ToNode);
+	public static string Write(IReadOnlyList<CachedBoard> boards) => StoredJson.Write(boards, ToNode);
 
 	/// <summary>
 	/// The list with this board at the front and every older board of the same provider, stop and mode dropped, cut
@@ -80,8 +78,7 @@ public static class BoardCacheList
 		IReadOnlyList<CachedBoard> boards,
 		string providerId,
 		string stopId,
-		bool isArrival) =>
-		boards.FirstOrDefault(board => Matches(board, providerId, stopId, isArrival));
+		bool isArrival) => boards.FirstOrDefault(board => Matches(board, providerId, stopId, isArrival));
 
 	private static bool Matches(CachedBoard board, string providerId, string stopId, bool isArrival) =>
 		board.IsArrival == isArrival
@@ -222,7 +219,5 @@ public static class BoardCacheList
 			text,
 			CultureInfo.InvariantCulture,
 			DateTimeStyles.RoundtripKind,
-			out DateTimeOffset at)
-			? at
-			: null;
+			out DateTimeOffset at) ? at : null;
 }

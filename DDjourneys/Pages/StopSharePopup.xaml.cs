@@ -90,12 +90,10 @@ public partial class StopSharePopup : ContentView
 		}
 	}
 
-	private void OnThemeChanged(object? sender, EventArgs e) =>
-		Dispatcher.Dispatch(PaintBase);
+	private void OnThemeChanged(object? sender, EventArgs e) => Dispatcher.Dispatch(PaintBase);
 
 	/// <summary>The layer under the sheet: the page colour, opaque (the palette itself may be translucent under a window material).</summary>
-	private void PaintBase() =>
-		SheetBase.BackgroundColor = Theme.ColorOf("Bg", Colors.Transparent);
+	private void PaintBase() => SheetBase.BackgroundColor = Theme.ColorOf("Bg", Colors.Transparent);
 
 	private async void ShareClicked(object? sender, EventArgs e)
 	{

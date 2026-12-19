@@ -14,7 +14,6 @@ public enum PlaceKind
 	Area
 }
 
-
 /// <summary>Which kinds of places a search may return.</summary>
 [Flags]
 public enum PlaceKinds
@@ -25,7 +24,6 @@ public enum PlaceKinds
 	Pois = 4,
 	All = Stops | Addresses | Pois
 }
-
 
 public static class PlaceKindExtensions
 {

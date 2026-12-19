@@ -25,12 +25,8 @@ public static class ModeColors
 			_ => "ModeTrain"
 		};
 
-		return Application.Current?.Resources.TryGetValue(
-			key,
-			out object? value) == true
-			&& value is Color color
-			? color
-			: Colors.Gray;
+		return Application.Current?.Resources.TryGetValue(key, out object? value) == true
+			&& value is Color color ? color : Colors.Gray;
 	}
 }
 
@@ -107,8 +103,7 @@ public sealed partial class JourneyCardModel : ObservableObject
 	/// <summary>The one next step of the journey ("Walk 4 min · to Postplatz", "61 · to Pirnaischer Platz").</summary>
 	public string NextStepText => _nextStepText;
 
-	public bool HasNextStep =>
-		_nextStepText.Length > 0;
+	public bool HasNextStep => _nextStepText.Length > 0;
 
 	public JourneyCardModel(Journey journey)
 	{
@@ -117,27 +112,18 @@ public sealed partial class JourneyCardModel : ObservableObject
 		Journey = journey;
 		_localization = LocalizationService.Current;
 
-		JourneyLeg? firstRide =
-			journey.Legs.FirstOrDefault(
-				l => l.IsRide);
+		JourneyLeg? firstRide = journey.Legs.FirstOrDefault(l => l.IsRide);
 
-		JourneyLeg? lastRide =
-			journey.Legs.LastOrDefault(
-				l => l.IsRide);
+		JourneyLeg? lastRide = journey.Legs.LastOrDefault(l => l.IsRide);
 
 		// The place shown under each time is where the passenger is at that moment: the searched
 		// origin/destination when a walk leads to/from the first/last vehicle, else the stop itself.
 		Station start =
-			journey.AccessDuration > TimeSpan.Zero
-			&& journey.Origin is { } origin
-				? origin
-				: journey.From;
+			journey.AccessDuration > TimeSpan.Zero && journey.Origin is { } origin ? origin : journey.From;
 
 		Station end =
 			journey.EgressDuration > TimeSpan.Zero
-			&& journey.Destination is { } destination
-				? destination
-				: journey.To;
+			&& journey.Destination is { } destination ? destination : journey.To;
 
 		FromName = start.Name;
 		FromPlace = StopLabel.PlaceFor(start.Name, start.Place);
@@ -160,12 +146,10 @@ public sealed partial class JourneyCardModel : ObservableObject
 			!IsCancelled
 			&& !journey.HasDelay
 			&& journey.Legs.Any(
-				l => l.RealtimeDeparture.HasValue
-					|| l.RealtimeArrival.HasValue);
+				l => l.RealtimeDeparture.HasValue || l.RealtimeArrival.HasValue);
 
 		NoticeCount =
-			journey.Notices.Count
-			+ journey.Legs.Sum(l => l.Notices.Count)
+			journey.Notices.Count + journey.Legs.Sum(l => l.Notices.Count)
 			+ journey.Transfers.Sum(t => t.Notices.Count);
 
 		HasNotices = NoticeCount > 0;
@@ -195,8 +179,7 @@ public sealed partial class JourneyCardModel : ObservableObject
 	/// <summary>Opens the journey on the map; null on cards that have no map button (the results list).</summary>
 	public System.Windows.Input.ICommand? MapCommand { get; init; }
 
-	public bool HasMap =>
-		MapCommand is not null;
+	public bool HasMap => MapCommand is not null;
 
 	/// <summary>The single ticket for <see cref="Passenger"/> ("2,70 €"), or null when the provider quotes none.</summary>
 	/// <remarks>Fares and passenger are fixed once the card is made, so the choice is made once.</remarks>
@@ -204,27 +187,19 @@ public sealed partial class JourneyCardModel : ObservableObject
 
 	private string? Price()
 	{
-		JourneyFare? fare =
-			FareChoice.Preferred(
-				Journey.Fares,
-				Passenger);
+		JourneyFare? fare = FareChoice.Preferred(Journey.Fares, Passenger);
 
-		return fare is { Price: { } price }
-			? Format.Price(price, fare.Currency)
-			: null;
+		return fare is { Price: { } price } ? Format.Price(price, fare.Currency) : null;
 	}
 
-	public bool HasPrice =>
-		PriceText is not null;
+	public bool HasPrice => PriceText is not null;
 
 	public string? DepartureDelay { get; }
 	public string? ArrivalDelay { get; }
 
-	public bool HasDepartureDelay =>
-		DepartureDelay is not null;
+	public bool HasDepartureDelay => DepartureDelay is not null;
 
-	public bool HasArrivalDelay =>
-		ArrivalDelay is not null;
+	public bool HasArrivalDelay => ArrivalDelay is not null;
 
 	/// <summary>The chips the legs row builds: none on a simple card, which hides that row's chips anyway.</summary>
 	public IReadOnlyList<LegChip> ShownChips => Detailed ? _chips : [];
@@ -236,8 +211,7 @@ public sealed partial class JourneyCardModel : ObservableObject
 	public string BlockText => _blockText;
 
 	/// <summary>The reason row of a detailed card: only when there is a reason (an empty label still takes a line).</summary>
-	public bool HasBlockRow =>
-		Detailed && !string.IsNullOrEmpty(_blockText);
+	public bool HasBlockRow => Detailed && !string.IsNullOrEmpty(_blockText);
 
 	public string NoticesText => _noticesText;
 	public bool HasNotices { get; }
@@ -246,8 +220,7 @@ public sealed partial class JourneyCardModel : ObservableObject
 	public int NoticeCount { get; }
 
 	/// <summary>The line under the legs: only "on time" is worth a line; notices are a badge.</summary>
-	public bool HasStatusRow =>
-		Detailed && IsOnTime;
+	public bool HasStatusRow => Detailed && IsOnTime;
 
 	/// <summary>The icons next to the map icon (journey page); null on the cards of the result list.</summary>
 	public JourneyActions? Actions { get; init; }
@@ -256,28 +229,23 @@ public sealed partial class JourneyCardModel : ObservableObject
 	/// a fallback written as text in XAML is converted at run time, and that throws for anything but a string.</summary>
 	public const bool NoActions = false;
 
-	public string AccessibilityText =>
-		_accessibilityText;
+	public string AccessibilityText => _accessibilityText;
 
 	/// <summary>
 	/// Rebuilds the localized display strings after the application language changes.
 	/// </summary>
-	public void RefreshLocalization() =>
-		RebuildLocalizedValues();
+	public void RefreshLocalization() => RebuildLocalizedValues();
 
-	private static LegChip WalkChip(
-		TimeSpan duration) =>
+	private static LegChip WalkChip(TimeSpan duration) =>
 		new(Format.Duration(duration), ModeChips.For(TransitMode.Walk), IsWalk: true);
 
 	/// <summary>
 	/// The one next step (the simple card): the feeder's bike ride, the walk to the first stop, or the first ride's
 	/// line and where it goes. Empty when the journey says nothing usable.
 	/// </summary>
-	private string NextStep(
-		JourneyStrings strings)
+	private string NextStep(JourneyStrings strings)
 	{
-		JourneyLeg? firstRide =
-			Journey.Legs.FirstOrDefault(leg => leg.IsRide);
+		JourneyLeg? firstRide = Journey.Legs.FirstOrDefault(leg => leg.IsRide);
 
 		// The chip beside the text says the mode, the line or the minutes; the text says where to.
 		bool leadsOnFoot =
@@ -287,17 +255,13 @@ public sealed partial class JourneyCardModel : ObservableObject
 
 		if (leadsOnFoot)
 		{
-			return firstRide is { } ride
-				? $"{strings.To} {ride.From.Name}"
-				: $"{strings.To} {ToName}";
+			return firstRide is { } ride ? $"{strings.To} {ride.From.Name}" : $"{strings.To} {ToName}";
 		}
 
 		if (firstRide is { } first)
 		{
 			string towards =
-				first.Line?.Destination is { Length: > 0 } destination
-					? destination
-					: first.To.Name;
+				first.Line?.Destination is { Length: > 0 } destination ? destination : first.To.Name;
 
 			return string.Format(CultureInfo.CurrentCulture, strings.SimpleTowards, towards);
 		}
@@ -306,25 +270,20 @@ public sealed partial class JourneyCardModel : ObservableObject
 	}
 
 	/// <summary>The feeder's compact track summary: kilometres, hills, riding time.</summary>
-	private static string BikeChipText(
-		JourneyStrings strings,
-		JourneyLeg leg) =>
+	private static string BikeChipText(JourneyStrings strings, JourneyLeg leg) =>
 		string.Format(
 			CultureInfo.CurrentCulture,
 			strings.BikeSummary,
 			(leg.DistanceMeters ?? 0) / 1000.0,
 			leg.AscentMeters ?? 0,
 			leg.DescentMeters ?? 0,
-			Format.Duration(
-				leg.EffectiveDeparture,
-				leg.EffectiveArrival));
+			Format.Duration(leg.EffectiveDeparture, leg.EffectiveArrival));
 
 	private void RebuildLocalizedValues()
 	{
 		int notices = NoticeCount;
 
-		JourneyStrings strings =
-			_localization.CurrentStrings.Journey;
+		JourneyStrings strings = _localization.CurrentStrings.Journey;
 
 		List<LegChip> chips = [];
 
@@ -339,12 +298,8 @@ public sealed partial class JourneyCardModel : ObservableObject
 				leg =>
 					new LegChip(
 						leg.Mode == TransitMode.Walk
-							? Format.Duration(
-								leg.EffectiveDeparture,
-								leg.EffectiveArrival)
-							: leg.Mode == TransitMode.Bike
-									? BikeChipText(strings, leg)
-									: leg.Line?.Name
+							? Format.Duration(leg.EffectiveDeparture, leg.EffectiveArrival)
+							: leg.Mode == TransitMode.Bike ? BikeChipText(strings, leg) : leg.Line?.Name
 								?? Format.TransportMode(leg.Mode),
 						ModeChips.For(leg.Mode),
 						IsWalk: leg.Mode == TransitMode.Walk)));
@@ -359,16 +314,11 @@ public sealed partial class JourneyCardModel : ObservableObject
 		_nextStepText = NextStep(strings);
 		_arriveText = string.Format(CultureInfo.CurrentCulture, strings.SimpleArrive, ArrivalTime);
 
-		_transfersText = !Journey.Rides.Any()
-			? strings.Walk
-			: Journey.TransferCount switch
+		_transfersText = !Journey.Rides.Any() ? strings.Walk : Journey.TransferCount switch
 		{
 			0 => strings.Direct,
 			1 => strings.OneTransfer,
-			int n => string.Format(
-				CultureInfo.CurrentCulture,
-				strings.MultipleTransfers,
-				n)
+			int n => string.Format(CultureInfo.CurrentCulture, strings.MultipleTransfers, n)
 		};
 
 		_blockText = JourneyBlockText.Describe(_block, strings);
@@ -376,10 +326,7 @@ public sealed partial class JourneyCardModel : ObservableObject
 		_noticesText = notices switch
 		{
 			1 => strings.OneNotice,
-			_ => string.Format(
-				CultureInfo.CurrentCulture,
-				strings.MultipleNotices,
-				notices)
+			_ => string.Format(CultureInfo.CurrentCulture, strings.MultipleNotices, notices)
 		};
 
 		_accessibilityText =
@@ -389,21 +336,10 @@ public sealed partial class JourneyCardModel : ObservableObject
 				DepartureTime,
 				ArrivalTime,
 				DurationText,
-				TransfersText)
-			+ (IsCancelled
-				? $", {_blockText}"
-				: string.Empty)
-			+ (ArrivalDelay is { } late
-				? string.Format(
-					CultureInfo.CurrentCulture,
-					strings.AccessibilityArrivalDelay,
-					late)
-				: string.Empty)
-			+ (HasNotices
-				? string.Format(
-					CultureInfo.CurrentCulture,
-					strings.AccessibilityNotices,
-					NoticesText)
+				TransfersText) + (IsCancelled ? $", {_blockText}" : string.Empty) + (ArrivalDelay is { } late
+				? string.Format(CultureInfo.CurrentCulture, strings.AccessibilityArrivalDelay, late)
+				: string.Empty) + (HasNotices
+				? string.Format(CultureInfo.CurrentCulture, strings.AccessibilityNotices, NoticesText)
 				: string.Empty);
 
 		OnPropertyChanged(nameof(BlockText));

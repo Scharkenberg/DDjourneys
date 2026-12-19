@@ -26,18 +26,15 @@ public enum TransferKind
 	/// </summary>
 	Waiting,
 
-
 	/// <summary>
 	/// Walk between locations, platforms, stops, or stations.
 	/// </summary>
 	Walk,
 
-
 	/// <summary>
 	/// Remaining inside the same vehicle while the route continues.
 	/// </summary>
 	StayInVehicle,
-
 
 	/// <summary>
 	/// Accessibility-related movement such as elevators,

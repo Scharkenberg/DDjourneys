@@ -10,60 +10,39 @@ namespace DDjourneys.Tracking.Schutzengel;
 /// </summary>
 internal static partial class SchutzengelTariffMapper
 {
-	internal static int ParsePrice(
-		string? price)
+	internal static int ParsePrice(string? price)
 	{
-		if (string.IsNullOrWhiteSpace(
-			price))
+		if (string.IsNullOrWhiteSpace(price))
 		{
 			return 0;
 		}
 
-
 		return int.TryParse(
-			price.Replace(
-				",",
-				string.Empty,
-				StringComparison.Ordinal),
+			price.Replace(",", string.Empty, StringComparison.Ordinal),
 			NumberStyles.Integer,
 			CultureInfo.InvariantCulture,
-			out int value)
-			? value
-			: 0;
+			out int value) ? value : 0;
 	}
 
-
-	internal static string[] ZoneStrings(
-		string? value)
+	internal static string[] ZoneStrings(string? value)
 	{
-		if (string.IsNullOrWhiteSpace(
-			value))
+		if (string.IsNullOrWhiteSpace(value))
 		{
 			return
 			[
 				string.Empty,
-				string.Empty
-			];
+				string.Empty];
 		}
 
-
-		string[] parts =
-			value.Split(
-				',',
-				StringSplitOptions.None);
-
+		string[] parts = value.Split(',', StringSplitOptions.None);
 
 		string First(int index) =>
-			index < parts.Length
-				? ZoneNoiseRx().Replace(parts[index], string.Empty).Trim()
-				: string.Empty;
-
+			index < parts.Length ? ZoneNoiseRx().Replace(parts[index], string.Empty).Trim() : string.Empty;
 
 		return
 		[
 			First(0),
-			First(1)
-		];
+			First(1)];
 	}
 
 	[GeneratedRegex(@"TZ\s|\(\d+\)")]

@@ -25,10 +25,7 @@ public class NearbyBoardsTests
 			Kind = PlaceKind.Stop
 		};
 
-	private static Departure Dep(
-		string line,
-		int minutes,
-		bool cancelled = false) =>
+	private static Departure Dep(string line, int minutes, bool cancelled = false) =>
 		new()
 		{
 			Id = $"{line}-{minutes}",
@@ -204,8 +201,7 @@ public class NearbyBoardsTests
 				Dep("66", 0, cancelled: true),    // does not leave
 				Dep("11", 0),
 				Dep("8", 3),
-				Dep("61", 9)
-			],
+				Dep("61", 9)],
 			count: 3,
 			now: now);
 

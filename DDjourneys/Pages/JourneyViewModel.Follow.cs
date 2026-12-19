@@ -60,9 +60,7 @@ public sealed partial class JourneyViewModel
 
 	/// <summary>The plans of everything followed for the journey on show.</summary>
 	private List<string> FollowedPlanIds() =>
-		_journey is null
-			? []
-			: JourneyFollowing.PlanIds(_tracker, _journey);
+		_journey is null ? [] : JourneyFollowing.PlanIds(_tracker, _journey);
 
 	private async Task FollowJourneyAsync()
 	{
@@ -130,8 +128,7 @@ public sealed partial class JourneyViewModel
 				});
 
 	// Beside the journey as a pane in a wide window (see Panes).
-	private Task OpenFollowedAsync() =>
-		Panes.GoToAsync(Routes.Tracked, [], this);
+	private Task OpenFollowedAsync() => Panes.GoToAsync(Routes.Tracked, [], this);
 
 	private void ShowTrackingError(Exception ex) =>
 		TrackingStatus =

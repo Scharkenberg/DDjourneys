@@ -17,36 +17,22 @@ namespace DDjourneys.Tracking.Schutzengel;
 /// </summary>
 internal static class SchutzengelRawDataTranslator
 {
-	public static JsonObject Translate(
-		VvoRoute route,
-		Journey journey,
-		string? sessionId,
-		VvoStatus? status)
+	public static JsonObject Translate(VvoRoute route, Journey journey, string? sessionId, VvoStatus? status)
 	{
 		ArgumentNullException.ThrowIfNull(route);
 		ArgumentNullException.ThrowIfNull(journey);
 
-
 		var movementParts =
 			new List<
-				(
-					int RawIndex,
-					VvoPartialRoute Route,
-					JourneyLeg Leg,
-					int LegIndex
-				)>();
-
+				(int RawIndex, VvoPartialRoute Route, JourneyLeg Leg, int LegIndex)>();
 
 		int legIndex = 0;
-
 
 		for (int rawIndex = 0;
 			rawIndex < route.PartialRoutes.Count;
 			rawIndex++)
 		{
-			VvoPartialRoute partialRoute =
-				route.PartialRoutes[rawIndex];
-
+			VvoPartialRoute partialRoute = route.PartialRoutes[rawIndex];
 
 			// The legs are counted as the journey mapper made them: one for every part that is not a transfer
 			// instruction - also for a ride without stops (an on-demand run), which is no movement for the
@@ -69,22 +55,12 @@ internal static class SchutzengelRawDataTranslator
 				continue;
 			}
 
-			movementParts.Add(
-				(
-					rawIndex,
-					partialRoute,
-					journey.Legs[ownLegIndex],
-					ownLegIndex));
+			movementParts.Add((rawIndex, partialRoute, journey.Legs[ownLegIndex], ownLegIndex));
 		}
 
+		var partialConnections = new JsonArray();
 
-		var partialConnections =
-			new JsonArray();
-
-
-		DateTimeOffset serverTime =
-			DateTimeOffset.UtcNow;
-
+		DateTimeOffset serverTime = DateTimeOffset.UtcNow;
 
 		for (int movementIndex = 0;
 			movementIndex < movementParts.Count;
@@ -93,13 +69,9 @@ internal static class SchutzengelRawDataTranslator
 			(int movementRawIndex, VvoPartialRoute movementRoute, JourneyLeg movementLeg, int movementLegIndex) =
 				movementParts[movementIndex];
 
-
 			int? nextRawIndex =
 				movementIndex + 1
-				< movementParts.Count
-					? movementParts[movementIndex + 1].RawIndex
-					: null;
-
+				< movementParts.Count ? movementParts[movementIndex + 1].RawIndex : null;
 
 			IReadOnlyList<JsonObject> transitions =
 				BuildTransitions(
@@ -112,15 +84,9 @@ internal static class SchutzengelRawDataTranslator
 					movementRawIndex,
 					nextRawIndex);
 
-
 			partialConnections.Add(
-				PartialConnectionObject(
-					movementRoute,
-					movementLeg,
-					transitions,
-					serverTime));
+				PartialConnectionObject(movementRoute, movementLeg, transitions, serverTime));
 		}
-
 
 		return new JsonObject
 		{
@@ -158,19 +124,8 @@ internal static class SchutzengelRawDataTranslator
 		};
 	}
 
-
-	public static string Serialize(
-		VvoRoute route,
-		Journey journey,
-		string? sessionId,
-		VvoStatus? status) =>
-		Translate(
-			route,
-			journey,
-			sessionId,
-			status)
-			.ToJsonString();
-
+	public static string Serialize(VvoRoute route, Journey journey, string? sessionId, VvoStatus? status) =>
+		Translate(route, journey, sessionId, status).ToJsonString();
 
 	private static JsonObject PartialConnectionObject(
 		VvoPartialRoute route,
@@ -195,27 +150,22 @@ internal static class SchutzengelRawDataTranslator
 						new JsonObject
 						{
 							["name"] =
-								route.Mot?.Direction?.Trim()
-								?? leg.Line?.Destination
-								?? string.Empty
+								route.Mot?.Direction?.Trim() ?? leg.Line?.Destination ?? string.Empty
 						},
 					["name"] = route.Mot?.Name ?? leg.Line?.Name ?? string.Empty
 				},
 			["nodes"] =
 				Wire.Array(
 					route.RegularStops.Select(
-						(stop, index) =>
-							(JsonNode?)NodeObject(stop, leg, index, serverTime))),
+						(stop, index) => (JsonNode?)NodeObject(stop, leg, index, serverTime))),
 			["disruptions"] =
 				Wire.Array(
-					(route.Mot?.Changes ?? [])
-						.Select(id => (JsonNode?)new JsonObject { ["id"] = id })),
+					(route.Mot?.Changes ?? []).Select(id => (JsonNode?)new JsonObject { ["id"] = id })),
 			["transitions"] = Wire.Array(transitions.Select(item => (JsonNode?)item)),
 			["additionalInfo"] = Wire.Array(route.Infos.Select(info => (JsonNode?)info)),
 			["serviceHotLine"] = route.BookingLink,
 			["connectionAtRisk"] = false,
-			["pathOnMap"] =
-				Wire.Array(leg.Path.Select(point => (JsonNode?)PointObject(point))),
+			["pathOnMap"] = Wire.Array(leg.Path.Select(point => (JsonNode?)PointObject(point))),
 			["realTimeControlled"] = IsRealtimeControlled(route),
 			["turnByTurn"] = new JsonArray(),
 			["cancelled"] = leg.IsCancelled,
@@ -229,24 +179,17 @@ internal static class SchutzengelRawDataTranslator
 		};
 	}
 
-
-	private static bool IsRealtimeControlled(
-		VvoPartialRoute route)
+	private static bool IsRealtimeControlled(VvoPartialRoute route)
 	{
 		if (route.RegularStops.Count == 0)
 		{
 			return false;
 		}
 
+		VvoStop first = route.RegularStops[0];
 
-		VvoStop first =
-			route.RegularStops[0];
+		VvoStop last = route.RegularStops[^1];
 
-		VvoStop last =
-			route.RegularStops[^1];
-
-
-		return first.DepartureState is not null
-			|| last.ArrivalState is not null;
+		return first.DepartureState is not null || last.ArrivalState is not null;
 	}
 }

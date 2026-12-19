@@ -223,12 +223,10 @@ public sealed class GbfsClient(ApiClient apiClient)
 
 	/// <summary>How many of a station's vehicles are of the kinds asked for.</summary>
 	private static int CountOf(GbfsStationStatusRow? row, Dictionary<string, SharedKind> kinds, params SharedKind[] wanted) =>
-		row?.VehicleTypesAvailable
-			.Where(available => available.VehicleTypeId is { } type
+		row?.VehicleTypesAvailable.Where(available => available.VehicleTypeId is { } type
 				&& kinds.TryGetValue(type, out SharedKind kind)
 				&& wanted.Contains(kind))
-			.Sum(available => Math.Max(0, available.Count ?? 0))
-		?? 0;
+			.Sum(available => Math.Max(0, available.Count ?? 0)) ?? 0;
 
 	/// <summary>Type id to kind, from form factor and propulsion.</summary>
 	internal static Dictionary<string, SharedKind> Kinds(GbfsVehicleTypes? types)
@@ -283,9 +281,7 @@ public sealed class GbfsClient(ApiClient apiClient)
 
 	/// <summary>An app link: any absolute scheme goes (https App Links and custom schemes alike).</summary>
 	private static Uri? AbsoluteLink(string? text) =>
-		Uri.TryCreate(text, UriKind.Absolute, out Uri? uri) && uri.Scheme.Length > 0
-			? uri
-			: null;
+		Uri.TryCreate(text, UriKind.Absolute, out Uri? uri) && uri.Scheme.Length > 0 ? uri : null;
 
 	/// <summary>A web page: only http and https count.</summary>
 	private static Uri? AbsoluteWeb(string? text) =>

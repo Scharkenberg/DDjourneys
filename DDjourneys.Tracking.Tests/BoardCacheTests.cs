@@ -62,8 +62,7 @@ public sealed class BoardCacheTests
 				departures:
 				[
 					Dep("11", 0, platform: "Gl. 2", state: DepartureState.Cancelled, changes: ["rc-1", "rc-2"]),
-					Dep("66", 5, realtime: TimeSpan.FromMinutes(3), platform: "3")
-				]);
+					Dep("66", 5, realtime: TimeSpan.FromMinutes(3), platform: "3")]);
 
 		CachedBoard? read = BoardCacheList.Find(BoardCacheList.Parse(BoardCacheList.Write([board])), "vvo", "de:14612:Postplatz", true);
 

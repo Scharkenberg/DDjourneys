@@ -15,22 +15,16 @@ internal readonly record struct TriasDialect(int Minor)
 
 	public static TriasDialect Oldest { get; } = new(1);
 
-	public string Version =>
-		"1." + Minor;
+	public string Version => "1." + Minor;
 
 	/// <summary>Extended content flags: situations, estimated times, accessibility, operating days.</summary>
-	public bool HasExtendedContent =>
-		Minor >= 3;
+	public bool HasExtendedContent => Minor >= 3;
 
 	/// <summary>Ramp and level-entrance filters, immediate start.</summary>
-	public bool HasMobilityAdditions =>
-		Minor >= 4;
+	public bool HasMobilityAdditions => Minor >= 4;
 
 	/// <summary>The next older version, or null after the oldest.</summary>
-	public TriasDialect? Older =>
-		Minor > Oldest.Minor
-			? new TriasDialect(Minor - 1)
-			: null;
+	public TriasDialect? Older => Minor > Oldest.Minor ? new TriasDialect(Minor - 1) : null;
 }
 
 /// <summary>The kinds of request whose working version is remembered separately.</summary>

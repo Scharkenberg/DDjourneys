@@ -24,8 +24,7 @@ public sealed class ProviderRegistry
 		ArgumentNullException.ThrowIfNull(providers);
 
 		Providers =
-			[.. providers
-				.GroupBy(provider => provider.Id, StringComparer.OrdinalIgnoreCase)
+			[.. providers.GroupBy(provider => provider.Id, StringComparer.OrdinalIgnoreCase)
 				.Select(group => group.First())
 				.OrderBy(provider => provider.Region, StringComparer.CurrentCultureIgnoreCase)
 				.ThenBy(provider => provider.Name, StringComparer.CurrentCultureIgnoreCase)];
@@ -41,25 +40,20 @@ public sealed class ProviderRegistry
 	public IReadOnlyList<ProviderInfo> Providers { get; }
 
 	/// <summary>The selected provider; falls back to the first one when the stored id is unknown.</summary>
-	public ProviderInfo? Selected =>
-		Find(SelectedId)
-		?? (Providers.Count > 0 ? Providers[0] : null);
+	public ProviderInfo? Selected => Find(SelectedId) ?? (Providers.Count > 0 ? Providers[0] : null);
 
 	public string SelectedId
 	{
 		get
 		{
-			if (_override.Value is { } forced
-				&& Find(forced) is { } known)
+			if (_override.Value is { } forced && Find(forced) is { } known)
 			{
 				return known.Id;
 			}
 
 			_selectedId ??= _load?.Invoke();
 
-			return Find(_selectedId)?.Id
-				?? (Providers.Count > 0 ? Providers[0].Id : null)
-				?? string.Empty;
+			return Find(_selectedId)?.Id ?? (Providers.Count > 0 ? Providers[0].Id : null) ?? string.Empty;
 		}
 	}
 
@@ -70,9 +64,7 @@ public sealed class ProviderRegistry
 				provider => string.Equals(provider.Id, id, StringComparison.OrdinalIgnoreCase));
 
 	/// <summary>Whether the selected provider supports a feature (true when nothing is registered).</summary>
-	public bool Supports(ProviderCapabilities capability) =>
-		Selected?.Supports(capability)
-		?? true;
+	public bool Supports(ProviderCapabilities capability) => Selected?.Supports(capability) ?? true;
 
 	/// <summary>
 	/// Makes <paramref name="id"/> the provider for everything awaited inside the returned scope, without changing
@@ -89,8 +81,7 @@ public sealed class ProviderRegistry
 
 	private sealed class OverrideScope(Action restore) : IDisposable
 	{
-		public void Dispose() =>
-			restore();
+		public void Dispose() => restore();
 	}
 
 	/// <summary>Selects a provider; unknown ids are ignored.</summary>
@@ -98,8 +89,7 @@ public sealed class ProviderRegistry
 	{
 		ProviderInfo? provider = Find(id);
 
-		if (provider is null
-			|| string.Equals(provider.Id, SelectedId, StringComparison.OrdinalIgnoreCase))
+		if (provider is null || string.Equals(provider.Id, SelectedId, StringComparison.OrdinalIgnoreCase))
 		{
 			return false;
 		}

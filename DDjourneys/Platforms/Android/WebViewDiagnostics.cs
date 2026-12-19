@@ -109,8 +109,7 @@ internal static class WebViewDiagnostics
 	{
 		try
 		{
-			if (OperatingSystem.IsAndroidVersionAtLeast(28)
-				&& AWebView.CurrentWebViewPackage is { } current)
+			if (OperatingSystem.IsAndroidVersionAtLeast(28) && AWebView.CurrentWebViewPackage is { } current)
 			{
 				DiagnosticLog.Write($"[WebView {name}] engine: {current.PackageName} {current.VersionName} (code {current.LongVersionCode})");
 			}

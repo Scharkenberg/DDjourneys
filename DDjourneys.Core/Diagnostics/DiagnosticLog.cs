@@ -83,9 +83,7 @@ public static class DiagnosticLog
 		public LogStringHandler(int literalLength, int formattedCount)
 		{
 			// The one check that decides whether a single character is appended at all.
-			_builder = Enabled
-				? new StringBuilder(literalLength + formattedCount * 11)
-				: null;
+			_builder = Enabled ? new StringBuilder(literalLength + formattedCount * 11) : null;
 		}
 
 		public void AppendLiteral(string literal) => _builder?.Append(literal);
@@ -129,9 +127,7 @@ public static class DiagnosticLog
 
 				if (padding > 0)
 				{
-					_ = _builder.Insert(
-						alignment > 0 ? start : _builder.Length,
-						new string(' ', padding));
+					_ = _builder.Insert(alignment > 0 ? start : _builder.Length, new string(' ', padding));
 				}
 			}
 		}
@@ -174,8 +170,7 @@ public static class DiagnosticLog
 					Directory.CreateDirectory(directory);
 				}
 
-				if (File.Exists(path)
-					&& new FileInfo(path).Length > MaxBytes)
+				if (File.Exists(path) && new FileInfo(path).Length > MaxBytes)
 				{
 					Trim(path);
 				}
@@ -223,8 +218,7 @@ public static class DiagnosticLog
 			return;
 		}
 
-		string text =
-			(body ?? string.Empty).ReplaceLineEndings(" ");
+		string text = (body ?? string.Empty).ReplaceLineEndings(" ");
 
 		if (text.Length > MaxBodyChars)
 		{
@@ -257,7 +251,5 @@ public static class DiagnosticLog
 
 	/// <summary>True when there is a log file with content.</summary>
 	public static bool Exists =>
-		FilePath is { Length: > 0 } path
-		&& File.Exists(path)
-		&& new FileInfo(path).Length > 0;
+		FilePath is { Length: > 0 } path && File.Exists(path) && new FileInfo(path).Length > 0;
 }

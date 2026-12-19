@@ -71,9 +71,7 @@ internal static partial class WindowsWidgets
 	private static readonly ConcurrentDictionary<string, string> Early = new(StringComparer.Ordinal);
 
 	/// <summary>Called while the app builds: the store, the loader, the refresh cycle - and what came in before.</summary>
-	internal static void Initialize(
-		IWidgetStore store,
-		Support.Widgets.WidgetLoader loader)
+	internal static void Initialize(IWidgetStore store, Support.Widgets.WidgetLoader loader)
 	{
 		Store = store;
 		Loader = loader;
@@ -115,8 +113,7 @@ internal static partial class WindowsWidgets
 	}
 
 	/// <summary>A widget the board created before the app had a store: remembered until it has one.</summary>
-	internal static void RememberEarly(string id, string definition) =>
-		Early[id] = definition;
+	internal static void RememberEarly(string id, string definition) => Early[id] = definition;
 
 	/// <summary>
 	/// Registers the widget provider class object, as the docs' Program.cs does. First thing in the process (the
@@ -298,8 +295,7 @@ internal static partial class WindowsWidgets
 					await MainThread.InvokeOnMainThreadAsync(
 						() =>
 						{
-							if (App.Current is not { } app
-									|| app.Windows.Count == 0)
+							if (App.Current is not { } app || app.Windows.Count == 0)
 							{
 								return false;
 							}
@@ -319,8 +315,7 @@ internal static partial class WindowsWidgets
 							_ = WindowsBackground.RevealAsync();
 
 							return true;
-						})
-						.ConfigureAwait(false);
+						}).ConfigureAwait(false);
 
 				if (delivered)
 				{
@@ -353,15 +348,11 @@ internal static partial class WindowsWidgets
 
 	/// <summary>A configured end as the contract names it: "here" is the contract's own default (the device), so it needs no key.</summary>
 	private static ContractPlace? Place(WidgetPlace? place) =>
-		place is { IsHere: true }
-			? null
-			: Place(place?.Place);
+		place is { IsHere: true } ? null : Place(place?.Place);
 
 	/// <summary>A stored place as the contract names it: the stop key when there is one, else the coordinates.</summary>
 	private static ContractPlace? Place(DDjourneys.Core.Models.Location? place) =>
-		place is null
-			? null
-			: new ContractPlace(place.Name, place.StopKey, place.Latitude, place.Longitude);
+		place is null ? null : new ContractPlace(place.Name, place.StopKey, place.Latitude, place.Longitude);
 
 	internal static string[] PinnedIds()
 	{

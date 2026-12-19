@@ -9,8 +9,7 @@ namespace DDjourneys.Platforms.Android.Widgets;
 /// </summary>
 internal sealed class AndroidWidgetStore : IWidgetStore
 {
-	private static string Key(string id, string part) =>
-		$"widget.{id}.{part}";
+	private static string Key(string id, string part) => $"widget.{id}.{part}";
 
 	public WidgetConfig? LoadConfig(string id) =>
 		WidgetConfig.FromJson(Preferences.Default.Get(Key(id, "config"), string.Empty));

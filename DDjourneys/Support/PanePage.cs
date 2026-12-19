@@ -123,7 +123,6 @@ public partial class PanePage : ContentPage
 			{
 				_frame.Strip.Insert(0, content);
 			}
-
 		}
 		finally
 		{
@@ -164,8 +163,7 @@ public partial class PanePage : ContentPage
 	}
 
 	/// <summary>Android back and the Shell back button close the right pane first.</summary>
-	protected override bool OnBackButtonPressed() =>
-		ClosePane() || base.OnBackButtonPressed();
+	protected override bool OnBackButtonPressed() => ClosePane() || base.OnBackButtonPressed();
 
 	/// <summary>Call from <c>OnNavigatedFrom</c> instead of <see cref="PageTeardown"/>: a page replaced by its new instance keeps its view model.</summary>
 	protected void LeaveIfGone(NavigatedFromEventArgs args)
@@ -338,10 +336,7 @@ public partial class PanePage : ContentPage
 		return -1;
 	}
 
-	internal string? RouteAt(int index) =>
-		index == 0
-			? PaneRoute
-			: _slots[index - 1].Page.PaneRoute;
+	internal string? RouteAt(int index) => index == 0 ? PaneRoute : _slots[index - 1].Page.PaneRoute;
 
 	/// <summary>Shows <paramref name="page"/> right of the chain position <paramref name="index"/>; panes further right are closed.</summary>
 	internal void Open(PanePage page, int index)
@@ -578,8 +573,7 @@ public partial class PanePage : ContentPage
 	}
 
 	/// <summary>The root of the Shell stack has no back of its own.</summary>
-	private static bool IsStartPage =>
-		Shell.Current?.Navigation.NavigationStack.Count is not > 1;
+	private static bool IsStartPage => Shell.Current?.Navigation.NavigationStack.Count is not > 1;
 
 	/// <summary>
 	/// One motion for all panes (FLIP): each pane that stays starts where it was on screen and glides into its new cell; a
@@ -690,6 +684,5 @@ public partial class PanePage : ContentPage
 	}
 
 	/// <summary>One column (the page's width before the frame has been laid out).</summary>
-	private double PaneWidth(int columns) =>
-		(_frame.Width > 0 ? _frame.Width : Width) / Math.Max(1, columns);
+	private double PaneWidth(int columns) => (_frame.Width > 0 ? _frame.Width : Width) / Math.Max(1, columns);
 }

@@ -62,8 +62,7 @@ public sealed partial class DdWidgetProvider : IWidgetProvider
 			}
 
 			// The picker entry decides the kind: a route widget starts as a route widget in the set-up page.
-			if (WindowsWidgets.Store is { } store
-				&& store.LoadConfig(id) is null)
+			if (WindowsWidgets.Store is { } store && store.LoadConfig(id) is null)
 			{
 				store.SaveConfig(
 					id,

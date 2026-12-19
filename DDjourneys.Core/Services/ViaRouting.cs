@@ -31,8 +31,7 @@ public static class ViaRouting
 		ArgumentNullException.ThrowIfNull(journey);
 		ArgumentNullException.ThrowIfNull(via);
 
-		if (Matches(journey.From, via)
-			|| Matches(journey.To, via))
+		if (Matches(journey.From, via) || Matches(journey.To, via))
 		{
 			return true;
 		}
@@ -64,8 +63,7 @@ public static class ViaRouting
 		ArgumentNullException.ThrowIfNull(journey);
 		ArgumentNullException.ThrowIfNull(via);
 
-		if (Matches(journey.From, via)
-			|| Matches(journey.To, via))
+		if (Matches(journey.From, via) || Matches(journey.To, via))
 		{
 			return null;
 		}
@@ -83,9 +81,7 @@ public static class ViaRouting
 				&& (journey.Legs.Skip(i + 1).FirstOrDefault(next => Matches(next.From, via)) ?? journey.Legs[i + 1])
 					.EffectiveDeparture is { } from)
 			{
-				return from >= at
-					? from - at
-					: TimeSpan.Zero;
+				return from >= at ? from - at : TimeSpan.Zero;
 			}
 
 			// The stop-over is where this leg starts, reached from a neighbouring stop: the same gap.
@@ -94,9 +90,7 @@ public static class ViaRouting
 				&& journey.Legs[i - 1].EffectiveArrival is { } came
 				&& leg.EffectiveDeparture is { } goes)
 			{
-				return goes >= came
-					? goes - came
-					: TimeSpan.Zero;
+				return goes >= came ? goes - came : TimeSpan.Zero;
 			}
 
 			// The vehicle stays on board through the stop-over: the stop's own dwell there. Only a stop the
@@ -107,9 +101,7 @@ public static class ViaRouting
 			{
 				return halt.EffectiveDeparture is { } leave
 					&& halt.EffectiveArrival is { } arrive
-					&& leave >= arrive
-					? leave - arrive
-					: TimeSpan.Zero;
+					&& leave >= arrive ? leave - arrive : TimeSpan.Zero;
 			}
 		}
 
@@ -156,14 +148,11 @@ public static class ViaRouting
 		JourneyResult primary = await search(first, cancellationToken).ConfigureAwait(false);
 
 		List<Journey> anchors =
-			[.. JourneyWindow
-				.Order(primary.Journeys, query.SearchMode)
+			[.. JourneyWindow.Order(primary.Journeys, query.SearchMode)
 				.Where(journey => journey.Legs.Count > 0)];
 
 		anchors =
-			arrival
-				? [.. anchors.Skip(Math.Max(0, anchors.Count - wanted))]
-				: [.. anchors.Take(wanted)];
+			arrival ? [.. anchors.Skip(Math.Max(0, anchors.Count - wanted))] : [.. anchors.Take(wanted)];
 
 		if (anchors.Count == 0)
 		{
@@ -206,14 +195,12 @@ public static class ViaRouting
 			JourneyResult head =
 				await search(
 					Sub(query, query.From, via, JourneySearchMode.Arrival, departs - StayFor(query.Routing), 3),
-					cancellationToken)
-				.ConfigureAwait(false);
+					cancellationToken).ConfigureAwait(false);
 
 			Journey? best =
 				head.Journeys
 					.Where(journey => journey.Legs.Count > 0 && JourneyWindow.PlannedEnd(journey) <= departs - StayFor(query.Routing) + LegAlternatives.Tolerance)
-					.OrderByDescending(journey => JourneyWindow.PlannedStart(journey))
-					.FirstOrDefault();
+					.OrderByDescending(journey => JourneyWindow.PlannedStart(journey)).FirstOrDefault();
 
 			return best is null ? null : Join(best, anchor);
 		}
@@ -227,14 +214,12 @@ public static class ViaRouting
 		JourneyResult tail =
 			await search(
 				Sub(query, via, query.To, JourneySearchMode.Departure, arrives + StayFor(query.Routing), 3),
-				cancellationToken)
-			.ConfigureAwait(false);
+				cancellationToken).ConfigureAwait(false);
 
 		Journey? next =
 			tail.Journeys
 				.Where(journey => journey.Legs.Count > 0 && JourneyWindow.PlannedStart(journey) >= arrives + StayFor(query.Routing) - LegAlternatives.Tolerance)
-				.OrderBy(journey => JourneyWindow.PlannedEnd(journey))
-				.FirstOrDefault();
+				.OrderBy(journey => JourneyWindow.PlannedEnd(journey)).FirstOrDefault();
 
 		return next is null ? null : Join(anchor, next);
 	}

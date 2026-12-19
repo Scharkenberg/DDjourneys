@@ -8,7 +8,6 @@ public sealed record CoursePoint(
 	string? Name = null,
 	string? Id = null);
 
-
 /// <summary>
 /// The one run a passenger wants to follow: the line, the direction and the stops with their (real-time) times,
 /// taken from the journey leg or the departure that was tapped. <see cref="RunMatcher"/> uses it to pick that
@@ -54,16 +53,12 @@ public sealed class TrackTarget
 			Line.Trim(),
 			System.Globalization.NumberStyles.None,
 			System.Globalization.CultureInfo.InvariantCulture,
-			out int number)
-			? number
-			: null;
+			out int number) ? number : null;
 
 	/// <summary>
 	/// Usable as soon as the course has two positioned points: the map draws the line and its stops from that alone.
 	/// Times are only needed to pick the one vehicle out of the line's (<see cref="RunMatcher"/> skips untimed
 	/// segments), so a course without them is still shown, just not auto-matched.
 	/// </summary>
-	public bool IsUsable =>
-		LineNumber is not null
-		&& Course.Count >= 2;
+	public bool IsUsable => LineNumber is not null && Course.Count >= 2;
 }

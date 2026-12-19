@@ -15,32 +15,22 @@ public sealed class VvoLocationProvider : ILocationProvider, IProviderDescriptor
 {
 	private readonly VvoApiClient _apiClient;
 
-
 	/// <inheritdoc />
-	public ProviderInfo Info =>
-		VvoProviderInfo.Value;
+	public ProviderInfo Info => VvoProviderInfo.Value;
 
-
-	public VvoLocationProvider(
-		VvoApiClient apiClient)
+	public VvoLocationProvider(VvoApiClient apiClient)
 	{
 		ArgumentNullException.ThrowIfNull(apiClient);
 
 		_apiClient = apiClient;
 	}
 
-
 	/// <inheritdoc />
 	public Task<IReadOnlyList<Location>> SearchAsync(
 		string query,
 		TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default) =>
-		SearchAsync(
-			query,
-			PlaceKinds.Stops,
-			timeout,
-			cancellationToken);
-
+		SearchAsync(query, PlaceKinds.Stops, timeout, cancellationToken);
 
 	/// <summary>
 	/// PointFinder with <c>stopsOnly=false</c> also finds addresses and points of interest; the router
@@ -56,9 +46,7 @@ public sealed class VvoLocationProvider : ILocationProvider, IProviderDescriptor
 
 		kinds |= PlaceKinds.Stops;
 
-		bool places =
-			kinds.HasFlag(PlaceKinds.Addresses)
-			|| kinds.HasFlag(PlaceKinds.Pois);
+		bool places = kinds.HasFlag(PlaceKinds.Addresses) || kinds.HasFlag(PlaceKinds.Pois);
 
 		VvoPointResponse? response =
 			await _apiClient.FindPointsAsync(
@@ -68,8 +56,7 @@ public sealed class VvoLocationProvider : ILocationProvider, IProviderDescriptor
 					StopsOnly = !places
 				},
 				timeout,
-				cancellationToken)
-			.ConfigureAwait(false);
+				cancellationToken).ConfigureAwait(false);
 
 		if (response is null)
 		{
@@ -79,16 +66,13 @@ public sealed class VvoLocationProvider : ILocationProvider, IProviderDescriptor
 		cancellationToken.ThrowIfCancellationRequested();
 
 		// Points parses its raw entries on every access.
-		IReadOnlyList<VvoPoint> points =
-			response.Points;
+		IReadOnlyList<VvoPoint> points = response.Points;
 
 		return
 			[.. points
 				.Where(point => !string.IsNullOrWhiteSpace(point.Id) && !string.IsNullOrWhiteSpace(point.Name))
-				.Where(point => kinds.HasFlag(point.Kind.ToFlag()))
-				.Select(Map)];
+				.Where(point => kinds.HasFlag(point.Kind.ToFlag())).Select(Map)];
 	}
-
 
 	/// <inheritdoc />
 	public async Task<IReadOnlyList<Location>> SearchByCoordinatesAsync(
@@ -97,10 +81,7 @@ public sealed class VvoLocationProvider : ILocationProvider, IProviderDescriptor
 		TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default)
 	{
-		if (!VvoCoordinateConverter.TryToGk4(
-			latitude,
-			longitude,
-			out (double Easting, double Northing) gk4))
+		if (!VvoCoordinateConverter.TryToGk4(latitude, longitude, out (double Easting, double Northing) gk4))
 		{
 			return [];
 		}
@@ -110,8 +91,7 @@ public sealed class VvoLocationProvider : ILocationProvider, IProviderDescriptor
 				gk4.Easting,
 				gk4.Northing,
 				timeout,
-				cancellationToken)
-				.ConfigureAwait(false);
+				cancellationToken).ConfigureAwait(false);
 
 		if (response is null)
 		{
@@ -123,12 +103,9 @@ public sealed class VvoLocationProvider : ILocationProvider, IProviderDescriptor
 		// Stops only (the VVO router has no use for a bare coordinate), nearest first; a stop
 		// without coordinates cannot be ranked and goes last.
 		return
-			[.. response.Points
-				.Where(point => point.IsStop && !string.IsNullOrWhiteSpace(point.Name))
-				.Select(Map)
-				.OrderBy(stop => DistanceSquared(stop, latitude, longitude))];
+			[.. response.Points.Where(point => point.IsStop && !string.IsNullOrWhiteSpace(point.Name))
+				.Select(Map).OrderBy(stop => DistanceSquared(stop, latitude, longitude))];
 	}
-
 
 	/// <inheritdoc />
 	public async Task<Location?> ResolveAddressAsync(
@@ -137,10 +114,7 @@ public sealed class VvoLocationProvider : ILocationProvider, IProviderDescriptor
 		TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default)
 	{
-		if (!VvoCoordinateConverter.TryToGk4(
-			latitude,
-			longitude,
-			out (double Easting, double Northing) gk4))
+		if (!VvoCoordinateConverter.TryToGk4(latitude, longitude, out (double Easting, double Northing) gk4))
 		{
 			return null;
 		}
@@ -150,8 +124,7 @@ public sealed class VvoLocationProvider : ILocationProvider, IProviderDescriptor
 				gk4.Easting,
 				gk4.Northing,
 				timeout,
-				cancellationToken)
-				.ConfigureAwait(false);
+				cancellationToken).ConfigureAwait(false);
 
 		cancellationToken.ThrowIfCancellationRequested();
 
@@ -162,8 +135,7 @@ public sealed class VvoLocationProvider : ILocationProvider, IProviderDescriptor
 			return null;
 		}
 
-		IReadOnlyList<VvoPoint> points =
-			response.Points;
+		IReadOnlyList<VvoPoint> points = response.Points;
 
 		DiagnosticLog.Write(
 			$"[VVO position] {points.Count} entries: "
@@ -177,23 +149,15 @@ public sealed class VvoLocationProvider : ILocationProvider, IProviderDescriptor
 				point => point.Kind == PlaceKind.Coordinate && !string.IsNullOrWhiteSpace(point.Name))
 			?? points
 				.Where(point => point.Kind == PlaceKind.Address && !string.IsNullOrWhiteSpace(point.Name))
-				.OrderBy(point => DistanceSquared(Map(point), latitude, longitude))
-				.FirstOrDefault();
+				.OrderBy(point => DistanceSquared(Map(point), latitude, longitude)).FirstOrDefault();
 
-		return best is null
-			? null
-			: Map(best);
+		return best is null ? null : Map(best);
 	}
 
-
 	// Equirectangular approximation: only the order matters, and distances here are a few hundred metres.
-	private static double DistanceSquared(
-		Location stop,
-		double latitude,
-		double longitude)
+	private static double DistanceSquared(Location stop, double latitude, double longitude)
 	{
-		if (stop.Latitude is not { } stopLatitude
-			|| stop.Longitude is not { } stopLongitude)
+		if (stop.Latitude is not { } stopLatitude || stop.Longitude is not { } stopLongitude)
 		{
 			return double.MaxValue;
 		}
@@ -204,13 +168,11 @@ public sealed class VvoLocationProvider : ILocationProvider, IProviderDescriptor
 		return (dx * dx) + (dy * dy);
 	}
 
-
 	/// <summary>
 	/// Maps one PointFinder entry. The geometry the API returned is kept (converted to WGS84); a point
 	/// without usable coordinates (the API sends "0" for some entries) simply has none.
 	/// </summary>
-	public static Location Map(
-		VvoPoint point)
+	public static Location Map(VvoPoint point)
 	{
 		ArgumentNullException.ThrowIfNull(point);
 

@@ -32,8 +32,7 @@ public static class FileSharing
 		}
 
 		global::Android.Content.Context context =
-			Platform.CurrentActivity
-			?? global::Android.App.Application.Context;
+			Platform.CurrentActivity ?? global::Android.App.Application.Context;
 
 		global::Android.Net.Uri uri =
 			AndroidX.Core.Content.FileProvider.GetUriForFile(

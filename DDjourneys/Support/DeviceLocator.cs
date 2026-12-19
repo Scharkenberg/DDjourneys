@@ -58,8 +58,7 @@ public sealed class DeviceLocator
 	{
 		Failure = DeviceLocationFailure.None;
 
-		PermissionStatus status =
-			await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
+		PermissionStatus status = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
 
 		if (status != PermissionStatus.Granted)
 		{
@@ -76,8 +75,7 @@ public sealed class DeviceLocator
 		// A fix the system took moments ago (any app, the map, the last locate) is as good as a new one and comes
 		// at once; a new one can take seconds. Only a young and precise one counts (an old fix would put the
 		// passenger at the wrong stop).
-		Microsoft.Maui.Devices.Sensors.Location? fix =
-			await Geolocation.Default.GetLastKnownLocationAsync();
+		Microsoft.Maui.Devices.Sensors.Location? fix = await Geolocation.Default.GetLastKnownLocationAsync();
 
 		if (fix is not null
 			&& DateTimeOffset.UtcNow - fix.Timestamp <= FreshEnough

@@ -27,12 +27,9 @@ public sealed class DepartureService
 	}
 
 	private IDepartureProvider? Provider =>
-		_registry is null
-			? _providers.FirstOrDefault()
-			: _providers.FirstOrDefault(_registry.IsSelected);
+		_registry is null ? _providers.FirstOrDefault() : _providers.FirstOrDefault(_registry.IsSelected);
 
-	public bool IsAvailable =>
-		Provider is not null;
+	public bool IsAvailable => Provider is not null;
 
 	/// <summary>
 	/// The board of the query's stop. Every board the app sees also says which lines exist, so it feeds the
@@ -51,8 +48,7 @@ public sealed class DepartureService
 
 		DepartureBoard board = past ?? await provider.GetDeparturesAsync(query, cancellationToken).ConfigureAwait(false);
 
-		if (_lineIndex is not null
-			&& provider is IProviderDescriptor described)
+		if (_lineIndex is not null && provider is IProviderDescriptor described)
 		{
 			Station seenAt = LineIndex.StopOf(query.Stop);
 
@@ -107,8 +103,7 @@ public sealed class DepartureService
 						Modes = query.Modes,
 						TimeoutSeconds = query.TimeoutSeconds
 					},
-					cancellationToken)
-				.ConfigureAwait(false);
+					cancellationToken).ConfigureAwait(false);
 
 			DiagnosticLog.Write($"[Departures] {query.Stop.Name} at {at:dd.MM. HH:mm} is in the past: the TRIAS server answered {board.Departures.Count} rows");
 

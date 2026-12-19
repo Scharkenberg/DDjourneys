@@ -7,12 +7,9 @@ public enum NoticeLinkKind
 {
 	/// <summary>Anything the system browser should show (web pages, mail, phone numbers).</summary>
 	Other,
-
 	Pdf,
-
 	Image
 }
-
 
 /// <summary>
 /// Decides what to do with a link of a notice by asking the server what it is, not by guessing from the address:
@@ -106,8 +103,7 @@ public static class NoticeLinks
 				return null;
 			}
 
-			if (kind == NoticeLinkKind.Pdf
-				|| generic)
+			if (kind == NoticeLinkKind.Pdf || generic)
 			{
 				// ResponseHeadersRead takes the body out of the client's timeout: it gets its own.
 				using var bodyBudget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -189,9 +185,7 @@ public static class NoticeLinks
 			|| name.EndsWith(".jpeg", StringComparison.Ordinal)
 			|| name.EndsWith(".gif", StringComparison.Ordinal)
 			|| name.EndsWith(".webp", StringComparison.Ordinal)
-			|| name.EndsWith(".bmp", StringComparison.Ordinal)
-				? NoticeLinkKind.Image
-				: NoticeLinkKind.Other;
+			|| name.EndsWith(".bmp", StringComparison.Ordinal) ? NoticeLinkKind.Image : NoticeLinkKind.Other;
 	}
 
 	/// <summary>Content by its first bytes (magic numbers); null when unknown.</summary>
@@ -220,8 +214,7 @@ public static class NoticeLinks
 		HttpResponseMessage response,
 		CancellationToken cancellationToken)
 	{
-		if (response.Content.Headers.ContentLength is { } length
-			&& length > MaxPdfBytes)
+		if (response.Content.Headers.ContentLength is { } length && length > MaxPdfBytes)
 		{
 			throw new InvalidOperationException("The file is too large.");
 		}
@@ -245,15 +238,11 @@ public static class NoticeLinks
 		return buffer.ToArray();
 	}
 
-	private static async Task OpenPdfAsync(
-		Uri uri,
-		HttpResponseMessage response,
-		byte[] bytes)
+	private static async Task OpenPdfAsync(Uri uri, HttpResponseMessage response, byte[] bytes)
 	{
 		string name =
 			response.Content.Headers.ContentDisposition?.FileNameStar
-			?? response.Content.Headers.ContentDisposition?.FileName
-			?? Path.GetFileName(uri.AbsolutePath);
+			?? response.Content.Headers.ContentDisposition?.FileName ?? Path.GetFileName(uri.AbsolutePath);
 
 		name = new string([.. name.Trim('"').Where(c => !Path.GetInvalidFileNameChars().Contains(c))]);
 
@@ -272,8 +261,6 @@ public static class NoticeLinks
 		await File.WriteAllBytesAsync(path, bytes);
 
 		await Launcher.Default.OpenAsync(
-			new OpenFileRequest(
-				name,
-				new ReadOnlyFile(path, "application/pdf")));
+			new OpenFileRequest(name, new ReadOnlyFile(path, "application/pdf")));
 	}
 }

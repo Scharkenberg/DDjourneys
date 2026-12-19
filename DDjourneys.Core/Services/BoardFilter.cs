@@ -29,9 +29,7 @@ public static class BoardFilter
 	{
 		ArgumentNullException.ThrowIfNull(board);
 
-		HashSet<string>? picked = lines is { Count: > 0 }
-			? [.. lines.Select(LineKey)]
-			: null;
+		HashSet<string>? picked = lines is { Count: > 0 } ? [.. lines.Select(LineKey)] : null;
 
 		if (picked is null && showCancelled)
 		{

@@ -30,8 +30,7 @@ public sealed record WidgetPlace(Location? Place, bool IsHere = false)
 {
 	public static WidgetPlace Here { get; } = new(null, true);
 
-	public bool IsSet =>
-		IsHere || Place is not null;
+	public bool IsSet => IsHere || Place is not null;
 }
 
 /// <summary>
@@ -195,20 +194,14 @@ public sealed record WidgetConfig
 	}
 
 	private static int Int(JsonElement root, string name, int fallback) =>
-		StoredJson.Number(root, name) is { } value
-			? (int)Math.Round(value)
-			: fallback;
+		StoredJson.Number(root, name) is { } value ? (int)Math.Round(value) : fallback;
 
 	private static bool Bool(JsonElement root, string name, bool fallback) =>
 		StoredJson.TryGet(root, name, out JsonElement value)
-		&& value.ValueKind is JsonValueKind.True or JsonValueKind.False
-			? value.GetBoolean()
-			: fallback;
+		&& value.ValueKind is JsonValueKind.True or JsonValueKind.False ? value.GetBoolean() : fallback;
 
 	private static JsonObject? PlaceNode(WidgetPlace? place) =>
-		place is null
-			? null
-			: new JsonObject
+		place is null ? null : new JsonObject
 			{
 				["Here"] = place.IsHere,
 				["Place"] = LocationJson.ToNode(place.Place)
@@ -229,8 +222,6 @@ public sealed record WidgetConfig
 				? LocationJson.FromElement(location)
 				: null;
 
-		return here || place is not null
-			? new WidgetPlace(place, here)
-			: null;
+		return here || place is not null ? new WidgetPlace(place, here) : null;
 	}
 }

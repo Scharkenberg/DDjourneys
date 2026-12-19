@@ -17,7 +17,6 @@ public interface IJourneyContinuationProvider
 		int count = 5,
 		CancellationToken cancellationToken = default);
 
-
 	/// <summary>
 	/// Gets later journeys than the supplied one.
 	/// </summary>

@@ -23,14 +23,11 @@ internal sealed record SchutzengelOptions(
 {
 	public static SchutzengelOptions Default { get; } = new("static", null, true, 300, true, true);
 
-	public bool IsPeriodic =>
-		string.Equals(Type, "periodic", StringComparison.OrdinalIgnoreCase);
+	public bool IsPeriodic => string.Equals(Type, "periodic", StringComparison.OrdinalIgnoreCase);
 
 	/// <summary>How long before the first departure monitoring counts as "active".</summary>
 	public TimeSpan StartLead =>
-		StartActive
-			? TimeSpan.FromSeconds(Math.Max(0, StartLeadSeconds))
-			: TimeSpan.Zero;
+		StartActive ? TimeSpan.FromSeconds(Math.Max(0, StartLeadSeconds)) : TimeSpan.Zero;
 
 	public JsonObject ToPayload() =>
 		new()
@@ -49,9 +46,7 @@ internal sealed record SchutzengelOptions(
 				},
 			["type"] = Type,
 			["weekdays"] =
-				Weekdays is null
-					? null
-					: Wire.Array(Weekdays.Select(day => (JsonNode?)day))
+				Weekdays is null ? null : Wire.Array(Weekdays.Select(day => (JsonNode?)day))
 		};
 
 	public WatchOptions ToWatchOptions() =>
@@ -125,14 +120,11 @@ internal sealed record SchutzengelOptions(
 		}
 
 		string type =
-			SchutzengelPlanList.ReadString(element, "type") is { Length: > 0 } text
-				? text
-				: Default.Type;
+			SchutzengelPlanList.ReadString(element, "type") is { Length: > 0 } text ? text : Default.Type;
 
 		List<string>? weekdays = null;
 
-		if (element.TryGetProperty("weekdays", out JsonElement days)
-			&& days.ValueKind == JsonValueKind.Array)
+		if (element.TryGetProperty("weekdays", out JsonElement days) && days.ValueKind == JsonValueKind.Array)
 		{
 			weekdays = [];
 
@@ -150,9 +142,7 @@ internal sealed record SchutzengelOptions(
 
 	private static bool ReadBool(JsonElement element, string name, bool fallback) =>
 		element.TryGetProperty(name, out JsonElement value)
-		&& value.ValueKind is JsonValueKind.True or JsonValueKind.False
-			? value.GetBoolean()
-			: fallback;
+		&& value.ValueKind is JsonValueKind.True or JsonValueKind.False ? value.GetBoolean() : fallback;
 }
 
 /// <summary>One entry of <c>plansMinimal</c>.</summary>
@@ -177,8 +167,7 @@ internal static class SchutzengelPlanList
 	/// </summary>
 	public static IReadOnlyList<SchutzengelPlanInfo> Parse(JsonElement root)
 	{
-		if (root.ValueKind == JsonValueKind.Object
-			&& root.TryGetProperty("plans", out JsonElement nested))
+		if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("plans", out JsonElement nested))
 		{
 			root = nested;
 		}
@@ -237,9 +226,7 @@ internal static class SchutzengelPlanList
 	internal static string? ReadString(JsonElement element, string name) =>
 		element.ValueKind == JsonValueKind.Object
 		&& element.TryGetProperty(name, out JsonElement value)
-		&& value.ValueKind == JsonValueKind.String
-			? value.GetString()
-			: null;
+		&& value.ValueKind == JsonValueKind.String ? value.GetString() : null;
 }
 
 internal enum SchutzengelNoticeSeverity
@@ -249,15 +236,10 @@ internal enum SchutzengelNoticeSeverity
 	Cancellation
 }
 
-internal sealed record SchutzengelNotice(
-	string Title,
-	string Message,
-	DateTimeOffset? Time)
+internal sealed record SchutzengelNotice(string Title, string Message, DateTimeOffset? Time)
 {
 	public string Text =>
-		string.IsNullOrWhiteSpace(Message)
-			? Title
-			: string.IsNullOrWhiteSpace(Title)
+		string.IsNullOrWhiteSpace(Message) ? Title : string.IsNullOrWhiteSpace(Title)
 				? Message
 				: $"{Title}: {Message}";
 
@@ -276,8 +258,7 @@ internal sealed record SchutzengelNotice(
 				return SchutzengelNoticeSeverity.Cancellation;
 			}
 
-			bool mentionsConnection =
-				ContainsAny(text, "anschluss", "umstieg", "connection", "transfer");
+			bool mentionsConnection = ContainsAny(text, "anschluss", "umstieg", "connection", "transfer");
 
 			if (mentionsConnection
 				&& ContainsAny(text, "gefährdet", "verpasst", "endanger", "missed", "at risk"))
@@ -351,9 +332,7 @@ internal static class SchutzengelTime
 					return FromEpoch(epoch);
 				}
 
-				return value.TryGetDouble(out double fractional)
-					? FromEpoch((long)fractional)
-					: null;
+				return value.TryGetDouble(out double fractional) ? FromEpoch((long)fractional) : null;
 
 			case JsonValueKind.String:
 				string? text = value.GetString();
@@ -385,9 +364,7 @@ internal static class SchutzengelTime
 					text,
 					CultureInfo.InvariantCulture,
 					DateTimeStyles.AssumeUniversal,
-					out DateTimeOffset parsed)
-					? parsed
-					: null;
+					out DateTimeOffset parsed) ? parsed : null;
 
 			default:
 				return null;
@@ -399,9 +376,7 @@ internal static class SchutzengelTime
 		try
 		{
 			return DateTimeOffset.FromUnixTimeMilliseconds(
-				Math.Abs(epoch) > MillisecondsThreshold
-					? epoch
-					: epoch * 1000);
+				Math.Abs(epoch) > MillisecondsThreshold ? epoch : epoch * 1000);
 		}
 		catch (ArgumentOutOfRangeException)
 		{
@@ -416,8 +391,7 @@ internal static class SchutzengelTime
 		{
 			foreach (string name in new[] { "serverTime", "server_time", "timestamp", "time" })
 			{
-				if (root.TryGetProperty(name, out JsonElement nested)
-					&& Read(nested) is { } found)
+				if (root.TryGetProperty(name, out JsonElement nested) && Read(nested) is { } found)
 				{
 					return found - localNow;
 				}
@@ -426,9 +400,7 @@ internal static class SchutzengelTime
 			return null;
 		}
 
-		return Read(root) is { } time
-			? time - localNow
-			: null;
+		return Read(root) is { } time ? time - localNow : null;
 	}
 }
 
@@ -632,7 +604,5 @@ internal static class SchutzengelRawSummaryParser
 
 	private static DateTimeOffset? ReadTime(JsonElement node, string name) =>
 		node.ValueKind == JsonValueKind.Object
-		&& node.TryGetProperty(name, out JsonElement value)
-			? SchutzengelTime.Read(value)
-			: null;
+		&& node.TryGetProperty(name, out JsonElement value) ? SchutzengelTime.Read(value) : null;
 }

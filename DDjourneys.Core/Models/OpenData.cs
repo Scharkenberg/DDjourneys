@@ -28,7 +28,6 @@ public sealed class StopAccessibility
 	public double? Longitude { get; init; }
 }
 
-
 /// <summary>A DVB service point (customer centre, ticket sales).</summary>
 public sealed class ServicePoint
 {

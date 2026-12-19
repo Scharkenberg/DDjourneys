@@ -23,8 +23,7 @@ public sealed class StopAreaService(
 		int radiusMeters,
 		CancellationToken cancellationToken = default)
 	{
-		IStopAreaProvider? provider =
-			providers.FirstOrDefault(registry.IsSelected);
+		IStopAreaProvider? provider = providers.FirstOrDefault(registry.IsSelected);
 
 		if (provider is not null)
 		{
@@ -54,8 +53,7 @@ public sealed class StopAreaService(
 				.ConfigureAwait(false);
 
 		return
-			[.. stops
-				.Where(stop => stop.Latitude is not null && stop.Longitude is not null)
+			[.. stops.Where(stop => stop.Latitude is not null && stop.Longitude is not null)
 				.Select(
 					stop => new NearbyStop
 					{
@@ -63,8 +61,7 @@ public sealed class StopAreaService(
 						DistanceMeters =
 							(int)Math.Round(
 								GeoMath.DistanceMeters(latitude, longitude, stop.Latitude!.Value, stop.Longitude!.Value))
-					})
-				.Where(stop => stop.DistanceMeters <= radiusMeters)
+					}).Where(stop => stop.DistanceMeters <= radiusMeters)
 				.OrderBy(stop => stop.DistanceMeters)];
 	}
 }

@@ -51,11 +51,9 @@ public sealed class TrackingCallbackBridge
 	}
 
 	/// <summary>Detaches only if <paramref name="target"/> is still the attached one.</summary>
-	public void Detach(ITrackingCallbacks target) =>
-		Interlocked.CompareExchange(ref _target, null, target);
+	public void Detach(ITrackingCallbacks target) => Interlocked.CompareExchange(ref _target, null, target);
 
-	public void ServiceStopped() =>
-		_target?.ServiceStopped();
+	public void ServiceStopped() => _target?.ServiceStopped();
 
 	public Task HandleActionAsync(string action, string planId) =>
 		_target?.HandleActionAsync(action, planId) ?? Task.CompletedTask;

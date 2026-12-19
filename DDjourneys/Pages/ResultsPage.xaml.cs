@@ -30,10 +30,7 @@ public partial class ResultsPage : PanePage
 				parameters[Routes.Query] = query;
 			}
 
-			return Panes.GoToAsync(
-				Routes.Journey,
-				parameters,
-				this);
+			return Panes.GoToAsync(Routes.Journey, parameters, this);
 		};
 
 		vm.ShowError = message =>
@@ -49,8 +46,7 @@ public partial class ResultsPage : PanePage
 		Motion.EnterPage(this);
 	}
 
-	protected override void OnNavigatedFrom(
-		NavigatedFromEventArgs args)
+	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
 	{
 		base.OnNavigatedFrom(args);
 
@@ -66,36 +62,22 @@ public partial class ResultsPage : PanePage
 		LeaveIfGone(args);
 	}
 
-	private void CardLoaded(
-		object? sender,
-		EventArgs e)
+	private void CardLoaded(object? sender, EventArgs e)
 	{
-		if (!Motion.Enabled
-			|| sender is not JourneyCard card
-			|| card.BindingContext
-				is not JourneyCardModel model
-			|| model.Revealed)
+		if (!Motion.Enabled || sender is not JourneyCard card || card.BindingContext
+				is not JourneyCardModel model || model.Revealed)
 		{
 			return;
 		}
 
 		model.Revealed = true;
 
-		int index =
-			Math.Max(
-				0,
-				_vm.Items.IndexOf(model));
+		int index = Math.Max(0, _vm.Items.IndexOf(model));
 
-		_ = Motion.RevealAsync(
-			card,
-			Math.Min(index, 8) * 50,
-			280,
-			14);
+		_ = Motion.RevealAsync(card, Math.Min(index, 8) * 50, 280, 14);
 	}
 
-	private void JourneyTapped(
-		object? sender,
-		TappedEventArgs e)
+	private void JourneyTapped(object? sender, TappedEventArgs e)
 	{
 		if (sender is VisualElement { BindingContext: JourneyCardModel model } card)
 		{

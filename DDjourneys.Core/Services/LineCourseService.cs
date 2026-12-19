@@ -19,8 +19,7 @@ public sealed partial class LineCourseService(DepartureService departures)
 	{
 		ArgumentNullException.ThrowIfNull(departure);
 
-		RunDetail detail =
-			await departures.GetRunDetailAsync(departure, timeoutSeconds, cancellationToken);
+		RunDetail detail = await departures.GetRunDetailAsync(departure, timeoutSeconds, cancellationToken);
 
 		return FromDetail(departure, detail);
 	}
@@ -67,14 +66,12 @@ public sealed partial class LineCourseService(DepartureService departures)
 					&& !candidate.IsCancelled
 					&& DirectionOf(candidate) is { } candidateDirection
 					&& firstDirection is { } known
-					&& candidateDirection != known)
-			?? sameLine.FirstOrDefault(candidate =>
+					&& candidateDirection != known) ?? sameLine.FirstOrDefault(candidate =>
 				!ReferenceEquals(candidate, first)
 					&& !candidate.IsCancelled
 					&& !string.Equals(candidate.Line.Destination, first.Line.Destination, StringComparison.OrdinalIgnoreCase));
 
-		LineCourse? firstCourse =
-			await ForDepartureAsync(first, timeoutSeconds, cancellationToken);
+		LineCourse? firstCourse = await ForDepartureAsync(first, timeoutSeconds, cancellationToken);
 
 		if (firstCourse is null)
 		{
@@ -86,12 +83,9 @@ public sealed partial class LineCourseService(DepartureService departures)
 			return [firstCourse];
 		}
 
-		LineCourse? secondCourse =
-			await ForDepartureAsync(second, timeoutSeconds, cancellationToken);
+		LineCourse? secondCourse = await ForDepartureAsync(second, timeoutSeconds, cancellationToken);
 
-		return secondCourse is null
-			? [firstCourse]
-			: [firstCourse, secondCourse];
+		return secondCourse is null ? [firstCourse] : [firstCourse, secondCourse];
 	}
 
 	/// <summary>What one run detail says about the whole line; null when there is nothing to draw.</summary>
@@ -179,9 +173,7 @@ public sealed partial class LineCourseService(DepartureService departures)
 			}
 		}
 
-		return string.IsNullOrWhiteSpace(departure.Line.DirectionId)
-			? null
-			: departure.Line.DirectionId;
+		return string.IsNullOrWhiteSpace(departure.Line.DirectionId) ? null : departure.Line.DirectionId;
 	}
 
 	/// <summary>Line names with or without spaces are the same line ("S 1" and "S1").</summary>
@@ -192,10 +184,7 @@ public sealed partial class LineCourseService(DepartureService departures)
 			return false;
 		}
 
-		return string.Equals(
-			Normalize(one),
-			Normalize(other),
-			StringComparison.OrdinalIgnoreCase);
+		return string.Equals(Normalize(one), Normalize(other), StringComparison.OrdinalIgnoreCase);
 
 		static string Normalize(string name) =>
 			name.Replace(" ", string.Empty, StringComparison.Ordinal).Trim();

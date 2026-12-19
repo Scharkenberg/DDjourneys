@@ -103,6 +103,5 @@ public static class Material
 		return alpha == 255 ? color : color.WithAlpha(alpha / 255f);
 	}
 
-	internal static void Raise() =>
-		Changed?.Invoke(null, EventArgs.Empty);
+	internal static void Raise() => Changed?.Invoke(null, EventArgs.Empty);
 }

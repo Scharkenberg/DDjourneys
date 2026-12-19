@@ -16,10 +16,7 @@ public sealed class Station
 	public string ProviderId { get; init; } = string.Empty;
 
 	/// <summary>Provider-qualified stop key ("vvo:33000028"); null when the station has no id.</summary>
-	public string? StopKey =>
-		ProviderKey.Compose(
-			ProviderId,
-			Id);
+	public string? StopKey => ProviderKey.Compose(ProviderId, Id);
 
 	/// <summary>
 	/// Human-readable stop name.
@@ -43,7 +40,7 @@ public sealed class Station
 
 	/// <summary>
 	/// Optional platform or stop section identifier.
-	/// 
+	///
 	/// Example:
 	/// "Gleis 3"
 	/// "Platform 5"
@@ -62,8 +59,6 @@ public sealed class Station
 
 	public override string ToString()
 	{
-		return string.IsNullOrWhiteSpace(Place)
-			? Name
-			: $"{Name}, {Place}";
+		return string.IsNullOrWhiteSpace(Place) ? Name : $"{Name}, {Place}";
 	}
 }

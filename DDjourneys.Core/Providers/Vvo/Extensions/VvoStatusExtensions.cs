@@ -4,23 +4,17 @@ using DDjourneys.Core.Providers.Vvo.Models;
 
 public static class VvoStatusExtensions
 {
-	public static bool IsSuccess(
-		this VvoStatus? status)
+	public static bool IsSuccess(this VvoStatus? status)
 	{
 		return status?.Code == "Ok";
 	}
 
-
-	public static bool IsNoData(
-		this VvoStatus? status)
+	public static bool IsNoData(this VvoStatus? status)
 	{
 		return status?.Code == "NoData";
 	}
 
-
-
-	public static bool IsServerError(
-		this VvoStatus? status)
+	public static bool IsServerError(this VvoStatus? status)
 	{
 		return status?.Code == "ServerError";
 	}

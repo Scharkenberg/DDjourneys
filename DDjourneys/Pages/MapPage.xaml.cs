@@ -52,7 +52,6 @@ public partial class MapPage : PanePage, IQueryAttributable
 	/// <summary>The map layer panel's link row for the network map (a reserved key, see <see cref="Routes.NetworkMapLayer"/>).</summary>
 	private const string NetworkMapRow = Routes.NetworkMapLayer;
 
-
 	private IReadOnlyList<TariffZoneShape> _zoneShapes = [];
 	private bool _zonesPrepared;
 
@@ -129,47 +128,38 @@ public partial class MapPage : PanePage, IQueryAttributable
 		Map.LayersChanged += OnLayersChanged;
 	}
 
-	private static ExtrasStrings Strings =>
-		LocalizationService.Current.CurrentStrings.Extras;
+	private static ExtrasStrings Strings => LocalizationService.Current.CurrentStrings.Extras;
 
 	/// <summary>The scene, title and mode live in the page: a new instance gets the same query.</summary>
 	protected internal override IDictionary<string, object>? RecreationQuery => _query;
 
-	public void ApplyQueryAttributes(
-		IDictionary<string, object> query)
+	public void ApplyQueryAttributes(IDictionary<string, object> query)
 	{
 		_query = new Dictionary<string, object>(query);
 
-		if (query.TryGetValue(Routes.MapTitle, out object? title)
-			&& title is string text
-			&& text.Length > 0)
+		if (query.TryGetValue(Routes.MapTitle, out object? title) && title is string text && text.Length > 0)
 		{
 			Title = text;
 		}
 
-		if (query.TryGetValue(Routes.MapAt, out object? at)
-			&& at is Location centre)
+		if (query.TryGetValue(Routes.MapAt, out object? at) && at is Location centre)
 		{
 			_at = centre;
 		}
 
-		if (query.TryGetValue(Routes.MapMode, out object? mode)
-			&& mode is Routes.MapModePick)
+		if (query.TryGetValue(Routes.MapMode, out object? mode) && mode is Routes.MapModePick)
 		{
 			_pick = true;
 			_isFrom = query.TryGetValue(Routes.TargetIsFrom, out object? from) && from is true;
 			_target = query.TryGetValue(Routes.Target, out object? target) ? target as string : null;
 
 			Title =
-				_target == Routes.TargetDepartures
-					? Strings.MapPickStop
-					: _isFrom
+				_target == Routes.TargetDepartures ? Strings.MapPickStop : _isFrom
 						? Strings.MapPickStart
 						: Strings.MapPickEnd;
 		}
 
-		if (query.TryGetValue(Routes.MapScene, out object? value)
-			&& value is MapScene scene)
+		if (query.TryGetValue(Routes.MapScene, out object? value) && value is MapScene scene)
 		{
 			_scene = scene;
 			_ = Map.ShowAsync(scene);
@@ -201,8 +191,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 	private void TryStartExploring()
 	{
-		if (!_wantsExplore
-			|| _exploring)
+		if (!_wantsExplore || _exploring)
 		{
 			return;
 		}
@@ -212,8 +201,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		_ = StartExploringAsync();
 	}
 
-	private void OnAvailabilityChanged(object? sender, EventArgs e) =>
-		Dispatcher.Dispatch(TryStartExploring);
+	private void OnAvailabilityChanged(object? sender, EventArgs e) => Dispatcher.Dispatch(TryStartExploring);
 
 	protected override void OnAppearing()
 	{
@@ -233,8 +221,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 			UpdateHint(null);
 		}
 
-		if (_providerShown is { } shown
-			&& shown != _providers.SelectedId)
+		if (_providerShown is { } shown && shown != _providers.SelectedId)
 		{
 			OnProviderChanged(this, _providers.SelectedId);
 		}
@@ -404,9 +391,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 			{
 				Location stop = nearby.Stop;
 
-				if (stop.Latitude is not { } lat
-					|| stop.Longitude is not { } lon
-					|| IsInScene(lat, lon))
+				if (stop.Latitude is not { } lat || stop.Longitude is not { } lon || IsInScene(lat, lon))
 				{
 					continue;
 				}
@@ -469,24 +454,21 @@ public partial class MapPage : PanePage, IQueryAttributable
 	private void OnLayersChanged(object? sender, IReadOnlyDictionary<string, bool> states)
 	{
 		// Every change arrives with all rows: only the one that differs from what is set is acted on.
-		if (states.TryGetValue(ZonesLayer, out bool zones)
-			&& zones != _settings.MapZones)
+		if (states.TryGetValue(ZonesLayer, out bool zones) && zones != _settings.MapZones)
 		{
 			_settings.MapZones = zones;
 
 			SendZones();
 		}
 
-		if (states.TryGetValue(ParkingLayer, out bool parking)
-			&& parking != _settings.MapParking)
+		if (states.TryGetValue(ParkingLayer, out bool parking) && parking != _settings.MapParking)
 		{
 			_settings.MapParking = parking;
 			_parkingSource = null;
 			_ = SendParkingAsync();
 		}
 
-		if (states.TryGetValue(BikesLayer, out bool bikes)
-			&& bikes != _settings.MapBikes)
+		if (states.TryGetValue(BikesLayer, out bool bikes) && bikes != _settings.MapBikes)
 		{
 			_settings.MapBikes = bikes;
 			_bikesSource = null;
@@ -495,8 +477,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 			UpdateHint(_viewport);
 		}
 
-		if (states.TryGetValue(VehiclesLayer, out bool vehicles)
-			&& vehicles != _settings.MapVehicles)
+		if (states.TryGetValue(VehiclesLayer, out bool vehicles) && vehicles != _settings.MapVehicles)
 		{
 			_settings.MapVehicles = vehicles;
 
@@ -509,8 +490,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 			UpdateVehicleStream();
 		}
 
-		if (states.TryGetValue(NetworkMapRow, out bool networkMap)
-			&& networkMap)
+		if (states.TryGetValue(NetworkMapRow, out bool networkMap) && networkMap)
 		{
 			_ = Shell.Current.GoToAsync(Routes.NetworkMap);
 		}
@@ -523,8 +503,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	/// </summary>
 	private async Task PrepareLayersAsync()
 	{
-		if (_zonesPrepared
-			|| !_wantsExplore)
+		if (_zonesPrepared || !_wantsExplore)
 		{
 			return;
 		}
@@ -580,8 +559,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	/// <summary>The zones layer: sent when the switch is on, cleared when it is off - never on pan or zoom.</summary>
 	private void SendZones()
 	{
-		if (!_zonesPrepared
-				|| _zoneShapes.Count == 0)
+		if (!_zonesPrepared || _zoneShapes.Count == 0)
 		{
 			return;
 		}
@@ -644,8 +622,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 			// The same counts in the same theme need no second send.
 			bool dark = Theme.IsDark;
 
-			if (ReferenceEquals(sites, _parkingSource)
-				&& dark == _parkingDark)
+			if (ReferenceEquals(sites, _parkingSource) && dark == _parkingDark)
 			{
 				return;
 			}
@@ -721,8 +698,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		ExtrasStrings strings = Strings;
 
 		string title =
-			$"{site.Name}: {ParkingText(site)}"
-				+ (site.LiveAt is { } liveAt
+			$"{site.Name}: {ParkingText(site)}" + (site.LiveAt is { } liveAt
 					? $" · {string.Format(CultureInfo.CurrentCulture, strings.ParkingUpdated, AgeText(liveAt))}"
 					: string.Empty);
 
@@ -801,8 +777,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 			// The same counts in the same theme need no second send.
 			bool dark = Theme.IsDark;
 
-			if (ReferenceEquals(stations, _bikesSource)
-				&& dark == _bikesDark)
+			if (ReferenceEquals(stations, _bikesSource) && dark == _bikesDark)
 			{
 				return;
 			}
@@ -850,8 +825,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 			bool dark = Theme.IsDark;
 
-			if (ReferenceEquals(vehicles, _sharedSource)
-				&& dark == _sharedDark)
+			if (ReferenceEquals(vehicles, _sharedSource) && dark == _sharedDark)
 			{
 				return;
 			}
@@ -889,11 +863,9 @@ public partial class MapPage : PanePage, IQueryAttributable
 		}
 	}
 
-	private static string StationKey(SharedStation station) =>
-		$"b:{station.OperatorId}:{station.StationId}";
+	private static string StationKey(SharedStation station) => $"b:{station.OperatorId}:{station.StationId}";
 
-	private static string SharedKey(SharedVehicle vehicle) =>
-		$"s:{vehicle.OperatorId}:{vehicle.Id}";
+	private static string SharedKey(SharedVehicle vehicle) => $"s:{vehicle.OperatorId}:{vehicle.Id}";
 
 	/// <summary>What a station has: "3 bikes available, 1 of them cargo bikes · 5 free docks", or that nobody knows.</summary>
 	private static string BikesText(SharedStation station)
@@ -1048,9 +1020,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	private void UpdateHint(MapViewport? viewport)
 	{
 		string? text =
-			viewport is { Zoom: < MinStopZoom }
-				? Strings.MapZoomHint
-				: _pick && _centered
+			viewport is { Zoom: < MinStopZoom } ? Strings.MapZoomHint : _pick && _centered
 					? Strings.MapPickHint
 					: _wantsExplore && _settings.MapBikes && viewport is { Zoom: < SharedMinZoom }
 						? Strings.MapSharedZoomHint
@@ -1070,11 +1040,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	/// </summary>
 	private void UpdateVehicleStream()
 	{
-		bool wanted =
-			_settings.MapVehicles
-			&& _appeared
-			&& IsOwnVisible
-			&& AppVisibility.IsShown;
+		bool wanted = _settings.MapVehicles && _appeared && IsOwnVisible && AppVisibility.IsShown;
 
 		if (wanted)
 		{
@@ -1121,8 +1087,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	/// <summary>The live vehicles layer's tick: publish when something new arrived and the map is looked at.</summary>
 	private void OnVehicleTick(object? sender, EventArgs e)
 	{
-		if (!AppVisibility.IsShown
-				|| !IsOwnVisible)
+		if (!AppVisibility.IsShown || !IsOwnVisible)
 		{
 			return;
 		}
@@ -1139,9 +1104,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		ExtrasStrings strings = Strings;
 
 		string delay =
-			vehicle.Delay is null
-				? strings.LiveOnTime
-				: Format.Delay(vehicle.Delay) ?? strings.LiveOnTime;
+			vehicle.Delay is null ? strings.LiveOnTime : Format.Delay(vehicle.Delay) ?? strings.LiveOnTime;
 
 		string title =
 			$"{string.Format(CultureInfo.CurrentCulture, strings.LiveLine, vehicle.Line)} · "
@@ -1226,8 +1189,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	/// <summary>Pick mode: a point on the map becomes an address (journeys) or the nearest stop, and is confirmed once.</summary>
 	private async void OnPointTapped(object? sender, (double Latitude, double Longitude) point)
 	{
-		if (!_pick
-			|| _busy)
+		if (!_pick || _busy)
 		{
 			return;
 		}

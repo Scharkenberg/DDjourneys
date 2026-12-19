@@ -21,8 +21,7 @@ public sealed partial class OccupancyIndicator : ContentView
 			typeof(OccupancyLevel),
 			typeof(OccupancyIndicator),
 			OccupancyLevel.Unknown,
-			propertyChanged: (bindable, _, _) =>
-				((OccupancyIndicator)bindable).Rebuild());
+			propertyChanged: (bindable, _, _) => ((OccupancyIndicator)bindable).Rebuild());
 
 	public OccupancyIndicator()
 	{
@@ -59,10 +58,7 @@ public sealed partial class OccupancyIndicator : ContentView
 
 		for (int i = 0; i < Steps; i++)
 		{
-			row.Add(
-				i < filled
-					? Filled(tone)
-					: Hollow());
+			row.Add(i < filled ? Filled(tone) : Hollow());
 		}
 
 		Content = row;

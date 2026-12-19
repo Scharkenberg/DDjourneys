@@ -11,17 +11,13 @@ namespace DDjourneys.Support.Widgets;
 /// </summary>
 public sealed class KeyValueWidgetStore(IKeyValueStore store) : IWidgetStore
 {
-	private static string Key(string id, string part) =>
-		$"widget.{id}.{part}";
+	private static string Key(string id, string part) => $"widget.{id}.{part}";
 
-	public WidgetConfig? LoadConfig(string id) =>
-		WidgetConfig.FromJson(store.Get(Key(id, "config")));
+	public WidgetConfig? LoadConfig(string id) => WidgetConfig.FromJson(store.Get(Key(id, "config")));
 
-	public void SaveConfig(string id, WidgetConfig config) =>
-		store.Set(Key(id, "config"), config.ToJson());
+	public void SaveConfig(string id, WidgetConfig config) => store.Set(Key(id, "config"), config.ToJson());
 
-	public WidgetSnapshot? LoadSnapshot(string id) =>
-		WidgetSnapshot.FromJson(store.Get(Key(id, "snapshot")));
+	public WidgetSnapshot? LoadSnapshot(string id) => WidgetSnapshot.FromJson(store.Get(Key(id, "snapshot")));
 
 	public void SaveSnapshot(string id, WidgetSnapshot snapshot)
 	{
@@ -31,9 +27,7 @@ public sealed class KeyValueWidgetStore(IKeyValueStore store) : IWidgetStore
 
 	public DateTimeOffset? LastFetched(string id) =>
 		store.Get(Key(id, "fetched")) is { Length: > 0 } text
-			&& long.TryParse(text, out long seconds)
-				? DateTimeOffset.FromUnixTimeSeconds(seconds)
-				: null;
+			&& long.TryParse(text, out long seconds) ? DateTimeOffset.FromUnixTimeSeconds(seconds) : null;
 
 	public void ClearSnapshot(string id)
 	{

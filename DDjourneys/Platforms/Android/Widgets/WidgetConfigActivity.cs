@@ -76,8 +76,7 @@ public sealed class WidgetConfigActivity : Activity
 		ProviderRegistry? registry = IPlatformApplication.Current?.Services.GetService<ProviderRegistry>();
 
 		_config =
-			WidgetStore.LoadConfig(_widgetId)
-			?? new WidgetConfig
+			WidgetStore.LoadConfig(_widgetId) ?? new WidgetConfig
 			{
 				Kind = kind,
 				ProviderId = registry?.SelectedId ?? string.Empty
@@ -322,8 +321,7 @@ public sealed class WidgetConfigActivity : Activity
 			(ModeFilter.Train, routing.Train),
 			(ModeFilter.Cableway, routing.Cableway),
 			(ModeFilter.Ferry, routing.Ferry),
-			(ModeFilter.HailedSharedTaxi, routing.HailedSharedTaxi)
-		];
+			(ModeFilter.HailedSharedTaxi, routing.HailedSharedTaxi)];
 
 		AddLabel(_strings.ConfigModes);
 
@@ -342,8 +340,7 @@ public sealed class WidgetConfigActivity : Activity
 			{
 				bool[] selected = [.. modes.Select(item => _config.Modes.HasFlag(item.Mode))];
 
-				new AlertDialog.Builder(this)
-					.SetTitle(_strings.ConfigModes)!
+				new AlertDialog.Builder(this).SetTitle(_strings.ConfigModes)!
 					.SetMultiChoiceItems(
 						modes.Select(item => item.Name).ToArray(),
 						selected,
@@ -353,8 +350,7 @@ public sealed class WidgetConfigActivity : Activity
 						(_, _) =>
 						{
 							ModeFilter chosen =
-								modes
-									.Where((_, index) => selected[index])
+								modes.Where((_, index) => selected[index])
 									.Aggregate(ModeFilter.None, (all, item) => all | item.Mode);
 
 							// Nothing chosen means everything: an empty list could never show a departure.

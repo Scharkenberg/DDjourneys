@@ -19,10 +19,7 @@ internal static partial class TriasMapper
 	// ---------- Places ----------
 
 	public static IReadOnlyList<Location> MapLocations(XDocument document) =>
-		[.. document
-			.Deep("LocationResult")
-			.Select(MapLocation)
-			.OfType<Location>()];
+		[.. document.Deep("LocationResult").Select(MapLocation).OfType<Location>()];
 
 	private static Location? MapLocation(XElement result)
 	{
@@ -106,9 +103,7 @@ internal static partial class TriasMapper
 		return parts.Length > 3
 			&& parts[0].Length == 2
 			&& parts[1].All(char.IsAsciiDigit)
-			&& parts[2].All(char.IsAsciiDigit)
-				? string.Join(':', parts.Take(3))
-				: reference;
+			&& parts[2].All(char.IsAsciiDigit) ? string.Join(':', parts.Take(3)) : reference;
 	}
 
 	private static Station MapStop(XElement? call, string idName, string nameName, string? platform, PlatformKind platformKind) =>
@@ -318,20 +313,15 @@ internal static partial class TriasMapper
 	/// <c>ServiceSection</c>s of a service; a service can have several (the line name changes along the journey).
 	/// Older versions put them directly under the service. The first section describes where the leg starts.
 	/// </summary>
-	private static XElement? Properties(XElement? service) =>
-		service.Child("ServiceSection") ?? service;
+	private static XElement? Properties(XElement? service) => service.Child("ServiceSection") ?? service;
 
-	private static string LineName(XElement? owner) =>
-		LineNameOf(Properties(owner));
+	private static string LineName(XElement? owner) => LineNameOf(Properties(owner));
 
 	private static string LineNameOf(XElement? service) =>
-		service.ChildLabel("PublishedServiceName")
-		?? service.ChildLabel("PublishedLineName")
+		service.ChildLabel("PublishedServiceName") ?? service.ChildLabel("PublishedLineName")
 		?? service.Child("ProductCategory").ChildText("ShortName")
-		?? service.Child("ProductCategory").ChildLabel("Name")
-		?? ShortRef(service.ChildText("LineRef"))
-		?? service.Child("Mode").ChildLabel("Name")
-		?? "?";
+		?? service.Child("ProductCategory").ChildLabel("Name") ?? ShortRef(service.ChildText("LineRef"))
+		?? service.Child("Mode").ChildLabel("Name") ?? "?";
 
 	/// <summary>"ddb:11011: :H" is not a name; the last meaningful token is the best guess.</summary>
 	private static string? ShortRef(string? reference)
@@ -343,9 +333,7 @@ internal static partial class TriasMapper
 
 		string[] parts = reference.Split(':', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
-		return parts.Length > 0
-			? parts.Length > 1 ? parts[1] : parts[0]
-			: null;
+		return parts.Length > 0 ? parts.Length > 1 ? parts[1] : parts[0] : null;
 	}
 
 	private static TransitLine MapService(XElement? service, TransitMode mode)
@@ -378,27 +366,21 @@ internal static partial class TriasMapper
 		OccupancyLevel occupancy = MapOccupancy(service.ChildText("Occupancy"));
 		string? vehicleRef = service.ChildText("VehicleRef");
 
-		return occupancy == OccupancyLevel.Unknown && vehicleRef is null
-			? null
-			: new Vehicle
-			{
-				Id = vehicleRef,
-				Name = line.Name,
-				Operator = line.Operator,
-				Occupancy = occupancy
-			};
+		return occupancy == OccupancyLevel.Unknown && vehicleRef is null ? null : new Vehicle
+		{
+			Id = vehicleRef,
+			Name = line.Name,
+			Operator = line.Operator,
+			Occupancy = occupancy
+		};
 	}
 
-	private static bool IsCancelled(XElement? service) =>
-		service.Child("Cancelled").Flag();
+	private static bool IsCancelled(XElement? service) => service.Child("Cancelled").Flag();
 
 	private static IReadOnlyList<string> Attributes(XElement? service, string lineName) =>
-		[.. service
-			.Children("Attribute")
+		[.. service.Children("Attribute")
 			.Select(attribute => attribute.ChildLabel("Text") ?? attribute.Label())
-			.Where(text => !string.IsNullOrWhiteSpace(text) && text != lineName)
-			.Cast<string>()
-			.Distinct()];
+			.Where(text => !string.IsNullOrWhiteSpace(text) && text != lineName).Cast<string>().Distinct()];
 
 	// ---------- Times ----------
 
@@ -463,10 +445,8 @@ internal static partial class TriasMapper
 		IReadOnlyDictionary<string, string> situations = SituationTexts(document);
 
 		return
-			[.. document
-				.Deep("TripResult")
-				.Select(result => MapJourney(result, origin, destination, situations))
-				.OfType<Journey>()];
+			[.. document.Deep("TripResult")
+				.Select(result => MapJourney(result, origin, destination, situations)).OfType<Journey>()];
 	}
 
 	// ---------- Situations ----------
@@ -484,8 +464,7 @@ internal static partial class TriasMapper
 			string? number = situation.ChildText("SituationNumber");
 
 			string? text =
-				situation.ChildLabel("Summary")
-				?? situation.ChildLabel("Description")
+				situation.ChildLabel("Summary") ?? situation.ChildLabel("Description")
 				?? situation.ChildLabel("Detail");
 
 			if (number is not null && text is not null)
@@ -501,11 +480,9 @@ internal static partial class TriasMapper
 	private static IReadOnlyList<string> SituationsOf(
 		IEnumerable<XElement> references,
 		IReadOnlyDictionary<string, string> situations) =>
-		[.. references
-			.Select(reference => reference.ChildText("SituationNumber"))
+		[.. references.Select(reference => reference.ChildText("SituationNumber"))
 			.Where(number => number is not null && situations.ContainsKey(number))
-			.Select(number => situations[number!])
-			.Distinct()];
+			.Select(number => situations[number!]).Distinct()];
 
 	private static Station ToStation(Location place) =>
 		new()
@@ -643,18 +620,14 @@ internal static partial class TriasMapper
 			OperatingDays = MapOperatingDays(timed) ?? MapOperatingDays(service),
 			Notices =
 				[.. Attributes(service, line.Name)
-					.Concat(SituationsOf(timed.Deep("SituationFullRef"), situations))
-					.Distinct()],
+					.Concat(SituationsOf(timed.Deep("SituationFullRef"), situations)).Distinct()],
 			Id = tripLeg.ChildText("LegId"),
 			ProviderData = tripLeg
 		};
 	}
 
 	private static IReadOnlyList<(double Latitude, double Longitude)> MapPath(XElement? track) =>
-		track is null
-			? []
-			: [.. track
-				.Deep("Position")
+		track is null ? [] : [.. track.Deep("Position")
 				.Select(position => (Latitude: position.Child("Latitude").Number(), Longitude: position.Child("Longitude").Number()))
 				.Where(point => point.Latitude is not null && point.Longitude is not null)
 				.Select(point => (point.Latitude!.Value, point.Longitude!.Value))];
@@ -662,9 +635,7 @@ internal static partial class TriasMapper
 	private static JourneyTransfer MapTransfer(XElement tripLeg, List<JourneyLeg> legs, int? previous, int? next)
 	{
 		XElement? walk =
-			tripLeg.Child("ContinuousLeg")
-			?? tripLeg.Child("InterchangeLeg")
-			?? tripLeg.Child("TransferLeg");
+			tripLeg.Child("ContinuousLeg") ?? tripLeg.Child("InterchangeLeg") ?? tripLeg.Child("TransferLeg");
 
 		Station? location =
 			(previous is { } before ? legs[before].To : null)
@@ -679,13 +650,9 @@ internal static partial class TriasMapper
 
 			return new()
 			{
-				Id = StationId(
-					reference.ChildText("StopPointRef")
-					?? reference.ChildText("StopPlaceRef")),
+				Id = StationId(reference.ChildText("StopPointRef") ?? reference.ChildText("StopPlaceRef")),
 				ProviderId = TriasProviderInfo.Id,
-				Name = reference.ChildLabel("LocationName")
-					?? location?.Name
-					?? string.Empty,
+				Name = reference.ChildLabel("LocationName") ?? location?.Name ?? string.Empty,
 				Latitude = reference.Child("GeoPosition").Child("Latitude").Number(),
 				Longitude = reference.Child("GeoPosition").Child("Longitude").Number()
 			};
@@ -708,11 +675,7 @@ internal static partial class TriasMapper
 		bool sameStation = string.Equals(start.Id, end.Id, StringComparison.OrdinalIgnoreCase);
 
 		TransferKind kind =
-			remain
-				? TransferKind.SameStop
-				: guaranteed
-					? TransferKind.Waiting
-					: !sameStation
+			remain ? TransferKind.SameStop : guaranteed ? TransferKind.Waiting : !sameStation
 						? TransferKind.Walk
 						: duration > TimeSpan.Zero || tripLeg.Child("InterchangeLeg") is not null
 							? TransferKind.PlatformChange
@@ -773,12 +736,9 @@ internal static partial class TriasMapper
 
 	/// <summary>The passenger categories a ticket names in its <c>ValidFor</c> elements (those it does not name are dropped).</summary>
 	private static IReadOnlyList<PassengerCategory> PassengersOf(XElement ticket) =>
-		[.. ticket
-			.Children("ValidFor")
-			.Select(item => item.Text())
+		[.. ticket.Children("ValidFor").Select(item => item.Text())
 			.Select(text => Enum.TryParse(text, true, out PassengerCategory category) ? (PassengerCategory?)category : null)
-			.OfType<PassengerCategory>()
-			.Distinct()];
+			.OfType<PassengerCategory>().Distinct()];
 
 	/// <summary>A ticket valid for a day (duration P1D or the word "Tages"/"day") is a day ticket.</summary>
 	private static FareKind KindOf(string name, string? duration) =>
@@ -805,12 +765,8 @@ internal static partial class TriasMapper
 			string? zones =
 				string.Join(
 					", ",
-					tripFares.Deep("FareZoneText")
-						.Select(zone => zone.Text())
-						.OfType<string>()
-						.Distinct()) is { Length: > 0 } joined
-					? joined
-					: null;
+					tripFares.Deep("FareZoneText").Select(zone => zone.Text()).OfType<string>()
+						.Distinct()) is { Length: > 0 } joined ? joined : null;
 
 			foreach (XElement ticket in tripFares.Children("Ticket"))
 			{
@@ -861,8 +817,7 @@ internal static partial class TriasMapper
 					Kind = KindOf(name, null),
 					Price = product.Child("Price").Decimal(),
 					Currency = product.ChildText("Currency") ?? "EUR",
-					Description = product.ChildLabel("TariffLevelName")
-						?? product.ChildText("TariffLevel")
+					Description = product.ChildLabel("TariffLevelName") ?? product.ChildText("TariffLevel")
 						?? product.ChildLabel("Description")
 				});
 		}
@@ -920,8 +875,7 @@ internal static partial class TriasMapper
 			departures.Add(
 				new Departure
 				{
-					Id = service.ChildText("JourneyRef")
-						?? stopEvent.ChildText("StopEventId")
+					Id = service.ChildText("JourneyRef") ?? stopEvent.ChildText("StopEventId")
 						?? result.ChildText("ResultId")
 						?? scheduled.ToString("O", CultureInfo.InvariantCulture),
 					StopId = thisCall.ChildText("StopPointRef") ?? stop.Id ?? string.Empty,
@@ -946,8 +900,7 @@ internal static partial class TriasMapper
 			StopName = name ?? stop.Name,
 			StopPlace = stop.Place,
 			Departures =
-				[.. departures
-					.OrderBy(departure => departure.Effective)]
+				[.. departures.OrderBy(departure => departure.Effective)]
 		};
 	}
 

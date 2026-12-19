@@ -16,8 +16,7 @@ public sealed class ParkingService
 	private readonly TtlCache<IReadOnlyList<ParkingSite>> _cache = new(TimeSpan.FromMinutes(2), 8);
 	private readonly SemaphoreSlim _gate = new(1, 1);
 
-	public ParkingService(IEnumerable<IParkingProvider> providers) =>
-		_provider = providers.FirstOrDefault();
+	public ParkingService(IEnumerable<IParkingProvider> providers) => _provider = providers.FirstOrDefault();
 
 	public bool IsAvailable => _provider is not null;
 

@@ -33,7 +33,6 @@ public sealed class JourneyResult
 	public IReadOnlyList<Journey> Journeys { get; init; }
 		= [];
 
-
 	/// <summary>
 	/// Informational or warning messages from the provider.
 	///
@@ -45,13 +44,11 @@ public sealed class JourneyResult
 	public IReadOnlyList<string> Notices { get; init; }
 		= [];
 
-
 	/// <summary>
 	/// How the provider answered; see <see cref="JourneyOutcome"/>.
 	/// </summary>
 	public JourneyOutcome Outcome { get; init; }
 		= JourneyOutcome.Failed;
-
 
 	/// <summary>
 	/// Indicates whether the request completed successfully.
@@ -59,9 +56,7 @@ public sealed class JourneyResult
 	/// This does not mean journeys exist.
 	/// A successful search can return zero journeys.
 	/// </summary>
-	public bool IsSuccessful =>
-		Outcome is JourneyOutcome.Found or JourneyOutcome.Empty;
-
+	public bool IsSuccessful => Outcome is JourneyOutcome.Found or JourneyOutcome.Empty;
 
 	/// <summary>
 	/// Short code or message naming what went wrong (not localized).
@@ -70,20 +65,16 @@ public sealed class JourneyResult
 	/// </summary>
 	public string? ErrorMessage { get; init; }
 
-
 	/// <summary>
 	/// Technical detail of the failure, such as the HTTP status and the start of the response body.
 	/// For logs and diagnostic display; null when there is none.
 	/// </summary>
 	public string? ErrorDetail { get; init; }
 
-
 	/// <summary>
 	/// Indicates whether any journeys are available.
 	/// </summary>
-	public bool HasJourneys =>
-		Journeys.Count > 0;
-
+	public bool HasJourneys => Journeys.Count > 0;
 
 	/// <summary>
 	/// Creates a successful result. Without journeys it is an <see cref="JourneyOutcome.Empty"/> answer.
@@ -96,22 +87,16 @@ public sealed class JourneyResult
 
 		return new JourneyResult
 		{
-			Outcome =
-				journeys.Count > 0
-					? JourneyOutcome.Found
-					: JourneyOutcome.Empty,
+			Outcome = journeys.Count > 0 ? JourneyOutcome.Found : JourneyOutcome.Empty,
 			Journeys = journeys,
 			Notices = notices ?? []
 		};
 	}
 
-
 	/// <summary>
 	/// Creates a failed result: the provider could not answer.
 	/// </summary>
-	public static JourneyResult Failure(
-		string message,
-		string? detail = null)
+	public static JourneyResult Failure(string message, string? detail = null)
 	{
 		return new JourneyResult
 		{
@@ -121,12 +106,10 @@ public sealed class JourneyResult
 		};
 	}
 
-
 	/// <summary>
 	/// Creates a result for a provider that cannot answer this kind of request at all.
 	/// </summary>
-	public static JourneyResult NotSuitable(
-		string reason)
+	public static JourneyResult NotSuitable(string reason)
 	{
 		return new JourneyResult
 		{

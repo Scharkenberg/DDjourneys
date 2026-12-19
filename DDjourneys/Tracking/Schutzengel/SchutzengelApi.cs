@@ -22,8 +22,7 @@ internal sealed partial class SchutzengelResponse(HttpStatusCode statusCode, Jso
 
 internal sealed class SchutzengelApi
 {
-	private const string BaseUrl =
-		InterfaceSchemas.SchutzengelUrl;
+	private const string BaseUrl = InterfaceSchemas.SchutzengelUrl;
 
 	private const string BrowserUserAgent =
 		"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
@@ -150,18 +149,10 @@ internal sealed class SchutzengelApi
 			dataVersion: "1");
 
 	public Task<JsonDocument> ActivateAsync(string planId, CancellationToken cancellationToken) =>
-		SendJsonAsync(
-			HttpMethod.Post,
-			"activatePlan",
-			Wire.Single("plan_id", planId),
-			cancellationToken);
+		SendJsonAsync(HttpMethod.Post, "activatePlan", Wire.Single("plan_id", planId), cancellationToken);
 
 	public Task<JsonDocument> DeactivateAsync(string planId, CancellationToken cancellationToken) =>
-		SendJsonAsync(
-			HttpMethod.Post,
-			"deactivatePlan",
-			Wire.Single("plan_id", planId),
-			cancellationToken);
+		SendJsonAsync(HttpMethod.Post, "deactivatePlan", Wire.Single("plan_id", planId), cancellationToken);
 
 	/// <summary>
 	/// The reference client posts the complete options object as <c>newOptions</c>
@@ -186,11 +177,7 @@ internal sealed class SchutzengelApi
 	}
 
 	public Task<JsonDocument> DeletePlanAsync(string planId, CancellationToken cancellationToken) =>
-		SendJsonAsync(
-			HttpMethod.Delete,
-			"plan",
-			Wire.Single("plan_id", planId),
-			cancellationToken);
+		SendJsonAsync(HttpMethod.Delete, "plan", Wire.Single("plan_id", planId), cancellationToken);
 
 	public Task<JsonDocument> DeleteAllPlansAsync(CancellationToken cancellationToken) =>
 		SendJsonAsync(HttpMethod.Delete, "allPlans", null, cancellationToken);
@@ -395,8 +382,7 @@ internal sealed class SchutzengelApi
 					planId, tripId, dataVersion, notificationCount, cancellationToken).ConfigureAwait(false);
 		}
 
-		if ((int)result.Status is < 200 or >= 300
-			&& result.Status != answer)
+		if ((int)result.Status is < 200 or >= 300 && result.Status != answer)
 		{
 			throw new HttpRequestException(
 				$"Schutzengel HTTP {(int)result.Status} on {method.Method} {path}: {result.Text}",
@@ -565,17 +551,14 @@ internal sealed class SchutzengelApi
 		}
 
 		string preview =
-			body is null
-				? "-"
-				: body.Length <= Limit
+			body is null ? "-" : body.Length <= Limit
 					? body
 					: body[..Limit] + $"... (+{body.Length - Limit} chars)";
 
 		DiagnosticLog.Write($"[SCHUTZENGEL] {method.Method} {path} {preview}");
 	}
 
-	private static void Log(string message) =>
-		DiagnosticLog.Write($"[SCHUTZENGEL] {message}");
+	private static void Log(string message) => DiagnosticLog.Write($"[SCHUTZENGEL] {message}");
 
 	private static HttpRequestMessage CreateRequest(HttpMethod method, string path)
 	{

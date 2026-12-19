@@ -27,10 +27,7 @@ public static class MauiProgram
 	{
 		var builder = MauiApp.CreateBuilder();
 
-		builder
-			.UseMauiApp<App>()
-			.UseMauiCommunityToolkit()
-			.UseFoldable()
+		builder.UseMauiApp<App>().UseMauiCommunityToolkit().UseFoldable()
 			// Icon is a Shape of its own: MAUI registers handlers per shape type (Path, Rectangle ...), not for Shape.
 			.ConfigureMauiHandlers(handlers =>
 			{
@@ -41,8 +38,7 @@ public static class MauiProgram
 #if ANDROID
 				handlers.AddHandler<Platforms.Android.NativeMapView, Platforms.Android.NativeMapHandler>();
 #endif
-			})
-			.ConfigureFonts(fonts =>
+			}).ConfigureFonts(fonts =>
 			{
 				fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
 				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
@@ -71,10 +67,7 @@ public static class MauiProgram
 
 		try
 		{
-			DiagnosticLog.FilePath =
-				System.IO.Path.Combine(
-					FileSystem.AppDataDirectory,
-					"diagnostics.log");
+			DiagnosticLog.FilePath = System.IO.Path.Combine(FileSystem.AppDataDirectory, "diagnostics.log");
 		}
 		catch (Exception)
 		{
@@ -160,8 +153,7 @@ public static class MauiProgram
 		builder.Services.AddSingleton<Support.Widgets.WidgetLoader>();
 #if WINDOWS
 		builder.Services.AddSingleton<Support.Widgets.IWidgetStore>(
-			services => new Support.Widgets.KeyValueWidgetStore(
-				new PreferencesKeyValueStore()));
+			services => new Support.Widgets.KeyValueWidgetStore(new PreferencesKeyValueStore()));
 		builder.Services.AddTransient<Pages.WidgetSetupPage>();
 #elif ANDROID
 		builder.Services.AddSingleton<Support.Widgets.IWidgetStore, Platforms.Android.Widgets.AndroidWidgetStore>();
@@ -324,8 +316,7 @@ public static class MauiProgram
 					{
 						DiagnosticLog.Write(
 							$"[DIAG] Label '{(view as Label)?.Text}': " +
-							$"{key} mapped while its TextBlock is parented by " +
-							$"{parent.GetType().Name}");
+							$"{key} mapped while its TextBlock is parented by " + $"{parent.GetType().Name}");
 					}
 				});
 		}

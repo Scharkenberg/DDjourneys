@@ -24,9 +24,7 @@ public sealed class NetworkService
 	}
 
 	private INetworkInfoProvider? Provider =>
-		_registry is null
-			? _providers.FirstOrDefault()
-			: _providers.FirstOrDefault(_registry.IsSelected);
+		_registry is null ? _providers.FirstOrDefault() : _providers.FirstOrDefault(_registry.IsSelected);
 
 	public Task<DisruptionReport> GetDisruptionsAsync(
 		bool exactShortTerm = false,
@@ -56,24 +54,20 @@ public sealed class NetworkService
 		// Per provider (its ids mean something else elsewhere); a stop without an id is not cached.
 		string? key = string.IsNullOrWhiteSpace(stop.Id) ? null : $"{provider.GetType().FullName}|{stop.Id}";
 
-		if (key is not null
-			&& _stopLines.TryGet(key, out IReadOnlyList<StopLine>? cached))
+		if (key is not null && _stopLines.TryGet(key, out IReadOnlyList<StopLine>? cached))
 		{
 			return cached;
 		}
 
 		IReadOnlyList<StopLine> lines = await provider.GetStopLinesAsync(stop, cancellationToken).ConfigureAwait(false);
 
-		if (key is not null
-			&& lines.Count > 0)
+		if (key is not null && lines.Count > 0)
 		{
 			_stopLines.Set(key, lines);
 		}
 
 		// The lines of a stop are the line search's candidates too (a side effect, never a request of its own).
-		if (_lineIndex is not null
-			&& provider is IProviderDescriptor described
-			&& lines.Count > 0)
+		if (_lineIndex is not null && provider is IProviderDescriptor described && lines.Count > 0)
 		{
 			Station seenAt = LineIndex.StopOf(stop);
 

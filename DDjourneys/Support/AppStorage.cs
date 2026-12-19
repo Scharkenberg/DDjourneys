@@ -9,15 +9,11 @@ public sealed class PreferencesKeyValueStore(IPreferences? preferences = null) :
 	private readonly IPreferences _preferences = preferences ?? Preferences.Default;
 
 	public string? Get(string key) =>
-		_preferences.ContainsKey(key)
-			? _preferences.Get(key, string.Empty)
-			: null;
+		_preferences.ContainsKey(key) ? _preferences.Get(key, string.Empty) : null;
 
-	public void Set(string key, string value) =>
-		_preferences.Set(key, value);
+	public void Set(string key, string value) => _preferences.Set(key, value);
 
-	public void Remove(string key) =>
-		_preferences.Remove(key);
+	public void Remove(string key) => _preferences.Remove(key);
 }
 
 /// <summary>
@@ -47,19 +43,14 @@ public static class AppStorage
 					new AppSettings().MigrateAppearance();
 				}
 			}),
-		new(
-			2,
-			"place lists",
-			store => new PlaceStore(store).Normalize())
-	];
+		new(2, "place lists", store => new PlaceStore(store).Normalize())];
 
 	/// <summary>Runs the pending migrations; never throws.</summary>
 	public static void Upgrade()
 	{
 		try
 		{
-			IReadOnlyList<string> ran =
-				new StorageMigrator(new PreferencesKeyValueStore(), Migrations).Run();
+			IReadOnlyList<string> ran = new StorageMigrator(new PreferencesKeyValueStore(), Migrations).Run();
 
 			if (ran.Count > 0)
 			{

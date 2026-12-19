@@ -23,8 +23,7 @@ namespace DDjourneys.Core.Providers.Trias;
 /// </remarks>
 public sealed class TriasClient
 {
-	private const string Endpoint =
-		InterfaceSchemas.TriasUrl;
+	private const string Endpoint = InterfaceSchemas.TriasUrl;
 
 	private static readonly TimeSpan Reprobe = TimeSpan.FromDays(1);
 
@@ -36,8 +35,7 @@ public sealed class TriasClient
 		"TripResult",
 		"StopEventResult",
 		"LocationResult",
-		"TripInfoResult"
-	];
+		"TripInfoResult"];
 
 	private readonly ApiClient _apiClient;
 	private readonly ConcurrentDictionary<TriasRequestKind, (int Minor, DateTimeOffset Since)> _working = new();
@@ -125,8 +123,7 @@ public sealed class TriasClient
 			try
 			{
 				XDocument response =
-					await PostAsync(build(dialect), timeout, cancellationToken)
-						.ConfigureAwait(false);
+					await PostAsync(build(dialect), timeout, cancellationToken).ConfigureAwait(false);
 
 				if (IsAccepted(response, out string? reason))
 				{
@@ -196,8 +193,7 @@ public sealed class TriasClient
 				: (dialect.Minor, DateTimeOffset.UtcNow));
 
 		// Written only when the remembered version or its moment changed: not on every request.
-		if (_working.TryGetValue(kind, out (int Minor, DateTimeOffset Since) now)
-			&& now != before)
+		if (_working.TryGetValue(kind, out (int Minor, DateTimeOffset Since) now) && now != before)
 		{
 			Save();
 		}
@@ -242,8 +238,7 @@ public sealed class TriasClient
 					Endpoint,
 					request.Declaration + Environment.NewLine + request.Root,
 					timeout,
-					cancellationToken)
-				.ConfigureAwait(false);
+					cancellationToken).ConfigureAwait(false);
 
 		try
 		{

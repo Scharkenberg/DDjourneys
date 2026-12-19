@@ -125,8 +125,7 @@ public sealed class StopShareTests
 		StopSharePayload share = StopShare.For(Postplatz());
 
 		Assert.Equal(
-			"Meet me at Postplatz, Dresden.\n"
-			+ "geo:51.049311,13.7375?q=Postplatz\n"
+			"Meet me at Postplatz, Dresden.\n" + "geo:51.049311,13.7375?q=Postplatz\n"
 			+ "ddjourneys://v1/departures?at=Postplatz&at.stop=vvo%3A33000028\n"
 			+ "— DDjourneys",
 			StopShareText.Build(share, new EnglishUiStrings()));
@@ -138,8 +137,7 @@ public sealed class StopShareTests
 		StopSharePayload share = StopShare.For(Postplatz());
 
 		Assert.Equal(
-			"Treffpunkt: Postplatz, Dresden.\n"
-			+ "geo:51.049311,13.7375?q=Postplatz\n"
+			"Treffpunkt: Postplatz, Dresden.\n" + "geo:51.049311,13.7375?q=Postplatz\n"
 			+ "ddjourneys://v1/departures?at=Postplatz&at.stop=vvo%3A33000028\n"
 			+ "— DDjourneys",
 			StopShareText.Build(share, new GermanUiStrings()));

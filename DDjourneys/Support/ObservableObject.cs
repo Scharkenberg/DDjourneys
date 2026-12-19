@@ -13,10 +13,7 @@ public abstract class ObservableObject : INotifyPropertyChanged
 {
 	public event PropertyChangedEventHandler? PropertyChanged;
 
-	protected bool SetProperty<T>(
-		ref T storage,
-		T value,
-		[CallerMemberName] string? propertyName = null)
+	protected bool SetProperty<T>(ref T storage, T value, [CallerMemberName] string? propertyName = null)
 	{
 		if (EqualityComparer<T>.Default.Equals(storage, value))
 		{

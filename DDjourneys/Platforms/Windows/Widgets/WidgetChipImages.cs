@@ -34,8 +34,7 @@ internal static class WidgetChipImages
 	/// <summary>The chip of a row; null when the row has none (a stop header) or drawing failed.</summary>
 	public static WidgetChipImage? For(WidgetRow row)
 	{
-		if (row.Kind != WidgetRowKind.Item
-			|| string.IsNullOrWhiteSpace(row.Chip))
+		if (row.Kind != WidgetRowKind.Item || string.IsNullOrWhiteSpace(row.Chip))
 		{
 			return null;
 		}

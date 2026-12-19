@@ -11,11 +11,9 @@ public static class VvoPathMapper
 		VvoRoute route,
 		VvoPartialRoute partialRoute)
 	{
-		int index =
-			partialRoute.MapDataIndex;
+		int index = partialRoute.MapDataIndex;
 
-		if (index < 0
-			|| index >= route.MapData.Count)
+		if (index < 0 || index >= route.MapData.Count)
 		{
 			return [];
 		}
@@ -28,8 +26,7 @@ public static class VvoPathMapper
 	/// the sliding window of chained journeys as one line, or one line per journey, whichever the service
 	/// draws. Empty when the answer carries none.
 	/// </summary>
-	public static IReadOnlyList<(double Latitude, double Longitude)> MapRunPath(
-		VvoRunResponse response)
+	public static IReadOnlyList<(double Latitude, double Longitude)> MapRunPath(VvoRunResponse response)
 	{
 		ArgumentNullException.ThrowIfNull(response);
 
@@ -51,27 +48,21 @@ public static class VvoPathMapper
 	}
 
 	/// <summary>One map data entry ("Tram|5660211|4630082|…"): the mode prefix, then GK4 pairs.</summary>
-	private static List<(double Latitude, double Longitude)> Parse(
-		string? mapData)
+	private static List<(double Latitude, double Longitude)> Parse(string? mapData)
 	{
 		if (string.IsNullOrWhiteSpace(mapData))
 		{
 			return [];
 		}
 
-		string[] values =
-			mapData.Split(
-				'|',
-				StringSplitOptions.RemoveEmptyEntries);
+		string[] values = mapData.Split('|', StringSplitOptions.RemoveEmptyEntries);
 
 		if (values.Length < 3)
 		{
 			return [];
 		}
 
-		var path =
-			new List<(double Latitude, double Longitude)>(
-				(values.Length - 1) / 2);
+		var path = new List<(double Latitude, double Longitude)>((values.Length - 1) / 2);
 
 		for (int i = 1;
 	i + 1 < values.Length;
@@ -97,16 +88,12 @@ public static class VvoPathMapper
 
 			// A pair outside the grid the VVO uses (an empty "0|0", a cut-off value) is no point of the path: it
 			// would land far outside Saxony and drag the map's fit out to it (the range VvoStopMapper checks).
-			if (x is < 3_000_000 or >= 7_000_000
-				|| y is < 3_000_000 or >= 7_000_000)
+			if (x is < 3_000_000 or >= 7_000_000 || y is < 3_000_000 or >= 7_000_000)
 			{
 				continue;
 			}
 
-			path.Add(
-				VvoCoordinateConverter.FromGk4(
-					y,
-					x));
+			path.Add(VvoCoordinateConverter.FromGk4(y, x));
 		}
 
 		return path;

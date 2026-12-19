@@ -88,9 +88,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 		_providers = providers;
 		_when = Format.NowLocal();
 
-		ListenToLocalization(
-			_localization,
-			OnLocalizationChanged);
+		ListenToLocalization(_localization, OnLocalizationChanged);
 
 		Subscribe(
 			() => providers.SelectionChanged += OnProviderChanged,
@@ -104,20 +102,11 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 			() => SimpleMode.Changed += OnSimpleModeChanged,
 			() => SimpleMode.Changed -= OnSimpleModeChanged);
 
-		PickStopCommand =
-			new AsyncCommand(
-				() => OpenPlaceSearch is { } open
-					? open()
-					: Task.CompletedTask);
+		PickStopCommand = new AsyncCommand(() => OpenPlaceSearch is { } open ? open() : Task.CompletedTask);
 
-		RefreshCommand =
-			new AsyncCommand(
-				() => RefreshAsync());
+		RefreshCommand = new AsyncCommand(() => RefreshAsync());
 
-		LocateCommand =
-			new AsyncCommand(
-				LocateAsync,
-				() => !IsLocating);
+		LocateCommand = new AsyncCommand(LocateAsync, () => !IsLocating);
 
 		SelectStopCommand =
 			new Command<Location>(
@@ -139,62 +128,37 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 					}
 				});
 
-		DepartCommand =
-			new Command(
-				() => SetMode(false));
+		DepartCommand = new Command(() => SetMode(false));
 
-		ArriveCommand =
-			new Command(
-				() => SetMode(true));
+		ArriveCommand = new Command(() => SetMode(true));
 
-		NowCommand =
-			new Command(
-				SetNow);
+		NowCommand = new Command(SetNow);
 
 		OpenRunCommand =
 			new AsyncCommand<DepartureRow>(
-				row => row is not null && OpenRun is { } open
-					? open(row.Departure)
-					: Task.CompletedTask);
+				row => row is not null && OpenRun is { } open ? open(row.Departure) : Task.CompletedTask);
 
 		OpenChangesCommand =
 			new AsyncCommand<DepartureRow>(
-				row => row is not null && OpenChanges is { } open
-					? open(row.Departure)
-					: Task.CompletedTask);
+				row => row is not null && OpenChanges is { } open ? open(row.Departure) : Task.CompletedTask);
 
-		ToggleLinesCommand =
-			new AsyncCommand(
-				ToggleLinesAsync);
+		ToggleLinesCommand = new AsyncCommand(ToggleLinesAsync);
 
-		ToggleAccessibilityCommand =
-			new AsyncCommand(
-				ToggleAccessibilityAsync);
+		ToggleAccessibilityCommand = new AsyncCommand(ToggleAccessibilityAsync);
 
-		ToggleServicePointsCommand =
-			new AsyncCommand(
-				ToggleServicePointsAsync);
+		ToggleServicePointsCommand = new AsyncCommand(ToggleServicePointsAsync);
 
-		OpenServicePointCommand =
-			new AsyncCommand<ServicePointRow>(
-				OpenServicePointAsync);
+		OpenServicePointCommand = new AsyncCommand<ServicePointRow>(OpenServicePointAsync);
 
-		OpenMapCommand =
-			new AsyncCommand(
-				OpenMapAsync);
+		OpenMapCommand = new AsyncCommand(OpenMapAsync);
 
 		OpenLineMapCommand =
 			new AsyncCommand<StopLineRow>(
-				row => row is not null && Stop is not null
-					? OpenLineMapAsync(row)
-					: Task.CompletedTask);
+				row => row is not null && Stop is not null ? OpenLineMapAsync(row) : Task.CompletedTask);
 
-		ClearLineFilterCommand =
-			new Command(ClearLineFilter);
+		ClearLineFilterCommand = new Command(ClearLineFilter);
 
-		ToggleCancelledCommand =
-			new Command(
-				() => ShowCancelled = !ShowCancelled);
+		ToggleCancelledCommand = new Command(() => ShowCancelled = !ShowCancelled);
 
 		ExpandNearbyCommand =
 			new Command<NearbyRow>(
@@ -289,22 +253,13 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 		}
 	}
 
-	public bool HasStop =>
-		Stop is not null;
+	public bool HasStop => Stop is not null;
 
-	public bool NoStop =>
-		Stop is null;
+	public bool NoStop => Stop is null;
 
-	public string StopName =>
-		Stop?.Name
-		?? _localization.CurrentStrings.Departures.ChooseStop;
+	public string StopName => Stop?.Name ?? _localization.CurrentStrings.Departures.ChooseStop;
 
-	public string? StopPlace =>
-		Stop is null
-			? null
-			: StopLabel.PlaceFor(
-				Stop.Name,
-				Stop.Place);
+	public string? StopPlace => Stop is null ? null : StopLabel.PlaceFor(Stop.Name, Stop.Place);
 
 	public bool IsArrival
 	{
@@ -319,8 +274,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 		}
 	}
 
-	public bool IsDeparture =>
-		!IsArrival;
+	public bool IsDeparture => !IsArrival;
 
 	public bool IsNow
 	{
@@ -335,8 +289,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 		}
 	} = true;
 
-	public bool IsNotNow =>
-		!IsNow;
+	public bool IsNotNow => !IsNow;
 
 	public DateTime Date
 	{
@@ -360,8 +313,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 
 		set
 		{
-			if (_syncing
-				|| (value.Hours == _when.Hour && value.Minutes == _when.Minute))
+			if (_syncing || (value.Hours == _when.Hour && value.Minutes == _when.Minute))
 			{
 				return;
 			}
@@ -429,20 +381,15 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 		}
 	}
 
-	public bool HasZone =>
-		ZoneText is not null;
+	public bool HasZone => ZoneText is not null;
 
-	public bool HasNearby =>
-		Nearby.Count > 0;
+	public bool HasNearby => Nearby.Count > 0;
 
-	public bool HasQuickPicks =>
-		QuickPicks.Count > 0;
+	public bool HasQuickPicks => QuickPicks.Count > 0;
 
-	public bool ShowQuickPicks =>
-		NoStop && HasQuickPicks;
+	public bool ShowQuickPicks => NoStop && HasQuickPicks;
 
-	public bool ShowHint =>
-		NoStop && !HasNearby;
+	public bool ShowHint => NoStop && !HasNearby;
 
 	public bool ShowLines
 	{
@@ -461,11 +408,9 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 	/// The line rows the section builds: none while it is folded. The lines load with every stop (the filter chips need
 	/// them), and a bound list builds all its rows whether or not they are visible.
 	/// </summary>
-	public ObservableCollection<StopLineRow>? ShownLines =>
-		ShowLines ? Lines : null;
+	public ObservableCollection<StopLineRow>? ShownLines => ShowLines ? Lines : null;
 
-	public bool HasLines =>
-		Lines.Count > 0;
+	public bool HasLines => Lines.Count > 0;
 
 	/// <summary>Cancelled rows are hidden by default; when the toggle shows them they are struck through.</summary>
 	public bool ShowCancelled
@@ -482,15 +427,13 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 	}
 
 	/// <summary>Whether the chip row has anything to filter: it needs the stop and its lines (and is left out in simple mode).</summary>
-	public bool ShowLineFilter =>
-		HasStop && LineChips.Count > 0 && SimpleMode.Current.Off;
+	public bool ShowLineFilter => HasStop && LineChips.Count > 0 && SimpleMode.Current.Off;
 
 	private void OnSimpleModeChanged(object? sender, EventArgs e) =>
 		OnPropertyChanged(nameof(ShowLineFilter));
 
 	/// <summary>Whether any line is picked (the clear chip appears).</summary>
-	public bool HasLineSelection =>
-		_selectedLines.Count > 0;
+	public bool HasLineSelection => _selectedLines.Count > 0;
 
 	public bool ShowAccessibility
 	{
@@ -529,8 +472,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 		}
 	} = string.Empty;
 
-	public bool HasAccessibilityMessage =>
-		AccessibilityMessage.Length > 0;
+	public bool HasAccessibilityMessage => AccessibilityMessage.Length > 0;
 
 	public bool ShowServicePoints
 	{
@@ -552,8 +494,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 		}
 	} = string.Empty;
 
-	public bool HasServicePointsMessage =>
-		ServicePointsMessage.Length > 0;
+	public bool HasServicePointsMessage => ServicePointsMessage.Length > 0;
 
 	/// <summary>Where this line actually goes: the next run of the line from this stop's board, both
 	/// directions when they can be told apart, as one map.</summary>
@@ -774,10 +715,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 			}
 
 			// What is shown, not what was fetched: a filter that empties the board is honest about it.
-			Message =
-				Rows.Count == 0
-					? _localization.CurrentStrings.Departures.NoDepartures
-					: string.Empty;
+			Message = Rows.Count == 0 ? _localization.CurrentStrings.Departures.NoDepartures : string.Empty;
 
 			UpdatedText =
 				string.Format(
@@ -821,8 +759,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 			}
 			else if (!silent || Rows.Count == 0)
 			{
-				Message =
-					UserError.Text(ex, _settings.ShowTechnicalDetails);
+				Message = UserError.Text(ex, _settings.ShowTechnicalDetails);
 				MessageIsError = true;
 			}
 			else
@@ -923,8 +860,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 
 		try
 		{
-			(double Latitude, double Longitude)? position =
-				await _locator.LocateAsync();
+			(double Latitude, double Longitude)? position = await _locator.LocateAsync();
 
 			if (IsDisposed || provider != _providers.SelectedId)
 			{
@@ -944,10 +880,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 			_here = here;
 
 			IReadOnlyList<NearbyStop> found =
-				await _network.GetNearbyStopsAsync(
-					here.Latitude,
-					here.Longitude,
-					NearbyRadius);
+				await _network.GetNearbyStopsAsync(here.Latitude, here.Longitude, NearbyRadius);
 
 			if (found.Count == 0)
 			{
@@ -960,8 +893,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 
 				found =
 					(List<NearbyStop>)
-					[.. stops
-						.Take(10)
+					[.. stops.Take(10)
 						.Select(
 							stop =>
 								new NearbyStop
@@ -1019,8 +951,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 		{
 			DiagnosticLog.Write($"Locating failed: {ex}");
 
-			Message =
-				UserError.Text(ex, _settings.ShowTechnicalDetails);
+			Message = UserError.Text(ex, _settings.ShowTechnicalDetails);
 		}
 		finally
 		{
@@ -1089,10 +1020,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 			[.. BoardFilter.Apply(_current, _selectedLines, ShowCancelled)
 				.Select(departure => new DepartureRow(departure) { Owner = this })];
 
-		CollectionSync.Merge(
-			Rows,
-			board,
-			static (shown, next) => shown.Shows(next));
+		CollectionSync.Merge(Rows, board, static (shown, next) => shown.Shows(next));
 
 		// The rows that stayed count down in place.
 		foreach (DepartureRow row in Rows)
@@ -1109,9 +1037,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 
 		foreach (Location place in _store.Favourites.Concat(_store.Recents))
 		{
-			if (place.IsStation
-				&& place.StopKey is { } key
-				&& seen.Add(key))
+			if (place.IsStation && place.StopKey is { } key && seen.Add(key))
 			{
 				picks.Add(place);
 			}
@@ -1139,9 +1065,7 @@ public sealed partial class DeparturesViewModel : DisposableViewModel
 		OnPropertyChanged(nameof(ShowQuickPicks));
 	}
 
-	private void OnLocalizationChanged(
-		object? sender,
-		System.ComponentModel.PropertyChangedEventArgs e) =>
+	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) =>
 		MainThread.BeginInvokeOnMainThread(
 			() =>
 			{

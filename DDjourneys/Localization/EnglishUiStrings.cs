@@ -326,15 +326,11 @@ public sealed class EnglishUiStrings : IUiStrings
 	public PlaceSearchStrings PlaceSearch { get; } = new()
 	{
 		Title = "Choose place",
-		SearchPlaceholder =
-		"Station, stop or address",
-		Hint =
-		"Type a station, stop or address.",
-		TypeAtLeastThreeCharacters =
-		"Type at least 3 characters.",
+		SearchPlaceholder = "Station, stop or address",
+		Hint = "Type a station, stop or address.",
+		TypeAtLeastThreeCharacters = "Type at least 3 characters.",
 		NoPlacesFound = "No places found.",
-		CouldNotReachService =
-		"Could not reach the timetable service. Check your connection.",
+		CouldNotReachService = "Could not reach the timetable service. Check your connection.",
 		SearchForPlace = "Search for a place",
 
 		// B1 — line-centric departures
@@ -348,10 +344,8 @@ public sealed class EnglishUiStrings : IUiStrings
 		Title = "Journeys",
 		Loading = "Loading journeys...",
 		NoConnections = "No journeys found for this time.",
-		JourneysCouldNotBeDisplayed =
-			"The journeys could not be displayed.",
-		SearchServiceUnavailable =
-			"Could not reach the timetable service.",
+		JourneysCouldNotBeDisplayed = "The journeys could not be displayed.",
+		SearchServiceUnavailable = "Could not reach the timetable service.",
 		PlacesNotUsable =
 			"These places can't be used with the selected data provider. Please choose them again.",
 		Refresh = "Refresh",
@@ -378,10 +372,8 @@ public sealed class EnglishUiStrings : IUiStrings
 		NotServed = "Stop cancelled",
 		InProgress = "In progress",
 		Cancelled = "Cancelled",
-		CouldNotBeDisplayed =
-			"This journey could not be displayed.",
-		ShowOrHideIntermediateStops =
-			"Show or hide intermediate stops",
+		CouldNotBeDisplayed = "This journey could not be displayed.",
+		ShowOrHideIntermediateStops = "Show or hide intermediate stops",
 		Walk = "Walk",
 		ShareTitle = "Share journey",
 		ShareAsText = "As text",
@@ -395,7 +387,6 @@ public sealed class EnglishUiStrings : IUiStrings
 		ShareChooseFormat = "Choose a format.",
 		HandOff = "Use this journey",
 		HandOffFailed = "The journey could not be passed to the other app.",
-
 		Direct = "Direct",
 		OneTransfer = "1 transfer",
 		SimpleArrive = "Arrive {0}",
@@ -403,11 +394,9 @@ public sealed class EnglishUiStrings : IUiStrings
 		MultipleTransfers = "{0} transfers",
 		OneNotice = "1 notice",
 		MultipleNotices = "{0} notices",
-		AccessibilitySummary =
-			"Departs {0}, arrives {1}, {2}, {3}",
+		AccessibilitySummary = "Departs {0}, arrives {1}, {2}, {3}",
 		AccessibilityArrivalDelay = ", arrival {0}",
 		AccessibilityNotices = ", {0}",
-
 		HideStops = "Hide stops",
 		OneStop = "1 stop",
 		MultipleStops = "{0} stops",
@@ -545,11 +534,9 @@ public sealed class EnglishUiStrings : IUiStrings
 		FontInterTight = "Inter Tight",
 		FontInterTightDescription = "Compact and crisp",
 		Animations = "Animations",
-		AnimationsDescription =
-			"Subtle transitions and effects",
+		AnimationsDescription = "Subtle transitions and effects",
 		TechnicalDetails = "Technical details",
-		TechnicalDetailsDescription =
-			"Add the technical cause to error messages and notices",
+		TechnicalDetailsDescription = "Add the technical cause to error messages and notices",
 		Results = "Results",
 		ResultsDescription = "Journeys per search",
 		RequestTimeout = "Request timeout",
@@ -557,14 +544,11 @@ public sealed class EnglishUiStrings : IUiStrings
 		LeadMinutesDescription = "For newly followed journeys: {0} min before departure (changeable per journey)",
 		RequestTimeoutDescription = "Give up after {0} s",
 		ArriveBy = "Arrive by",
-		ArriveByDescription =
-			"Open the planner in arrival mode",
+		ArriveByDescription = "Open the planner in arrival mode",
 		WalkingLegs = "Walking legs",
-		WalkingLegsDescription =
-			"Show walks in the timeline",
+		WalkingLegsDescription = "Show walks in the timeline",
 		ExpandNotices = "Expand notices",
-		ExpandNoticesDescription =
-			"Open journey notices by default",
+		ExpandNoticesDescription = "Open journey notices by default",
 		ResetJourneySettings = "Reset journey settings",
 		JourneyDisplay = "Journey display",
 		Occupancy = "Occupancy",

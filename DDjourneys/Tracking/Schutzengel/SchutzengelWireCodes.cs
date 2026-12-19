@@ -59,137 +59,67 @@ internal static class SchutzengelWireCodes
 
 	internal const int MapProjectionWgs84 = 1;
 
-
-	internal static int TransitionType(
-		string? type) =>
+	internal static int TransitionType(string? type) =>
 		type switch
 		{
-			"Footpath" =>
-				TransitionTypeWalking,
-
-			"StayForConnection" =>
-				TransitionTypeEnsuredConnection,
-
-			"StayInVehicle" =>
-				TransitionTypeStayInVehicle,
-
-			"MobilityRampUp" =>
-				TransitionTypeRampUp,
-
-			"MobilityRampDown" =>
-				TransitionTypeRampDown,
-
-			"MobilityStairsUp" =>
-				TransitionTypeStairsUp,
-
-			"MobilityStairsDown" =>
-				TransitionTypeStairsDown,
-
-			"MobilityElevatorUp" =>
-				TransitionTypeElevatorUp,
-
-			"MobilityElevatorDown" =>
-				TransitionTypeElevatorDown,
-
-			"MobilityEscalatorUp" =>
-				TransitionTypeEscalatorUp,
-
-			"MobilityEscalatorDown" =>
-				TransitionTypeEscalatorDown,
-
+			"Footpath" => TransitionTypeWalking,
+			"StayForConnection" => TransitionTypeEnsuredConnection,
+			"StayInVehicle" => TransitionTypeStayInVehicle,
+			"MobilityRampUp" => TransitionTypeRampUp,
+			"MobilityRampDown" => TransitionTypeRampDown,
+			"MobilityStairsUp" => TransitionTypeStairsUp,
+			"MobilityStairsDown" => TransitionTypeStairsDown,
+			"MobilityElevatorUp" => TransitionTypeElevatorUp,
+			"MobilityElevatorDown" => TransitionTypeElevatorDown,
+			"MobilityEscalatorUp" => TransitionTypeEscalatorUp,
+			"MobilityEscalatorDown" => TransitionTypeEscalatorDown,
 			_ =>
 				TransitionTypeAny
 		};
 
-
-	internal static int MotType(
-		TransitMode mode) =>
+	internal static int MotType(TransitMode mode) =>
 		mode switch
 		{
-			TransitMode.Tram =>
-				MotTypeTram,
-
-			TransitMode.Bus =>
-				MotTypeBus,
-
-			TransitMode.Subway =>
-				MotTypeSubway,
-
-			TransitMode.SuburbanRail =>
-				MotTypeTrainUrban,
-
-			TransitMode.RegionalTrain =>
-				MotTypeTrain,
-
-			TransitMode.LongDistanceTrain =>
-				MotTypeTrain,
-
-			TransitMode.Ferry =>
-				MotTypeFerry,
-
-			TransitMode.CableCar =>
-				MotTypeCableway,
-
-			TransitMode.Taxi =>
-				MotTypeTaxi,
-
-			TransitMode.OnDemand =>
-				MotTypeHailedSharedTaxi,
-
-			TransitMode.Walk =>
-				MotTypeWalking,
-
+			TransitMode.Tram => MotTypeTram,
+			TransitMode.Bus => MotTypeBus,
+			TransitMode.Subway => MotTypeSubway,
+			TransitMode.SuburbanRail => MotTypeTrainUrban,
+			TransitMode.RegionalTrain => MotTypeTrain,
+			TransitMode.LongDistanceTrain => MotTypeTrain,
+			TransitMode.Ferry => MotTypeFerry,
+			TransitMode.CableCar => MotTypeCableway,
+			TransitMode.Taxi => MotTypeTaxi,
+			TransitMode.OnDemand => MotTypeHailedSharedTaxi,
+			TransitMode.Walk => MotTypeWalking,
 			_ =>
 				MotTypeAny
 		};
 
-
-	internal static int TrafficNodeType(
-		string? type) =>
+	internal static int TrafficNodeType(string? type) =>
 		type switch
 		{
-			"Poi" or "p" =>
-				TrafficNodeTypePoi,
-
-			"Address" or "a" or "c" =>
-				TrafficNodeTypeAddress,
-
+			"Poi" or "p" => TrafficNodeTypePoi,
+			"Address" or "a" or "c" => TrafficNodeTypeAddress,
 			_ =>
 				TrafficNodeTypeStop
 		};
 
-
-	internal static int PlatformType(
-		string? type) =>
+	internal static int PlatformType(string? type) =>
 		type switch
 		{
-			"Platform" =>
-				PlatformTypePlatform,
-
-			"Railtrack" =>
-				PlatformTypeRailtrack,
-
+			"Platform" => PlatformTypePlatform,
+			"Railtrack" => PlatformTypeRailtrack,
 			_ =>
 				PlatformTypeAny
 		};
 
-
-	internal static int Occupancy(
-		string? occupancy) =>
+	internal static int Occupancy(string? occupancy) =>
 		occupancy switch
 		{
-			"ManySeats" =>
-				OccupancyManySeats,
-
-			"FewSeats" =>
-				OccupancyFewSeats,
-
-			"StandingOnly" =>
-				OccupancyStandingOnly,
-
-			"Full" =>
-				OccupancyFull,
-
+			"ManySeats" => OccupancyManySeats,
+			"FewSeats" => OccupancyFewSeats,
+			"StandingOnly" => OccupancyStandingOnly,
+			"Full" => OccupancyFull,
 			_ =>
 				OccupancyUnknown
 		};

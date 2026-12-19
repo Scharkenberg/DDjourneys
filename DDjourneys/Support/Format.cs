@@ -17,35 +17,21 @@ public static class Format
 	/// The current moment with the provider-zone offset (Europe/Berlin), to the second. The one clock
 	/// for "is it active now", "is it today" and search times; never use the device's local zone.
 	/// </summary>
-	public static DateTimeOffset Now() =>
-		TimeZoneInfo.ConvertTime(
-			DateTimeOffset.UtcNow,
-			Zone);
+	public static DateTimeOffset Now() => TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, Zone);
 
 	/// <summary>Current wall-clock time in the provider zone (Europe/Berlin), floored to the minute.</summary>
 	public static DateTime NowLocal()
 	{
-		DateTime n =
-			TimeZoneInfo.ConvertTime(
-				DateTimeOffset.UtcNow,
-				Zone).DateTime;
+		DateTime n = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, Zone).DateTime;
 
-		return new DateTime(
-			n.Year,
-			n.Month,
-			n.Day,
-			n.Hour,
-			n.Minute,
-			0,
-			DateTimeKind.Unspecified);
+		return new DateTime(n.Year, n.Month, n.Day, n.Hour, n.Minute, 0, DateTimeKind.Unspecified);
 	}
 
 	/// <summary>
 	/// Provider-zone wall-clock time of a moment.
 	/// Used for relative day labels.
 	/// </summary>
-	public static DateTime ToWall(DateTimeOffset value) =>
-		TimeZoneInfo.ConvertTime(value, Zone).DateTime;
+	public static DateTime ToWall(DateTimeOffset value) => TimeZoneInfo.ConvertTime(value, Zone).DateTime;
 
 	/// <summary>
 	/// Converts a provider-zone wall-clock time to an offset time.
@@ -53,10 +39,7 @@ public static class Format
 	/// </summary>
 	public static DateTimeOffset ToOffset(DateTime wallClock)
 	{
-		DateTime local =
-			DateTime.SpecifyKind(
-				wallClock,
-				DateTimeKind.Unspecified);
+		DateTime local = DateTime.SpecifyKind(wallClock, DateTimeKind.Unspecified);
 
 		if (Zone.IsInvalidTime(local))
 		{
@@ -77,19 +60,15 @@ public static class Format
 	/// </summary>
 	public static string DayLabel(DateTime day)
 	{
-		int diff =
-			(day.Date - NowLocal().Date).Days;
+		int diff = (day.Date - NowLocal().Date).Days;
 
-		IUiStrings strings =
-			LocalizationService.Current.CurrentStrings;
+		IUiStrings strings = LocalizationService.Current.CurrentStrings;
 
 		return diff switch
 		{
 			0 => strings.Common.Today,
 			1 => strings.Common.Tomorrow,
-			_ => day.ToString(
-				"ddd, d MMM",
-				CultureInfo.CurrentCulture)
+			_ => day.ToString("ddd, d MMM", CultureInfo.CurrentCulture)
 		};
 	}
 
@@ -98,47 +77,22 @@ public static class Format
 	/// </summary>
 	public static string TransportMode(TransitMode mode)
 	{
-		TransportStrings strings =
-			LocalizationService.Current.CurrentStrings.Transport;
+		TransportStrings strings = LocalizationService.Current.CurrentStrings.Transport;
 
 		return mode switch
 		{
-			TransitMode.Walk =>
-				strings.Walk,
-
-			TransitMode.Bus =>
-				strings.Bus,
-
-			TransitMode.Tram =>
-				strings.Tram,
-
-			TransitMode.Subway =>
-				strings.Subway,
-
-			TransitMode.SuburbanRail =>
-				strings.SuburbanRail,
-
-			TransitMode.RegionalTrain =>
-				strings.RegionalTrain,
-
-			TransitMode.LongDistanceTrain =>
-				strings.LongDistanceTrain,
-
-			TransitMode.Ferry =>
-				strings.Ferry,
-
-			TransitMode.CableCar =>
-				strings.CableCar,
-
-			TransitMode.Taxi =>
-				strings.Taxi,
-
-			TransitMode.OnDemand =>
-				strings.OnDemand,
-
-			TransitMode.Bike =>
-				strings.Bike,
-
+			TransitMode.Walk => strings.Walk,
+			TransitMode.Bus => strings.Bus,
+			TransitMode.Tram => strings.Tram,
+			TransitMode.Subway => strings.Subway,
+			TransitMode.SuburbanRail => strings.SuburbanRail,
+			TransitMode.RegionalTrain => strings.RegionalTrain,
+			TransitMode.LongDistanceTrain => strings.LongDistanceTrain,
+			TransitMode.Ferry => strings.Ferry,
+			TransitMode.CableCar => strings.CableCar,
+			TransitMode.Taxi => strings.Taxi,
+			TransitMode.OnDemand => strings.OnDemand,
+			TransitMode.Bike => strings.Bike,
 			_ =>
 				LocalizationService.Current.CurrentStrings.Common.Unknown
 		};
@@ -148,28 +102,16 @@ public static class Format
 	/// Null-safe time; "–" when the provider gave none.
 	/// </summary>
 	public static string TimeOrDash(DateTimeOffset? value) =>
-		value is { } v && v != default
-			? Time(v)
-			: "\u2013";
+		value is { } v && v != default ? Time(v) : "\u2013";
 
 	/// <summary>
 	/// Null-safe duration between two moments; "–" when either is unknown.
 	/// </summary>
-	public static string Duration(
-		DateTimeOffset? start,
-		DateTimeOffset? end) =>
-		start is { } a
-			&& end is { } b
-			&& a != default
-			&& b != default
-			? Duration(b - a)
-			: "\u2013";
+	public static string Duration(DateTimeOffset? start, DateTimeOffset? end) =>
+		start is { } a && end is { } b && a != default && b != default ? Duration(b - a) : "\u2013";
 
 	public static string Time(DateTimeOffset value) =>
-		TimeZoneInfo.ConvertTime(value, Zone)
-			.ToString(
-				"HH:mm",
-				CultureInfo.CurrentCulture);
+		TimeZoneInfo.ConvertTime(value, Zone).ToString("HH:mm", CultureInfo.CurrentCulture);
 
 	/// <summary>"2,70 €": amount in the current culture, the currency as its symbol when it is a known one.</summary>
 	public static string Price(decimal amount, string? currency = "EUR")
@@ -189,14 +131,9 @@ public static class Format
 
 	public static string Duration(TimeSpan value)
 	{
-		int minutes =
-			Math.Max(
-				0,
-				(int)Math.Round(value.TotalMinutes));
+		int minutes = Math.Max(0, (int)Math.Round(value.TotalMinutes));
 
-		return minutes >= 60
-			? $"{minutes / 60} h {minutes % 60:00} min"
-			: $"{minutes} min";
+		return minutes >= 60 ? $"{minutes / 60} h {minutes % 60:00} min" : $"{minutes} min";
 	}
 
 	/// <summary>
@@ -210,8 +147,7 @@ public static class Format
 			return null;
 		}
 
-		int minutes =
-			(int)Math.Round(delay.TotalMinutes);
+		int minutes = (int)Math.Round(delay.TotalMinutes);
 
 		return minutes switch
 		{

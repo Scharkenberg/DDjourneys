@@ -192,8 +192,7 @@ public static class InterfaceSchemas
 		new(
 			"contract-journey", InterfaceKind.Contract, "Journey in a pick reply",
 			Number(JourneyPayload.SchemaVersion), string.Empty,
-			"the JSON document in the journey key of a pick reply")
-	];
+			"the JSON document in the journey key of a pick reply")];
 
 	/// <summary>One text block for a log header or a bug report.</summary>
 	public static string Describe(IEnumerable<InterfaceSchema> schemas, string heading)
@@ -231,9 +230,7 @@ public static class InterfaceSchemas
 			_ => "Contract"
 		};
 
-	private static string R(int revision) =>
-		"r" + Number(revision);
+	private static string R(int revision) => "r" + Number(revision);
 
-	private static string Number(int value) =>
-		value.ToString(CultureInfo.InvariantCulture);
+	private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
 }

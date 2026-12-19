@@ -21,8 +21,7 @@ public sealed class RideCompanionTests
 			new("voe:1", "Löbtau", Now.AddMinutes(-4)),
 			new("voe:2", "Schweriner Straße", Now.AddMinutes(-2)),
 			new("voe:3", "Hauptbahnhof", Now.AddMinutes(2)),
-			new("voe:4", "Albertplatz", Now.AddMinutes(5))
-		];
+			new("voe:4", "Albertplatz", Now.AddMinutes(5))];
 
 		StayInVehicle.Hint? hint =
 			StayInVehicle.After(run, "voe:2", "Schweriner Straße", "voe:4", "Albertplatz");
@@ -41,11 +40,9 @@ public sealed class RideCompanionTests
 		[
 			new(null, "Löbtau", null),
 			new(null, "Schweriner Straße", null),
-			new(null, "Albertplatz", Now.AddMinutes(5))
-		];
+			new(null, "Albertplatz", Now.AddMinutes(5))];
 
-		StayInVehicle.Hint? hint =
-			StayInVehicle.After(run, null, "schweriner straße", null, "albertplatz ");
+		StayInVehicle.Hint? hint = StayInVehicle.After(run, null, "schweriner straße", null, "albertplatz ");
 
 		Assert.NotNull(hint);
 		Assert.Equal(Now.AddMinutes(5), hint!.At);
@@ -59,8 +56,7 @@ public sealed class RideCompanionTests
 		[
 			new(null, "Hauptbahnhof", null),
 			new(null, "Albertplatz", null),
-			new(null, "Hauptstraße", null)
-		];
+			new(null, "Hauptstraße", null)];
 
 		Assert.Null(StayInVehicle.After(run, null, "Albertplatz", null, "Haupt"));
 		Assert.Null(StayInVehicle.After(run, null, "Albertplatz", null, "bahnhof"));
@@ -73,8 +69,7 @@ public sealed class RideCompanionTests
 		[
 			new(null, "Albertplatz", null),
 			new(null, "Schweriner Straße", null),
-			new(null, "Löbtau", null)
-		];
+			new(null, "Löbtau", null)];
 
 		// The destination is only served BEFORE the transfer stop: stay silent.
 		Assert.Null(StayInVehicle.After(run, null, "Schweriner Straße", null, "Albertplatz"));
@@ -86,8 +81,7 @@ public sealed class RideCompanionTests
 		List<CourseStop> run =
 		[
 			new(null, "Löbtau", null),
-			new(null, "Albertplatz", null)
-		];
+			new(null, "Albertplatz", null)];
 
 		Assert.Null(StayInVehicle.After(run, null, "Bühlau", null, "Albertplatz"));
 	}
@@ -98,8 +92,7 @@ public sealed class RideCompanionTests
 		List<CourseStop> run =
 		[
 			new("voe:2", "Schweriner Straße", null),
-			new("voe:9", "Albertplatz", null)
-		];
+			new("voe:9", "Albertplatz", null)];
 
 		// Both carry ids, and they differ: the same name must not make it a match.
 		Assert.Null(StayInVehicle.After(run, "voe:2", "Schweriner Straße", "voe:4", "Albertplatz"));
@@ -111,11 +104,9 @@ public sealed class RideCompanionTests
 		List<CourseStop> run =
 		[
 			new(null, "Löbtau", Now),
-			new(null, "Albertplatz", null)
-		];
+			new(null, "Albertplatz", null)];
 
-		StayInVehicle.Hint? hint =
-			StayInVehicle.After(run, null, "Löbtau", null, "Albertplatz");
+		StayInVehicle.Hint? hint = StayInVehicle.After(run, null, "Löbtau", null, "Albertplatz");
 
 		Assert.NotNull(hint);
 		Assert.Null(hint!.At);
@@ -148,10 +139,7 @@ public sealed class RideCompanionTests
 	{
 		// The quoted walk of 4 minutes fills the whole window (no wait left); at a slow pace it needs 5.
 		Assert.True(
-			JourneyFeasibility.IsTightAtPace(
-				TimeSpan.FromMinutes(4),
-				TimeSpan.Zero,
-				WalkingPace.Slow));
+			JourneyFeasibility.IsTightAtPace(TimeSpan.FromMinutes(4), TimeSpan.Zero, WalkingPace.Slow));
 	}
 
 	[Fact]
@@ -164,27 +152,17 @@ public sealed class RideCompanionTests
 				WalkingPace.Slow));
 
 		// No walk at all: nothing to be tight about.
-		Assert.False(
-			JourneyFeasibility.IsTightAtPace(
-				null,
-				TimeSpan.FromMinutes(1),
-				WalkingPace.VerySlow));
+		Assert.False(JourneyFeasibility.IsTightAtPace(null, TimeSpan.FromMinutes(1), WalkingPace.VerySlow));
 	}
 
 	[Fact]
 	public void Normal_and_faster_paces_are_never_tight_at_the_users_pace()
 	{
 		Assert.False(
-			JourneyFeasibility.IsTightAtPace(
-				TimeSpan.FromMinutes(4),
-				TimeSpan.Zero,
-				WalkingPace.Normal));
+			JourneyFeasibility.IsTightAtPace(TimeSpan.FromMinutes(4), TimeSpan.Zero, WalkingPace.Normal));
 
 		Assert.False(
-			JourneyFeasibility.IsTightAtPace(
-				TimeSpan.FromMinutes(4),
-				TimeSpan.Zero,
-				WalkingPace.VeryFast));
+			JourneyFeasibility.IsTightAtPace(TimeSpan.FromMinutes(4), TimeSpan.Zero, WalkingPace.VeryFast));
 	}
 
 	[Fact]
@@ -246,12 +224,10 @@ public sealed class RideCompanionTests
 		[
 			(51.0, 13.0),
 			(51.0, 13.1),
-			(51.1, 13.1)
-		];
+			(51.1, 13.1)];
 
 		// Beside the middle of the first segment (which runs east).
-		(double Latitude, double Longitude)? snapped =
-			PositionSnapping.Snap(51.001, 13.05, path);
+		(double Latitude, double Longitude)? snapped = PositionSnapping.Snap(51.001, 13.05, path);
 
 		Assert.NotNull(snapped);
 		Assert.Equal(51.0, snapped!.Value.Latitude, 6);
@@ -263,11 +239,9 @@ public sealed class RideCompanionTests
 	{
 		List<(double Latitude, double Longitude)> path = [(51.0, 13.0), (51.0, 13.1)];
 
-		(double Latitude, double Longitude)? before =
-			PositionSnapping.Snap(51.0, 12.9, path);
+		(double Latitude, double Longitude)? before = PositionSnapping.Snap(51.0, 12.9, path);
 
-		(double Latitude, double Longitude)? after =
-			PositionSnapping.Snap(51.0, 13.5, path);
+		(double Latitude, double Longitude)? after = PositionSnapping.Snap(51.0, 13.5, path);
 
 		Assert.NotNull(before);
 		Assert.Equal((51.0, 13.0), before!.Value);
@@ -286,11 +260,9 @@ public sealed class RideCompanionTests
 		[
 			(51.000, 13.000),
 			(51.010, 13.000),
-			(51.010, 13.020)
-		];
+			(51.010, 13.020)];
 
-		(double Latitude, double Longitude)? snapped =
-			PositionSnapping.Snap(51.007, 13.004, path);
+		(double Latitude, double Longitude)? snapped = PositionSnapping.Snap(51.007, 13.004, path);
 
 		Assert.NotNull(snapped);
 		Assert.Equal(51.007, snapped!.Value.Latitude, 6);

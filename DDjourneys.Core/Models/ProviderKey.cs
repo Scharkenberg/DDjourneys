@@ -10,9 +10,7 @@ public static class ProviderKey
 	private const string UnknownProvider = "-";
 
 	/// <summary>"vvo:33000028"; null when there is no stop id.</summary>
-	public static string? Compose(
-		string? providerId,
-		string? id)
+	public static string? Compose(string? providerId, string? id)
 	{
 		if (string.IsNullOrWhiteSpace(id))
 		{
@@ -20,24 +18,17 @@ public static class ProviderKey
 		}
 
 		string provider =
-			string.IsNullOrWhiteSpace(providerId)
-				? UnknownProvider
-				: providerId.Trim().ToLowerInvariant();
+			string.IsNullOrWhiteSpace(providerId) ? UnknownProvider : providerId.Trim().ToLowerInvariant();
 
 		return $"{provider}:{id.Trim()}";
 	}
 
 	/// <summary>True when both sides name the same stop of the same provider.</summary>
-	public static bool Same(
-		string? providerA,
-		string? idA,
-		string? providerB,
-		string? idB)
+	public static bool Same(string? providerA, string? idA, string? providerB, string? idB)
 	{
 		string? a = Compose(providerA, idA);
 		string? b = Compose(providerB, idB);
 
-		return a is not null
-			&& string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+		return a is not null && string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 	}
 }

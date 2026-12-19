@@ -71,18 +71,11 @@ public sealed partial class JourneyActions : ObservableObject
 	}
 
 	/// <summary>Pause or resume: shown while it is followed and running or paused.</summary>
-	public bool ShowPause =>
-		IsFollowed && (CanPause || IsPaused);
+	public bool ShowPause => IsFollowed && (CanPause || IsPaused);
 
-	public IconGlyph FollowGlyph =>
-		IsFollowed
-			? IconGlyph.BellFilled
-			: IconGlyph.Bell;
+	public IconGlyph FollowGlyph => IsFollowed ? IconGlyph.BellFilled : IconGlyph.Bell;
 
-	public IconGlyph PauseGlyph =>
-		IsPaused
-			? IconGlyph.Play
-			: IconGlyph.Pause;
+	public IconGlyph PauseGlyph => IsPaused ? IconGlyph.Play : IconGlyph.Pause;
 
 	public string PdfDescription
 	{
@@ -109,6 +102,5 @@ public sealed partial class JourneyActions : ObservableObject
 	} = string.Empty;
 
 	/// <summary>Tells the bindings that pause visibility changed after several flags moved.</summary>
-	public void Touch() =>
-		OnPropertyChanged(nameof(ShowPause));
+	public void Touch() => OnPropertyChanged(nameof(ShowPause));
 }

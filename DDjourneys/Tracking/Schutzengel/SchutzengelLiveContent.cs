@@ -75,9 +75,7 @@ internal static class SchutzengelLiveContent
 							CultureInfo.CurrentCulture,
 							risk.Missed ? strings.NotifMissedText : strings.NotifTightText,
 							risk.Station)
-						: string.IsNullOrWhiteSpace(notice)
-							? route
-							: notice;
+						: string.IsNullOrWhiteSpace(notice) ? route : notice;
 				shortText = "!";
 				position = snapshot.EpisodeStartPosition;
 				positionAt = now - TimeSpan.FromSeconds(Math.Max(0, snapshot.Position - snapshot.EpisodeStartPosition));

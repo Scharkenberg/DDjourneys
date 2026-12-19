@@ -165,8 +165,7 @@ public static class PointerLight
 					[
 						new GradientStop(glow.WithAlpha((float)state.Glow), 0f),
 						new GradientStop(glow.WithAlpha((float)(state.Glow * 0.35)), 0.5f),
-						new GradientStop(glow.WithAlpha(0f), 1f)
-					],
+						new GradientStop(glow.WithAlpha(0f), 1f)],
 					new Point(x, y),
 					Radius);
 

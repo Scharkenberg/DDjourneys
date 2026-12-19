@@ -22,8 +22,7 @@ public static class Wire
 		return result;
 	}
 
-	public static JsonArray Array(params JsonNode?[] items) =>
-		Array((IEnumerable<JsonNode?>)items);
+	public static JsonArray Array(params JsonNode?[] items) => Array((IEnumerable<JsonNode?>)items);
 
 	/// <summary>Removes the named members when they are null (an absent member, not a JSON null).</summary>
 	public static JsonObject WithoutNulls(this JsonObject node, params string[] names)

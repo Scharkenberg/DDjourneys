@@ -46,8 +46,7 @@ internal static class TitleFont
 		{
 			for (int i = 0; i < toolbar.ChildCount; i++)
 			{
-				if (toolbar.GetChildAt(i) is global::Android.Widget.TextView text
-					&& text.Typeface != face)
+				if (toolbar.GetChildAt(i) is global::Android.Widget.TextView text && text.Typeface != face)
 				{
 					text.Typeface = face;
 				}

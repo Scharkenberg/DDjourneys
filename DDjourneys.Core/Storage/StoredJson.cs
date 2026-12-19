@@ -8,11 +8,7 @@ namespace DDjourneys.Core.Storage;
 /// <param name="Dropped">Entries that could not be understood and were skipped.</param>
 /// <param name="Recognized">False when the text is neither a list nor a versioned list (corrupt or foreign).</param>
 /// <param name="Version">Schema version of the list (1 = the bare array of the first releases).</param>
-public sealed record StoredRead<T>(
-	IReadOnlyList<T> Items,
-	int Dropped,
-	bool Recognized,
-	int Version);
+public sealed record StoredRead<T>(IReadOnlyList<T> Items, int Dropped, bool Recognized, int Version);
 
 /// <summary>
 /// Small lists kept as JSON text. The text is a versioned envelope <c>{"v":2,"items":[...]}</c>; the bare array
@@ -143,10 +139,7 @@ public static class StoredJson
 				value.GetString(),
 				System.Globalization.NumberStyles.Float,
 				System.Globalization.CultureInfo.InvariantCulture,
-				out double parsed)
-			&& double.IsFinite(parsed)
-				? parsed
-				: null;
+				out double parsed) && double.IsFinite(parsed) ? parsed : null;
 	}
 
 	public static bool TryGet(JsonElement element, string name, out JsonElement value)

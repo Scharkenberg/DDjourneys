@@ -64,85 +64,57 @@ public sealed partial class JourneyViewModel :
 		Bookmark =
 			new RouteBookmark(
 				places,
-				() => _query is { } asked
-					? (asked.From, asked.To)
-					: null,
+				() => _query is { } asked ? (asked.From, asked.To) : null,
 				hideWhenUnavailable: true);
 
 		_journeys = journeys ?? throw new ArgumentNullException(nameof(journeys));
 
 		_providers = providers ?? throw new ArgumentNullException(nameof(providers));
 
-		ArgumentNullException.ThrowIfNull(
-			settings);
+		ArgumentNullException.ThrowIfNull(settings);
 
-		_settings =
-			settings;
+		_settings = settings;
 		_tracker = tracker ?? throw new ArgumentNullException(nameof(tracker));
 		_contract = contract ?? throw new ArgumentNullException(nameof(contract));
 
-		_localization =
-			LocalizationService.Current;
+		_localization = LocalizationService.Current;
 
-		ListenToLocalization(
-			_localization,
-			OnLocalizationChanged);
+		ListenToLocalization(_localization, OnLocalizationChanged);
 
 		Subscribe(
 			() => SimpleMode.Changed += OnSimpleModeChanged,
 			() => SimpleMode.Changed -= OnSimpleModeChanged);
 
-		ToggleStopsCommand =
-			new Command<LegRow>(
-				ToggleStops);
+		ToggleStopsCommand = new Command<LegRow>(ToggleStops);
 
-		ToggleFaresCommand =
-			new Command(
-				() => FaresExpanded = !FaresExpanded);
+		ToggleFaresCommand = new Command(() => FaresExpanded = !FaresExpanded);
 
-		ShowZonePlanCommand =
-			new AsyncCommand(ShowZonePlanAsync);
+		ShowZonePlanCommand = new AsyncCommand(ShowZonePlanAsync);
 
 		OpenFareCommand =
 			new AsyncCommand<FareRow>(
-				row => row.Link is { } link
-					? Launcher.Default.OpenAsync(link)
-					: Task.CompletedTask);
+				row => row.Link is { } link ? Launcher.Default.OpenAsync(link) : Task.CompletedTask);
 
 		// An on-demand leg (Anruf-Linien-Bus / alita): the booking link its data carries, or the page of
 		// the transport authority (OnDemandBooking). The app books nothing itself.
 		OpenBookingCommand =
 			new AsyncCommand<OnDemandRow>(
-				row => row?.Link is { } booking
-					? Launcher.Default.OpenAsync(booking)
-					: Task.CompletedTask);
+				row => row?.Link is { } booking ? Launcher.Default.OpenAsync(booking) : Task.CompletedTask);
 
-		ShareCommand =
-			new AsyncCommand(
-				ShareAsync);
+		ShareCommand = new AsyncCommand(ShareAsync);
 		OpenFollowedCommand = new AsyncCommand(OpenFollowedAsync, null, ShowTrackingError);
 		OpenExpertCommand = new AsyncCommand(OpenExpertAsync);
 		HandOffCommand = new AsyncCommand(HandOffAsync);
 
-		LegEarlierCommand =
-			new AsyncCommand<LegRow>(
-				row => ShowAlternativeAsync(row, previous: true));
+		LegEarlierCommand = new AsyncCommand<LegRow>(row => ShowAlternativeAsync(row, previous: true));
 
-		LegLaterCommand =
-			new AsyncCommand<LegRow>(
-				row => ShowAlternativeAsync(row, previous: false));
+		LegLaterCommand = new AsyncCommand<LegRow>(row => ShowAlternativeAsync(row, previous: false));
 
-		OpenDocumentCommand =
-			new AsyncCommand(
-				OpenDocumentAsync);
+		OpenDocumentCommand = new AsyncCommand(OpenDocumentAsync);
 
-		ShowLiveCommand =
-			new AsyncCommand<LegRow>(
-				ShowLiveAsync);
+		ShowLiveCommand = new AsyncCommand<LegRow>(ShowLiveAsync);
 
-		OpenMapCommand =
-			new AsyncCommand(
-				OpenMapAsync);
+		OpenMapCommand = new AsyncCommand(OpenMapAsync);
 
 		RefreshCommand = new AsyncCommand(RefreshAsync);
 
@@ -156,9 +128,7 @@ public sealed partial class JourneyViewModel :
 				NoticesCommand = new Command(() => ScrollToNotices?.Invoke())
 			};
 
-		Subscribe(
-			() => _contract.Changed += OnContractChanged,
-			() => _contract.Changed -= OnContractChanged);
+		Subscribe(() => _contract.Changed += OnContractChanged, () => _contract.Changed -= OnContractChanged);
 	}
 
 	/// <summary>
@@ -171,18 +141,14 @@ public sealed partial class JourneyViewModel :
 
 		private set
 		{
-			if (SetProperty(
-					ref field,
-					value))
+			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(
-					nameof(HasError));
+				OnPropertyChanged(nameof(HasError));
 			}
 		}
 	}
 
-	public bool HasError =>
-		LoadError is not null;
+	public bool HasError => LoadError is not null;
 
 	public Command<LegRow> ToggleStopsCommand { get; }
 
@@ -223,9 +189,7 @@ public sealed partial class JourneyViewModel :
 	/// otherwise by searching again (every provider), so the buttons are there for every journey with a ride.
 	/// </summary>
 	public bool HasLegAlternatives =>
-		_query is not null
-		&& _journey is { } journey
-		&& journey.Legs.Any(leg => leg.IsRide);
+		_query is not null && _journey is { } journey && journey.Legs.Any(leg => leg.IsRide);
 
 	/// <summary>The journey's actions as icons for its overview card.</summary>
 	public JourneyActions Actions { get; }
@@ -234,8 +198,7 @@ public sealed partial class JourneyViewModel :
 	public Action? ScrollToNotices { get; set; }
 
 	/// <summary>Following failed or is unavailable: the message stands alone (a followed journey shows it in its strip).</summary>
-	public bool ShowTrackingProblem =>
-		!IsFollowed && !string.IsNullOrWhiteSpace(TrackingStatus);
+	public bool ShowTrackingProblem => !IsFollowed && !string.IsNullOrWhiteSpace(TrackingStatus);
 
 	private void RefreshActions()
 	{
@@ -257,15 +220,9 @@ public sealed partial class JourneyViewModel :
 		Actions.Touch();
 	}
 
-	private Task ToggleFollowAsync() =>
-		IsFollowed
-			? StopFollowingAsync()
-			: FollowJourneyAsync();
+	private Task ToggleFollowAsync() => IsFollowed ? StopFollowingAsync() : FollowJourneyAsync();
 
-	private Task TogglePauseAsync() =>
-		IsPaused || CanPause
-			? SetPausedAsync(!IsPaused)
-			: Task.CompletedTask;
+	private Task TogglePauseAsync() => IsPaused || CanPause ? SetPausedAsync(!IsPaused) : Task.CompletedTask;
 
 	public bool HasDocument =>
 		_query is not null
@@ -287,13 +244,10 @@ public sealed partial class JourneyViewModel :
 		}
 	} = string.Empty;
 
-	public bool HasAlternativeStatus =>
-		AlternativeStatus.Length > 0;
+	public bool HasAlternativeStatus => AlternativeStatus.Length > 0;
 
 	/// <summary>True while another app waits for the user to choose a journey.</summary>
-	public bool IsHandOffAvailable =>
-		_contract.IsPicking
-		&& _journey is not null;
+	public bool IsHandOffAvailable => _contract.IsPicking && _journey is not null;
 
 	/// <summary>Why the hand-over failed; empty otherwise.</summary>
 	public string HandOffStatus
@@ -302,29 +256,22 @@ public sealed partial class JourneyViewModel :
 
 		private set
 		{
-			if (SetProperty(
-					ref field,
-					value))
+			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(
-					nameof(HasHandOffStatus));
+				OnPropertyChanged(nameof(HasHandOffStatus));
 			}
 		}
 	} = string.Empty;
 
-	public bool HasHandOffStatus =>
-		HandOffStatus.Length > 0;
+	public bool HasHandOffStatus => HandOffStatus.Length > 0;
 
-	private void OnContractChanged(
-		object? sender,
-		EventArgs e) =>
+	private void OnContractChanged(object? sender, EventArgs e) =>
 		MainThread.BeginInvokeOnMainThread(
 			() =>
 			{
 				if (!IsDisposed)
 				{
-					OnPropertyChanged(
-						nameof(IsHandOffAvailable));
+					OnPropertyChanged(nameof(IsHandOffAvailable));
 
 					RefreshActions();
 				}
@@ -339,20 +286,14 @@ public sealed partial class JourneyViewModel :
 
 		HandOffStatus = string.Empty;
 
-		HandOffResult result =
-			await _contract.HandOffAsync(_journey);
+		HandOffResult result = await _contract.HandOffAsync(_journey);
 
 		if (result != HandOffResult.Sent)
 		{
-			HandOffStatus =
-				_localization
-					.CurrentStrings
-					.Journey
-					.HandOffFailed;
+			HandOffStatus = _localization.CurrentStrings.Journey.HandOffFailed;
 		}
 
-		OnPropertyChanged(
-			nameof(IsHandOffAvailable));
+		OnPropertyChanged(nameof(IsHandOffAvailable));
 
 		RefreshActions();
 	}
@@ -363,8 +304,7 @@ public sealed partial class JourneyViewModel :
 	public IconGlyph ExpertGlyph => ExpertViewEnabled ? IconGlyph.Code : IconGlyph.None;
 
 	public bool IsTrackingAvailable =>
-		_tracker.IsAvailable
-		&& _providers.Supports(ProviderCapabilities.Tracking);
+		_tracker.IsAvailable && _providers.Supports(ProviderCapabilities.Tracking);
 
 	/// <summary>The watchlist entry of this journey, if the user follows it.</summary>
 	public bool IsFollowed => _followed is not null;
@@ -435,69 +375,49 @@ public sealed partial class JourneyViewModel :
 	public string FromName
 	{
 		get;
-		private set => SetProperty(
-			ref field,
-			value);
+		private set => SetProperty(ref field, value);
 	} = string.Empty;
 
 	public string? FromPlace
 	{
 		get;
-		private set => SetProperty(
-			ref field,
-			value);
+		private set => SetProperty(ref field, value);
 	}
 
 	public string ToName
 	{
 		get;
-		private set => SetProperty(
-			ref field,
-			value);
+		private set => SetProperty(ref field, value);
 	} = string.Empty;
 
 	public string? ToPlace
 	{
 		get;
-		private set => SetProperty(
-			ref field,
-			value);
+		private set => SetProperty(ref field, value);
 	}
 
-	public ObservableCollection<TimelineRow> Rows { get; } =
-		[];
+	public ObservableCollection<TimelineRow> Rows { get; } = [];
 
 	public JourneyCardModel? Summary
 	{
 		get;
 
-		private set =>
-			SetProperty(
-				ref field,
-				value);
+		private set => SetProperty(ref field, value);
 	}
 
 	public string RouteText
 	{
 		get;
 
-		private set =>
-			SetProperty(
-				ref field,
-				value);
-	} =
-		string.Empty;
+		private set => SetProperty(ref field, value);
+	} = string.Empty;
 
 	public string DayText
 	{
 		get;
 
-		private set =>
-			SetProperty(
-				ref field,
-				value);
-	} =
-		string.Empty;
+		private set => SetProperty(ref field, value);
+	} = string.Empty;
 
 	/// <summary>The journey's own notices as ONE card that folds as a whole (the timeline's rule), or null.</summary>
 	public NoticeRow? JourneyNotice
@@ -506,18 +426,14 @@ public sealed partial class JourneyViewModel :
 
 		private set
 		{
-			if (SetProperty(
-					ref field,
-					value))
+			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(
-					nameof(HasNotices));
+				OnPropertyChanged(nameof(HasNotices));
 			}
 		}
 	}
 
-	public bool HasNotices =>
-		JourneyNotice is not null;
+	public bool HasNotices => JourneyNotice is not null;
 
 	/// <summary>Tickets and prices the provider quotes (empty when it quotes none).</summary>
 	public IReadOnlyList<FareRow> Fares
@@ -526,28 +442,19 @@ public sealed partial class JourneyViewModel :
 
 		private set
 		{
-			if (SetProperty(
-					ref field,
-					value))
+			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(
-					nameof(HasFares));
+				OnPropertyChanged(nameof(HasFares));
 
-				OnPropertyChanged(
-					nameof(ShownFares));
+				OnPropertyChanged(nameof(ShownFares));
 			}
 		}
-	} =
-		[];
+	} = [];
 
 	/// <summary>The rows the folded section binds: none while it is collapsed (a bound list builds every row, visible or not).</summary>
-	public IReadOnlyList<FareRow> ShownFares =>
-		FaresExpanded
-			? Fares
-			: (List<FareRow>)[];
+	public IReadOnlyList<FareRow> ShownFares => FaresExpanded ? Fares : (List<FareRow>)[];
 
-	public bool HasFares =>
-		Fares.Count > 0;
+	public bool HasFares => Fares.Count > 0;
 
 	/// <summary>The section starts collapsed: the preferred ticket is in its header, the rest on demand.</summary>
 	public bool FaresExpanded
@@ -556,26 +463,18 @@ public sealed partial class JourneyViewModel :
 
 		private set
 		{
-			if (SetProperty(
-					ref field,
-					value))
+			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(
-					nameof(FaresChevronRotation));
+				OnPropertyChanged(nameof(FaresChevronRotation));
 
-				OnPropertyChanged(
-					nameof(ShownFares));
+				OnPropertyChanged(nameof(ShownFares));
 
-				OnPropertyChanged(
-					nameof(FaresToggleDescription));
+				OnPropertyChanged(nameof(FaresToggleDescription));
 			}
 		}
 	}
 
-	public double FaresChevronRotation =>
-		FaresExpanded
-			? 180
-			: 0;
+	public double FaresChevronRotation => FaresExpanded ? 180 : 0;
 
 	public string FaresToggleDescription =>
 		FaresExpanded
@@ -587,24 +486,16 @@ public sealed partial class JourneyViewModel :
 	{
 		get;
 
-		private set =>
-			SetProperty(
-				ref field,
-				value);
-	} =
-		string.Empty;
+		private set => SetProperty(ref field, value);
+	} = string.Empty;
 
 	/// <summary>Its price, shown in the section header.</summary>
 	public string FaresSummaryPrice
 	{
 		get;
 
-		private set =>
-			SetProperty(
-				ref field,
-				value);
-	} =
-		string.Empty;
+		private set => SetProperty(ref field, value);
+	} = string.Empty;
 
 	/// <summary>"Zones: Dresden, Radebeul": the zones are the same for every ticket, so they are said once.</summary>
 	public string? FaresZonesText
@@ -613,18 +504,14 @@ public sealed partial class JourneyViewModel :
 
 		private set
 		{
-			if (SetProperty(
-					ref field,
-					value))
+			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(
-					nameof(HasFaresZones));
+				OnPropertyChanged(nameof(HasFaresZones));
 			}
 		}
 	}
 
-	public bool HasFaresZones =>
-		!string.IsNullOrWhiteSpace(FaresZonesText);
+	public bool HasFaresZones => !string.IsNullOrWhiteSpace(FaresZonesText);
 
 	/// <summary>The conditions the provider prints with its tickets, each once.</summary>
 	public string? FaresNotesText
@@ -633,18 +520,14 @@ public sealed partial class JourneyViewModel :
 
 		private set
 		{
-			if (SetProperty(
-					ref field,
-					value))
+			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(
-					nameof(HasFaresNotes));
+				OnPropertyChanged(nameof(HasFaresNotes));
 			}
 		}
 	}
 
-	public bool HasFaresNotes =>
-		!string.IsNullOrWhiteSpace(FaresNotesText);
+	public bool HasFaresNotes => !string.IsNullOrWhiteSpace(FaresNotesText);
 
 	/// <summary>The zones-and-prices line of the ticket advice card (null when there is nothing to compare).</summary>
 	public string? TicketAdviceComparison
@@ -653,21 +536,16 @@ public sealed partial class JourneyViewModel :
 
 		private set
 		{
-			if (SetProperty(
-					ref field,
-					value))
+			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(
-						nameof(HasTicketAdviceComparison));
+				OnPropertyChanged(nameof(HasTicketAdviceComparison));
 
-				OnPropertyChanged(
-						nameof(HasTicketAdvice));
+				OnPropertyChanged(nameof(HasTicketAdvice));
 			}
 		}
 	}
 
-	public bool HasTicketAdviceComparison =>
-		!string.IsNullOrWhiteSpace(TicketAdviceComparison);
+	public bool HasTicketAdviceComparison => !string.IsNullOrWhiteSpace(TicketAdviceComparison);
 
 	/// <summary>What a Deutschlandticket of the passenger means for this journey ("covers it" / "does not cover its long-distance legs").</summary>
 	public string? TicketAdviceCoverage
@@ -676,21 +554,16 @@ public sealed partial class JourneyViewModel :
 
 		private set
 		{
-			if (SetProperty(
-					ref field,
-					value))
+			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(
-						nameof(HasTicketAdviceCoverage));
+				OnPropertyChanged(nameof(HasTicketAdviceCoverage));
 
-				OnPropertyChanged(
-						nameof(HasTicketAdvice));
+				OnPropertyChanged(nameof(HasTicketAdvice));
 			}
 		}
 	}
 
-	public bool HasTicketAdviceCoverage =>
-		!string.IsNullOrWhiteSpace(TicketAdviceCoverage);
+	public bool HasTicketAdviceCoverage => !string.IsNullOrWhiteSpace(TicketAdviceCoverage);
 
 	/// <summary>When a Deutschlandticket at its public price has paid for itself on this route.</summary>
 	public string? TicketAdviceAmortization
@@ -699,21 +572,16 @@ public sealed partial class JourneyViewModel :
 
 		private set
 		{
-			if (SetProperty(
-					ref field,
-					value))
+			if (SetProperty(ref field, value))
 			{
-				OnPropertyChanged(
-						nameof(HasTicketAdviceAmortization));
+				OnPropertyChanged(nameof(HasTicketAdviceAmortization));
 
-				OnPropertyChanged(
-						nameof(HasTicketAdvice));
+				OnPropertyChanged(nameof(HasTicketAdvice));
 			}
 		}
 	}
 
-	public bool HasTicketAdviceAmortization =>
-		!string.IsNullOrWhiteSpace(TicketAdviceAmortization);
+	public bool HasTicketAdviceAmortization => !string.IsNullOrWhiteSpace(TicketAdviceAmortization);
 
 	/// <summary>The ticket advice card; simple mode leaves the ticket arithmetic out (the fares card stays).</summary>
 	public bool HasTicketAdvice =>
@@ -753,16 +621,11 @@ public sealed partial class JourneyViewModel :
 			});
 	}
 
-	public void ApplyQueryAttributes(
-		IDictionary<string, object> query)
+	public void ApplyQueryAttributes(IDictionary<string, object> query)
 	{
-		if (query.TryGetValue(
-				Routes.JourneyData,
-				out object? value)
-			&& value is Journey journey)
+		if (query.TryGetValue(Routes.JourneyData, out object? value) && value is Journey journey)
 		{
-			if (query.TryGetValue(Routes.Query, out object? asked)
-				&& asked is JourneyQuery journeyQuery)
+			if (query.TryGetValue(Routes.Query, out object? asked) && asked is JourneyQuery journeyQuery)
 			{
 				_query = journeyQuery;
 				Bookmark.Refresh();
@@ -774,13 +637,9 @@ public sealed partial class JourneyViewModel :
 		}
 	}
 
-	private async Task ShowAlternativeAsync(
-		LegRow row,
-		bool previous)
+	private async Task ShowAlternativeAsync(LegRow row, bool previous)
 	{
-		if (row?.Source is not { } leg
-			|| _journey is not { } journey
-			|| _query is not { } query)
+		if (row?.Source is not { } leg || _journey is not { } journey || _query is not { } query)
 		{
 			return;
 		}
@@ -809,20 +668,14 @@ public sealed partial class JourneyViewModel :
 		var cts = new CancellationTokenSource();
 		_alternative = cts;
 
-		JourneyStrings strings =
-			_localization.CurrentStrings.Journey;
+		JourneyStrings strings = _localization.CurrentStrings.Journey;
 
 		AlternativeStatus = strings.LegSearching;
 
 		try
 		{
 			JourneyResult result =
-				await _journeys.GetLegAlternativeAsync(
-					query,
-					journey,
-					index,
-					previous,
-					cts.Token);
+				await _journeys.GetLegAlternativeAsync(query, journey, index, previous, cts.Token);
 
 			if (cts.IsCancellationRequested || IsDisposed)
 			{
@@ -837,8 +690,7 @@ public sealed partial class JourneyViewModel :
 			// The one journey that was asked for; a journey that is the same as the one on screen is no answer.
 			Journey? next = result.Journeys.Count > 0 ? result.Journeys[0] : null;
 
-			if (next is null
-				|| ReferenceEquals(next, journey))
+			if (next is null || ReferenceEquals(next, journey))
 			{
 				AlternativeStatus = strings.LegNone;
 
@@ -871,8 +723,7 @@ public sealed partial class JourneyViewModel :
 		}
 	}
 
-	private async Task ShowLiveAsync(
-		LegRow row)
+	private async Task ShowLiveAsync(LegRow row)
 	{
 		if (!row.CanShowLive)
 		{
@@ -901,11 +752,7 @@ public sealed partial class JourneyViewModel :
 
 				try
 				{
-					target =
-						await _runs.ResolveAsync(
-							leg,
-							row.LineNumber,
-							_settings.TimeoutSeconds);
+					target = await _runs.ResolveAsync(leg, row.LineNumber, _settings.TimeoutSeconds);
 				}
 				catch (Exception ex) when (ex is not OperationCanceledException)
 				{
@@ -944,10 +791,7 @@ public sealed partial class JourneyViewModel :
 			}
 
 			// Beside this page as a pane in a wide window (see Panes).
-			await Panes.GoToAsync(
-				Routes.Vehicles,
-				parameters,
-				this);
+			await Panes.GoToAsync(Routes.Vehicles, parameters, this);
 		}
 		catch (Exception ex)
 		{
@@ -957,8 +801,7 @@ public sealed partial class JourneyViewModel :
 
 	private async Task RefreshAsync()
 	{
-		if (_journey is not { } current
-			|| _query is not { } query)
+		if (_journey is not { } current || _query is not { } query)
 		{
 			return;
 		}
@@ -1035,10 +878,7 @@ public sealed partial class JourneyViewModel :
 		{
 			ExtrasStrings strings = _localization.CurrentStrings.Extras;
 
-			if (!await MapScenes.OpenAsync(
-					MapScenes.FromJourney(journey),
-					strings.MapJourneyTitle,
-					this))
+			if (!await MapScenes.OpenAsync(MapScenes.FromJourney(journey), strings.MapJourneyTitle, this))
 			{
 				AlternativeStatus = strings.MapNoData;
 			}
@@ -1053,8 +893,7 @@ public sealed partial class JourneyViewModel :
 
 	private async Task OpenDocumentAsync()
 	{
-		if (_query is not { } query
-			|| _journey is not { } journey)
+		if (_query is not { } query || _journey is not { } journey)
 		{
 			return;
 		}
@@ -1063,8 +902,7 @@ public sealed partial class JourneyViewModel :
 		{
 			// The address itself is refused when opened in a browser (HTTP 403); the app fetches the PDF
 			// and hands the file to the system viewer.
-			JourneyDocument? document =
-				await _journeys.GetJourneyDocumentAsync(query, journey);
+			JourneyDocument? document = await _journeys.GetJourneyDocumentAsync(query, journey);
 
 			if (document is null)
 			{
@@ -1073,17 +911,12 @@ public sealed partial class JourneyViewModel :
 				return;
 			}
 
-			string path =
-				System.IO.Path.Combine(
-					FileSystem.CacheDirectory,
-					document.FileName);
+			string path = System.IO.Path.Combine(FileSystem.CacheDirectory, document.FileName);
 
 			await File.WriteAllBytesAsync(path, document.Content);
 
 			await Launcher.Default.OpenAsync(
-				new OpenFileRequest(
-					document.FileName,
-					new ReadOnlyFile(path, "application/pdf")));
+				new OpenFileRequest(document.FileName, new ReadOnlyFile(path, "application/pdf")));
 		}
 		catch (Exception ex)
 		{
@@ -1112,53 +945,40 @@ public sealed partial class JourneyViewModel :
 	{
 		OnPropertyChanged(nameof(ExpertGlyph));
 
-		if (_journey is not null
-			&& _builtOptions != CurrentOptions())
+		if (_journey is not null && _builtOptions != CurrentOptions())
 		{
 			RefreshLocalizedDisplay();
 		}
 	}
 
-	private void Load(
-		Journey journey)
+	private void Load(Journey journey)
 	{
-		if (ReferenceEquals(
-				_journey,
-				journey))
+		if (ReferenceEquals(_journey, journey))
 		{
 			return;
 		}
 
 		try
 		{
-			_journey =
-				journey;
+			_journey = journey;
 			UpdateFollowState();
 
-			OnPropertyChanged(
-				nameof(IsHandOffAvailable));
+			OnPropertyChanged(nameof(IsHandOffAvailable));
 
 			OnPropertyChanged(nameof(HasLegAlternatives));
 			OnPropertyChanged(nameof(HasDocument));
 
 			RefreshActions();
 
-			LoadError =
-				null;
+			LoadError = null;
 
-			BuildLocalizedDisplay(
-				journey);
+			BuildLocalizedDisplay(journey);
 		}
 		catch (Exception ex)
 		{
-			DiagnosticLog.Write(
-				$"Journey display failed:\n{ex}");
+			DiagnosticLog.Write($"Journey display failed:\n{ex}");
 
-			LoadError =
-				_localization
-					.CurrentStrings
-					.Journey
-					.CouldNotBeDisplayed;
+			LoadError = _localization.CurrentStrings.Journey.CouldNotBeDisplayed;
 		}
 	}
 
@@ -1168,12 +988,10 @@ public sealed partial class JourneyViewModel :
 		OnPropertyChanged(nameof(HasTicketAdvice));
 	}
 
-	private void BuildLocalizedDisplay(
-		Journey journey)
+	private void BuildLocalizedDisplay(Journey journey)
 	{
 		Summary =
-			new JourneyCardModel(
-				journey)
+			new JourneyCardModel(journey)
 			{
 				Passenger = _settings.Passenger,
 				// The page header already names start and destination: the card does not repeat them.
@@ -1182,92 +1000,57 @@ public sealed partial class JourneyViewModel :
 				Actions = Actions
 			};
 
-		Station start =
-			journey.Origin ?? journey.From;
+		Station start = journey.Origin ?? journey.From;
 
-		Station end =
-			journey.Destination ?? journey.To;
+		Station end = journey.Destination ?? journey.To;
 
-		RouteText =
-			$"{StopLabel.Compose(start)} " +
-			$"\u2192 {StopLabel.Compose(end)}";
+		RouteText = $"{StopLabel.Compose(start)} " + $"\u2192 {StopLabel.Compose(end)}";
 
-		FromName =
-			start.Name;
+		FromName = start.Name;
 
-		FromPlace =
-			StopLabel.PlaceFor(
-				start.Name,
-				start.Place);
+		FromPlace = StopLabel.PlaceFor(start.Name, start.Place);
 
-		ToName =
-			end.Name;
+		ToName = end.Name;
 
-		ToPlace =
-			StopLabel.PlaceFor(
-				end.Name,
-				end.Place);
+		ToPlace = StopLabel.PlaceFor(end.Name, end.Place);
 
 		DayText =
 			journey.Departure is { } departure
-				? Format.ToWall(departure)
-					.ToString(
-						"dddd, d MMMM",
-						CultureInfo.CurrentCulture)
+				? Format.ToWall(departure).ToString("dddd, d MMMM", CultureInfo.CurrentCulture)
 				: string.Empty;
 
 		// Journey-level notices that a leg or transfer already
 		// carries would otherwise show twice.
 		var nested =
-			journey.Legs
-				.SelectMany(
-					l => l.Notices)
-				.Concat(
-					journey.Transfers
-						.SelectMany(
-							t => t.Notices))
-				.ToHashSet();
+			journey.Legs.SelectMany(l => l.Notices)
+				.Concat(journey.Transfers.SelectMany(t => t.Notices)).ToHashSet();
 
 		var options = CurrentOptions();
 
 		_builtOptions = options;
 
-		BuildFares(
-			journey);
+		BuildFares(journey);
 
 		_ = BorrowFaresAsync(journey);
 
 		List<string> notices =
-			[.. journey.Notices
-				.Where(
-					n =>
-						!string.IsNullOrWhiteSpace(n)
-						&& !nested.Contains(n))
-				.Distinct()
-				.Select(
-					n =>
-						WordNotice(
-							n,
-							options.Technical))];
+			[.. journey.Notices.Where(n => !string.IsNullOrWhiteSpace(n) && !nested.Contains(n)).Distinct()
+				.Select(n => WordNotice(n, options.Technical))];
 
 		JourneyNotice =
-			notices.Count == 0
-				? null
-				: new NoticeRow
-				{
-					Text = notices[0],
-					Texts = notices.Count > 1 ? notices : null,
-					Description = string.Join(" ", notices),
-					Expanded = options.ExpandNotices,
-					Technical = options.Technical
-				};
+			notices.Count == 0 ? null : new NoticeRow
+			{
+				Text = notices[0],
+				Texts = notices.Count > 1 ? notices : null,
+				Description = string.Join(" ", notices),
+				Expanded = options.ExpandNotices,
+				Technical = options.Technical
+			};
 
 		Rows.Clear();
 
 		foreach (TimelineRow row in
-			TimelineRowFactory.Build(
-				journey,
-				options))
+			TimelineRowFactory.Build(journey, options))
 		{
 			if (row is LegRow leg)
 			{
@@ -1282,25 +1065,20 @@ public sealed partial class JourneyViewModel :
 			Rows.Add(row);
 		}
 
-		LoadError =
-			null;
+		LoadError = null;
 	}
 
 	/// <summary>
 	/// One notice the app added itself while planning, in the user's language. The core library carries only
 	/// a stable marker (it has no strings); the technical view shows the marker as it is.
 	/// </summary>
-	private static string WordNotice(
-		string notice,
-		bool technical) =>
+	private static string WordNotice(string notice, bool technical) =>
 		!technical
 		&& string.Equals(notice, BikeFeeder.UnavailableNotice, StringComparison.Ordinal)
 			? LocalizationService.Current.CurrentStrings.Journey.BikeFeederHint
 		: notice;
 
-	private void OnLocalizationChanged(
-		object? sender,
-		System.ComponentModel.PropertyChangedEventArgs e)
+	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
 	{
 		MainThread.BeginInvokeOnMainThread(
 			() =>
@@ -1321,39 +1099,26 @@ public sealed partial class JourneyViewModel :
 
 		try
 		{
-			BuildLocalizedDisplay(
-				_journey);
+			BuildLocalizedDisplay(_journey);
 		}
 		catch (Exception ex)
 		{
-			DiagnosticLog.Write(
-				$"Localized journey refresh failed:\n{ex}");
+			DiagnosticLog.Write($"Localized journey refresh failed:\n{ex}");
 
-			LoadError =
-				_localization
-					.CurrentStrings
-					.Journey
-					.CouldNotBeDisplayed;
+			LoadError = _localization.CurrentStrings.Journey.CouldNotBeDisplayed;
 		}
 	}
 
 	/// <summary>
 	/// Inserts or removes a leg's intermediate stops directly below its row.
 	/// </summary>
-	private void ToggleStops(
-		LegRow? leg)
+	private void ToggleStops(LegRow? leg)
 	{
 		try
 		{
-			int at =
-				leg is null
-					? -1
-					: Rows.IndexOf(
-						leg);
+			int at = leg is null ? -1 : Rows.IndexOf(leg);
 
-			if (leg is null
-				|| at < 0
-				|| !leg.HasIntermediates)
+			if (leg is null || at < 0 || !leg.HasIntermediates)
 			{
 				return;
 			}
@@ -1364,38 +1129,27 @@ public sealed partial class JourneyViewModel :
 				// never a neighbour.
 				for (
 					int i = 0;
-					i < leg.Intermediates.Count
-					&& at + 1 < Rows.Count
-					&& Rows[at + 1] is IntermediateRow;
+					i < leg.Intermediates.Count && at + 1 < Rows.Count && Rows[at + 1] is IntermediateRow;
 					i++)
 				{
-					Rows.RemoveAt(
-						at + 1);
+					Rows.RemoveAt(at + 1);
 				}
 			}
 			else
 			{
-				for (
-					int i = 0;
-					i < leg.Intermediates.Count;
-					i++)
+				for (int i = 0; i < leg.Intermediates.Count; i++)
 				{
-					leg.Intermediates[i].Index =
-						i;
+					leg.Intermediates[i].Index = i;
 
-					Rows.Insert(
-						at + 1 + i,
-						leg.Intermediates[i]);
+					Rows.Insert(at + 1 + i, leg.Intermediates[i]);
 				}
 			}
 
-			leg.IsExpanded =
-				!leg.IsExpanded;
+			leg.IsExpanded = !leg.IsExpanded;
 		}
 		catch (Exception ex)
 		{
-			DiagnosticLog.Write(
-				$"Toggle stops failed:\n{ex}");
+			DiagnosticLog.Write($"Toggle stops failed:\n{ex}");
 		}
 	}
 
@@ -1469,8 +1223,7 @@ public sealed partial class JourneyViewModel :
 		}
 		catch (Exception ex)
 		{
-			DiagnosticLog.Write(
-				$"Share failed:\n{ex}");
+			DiagnosticLog.Write($"Share failed:\n{ex}");
 		}
 	}
 }

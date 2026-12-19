@@ -56,14 +56,10 @@ public sealed class LocalizationCompletenessTests
 		};
 
 	private static PropertyInfo[] Groups(IUiStrings strings) =>
-		strings.GetType()
-			.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-			.Where(p => p.PropertyType.IsClass && p.CanRead)
-			.ToArray();
+		strings.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)
+			.Where(p => p.PropertyType.IsClass && p.CanRead).ToArray();
 
 	private static PropertyInfo[] Keys(PropertyInfo group) =>
-		group.PropertyType
-			.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-			.Where(p => p.PropertyType == typeof(string) && p.CanRead)
-			.ToArray();
+		group.PropertyType.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+			.Where(p => p.PropertyType == typeof(string) && p.CanRead).ToArray();
 }

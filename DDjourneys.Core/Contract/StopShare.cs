@@ -11,10 +11,7 @@ namespace DDjourneys.Core.Contract;
 /// <param name="Name">The display label: "Postplatz, Dresden" (<see cref="StopLabel.Compose"/>).</param>
 /// <param name="AppLink">The board link of the stop, as <see cref="ContractLinks.Departures"/> builds it.</param>
 /// <param name="GeoLink">A <c>geo:lat,lon?q=name</c> link (the interchange form of docs/EXTERNAL_CONTRACT.md §8), or null when the stop has no coordinates.</param>
-public sealed record StopSharePayload(
-	string Name,
-	Uri AppLink,
-	string? GeoLink)
+public sealed record StopSharePayload(string Name, Uri AppLink, string? GeoLink)
 {
 	/// <summary>True when the stop has coordinates: the QR code can be drawn.</summary>
 	public bool HasGeoLink => GeoLink is not null;
@@ -77,6 +74,5 @@ public static class StopShare
 			: $"geo:{position}?q={Uri.EscapeDataString(name)}";
 	}
 
-	private static string? OrNull(string value) =>
-		string.IsNullOrWhiteSpace(value) ? null : value;
+	private static string? OrNull(string value) => string.IsNullOrWhiteSpace(value) ? null : value;
 }

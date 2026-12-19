@@ -82,11 +82,9 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 	public Command<string> SelectMapEngineCommand { get; }
 
-	public bool MapEngineIsCarto =>
-		_settings.MapEngine == MapEngine.Carto;
+	public bool MapEngineIsCarto => _settings.MapEngine == MapEngine.Carto;
 
-	public bool MapEngineIsLeaflet =>
-		_settings.MapEngine == MapEngine.Leaflet;
+	public bool MapEngineIsLeaflet => _settings.MapEngine == MapEngine.Leaflet;
 
 	private void SelectMapEngine(string? id)
 	{
@@ -105,9 +103,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		{
 			SettingsStrings strings = _localization.CurrentStrings.Settings;
 
-			return !MapAvailability.HasKey
-				? strings.MapKeyStatusMissing
-				: MapAvailability.IsRejected
+			return !MapAvailability.HasKey ? strings.MapKeyStatusMissing : MapAvailability.IsRejected
 					? strings.MapKeyStatusInvalid
 					: strings.MapKeyStatusSet;
 		}
@@ -176,8 +172,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		}
 	}
 
-	public bool HasCityTilesProgress =>
-		CityTilesDownloading && CityTilesProgress is > 0 and < 1;
+	public bool HasCityTilesProgress => CityTilesDownloading && CityTilesProgress is > 0 and < 1;
 
 	public string CityTilesStatus
 	{
@@ -191,8 +186,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		}
 	} = string.Empty;
 
-	public bool HasCityTilesStatus =>
-		CityTilesStatus.Length > 0;
+	public bool HasCityTilesStatus => CityTilesStatus.Length > 0;
 
 	/// <summary>What the offline section says about the downloaded city map (“nothing yet” is honest too).</summary>
 	public string CityTilesSizeText
@@ -355,8 +349,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	}
 
 	/// <summary>Whether the selected provider names route changes (the disruptions entry of the More tab, B4).</summary>
-	public bool ShowDisruptions =>
-		_providers.Supports(ProviderCapabilities.Disruptions);
+	public bool ShowDisruptions => _providers.Supports(ProviderCapabilities.Disruptions);
 
 	/// <summary>
 	/// The count on the disruptions entry of the More tab: "2 of your lines are affected by disruptions.", or
@@ -369,9 +362,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		{
 			WatchedLineStrings strings = _localization.CurrentStrings.WatchedLines;
 
-			int affected = WatchedLineStatus
-					.BannerLines(_providers.SelectedId)
-					.Count;
+			int affected = WatchedLineStatus.BannerLines(_providers.SelectedId).Count;
 
 			return affected > 0
 					? string.Format(CultureInfo.CurrentCulture, strings.BannerAffected, affected)
@@ -381,16 +372,13 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 	public AsyncCommand OpenDisruptionsCommand { get; }
 
-	public void RefreshDisruptions() =>
-			OnPropertyChanged(nameof(DisruptionsSummary));
+	public void RefreshDisruptions() => OnPropertyChanged(nameof(DisruptionsSummary));
 
 	// ----- Localization -----
 
-	public IReadOnlyList<LocalizationPack> AvailableLanguages =>
-		_localization.AvailableLanguages;
+	public IReadOnlyList<LocalizationPack> AvailableLanguages => _localization.AvailableLanguages;
 
-	public string LanguageCode =>
-		_localization.LanguageCode;
+	public string LanguageCode => _localization.LanguageCode;
 
 	// ----- Appearance -----
 
@@ -677,9 +665,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 				? $" ({new FileInfo(file).Length / 1024.0:0.#} KB)"
 				: string.Empty;
 
-		return DiagnosticLog.LastError is { } error
-			? $"{path}{size}\n{error}"
-			: $"{path}{size}";
+		return DiagnosticLog.LastError is { } error ? $"{path}{size}\n{error}" : $"{path}{size}";
 	}
 
 	/// <summary>Called when the page appears: the file may have grown or appeared since.</summary>
@@ -728,9 +714,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	}
 
 	public string SearchDelayText =>
-		string.Format(
-			_localization.CurrentStrings.Settings.SearchDelayDescription,
-			_settings.SearchDelayMs);
+		string.Format(_localization.CurrentStrings.Settings.SearchDelayDescription, _settings.SearchDelayMs);
 
 	public double MinQueryLength
 	{
@@ -762,11 +746,9 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 	public const double MaxSearchDelay = AppSettings.MaxSearchDelayMs;
 
-	private static Task OpenAboutAsync() =>
-		Shell.Current.GoToAsync(Routes.About);
+	private static Task OpenAboutAsync() => Shell.Current.GoToAsync(Routes.About);
 
-	private static Task OpenWidgetsAsync() =>
-		Shell.Current.GoToAsync(Routes.WidgetSetup);
+	private static Task OpenWidgetsAsync() => Shell.Current.GoToAsync(Routes.WidgetSetup);
 
 	private async Task CopyInterfacesAsync()
 	{
@@ -775,14 +757,11 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		await Toast.Make(_localization.CurrentStrings.Settings.InterfacesCopied).Show();
 	}
 
-	private static Task OpenProvidersAsync() =>
-		Shell.Current.GoToAsync(Routes.Providers);
+	private static Task OpenProvidersAsync() => Shell.Current.GoToAsync(Routes.Providers);
 
-	private static Task OpenRoutingAsync() =>
-		Shell.Current.GoToAsync(Routes.Routing);
+	private static Task OpenRoutingAsync() => Shell.Current.GoToAsync(Routes.Routing);
 
-	private static Task OpenStartAsync() =>
-		Shell.Current.GoToAsync(Routes.StartSettings);
+	private static Task OpenStartAsync() => Shell.Current.GoToAsync(Routes.StartSettings);
 
 	public string Version
 	{
@@ -837,14 +816,11 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		}
 		catch (Exception ex)
 		{
-			DiagnosticLog.Write(
-				$"Language change failed: {ex}");
+			DiagnosticLog.Write($"Language change failed: {ex}");
 		}
 	}
 
-	private void OnLocalizationChanged(
-		object? sender,
-		System.ComponentModel.PropertyChangedEventArgs e)
+	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
 	{
 		MainThread.BeginInvokeOnMainThread(
 			() =>

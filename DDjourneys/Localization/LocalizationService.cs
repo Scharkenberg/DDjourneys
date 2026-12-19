@@ -6,13 +6,11 @@ namespace DDjourneys.Localization;
 
 public sealed partial class LocalizationService : INotifyPropertyChanged
 {
-	private static readonly Lazy<LocalizationService> _instance =
-		new(() => new LocalizationService());
+	private static readonly Lazy<LocalizationService> _instance = new(() => new LocalizationService());
 
 	public static LocalizationService Current => _instance.Value;
 
-	private readonly Dictionary<string, LocalizationPack> _packs =
-		new(StringComparer.OrdinalIgnoreCase);
+	private readonly Dictionary<string, LocalizationPack> _packs = new(StringComparer.OrdinalIgnoreCase);
 	private readonly WeakEventManager _weakEventManager = new();
 
 	private LocalizationPack? _current;
@@ -28,10 +26,7 @@ public sealed partial class LocalizationService : INotifyPropertyChanged
 	}
 
 	public LocalizationPack[] AvailableLanguages =>
-		[.. _packs.Values
-			.OrderBy(
-				pack => pack.DisplayName,
-				StringComparer.CurrentCultureIgnoreCase)];
+		[.. _packs.Values.OrderBy(pack => pack.DisplayName, StringComparer.CurrentCultureIgnoreCase)];
 
 	public string LanguageCode
 	{
@@ -49,11 +44,9 @@ public sealed partial class LocalizationService : INotifyPropertyChanged
 	} = string.Empty;
 
 	public LocalizationPack CurrentLanguagePack =>
-		_current ?? throw new InvalidOperationException(
-			"No UI language has been selected.");
+		_current ?? throw new InvalidOperationException("No UI language has been selected.");
 
-	public IUiStrings CurrentStrings =>
-		CurrentLanguagePack.Strings;
+	public IUiStrings CurrentStrings => CurrentLanguagePack.Strings;
 
 	public void Register(LocalizationPack pack)
 	{
@@ -68,11 +61,7 @@ public sealed partial class LocalizationService : INotifyPropertyChanged
 
 		if (_current is not null)
 		{
-			pack.IsSelected =
-				string.Equals(
-					pack.Code,
-					_current.Code,
-					StringComparison.OrdinalIgnoreCase);
+			pack.IsSelected = string.Equals(pack.Code, _current.Code, StringComparison.OrdinalIgnoreCase);
 		}
 
 		OnPropertyChanged(nameof(AvailableLanguages));
@@ -145,9 +134,7 @@ public sealed partial class LocalizationService : INotifyPropertyChanged
 			return exact;
 		}
 
-		string neutral =
-			CultureInfo.GetCultureInfo(normalized)
-				.TwoLetterISOLanguageName;
+		string neutral = CultureInfo.GetCultureInfo(normalized).TwoLetterISOLanguageName;
 
 		LocalizationPack? neutralPack = _packs.Values.FirstOrDefault(
 			pack => string.Equals(
@@ -171,15 +158,12 @@ public sealed partial class LocalizationService : INotifyPropertyChanged
 			return _packs.Values.First();
 		}
 
-		throw new InvalidOperationException(
-			"No UI languages have been registered.");
+		throw new InvalidOperationException("No UI languages have been registered.");
 	}
 
-	private static string Normalize(string languageCode) =>
-		CultureInfo.GetCultureInfo(languageCode).Name;
+	private static string Normalize(string languageCode) => CultureInfo.GetCultureInfo(languageCode).Name;
 
-	private void OnPropertyChanged(
-		[CallerMemberName] string? propertyName = null)
+	private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
 	{
 		_weakEventManager.HandleEvent(
 			this,

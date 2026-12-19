@@ -20,11 +20,9 @@ public partial class JourneyPage : PanePage
 		vm.ScrollToNotices = () => _ = PageScroll.ScrollToAsync(NoticesBlock, ScrollToPosition.Start, true);
 
 		vm.ChooseShareFormat = (title, cancel, options) => ShowSharePopupAsync(DialogPage, options);
-
 	}
 
-	protected override void OnNavigatedFrom(
-		NavigatedFromEventArgs args)
+	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
 	{
 		base.OnNavigatedFrom(args);
 
@@ -129,8 +127,6 @@ public partial class JourneyPage : PanePage
 				},
 				CancellationToken.None);
 
-		return result.WasDismissedByTappingOutsideOfPopup
-			? null
-			: result.Result;
+		return result.WasDismissedByTappingOutsideOfPopup ? null : result.Result;
 	}
 }

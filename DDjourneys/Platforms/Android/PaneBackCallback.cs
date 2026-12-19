@@ -23,8 +23,7 @@ internal sealed class PaneBackCallback : OnBackPressedCallback
 	{
 		var callback = new PaneBackCallback(activity);
 
-		void Follow(object? sender, EventArgs e) =>
-			callback.Enabled = Panes.CanGoBack;
+		void Follow(object? sender, EventArgs e) => callback.Enabled = Panes.CanGoBack;
 
 		Panes.BackChanged += Follow;
 		activity.OnBackPressedDispatcher.AddCallback(activity, callback);

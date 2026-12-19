@@ -42,17 +42,12 @@ public sealed class ApiClient : IDisposable
 		TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default)
 	{
-		using var timeoutCts =
-			new CancellationTokenSource(
-				timeout ?? DefaultTimeout);
+		using var timeoutCts = new CancellationTokenSource(timeout ?? DefaultTimeout);
 
 		using var linkedCts =
-			CancellationTokenSource.CreateLinkedTokenSource(
-				cancellationToken,
-				timeoutCts.Token);
+			CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token);
 
-		CancellationToken requestToken =
-			linkedCts.Token;
+		CancellationToken requestToken = linkedCts.Token;
 
 		for (int attempt = 1; ; attempt++)
 		{
@@ -61,16 +56,9 @@ public sealed class ApiClient : IDisposable
 			try
 			{
 				using HttpResponseMessage response =
-					await _httpClient
-						.GetAsync(
-							requestUri,
-							requestToken)
-						.ConfigureAwait(false);
+					await _httpClient.GetAsync(requestUri, requestToken).ConfigureAwait(false);
 
-				string content =
-					await response.Content
-						.ReadAsStringAsync(requestToken)
-						.ConfigureAwait(false);
+				string content = await response.Content.ReadAsStringAsync(requestToken).ConfigureAwait(false);
 
 				LogExchange("GET", requestUri, null, response, content, started, attempt);
 
@@ -82,19 +70,13 @@ public sealed class ApiClient : IDisposable
 				{
 					DiagnosticLog.Write($"[HTTP] GET {requestUri} transient status {(int)response.StatusCode}, retry {attempt}");
 
-					await DelayRetryAsync(
-						ReadRetryAfter(response),
-						attempt,
-						cancellationToken,
-						requestToken)
+					await DelayRetryAsync(ReadRetryAfter(response), attempt, cancellationToken, requestToken)
 						.ConfigureAwait(false);
 
 					continue;
 				}
 
-				EnsureSuccess(
-					response,
-					content);
+				EnsureSuccess(response, content);
 
 				return content;
 			}
@@ -103,11 +85,7 @@ public sealed class ApiClient : IDisposable
 			{
 				DiagnosticLog.Write($"[HTTP] GET {requestUri} transient failure, retry {attempt}: {ex.Message}");
 
-				await DelayRetryAsync(
-					ex.RetryAfter,
-					attempt,
-					cancellationToken,
-					requestToken)
+				await DelayRetryAsync(ex.RetryAfter, attempt, cancellationToken, requestToken)
 					.ConfigureAwait(false);
 			}
 			catch (Exception ex)
@@ -117,12 +95,7 @@ public sealed class ApiClient : IDisposable
 				// HttpRequestException.
 				DiagnosticLog.Write($"[HTTP] GET {requestUri} network failure, retry {attempt}: {ex.Message}");
 
-				await DelayRetryAsync(
-					null,
-					attempt,
-					cancellationToken,
-					requestToken)
-					.ConfigureAwait(false);
+				await DelayRetryAsync(null, attempt, cancellationToken, requestToken).ConfigureAwait(false);
 			}
 			catch (Exception ex) when (IsUnreachable(ex, cancellationToken))
 			{
@@ -137,40 +110,30 @@ public sealed class ApiClient : IDisposable
 	/// request, which then skips those round trips. A HEAD whose answer does not matter; every failure is
 	/// ignored, and the caller asks only while a network is there (no exception on an offline start).
 	/// </summary>
-	public async Task WarmUpAsync(
-		string origin,
-		CancellationToken cancellationToken = default)
+	public async Task WarmUpAsync(string origin, CancellationToken cancellationToken = default)
 	{
-		using var timeoutCts =
-			CancellationTokenSource.CreateLinkedTokenSource(
-				cancellationToken);
+		using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
-		timeoutCts.CancelAfter(
-			TimeSpan.FromSeconds(5));
+		timeoutCts.CancelAfter(TimeSpan.FromSeconds(5));
 
 		long started = Stopwatch.GetTimestamp();
 
 		try
 		{
-			using var request =
-				new HttpRequestMessage(
-					HttpMethod.Head,
-					origin);
+			using var request = new HttpRequestMessage(HttpMethod.Head, origin);
 
 			using HttpResponseMessage response =
 				await _httpClient.SendAsync(
 					request,
 					HttpCompletionOption.ResponseHeadersRead,
-					timeoutCts.Token)
-				.ConfigureAwait(false);
+					timeoutCts.Token).ConfigureAwait(false);
 
 			DiagnosticLog.Write(
 				$"[HTTP] warm-up {origin} -> {(int)response.StatusCode} in {Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms");
 		}
 		catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException)
 		{
-			DiagnosticLog.Write(
-				$"[HTTP] warm-up {origin} failed: {ex.Message}");
+			DiagnosticLog.Write($"[HTTP] warm-up {origin} failed: {ex.Message}");
 		}
 	}
 
@@ -183,12 +146,7 @@ public sealed class ApiClient : IDisposable
 		string json,
 		TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default) =>
-		PostAsync(
-			requestUri,
-			json,
-			"application/json",
-			timeout,
-			cancellationToken);
+		PostAsync(requestUri, json, "application/json", timeout, cancellationToken);
 
 	/// <summary>Sends an XML POST once (same rules as <see cref="PostJsonAsync"/>).</summary>
 	public Task<string> PostXmlAsync(
@@ -196,12 +154,7 @@ public sealed class ApiClient : IDisposable
 		string xml,
 		TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default) =>
-		PostAsync(
-			requestUri,
-			xml,
-			"text/xml",
-			timeout,
-			cancellationToken);
+		PostAsync(requestUri, xml, "text/xml", timeout, cancellationToken);
 
 	/// <summary>
 	/// Downloads a binary resource once (no retries) and returns its bytes and media type.
@@ -216,22 +169,14 @@ public sealed class ApiClient : IDisposable
 	{
 		try
 		{
-			using var timeoutCts =
-				new CancellationTokenSource(
-					timeout ?? DefaultTimeout);
+			using var timeoutCts = new CancellationTokenSource(timeout ?? DefaultTimeout);
 
 			using var linkedCts =
-				CancellationTokenSource.CreateLinkedTokenSource(
-					cancellationToken,
-					timeoutCts.Token);
+				CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token);
 
-			CancellationToken requestToken =
-				linkedCts.Token;
+			CancellationToken requestToken = linkedCts.Token;
 
-			using var request =
-				new HttpRequestMessage(
-					HttpMethod.Get,
-					requestUri);
+			using var request = new HttpRequestMessage(HttpMethod.Get, requestUri);
 
 			request.Headers.Accept.ParseAdd(accept);
 
@@ -243,30 +188,19 @@ public sealed class ApiClient : IDisposable
 			}
 
 			using HttpResponseMessage response =
-				await _httpClient
-					.SendAsync(
-						request,
-						requestToken)
-					.ConfigureAwait(false);
+				await _httpClient.SendAsync(request, requestToken).ConfigureAwait(false);
 
-			byte[] bytes =
-				await response.Content
-					.ReadAsByteArrayAsync(requestToken)
-					.ConfigureAwait(false);
+			byte[] bytes = await response.Content.ReadAsByteArrayAsync(requestToken).ConfigureAwait(false);
 
 			DiagnosticLog.Write(
 				$"[HTTP] GET {requestUri} -> {(int)response.StatusCode} {response.Content.Headers.ContentType?.MediaType} {bytes.Length} bytes");
 
 			if (!response.IsSuccessStatusCode)
 			{
-				EnsureSuccess(
-					response,
-					System.Text.Encoding.UTF8.GetString(bytes));
+				EnsureSuccess(response, System.Text.Encoding.UTF8.GetString(bytes));
 			}
 
-			return (
-				bytes,
-				response.Content.Headers.ContentType?.MediaType);
+			return (bytes, response.Content.Headers.ContentType?.MediaType);
 		}
 		catch (Exception ex) when (IsUnreachable(ex, cancellationToken))
 		{
@@ -284,44 +218,26 @@ public sealed class ApiClient : IDisposable
 	{
 		try
 		{
-			using var timeoutCts =
-				new CancellationTokenSource(
-					timeout ?? DefaultTimeout);
+			using var timeoutCts = new CancellationTokenSource(timeout ?? DefaultTimeout);
 
 			using var linkedCts =
-				CancellationTokenSource.CreateLinkedTokenSource(
-					cancellationToken,
-					timeoutCts.Token);
+				CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token);
 
-			CancellationToken requestToken =
-				linkedCts.Token;
+			CancellationToken requestToken = linkedCts.Token;
 
-			using var content =
-				new StringContent(
-					body,
-					System.Text.Encoding.UTF8,
-					mediaType);
+			using var content = new StringContent(body, System.Text.Encoding.UTF8, mediaType);
 
 			long started = Stopwatch.GetTimestamp();
 
 			using HttpResponseMessage response =
-				await _httpClient
-					.PostAsync(
-						requestUri,
-						content,
-						requestToken)
-					.ConfigureAwait(false);
+				await _httpClient.PostAsync(requestUri, content, requestToken).ConfigureAwait(false);
 
 			string responseContent =
-				await response.Content
-					.ReadAsStringAsync(requestToken)
-					.ConfigureAwait(false);
+				await response.Content.ReadAsStringAsync(requestToken).ConfigureAwait(false);
 
 			LogExchange("POST", requestUri, body, response, responseContent, started, 1);
 
-			EnsureSuccess(
-				response,
-				responseContent);
+			EnsureSuccess(response, responseContent);
 
 			return responseContent;
 		}
@@ -393,10 +309,7 @@ public sealed class ApiClient : IDisposable
 
 		try
 		{
-			await Task.Delay(
-				delay,
-				cancellationToken)
-				.ConfigureAwait(false);
+			await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException ex)
 			when (!callerToken.IsCancellationRequested)
@@ -407,17 +320,14 @@ public sealed class ApiClient : IDisposable
 		}
 	}
 
-	private static void EnsureSuccess(
-		HttpResponseMessage response,
-		string responseBody)
+	private static void EnsureSuccess(HttpResponseMessage response, string responseBody)
 	{
 		if (response.IsSuccessStatusCode)
 		{
 			return;
 		}
 
-		int statusCode =
-			(int)response.StatusCode;
+		int statusCode = (int)response.StatusCode;
 
 		throw ApiException.FromResponse(
 			statusCode,
@@ -438,8 +348,7 @@ public sealed class ApiClient : IDisposable
 			504;
 
 	/// <summary>Retry-After comes either as seconds or as an absolute date.</summary>
-	private static TimeSpan? ReadRetryAfter(
-		HttpResponseMessage response)
+	private static TimeSpan? ReadRetryAfter(HttpResponseMessage response)
 	{
 		if (response.Headers.RetryAfter is not { } header)
 		{
@@ -451,9 +360,7 @@ public sealed class ApiClient : IDisposable
 			return delta;
 		}
 
-		return header.Date is { } date
-			? date - DateTimeOffset.UtcNow
-			: null;
+		return header.Date is { } date ? date - DateTimeOffset.UtcNow : null;
 	}
 
 	/// <summary>
@@ -480,11 +387,9 @@ public sealed class ApiClient : IDisposable
 					Timeout.InfiniteTimeSpan
 			};
 
-		client.DefaultRequestHeaders.Accept.ParseAdd(
-			"application/json");
+		client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
 
-		client.DefaultRequestHeaders.UserAgent.ParseAdd(
-			"curl/8.22.0");
+		client.DefaultRequestHeaders.UserAgent.ParseAdd("curl/8.22.0");
 
 		return client;
 	}

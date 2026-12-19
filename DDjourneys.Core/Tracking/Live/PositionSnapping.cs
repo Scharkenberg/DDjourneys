@@ -49,16 +49,12 @@ public static class PositionSnapping
 			double t =
 				squared <= double.Epsilon
 					? 0
-					: Math.Clamp(
-						((latitude - aLat) * dx + (longitude - aLon) * east * dy) / squared,
-						0,
-						1);
+					: Math.Clamp(((latitude - aLat) * dx + (longitude - aLon) * east * dy) / squared, 0, 1);
 
 			double pLat = aLat + t * dx;
 			double pLon = aLon + t * (bLon - aLon);
 
-			double distance =
-				Math.Pow(latitude - pLat, 2) + Math.Pow((longitude - pLon) * east, 2);
+			double distance = Math.Pow(latitude - pLat, 2) + Math.Pow((longitude - pLon) * east, 2);
 
 			if (distance < bestDistance)
 			{

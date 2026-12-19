@@ -21,11 +21,7 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 		_localization = LocalizationService.Current;
 		BindingContext = _vm = vm;
 
-		LiveRow.Command =
-			new Command(
-				() => _ = NavigateAsync(
-					Routes.Vehicles,
-					[]));
+		LiveRow.Command = new Command(() => _ = NavigateAsync(Routes.Vehicles, []));
 
 		// The stop name scrolls sideways; on Android the scroller keeps the tap from the row, so it is forwarded.
 		StopLine.Tapped += (_, _) => vm.PickStopCommand.Execute(null);
@@ -82,11 +78,9 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 	}
 
 	/// <summary>The quick action "departures from here": locates the device; the nearest stop becomes the stop.</summary>
-	public void StartHere() =>
-		_vm.LocateCommand.Execute(null);
+	public void StartHere() => _vm.LocateCommand.Execute(null);
 
-	public void ApplyQueryAttributes(
-		IDictionary<string, object> query)
+	public void ApplyQueryAttributes(IDictionary<string, object> query)
 	{
 		if (query.TryGetValue(Routes.SelectedPlace, out object? picked)
 			&& picked is Location place
@@ -99,8 +93,7 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 			return;
 		}
 
-		if (query.TryGetValue(Routes.Stop, out object? stop)
-			&& stop is Location opened)
+		if (query.TryGetValue(Routes.Stop, out object? stop) && stop is Location opened)
 		{
 			// From a request of another app: arrivals and a time, set before the stop loads the board.
 			if (query.TryGetValue(Routes.BoardArrivals, out object? arrivals)
@@ -148,8 +141,7 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 	/// timer runs again (a hidden board or a hidden window each leave it stopped).</summary>
 	private void OnWindowVisibility(object? sender, EventArgs e)
 	{
-		if (AppVisibility.IsShown
-			&& IsOwnVisible)
+		if (AppVisibility.IsShown && IsOwnVisible)
 		{
 			_timer?.Start();
 
@@ -182,8 +174,7 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 		}
 	}
 
-	protected override void OnNavigatedFrom(
-		NavigatedFromEventArgs args)
+	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
 	{
 		base.OnNavigatedFrom(args);
 
@@ -196,8 +187,7 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 		timer.Interval = RefreshInterval;
 		timer.Tick += (_, _) =>
 		{
-			if (_vm.HasStop
-				&& AppVisibility.IsShown)
+			if (_vm.HasStop && AppVisibility.IsShown)
 			{
 				_ = _vm.RefreshAsync(silent: true);
 			}
@@ -206,22 +196,16 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 		return timer;
 	}
 
-	private async Task NavigateAsync(
-		string route,
-		ShellNavigationQueryParameters parameters)
+	private async Task NavigateAsync(string route, ShellNavigationQueryParameters parameters)
 	{
 		try
 		{
 			// A page that may stand beside this one opens as a pane in a wide window (see Panes).
-			await Panes.GoToAsync(
-				route,
-				parameters,
-				this);
+			await Panes.GoToAsync(route, parameters, this);
 		}
 		catch (Exception ex)
 		{
-			DiagnosticLog.Write(
-				$"Navigation to '{route}' failed:\n{ex}");
+			DiagnosticLog.Write($"Navigation to '{route}' failed:\n{ex}");
 
 			await DisplayAlertAsync(
 				_localization.CurrentStrings.Common.NavigationError,

@@ -48,8 +48,7 @@ internal static class WidgetUpdater
 						{
 							DiagnosticLog.Write($"Widget {id} update failed: {ex}");
 						}
-					}))
-			.ConfigureAwait(false);
+					})).ConfigureAwait(false);
 	}
 
 	private static async Task UpdateOneAsync(Context context, int id, WidgetUpdateReason reason)
@@ -139,8 +138,7 @@ internal static class WidgetUpdater
 			using var limit = new CancellationTokenSource(FetchLimit);
 
 			WidgetSnapshot fresh =
-				await loader
-					.LoadAsync(config, fitting, () => AndroidWidgetLocation.Get(context), limit.Token)
+				await loader.LoadAsync(config, fitting, () => AndroidWidgetLocation.Get(context), limit.Token)
 					.ConfigureAwait(false);
 
 			WidgetStore.SaveSnapshot(id, fresh);

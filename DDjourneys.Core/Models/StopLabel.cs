@@ -39,8 +39,7 @@ public static partial class StopLabel
 
 			foreach (string suffix in new[] { ", " + city, " (" + city + ")", "(" + city + ")", " - " + city, " " + city })
 			{
-				if (text.Length > suffix.Length
-					&& text.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+				if (text.Length > suffix.Length && text.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
 				{
 					text = text[..^suffix.Length].TrimEnd(',', ' ', '-');
 					changed = true;
@@ -74,33 +73,22 @@ public static partial class StopLabel
 	}
 
 	/// <summary>The city to show below <paramref name="name"/>, or null when there is none.</summary>
-	public static string? PlaceFor(string? name, string? place) =>
-		Split(name, place).Place;
+	public static string? PlaceFor(string? name, string? place) => Split(name, place).Place;
 
 	/// <summary>The name without the city it repeats.</summary>
-	public static string NameFor(string? name, string? place) =>
-		Split(name, place).Name;
+	public static string NameFor(string? name, string? place) => Split(name, place).Name;
 
 	/// <summary>"Name, Place", or just the name when no place applies.</summary>
 	public static string Compose(string? name, string? place)
 	{
 		(string text, string? city) = Split(name, place);
 
-		return city is null
-			? text
-			: text.Length == 0
-				? city
-				: $"{text}, {city}";
+		return city is null ? text : text.Length == 0 ? city : $"{text}, {city}";
 	}
 
+	public static string Compose(Station station) => Compose(station.Name, station.Place);
 
-	public static string Compose(Station station) =>
-		Compose(station.Name, station.Place);
-
-
-	public static string Compose(Location location) =>
-		Compose(location.Name, location.Place);
-
+	public static string Compose(Location location) => Compose(location.Name, location.Place);
 
 	/// <summary>Parses the provider's platform type; anything unrecognised is <see cref="PlatformKind.Unknown"/>.</summary>
 	public static PlatformKind KindOf(string? providerType) =>

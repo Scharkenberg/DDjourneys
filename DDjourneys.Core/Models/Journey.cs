@@ -19,19 +19,13 @@ public sealed class Journey
 
 	/// <summary>Walking (or other transfer) time before the first vehicle.</summary>
 	public TimeSpan AccessDuration =>
-		Legs.Count == 0
-			? TimeSpan.Zero
-			: TerminalTransferDuration(
-				previousLegIndex: null,
-				nextLegIndex: 0);
+		Legs.Count == 0 ? TimeSpan.Zero : TerminalTransferDuration(previousLegIndex: null, nextLegIndex: 0);
 
 	/// <summary>Walking (or other transfer) time after the last vehicle.</summary>
 	public TimeSpan EgressDuration =>
 		Legs.Count == 0
 			? TimeSpan.Zero
-			: TerminalTransferDuration(
-				previousLegIndex: Legs.Count - 1,
-				nextLegIndex: null);
+			: TerminalTransferDuration(previousLegIndex: Legs.Count - 1, nextLegIndex: null);
 
 	public string? Id { get; init; }
 
@@ -64,16 +58,12 @@ public sealed class Journey
 	{
 		get
 		{
-			if (Legs.Count == 0
-				|| Legs[0].EffectiveDeparture is not { } departure)
+			if (Legs.Count == 0 || Legs[0].EffectiveDeparture is not { } departure)
 			{
 				return null;
 			}
 
-			TimeSpan accessDuration =
-				TerminalTransferDuration(
-					previousLegIndex: null,
-					nextLegIndex: 0);
+			TimeSpan accessDuration = TerminalTransferDuration(previousLegIndex: null, nextLegIndex: 0);
 
 			return departure - accessDuration;
 		}
@@ -87,16 +77,13 @@ public sealed class Journey
 	{
 		get
 		{
-			if (Legs.Count == 0
-				|| FinalLegArrival() is not { } arrival)
+			if (Legs.Count == 0 || FinalLegArrival() is not { } arrival)
 			{
 				return null;
 			}
 
 			TimeSpan accessDuration =
-				TerminalTransferDuration(
-					previousLegIndex: Legs.Count - 1,
-					nextLegIndex: null);
+				TerminalTransferDuration(previousLegIndex: Legs.Count - 1, nextLegIndex: null);
 
 			return arrival + accessDuration;
 		}
@@ -110,33 +97,23 @@ public sealed class Journey
 	public TimeSpan Duration =>
 		Departure is { } start
 		&& Arrival is { } end
-		&& end >= start
-			? end - start
-			: PlannedDuration ?? TimeSpan.Zero;
+		&& end >= start ? end - start : PlannedDuration ?? TimeSpan.Zero;
 
 	public TimeSpan? PlannedDuration { get; init; }
 
 	/// <summary>The scheduled public-transport legs; everything else is part of a transfer.</summary>
-	public IEnumerable<JourneyLeg> Rides =>
-		Legs.Where(leg => leg.IsRide);
+	public IEnumerable<JourneyLeg> Rides => Legs.Where(leg => leg.IsRide);
 
 	/// <summary>Changes between rides: rides minus one, however many walks lie between them.</summary>
-	public int TransferCount =>
-		Math.Max(
-			0,
-			Rides.Count() - 1);
+	public int TransferCount => Math.Max(0, Rides.Count() - 1);
 
 	public bool HasDelay =>
 		Legs.Any(
 			leg =>
-				leg.DepartureDelay is { } departureDelay
-					&& departureDelay != TimeSpan.Zero
-				||
-				leg.ArrivalDelay is { } arrivalDelay
-					&& arrivalDelay != TimeSpan.Zero);
+				leg.DepartureDelay is { } departureDelay && departureDelay != TimeSpan.Zero ||
+				leg.ArrivalDelay is { } arrivalDelay && arrivalDelay != TimeSpan.Zero);
 
-	public bool IsCancelled =>
-		Legs.Any(leg => leg.IsCancelled);
+	public bool IsCancelled => Legs.Any(leg => leg.IsCancelled);
 
 	/// <summary>
 	/// Why the journey cannot be travelled as planned (a ride cancelled, a stop where one gets on or off is
@@ -150,7 +127,6 @@ public sealed class Journey
 	/// <summary>Tickets and prices the provider quotes for the whole journey.</summary>
 	public IReadOnlyList<JourneyFare> Fares { get; init; }
 		= [];
-
 
 	public IReadOnlyList<JourneyTransfer> Transfers { get; init; }
 		= [];
@@ -176,10 +152,7 @@ public sealed class Journey
 				&& leg.ScheduledArrival is { } plannedEnd
 				&& plannedEnd >= plannedStart)
 			{
-				DateTimeOffset start =
-					prior > plannedStart
-						? prior
-						: plannedStart;
+				DateTimeOffset start = prior > plannedStart ? prior : plannedStart;
 
 				arrival = start + (plannedEnd - plannedStart);
 			}
@@ -190,9 +163,7 @@ public sealed class Journey
 		return arrival;
 	}
 
-	private TimeSpan TerminalTransferDuration(
-		int? previousLegIndex,
-		int? nextLegIndex)
+	private TimeSpan TerminalTransferDuration(int? previousLegIndex, int? nextLegIndex)
 	{
 		if (Transfers.Count == 0)
 		{

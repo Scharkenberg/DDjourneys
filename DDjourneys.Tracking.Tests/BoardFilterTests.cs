@@ -106,10 +106,7 @@ public class BoardFilterTests
 	[Fact]
 	public void An_empty_pick_is_no_pick()
 	{
-		IReadOnlyList<Departure> shown = BoardFilter.Apply(
-			[Dep("11", 0)],
-			[],
-			showCancelled: false);
+		IReadOnlyList<Departure> shown = BoardFilter.Apply([Dep("11", 0)], [], showCancelled: false);
 
 		Assert.Single(shown);
 	}

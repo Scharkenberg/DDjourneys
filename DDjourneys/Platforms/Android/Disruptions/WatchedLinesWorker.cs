@@ -66,8 +66,7 @@ internal sealed class WatchedLinesWorker(
 
 		List<string> changedLines = [];
 
-		foreach (string providerId in WatchedLines.Load()
-			.Select(line => line.ProviderId)
+		foreach (string providerId in WatchedLines.Load().Select(line => line.ProviderId)
 			.Distinct(StringComparer.OrdinalIgnoreCase))
 		{
 			if (providers.Find(providerId) is null)
@@ -86,8 +85,7 @@ internal sealed class WatchedLinesWorker(
 					await WatchedLines.CheckAsync(network, providerId).ConfigureAwait(false);
 
 				changedLines.AddRange(
-					result.Changed
-						.Where(change => change.Kind == LineDisruptionChangeKind.Changed)
+					result.Changed.Where(change => change.Kind == LineDisruptionChangeKind.Changed)
 						.Select(change => change.LineName));
 			}
 		}

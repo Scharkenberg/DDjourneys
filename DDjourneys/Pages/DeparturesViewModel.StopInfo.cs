@@ -15,9 +15,7 @@ public sealed partial class DeparturesViewModel
 	{
 		ShowAccessibility = !ShowAccessibility;
 
-		if (ShowAccessibility
-			&& Stop is { } stop
-			&& !ReferenceEquals(_accessibilityFor, stop))
+		if (ShowAccessibility && Stop is { } stop && !ReferenceEquals(_accessibilityFor, stop))
 		{
 			await LoadAccessibilityAsync(stop);
 		}
@@ -48,9 +46,7 @@ public sealed partial class DeparturesViewModel
 			}
 
 			AccessibilityMessage =
-				entries.Count == 0
-					? _localization.CurrentStrings.Extras.AccessNone
-					: string.Empty;
+				entries.Count == 0 ? _localization.CurrentStrings.Extras.AccessNone : string.Empty;
 		}
 		catch (Exception ex)
 		{
@@ -70,8 +66,7 @@ public sealed partial class DeparturesViewModel
 	{
 		ShowServicePoints = !ShowServicePoints;
 
-		if (ShowServicePoints
-			&& !_servicePointsLoaded)
+		if (ShowServicePoints && !_servicePointsLoaded)
 		{
 			await LoadServicePointsAsync();
 		}
@@ -80,9 +75,7 @@ public sealed partial class DeparturesViewModel
 	private async Task LoadServicePointsAsync()
 	{
 		(double Latitude, double Longitude)? around =
-			Stop is { Latitude: { } latitude, Longitude: { } longitude }
-				? (latitude, longitude)
-				: _here;
+			Stop is { Latitude: { } latitude, Longitude: { } longitude } ? (latitude, longitude) : _here;
 
 		if (around is not { } center)
 		{
@@ -103,8 +96,7 @@ public sealed partial class DeparturesViewModel
 					center.Longitude,
 					timeout: TimeSpan.FromSeconds(_settings.TimeoutSeconds));
 
-			if (IsDisposed
-				|| !ReferenceEquals(Stop, forStop))
+			if (IsDisposed || !ReferenceEquals(Stop, forStop))
 			{
 				return;
 			}
@@ -119,9 +111,7 @@ public sealed partial class DeparturesViewModel
 			_servicePointsLoaded = true;
 
 			ServicePointsMessage =
-				points.Count == 0
-					? _localization.CurrentStrings.Extras.ServiceNone
-					: string.Empty;
+				points.Count == 0 ? _localization.CurrentStrings.Extras.ServiceNone : string.Empty;
 
 			OnPropertyChanged(nameof(ServicePointsSummary));
 		}
@@ -163,9 +153,7 @@ public sealed partial class DeparturesViewModel
 					MapScenes.FromStops(
 						Stop,
 						Nearby.Select(row => row.Stop),
-						ShowServicePoints
-							? ServicePoints.Select(row => row.Point)
-							: []),
+						ShowServicePoints ? ServicePoints.Select(row => row.Point) : []),
 					Stop?.Name ?? strings.MapStopTitle);
 
 			if (!shown)
@@ -183,9 +171,7 @@ public sealed partial class DeparturesViewModel
 	{
 		ShowLines = !ShowLines;
 
-		if (ShowLines
-			&& !_linesLoaded
-			&& Stop is { } stop)
+		if (ShowLines && !_linesLoaded && Stop is { } stop)
 		{
 			await LoadLinesAsync(stop);
 		}
@@ -204,14 +190,11 @@ public sealed partial class DeparturesViewModel
 			// minutes); the lines section then only shows them.
 			_ = LoadLinesAsync(stop);
 
-			if (stop.Latitude is { } latitude
-				&& stop.Longitude is { } longitude)
+			if (stop.Latitude is { } latitude && stop.Longitude is { } longitude)
 			{
-				TariffZone? zone =
-					await _network.FindTariffZoneAsync(latitude, longitude, cts.Token);
+				TariffZone? zone = await _network.FindTariffZoneAsync(latitude, longitude, cts.Token);
 
-				if (!cts.IsCancellationRequested
-					&& ReferenceEquals(Stop, stop))
+				if (!cts.IsCancellationRequested && ReferenceEquals(Stop, stop))
 				{
 					ZoneText =
 						zone is null
@@ -237,8 +220,7 @@ public sealed partial class DeparturesViewModel
 	{
 		try
 		{
-			IReadOnlyList<StopLine> lines =
-				await _network.GetStopLinesAsync(stop);
+			IReadOnlyList<StopLine> lines = await _network.GetStopLinesAsync(stop);
 
 			if (!ReferenceEquals(Stop, stop) || IsDisposed)
 			{

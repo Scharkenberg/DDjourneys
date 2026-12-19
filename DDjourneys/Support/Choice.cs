@@ -6,18 +6,13 @@ public sealed partial class ChoiceOption : ObservableObject
 	private readonly ChoiceGroup _group;
 	private readonly Func<string> _title;
 
-	internal ChoiceOption(
-		ChoiceGroup group,
-		int code,
-		Func<string> title)
+	internal ChoiceOption(ChoiceGroup group, int code, Func<string> title)
 	{
 		_group = group;
 		_title = title;
 		Code = code;
 
-		SelectCommand =
-			new Command(
-				() => _group.Select(this));
+		SelectCommand = new Command(() => _group.Select(this));
 	}
 
 	public int Code { get; }
@@ -27,18 +22,13 @@ public sealed partial class ChoiceOption : ObservableObject
 	public bool IsSelected
 	{
 		get;
-		internal set =>
-			SetProperty(
-				ref field,
-				value);
+		internal set => SetProperty(ref field, value);
 	}
 
 	public Command SelectCommand { get; }
 
-	internal void RefreshTitle() =>
-		OnPropertyChanged(nameof(Title));
+	internal void RefreshTitle() => OnPropertyChanged(nameof(Title));
 }
-
 
 /// <summary>A single-choice setting over an enum (or any int-coded set), written through on selection.</summary>
 public sealed class ChoiceGroup
@@ -46,10 +36,7 @@ public sealed class ChoiceGroup
 	private readonly Func<int> _get;
 	private readonly Action<int> _set;
 
-	public ChoiceGroup(
-		IEnumerable<(int Code, Func<string> Title)> options,
-		Func<int> get,
-		Action<int> set)
+	public ChoiceGroup(IEnumerable<(int Code, Func<string> Title)> options, Func<int> get, Action<int> set)
 	{
 		ArgumentNullException.ThrowIfNull(options);
 		ArgumentNullException.ThrowIfNull(get);
@@ -61,10 +48,7 @@ public sealed class ChoiceGroup
 		Options =
 			(List<ChoiceOption>)
 			[.. options.Select(
-				option => new ChoiceOption(
-					this,
-					option.Code,
-					option.Title))];
+				option => new ChoiceOption(this, option.Code, option.Title))];
 
 		Refresh();
 	}
@@ -90,7 +74,6 @@ public sealed class ChoiceGroup
 	}
 }
 
-
 /// <summary>A switch row with title and description, bound to a stored value.</summary>
 public sealed partial class ToggleOption : ObservableObject
 {
@@ -100,11 +83,7 @@ public sealed partial class ToggleOption : ObservableObject
 	private readonly Func<bool, bool> _set;
 
 	/// <param name="set">Stores the value and returns whether it was accepted (false reverts the switch).</param>
-	public ToggleOption(
-		Func<string> title,
-		Func<string?>? description,
-		Func<bool> get,
-		Func<bool, bool> set)
+	public ToggleOption(Func<string> title, Func<string?>? description, Func<bool> get, Func<bool, bool> set)
 	{
 		ArgumentNullException.ThrowIfNull(title);
 		ArgumentNullException.ThrowIfNull(get);

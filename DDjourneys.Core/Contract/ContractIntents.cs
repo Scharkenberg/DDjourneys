@@ -51,8 +51,7 @@ public static partial class ContractIntents
 		{
 			int equals = pair.IndexOf('=');
 
-			if (equals <= 0
-				|| !pair[..equals].Equals("q", StringComparison.OrdinalIgnoreCase))
+			if (equals <= 0 || !pair[..equals].Equals("q", StringComparison.OrdinalIgnoreCase))
 			{
 				continue;
 			}
@@ -98,8 +97,6 @@ public static partial class ContractIntents
 			&& double.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double latitude)
 			&& double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double longitude)
 			&& latitude is >= -90 and <= 90
-			&& longitude is >= -180 and <= 180
-				? (latitude, longitude)
-				: null;
+			&& longitude is >= -180 and <= 180 ? (latitude, longitude) : null;
 	}
 }

@@ -16,9 +16,7 @@ internal sealed record TripStop(
 	public DateTimeOffset? Effective => Realtime ?? Scheduled;
 
 	public bool HasCoordinates =>
-		Latitude.HasValue
-		&& Longitude.HasValue
-		&& (Latitude != 0 || Longitude != 0);
+		Latitude.HasValue && Longitude.HasValue && (Latitude != 0 || Longitude != 0);
 }
 
 internal sealed record TripPoint(double Latitude, double Longitude);
@@ -82,9 +80,7 @@ internal sealed record TripWalks(
 	double? ToLatitude,
 	double? ToLongitude)
 {
-	public bool IsEmpty =>
-		LeadSeconds <= 0
-		&& TrailSeconds <= 0;
+	public bool IsEmpty => LeadSeconds <= 0 && TrailSeconds <= 0;
 }
 
 internal enum TripStage
@@ -234,8 +230,7 @@ internal sealed class TripTimeline
 	private IReadOnlyList<bool> _ensured = [];
 
 	/// <summary>Takes over the ensured changes of the plan's raw data; ignored when they do not fit the rides.</summary>
-	public void SetEnsured(IReadOnlyList<bool>? ensured) =>
-		_ensured = ensured ?? [];
+	public void SetEnsured(IReadOnlyList<bool>? ensured) => _ensured = ensured ?? [];
 
 	private bool IsEnsuredChange(int episodeIndex)
 	{
@@ -290,11 +285,9 @@ internal sealed class TripTimeline
 
 	public IReadOnlyList<TripEpisode> Episodes { get; private set; }
 
-	public DateTimeOffset? Start =>
-		Episodes.Count == 0 ? null : Episodes[0].From.Effective;
+	public DateTimeOffset? Start => Episodes.Count == 0 ? null : Episodes[0].From.Effective;
 
-	public DateTimeOffset? End =>
-		Episodes.Count == 0 ? null : Episodes[^1].To.Effective;
+	public DateTimeOffset? End => Episodes.Count == 0 ? null : Episodes[^1].To.Effective;
 
 	/// <summary>
 	/// Reads a <c>planRealtime</c> response, or the <c>journey</c> part of a plan that was posted.
@@ -365,10 +358,7 @@ internal sealed class TripTimeline
 		DateTimeOffset? end = End;
 		DateTimeOffset? plannedEnd = Episodes[^1].To.Scheduled ?? end;
 
-		TimeSpan delay =
-			end is { } actual && plannedEnd is { } planned
-				? actual - planned
-				: TimeSpan.Zero;
+		TimeSpan delay = end is { } actual && plannedEnd is { } planned ? actual - planned : TimeSpan.Zero;
 
 		string origin = Episodes[0].From.Name;
 		string destination = Episodes[^1].To.Name;
@@ -402,9 +392,7 @@ internal sealed class TripTimeline
 				Episodes.Count - 1, legCount - 1, totalLength,
 				Episodes[^1].MotName, Episodes[^1].Direction,
 				last, null, null,
-				last.HasCoordinates
-					? new TripPoint(last.Latitude!.Value, last.Longitude!.Value)
-					: null);
+				last.HasCoordinates ? new TripPoint(last.Latitude!.Value, last.Longitude!.Value) : null);
 		}
 
 		int current = -1;
@@ -451,19 +439,13 @@ internal sealed class TripTimeline
 		else
 		{
 			List<TripStop> timed =
-				[.. episode.Stops
-					.Where(stop => stop.Effective.HasValue)
-					.OrderBy(stop => stop.Effective)];
+				[.. episode.Stops.Where(stop => stop.Effective.HasValue).OrderBy(stop => stop.Effective)];
 
 			int upcoming = timed.FindIndex(stop => stop.Effective > now);
 
 			next = upcoming >= 0 ? timed[upcoming] : null;
 			recent =
-				upcoming > 0
-					? timed[upcoming - 1]
-					: upcoming == 0
-						? episode.From
-						: timed.Count > 0
+				upcoming > 0 ? timed[upcoming - 1] : upcoming == 0 ? episode.From : timed.Count > 0
 							? timed[^1]
 							: episode.To;
 		}
@@ -473,17 +455,11 @@ internal sealed class TripTimeline
 		TripStage stage = episode.IsIndividual ? TripStage.Changing : TripStage.Riding;
 
 		TrackingPhase phase =
-			risk is not null
-				? TrackingPhase.AtRisk
-				: episode.IsIndividual
+			risk is not null ? TrackingPhase.AtRisk : episode.IsIndividual
 					? TrackingPhase.AtInterchange
 					: TrackingPhase.InProgress;
 
-		int legIndex =
-			Math.Clamp(
-				Episodes.Take(current).Count(item => !item.IsIndividual),
-				0,
-				legCount - 1);
+		int legIndex = Math.Clamp(Episodes.Take(current).Count(item => !item.IsIndividual), 0, legCount - 1);
 
 		int episodeStartPosition = lengths.Take(current).Sum();
 
@@ -496,9 +472,7 @@ internal sealed class TripTimeline
 			stage, phase, current, legIndex, position,
 			episode.MotName, episode.Direction,
 			recent, next, risk,
-			episode.IsIndividual
-				? null
-				: EstimateLocation(now, episode.Polyline, recent, next))
+			episode.IsIndividual ? null : EstimateLocation(now, episode.Polyline, recent, next))
 			with
 		{
 			EpisodeEnd = episode.To,
@@ -555,27 +529,16 @@ internal sealed class TripTimeline
 				}
 			}
 
-			int recent =
-				!isCurrent
-					? -1
-					: next < 0
-						? source.Count - 1
-						: next - 1;
+			int recent = !isCurrent ? -1 : next < 0 ? source.Count - 1 : next - 1;
 
 			List<TrackedStop> stops = [with(capacity: source.Count)];
 
 			for (int j = 0; j < source.Count; j++)
 			{
 				TrackedStopState state =
-					passed
-						? TrackedStopState.Passed
-						: !isCurrent
-							? TrackedStopState.Upcoming
-							: j == next
+					passed ? TrackedStopState.Passed : !isCurrent ? TrackedStopState.Upcoming : j == next
 								? TrackedStopState.Next
-								: j == recent
-									? TrackedStopState.Current
-									: next < 0 || j < next
+								: j == recent ? TrackedStopState.Current : next < 0 || j < next
 										? TrackedStopState.Passed
 										: TrackedStopState.Upcoming;
 
@@ -971,8 +934,7 @@ internal sealed class TripTimeline
 		return (name, isTrack);
 	}
 
-	private static string? Clean(string? value) =>
-		string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+	private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
 	private static List<TripPoint> ParsePolyline(JsonElement element)
 	{
@@ -1057,8 +1019,7 @@ internal sealed class TripTimeline
 			double longitude = a.Longitude + t * dy;
 
 			double distance =
-				Math.Pow(linear.Latitude - latitude, 2)
-				+ Math.Pow(linear.Longitude - longitude, 2);
+				Math.Pow(linear.Latitude - latitude, 2) + Math.Pow(linear.Longitude - longitude, 2);
 
 			if (distance < bestDistance)
 			{

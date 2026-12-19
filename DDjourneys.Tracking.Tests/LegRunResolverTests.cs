@@ -37,8 +37,7 @@ public sealed class LegRunResolverTests
 		[
 			Dep("7", "Gorbitz", TimeSpan.Zero),
 			Dep("7", "Weixdorf", TimeSpan.FromSeconds(60)),
-			Dep("3", "Weixdorf", TimeSpan.Zero)
-		];
+			Dep("3", "Weixdorf", TimeSpan.Zero)];
 
 		Assert.Equal("Weixdorf", LegRunResolver.Pick(board, Leg("Weixdorf"), "7")?.Line.Destination);
 		Assert.Equal("Gorbitz", LegRunResolver.Pick(board, Leg(null), "7")?.Line.Destination);
@@ -50,8 +49,7 @@ public sealed class LegRunResolverTests
 		Departure[] board =
 		[
 			Dep("3", "Weixdorf", TimeSpan.Zero),
-			Dep("7", "Weixdorf", TimeSpan.FromMinutes(10))
-		];
+			Dep("7", "Weixdorf", TimeSpan.FromMinutes(10))];
 
 		Assert.Null(LegRunResolver.Pick(board, Leg("Weixdorf"), "7"));
 	}
@@ -74,8 +72,7 @@ public sealed class LegRunResolverTests
 			Run("a", 51.00, TimeSpan.FromMinutes(-6), RunPosition.Previous),
 			Run("b", 51.01, TimeSpan.FromMinutes(-3), RunPosition.Previous),
 			Run("1", 51.02, TimeSpan.Zero, RunPosition.Current),
-			Run("c", 51.03, TimeSpan.FromMinutes(3), RunPosition.Onward)
-		];
+			Run("c", 51.03, TimeSpan.FromMinutes(3), RunPosition.Onward)];
 
 		TrackTarget? target = LegRunResolver.FromRun(stops, departure, Leg("Weixdorf"), "7");
 
@@ -93,8 +90,7 @@ public sealed class LegRunResolverTests
 		RunStop[] stops =
 		[
 			new() { Station = Stop("1", "x"), Position = RunPosition.Current, Scheduled = At },
-			new() { Station = Stop("2", "y"), Position = RunPosition.Onward, Scheduled = At.AddMinutes(2) }
-		];
+			new() { Station = Stop("2", "y"), Position = RunPosition.Onward, Scheduled = At.AddMinutes(2) }];
 
 		Assert.Null(LegRunResolver.FromRun(stops, departure, Leg(null), "7"));
 	}

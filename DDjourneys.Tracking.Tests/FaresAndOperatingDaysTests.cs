@@ -24,8 +24,7 @@ public sealed class FaresAndOperatingDaysTests
 		[
 			Fare("Day", 6.00m, FareKind.Day, PassengerCategory.Adult),
 			Fare("Single child", 1.60m, FareKind.Single, PassengerCategory.Child),
-			Fare("Single adult", 2.70m, FareKind.Single, PassengerCategory.Adult)
-		];
+			Fare("Single adult", 2.70m, FareKind.Single, PassengerCategory.Adult)];
 
 		Assert.Equal("Single adult", FareChoice.Preferred(fares, PassengerCategory.Adult)?.Name);
 		Assert.Equal("Single child", FareChoice.Preferred(fares, PassengerCategory.Child)?.Name);
@@ -37,8 +36,7 @@ public sealed class FaresAndOperatingDaysTests
 		JourneyFare[] fares =
 		[
 			Fare("Single child", 1.60m, FareKind.Single, PassengerCategory.Child),
-			Fare("Single adult", 2.70m, FareKind.Single, PassengerCategory.Adult)
-		];
+			Fare("Single adult", 2.70m, FareKind.Single, PassengerCategory.Adult)];
 
 		Assert.Equal("Single adult", FareChoice.Preferred(fares, PassengerCategory.Senior)?.Name);
 	}
@@ -49,8 +47,7 @@ public sealed class FaresAndOperatingDaysTests
 		JourneyFare[] fares =
 		[
 			Fare("Day", 6.00m, FareKind.Day),
-			Fare("Single", 2.70m, FareKind.Single)
-		];
+			Fare("Single", 2.70m, FareKind.Single)];
 
 		Assert.Equal("Single", FareChoice.Preferred(fares, PassengerCategory.Adult)?.Name);
 		Assert.Equal("Single", FareChoice.Preferred(fares, PassengerCategory.Child)?.Name);
@@ -109,10 +106,7 @@ public sealed class FaresAndOperatingDaysTests
 			dialect);
 
 	private static string[] ParamNames(XDocument request) =>
-		[.. request
-			.Descendants()
-			.First(element => element.Name.LocalName == "Params")
-			.Elements()
+		[.. request.Descendants().First(element => element.Name.LocalName == "Params").Elements()
 			.Select(element => element.Name.LocalName)];
 
 	[Fact]
@@ -153,8 +147,7 @@ public sealed class FaresAndOperatingDaysTests
 		XDocument response =
 			XDocument.Parse(
 				"<Trias><TripResponse><TripResult><ResultId>r</ResultId><Trip><TripId>t</TripId>"
-				+ "<TripLeg><LegId>1</LegId><TimedLeg>"
-				+ "<Service/>"
+				+ "<TripLeg><LegId>1</LegId><TimedLeg>" + "<Service/>"
 				+ "<OperatingDays><From>2026-10-05</From><To>2026-10-11</To><Pattern>1111100</Pattern></OperatingDays>"
 				+ "</TimedLeg></TripLeg></Trip>"
 				+ "<TripFares><Ticket><TicketName>Single</TicketName><Price>1.60</Price><ValidFor>Child</ValidFor></Ticket>"

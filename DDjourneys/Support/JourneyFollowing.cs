@@ -11,9 +11,7 @@ internal static class JourneyFollowing
 {
 	/// <summary>The journeys that are followed for this one: its parts when it was joined, else itself.</summary>
 	public static IReadOnlyList<Journey> PiecesOf(Journey journey) =>
-		journey.Parts is { Count: > 1 } parts
-			? parts
-			: (List<Journey>)[journey];
+		journey.Parts is { Count: > 1 } parts ? parts : (List<Journey>)[journey];
 
 	/// <summary>The plans of everything followed for the journey.</summary>
 	public static List<string> PlanIds(IJourneyTracker tracker, Journey journey) =>

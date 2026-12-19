@@ -75,8 +75,6 @@ public static partial class ContractCallbackPolicy
 			return false;
 		}
 
-		return scheme == "https"
-			? !string.IsNullOrEmpty(uri.Host)
-			: CustomScheme().IsMatch(scheme);
+		return scheme == "https" ? !string.IsNullOrEmpty(uri.Host) : CustomScheme().IsMatch(scheme);
 	}
 }

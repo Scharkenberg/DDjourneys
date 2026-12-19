@@ -49,8 +49,7 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 		// that means.
 		int empty = 0;
 
-		while (empty < MaxEmptySessions
-			&& !cancellationToken.IsCancellationRequested)
+		while (empty < MaxEmptySessions && !cancellationToken.IsCancellationRequested)
 		{
 			bool delivered = false;
 
@@ -82,9 +81,7 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 			}
 
 			await Task.Delay(
-				delivered
-					? TimeSpan.FromSeconds(1)
-					: empty == 1
+				delivered ? TimeSpan.FromSeconds(1) : empty == 1
 						? TimeSpan.FromSeconds(1)
 						: TimeSpan.FromSeconds(2),
 				cancellationToken);
@@ -109,9 +106,7 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 
 		try
 		{
-			await socket
-				.ConnectAsync(Endpoint, connectBudget.Token)
-				.ConfigureAwait(false);
+			await socket.ConnectAsync(Endpoint, connectBudget.Token).ConfigureAwait(false);
 
 			string requestJson =
 					new JsonObject
@@ -127,11 +122,7 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 			byte[] request = System.Text.Encoding.UTF8.GetBytes(requestJson);
 
 			await socket
-				.SendAsync(
-					request,
-					WebSocketMessageType.Text,
-					endOfMessage: true,
-					connectBudget.Token)
+				.SendAsync(request, WebSocketMessageType.Text, endOfMessage: true, connectBudget.Token)
 				.ConfigureAwait(false);
 
 			open = true;
@@ -142,8 +133,7 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 			DiagnosticLog.Write($"[TLMS] connect failed: {ex.Message}");
 		}
 
-		if (!open
-			|| cancellationToken.IsCancellationRequested)
+		if (!open || cancellationToken.IsCancellationRequested)
 		{
 			yield break;
 		}
@@ -168,9 +158,7 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 
 				try
 				{
-					text =
-						await ReadMessageAsync(socket, buffer, idle.Token)
-							.ConfigureAwait(false);
+					text = await ReadMessageAsync(socket, buffer, idle.Token).ConfigureAwait(false);
 				}
 				catch (Exception ex) when (ex is not OperationCanceledException)
 				{
@@ -215,10 +203,7 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 					using var closing = new CancellationTokenSource(TimeSpan.FromSeconds(2));
 
 					await socket
-						.CloseOutputAsync(
-							WebSocketCloseStatus.NormalClosure,
-							string.Empty,
-							closing.Token)
+						.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, string.Empty, closing.Token)
 						.ConfigureAwait(false);
 				}
 				catch (Exception ex)
@@ -228,7 +213,6 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 			}
 		}
 	}
-
 
 	/// <summary>One complete text message, or null when the server closed the connection.</summary>
 	private static async Task<string?> ReadMessageAsync(
@@ -241,9 +225,7 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 		while (true)
 		{
 			WebSocketReceiveResult result =
-				await socket
-					.ReceiveAsync(buffer, cancellationToken)
-					.ConfigureAwait(false);
+				await socket.ReceiveAsync(buffer, cancellationToken).ConfigureAwait(false);
 
 			if (result.MessageType == WebSocketMessageType.Close)
 			{
@@ -266,11 +248,8 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 		}
 	}
 
-
 	/// <summary>A message is one position object (or an array of them); anything else is ignored.</summary>
-	internal static IReadOnlyList<LiveVehicle> Parse(
-		string json,
-		VehicleFilter filter)
+	internal static IReadOnlyList<LiveVehicle> Parse(string json, VehicleFilter filter)
 	{
 		List<LiveVehicle> found = [];
 
@@ -305,23 +284,15 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 		return found;
 	}
 
-
-	private static void Add(
-		List<LiveVehicle> found,
-		JsonElement item,
-		VehicleFilter filter)
+	private static void Add(List<LiveVehicle> found, JsonElement item, VehicleFilter filter)
 	{
-		if (item.ValueKind == JsonValueKind.Object
-			&& Read(item, filter) is { } vehicle)
+		if (item.ValueKind == JsonValueKind.Object && Read(item, filter) is { } vehicle)
 		{
 			found.Add(vehicle);
 		}
 	}
 
-
-	private static LiveVehicle? Read(
-		JsonElement item,
-		VehicleFilter filter)
+	private static LiveVehicle? Read(JsonElement item, VehicleFilter filter)
 	{
 		if (!TryNumber(item, "lat", out double latitude)
 			|| !TryNumber(item, "lon", out double longitude)
@@ -339,9 +310,7 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 		// dropped, not converted: the conversions throw on them, and one odd message must not end the stream.
 		TimeSpan? delay =
 			TryNumber(item, "delayed", out double seconds)
-			&& Math.Abs(seconds) <= 86_400
-				? TimeSpan.FromSeconds(seconds)
-				: null;
+			&& Math.Abs(seconds) <= 86_400 ? TimeSpan.FromSeconds(seconds) : null;
 
 		DateTimeOffset time =
 			milliseconds is > 0 and < 253_402_300_799_000d
@@ -356,9 +325,7 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 			Longitude = longitude,
 			Time = time,
 			Delay = delay,
-			Region = item.TryGetProperty("region", out _)
-				? (int)region
-				: filter.Region,
+			Region = item.TryGetProperty("region", out _) ? (int)region : filter.Region,
 			Source = source switch
 			{
 				1 => VehicleSource.Telegram,
@@ -368,12 +335,8 @@ public sealed class TlmsVehicleProvider : ILiveVehicleProvider
 		};
 	}
 
-
 	/// <summary>The API sends numbers as numbers or as strings (the timestamp is a string).</summary>
-	private static bool TryNumber(
-		JsonElement item,
-		string name,
-		out double value)
+	private static bool TryNumber(JsonElement item, string name, out double value)
 	{
 		value = 0;
 

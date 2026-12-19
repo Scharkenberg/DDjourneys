@@ -115,6 +115,4 @@ public enum JourneyTrackingEventKind
 	Arrived
 }
 
-public sealed record JourneyTrackingEvent(
-	JourneyTrackingEventKind Kind,
-	LiveJourneyState State);
+public sealed record JourneyTrackingEvent(JourneyTrackingEventKind Kind, LiveJourneyState State);

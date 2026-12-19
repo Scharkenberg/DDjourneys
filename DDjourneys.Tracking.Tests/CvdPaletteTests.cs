@@ -13,8 +13,7 @@ public sealed class CvdPaletteTests
 	[
 		ColourVisionSet.Deuteranopia,
 		ColourVisionSet.Protanopia,
-		ColourVisionSet.Tritanopia
-	];
+		ColourVisionSet.Tritanopia];
 
 	[Fact]
 	public void Every_set_covers_every_mode_exactly_once()
@@ -38,8 +37,7 @@ public sealed class CvdPaletteTests
 		string[] expected =
 		[
 			"#B3261E", "#6B3FA0", "#1F7A4D", "#4B5B66",
-			"#1D5FA8", "#8A5A00", "#5B6B74", "#0F766E"
-		];
+			"#1D5FA8", "#8A5A00", "#5B6B74", "#0F766E"];
 
 		IReadOnlyList<Rgb> standard = ModeColorSets.Standard;
 

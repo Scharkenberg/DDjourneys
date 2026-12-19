@@ -51,9 +51,7 @@ internal static class WatchedLinesScheduling
 			PeriodicWorkRequest request =
 				new PeriodicWorkRequest.Builder(typeof(WatchedLinesWorker), Interval)
 					.SetConstraints(
-						new Constraints.Builder()
-							.SetRequiredNetworkType(NetworkType.Connected!)
-							.Build())
+						new Constraints.Builder().SetRequiredNetworkType(NetworkType.Connected!).Build())
 					.Build();
 
 			manager.EnqueueUniquePeriodicWork(UniqueName, ExistingPeriodicWorkPolicy.Keep!, request);

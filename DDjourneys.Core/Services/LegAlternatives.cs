@@ -25,11 +25,7 @@ public static class LegAlternatives
 	/// From journeys the provider returned for "swap ride <paramref name="index"/>": the one whose ride is the nearest
 	/// one on the wanted side of the original. Null when none moved (the provider answered with the same ride).
 	/// </summary>
-	public static Journey? Pick(
-		Journey original,
-		int index,
-		bool previous,
-		IEnumerable<Journey> candidates)
+	public static Journey? Pick(Journey original, int index, bool previous, IEnumerable<Journey> candidates)
 	{
 		ArgumentNullException.ThrowIfNull(original);
 		ArgumentNullException.ThrowIfNull(candidates);
@@ -57,8 +53,7 @@ public static class LegAlternatives
 
 				TimeSpan distance = previous ? start - moved : moved - start;
 
-				if (distance > Tolerance
-					&& distance < bestDistance)
+				if (distance > Tolerance && distance < bestDistance)
 				{
 					best = candidate;
 					bestDistance = distance;
@@ -144,8 +139,7 @@ public static class LegAlternatives
 					query.To,
 					JourneySearchMode.Departure,
 					newArrival + MinimumChange,
-					cancellationToken)
-				.ConfigureAwait(false);
+					cancellationToken).ConfigureAwait(false);
 
 			replanned = true;
 		}
@@ -161,23 +155,20 @@ public static class LegAlternatives
 					AsLocation(ride.From),
 					JourneySearchMode.Arrival,
 					newDeparture - MinimumChange,
-					cancellationToken)
-				.ConfigureAwait(false);
+					cancellationToken).ConfigureAwait(false);
 
 			// The re-planned beginning ends at this stop by itself; the walk the old one led into the ride is gone.
 			own = new([], [.. own.Transfers.Where(transfer => transfer.PreviousLegIndex is not null)]);
 			replanned = true;
 		}
 
-		if (replanned
-			&& (previous ? head : tail).Legs.Count == 0)
+		if (replanned && (previous ? head : tail).Legs.Count == 0)
 		{
 			return null;
 		}
 
 		// The connections next to the new ride are judged by the timeline's own arithmetic, not by the old pair's flags.
-		JourneySegment middle =
-			new([swapped], JourneySplice.Renewed(own).Transfers);
+		JourneySegment middle = new([swapped], JourneySplice.Renewed(own).Transfers);
 
 		// The walk and wait between the old ride and the leg after it described a pair that is gone, unless that
 		// remainder was planned again by the provider (then it carries its own).
@@ -335,9 +326,7 @@ public static class LegAlternatives
 				? usable.OrderBy(journey => JourneyWindow.PlannedEnd(journey)).FirstOrDefault()
 				: usable.OrderByDescending(journey => JourneyWindow.PlannedStart(journey)).FirstOrDefault();
 
-		return best is null
-			? JourneySegment.Empty
-			: JourneySegment.Of(best);
+		return best is null ? JourneySegment.Empty : JourneySegment.Of(best);
 	}
 
 	/// <summary>True when the vehicle that arrives at <paramref name="arrival"/> still reaches the next one (or, for an earlier ride, when the ride before it still reaches this one).</summary>
@@ -348,8 +337,7 @@ public static class LegAlternatives
 		int nextIndex,
 		DateTimeOffset? departure)
 	{
-		if (arrival is not { } from
-			|| departure is not { } to)
+		if (arrival is not { } from || departure is not { } to)
 		{
 			// Without times nothing can be shown to be wrong; the timeline draws what it has.
 			return true;
@@ -376,14 +364,10 @@ public static class LegAlternatives
 		};
 
 	private static DateTimeOffset? PlannedDeparture(JourneyLeg leg) =>
-		leg.ScheduledDeparture is { } planned && planned != default
-			? planned
-			: leg.EffectiveDeparture;
+		leg.ScheduledDeparture is { } planned && planned != default ? planned : leg.EffectiveDeparture;
 
 	private static DateTimeOffset? PlannedArrival(JourneyLeg leg) =>
-		leg.ScheduledArrival is { } planned && planned != default
-			? planned
-			: leg.EffectiveArrival;
+		leg.ScheduledArrival is { } planned && planned != default ? planned : leg.EffectiveArrival;
 
 	/// <summary>The same line: name and kind of vehicle; the direction too when both ride names say one.</summary>
 	public static bool SameService(JourneyLeg a, JourneyLeg b) =>

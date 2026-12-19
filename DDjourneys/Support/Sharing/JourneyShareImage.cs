@@ -587,8 +587,7 @@ public static class JourneyShareImage
 							new SKPoint(R(c.TopLeft), R(c.TopLeft)),
 							new SKPoint(R(c.TopRight), R(c.TopRight)),
 							new SKPoint(R(c.BottomRight), R(c.BottomRight)),
-							new SKPoint(R(c.BottomLeft), R(c.BottomLeft))
-						]);
+							new SKPoint(R(c.BottomLeft), R(c.BottomLeft))]);
 					canvas.DrawRoundRect(shape, paint);
 				}
 				else

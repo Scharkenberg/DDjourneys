@@ -16,8 +16,7 @@ public sealed partial class IconButton : ContentView
 			typeof(IconGlyph),
 			typeof(IconButton),
 			IconGlyph.None,
-			propertyChanged: (bindable, _, value) =>
-				((IconButton)bindable)._icon.Glyph = (IconGlyph)value!);
+			propertyChanged: (bindable, _, value) => ((IconButton)bindable)._icon.Glyph = (IconGlyph)value!);
 
 	public static readonly BindableProperty ColorProperty =
 		BindableProperty.Create(
@@ -25,8 +24,7 @@ public sealed partial class IconButton : ContentView
 			typeof(Color),
 			typeof(IconButton),
 			null,
-			propertyChanged: (bindable, _, value) =>
-				((IconButton)bindable).ApplyColor((Color?)value));
+			propertyChanged: (bindable, _, value) => ((IconButton)bindable).ApplyColor((Color?)value));
 
 	public static readonly BindableProperty SizeProperty =
 		BindableProperty.Create(
@@ -34,8 +32,7 @@ public sealed partial class IconButton : ContentView
 			typeof(double),
 			typeof(IconButton),
 			22d,
-			propertyChanged: (bindable, _, value) =>
-				((IconButton)bindable)._icon.Size = (double)value!);
+			propertyChanged: (bindable, _, value) => ((IconButton)bindable)._icon.Size = (double)value!);
 
 	public static readonly BindableProperty CommandProperty =
 		BindableProperty.Create(
@@ -47,11 +44,7 @@ public sealed partial class IconButton : ContentView
 				((IconButton)bindable).OnCommandChanged(oldValue as ICommand, newValue as ICommand));
 
 	public static readonly BindableProperty CommandParameterProperty =
-		BindableProperty.Create(
-			nameof(CommandParameter),
-			typeof(object),
-			typeof(IconButton),
-			null);
+		BindableProperty.Create(nameof(CommandParameter), typeof(object), typeof(IconButton), null);
 
 	/// <summary>Smallest touch target (40 by default; the app uses 40 and 36 for strips); a row of several icons may use less.</summary>
 	public static readonly BindableProperty TargetSizeProperty =
@@ -60,8 +53,7 @@ public sealed partial class IconButton : ContentView
 			typeof(double),
 			typeof(IconButton),
 			40d,
-			propertyChanged: (bindable, _, value) =>
-				((IconButton)bindable).ApplyTarget((double)value!));
+			propertyChanged: (bindable, _, value) => ((IconButton)bindable).ApplyTarget((double)value!));
 
 	private readonly Icon _icon = new();
 	private readonly Border _surface;
@@ -187,11 +179,9 @@ public sealed partial class IconButton : ContentView
 		RefreshEnabled();
 	}
 
-	private void OnUnloaded(object? sender, EventArgs e) =>
-		Command?.CanExecuteChanged -= OnCanExecuteChanged;
+	private void OnUnloaded(object? sender, EventArgs e) => Command?.CanExecuteChanged -= OnCanExecuteChanged;
 
-	private void OnCanExecuteChanged(object? sender, EventArgs e) =>
-		RefreshEnabled();
+	private void OnCanExecuteChanged(object? sender, EventArgs e) => RefreshEnabled();
 
 	protected override void OnPropertyChanged(string? propertyName = null)
 	{
@@ -205,9 +195,7 @@ public sealed partial class IconButton : ContentView
 
 	private void RefreshEnabled()
 	{
-		bool enabled =
-			IsEnabled
-			&& (Command?.CanExecute(CommandParameter) ?? true);
+		bool enabled = IsEnabled && (Command?.CanExecute(CommandParameter) ?? true);
 
 		_surface.Opacity = enabled ? 1 : 0.35;
 		_surface.InputTransparent = !enabled;
@@ -238,8 +226,7 @@ public sealed partial class IconButton : ContentView
 
 		Clicked?.Invoke(this, EventArgs.Empty);
 
-		if (Command is { } command
-			&& command.CanExecute(CommandParameter))
+		if (Command is { } command && command.CanExecute(CommandParameter))
 		{
 			command.Execute(CommandParameter);
 		}

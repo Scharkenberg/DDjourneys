@@ -75,9 +75,7 @@ public static class ContractKeywords
 	/// <summary>Where the user starts: the app's start setting (a chosen place, or the device).</summary>
 	public const string Start = "@start";
 
-	public static bool IsKeyword(string? text) =>
-		text is not null
-		&& text.StartsWith('@');
+	public static bool IsKeyword(string? text) => text is not null && text.StartsWith('@');
 
 	public static bool IsKnown(string? text) =>
 		string.Equals(text, Here, StringComparison.OrdinalIgnoreCase)
@@ -89,7 +87,6 @@ public enum ContractErrorCode
 {
 	/// <summary>The request could not be read at all.</summary>
 	Malformed,
-
 	UnknownCommand,
 
 	/// <summary>The caller asks for a contract version newer than this app speaks.</summary>

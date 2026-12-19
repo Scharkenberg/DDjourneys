@@ -148,7 +148,6 @@ public sealed partial class StopNameView : ContentView
 					Content = _lines
 				};
 
-
 			if (!_tapForwarded)
 			{
 				_tapForwarded = true;
@@ -271,11 +270,7 @@ public sealed partial class StopNameView : ContentView
 
 		// Compact rows take their colour from the Caption style; everything else is explicit,
 		// so a placeholder can be muted without losing the theme.
-		_name.SetDynamicResource(
-			Label.TextColorProperty,
-			Muted || Compact
-				? "InkMuted"
-				: "Ink");
+		_name.SetDynamicResource(Label.TextColorProperty, Muted || Compact ? "InkMuted" : "Ink");
 
 		// The prefix span carries its own colour, so rebuild the text whenever the look changes.
 		Refresh();
@@ -307,9 +302,7 @@ public sealed partial class StopNameView : ContentView
 			var prefix =
 				new Span
 				{
-					Text = name.Length == 0
-						? Prefix
-						: $"{Prefix} "
+					Text = name.Length == 0 ? Prefix : $"{Prefix} "
 				};
 
 			prefix.SetDynamicResource(Span.TextColorProperty, "InkMuted");

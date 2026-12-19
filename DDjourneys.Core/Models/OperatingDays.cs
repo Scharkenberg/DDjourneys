@@ -35,8 +35,7 @@ public sealed record OperatingDays
 				}
 			}
 
-			return
-				[.. days.OrderBy(day => day == DayOfWeek.Sunday ? 7 : (int)day)];
+			return [.. days.OrderBy(day => day == DayOfWeek.Sunday ? 7 : (int)day)];
 		}
 	}
 
@@ -50,8 +49,6 @@ public sealed record OperatingDays
 
 		int index = day.DayNumber - start.DayNumber;
 
-		return index >= 0 && index < Pattern.Length
-			? Pattern[index] == '1'
-			: null;
+		return index >= 0 && index < Pattern.Length ? Pattern[index] == '1' : null;
 	}
 }

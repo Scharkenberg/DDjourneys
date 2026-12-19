@@ -53,21 +53,16 @@ internal static class AndroidShortcuts
 	[System.Runtime.Versioning.SupportedOSPlatform("android25.0")]
 	private static ShortcutInfo Build(Activity activity, AppShortcut shortcut, string label, string icon, int rank)
 	{
-		var intent =
-			new Intent(activity, typeof(MainActivity));
+		var intent = new Intent(activity, typeof(MainActivity));
 
 		intent.SetAction(AppShortcuts.AndroidAction);
 		intent.PutExtra(AppShortcuts.ExtraKey, AppShortcuts.IdOf(shortcut));
 
-		int resource =
-			activity.Resources?.GetIdentifier(icon, "drawable", activity.PackageName) ?? 0;
+		int resource = activity.Resources?.GetIdentifier(icon, "drawable", activity.PackageName) ?? 0;
 
 		ShortcutInfo.Builder builder =
-			new ShortcutInfo.Builder(activity, "dd." + AppShortcuts.IdOf(shortcut))
-				.SetShortLabel(label)!
-				.SetLongLabel(label)!
-				.SetRank(rank)!
-				.SetIntent(intent)!;
+			new ShortcutInfo.Builder(activity, "dd." + AppShortcuts.IdOf(shortcut)).SetShortLabel(label)!
+				.SetLongLabel(label)!.SetRank(rank)!.SetIntent(intent)!;
 
 		if (resource != 0)
 		{

@@ -17,13 +17,9 @@ public enum FareKind
 public enum PassengerCategory
 {
 	Adult = 0,
-
 	Youth,
-
 	Child,
-
 	Senior,
-
 	Disabled
 }
 

@@ -16,7 +16,6 @@ public sealed class VvoPoint
 	/// </summary>
 	public string Id { get; init; } = string.Empty;
 
-
 	/// <summary>
 	/// Optional point type information.
 	///
@@ -27,18 +26,15 @@ public sealed class VvoPoint
 	/// </summary>
 	public string Type { get; init; } = string.Empty;
 
-
 	/// <summary>
 	/// City or locality.
 	/// </summary>
 	public string Place { get; init; } = string.Empty;
 
-
 	/// <summary>
 	/// Human-readable name.
 	/// </summary>
 	public string? Name { get; init; }
-
 
 	/// <summary>
 	/// Raw first coordinate value returned by VVO.
@@ -47,7 +43,6 @@ public sealed class VvoPoint
 	/// </summary>
 	public string? Coordinate1 { get; init; }
 
-
 	/// <summary>
 	/// Raw second coordinate value returned by VVO.
 	///
@@ -55,13 +50,11 @@ public sealed class VvoPoint
 	/// </summary>
 	public string? Coordinate2 { get; init; }
 
-
 	/// <summary>
 	/// Remaining provider-specific fields.
 	/// </summary>
 	public IReadOnlyList<string> AdditionalData { get; init; }
 		= [];
-
 
 	/// <summary>
 	/// Original unmodified response string.
@@ -133,24 +126,14 @@ public sealed class VvoPoint
 		return new VvoPoint
 		{
 			Raw = raw,
-
 			Id = fields.ElementAtOrDefault(0) ?? string.Empty,
-
 			Type = fields.ElementAtOrDefault(1) ?? string.Empty,
-
 			Place = fields.ElementAtOrDefault(2) ?? string.Empty,
-
 			Name = fields.ElementAtOrDefault(3),
-
 			Coordinate1 = fields.ElementAtOrDefault(4),
-
 			Coordinate2 = fields.ElementAtOrDefault(5),
-
 			AdditionalData =
-				fields.Length > 6
-					? fields[6..]
-					: []
+				fields.Length > 6 ? fields[6..] : []
 		};
 	}
-
 }

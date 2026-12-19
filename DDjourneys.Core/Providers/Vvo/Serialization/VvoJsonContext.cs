@@ -54,7 +54,6 @@ internal sealed partial class VvoJsonContext : JsonSerializerContext
 {
 }
 
-
 /// <summary>Source-generated metadata of the VVO DTOs for code outside this assembly.</summary>
 public static class VvoJson
 {

@@ -91,8 +91,7 @@ public sealed class StorageTests
 		StorageMigration[] steps =
 		[
 			new(2, "two", _ => order.Add("two")),
-			new(1, "one", _ => order.Add("one"))
-		];
+			new(1, "one", _ => order.Add("one"))];
 
 		Assert.Equal(["one", "two"], new StorageMigrator(store, steps).Run());
 		Assert.Equal("2", store.Values[StorageMigrator.VersionKey]);
@@ -110,8 +109,7 @@ public sealed class StorageTests
 		[
 			new(1, "one", _ => { }),
 			new(2, "two", _ => { if (fail) { throw new InvalidOperationException(); } }),
-			new(3, "three", _ => { })
-		];
+			new(3, "three", _ => { })];
 
 		new StorageMigrator(store, steps).Run();
 

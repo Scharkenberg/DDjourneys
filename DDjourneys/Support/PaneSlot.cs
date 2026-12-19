@@ -146,8 +146,7 @@ internal sealed partial class PaneSlot : Grid
 		return content;
 	}
 
-	private void OnToolbarChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
-		UpdateActions();
+	private void OnToolbarChanged(object? sender, NotifyCollectionChangedEventArgs e) => UpdateActions();
 
 	/// <summary>The page's toolbar items as small tonal buttons (a lent page has no toolbar of its own).</summary>
 	private void UpdateActions()

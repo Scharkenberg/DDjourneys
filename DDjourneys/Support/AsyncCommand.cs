@@ -93,9 +93,7 @@ public sealed partial class AsyncCommand<T> : ICommand
 	public event EventHandler? CanExecuteChanged;
 
 	public bool CanExecute(object? parameter) =>
-		!_running
-		&& parameter is T value
-		&& (_canExecute?.Invoke(value) ?? true);
+		!_running && parameter is T value && (_canExecute?.Invoke(value) ?? true);
 
 	public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
 

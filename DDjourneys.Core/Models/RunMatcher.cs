@@ -16,16 +16,12 @@ public static class RunMatcher
 	public static readonly TimeSpan MaxTimeDifference = TimeSpan.FromMinutes(4);
 
 	/// <summary>Smaller is better; null when the vehicle cannot be this run.</summary>
-	public static double? Score(
-		TrackTarget target,
-		LiveVehicle vehicle,
-		LiveVehicle? previous = null)
+	public static double? Score(TrackTarget target, LiveVehicle vehicle, LiveVehicle? previous = null)
 	{
 		ArgumentNullException.ThrowIfNull(target);
 		ArgumentNullException.ThrowIfNull(vehicle);
 
-		if (target.LineNumber is { } line
-			&& vehicle.Line != line)
+		if (target.LineNumber is { } line && vehicle.Line != line)
 		{
 			return null;
 		}
@@ -46,12 +42,9 @@ public static class RunMatcher
 			CoursePoint a = course[i];
 			CoursePoint b = course[i + 1];
 
-			(double distance, double fraction) =
-				Project(vehicle.Latitude, vehicle.Longitude, a, b);
+			(double distance, double fraction) = Project(vehicle.Latitude, vehicle.Longitude, a, b);
 
-			if (distance > MaxOffCourseMeters
-				|| a.Time is not { } ta
-				|| b.Time is not { } tb)
+			if (distance > MaxOffCourseMeters || a.Time is not { } ta || b.Time is not { } tb)
 			{
 				continue;
 			}
@@ -69,8 +62,7 @@ public static class RunMatcher
 			}
 		}
 
-		if (bestDistance == double.MaxValue
-			|| bestSeconds > MaxTimeDifference.TotalSeconds)
+		if (bestDistance == double.MaxValue || bestSeconds > MaxTimeDifference.TotalSeconds)
 		{
 			return null;
 		}
@@ -97,9 +89,7 @@ public static class RunMatcher
 	// ----- geometry (equirectangular approximation: exact enough over a few hundred metres) -----
 
 	private static (double X, double Y) Local(double latitude, double longitude, double originLatitude) =>
-		(
-			(longitude) * 111_320 * Math.Cos(originLatitude * Math.PI / 180),
-			latitude * 110_540);
+		((longitude) * 111_320 * Math.Cos(originLatitude * Math.PI / 180), latitude * 110_540);
 
 	private static (double Distance, double Fraction) Project(
 		double latitude,
@@ -116,9 +106,7 @@ public static class RunMatcher
 		double lengthSquared = dx * dx + dy * dy;
 
 		double fraction =
-			lengthSquared <= 0
-				? 0
-				: Math.Clamp(((px - ax) * dx + (py - ay) * dy) / lengthSquared, 0, 1);
+			lengthSquared <= 0 ? 0 : Math.Clamp(((px - ax) * dx + (py - ay) * dy) / lengthSquared, 0, 1);
 
 		double cx = ax + dx * fraction;
 		double cy = ay + dy * fraction;

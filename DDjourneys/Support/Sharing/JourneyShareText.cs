@@ -67,9 +67,7 @@ public static class JourneyShareText
 								: string.Empty;
 
 						string risk =
-							step.IsEndangered
-								? $" ⚠ {text.ConnectionMayBeMissed}"
-								: step.IsGuaranteed
+							step.IsEndangered ? $" ⚠ {text.ConnectionMayBeMissed}" : step.IsGuaranteed
 									? $" ✓ {text.ConnectionGuaranteed}"
 									: string.Empty;
 
@@ -89,9 +87,7 @@ public static class JourneyShareText
 								: $" · {text.ImmediateChange}";
 
 						string risk =
-							step.IsEndangered
-								? $" ⚠ {text.ConnectionMayBeMissed}"
-								: step.IsGuaranteed
+							step.IsEndangered ? $" ⚠ {text.ConnectionMayBeMissed}" : step.IsGuaranteed
 									? $" ✓ {text.ConnectionGuaranteed}"
 									: string.Empty;
 
@@ -137,8 +133,7 @@ public static class JourneyShareText
 			$"{text.Arrive} {step.To}{Bracketed(step.ToPlatform)}{stops}");
 	}
 
-	private static string Time(DateTimeOffset? value) =>
-		Format.TimeOrDash(value);
+	private static string Time(DateTimeOffset? value) => Format.TimeOrDash(value);
 
 	/// <summary>" (08:14, +2 min)" when the real-time value differs; empty otherwise.</summary>
 	private static string Live(DateTimeOffset? planned, DateTimeOffset? live) =>
@@ -147,9 +142,7 @@ public static class JourneyShareText
 			: string.Empty;
 
 	private static string Duration(TimeSpan? value) =>
-		value is { } duration && duration > TimeSpan.Zero
-			? Format.Duration(duration)
-			: string.Empty;
+		value is { } duration && duration > TimeSpan.Zero ? Format.Duration(duration) : string.Empty;
 
 	private static string Bracketed(string? value) =>
 		string.IsNullOrWhiteSpace(value) ? string.Empty : $" ({value})";

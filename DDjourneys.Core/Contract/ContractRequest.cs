@@ -5,11 +5,7 @@ namespace DDjourneys.Core.Contract;
 /// <summary>A place as the caller names it: any combination of name, stop key and coordinates.</summary>
 /// <param name="Name">Display or search name.</param>
 /// <param name="StopKey">Provider-qualified stop ("vvo:33000028"), see <see cref="ProviderKey"/>.</param>
-public sealed record ContractPlace(
-	string? Name,
-	string? StopKey,
-	double? Latitude,
-	double? Longitude)
+public sealed record ContractPlace(string? Name, string? StopKey, double? Latitude, double? Longitude)
 {
 	public bool HasCoordinates => Latitude.HasValue && Longitude.HasValue;
 
@@ -17,15 +13,10 @@ public sealed record ContractPlace(
 }
 
 /// <summary>The requested moment: "now", an absolute instant, or a wall-clock time in the provider zone.</summary>
-public sealed record ContractTime(
-	bool IsNow,
-	DateTimeOffset? Absolute,
-	DateTime? Wall);
+public sealed record ContractTime(bool IsNow, DateTimeOffset? Absolute, DateTime? Wall);
 
 /// <summary>Where results go. Both are validated by <see cref="ContractCallbackPolicy"/> already.</summary>
-public sealed record ContractCallbacks(
-	Uri? Success,
-	Uri? Error)
+public sealed record ContractCallbacks(Uri? Success, Uri? Error)
 {
 	public static readonly ContractCallbacks None = new(null, null);
 

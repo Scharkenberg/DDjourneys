@@ -18,11 +18,7 @@ public partial class JourneySharePopup : ContentView
 	private bool _themeSubscribed;
 	private bool _closing;
 
-	public JourneySharePopup(
-		Page hostPage,
-		string textChoice,
-		string imageChoice,
-		string calendarChoice)
+	public JourneySharePopup(Page hostPage, string textChoice, string imageChoice, string calendarChoice)
 	{
 		ArgumentNullException.ThrowIfNull(hostPage);
 
@@ -58,24 +54,18 @@ public partial class JourneySharePopup : ContentView
 		}
 	}
 
-	private void OnThemeChanged(object? sender, EventArgs e) =>
-		Dispatcher.Dispatch(PaintBase);
+	private void OnThemeChanged(object? sender, EventArgs e) => Dispatcher.Dispatch(PaintBase);
 
 	/// <summary>The layer under the sheet: the page colour, opaque (the palette itself may be translucent under a window material).</summary>
-	private void PaintBase() =>
-		SheetBase.BackgroundColor = Theme.ColorOf("Bg", Colors.Transparent);
+	private void PaintBase() => SheetBase.BackgroundColor = Theme.ColorOf("Bg", Colors.Transparent);
 
-	private void TextTapped(object? sender, TappedEventArgs e) =>
-		Close(_textChoice);
+	private void TextTapped(object? sender, TappedEventArgs e) => Close(_textChoice);
 
-	private void ImageTapped(object? sender, TappedEventArgs e) =>
-		Close(_imageChoice);
+	private void ImageTapped(object? sender, TappedEventArgs e) => Close(_imageChoice);
 
-	private void CalendarTapped(object? sender, TappedEventArgs e) =>
-		Close(_calendarChoice);
+	private void CalendarTapped(object? sender, TappedEventArgs e) => Close(_calendarChoice);
 
-	private void CancelClicked(object? sender, EventArgs e) =>
-		Close(null);
+	private void CancelClicked(object? sender, EventArgs e) => Close(null);
 
 	/// <summary>Closes once: a second tap while the sheet animates away would close a popup that is gone.</summary>
 	private async void Close(string? choice)

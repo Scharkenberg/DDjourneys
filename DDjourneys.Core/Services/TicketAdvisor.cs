@@ -76,8 +76,7 @@ public static partial class TicketAdvisor
 	[
 		(new DateOnly(2025, 1, 1), 58m),
 		(new DateOnly(2026, 1, 1), 63m),
-		(new DateOnly(2027, 1, 1), 66.80m)
-	];
+		(new DateOnly(2027, 1, 1), 66.80m)];
 
 	/// <summary>The monthly price in force on that day (the newest row that has begun; before the first, the first).</summary>
 	public static decimal DeutschlandTicketPriceOn(DateOnly day)
@@ -116,31 +115,24 @@ public static partial class TicketAdvisor
 			fares.Where(fare => fare.Kind == FareKind.Single),
 			passenger);
 
-		JourneyFare? day = FareChoice.Preferred(
-			fares.Where(fare => fare.Kind == FareKind.Day),
-			passenger);
+		JourneyFare? day = FareChoice.Preferred(fares.Where(fare => fare.Kind == FareKind.Day), passenger);
 
 		int? zones =
-			ZoneCountOf(single)
-			?? ZoneCountOf(day)
+			ZoneCountOf(single) ?? ZoneCountOf(day)
 			?? fares.Select(ZoneCountOf).FirstOrDefault(count => count.HasValue);
 
 		TicketCoverage coverage =
 			journey.Legs.Any(leg => leg.Mode == TransitMode.LongDistanceTrain)
 				? TicketCoverage.LongDistance
-				: zones is not null
-					? TicketCoverage.WithinVerbund
-					: TicketCoverage.Unknown;
+				: zones is not null ? TicketCoverage.WithinVerbund : TicketCoverage.Unknown;
 
 		return new TicketAdvice
 		{
 			ZoneCount = zones,
-
 			SinglePrice = single?.Price,
 			SingleCurrency = single?.Currency,
 			DayPrice = day?.Price,
 			DayCurrency = day?.Currency,
-
 			DayWinsFromRide =
 				single?.Price is > 0 and var one && day?.Price is > 0 and var all
 					? (int)Math.Floor(all / one) + 1
@@ -148,16 +140,11 @@ public static partial class TicketAdvisor
 
 			// A journey over a long-distance train is not fully covered, so its break-even is not said either.
 			DeutschlandTicketRides =
-				coverage == TicketCoverage.LongDistance
-					? null
-					: single?.Price is > 0 and var each
+				coverage == TicketCoverage.LongDistance ? null : single?.Price is > 0 and var each
 						? (int)Math.Ceiling(ticketPrice / each)
 						: null,
-
 			DeutschlandTicketPrice = ticketPrice,
-
 			Coverage = coverage,
-
 			BahnCard25Estimate =
 				passenger is PassengerCategory.Adult or PassengerCategory.Senior
 				&& coverage != TicketCoverage.LongDistance
@@ -182,8 +169,7 @@ public static partial class TicketAdvisor
 		string[] names =
 			[.. (fare.Zones ?? string.Empty)
 				.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-				.Where(zone => zone.Length > 0)
-				.Distinct()];
+				.Where(zone => zone.Length > 0).Distinct()];
 
 		if (names.Length > 0)
 		{
@@ -194,9 +180,7 @@ public static partial class TicketAdvisor
 
 		return count.Success
 			&& int.TryParse(count.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int zones)
-			&& zones > 0
-				? zones
-				: null;
+			&& zones > 0 ? zones : null;
 	}
 
 	/// <summary>"1 Tarifzone", "2 zones" - a number directly before a word about zones.</summary>

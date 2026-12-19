@@ -44,8 +44,7 @@ public static class MapAvailability
 
 	/// <summary>CARTO answered the current key with "unauthorised"/"forbidden".</summary>
 	public static bool IsRejected =>
-		_rejectedKey is { } rejected
-		&& string.Equals(rejected, Key, StringComparison.Ordinal);
+		_rejectedKey is { } rejected && string.Equals(rejected, Key, StringComparison.Ordinal);
 
 	/// <summary>Which library draws the map (Settings > Map).</summary>
 	public static MapEngine Engine
@@ -94,8 +93,7 @@ public static class MapAvailability
 	{
 		string key = Key;
 
-		if (key.Length == 0
-			|| string.Equals(_rejectedKey, key, StringComparison.Ordinal))
+		if (key.Length == 0 || string.Equals(_rejectedKey, key, StringComparison.Ordinal))
 		{
 			return;
 		}

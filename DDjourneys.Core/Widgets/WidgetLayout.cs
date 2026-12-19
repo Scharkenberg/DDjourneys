@@ -84,9 +84,7 @@ public sealed record WidgetLayout(int Rows, WidgetDetail Detail, bool ShowUpdate
 		double height = Math.Max(heightDp, MinHeight);
 
 		WidgetDetail detail =
-			width < CompactWidth
-				? WidgetDetail.Minimal
-				: width < FullWidth
+			width < CompactWidth ? WidgetDetail.Minimal : width < FullWidth
 					? WidgetDetail.Compact
 					: WidgetDetail.Full;
 

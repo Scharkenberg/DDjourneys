@@ -17,8 +17,7 @@ public static class PolylineSimplify
 		IReadOnlyList<(double Latitude, double Longitude)> points,
 		double toleranceMeters)
 	{
-		if (points.Count <= 2
-			|| toleranceMeters <= 0)
+		if (points.Count <= 2 || toleranceMeters <= 0)
 		{
 			return points;
 		}
@@ -30,8 +29,7 @@ public static class PolylineSimplify
 
 		Mark(points, 0, points.Count - 1, toleranceMeters * toleranceMeters, keep);
 
-		return
-			(List<(double Latitude, double Longitude)>)[.. points.Where((_, i) => keep[i])];
+		return (List<(double Latitude, double Longitude)>)[.. points.Where((_, i) => keep[i])];
 	}
 
 	/// <summary>
@@ -52,8 +50,7 @@ public static class PolylineSimplify
 		{
 			result = Simplify(points, tolerance);
 
-			if (result.Count <= maxPoints
-				|| tolerance >= 400)
+			if (result.Count <= maxPoints || tolerance >= 400)
 			{
 				return result;
 			}
@@ -77,9 +74,7 @@ public static class PolylineSimplify
 			return ring;
 		}
 
-		bool closed =
-			ring[0].Latitude == ring[^1].Latitude
-			&& ring[0].Longitude == ring[^1].Longitude;
+		bool closed = ring[0].Latitude == ring[^1].Latitude && ring[0].Longitude == ring[^1].Longitude;
 
 		var open =
 			(List<(double Latitude, double Longitude)>)

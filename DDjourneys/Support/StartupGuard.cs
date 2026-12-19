@@ -27,10 +27,7 @@ public static class StartupGuard
 		{
 			bool unfinished = Preferences.Default.Get(PendingKey, false);
 
-			FailedStarts =
-				unfinished
-					? Preferences.Default.Get(FailedKey, 0) + 1
-					: 0;
+			FailedStarts = unfinished ? Preferences.Default.Get(FailedKey, 0) + 1 : 0;
 
 			Preferences.Default.Set(FailedKey, FailedStarts);
 			Preferences.Default.Set(PendingKey, true);

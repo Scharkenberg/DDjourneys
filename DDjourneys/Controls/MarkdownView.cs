@@ -184,9 +184,7 @@ public sealed partial class MarkdownView : ContentView
 	}
 
 	private static string MonospaceFont =>
-		DeviceInfo.Platform == DevicePlatform.Android
-			? "monospace"
-			: "Consolas";
+		DeviceInfo.Platform == DevicePlatform.Android ? "monospace" : "Consolas";
 
 	private static Border Code(MarkdownCode code)
 	{
@@ -231,8 +229,7 @@ public sealed partial class MarkdownView : ContentView
 				ColumnDefinitions =
 				[
 					new ColumnDefinition(GridLength.Auto),
-					new ColumnDefinition(GridLength.Star)
-				],
+					new ColumnDefinition(GridLength.Star)],
 				ColumnSpacing = 8,
 				RowSpacing = 6
 			};
@@ -281,8 +278,7 @@ public sealed partial class MarkdownView : ContentView
 				ColumnDefinitions =
 				[
 					new ColumnDefinition(GridLength.Auto),
-					new ColumnDefinition(GridLength.Star)
-				],
+					new ColumnDefinition(GridLength.Star)],
 				ColumnSpacing = 10
 			};
 

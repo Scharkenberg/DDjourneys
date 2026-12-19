@@ -17,8 +17,7 @@ public static class TrackTargets
 		ArgumentNullException.ThrowIfNull(line);
 
 		CoursePoint[] stops =
-			[.. leg.Stops
-				.Where(stop => Valid(stop.Station.Latitude, stop.Station.Longitude))
+			[.. leg.Stops.Where(stop => Valid(stop.Station.Latitude, stop.Station.Longitude))
 				.Select(
 					stop => new CoursePoint(
 						stop.Station.Latitude!.Value,
@@ -44,9 +43,7 @@ public static class TrackTargets
 
 		TrackTarget fromPath = Make(AlongPath(leg));
 
-		return fromPath.IsUsable
-			? fromPath
-			: null;
+		return fromPath.IsUsable ? fromPath : null;
 	}
 
 	/// <summary>The leg's geometry with the times of boarding and alighting spread over it by distance.</summary>
@@ -70,9 +67,7 @@ public static class TrackTargets
 			double step = (path.Length - 1) / (double)(MaxPathPoints - 1);
 
 			path =
-				[.. Enumerable
-					.Range(0, MaxPathPoints)
-					.Select(index => path[(int)Math.Round(index * step)])];
+				[.. Enumerable.Range(0, MaxPathPoints).Select(index => path[(int)Math.Round(index * step)])];
 		}
 
 		var distances = new double[path.Length];
@@ -100,18 +95,12 @@ public static class TrackTargets
 					path[index].Latitude,
 					path[index].Longitude,
 					departure + ((arrival - departure) * (distances[index] / total)),
-					index == 0
-						? leg.From.Name
-						: index == path.Length - 1
-							? leg.To.Name
-							: null));
+					index == 0 ? leg.From.Name : index == path.Length - 1 ? leg.To.Name : null));
 		}
 
 		return course;
 	}
 
 	private static bool Valid(double? latitude, double? longitude) =>
-		latitude is { } lat
-		&& longitude is { } lon
-		&& !(lat == 0 && lon == 0);
+		latitude is { } lat && longitude is { } lon && !(lat == 0 && lon == 0);
 }

@@ -65,8 +65,7 @@ public sealed partial class SectionRow : ContentView
 				[
 					new ColumnDefinition(GridLength.Auto),
 					new ColumnDefinition(GridLength.Star),
-					new ColumnDefinition(GridLength.Auto)
-				],
+					new ColumnDefinition(GridLength.Auto)],
 				Children = { _icon, text, _chevron }
 			};
 
@@ -133,9 +132,6 @@ public sealed partial class SectionRow : ContentView
 	private void RefreshChevron()
 	{
 		_chevron.Glyph =
-			IsExpandable
-				? IsExpanded ? IconGlyph.ChevronUp : IconGlyph.ChevronDown
-				: IconGlyph.ChevronRight;
-
+			IsExpandable ? IsExpanded ? IconGlyph.ChevronUp : IconGlyph.ChevronDown : IconGlyph.ChevronRight;
 	}
 }

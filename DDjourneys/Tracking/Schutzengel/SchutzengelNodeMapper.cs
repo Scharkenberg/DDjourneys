@@ -18,30 +18,17 @@ internal static class SchutzengelNodeMapper
 		int stopIndex,
 		DateTimeOffset serverTime)
 	{
-		Station? station =
-			FindStation(
-				leg,
-				stop,
-				stopIndex);
+		Station? station = FindStation(leg, stop, stopIndex);
 
+		double latitude = station?.Latitude ?? 0;
 
-		double latitude =
-			station?.Latitude
-			?? 0;
-
-		double longitude =
-			station?.Longitude
-			?? 0;
-
+		double longitude = station?.Longitude ?? 0;
 
 		return new JsonObject
 		{
 			["id"] = stop.DataId ?? station?.Id ?? string.Empty,
 			["name"] = stop.Name ?? station?.Name ?? string.Empty,
-			["city"] =
-				string.IsNullOrWhiteSpace(stop.Place)
-					? station?.Place ?? "Dresden"
-					: stop.Place,
+			["city"] = string.IsNullOrWhiteSpace(stop.Place) ? station?.Place ?? "Dresden" : stop.Place,
 			["type"] = TrafficNodeType(stop.Type),
 			["location"] =
 				new JsonObject
@@ -72,27 +59,15 @@ internal static class SchutzengelNodeMapper
 		};
 	}
 
-
-	internal static Station? FindStation(
-		JourneyLeg leg,
-		VvoStop stop,
-		int stopIndex)
+	internal static Station? FindStation(JourneyLeg leg, VvoStop stop, int stopIndex)
 	{
-		if (!string.IsNullOrWhiteSpace(
-			stop.DataId))
+		if (!string.IsNullOrWhiteSpace(stop.DataId))
 		{
 			Station? byId =
-				leg.Stops
-					.Select(
-						stopTime =>
-							stopTime.Station)
+				leg.Stops.Select(stopTime => stopTime.Station)
 					.FirstOrDefault(
 						station =>
-							string.Equals(
-								station.Id,
-								stop.DataId,
-								StringComparison.OrdinalIgnoreCase));
-
+							string.Equals(station.Id, stop.DataId, StringComparison.OrdinalIgnoreCase));
 
 			if (byId is not null)
 			{
@@ -100,20 +75,15 @@ internal static class SchutzengelNodeMapper
 			}
 		}
 
-
-		if (stopIndex >= 0
-			&& stopIndex < leg.Stops.Count)
+		if (stopIndex >= 0 && stopIndex < leg.Stops.Count)
 		{
 			return leg.Stops[stopIndex].Station;
 		}
 
-
 		return null;
 	}
 
-
-	internal static JsonObject PointObject(
-		(double Latitude, double Longitude) point) =>
+	internal static JsonObject PointObject((double Latitude, double Longitude) point) =>
 		new()
 		{
 			["latitude"] = point.Latitude,

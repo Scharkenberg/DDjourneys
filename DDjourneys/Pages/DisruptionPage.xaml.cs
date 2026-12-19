@@ -19,11 +19,9 @@ public partial class DisruptionPage : ContentPage, IQueryAttributable
 		Notice.LinkTapped += OnLinkTapped;
 	}
 
-	public void ApplyQueryAttributes(
-		IDictionary<string, object> query)
+	public void ApplyQueryAttributes(IDictionary<string, object> query)
 	{
-		if (query.TryGetValue(Routes.DisruptionData, out object? value)
-			&& value is DisruptionRow row)
+		if (query.TryGetValue(Routes.DisruptionData, out object? value) && value is DisruptionRow row)
 		{
 			BindingContext = row;
 		}
@@ -35,8 +33,7 @@ public partial class DisruptionPage : ContentPage, IQueryAttributable
 		Motion.EnterPage(this);
 	}
 
-	protected override void OnNavigatedFrom(
-		NavigatedFromEventArgs args)
+	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
 	{
 		base.OnNavigatedFrom(args);
 
@@ -72,8 +69,7 @@ public partial class DisruptionPage : ContentPage, IQueryAttributable
 					LocalizationService.Current.CurrentStrings.Extras.NoticeLinkFailed,
 					cts.Token);
 
-			if (problem is not null
-				&& !cts.IsCancellationRequested)
+			if (problem is not null && !cts.IsCancellationRequested)
 			{
 				Status.Text = problem;
 				Status.IsVisible = true;

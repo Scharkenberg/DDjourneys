@@ -12,55 +12,33 @@ using DDjourneys.Support;
 namespace DDjourneys.Pages;
 
 /// <summary>One stop of the vehicle's run.</summary>
-public sealed record RunRow(
-	RunStop Stop,
-	bool IsPassed = false,
-	bool IsCurrent = false)
+public sealed record RunRow(RunStop Stop, bool IsPassed = false, bool IsCurrent = false)
 {
-	public string Name =>
-		Stop.Station.Name;
+	public string Name => Stop.Station.Name;
 
-	public string? Place =>
-		StopLabel.PlaceFor(
-			Stop.Station.Name,
-			Stop.Station.Place);
+	public string? Place => StopLabel.PlaceFor(Stop.Station.Name, Stop.Station.Place);
 
-	public string TimeText =>
-		Stop.Effective is { } time
-			? Format.Time(time)
-			: string.Empty;
+	public string TimeText => Stop.Effective is { } time ? Format.Time(time) : string.Empty;
 
-	public string? DelayText =>
-		Stop.IsCancelled
-			? null
-			: Format.Delay(Stop.Delay);
+	public string? DelayText => Stop.IsCancelled ? null : Format.Delay(Stop.Delay);
 
-	public bool HasDelay =>
-		DelayText is not null;
+	public bool HasDelay => DelayText is not null;
 
-	public bool IsCancelled =>
-		Stop.IsCancelled;
+	public bool IsCancelled => Stop.IsCancelled;
 
 	public string? CurrentText =>
-		IsCurrent
-			? LocalizationService.Current.CurrentStrings.Departures.VehicleHere
-			: null;
+		IsCurrent ? LocalizationService.Current.CurrentStrings.Departures.VehicleHere : null;
 
-	public OccupancyLevel Occupancy =>
-		Stop.Occupancy;
+	public OccupancyLevel Occupancy => Stop.Occupancy;
 
-	public bool HasOccupancy =>
-		Occupancy != OccupancyLevel.Unknown;
+	public bool HasOccupancy => Occupancy != OccupancyLevel.Unknown;
 
-	public double RowOpacity =>
-		IsPassed ? 0.55 : 1;
+	public double RowOpacity => IsPassed ? 0.55 : 1;
 
 	public string Description =>
-		$"{Name}, {TimeText}"
-		+ (DelayText is { } delay ? $", {delay}" : string.Empty)
+		$"{Name}, {TimeText}" + (DelayText is { } delay ? $", {delay}" : string.Empty)
 		+ (CurrentText is { } here ? $", {here}" : string.Empty);
 }
-
 
 /// <summary>The stops a departing vehicle serves (dm/trip), with the position of the vehicle.</summary>
 public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributable
@@ -105,21 +83,13 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 
 		// A plain command, not an AsyncCommand: the RefreshView must stay usable the whole time (an AsyncCommand
 		// reports "cannot execute" while it runs and the control disables itself with it).
-		RefreshCommand =
-			new Command(
-				() => _ = LoadAsync());
+		RefreshCommand = new Command(() => _ = LoadAsync());
 
-		OpenMapCommand =
-			new AsyncCommand(
-				OpenMapAsync);
+		OpenMapCommand = new AsyncCommand(OpenMapAsync);
 
-		OpenLineMapCommand =
-			new AsyncCommand(
-				OpenLineMapAsync);
+		OpenLineMapCommand = new AsyncCommand(OpenLineMapAsync);
 
-		ToggleWatchCommand =
-			new Command(
-				ToggleWatch);
+		ToggleWatchCommand = new Command(ToggleWatch);
 	}
 
 	/// <summary>Pull to refresh.</summary>
@@ -148,11 +118,7 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 
 	/// <summary>The line is a plain number, so its vehicles can be looked up on the live page.</summary>
 	public bool CanShowLive =>
-		int.TryParse(
-			Title.Trim(),
-			NumberStyles.None,
-			CultureInfo.InvariantCulture,
-			out _);
+		int.TryParse(Title.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out _);
 
 	public ObservableCollection<RunRow> Rows { get; } = [];
 
@@ -182,8 +148,7 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 		}
 	}
 
-	public bool HasDirection =>
-		!string.IsNullOrWhiteSpace(Direction);
+	public bool HasDirection => !string.IsNullOrWhiteSpace(Direction);
 
 	public ChipLook? Look
 	{
@@ -206,8 +171,7 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 		}
 	}
 
-	public IconGlyph WatchStar =>
-		IsWatched ? IconGlyph.StarFilled : IconGlyph.Star;
+	public IconGlyph WatchStar => IsWatched ? IconGlyph.StarFilled : IconGlyph.Star;
 
 	/// <summary>"Watch line 11" / "Stop watching line 11": what the star says to a screen reader.</summary>
 	public string WatchDescription =>
@@ -265,8 +229,7 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 		}
 	}
 
-	public bool HasOperatingText =>
-		!string.IsNullOrWhiteSpace(OperatingText);
+	public bool HasOperatingText => !string.IsNullOrWhiteSpace(OperatingText);
 
 	/// <summary>
 	/// B5: "Stay in the vehicle - this line also reaches the destination". Shown when the passenger is riding
@@ -286,14 +249,11 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 		}
 	}
 
-	public bool HasStayText =>
-		!string.IsNullOrWhiteSpace(StayText);
+	public bool HasStayText => !string.IsNullOrWhiteSpace(StayText);
 
-	public void ApplyQueryAttributes(
-		IDictionary<string, object> query)
+	public void ApplyQueryAttributes(IDictionary<string, object> query)
 	{
-		if (query.TryGetValue(Routes.DepartureData, out object? value)
-			&& value is Departure departure)
+		if (query.TryGetValue(Routes.DepartureData, out object? value) && value is Departure departure)
 		{
 			_departure = departure;
 
@@ -316,8 +276,7 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 	/// <summary>The star in the header: watches or forgets the run's line (the provider of this run owns it).</summary>
 	private void ToggleWatch()
 	{
-		if (_providerId.Length == 0
-			|| string.IsNullOrWhiteSpace(Title))
+		if (_providerId.Length == 0 || string.IsNullOrWhiteSpace(Title))
 		{
 			return;
 		}
@@ -422,8 +381,7 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 							&& stop.Station.Longitude is { } lon
 							&& !(lat == 0 && lon == 0))];
 
-			(int Start, int End)? ride =
-				RunCourse.Locate(window, _departure?.Scheduled);
+			(int Start, int End)? ride = RunCourse.Locate(window, _departure?.Scheduled);
 
 			TrackTarget target =
 				new()
@@ -463,10 +421,7 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 			}
 
 			// Beside this page as a pane in a wide window (see Panes).
-			await Panes.GoToAsync(
-				Routes.Vehicles,
-				parameters,
-				this);
+			await Panes.GoToAsync(Routes.Vehicles, parameters, this);
 		}
 		catch (Exception ex)
 		{
@@ -528,11 +483,7 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 
 			List<CourseStop> run =
 				[.. Rows.Select(
-					row =>
-						new CourseStop(
-							row.Stop.Station.Id,
-							row.Stop.Station.Name,
-							row.Stop.Effective))];
+					row => new CourseStop(row.Stop.Station.Id, row.Stop.Station.Name, row.Stop.Effective))];
 
 			if (StayInVehicle.After(
 					run,
@@ -545,8 +496,7 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 				continue;
 			}
 
-			TrackingStrings strings =
-				_localization.CurrentStrings.Tracking;
+			TrackingStrings strings = _localization.CurrentStrings.Tracking;
 
 			StayText =
 				hint.At is { } reaches
@@ -555,10 +505,7 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 						strings.StayInVehicleAt,
 						journey.Destination,
 						Format.Time(reaches))
-					: string.Format(
-						CultureInfo.CurrentCulture,
-						strings.StayInVehicle,
-						journey.Destination);
+					: string.Format(CultureInfo.CurrentCulture, strings.StayInVehicle, journey.Destination);
 
 			return;
 		}
@@ -594,10 +541,7 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 		try
 		{
 			RunDetail detail =
-				await _departures.GetRunDetailAsync(
-					departure,
-					_settings.TimeoutSeconds,
-					cts.Token);
+				await _departures.GetRunDetailAsync(departure, _settings.TimeoutSeconds, cts.Token);
 
 			IReadOnlyList<RunStop> stops = detail.Stops;
 
@@ -607,10 +551,7 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 			}
 
 			// One journey, and the vehicle where its times say it is (not at the stop the search started from).
-			IReadOnlyList<RunStop> course =
-				RunCourse.Isolate(
-					stops,
-					departure.Scheduled);
+			IReadOnlyList<RunStop> course = RunCourse.Isolate(stops, departure.Scheduled);
 
 			// An empty answer never wipes what is on screen: stale rows with a note beat a blank page, and the
 			// list, the vehicle marker and the map stay in step with each other.
@@ -624,10 +565,7 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 				return;
 			}
 
-			int here =
-				RunCourse.VehicleIndex(
-					course,
-					DateTimeOffset.UtcNow);
+			int here = RunCourse.VehicleIndex(course, DateTimeOffset.UtcNow);
 
 			Rows.Clear();
 
@@ -643,9 +581,7 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 			_routePath = detail.Path;
 
 			OperatingText =
-				OperatingDaysText.Describe(
-					detail.OperatingDays,
-					_localization.CurrentStrings.Extras);
+				OperatingDaysText.Describe(detail.OperatingDays, _localization.CurrentStrings.Extras);
 
 			UpdateStayHint();
 
@@ -660,8 +596,7 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 			DiagnosticLog.Write($"Run failed: {ex}");
 
 			// The rows from the last good load stay; only the note changes.
-			Message =
-				UserError.Text(ex, _settings.ShowTechnicalDetails);
+			Message = UserError.Text(ex, _settings.ShowTechnicalDetails);
 			MessageIsError = true;
 		}
 		finally
@@ -673,6 +608,5 @@ public sealed partial class RunViewModel : DisposableViewModel, IQueryAttributab
 		}
 	}
 
-	protected override void OnDisposing() =>
-		_load?.Cancel();
+	protected override void OnDisposing() => _load?.Cancel();
 }

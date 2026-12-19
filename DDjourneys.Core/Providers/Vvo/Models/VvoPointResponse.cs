@@ -12,7 +12,6 @@ public sealed class VvoPointResponse
 	/// </summary>
 	public VvoStatus? Status { get; init; }
 
-
 	/// <summary>
 	/// Raw point entries returned by the provider.
 	///
@@ -22,18 +21,14 @@ public sealed class VvoPointResponse
 	public IReadOnlyList<string> RawPoints { get; init; }
 		= [];
 
-
 	/// <summary>
 	/// Parsed points returned by the provider.
 	///
 	/// These objects are created from the raw pipe-delimited entries.
 	/// </summary>
 	[JsonIgnore]
-	public IReadOnlyList<VvoPoint> Points =>
-		[.. RawPoints
-			.Select(VvoPoint.Parse)];
+	public IReadOnlyList<VvoPoint> Points => [.. RawPoints.Select(VvoPoint.Parse)];
 }
-
 
 /// <summary>
 /// Represents a VVO API status object.
@@ -44,7 +39,6 @@ public sealed class VvoStatus
 	/// Numeric provider status code.
 	/// </summary>
 	public string? Code { get; init; }
-
 
 	/// <summary>
 	/// Provider message.

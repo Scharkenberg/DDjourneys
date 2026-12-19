@@ -37,7 +37,6 @@ public static class ModeColorSets
 	public static string IdOf(ColourVisionSet set) =>
 		set switch
 		{
-
 			ColourVisionSet.Deuteranopia => DeuteranopiaId,
 			ColourVisionSet.Protanopia => ProtanopiaId,
 			ColourVisionSet.Tritanopia => TritanopiaId,
@@ -180,10 +179,7 @@ public static class ColourVisionMath
 
 		return (116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz));
 
-		static double F(double t) =>
-			t > 0.008856
-				? Math.Cbrt(t)
-				: 7.787 * t + 16.0 / 116.0;
+		static double F(double t) => t > 0.008856 ? Math.Cbrt(t) : 7.787 * t + 16.0 / 116.0;
 	}
 
 	/// <summary>The colour difference of two colours under a deficiency (CIE76 in Lab: the plain distance).</summary>
@@ -192,8 +188,7 @@ public static class ColourVisionMath
 		(double l1, double a1, double b1) = LabOf(first, deficiency);
 		(double l2, double a2, double b2) = LabOf(second, deficiency);
 
-		return Math.Sqrt(
-			(l1 - l2) * (l1 - l2) + (a1 - a2) * (a1 - a2) + (b1 - b2) * (b1 - b2));
+		return Math.Sqrt((l1 - l2) * (l1 - l2) + (a1 - a2) * (a1 - a2) + (b1 - b2) * (b1 - b2));
 	}
 
 	/// <summary>WCAG contrast of a colour against white (the chips draw white text on the mode colours).</summary>
@@ -204,16 +199,10 @@ public static class ColourVisionMath
 		return 1.05 / (y + 0.05);
 	}
 
-	private static double Linear(double c) =>
-		c <= 0.04045
-			? c / 12.92
-			: Math.Pow((c + 0.055) / 1.055, 2.4);
+	private static double Linear(double c) => c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
 
 	private static double Gamma(double c) =>
-		c <= 0.0031308
-			? 12.92 * c
-			: 1.055 * Math.Pow(c, 1 / 2.4) - 0.055;
+		c <= 0.0031308 ? 12.92 * c : 1.055 * Math.Pow(c, 1 / 2.4) - 0.055;
 
-	private static double Clip(double c) =>
-		Math.Clamp(c, 0.0, 1.0);
+	private static double Clip(double c) => Math.Clamp(c, 0.0, 1.0);
 }

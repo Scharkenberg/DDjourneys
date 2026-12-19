@@ -18,25 +18,18 @@ public static class VvoCoordinateConverter
 	private const double MinNorthing = 5_000_000;
 	private const double MaxNorthing = 7_000_000;
 
-	private static readonly Lazy<ICoordinateTransformation> Gk4ToWgs84 =
-		new(CreateGk4ToWgs84Transformation);
+	private static readonly Lazy<ICoordinateTransformation> Gk4ToWgs84 = new(CreateGk4ToWgs84Transformation);
 
 	// The inverse direction is asked for per coordinate query: built once, like the forward one.
 	private static readonly Lazy<MathTransform> Wgs84ToGk4 =
 		new(() => Gk4ToWgs84.Value.MathTransform.Inverse());
 
 	/// <summary>Converts a GK4 point; <paramref name="easting"/> is the "Rechtswert", <paramref name="northing"/> the "Hochwert".</summary>
-	public static (double Latitude, double Longitude) FromGk4(
-		double easting,
-		double northing)
+	public static (double Latitude, double Longitude) FromGk4(double easting, double northing)
 	{
-		double[] result =
-			Gk4ToWgs84.Value.MathTransform.Transform(
-				[easting, northing]);
+		double[] result = Gk4ToWgs84.Value.MathTransform.Transform([easting, northing]);
 
-		return (
-			Latitude: result[1],
-			Longitude: result[0]);
+		return (Latitude: result[1], Longitude: result[0]);
 	}
 
 	/// <summary>
@@ -58,12 +51,9 @@ public static class VvoCoordinateConverter
 			return false;
 		}
 
-		double[] gk4 =
-			Wgs84ToGk4.Value.Transform(
-				[longitude, latitude]);
+		double[] gk4 = Wgs84ToGk4.Value.Transform([longitude, latitude]);
 
-		if (gk4[0] is < MinEasting or >= MaxEasting
-			|| gk4[1] is < MinNorthing or >= MaxNorthing)
+		if (gk4[0] is < MinEasting or >= MaxEasting || gk4[1] is < MinNorthing or >= MaxNorthing)
 		{
 			return false;
 		}
@@ -86,48 +76,32 @@ public static class VvoCoordinateConverter
 	{
 		result = default;
 
-		if (!TryParse(first, out double a)
-			|| !TryParse(second, out double b))
+		if (!TryParse(first, out double a) || !TryParse(second, out double b))
 		{
 			return false;
 		}
 
-		(double northing, double easting) =
-			a >= MinNorthing
-				? (a, b)
-				: (b, a);
+		(double northing, double easting) = a >= MinNorthing ? (a, b) : (b, a);
 
-		if (northing is < MinNorthing or >= MaxNorthing
-			|| easting is < MinEasting or >= MaxEasting)
+		if (northing is < MinNorthing or >= MaxNorthing || easting is < MinEasting or >= MaxEasting)
 		{
 			return false;
 		}
 
-		result =
-			FromGk4(
-				easting,
-				northing);
+		result = FromGk4(easting, northing);
 
 		return true;
 	}
 
-	private static bool TryParse(
-		string? text,
-		out double value) =>
-		double.TryParse(
-			text,
-			NumberStyles.Float,
-			CultureInfo.InvariantCulture,
-			out value)
+	private static bool TryParse(string? text, out double value) =>
+		double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value)
 		&& double.IsFinite(value);
 
 	private static ICoordinateTransformation CreateGk4ToWgs84Transformation()
 	{
-		CoordinateSystemFactory coordinateSystemFactory =
-			new();
+		CoordinateSystemFactory coordinateSystemFactory = new();
 
-		CoordinateTransformationFactory transformationFactory =
-			new();
+		CoordinateTransformationFactory transformationFactory = new();
 
 		const string gk4Wkt =
 			"""
@@ -147,16 +121,10 @@ public static class VvoCoordinateConverter
 				UNIT["metre",1]]
 			""";
 
-		CoordinateSystem source =
-			coordinateSystemFactory.CreateFromWkt(
-				gk4Wkt);
+		CoordinateSystem source = coordinateSystemFactory.CreateFromWkt(gk4Wkt);
 
-		CoordinateSystem target =
-			GeographicCoordinateSystem.WGS84;
+		CoordinateSystem target = GeographicCoordinateSystem.WGS84;
 
-		return transformationFactory
-			.CreateFromCoordinateSystems(
-				source,
-				target);
+		return transformationFactory.CreateFromCoordinateSystems(source, target);
 	}
 }

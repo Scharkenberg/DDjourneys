@@ -42,10 +42,7 @@ public static class PaletteBuilder
 	/// <param name="tint">Mixes a little of the seed into the neutrals so colour sets differ in their surfaces too, not only in the accent (skipped where it would cost legibility).</param>
 	public static PaletteColors Build(Rgb seed, bool dark, bool solarized, bool pureBlack = false, bool tint = false)
 	{
-		Neutrals n =
-			dark
-				? solarized ? DarkSolarized : DarkPlain
-				: solarized ? LightSolarized : LightPlain;
+		Neutrals n = dark ? solarized ? DarkSolarized : DarkPlain : solarized ? LightSolarized : LightPlain;
 
 		Rgb bg = n.Bg;
 		Rgb surface = n.Surface;
@@ -115,8 +112,7 @@ public static class PaletteBuilder
 		double t = dark ? 0.24 : 0.18;
 		Rgb soft = raised.Mix(accent, t);
 
-		while (t > 0.02
-			&& (Rgb.Contrast(ink, soft) < 4.5 || Rgb.Contrast(accent, soft) < 3.0))
+		while (t > 0.02 && (Rgb.Contrast(ink, soft) < 4.5 || Rgb.Contrast(accent, soft) < 3.0))
 		{
 			t -= 0.02;
 			soft = raised.Mix(accent, t);

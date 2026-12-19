@@ -77,7 +77,6 @@ public partial class JourneyCard : ContentView
 		pause.SetBinding(IconButton.GlyphProperty, static (Support.JourneyActions a) => a.PauseGlyph, source: actions);
 		pause.SetBinding(IsVisibleProperty, static (Support.JourneyActions a) => a.ShowPause, source: actions);
 		pause.SetBinding(SemanticProperties.DescriptionProperty, static (Support.JourneyActions a) => a.PauseDescription, source: actions);
-
 	}
 
 	private void OnModelChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

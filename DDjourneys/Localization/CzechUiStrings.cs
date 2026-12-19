@@ -385,7 +385,6 @@ public sealed class CzechUiStrings : IUiStrings
 		ShareChooseFormat = "Vyberte formát.",
 		HandOff = "Použít toto spojení",
 		HandOffFailed = "Spojení se nepodařilo předat druhé aplikaci.",
-
 		Direct = "Bez přestupu",
 		OneTransfer = "1 přestup",
 		SimpleArrive = "Příjezd {0}",
@@ -396,7 +395,6 @@ public sealed class CzechUiStrings : IUiStrings
 		AccessibilitySummary = "Odjezd {0}, příjezd {1}, {2}, {3}",
 		AccessibilityArrivalDelay = ", příjezd {0}",
 		AccessibilityNotices = ", {0}",
-
 		HideStops = "Skrýt zastávky",
 		OneStop = "1 zastávka",
 		MultipleStops = "{0} zastávek",

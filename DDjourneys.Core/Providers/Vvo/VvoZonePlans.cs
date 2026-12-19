@@ -18,8 +18,7 @@ public enum VvoZonePlanKind
 public sealed record VvoPlanPin(string Id, string? Place, string Name, double X, double Y)
 {
 	/// <summary>"Name, Place" like the VVO page (the place is left out in Dresden).</summary>
-	public string Title =>
-		string.IsNullOrWhiteSpace(Place) ? Name : $"{Name}, {Place}";
+	public string Title => string.IsNullOrWhiteSpace(Place) ? Name : $"{Name}, {Place}";
 }
 
 /// <summary>
@@ -129,9 +128,7 @@ public static class VvoZonePlans
 		return parts.Length >= 3
 			&& parts[0].Equals("de", StringComparison.OrdinalIgnoreCase)
 			&& parts[2].Length is > 0 and <= 6
-			&& parts[2].All(char.IsAsciiDigit)
-				? "33" + parts[2].PadLeft(6, '0')
-				: null;
+			&& parts[2].All(char.IsAsciiDigit) ? "33" + parts[2].PadLeft(6, '0') : null;
 	}
 
 	/// <summary>
@@ -145,12 +142,9 @@ public static class VvoZonePlans
 			return string.Empty;
 		}
 
-		string lower = text.ToLowerInvariant()
-			.Replace("ä", "ae", StringComparison.Ordinal)
-			.Replace("ö", "oe", StringComparison.Ordinal)
-			.Replace("ü", "ue", StringComparison.Ordinal)
-			.Replace("ß", "ss", StringComparison.Ordinal)
-			.Replace("strasse", "str", StringComparison.Ordinal)
+		string lower = text.ToLowerInvariant().Replace("ä", "ae", StringComparison.Ordinal)
+			.Replace("ö", "oe", StringComparison.Ordinal).Replace("ü", "ue", StringComparison.Ordinal)
+			.Replace("ß", "ss", StringComparison.Ordinal).Replace("strasse", "str", StringComparison.Ordinal)
 			.Normalize(NormalizationForm.FormD);
 
 		var folded = new StringBuilder(lower.Length);

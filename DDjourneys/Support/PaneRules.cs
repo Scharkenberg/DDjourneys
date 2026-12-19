@@ -28,8 +28,7 @@ public static class PaneRules
 	}
 
 	/// <summary>Panes in one area of a folded display (at least one: each side of a fold gets a pane).</summary>
-	public static int Region(double width) =>
-		Math.Clamp((int)(width / MinPaneWidth), 1, MaxPanes);
+	public static int Region(double width) => Math.Clamp((int)(width / MinPaneWidth), 1, MaxPanes);
 
 	private static readonly Dictionary<string, Type> PageTypes =
 		new()
@@ -54,11 +53,9 @@ public static class PaneRules
 		(Routes.Run, Routes.Map),
 		(Routes.Run, Routes.Vehicles),
 		(Routes.Plan, Routes.Tracked),
-		(Routes.Journey, Routes.Tracked)
-	];
+		(Routes.Journey, Routes.Tracked)];
 
-	public static Type? PageFor(string route) =>
-		PageTypes.GetValueOrDefault(route);
+	public static Type? PageFor(string route) => PageTypes.GetValueOrDefault(route);
 
 	public static string? RouteOf(Type type)
 	{
@@ -89,7 +86,5 @@ public static class PaneRules
 		};
 
 	public static bool CanPair(string? left, string? right) =>
-		left is not null
-		&& right is not null
-		&& Pairs.Contains((left, right));
+		left is not null && right is not null && Pairs.Contains((left, right));
 }

@@ -129,9 +129,7 @@ public static partial class VvoNetworkMap
 		Uri? jpgLink = jpg is null ? null : Find(html, jpg);
 		Uri? pdfLink = Find(html, pdf);
 
-		return jpgLink is null && pdfLink is null
-				? null
-				: new VvoNetworkMapPlan(jpgLink, pdfLink);
+		return jpgLink is null && pdfLink is null ? null : new VvoNetworkMapPlan(jpgLink, pdfLink);
 	}
 
 	private static Uri? Find(string html, Regex pattern)

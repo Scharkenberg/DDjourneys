@@ -92,12 +92,9 @@ public static class SunTimes
 		double gamma = FractionalYear(date);
 
 		return 0.006918
-			- 0.399912 * Math.Cos(gamma)
-			+ 0.070257 * Math.Sin(gamma)
-			- 0.006758 * Math.Cos(2 * gamma)
-			+ 0.000907 * Math.Sin(2 * gamma)
-			- 0.002697 * Math.Cos(3 * gamma)
-			+ 0.00148 * Math.Sin(3 * gamma);
+			- 0.399912 * Math.Cos(gamma) + 0.070257 * Math.Sin(gamma)
+			- 0.006758 * Math.Cos(2 * gamma) + 0.000907 * Math.Sin(2 * gamma)
+			- 0.002697 * Math.Cos(3 * gamma) + 0.00148 * Math.Sin(3 * gamma);
 	}
 
 	/// <summary>The equation of time in minutes (NOAA coefficients on the fractional year).</summary>
@@ -106,14 +103,12 @@ public static class SunTimes
 		double gamma = FractionalYear(date);
 
 		return 229.18
-			* (0.000075
-			+ 0.001868 * Math.Cos(gamma)
+			* (0.000075 + 0.001868 * Math.Cos(gamma)
 			- 0.032077 * Math.Sin(gamma)
 			- 0.014615 * Math.Cos(2 * gamma)
 			- 0.040849 * Math.Sin(2 * gamma));
 	}
 
 	/// <summary>Where the year stands, in radians; noon of the day (NOAA fractional year).</summary>
-	private static double FractionalYear(DateOnly date) =>
-		2 * Math.PI / 365 * (date.DayOfYear - 1);
+	private static double FractionalYear(DateOnly date) => 2 * Math.PI / 365 * (date.DayOfYear - 1);
 }

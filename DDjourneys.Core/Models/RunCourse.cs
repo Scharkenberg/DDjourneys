@@ -37,9 +37,7 @@ public static class RunCourse
 	/// the list: where the followed ride sits in the whole itinerary of the vehicle. Null when the anchor
 	/// cannot be found or the span would hold less than two stops (the caller then keeps the whole list).
 	/// </summary>
-	public static (int Start, int End)? Locate(
-		IReadOnlyList<RunStop> stops,
-		DateTimeOffset? scheduledAtStop)
+	public static (int Start, int End)? Locate(IReadOnlyList<RunStop> stops, DateTimeOffset? scheduledAtStop)
 	{
 		ArgumentNullException.ThrowIfNull(stops);
 
@@ -72,9 +70,7 @@ public static class RunCourse
 			return null;
 		}
 
-		DateTimeOffset? TimeOf(int i) =>
-			stops[i].Scheduled
-			?? stops[i].Realtime;
+		DateTimeOffset? TimeOf(int i) => stops[i].Scheduled ?? stops[i].Realtime;
 
 		// The rhythm of the ride: the median of the gaps between the consecutive stops that have times.
 		TimeSpan? TypicalGap()
@@ -83,12 +79,9 @@ public static class RunCourse
 
 			for (int i = 0; i + 1 < stops.Count; i++)
 			{
-				if (TimeOf(i) is { } from
-					&& TimeOf(i + 1) is { } to
-					&& to >= from)
+				if (TimeOf(i) is { } from && TimeOf(i + 1) is { } to && to >= from)
 				{
-					gaps.Add(
-						(to - from).TotalMinutes);
+					gaps.Add((to - from).TotalMinutes);
 				}
 			}
 
@@ -99,8 +92,7 @@ public static class RunCourse
 
 			gaps.Sort();
 
-			return TimeSpan.FromMinutes(
-				gaps[gaps.Count / 2]);
+			return TimeSpan.FromMinutes(gaps[gaps.Count / 2]);
 		}
 
 		TimeSpan? typical = TypicalGap();
@@ -113,22 +105,15 @@ public static class RunCourse
 			typical is { } rhythm
 			&& TimeOf(earlier) is { } from
 			&& TimeOf(later) is { } to
-			&& to - from > (rhythm * SeamMultiple > MinSeamWait
-				? rhythm * SeamMultiple
-				: MinSeamWait);
+			&& to - from > (rhythm * SeamMultiple > MinSeamWait ? rhythm * SeamMultiple : MinSeamWait);
 
 		string Id(int i) => stops[i].Station.Id;
 
 		bool Turnaround(int k) =>
-			k > 0
-			&& k < stops.Count - 1
-			&& Id(k - 1) == Id(k + 1)
-			&& Id(k - 1) != Id(k);
+			k > 0 && k < stops.Count - 1 && Id(k - 1) == Id(k + 1) && Id(k - 1) != Id(k);
 
 		bool TimeJumpsBack(int earlier, int later) =>
-			stops[earlier].Effective is { } a
-			&& stops[later].Effective is { } b
-			&& b < a.AddMinutes(-2);
+			stops[earlier].Effective is { } a && stops[later].Effective is { } b && b < a.AddMinutes(-2);
 
 		int start = anchor;
 
@@ -154,18 +139,14 @@ public static class RunCourse
 
 		end = Math.Min(end, stops.Count - 1);
 
-		return end - start + 1 >= 2
-			? (start, end)
-			: null;
+		return end - start + 1 >= 2 ? (start, end) : null;
 	}
 
 	/// <summary>
 	/// Index of the stop the vehicle has last reached (its real-time or scheduled time is not after
 	/// <paramref name="now"/>); -1 when it has not reached the first stop yet.
 	/// </summary>
-	public static int VehicleIndex(
-		IReadOnlyList<RunStop> stops,
-		DateTimeOffset now)
+	public static int VehicleIndex(IReadOnlyList<RunStop> stops, DateTimeOffset now)
 	{
 		ArgumentNullException.ThrowIfNull(stops);
 
@@ -173,8 +154,7 @@ public static class RunCourse
 
 		for (int i = 0; i < stops.Count; i++)
 		{
-			if (stops[i].Effective is { } time
-				&& time <= now)
+			if (stops[i].Effective is { } time && time <= now)
 			{
 				index = i;
 			}

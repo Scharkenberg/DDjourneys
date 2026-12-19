@@ -41,8 +41,7 @@ public sealed partial class LiveVehicleLayer : IDisposable
 	/// <summary>Attach to the stream (again); nothing is cleared - the last positions may still be worth showing.</summary>
 	public void Start()
 	{
-		if (_disposed
-				|| _subscription is not null)
+		if (_disposed || _subscription is not null)
 		{
 			return;
 		}
@@ -91,8 +90,7 @@ public sealed partial class LiveVehicleLayer : IDisposable
 	/// </summary>
 	public MapScene? Publish(MapViewport? viewport, bool dark)
 	{
-		if (viewport is null
-			|| viewport.Zoom < MinZoom)
+		if (viewport is null || viewport.Zoom < MinZoom)
 		{
 			return null;
 		}
@@ -102,8 +100,7 @@ public sealed partial class LiveVehicleLayer : IDisposable
 		// Positions age out even when nothing new arrives (a dead stream): what left is a reason to send.
 		foreach (KeyValuePair<string, LiveVehicle> entry in _latest)
 		{
-			if (now - entry.Value.Time > MaxAge
-				&& _latest.TryRemove(entry.Key, out _))
+			if (now - entry.Value.Time > MaxAge && _latest.TryRemove(entry.Key, out _))
 			{
 				_dirty = true;
 			}

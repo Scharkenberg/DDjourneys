@@ -82,9 +82,7 @@ public sealed class StorageMigrator(IKeyValueStore store, IReadOnlyList<StorageM
 		try
 		{
 			return int.TryParse(_store.Get(VersionKey), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int version)
-				&& version >= 0
-					? version
-					: 0;
+				&& version >= 0 ? version : 0;
 		}
 		catch
 		{

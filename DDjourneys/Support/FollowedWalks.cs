@@ -20,9 +20,7 @@ public sealed record FollowedWalk(
 	double? ToLatitude,
 	double? ToLongitude)
 {
-	public bool IsEmpty =>
-		LeadSeconds <= 0
-		&& TrailSeconds <= 0;
+	public bool IsEmpty => LeadSeconds <= 0 && TrailSeconds <= 0;
 
 	/// <summary>
 	/// The walks of a journey: the transfers before the first and after the last ride, plus any walking legs there.

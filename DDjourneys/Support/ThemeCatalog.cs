@@ -1,5 +1,4 @@
-﻿
-namespace DDjourneys.Support;
+﻿namespace DDjourneys.Support;
 
 /// <summary>
 /// One selectable colour theme. A palette is exactly twelve colours; Theme.cs turns it
@@ -41,8 +40,7 @@ public static class ThemeCatalog
 	private static readonly string[] Keys =
 	[
 		"Bg", "Surface", "Raised", "Outline", "Ink", "InkMuted",
-		"Accent", "OnAccent", "AccentSoft", "OnTime", "Delay", "Cancelled"
-	];
+		"Accent", "OnAccent", "AccentSoft", "OnTime", "Delay", "Cancelled"];
 
 	public static IReadOnlyList<ThemeDef> All { get; } = Build();
 

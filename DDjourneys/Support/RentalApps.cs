@@ -16,8 +16,7 @@ public static class RentalApps
 		try
 		{
 #if ANDROID
-			if (!string.IsNullOrEmpty(androidPackage)
-				&& OpenOnAndroid(link, androidPackage))
+			if (!string.IsNullOrEmpty(androidPackage) && OpenOnAndroid(link, androidPackage))
 			{
 				return;
 			}

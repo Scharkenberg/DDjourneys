@@ -37,8 +37,6 @@ public static class UserError
 
 		string detail = exception is ApiException api ? api.Detail : exception.Message;
 
-		return string.IsNullOrWhiteSpace(detail)
-			? text
-			: $"{text}\n{detail}";
+		return string.IsNullOrWhiteSpace(detail) ? text : $"{text}\n{detail}";
 	}
 }

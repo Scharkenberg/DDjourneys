@@ -47,10 +47,7 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 	private CancellationTokenSource? _search;
 	private CancellationTokenSource? _save;
 
-	public WidgetSetupPage(
-		IWidgetStore store,
-		LocationService locations,
-		ProviderRegistry providers)
+	public WidgetSetupPage(IWidgetStore store, LocationService locations, ProviderRegistry providers)
 	{
 		InitializeComponent();
 		Motion.Prepare(this);
@@ -58,17 +55,13 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 		_store = store;
 		_locations = locations;
 		_providers = providers;
-
 	}
 
-	private static WidgetStrings Strings =>
-		LocalizationService.Current.CurrentStrings.Widgets;
+	private static WidgetStrings Strings => LocalizationService.Current.CurrentStrings.Widgets;
 
 	public void ApplyQueryAttributes(IDictionary<string, object> query)
 	{
-		if (query.TryGetValue(Routes.WidgetId, out object? value)
-			&& value is string id
-			&& id.Length > 0)
+		if (query.TryGetValue(Routes.WidgetId, out object? value) && value is string id && id.Length > 0)
 		{
 			Open(id);
 		}
@@ -391,9 +384,7 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 	}
 
 	private bool IsComplete =>
-		_kind is WidgetKind.Route
-			? _from is not null && _to is not null
-			: _stop is not null;
+		_kind is WidgetKind.Route ? _from is not null && _to is not null : _stop is not null;
 
 	private void OnKindDepartures(object? sender, EventArgs e)
 	{
@@ -652,9 +643,7 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 	{
 		_save?.Cancel();
 
-		if (!_dirty
-			|| _id is not { Length: > 0 } id
-			|| !IsComplete)
+		if (!_dirty || _id is not { Length: > 0 } id || !IsComplete)
 		{
 			return;
 		}
@@ -668,8 +657,7 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 				? owner
 				: _providers.Selected?.Id ?? string.Empty;
 
-		WidgetConfig existing =
-			_store.LoadConfig(id) ?? new WidgetConfig { ProviderId = provider };
+		WidgetConfig existing = _store.LoadConfig(id) ?? new WidgetConfig { ProviderId = provider };
 
 		WidgetConfig config =
 			_kind is WidgetKind.Route

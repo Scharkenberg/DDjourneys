@@ -51,8 +51,7 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 
 	public bool ShowsPaused => true;
 
-	private static TrackingStrings Strings =>
-		LocalizationService.Current.CurrentStrings.Tracking;
+	private static TrackingStrings Strings => LocalizationService.Current.CurrentStrings.Tracking;
 
 	public void Show(LiveJourneyContent content)
 	{
@@ -139,8 +138,7 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 			var builder = new AppNotificationBuilder()
 				.AddArgument(WindowsNotificationHost.SourceKey, WindowsNotificationHost.SourceAlert)
 				.AddArgument(WindowsNotificationHost.ActionKey, TrackingActions.Open)
-				.AddArgument(TrackingActions.PlanIdKey, alert.PlanId)
-				.AddText(alert.Title)
+				.AddArgument(TrackingActions.PlanIdKey, alert.PlanId).AddText(alert.Title)
 				.AddText(alert.Text);
 
 				// A problem alert offers the recovery search (activation opens the planner).
@@ -281,9 +279,7 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 		var builder = new AppNotificationBuilder()
 			.AddArgument(WindowsNotificationHost.SourceKey, WindowsNotificationHost.SourceLive)
 			.AddArgument(WindowsNotificationHost.ActionKey, TrackingActions.Open)
-			.AddArgument(TrackingActions.PlanIdKey, content.PlanId)
-			.MuteAudio()
-			.AddText(content.Title)
+			.AddArgument(TrackingActions.PlanIdKey, content.PlanId).MuteAudio().AddText(content.Title)
 			.AddText(content.Text);
 
 		bool progress = HasProgress(content);
@@ -291,10 +287,7 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 		if (progress)
 		{
 			builder.AddProgressBar(
-				new AppNotificationProgressBar()
-					.BindTitle()
-					.BindValue()
-					.BindValueStringOverride()
+				new AppNotificationProgressBar().BindTitle().BindValue().BindValueStringOverride()
 					.BindStatus());
 		}
 		else if (!string.IsNullOrEmpty(content.SubText))
@@ -352,9 +345,7 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 		TimeSpan? remaining = LivePresentationRules.Remaining(content, now);
 
 		string countdown =
-			remaining is not { } left
-				? string.Empty
-				: left <= TimeSpan.Zero
+			remaining is not { } left ? string.Empty : left <= TimeSpan.Zero
 					? Strings.NotifNow
 					: string.Format(CultureInfo.CurrentCulture, Strings.NotifMinutes, LivePresentationRules.Minutes(left));
 
@@ -362,9 +353,7 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 		string title =
 			content.ShortText is { Length: > 0 } shortText
 				&& shortText != content.Title
-				&& shortText != content.Text
-				? shortText
-				: string.Empty;
+				&& shortText != content.Text ? shortText : string.Empty;
 
 		string status = content.SubText ?? string.Empty;
 
@@ -377,8 +366,7 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 		};
 	}
 
-	private uint NextSequence() =>
-		++_sequence;
+	private uint NextSequence() => ++_sequence;
 
 	/// <summary>Position counts seconds; while the journey runs it advances with the clock.</summary>
 	private double ProgressOf(LiveJourneyContent content, DateTimeOffset now)
@@ -656,11 +644,9 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 		}
 	}
 
-	private static TimeSpan Min(TimeSpan a, TimeSpan b) =>
-		a < b ? a : b;
+	private static TimeSpan Min(TimeSpan a, TimeSpan b) => a < b ? a : b;
 
-	private static TimeSpan Max(TimeSpan a, TimeSpan b) =>
-		a > b ? a : b;
+	private static TimeSpan Max(TimeSpan a, TimeSpan b) => a > b ? a : b;
 
 	private static async Task RemoveAsync(string group, string tag)
 	{

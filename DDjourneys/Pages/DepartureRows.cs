@@ -11,8 +11,7 @@ using Location = DDjourneys.Core.Models.Location;
 namespace DDjourneys.Pages;
 
 /// <summary>One departure as the monitor lists it.</summary>
-public sealed record DepartureRow(
-	Departure Departure) : System.ComponentModel.INotifyPropertyChanged
+public sealed record DepartureRow(Departure Departure) : System.ComponentModel.INotifyPropertyChanged
 {
 	public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
 
@@ -76,22 +75,15 @@ public sealed record DepartureRow(
 				&& a.RouteChangeIds.SequenceEqual(b.RouteChangeIds));
 	}
 
-	public string Direction =>
-		Departure.Line.Destination ?? string.Empty;
+	public string Direction => Departure.Line.Destination ?? string.Empty;
 
-	public string TimeText =>
-		Format.Time(Departure.Effective);
+	public string TimeText => Format.Time(Departure.Effective);
 
-	public string? DelayText =>
-		Departure.IsCancelled
-			? null
-			: Format.Delay(Departure.Delay);
+	public string? DelayText => Departure.IsCancelled ? null : Format.Delay(Departure.Delay);
 
-	public bool HasDelay =>
-		DelayText is not null;
+	public bool HasDelay => DelayText is not null;
 
-	public bool IsEarly =>
-		Departure.Delay is { } delay && delay < TimeSpan.Zero;
+	public bool IsEarly => Departure.Delay is { } delay && delay < TimeSpan.Zero;
 
 	/// <summary>"in 5 min" / "now" for what leaves within the hour.</summary>
 	public string? InText => _in;
@@ -103,27 +95,21 @@ public sealed record DepartureRow(
 			return null;
 		}
 
-		double minutes =
-			(departure.Effective - Format.Now()).TotalMinutes;
+		double minutes = (departure.Effective - Format.Now()).TotalMinutes;
 
 		if (minutes is < -1 or > 60)
 		{
 			return null;
 		}
 
-		TrackingStrings strings =
-			LocalizationService.Current.CurrentStrings.Tracking;
+		TrackingStrings strings = LocalizationService.Current.CurrentStrings.Tracking;
 
 		return minutes < 1
 			? strings.CourseNow
-			: string.Format(
-				CultureInfo.CurrentCulture,
-				strings.CourseIn,
-				(int)Math.Round(minutes));
+			: string.Format(CultureInfo.CurrentCulture, strings.CourseIn, (int)Math.Round(minutes));
 	}
 
-	public bool HasIn =>
-		_in is not null;
+	public bool HasIn => _in is not null;
 
 	/// <summary>The delay and the countdown under the time, in one caption (one native view instead of two per row).</summary>
 	public string? SubText =>
@@ -134,8 +120,7 @@ public sealed record DepartureRow(
 			(null, var countdown) => countdown
 		};
 
-	public bool HasSubText =>
-		HasDelay || HasIn;
+	public bool HasSubText => HasDelay || HasIn;
 
 	public string? PlatformText
 	{
@@ -146,8 +131,7 @@ public sealed record DepartureRow(
 				return null;
 			}
 
-			TrackingStrings strings =
-				LocalizationService.Current.CurrentStrings.Tracking;
+			TrackingStrings strings = LocalizationService.Current.CurrentStrings.Tracking;
 
 			return string.Format(
 				CultureInfo.CurrentCulture,
@@ -158,36 +142,26 @@ public sealed record DepartureRow(
 		}
 	}
 
-	public bool HasPlatform =>
-		PlatformText is not null;
+	public bool HasPlatform => PlatformText is not null;
 
-	public bool IsCancelled =>
-		Departure.IsCancelled;
+	public bool IsCancelled => Departure.IsCancelled;
 
 	/// <summary>Cancelled rows are struck through when the "show cancelled" toggle lets them through.</summary>
 	public TextDecorations TextDecorations =>
-		Departure.IsCancelled
-			? TextDecorations.Strikethrough
-			: TextDecorations.None;
+		Departure.IsCancelled ? TextDecorations.Strikethrough : TextDecorations.None;
 
-	private static string CancelledText =>
-		LocalizationService.Current.CurrentStrings.Departures.Cancelled;
+	private static string CancelledText => LocalizationService.Current.CurrentStrings.Departures.Cancelled;
 
-	public OccupancyLevel Occupancy =>
-		Departure.Occupancy;
+	public OccupancyLevel Occupancy => Departure.Occupancy;
 
-	public bool HasOccupancy =>
-		Occupancy != OccupancyLevel.Unknown;
+	public bool HasOccupancy => Occupancy != OccupancyLevel.Unknown;
 
-	public bool HasChanges =>
-		Departure.HasRouteChanges;
+	public bool HasChanges => Departure.HasRouteChanges;
 
 	public string Description =>
-		$"{LineText} {Direction}, {TimeText}"
-		+ (DelayText is { } delay ? $", {delay}" : string.Empty)
+		$"{LineText} {Direction}, {TimeText}" + (DelayText is { } delay ? $", {delay}" : string.Empty)
 		+ (IsCancelled ? $", {CancelledText}" : string.Empty);
 }
-
 
 /// <summary>One next departure of a nearby row: the line chip and how far away it leaves.</summary>
 public sealed record NearbyPreview(Departure Departure)
@@ -197,19 +171,16 @@ public sealed record NearbyPreview(Departure Departure)
 			? Format.TransportMode(Departure.Line.Mode)
 			: Departure.Line.Name;
 
-	public ChipLook Look =>
-		ModeChips.For(Departure.Line.Mode);
+	public ChipLook Look => ModeChips.For(Departure.Line.Mode);
 
 	/// <summary>"3′" — the minutes until it leaves ("now" when it is this minute; ceil, never 0′).</summary>
 	public string TimeText
 	{
 		get
 		{
-			DeparturesStrings strings =
-				LocalizationService.Current.CurrentStrings.Departures;
+			DeparturesStrings strings = LocalizationService.Current.CurrentStrings.Departures;
 
-			double minutes =
-				(Departure.Effective - Format.Now()).TotalMinutes;
+			double minutes = (Departure.Effective - Format.Now()).TotalMinutes;
 
 			return minutes < 1
 				? strings.NowShort
@@ -222,25 +193,18 @@ public sealed record NearbyPreview(Departure Departure)
 }
 
 /// <summary>A stop near the passenger, with the next departures it previews (loaded one row at a time).</summary>
-public sealed partial class NearbyRow(
-	NearbyStop nearby) : ObservableObject
+public sealed partial class NearbyRow(NearbyStop nearby) : ObservableObject
 {
 	/// <summary>The page view model whose commands the row's buttons run (bound directly: no ancestor lookup per row).</summary>
 	public DeparturesViewModel? Owner { get; init; }
 
-	public NearbyStop Nearby =>
-		nearby;
+	public NearbyStop Nearby => nearby;
 
-	public Location Stop =>
-		nearby.Stop;
+	public Location Stop => nearby.Stop;
 
-	public string Name =>
-		nearby.Stop.Name;
+	public string Name => nearby.Stop.Name;
 
-	public string? Place =>
-		StopLabel.PlaceFor(
-			nearby.Stop.Name,
-			nearby.Stop.Place);
+	public string? Place => StopLabel.PlaceFor(nearby.Stop.Name, nearby.Stop.Place);
 
 	public string DistanceText =>
 		string.Format(
@@ -264,11 +228,9 @@ public sealed partial class NearbyRow(
 	} = [];
 
 	/// <summary>The row's board has arrived: its next departures (fed by the page's staggered loader).</summary>
-	public void Adopt(IReadOnlyList<NearbyPreview> departures) =>
-			Preview = departures;
+	public void Adopt(IReadOnlyList<NearbyPreview> departures) => Preview = departures;
 
-	public bool HasPreview =>
-		Preview.Count > 0;
+	public bool HasPreview => Preview.Count > 0;
 
 	/// <summary>Collapsed shows one departure; expanded up to three.</summary>
 	public bool IsExpanded
@@ -288,33 +250,24 @@ public sealed partial class NearbyRow(
 		(List<NearbyPreview>)[.. Preview.Take(IsExpanded ? 3 : 1)];
 }
 
-
 /// <summary>
 /// A line that serves the chosen stop. Carries the watch state of B4: the star beside the row watches the line
 /// for disruptions (<see cref="Support.WatchedLines"/>, provider-scoped).
 /// </summary>
-public sealed partial class StopLineRow(
-	StopLine line) : ObservableObject
+public sealed partial class StopLineRow(StopLine line) : ObservableObject
 {
 	/// <summary>The page view model whose commands the row's buttons run (bound directly: no ancestor lookup per row).</summary>
 	public DeparturesViewModel? Owner { get; init; }
 
-	public StopLine Line =>
-		line;
+	public StopLine Line => line;
 
-	public string LineText =>
-		line.Name;
+	public string LineText => line.Name;
 
-	public ChipLook Look =>
-		ModeChips.For(line.Mode);
+	public ChipLook Look => ModeChips.For(line.Mode);
 
-	public string DirectionsText =>
-		string.Join(
-			"\n",
-			line.Directions.Select(direction => direction.Name));
+	public string DirectionsText => string.Join("\n", line.Directions.Select(direction => direction.Name));
 
-	public bool HasChanges =>
-		line.RouteChangeIds.Count > 0;
+	public bool HasChanges => line.RouteChangeIds.Count > 0;
 
 	/// <summary>Whether the passenger watches this line for disruptions (the star is filled then).</summary>
 	public bool IsWatched
@@ -331,8 +284,7 @@ public sealed partial class StopLineRow(
 		}
 	}
 
-	public IconGlyph WatchStar =>
-		IsWatched ? IconGlyph.StarFilled : IconGlyph.Star;
+	public IconGlyph WatchStar => IsWatched ? IconGlyph.StarFilled : IconGlyph.Star;
 
 	/// <summary>"Watch line 11" / "Stop watching line 11": what the star says to a screen reader.</summary>
 	public string WatchDescription =>
@@ -343,8 +295,6 @@ public sealed partial class StopLineRow(
 				: LocalizationService.Current.CurrentStrings.WatchedLines.WatchLine,
 			LineText);
 }
-
-
 
 /// <summary>One line of the filter chip row above the board: a tap toggles it, a long press keeps only it.</summary>
 public sealed partial class LineFilterChip(
@@ -380,12 +330,10 @@ public sealed partial class LineFilterChip(
 				only(this);
 			});
 
-	public string Name =>
-		name;
+	public string Name => name;
 
 	/// <summary>The line's key in the filter (<see cref="BoardFilter.LineKey"/>).</summary>
-	public string Key =>
-		key;
+	public string Key => key;
 
 	/// <summary>"Line 11": what the chip says to a screen reader.</summary>
 	public string Description =>
@@ -402,20 +350,14 @@ public sealed partial class LineFilterChip(
 	}
 }
 
-
 /// <summary>One platform with its accessibility data (Dresden open data).</summary>
-public sealed record AccessRow(
-	StopAccessibility Data)
+public sealed record AccessRow(StopAccessibility Data)
 {
 	private static string? Line(string format, string? value) =>
-		string.IsNullOrWhiteSpace(value)
-			? null
-			: string.Format(CultureInfo.CurrentCulture, format, value);
+		string.IsNullOrWhiteSpace(value) ? null : string.Format(CultureInfo.CurrentCulture, format, value);
 
 	public string Title =>
-		Line(
-			LocalizationService.Current.CurrentStrings.Extras.AccessPlatform,
-			Data.Platform)
+		Line(LocalizationService.Current.CurrentStrings.Extras.AccessPlatform, Data.Platform)
 		?? Data.StopName;
 
 	/// <summary>The remaining facts, one per line.</summary>
@@ -423,8 +365,7 @@ public sealed record AccessRow(
 	{
 		get
 		{
-			ExtrasStrings strings =
-				LocalizationService.Current.CurrentStrings.Extras;
+			ExtrasStrings strings = LocalizationService.Current.CurrentStrings.Extras;
 
 			return string.Join(
 				"\n",
@@ -435,32 +376,22 @@ public sealed record AccessRow(
 					Line(strings.AccessWidth, Data.Width),
 					Line(strings.AccessTactile, Data.TactileGuidance),
 					Line(strings.AccessAudio, Data.AudioAnnouncements)
-				}
-				.Where(line => line is not null));
+				}.Where(line => line is not null));
 		}
 	}
 }
 
-
 /// <summary>A DVB service point near the stop or the passenger.</summary>
-public sealed record ServicePointRow(
-	ServicePoint Point)
+public sealed record ServicePointRow(ServicePoint Point)
 {
 	/// <summary>The page view model whose commands the row's buttons run (bound directly: no ancestor lookup per row).</summary>
 	public DeparturesViewModel? Owner { get; init; }
 
-	public string Name =>
-		Point.Name;
+	public string Name => Point.Name;
 
-	public string Details =>
-		string.Join(
-			"\n",
-			Point.Details
-				.Take(4)
-				.Select(detail => detail.Value));
+	public string Details => string.Join("\n", Point.Details.Take(4).Select(detail => detail.Value));
 
-	public bool HasDetails =>
-		Details.Length > 0;
+	public bool HasDetails => Details.Length > 0;
 
 	public string DistanceText =>
 		string.Format(

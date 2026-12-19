@@ -128,8 +128,7 @@ public static class WidgetUpdaterWin
 						config with { MaxRows = 0 },
 						WidgetCard.RowsFor(WindowsWidgets.SizeOf(id)),
 						DeviceLocator.LastFix,
-						limit.Token)
-						.ConfigureAwait(false);
+						limit.Token).ConfigureAwait(false);
 
 				if (snapshot is not null)
 				{
@@ -160,8 +159,7 @@ public static class WidgetUpdaterWin
 	/// <summary>The card for the cached snapshot, whatever it says; the set-up card when there are no settings.</summary>
 	private static void Render(string id, WidgetConfig? config, bool force)
 	{
-		if (config is null
-			|| WindowsWidgets.Store is not { } store)
+		if (config is null || WindowsWidgets.Store is not { } store)
 		{
 			RenderSetUp(id, force);
 
@@ -187,8 +185,7 @@ public static class WidgetUpdaterWin
 		Send(id, card, force);
 	}
 
-	private static void RenderSetUp(string id, bool force) =>
-		Send(id, WidgetCard.SetUp(Strings()), force);
+	private static void RenderSetUp(string id, bool force) => Send(id, WidgetCard.SetUp(Strings()), force);
 
 	private static void Send(string id, WidgetCardPayload card, bool force)
 	{
@@ -266,8 +263,7 @@ public static class WidgetUpdaterWin
 
 	private static void Tick(string id)
 	{
-		if (WindowsWidgets.Store is not { } store
-			|| store.LoadConfig(id) is not { } config)
+		if (WindowsWidgets.Store is not { } store || store.LoadConfig(id) is not { } config)
 		{
 			return;
 		}

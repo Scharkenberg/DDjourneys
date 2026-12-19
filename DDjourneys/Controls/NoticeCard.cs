@@ -12,35 +12,19 @@ namespace DDjourneys.Controls;
 /// </summary>
 public sealed partial class NoticeCard : ContentView
 {
-	private readonly LocalizationService _localization =
-		LocalizationService.Current;
+	private readonly LocalizationService _localization = LocalizationService.Current;
 
 	public static readonly BindableProperty TextProperty =
-		BindableProperty.Create(
-			nameof(Text),
-			typeof(string),
-			typeof(NoticeCard),
-			string.Empty);
+		BindableProperty.Create(nameof(Text), typeof(string), typeof(NoticeCard), string.Empty);
 
 	public static readonly BindableProperty ExpandedProperty =
-		BindableProperty.Create(
-			nameof(Expanded),
-			typeof(bool),
-			typeof(NoticeCard),
-			false);
+		BindableProperty.Create(nameof(Expanded), typeof(bool), typeof(NoticeCard), false);
 
 	public static readonly BindableProperty TechnicalProperty =
-		BindableProperty.Create(
-			nameof(Technical),
-			typeof(bool),
-			typeof(NoticeCard),
-			false);
+		BindableProperty.Create(nameof(Technical), typeof(bool), typeof(NoticeCard), false);
 
 	public static readonly BindableProperty TextsProperty =
-		BindableProperty.Create(
-			nameof(Texts),
-			typeof(IReadOnlyList<string>),
-			typeof(NoticeCard));
+		BindableProperty.Create(nameof(Texts), typeof(IReadOnlyList<string>), typeof(NoticeCard));
 
 	/// <summary>A notice shorter than this, in one paragraph without links, is shown whole: it has nothing to fold.</summary>
 	private const int FoldableLength = 80;
@@ -106,9 +90,7 @@ public sealed partial class NoticeCard : ContentView
 		}
 	}
 
-	private void OnLocalizationChanged(
-		object? sender,
-		System.ComponentModel.PropertyChangedEventArgs e)
+	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
 	{
 		MainThread.BeginInvokeOnMainThread(() => Rebuild(force: true));
 	}
@@ -134,8 +116,7 @@ public sealed partial class NoticeCard : ContentView
 		}
 		catch (Exception ex)
 		{
-			DiagnosticLog.Write(
-				$"NoticeCard fallback: {ex}");
+			DiagnosticLog.Write($"NoticeCard fallback: {ex}");
 
 			Content = new Label
 			{
@@ -296,8 +277,7 @@ public sealed partial class NoticeCard : ContentView
 				[
 					new ColumnDefinition(GridLength.Auto),
 					new ColumnDefinition(GridLength.Star),
-					new ColumnDefinition(GridLength.Auto)
-				],
+					new ColumnDefinition(GridLength.Auto)],
 				ColumnSpacing = 8
 			};
 
@@ -355,14 +335,9 @@ public sealed partial class NoticeCard : ContentView
 		}
 	}
 
-	private static View BlockView(
-		NoticeBlock block,
-		int maxLines)
+	private static View BlockView(NoticeBlock block, int maxLines)
 	{
-		Label label =
-			TextView(
-				block.Spans,
-				maxLines);
+		Label label = TextView(block.Spans, maxLines);
 
 		if (!block.IsBullet)
 		{
@@ -377,20 +352,15 @@ public sealed partial class NoticeCard : ContentView
 					LayoutOptions.Start
 			};
 
-		dot.SetDynamicResource(
-			Label.TextColorProperty,
-			"InkMuted");
+		dot.SetDynamicResource(Label.TextColorProperty, "InkMuted");
 
 		var row =
 			new Grid
 			{
 				ColumnDefinitions =
 				[
-					new ColumnDefinition(
-						GridLength.Auto),
-					new ColumnDefinition(
-						GridLength.Star)
-				],
+					new ColumnDefinition(GridLength.Auto),
+					new ColumnDefinition(GridLength.Star)],
 				ColumnSpacing = 6
 			};
 
@@ -400,40 +370,28 @@ public sealed partial class NoticeCard : ContentView
 		return row;
 	}
 
-	private static Label TextView(
-		IReadOnlyList<NoticeSpan> spans,
-		int maxLines)
+	private static Label TextView(IReadOnlyList<NoticeSpan> spans, int maxLines)
 	{
 		var label =
 			new Label
 			{
-				LineBreakMode =
-					maxLines > 0
-						? LineBreakMode.TailTruncation
-						: LineBreakMode.WordWrap,
+				LineBreakMode = maxLines > 0 ? LineBreakMode.TailTruncation : LineBreakMode.WordWrap,
 				MaxLines = maxLines,
 				HorizontalOptions =
 					LayoutOptions.Fill
 			};
 
-		label.SetDynamicResource(
-			Label.TextColorProperty,
-			"Ink");
-		label.SetDynamicResource(
-			Label.FontSizeProperty,
-			"FontCaption");
+		label.SetDynamicResource(Label.TextColorProperty, "Ink");
+		label.SetDynamicResource(Label.FontSizeProperty, "FontCaption");
 
 		if (spans.All(s => s.Url is null))
 		{
-			label.Text =
-				string.Concat(
-					spans.Select(s => s.Text));
+			label.Text = string.Concat(spans.Select(s => s.Text));
 
 			return label;
 		}
 
-		var formatted =
-			new FormattedString();
+		var formatted = new FormattedString();
 
 		foreach (NoticeSpan part in spans)
 		{
@@ -449,20 +407,15 @@ public sealed partial class NoticeCard : ContentView
 					UriKind.Absolute,
 					out Uri? uri))
 			{
-				span.TextDecorations =
-					TextDecorations.Underline;
+				span.TextDecorations = TextDecorations.Underline;
 
-				span.SetDynamicResource(
-					Span.TextColorProperty,
-					"Accent");
+				span.SetDynamicResource(Span.TextColorProperty, "Accent");
 
 				span.GestureRecognizers.Add(
 					new TapGestureRecognizer
 					{
 						Command =
-							new Command(
-								async () =>
-									await OpenAsync(uri))
+							new Command(async () => await OpenAsync(uri))
 					});
 			}
 
@@ -482,8 +435,7 @@ public sealed partial class NoticeCard : ContentView
 		}
 		catch (Exception ex)
 		{
-			DiagnosticLog.Write(
-				$"[NOTICE LINK] Failed to open {uri}: {ex.Message}");
+			DiagnosticLog.Write($"[NOTICE LINK] Failed to open {uri}: {ex.Message}");
 		}
 	}
 }

@@ -39,8 +39,7 @@ public sealed partial class ProviderRow(
 		}
 	}
 
-	public bool IsNotSelected =>
-		!IsSelected;
+	public bool IsNotSelected => !IsSelected;
 
 	public Command SelectCommand { get; } = select;
 
@@ -62,21 +61,15 @@ public sealed partial class ProviderRow(
 	}
 
 	/// <summary>The capability chips, bound only while the details are open (a folded row builds none).</summary>
-	public IReadOnlyList<string> ShownCapabilities =>
-		IsExpanded ? Capabilities : [];
+	public IReadOnlyList<string> ShownCapabilities => IsExpanded ? Capabilities : [];
 
-	public double ChevronRotation =>
-		IsExpanded
-			? 180
-			: 0;
+	public double ChevronRotation => IsExpanded ? 180 : 0;
 
 	public Command ToggleCommand => field ??= new Command(() => IsExpanded = !IsExpanded);
 
-	public string UseText =>
-		LocalizationService.Current.CurrentStrings.Provider.Use;
+	public string UseText => LocalizationService.Current.CurrentStrings.Provider.Use;
 
-	public string InUseText =>
-		LocalizationService.Current.CurrentStrings.Provider.InUse;
+	public string InUseText => LocalizationService.Current.CurrentStrings.Provider.InUse;
 
 	public string Description =>
 		Info.IsExperimental
@@ -84,12 +77,8 @@ public sealed partial class ProviderRow(
 			: $"{Info.Name}, {Info.FullName}, {Info.Coverage}";
 }
 
-
 /// <summary>Providers of one region (one heading, one card).</summary>
-public sealed record ProviderGroup(
-	string Region,
-	IReadOnlyList<ProviderRow> Rows);
-
+public sealed record ProviderGroup(string Region, IReadOnlyList<ProviderRow> Rows);
 
 /// <summary>Provider picker. Lists whatever the registry holds, grouped by region, so new providers need no UI work.</summary>
 public sealed partial class ProvidersViewModel : DisposableViewModel
@@ -110,8 +99,7 @@ public sealed partial class ProvidersViewModel : DisposableViewModel
 		(ProviderCapabilities.LiveVehicles, s => s.Extras.CapLive),
 		(ProviderCapabilities.OpenData, s => s.Extras.CapOpenData),
 		(ProviderCapabilities.Fares, s => s.Extras.CapFares),
-		(ProviderCapabilities.RouteOptimisation, s => s.Extras.CapOptimisation)
-	];
+		(ProviderCapabilities.RouteOptimisation, s => s.Extras.CapOptimisation)];
 
 	private readonly ProviderRegistry _registry;
 	private readonly LocalizationService _localization;
@@ -131,10 +119,7 @@ public sealed partial class ProvidersViewModel : DisposableViewModel
 	public IReadOnlyList<ProviderGroup> Groups
 	{
 		get;
-		private set =>
-			SetProperty(
-				ref field,
-				value);
+		private set => SetProperty(ref field, value);
 	} = [];
 
 	private void Select(ProviderRow row)
@@ -145,13 +130,11 @@ public sealed partial class ProvidersViewModel : DisposableViewModel
 
 	private void Build()
 	{
-		IUiStrings strings =
-			_localization.CurrentStrings;
+		IUiStrings strings = _localization.CurrentStrings;
 
 		Groups =
 			(List<ProviderGroup>)
-			[.. _registry.Providers
-				.GroupBy(provider => provider.Region)
+			[.. _registry.Providers.GroupBy(provider => provider.Region)
 				.Select(
 					group => new ProviderGroup(
 						group.Key,
@@ -165,8 +148,7 @@ public sealed partial class ProvidersViewModel : DisposableViewModel
 									new ProviderRow(
 										provider,
 										(List<string>)
-										[.. Labels
-											.Where(label => provider.Supports(label.Flag))
+										[.. Labels.Where(label => provider.Supports(label.Flag))
 											.Select(label => label.Label(strings))],
 										new Command(() => Select(row!)))
 									{
@@ -184,16 +166,11 @@ public sealed partial class ProvidersViewModel : DisposableViewModel
 		foreach (ProviderRow row in Groups.SelectMany(group => group.Rows))
 		{
 			row.IsSelected =
-				string.Equals(
-					row.Info.Id,
-					_registry.SelectedId,
-					StringComparison.OrdinalIgnoreCase);
+				string.Equals(row.Info.Id, _registry.SelectedId, StringComparison.OrdinalIgnoreCase);
 		}
 	}
 
-	private void OnLocalizationChanged(
-		object? sender,
-		System.ComponentModel.PropertyChangedEventArgs e) =>
+	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) =>
 		MainThread.BeginInvokeOnMainThread(
 			() =>
 			{

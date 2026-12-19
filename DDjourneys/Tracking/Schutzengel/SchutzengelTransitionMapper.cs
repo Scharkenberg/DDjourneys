@@ -22,53 +22,39 @@ internal static class SchutzengelTransitionMapper
 	{
 		List<VvoPartialRoute> transferParts = [];
 
-
 		if (nextRawIndex is { } nextIndex)
 		{
 			for (int i = rawIndex + 1;
 				i < nextIndex;
 				i++)
 			{
-				VvoPartialRoute candidate =
-					route.PartialRoutes[i];
-
+				VvoPartialRoute candidate = route.PartialRoutes[i];
 
 				if (IsMovement(candidate))
 				{
 					break;
 				}
 
-
-				transferParts.Add(
-					candidate);
+				transferParts.Add(candidate);
 			}
 		}
-
 
 		JourneyTransfer[] journeyTransfers =
 			[.. journey.Transfers
 				.Where(
 					transfer =>
-						transfer.PreviousLegIndex >= legIndex
-						&& transfer.NextLegIndex <= nextLegIndex)];
-
+						transfer.PreviousLegIndex >= legIndex && transfer.NextLegIndex <= nextLegIndex)];
 
 		List<JsonObject> result = [];
-
 
 		for (int index = 0;
 			index < transferParts.Count;
 			index++)
 		{
-			VvoPartialRoute transferPart =
-				transferParts[index];
-
+			VvoPartialRoute transferPart = transferParts[index];
 
 			JourneyTransfer? journeyTransfer =
-				index < journeyTransfers.Length
-					? journeyTransfers[index]
-					: null;
-
+				index < journeyTransfers.Length ? journeyTransfers[index] : null;
 
 			JsonArray path =
 				journeyTransfer is not null
@@ -76,7 +62,6 @@ internal static class SchutzengelTransitionMapper
 					? DDjourneys.Core.Serialization.Wire.Array(
 						journeyTransfer.Path.Select(point => (JsonNode?)PointObject(point)))
 					: [];
-
 
 			result.Add(
 				new JsonObject
@@ -93,28 +78,15 @@ internal static class SchutzengelTransitionMapper
 				});
 		}
 
-
-		if (result.Count == 0
-			&& nextRawIndex is not null
-			&& nextLegIndex < journey.Legs.Count)
+		if (result.Count == 0 && nextRawIndex is not null && nextLegIndex < journey.Legs.Count)
 		{
-			JourneyLeg previous =
-				journey.Legs[legIndex];
+			JourneyLeg previous = journey.Legs[legIndex];
 
-			JourneyLeg next =
-				journey.Legs[nextLegIndex];
+			JourneyLeg next = journey.Legs[nextLegIndex];
 
-
-			if (string.Equals(
-				previous.To.Id,
-				next.From.Id,
-				StringComparison.OrdinalIgnoreCase))
+			if (string.Equals(previous.To.Id, next.From.Id, StringComparison.OrdinalIgnoreCase))
 			{
-				int syntheticDuration =
-					SyntheticVehicleChangeDuration(
-						previous,
-						next);
-
+				int syntheticDuration = SyntheticVehicleChangeDuration(previous, next);
 
 				result.Add(
 					new JsonObject
@@ -132,54 +104,34 @@ internal static class SchutzengelTransitionMapper
 			}
 		}
 
-
 		return result;
 	}
 
-
-	internal static int SyntheticVehicleChangeDuration(
-		JourneyLeg previous,
-		JourneyLeg next)
+	internal static int SyntheticVehicleChangeDuration(JourneyLeg previous, JourneyLeg next)
 	{
 		DateTimeOffset? previousTime =
-			(previous.Stops.Count > 0 ? previous.Stops[^1] : null)
-				?.RealtimeArrival
-			?? (previous.Stops.Count > 0 ? previous.Stops[^1] : null)
-				?.ScheduledArrival
+			(previous.Stops.Count > 0 ? previous.Stops[^1] : null)?.RealtimeArrival
+			?? (previous.Stops.Count > 0 ? previous.Stops[^1] : null)?.ScheduledArrival
 			?? previous.EffectiveArrival;
 
-
 		DateTimeOffset? nextTime =
-			(next.Stops.Count > 0 ? next.Stops[0] : null)
-				?.RealtimeDeparture
-			?? (next.Stops.Count > 0 ? next.Stops[0] : null)
-				?.ScheduledDeparture
-			?? next.EffectiveDeparture;
+			(next.Stops.Count > 0 ? next.Stops[0] : null)?.RealtimeDeparture
+			?? (next.Stops.Count > 0 ? next.Stops[0] : null)?.ScheduledDeparture ?? next.EffectiveDeparture;
 
-
-		if (previousTime is not { } previousValue
-			|| nextTime is not { } nextValue)
+		if (previousTime is not { } previousValue || nextTime is not { } nextValue)
 		{
 			return 0;
 		}
 
-
-		return Math.Max(
-			0,
-			(int)
-				Math.Truncate(
-					(nextValue - previousValue)
-						.TotalMinutes));
+		return Math.Max(0, (int) Math.Truncate((nextValue - previousValue).TotalMinutes));
 	}
-
 
 	/// <summary>
 	/// A ride. Classified exactly like the journey mapper does (transfer instructions first): a "StayForConnection"
 	/// part may list stops, but it is the guarantee of the change, not a vehicle. Counting it as a ride shifted the
 	/// legs (the second ride vanished and the plan showed "gesicherter Anschluss" as a line).
 	/// </summary>
-	internal static bool IsMovement(
-		VvoPartialRoute route) =>
+	internal static bool IsMovement(VvoPartialRoute route) =>
 		route.RegularStops.Count > 0
 		&& !DDjourneys.Core.Providers.Vvo.Mapping.VvoTransferMapper.IsTransfer(route);
 }

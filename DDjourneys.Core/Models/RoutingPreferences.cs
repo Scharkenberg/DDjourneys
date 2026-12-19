@@ -32,12 +32,9 @@ public enum AccessibilityNeed
 public enum EntranceNeed
 {
 	Any = 0,
-
 	SmallStep,
-
 	NoStep
 }
-
 
 /// <summary>Fare supplements the passenger wants to avoid.</summary>
 public enum ExtraChargeFilter
@@ -52,19 +49,14 @@ public enum ExtraChargeFilter
 	LocalTraffic
 }
 
-
 /// <summary>What the router optimises for (providers with <c>RouteOptimisation</c>).</summary>
 public enum RouteOptimisation
 {
 	Fastest = 0,
-
 	FewestChanges,
-
 	LeastWalking,
-
 	LowestFare
 }
-
 
 [Flags]
 public enum ModeFilter

@@ -225,8 +225,7 @@ internal static class WindowsBackground
 		window.AppWindow.Show();
 		window.Activate();
 
-		if (Microsoft.Maui.Controls.Application.Current is { } app
-			&& app.Windows is [{ } mauiWindow, ..])
+		if (Microsoft.Maui.Controls.Application.Current is { } app && app.Windows is [{ } mauiWindow, ..])
 		{
 			app.ActivateWindow(mauiWindow);
 		}

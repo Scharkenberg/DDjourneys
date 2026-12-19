@@ -104,13 +104,10 @@ public sealed partial class LineIndex
 			}
 
 			return
-				[.. bucket.Values
-					.Select(line => (Line: line, Key: BoardFilter.LineKey(line.Name)))
+				[.. bucket.Values.Select(line => (Line: line, Key: BoardFilter.LineKey(line.Name)))
 					.Where(entry => entry.Key == key || entry.Key.StartsWith(key, StringComparison.Ordinal))
-					.OrderBy(entry => entry.Key == key ? 0 : 1)
-					.ThenBy(entry => entry.Key.Length)
-					.ThenBy(entry => entry.Key, StringComparer.Ordinal)
-					.Take(Math.Max(0, limit))
+					.OrderBy(entry => entry.Key == key ? 0 : 1).ThenBy(entry => entry.Key.Length)
+					.ThenBy(entry => entry.Key, StringComparer.Ordinal).Take(Math.Max(0, limit))
 					.Select(entry => entry.Line)];
 		}
 	}
@@ -127,21 +124,16 @@ public sealed partial class LineIndex
 					continue;
 				}
 
-				foreach (string aged in bucket
-					.Where(entry => nowUtc - entry.Value.LastSeenUtc >= _lifetime)
-					.Select(entry => entry.Key)
-					.ToArray())
+				foreach (string aged in bucket.Where(entry => nowUtc - entry.Value.LastSeenUtc >= _lifetime)
+					.Select(entry => entry.Key).ToArray())
 				{
 					bucket.Remove(aged);
 				}
 
 				if (bucket.Count > _capacity)
 				{
-					foreach (string oldest in bucket
-						.OrderBy(entry => entry.Value.LastSeenUtc)
-						.Take(bucket.Count - _capacity)
-						.Select(entry => entry.Key)
-						.ToArray())
+					foreach (string oldest in bucket.OrderBy(entry => entry.Value.LastSeenUtc)
+						.Take(bucket.Count - _capacity).Select(entry => entry.Key).ToArray())
 					{
 						bucket.Remove(oldest);
 					}
@@ -176,8 +168,7 @@ public sealed partial class LineIndex
 
 		string compact = text.Trim().Replace(" ", string.Empty, StringComparison.Ordinal);
 
-		return compact.Length is >= 1 and <= 6
-			&& LinePattern().IsMatch(compact);
+		return compact.Length is >= 1 and <= 6 && LinePattern().IsMatch(compact);
 	}
 
 	/// <summary>The shape of a line label: up to three letters, one to four digits, an optional trailing letter.</summary>

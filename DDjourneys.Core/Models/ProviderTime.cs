@@ -24,6 +24,5 @@ public static class ProviderTime
 	public static TimeZoneInfo Zone => LazyZone.Value;
 
 	/// <summary>The same instant with the provider's offset (a parsed "+00:00" becomes "+01:00"/"+02:00").</summary>
-	public static DateTimeOffset Local(DateTimeOffset value) =>
-		TimeZoneInfo.ConvertTime(value, Zone);
+	public static DateTimeOffset Local(DateTimeOffset value) => TimeZoneInfo.ConvertTime(value, Zone);
 }

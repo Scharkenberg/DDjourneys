@@ -49,18 +49,14 @@ public static class WidgetSnapshots
 		string facts = JourneyFacts(journey, rides, text);
 
 		TimeSpan? delay =
-			first is { RealtimeDeparture: { } real, ScheduledDeparture: { } plan }
-				? real - plan
-				: null;
+			first is { RealtimeDeparture: { } real, ScheduledDeparture: { } plan } ? real - plan : null;
 
 		// A journey that starts on foot: the stop to walk to (where the vehicle is boarded) is what matters most, so it
 		// leads the row; the walk, the arrival and the rest follow in the second line.
 		JourneyLeg? firstLeg = journey.Legs.Count > 0 ? journey.Legs[0] : null;
 
 		bool walksFirst =
-			first is not null
-			&& firstLeg is { IsRide: false }
-			&& !ReferenceEquals(firstLeg, first);
+			first is not null && firstLeg is { IsRide: false } && !ReferenceEquals(firstLeg, first);
 
 		string arrival = $"→ {Format.TimeOrDash(journey.Arrival)}";
 
@@ -75,9 +71,7 @@ public static class WidgetSnapshots
 		{
 			Chip = first?.Line is { } line ? LineText(line) : Format.TransportMode(TransitMode.Walk),
 			Mode = first?.Mode ?? TransitMode.Walk,
-			Main = walksFirst
-				? StopLabel.NameFor(first!.From.Name, first.From.Place)
-				: arrival,
+			Main = walksFirst ? StopLabel.NameFor(first!.From.Name, first.From.Place) : arrival,
 			Sub = walksFirst
 				? string.Join(" · ", new[] { walk, arrival, facts }.Where(part => part.Length > 0))
 				: facts,
@@ -150,9 +144,7 @@ public static class WidgetSnapshots
 		string.Format(CultureInfo.CurrentCulture, strings.Meters, meters);
 
 	private static string LineText(TransitLine line) =>
-		string.IsNullOrWhiteSpace(line.Name)
-			? Format.TransportMode(line.Mode)
-			: line.Name;
+		string.IsNullOrWhiteSpace(line.Name) ? Format.TransportMode(line.Mode) : line.Name;
 
 	/// <summary>"Pl. 4" or "Tr. 2" (German "Stg. 4", "Gl. 2"): the short form every widget uses.</summary>
 	public static string Platform(string? platform, PlatformKind kind, JourneyStrings text) =>

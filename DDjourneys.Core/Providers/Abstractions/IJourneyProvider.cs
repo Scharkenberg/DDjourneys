@@ -10,7 +10,5 @@ public interface IJourneyProvider
 	/// <summary>
 	/// Searches for journeys matching the supplied query.
 	/// </summary>
-	Task<JourneyResult> SearchAsync(
-		JourneyQuery query,
-		CancellationToken cancellationToken = default);
+	Task<JourneyResult> SearchAsync(JourneyQuery query, CancellationToken cancellationToken = default);
 }

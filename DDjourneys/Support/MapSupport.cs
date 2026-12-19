@@ -31,14 +31,10 @@ public static class MapSupport
 	/// <summary>The person chose "Try anyway": for the rest of this run the checks are not applied (the page is told to load the map regardless).</summary>
 	public static bool Bypassed { get; private set; }
 
-	public static MapBlock Block =>
-		Bypassed
-			? MapBlock.None
-			: (_check ??= Evaluate()).Block;
+	public static MapBlock Block => Bypassed ? MapBlock.None : (_check ??= Evaluate()).Block;
 
 	/// <summary>The technical reason, for the log.</summary>
-	public static string Detail =>
-		(_check ??= Evaluate()).Detail;
+	public static string Detail => (_check ??= Evaluate()).Detail;
 
 	/// <summary>Try anyway: the checks stop applying and the attempt is marked like any other (a crash is remembered).</summary>
 	public static void Bypass()
@@ -52,12 +48,10 @@ public static class MapSupport
 	}
 
 	/// <summary>The page is about to be loaded: if the app ends before <see cref="Finish"/>, the next start knows.</summary>
-	public static void Begin() =>
-		Store(PendingKey, true);
+	public static void Begin() => Store(PendingKey, true);
 
 	/// <summary>The page answered (ready or unsupported), or was closed in an orderly way.</summary>
-	public static void Finish() =>
-		Store(PendingKey, false);
+	public static void Finish() => Store(PendingKey, false);
 
 	/// <summary>The key was changed: one more try after a crash.</summary>
 	public static void Retry()
@@ -72,8 +66,7 @@ public static class MapSupport
 	{
 		try
 		{
-			if (Preferences.Default.Get(CrashedKey, false)
-				|| Preferences.Default.Get(PendingKey, false))
+			if (Preferences.Default.Get(CrashedKey, false) || Preferences.Default.Get(PendingKey, false))
 			{
 				Store(CrashedKey, true);
 				Store(PendingKey, false);

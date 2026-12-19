@@ -11,9 +11,7 @@ namespace DDjourneys.Support;
 /// Starts a journey from a place picked elsewhere (the map). The other end is the device position (the stop nearest
 /// to it, else the last position the app took); without any position it is left open and the planner asks for it.
 /// </summary>
-public sealed class PlannerLauncher(
-	DeviceLocator locator,
-	LocationService locations)
+public sealed class PlannerLauncher(DeviceLocator locator, LocationService locations)
 {
 	private static readonly TimeSpan Wait = TimeSpan.FromSeconds(8);
 
@@ -38,9 +36,7 @@ public sealed class PlannerLauncher(
 	{
 		ArgumentNullException.ThrowIfNull(origin);
 
-		return OpenAsync(
-			new ResolvedPlan(origin, null, null, true, null, false),
-			askFor: Ask.Destination);
+		return OpenAsync(new ResolvedPlan(origin, null, null, true, null, false), askFor: Ask.Destination);
 	}
 
 	/// <summary>
@@ -105,11 +101,9 @@ public sealed class PlannerLauncher(
 		{
 			using var cancel = new CancellationTokenSource(Wait);
 
-			(double Latitude, double Longitude)? position =
-				await locator.LocateAsync(cancel.Token);
+			(double Latitude, double Longitude)? position = await locator.LocateAsync(cancel.Token);
 
-			if (position is null
-				&& DeviceLocator.LastFix() is { } last)
+			if (position is null && DeviceLocator.LastFix() is { } last)
 			{
 				position = (last.Latitude, last.Longitude);
 			}

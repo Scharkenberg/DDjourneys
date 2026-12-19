@@ -14,8 +14,7 @@ public static class FontCatalog
 	public static IReadOnlyList<string> Ids { get; } = (string[])[SystemId, OpenSansId, InterTightId];
 
 	public static string Normalize(string? id) =>
-		Ids.FirstOrDefault(i => string.Equals(i, id, StringComparison.OrdinalIgnoreCase))
-		?? SystemId;
+		Ids.FirstOrDefault(i => string.Equals(i, id, StringComparison.OrdinalIgnoreCase)) ?? SystemId;
 
 	/// <summary>FontFamily values for body text and emphasised text.</summary>
 	public static (string Regular, string Semibold) Families(string? id) =>

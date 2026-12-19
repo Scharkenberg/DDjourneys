@@ -52,8 +52,7 @@ public sealed class TicketAdvisorTests
 				JourneyOf(TransitMode.Tram),
 				[
 					Fare(3.10m, zones: "Dresden, Radebeul"),
-					Fare(6.80m, FareKind.Day)
-				],
+					Fare(6.80m, FareKind.Day)],
 				PassengerCategory.Adult);
 
 		// Two singles (6,20 €) are still cheaper than the day ticket (6,80 €); three are not.
@@ -88,10 +87,7 @@ public sealed class TicketAdvisorTests
 	{
 		// A journey without a time is priced by today's month; the rides follow from that price.
 		TicketAdvice advice =
-			TicketAdvisor.Advise(
-				JourneyOf(TransitMode.Tram),
-				[Fare(3.10m)],
-				PassengerCategory.Adult);
+			TicketAdvisor.Advise(JourneyOf(TransitMode.Tram), [Fare(3.10m)], PassengerCategory.Adult);
 
 		Assert.Equal((int)Math.Ceiling(advice.DeutschlandTicketPrice / 3.10m), advice.DeutschlandTicketRides);
 
@@ -141,10 +137,7 @@ public sealed class TicketAdvisorTests
 	public void A_journey_the_fares_say_nothing_about_is_not_claimed_as_covered()
 	{
 		TicketAdvice advice =
-			TicketAdvisor.Advise(
-				JourneyOf(TransitMode.Tram),
-				[Fare(3.10m)],
-				PassengerCategory.Adult);
+			TicketAdvisor.Advise(JourneyOf(TransitMode.Tram), [Fare(3.10m)], PassengerCategory.Adult);
 
 		Assert.Null(advice.ZoneCount);
 		Assert.Equal(TicketCoverage.Unknown, advice.Coverage);
@@ -158,8 +151,7 @@ public sealed class TicketAdvisorTests
 				JourneyOf(TransitMode.Tram, TransitMode.LongDistanceTrain),
 				[
 					Fare(3.10m, zones: "Dresden"),
-					Fare(6.80m, FareKind.Day)
-				],
+					Fare(6.80m, FareKind.Day)],
 				PassengerCategory.Adult);
 
 		Assert.Equal(TicketCoverage.LongDistance, advice.Coverage);
@@ -207,8 +199,7 @@ public sealed class TicketAdvisorTests
 				JourneyOf(TransitMode.Tram),
 				[
 					Fare(1.70m, zones: "Dresden", passengers: PassengerCategory.Child),
-					Fare(2.70m, zones: "Dresden", passengers: PassengerCategory.Adult)
-				],
+					Fare(2.70m, zones: "Dresden", passengers: PassengerCategory.Adult)],
 				PassengerCategory.Child);
 
 		Assert.Equal(1.70m, child.SinglePrice);
@@ -218,11 +209,7 @@ public sealed class TicketAdvisorTests
 	[Fact]
 	public void Nothing_is_advised_without_fares()
 	{
-		TicketAdvice advice =
-			TicketAdvisor.Advise(
-				JourneyOf(TransitMode.Tram),
-				[],
-				PassengerCategory.Adult);
+		TicketAdvice advice = TicketAdvisor.Advise(JourneyOf(TransitMode.Tram), [], PassengerCategory.Adult);
 
 		Assert.Null(advice.ZoneCount);
 		Assert.Null(advice.SinglePrice);
@@ -243,8 +230,7 @@ public sealed class TicketAdvisorTests
 				Tickets =
 				[
 					new VvoTicket { Name = "VVO Einzelfahrt", Price = "3,10" },
-					new VvoTicket { Name = "VVO Tageskarte", Price = "6,80" }
-				]
+					new VvoTicket { Name = "VVO Tageskarte", Price = "6,80" }]
 			};
 
 		// The two named tickets are the two prices: the fares stay exactly the two.
@@ -280,8 +266,7 @@ public sealed class TicketAdvisorTests
 				Tickets =
 				[
 					new VvoTicket { Name = "Einzelfahrt Bus", Price = "2,70" },
-					new VvoTicket { Name = "   ", Price = "9,99" }
-				]
+					new VvoTicket { Name = "   ", Price = "9,99" }]
 			};
 
 		fares = VvoFareMapper.Map(withOtherSingle);

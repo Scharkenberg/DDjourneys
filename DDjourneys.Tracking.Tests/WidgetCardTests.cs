@@ -44,8 +44,7 @@ public class WidgetCardTests
 			DelayLevel = level
 		};
 
-	private static JsonNode TemplateOf(WidgetCardPayload card) =>
-		JsonNode.Parse(card.Template)!;
+	private static JsonNode TemplateOf(WidgetCardPayload card) => JsonNode.Parse(card.Template)!;
 
 	private static JsonArray Body(JsonNode template) => template["body"]!.AsArray();
 
@@ -297,8 +296,7 @@ public class WidgetCardTests
 	{
 		private readonly Dictionary<string, string> _values = new(StringComparer.Ordinal);
 
-		public string? Get(string key) =>
-			_values.TryGetValue(key, out string? value) ? value : null;
+		public string? Get(string key) => _values.TryGetValue(key, out string? value) ? value : null;
 
 		public void Set(string key, string value) => _values[key] = value;
 

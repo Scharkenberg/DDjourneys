@@ -4,29 +4,20 @@ namespace DDjourneys.Core.Models;
 public enum DepartureState
 {
 	Unknown = 0,
-
 	InTime,
-
 	Delayed,
-
 	Cancelled
 }
-
 
 /// <summary>Where a stop lies relative to the vehicle of a run.</summary>
 public enum RunPosition
 {
 	Unknown = 0,
-
 	Previous,
-
 	Current,
-
 	Next,
-
 	Onward
 }
-
 
 /// <summary>What to list: departures (or arrivals) at one stop.</summary>
 public sealed class DepartureQuery
@@ -46,7 +37,6 @@ public sealed class DepartureQuery
 
 	public int TimeoutSeconds { get; init; } = 15;
 }
-
 
 /// <summary>One vehicle leaving (or arriving at) a stop.</summary>
 public sealed class Departure
@@ -88,7 +78,6 @@ public sealed class Departure
 	public bool HasRouteChanges => RouteChangeIds.Count > 0;
 }
 
-
 /// <summary>A stop's departures.</summary>
 public sealed class DepartureBoard
 {
@@ -100,7 +89,6 @@ public sealed class DepartureBoard
 
 	public IReadOnlyList<Departure> Departures { get; init; } = [];
 }
-
 
 /// <summary>One stop of a vehicle's run.</summary>
 public sealed class RunStop
@@ -121,8 +109,5 @@ public sealed class RunStop
 
 	public DateTimeOffset? Effective => Realtime ?? Scheduled;
 
-	public TimeSpan? Delay =>
-		Realtime is { } real && Scheduled is { } plan
-			? real - plan
-			: null;
+	public TimeSpan? Delay => Realtime is { } real && Scheduled is { } plan ? real - plan : null;
 }

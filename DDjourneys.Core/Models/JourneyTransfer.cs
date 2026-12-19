@@ -6,7 +6,6 @@ public sealed class JourneyTransfer
 {
 	public required Station Location { get; init; }
 
-
 	/// <summary>
 	/// Zero-based index of the journey leg immediately before this transfer.
 	///
@@ -14,14 +13,12 @@ public sealed class JourneyTransfer
 	/// </summary>
 	public int? PreviousLegIndex { get; init; }
 
-
 	/// <summary>
 	/// Zero-based index of the journey leg immediately after this transfer.
 	///
 	/// Null means the transfer occurs after the final leg.
 	/// </summary>
 	public int? NextLegIndex { get; init; }
-
 
 	/// <summary>
 	/// Duration represented by this provider transfer instruction.
@@ -36,14 +33,12 @@ public sealed class JourneyTransfer
 		{
 			if (value.TotalDays > 1)
 			{
-				DiagnosticLog.Write(
-					$"!!! INVALID TRANSFER DURATION {value}");
+				DiagnosticLog.Write($"!!! INVALID TRANSFER DURATION {value}");
 			}
 
 			field = value;
 		}
 	}
-
 
 	/// <summary>
 	/// Time spent waiting before the next vehicle.
@@ -51,10 +46,8 @@ public sealed class JourneyTransfer
 	/// </summary>
 	public TimeSpan? WaitingTime { get; init; }
 
-
 	public TransferKind Kind { get; init; }
 		= TransferKind.Unknown;
-
 
 	/// <summary>
 	/// Geometry of the transfer movement in WGS84 coordinates.
@@ -76,22 +69,17 @@ public sealed class JourneyTransfer
 	/// <summary>The provider's own object this transfer was mapped from (diagnostics only).</summary>
 	public object? ProviderData { get; init; }
 
-
 	public string? ArrivalPlatform { get; init; }
-
 
 	public PlatformKind ArrivalPlatformKind { get; init; }
 
-
 	public string? DeparturePlatform { get; init; }
-
 
 	public PlatformKind DeparturePlatformKind { get; init; }
 
 	public Station? From { get; init; }
 
 	public Station? To { get; init; }
-
 
 	public IReadOnlyList<string> Notices { get; init; }
 		= [];

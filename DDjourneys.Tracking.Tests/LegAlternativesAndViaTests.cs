@@ -158,7 +158,6 @@ public sealed class LegAlternativesAndViaTests
 	[Fact]
 	public void A_stop_of_a_ride_measures_the_stop_s_own_dwell()
 	{
-
 		Journey journey =
 			new()
 			{
@@ -174,8 +173,7 @@ public sealed class LegAlternativesAndViaTests
 					[
 						new StopTime { Station = A, ScheduledDeparture = Day.AddHours(10) },
 						new StopTime { Station = B, ScheduledArrival = Day.AddHours(10).AddMinutes(12), ScheduledDeparture = Day.AddHours(10).AddMinutes(16) },
-						new StopTime { Station = C, ScheduledArrival = Day.AddHours(10).AddMinutes(30) }
-					]
+						new StopTime { Station = C, ScheduledArrival = Day.AddHours(10).AddMinutes(30) }]
 				}],
 				From = A,
 				To = C

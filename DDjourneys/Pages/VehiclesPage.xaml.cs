@@ -28,8 +28,7 @@ public partial class VehiclesPage : PanePage
 		_vm.FocusRequested -= OnFocusRequested;
 	}
 
-	private void OnSceneChanged(object? sender, MapScene scene) =>
-		_ = Map.ShowAsync(scene);
+	private void OnSceneChanged(object? sender, MapScene scene) => _ = Map.ShowAsync(scene);
 
 	// The map is at the top of the page: bring it into view, then centre the vehicle.
 	private async void OnFocusRequested(object? sender, string key)
@@ -88,14 +87,12 @@ public partial class VehiclesPage : PanePage
 		base.OnDisappearing();
 	}
 
-	protected override void OnNavigatedFrom(
-		NavigatedFromEventArgs args)
+	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
 	{
 		base.OnNavigatedFrom(args);
 
 		LeaveIfGone(args);
 	}
 
-	private void FilterCompleted(object? sender, EventArgs e) =>
-		_vm.StartCommand.Execute(null);
+	private void FilterCompleted(object? sender, EventArgs e) => _vm.StartCommand.Execute(null);
 }

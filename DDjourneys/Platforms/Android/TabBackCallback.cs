@@ -30,8 +30,7 @@ internal sealed class TabBackCallback : OnBackPressedCallback
 
 		var callback = new TabBackCallback(activity);
 
-		void Follow(object? sender, EventArgs e) =>
-			callback.Enabled = ShouldSwitch();
+		void Follow(object? sender, EventArgs e) => callback.Enabled = ShouldSwitch();
 
 		// Raised by every shell navigation and every pane change (see AppShell, PanePage).
 		Panes.BackChanged += Follow;

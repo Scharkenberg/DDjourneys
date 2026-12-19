@@ -25,9 +25,7 @@ public static class JourneyCalendar
 	{
 		ArgumentNullException.ThrowIfNull(journey);
 
-		if (journey.Departure is not { } start
-			|| journey.Arrival is not { } end
-			|| end <= start)
+		if (journey.Departure is not { } start || journey.Arrival is not { } end || end <= start)
 		{
 			return null;
 		}
@@ -82,10 +80,8 @@ public static class JourneyCalendar
 
 		foreach (JourneyLeg leg in journey.Legs)
 		{
-			key.Append(leg.Mode).Append('|')
-				.Append(leg.Line?.Name).Append('|')
-				.Append(leg.From.Id).Append('|')
-				.Append(leg.To.Id).Append('|')
+			key.Append(leg.Mode).Append('|').Append(leg.Line?.Name).Append('|')
+				.Append(leg.From.Id).Append('|').Append(leg.To.Id).Append('|')
 				.Append((leg.ScheduledDeparture ?? leg.EffectiveDeparture)?.ToUnixTimeSeconds()).Append(';');
 		}
 
@@ -99,12 +95,9 @@ public static class JourneyCalendar
 
 	/// <summary>Backslash, semicolon and comma are escaped, line breaks become \n.</summary>
 	private static string Escape(string text) =>
-		text.Replace("\\", "\\\\", StringComparison.Ordinal)
-			.Replace(";", "\\;", StringComparison.Ordinal)
-			.Replace(",", "\\,", StringComparison.Ordinal)
-			.Replace("\r\n", "\\n", StringComparison.Ordinal)
-			.Replace("\n", "\\n", StringComparison.Ordinal)
-			.Replace("\r", "\\n", StringComparison.Ordinal);
+		text.Replace("\\", "\\\\", StringComparison.Ordinal).Replace(";", "\\;", StringComparison.Ordinal)
+			.Replace(",", "\\,", StringComparison.Ordinal).Replace("\r\n", "\\n", StringComparison.Ordinal)
+			.Replace("\n", "\\n", StringComparison.Ordinal).Replace("\r", "\\n", StringComparison.Ordinal);
 
 	/// <summary>Content lines are at most 75 octets; a longer one continues on a line that starts with a space.</summary>
 	private static string Fold(string line)

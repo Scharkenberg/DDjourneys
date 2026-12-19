@@ -193,8 +193,7 @@ public sealed class JourneyWindowTests
 		Timetable timetable,
 		DateTimeOffset time,
 		JourneySearchMode mode,
-		int wanted) =>
-		Search(timetable, Query(time, mode, wanted), wanted);
+		int wanted) => Search(timetable, Query(time, mode, wanted), wanted);
 
 	private static async Task<IReadOnlyList<Journey>> Search(Timetable timetable, JourneyQuery query, int wanted)
 	{
@@ -293,8 +292,7 @@ public sealed class JourneyWindowTests
 						ScheduledArrival = start is { } ? time + Ride : null,
 						RealtimeDeparture = start is null ? time : null,
 						RealtimeArrival = start is null ? time + Ride : null
-					}
-				]
+					}]
 			};
 		}
 	}

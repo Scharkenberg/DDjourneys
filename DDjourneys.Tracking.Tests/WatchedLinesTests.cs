@@ -83,8 +83,7 @@ public sealed class WatchedLineListTests
 			WatchedLineStateList.Write(
 			[
 					new WatchedLineState("vvo", "S1", "ABC"),
-					new WatchedLineState("vvo", "11", "")
-			]);
+					new WatchedLineState("vvo", "11", "")]);
 
 		IReadOnlyList<WatchedLineState> read = WatchedLineStateList.Parse(written);
 
@@ -121,8 +120,7 @@ public sealed class LineDisruptionsTests
 			Title = title ?? id,
 			Lines =
 			[
-					new DisruptionLine { Id = "line-" + line, Name = line }
-			],
+					new DisruptionLine { Id = "line-" + line, Name = line }],
 			Published = published,
 			Periods = begin is null && end is null ? [] : [new DisruptionPeriod { Begin = begin, End = end }]
 		};
@@ -161,13 +159,7 @@ public sealed class LineDisruptionsTests
 		// Added, removed, re-published: every one of them is a change.
 		Assert.NotEqual(one, LineDisruptions.Fingerprint([first]));
 		Assert.NotEqual(one, LineDisruptions.Fingerprint([first, second, Change("c", "11")]));
-		Assert.NotEqual(
-			one,
-			LineDisruptions.Fingerprint(
-			[
-					first,
-					Change("b", "11", published: Now)
-			]));
+		Assert.NotEqual(one, LineDisruptions.Fingerprint([first, Change("b", "11", published: Now)]));
 
 		// The same set read again says nothing.
 		Assert.Equal(one, LineDisruptions.Fingerprint([Change("a", "11", published: Now.AddDays(-2)), second]));
@@ -186,8 +178,7 @@ public sealed class LineDisruptionsTests
 		// The same state again: nothing.
 		List<WatchedLineState> state =
 		[
-			new("vvo", "11", before[0].Fingerprint)
-		];
+			new("vvo", "11", before[0].Fingerprint)];
 		Assert.Empty(LineDisruptions.Diff(state, "vvo", before));
 
 		// The disruptions moved on: a change.
@@ -219,11 +210,9 @@ public sealed class LineDisruptionsTests
 		List<WatchedLine> stored =
 		[
 				new("vvo", "S 1"),
-				new("trias-vvo", "11")
-		];
+				new("trias-vvo", "11")];
 
-		IReadOnlyList<string> watchSet =
-			LineDisruptions.WatchSet(stored, "vvo", ["s1", "61", "", "85"]);
+		IReadOnlyList<string> watchSet = LineDisruptions.WatchSet(stored, "vvo", ["s1", "61", "", "85"]);
 
 		Assert.Equal(["61", "85", "S1"], watchSet);
 		Assert.Empty(LineDisruptions.WatchSet([], "vvo", []));

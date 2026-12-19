@@ -50,8 +50,7 @@ public static class NearbyBoards
 						Modes = modes,
 						TimeoutSeconds = timeoutSeconds
 					},
-					cancellationToken)
-				.ConfigureAwait(false);
+					cancellationToken).ConfigureAwait(false);
 
 		return Keep(board.Departures, keep, lines);
 	}
@@ -73,9 +72,7 @@ public static class NearbyBoards
 		HashSet<string> keys = [.. lines.Select(BoardFilter.LineKey)];
 
 		return
-			[.. board
-				.Where(departure => keys.Contains(BoardFilter.LineKey(departure.Line.Name)))
-				.Take(keep)];
+			[.. board.Where(departure => keys.Contains(BoardFilter.LineKey(departure.Line.Name))).Take(keep)];
 	}
 
 	/// <summary>
@@ -143,8 +140,7 @@ public static class NearbyBoards
 		ArgumentNullException.ThrowIfNull(board);
 
 		return
-			[.. board
-				.Where(departure => !departure.IsCancelled && now - departure.Effective < GoneAfter)
+			[.. board.Where(departure => !departure.IsCancelled && now - departure.Effective < GoneAfter)
 				.Take(Math.Max(0, count))];
 	}
 }

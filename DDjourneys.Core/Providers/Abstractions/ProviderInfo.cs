@@ -86,8 +86,7 @@ public sealed record ProviderInfo(
 	bool IsExperimental = false,
 	MapCenter? Center = null)
 {
-	public bool Supports(ProviderCapabilities capability) =>
-		(Capabilities & capability) == capability;
+	public bool Supports(ProviderCapabilities capability) => (Capabilities & capability) == capability;
 }
 
 /// <summary>

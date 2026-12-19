@@ -60,11 +60,7 @@ public sealed class CoreFoundationsTests
 		string body = new('x', 1000);
 
 		ApiException exception =
-			ApiException.FromResponse(
-				500,
-				"Internal Server Error",
-				body,
-				isTransient: true);
+			ApiException.FromResponse(500, "Internal Server Error", body, isTransient: true);
 
 		Assert.True(exception.IsTransient);
 		Assert.Equal(body, exception.ResponseBody);
@@ -77,12 +73,7 @@ public sealed class CoreFoundationsTests
 	public void A_failure_without_an_answer_has_no_message_but_names_its_cause()
 	{
 		var exception =
-			new ApiException(
-				string.Empty,
-				null,
-				true,
-				null,
-				new HttpRequestException("connection refused"));
+			new ApiException(string.Empty, null, true, null, new HttpRequestException("connection refused"));
 
 		Assert.Equal(string.Empty, exception.Message);
 		Assert.Equal("connection refused", exception.Detail);
@@ -309,22 +300,14 @@ public sealed class CoreFoundationsTests
 			Name = id
 		};
 
-	private sealed class FakeProvider(
-		string providerId,
-		JourneyResult result) :
+	private sealed class FakeProvider(string providerId, JourneyResult result) :
 		IJourneyProvider,
 		IProviderDescriptor
 	{
 		public int Calls { get; private set; }
 
 		public ProviderInfo Info { get; } =
-			new(
-				providerId,
-				providerId,
-				providerId,
-				"Test",
-				"Test",
-				ProviderCapabilities.Journeys);
+			new(providerId, providerId, providerId, "Test", "Test", ProviderCapabilities.Journeys);
 
 		public Task<JourneyResult> SearchAsync(
 			JourneyQuery query,
@@ -340,7 +323,6 @@ public sealed class CoreFoundationsTests
 	{
 		protected override Task<HttpResponseMessage> SendAsync(
 			HttpRequestMessage request,
-			CancellationToken cancellationToken) =>
-			Task.FromResult(respond(request));
+			CancellationToken cancellationToken) => Task.FromResult(respond(request));
 	}
 }

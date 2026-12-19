@@ -9,9 +9,7 @@ namespace DDjourneys.Core.Storage;
 public static class LocationJson
 {
 	public static JsonNode? ToNode(Location? place) =>
-		place is null
-			? null
-			: new JsonObject
+		place is null ? null : new JsonObject
 			{
 				["Id"] = place.Id,
 				["Name"] = place.Name,

@@ -7,7 +7,7 @@ public sealed class TransitLine
 {
 	/// <summary>
 	/// Public line identifier.
-	/// 
+	///
 	/// Examples:
 	/// "3"
 	/// "S1"
@@ -22,7 +22,7 @@ public sealed class TransitLine
 
 	/// <summary>
 	/// Transport operator.
-	/// 
+	///
 	/// Examples:
 	/// DVB
 	/// VVO
@@ -32,7 +32,7 @@ public sealed class TransitLine
 
 	/// <summary>
 	/// Optional destination shown to passengers.
-	/// 
+	///
 	/// Example:
 	/// "Pirna"
 	/// "Coswig"
@@ -42,14 +42,13 @@ public sealed class TransitLine
 
 	/// <summary>
 	/// Optional direction identifier from the provider.
-	/// 
+	///
 	/// Some APIs provide a stable direction ID,
 	/// others only provide a display name.
 	/// </summary>
 	public string? DirectionId { get; init; }
 
-	public override string ToString() =>
-		Name;
+	public override string ToString() => Name;
 }
 
 /// <summary>
@@ -58,28 +57,16 @@ public sealed class TransitLine
 public enum TransitMode
 {
 	Unknown = 0,
-
 	Walk,
-
 	Bus,
-
 	Tram,
-
 	Subway,
-
 	SuburbanRail,
-
 	RegionalTrain,
-
 	LongDistanceTrain,
-
 	Ferry,
-
 	CableCar,
-
 	Taxi,
-
 	OnDemand,
-
 	Bike
 }

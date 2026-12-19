@@ -122,9 +122,7 @@ internal sealed partial class PaneFrame : Grid
 			// Tabletop: one pane above the fold, the others side by side below it; only where the width already splits.
 			int below = PaneRules.Columns(width, Math.Max(1, current - 1));
 
-			return below >= 2
-				? Math.Min(PaneRules.MaxPanes, below + 1)
-				: below;
+			return below >= 2 ? Math.Min(PaneRules.MaxPanes, below + 1) : below;
 		}
 
 		return PaneRules.Columns(width, current);

@@ -167,8 +167,7 @@ public sealed partial class PlanView : ContentView
 	{
 		IPlanTiles? tiles = Volatile.Read(ref _tiles);
 
-		if (tiles is null
-			|| !PlanAddress.TryRead(e.Uri, tiles.Spec.Key, out PlanTile tile, out bool image))
+		if (tiles is null || !PlanAddress.TryRead(e.Uri, tiles.Spec.Key, out PlanTile tile, out bool image))
 		{
 			// A plan address that is nobody's (no plan, or another plan's key) becomes a 404 in the page: said once per kind.
 			if (e.Uri.AbsolutePath.StartsWith(PlanAddress.Prefix, StringComparison.Ordinal))

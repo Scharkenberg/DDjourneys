@@ -14,18 +14,15 @@ public static class Panes
 	public static bool IsRearranging { get; private set; }
 
 	/// <summary>The current page shows panes: Back closes the deepest one (instead of leaving the page).</summary>
-	public static bool CanGoBack =>
-		Shell.Current?.CurrentPage is PanePage { PaneCount: > 0 };
+	public static bool CanGoBack => Shell.Current?.CurrentPage is PanePage { PaneCount: > 0 };
 
 	/// <summary><see cref="CanGoBack"/> may have changed (panes opened or closed, another page came to the front).</summary>
 	public static event EventHandler? BackChanged;
 
 	/// <summary>Closes the deepest pane of the current page; false when there is none (Back then does what it always does).</summary>
-	public static bool GoBack() =>
-		Shell.Current?.CurrentPage is PanePage page && page.ClosePane();
+	public static bool GoBack() => Shell.Current?.CurrentPage is PanePage page && page.ClosePane();
 
-	internal static void NotifyBackChanged() =>
-		BackChanged?.Invoke(null, EventArgs.Empty);
+	internal static void NotifyBackChanged() => BackChanged?.Invoke(null, EventArgs.Empty);
 
 	/// <summary>
 	/// Opens <paramref name="route"/>. <paramref name="from"/> is the page or view model asking: it decides which pane
@@ -50,9 +47,7 @@ public static class Panes
 		{
 			int index = host.IndexOf(from);
 
-			if (index >= 0
-				&& PaneRules.CanPair(host.RouteAt(index), route)
-				&& Create(route) is { } page)
+			if (index >= 0 && PaneRules.CanPair(host.RouteAt(index), route) && Create(route) is { } page)
 			{
 				Deliver(page, parameters);
 				host.Open(page, index);
@@ -222,9 +217,7 @@ public static class Panes
 
 		List<Page?> stack = [.. section.Stack];
 
-		if (stack.Count > 0
-			&& stack[0] is null
-			&& section.CurrentItem is IShellContentController content)
+		if (stack.Count > 0 && stack[0] is null && section.CurrentItem is IShellContentController content)
 		{
 			stack[0] = content.Page;
 		}
@@ -259,9 +252,7 @@ public static class Panes
 
 			List<Page?> stack = [.. section.Stack];
 
-			if (stack.Count > 0
-				&& stack[0] is null
-				&& section.CurrentItem is IShellContentController content)
+			if (stack.Count > 0 && stack[0] is null && section.CurrentItem is IShellContentController content)
 			{
 				stack[0] = content.Page;
 			}
@@ -293,8 +284,7 @@ public static class Panes
 			target.ApplyQueryAttributes(query);
 		}
 
-		if (page.BindingContext is IQueryAttributable model
-			&& !ReferenceEquals(model, page))
+		if (page.BindingContext is IQueryAttributable model && !ReferenceEquals(model, page))
 		{
 			model.ApplyQueryAttributes(query);
 		}

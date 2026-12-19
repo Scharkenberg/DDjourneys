@@ -96,8 +96,7 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 
 	public void ApplyQueryAttributes(IDictionary<string, object> query)
 	{
-		if (query.TryGetValue(Routes.ZonePlanTarget, out object? value)
-			&& value is ZonePlanTarget target)
+		if (query.TryGetValue(Routes.ZonePlanTarget, out object? value) && value is ZonePlanTarget target)
 		{
 			// The zones a journey crosses are on the plan of the area; Dresden is one zone of it.
 			_target = target;
@@ -143,26 +142,19 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 
 	// ---- plan ----
 
-	private void RegionTapped(object? sender, TappedEventArgs e) =>
-		Switch(Choice.Region);
+	private void RegionTapped(object? sender, TappedEventArgs e) => Switch(Choice.Region);
 
-	private void DresdenTapped(object? sender, TappedEventArgs e) =>
-		Switch(Choice.Dresden);
+	private void DresdenTapped(object? sender, TappedEventArgs e) => Switch(Choice.Dresden);
 
-	private void NightTapped(object? sender, TappedEventArgs e) =>
-		Switch(Choice.Night);
+	private void NightTapped(object? sender, TappedEventArgs e) => Switch(Choice.Night);
 
-	private void BarrierFreeTapped(object? sender, TappedEventArgs e) =>
-		Switch(Choice.BarrierFree);
+	private void BarrierFreeTapped(object? sender, TappedEventArgs e) => Switch(Choice.BarrierFree);
 
-	private void CityTapped(object? sender, TappedEventArgs e) =>
-		Switch(Choice.City);
+	private void CityTapped(object? sender, TappedEventArgs e) => Switch(Choice.City);
 
-	private void RetryClicked(object? sender, EventArgs e) =>
-		Load(refresh: false);
+	private void RetryClicked(object? sender, EventArgs e) => Load(refresh: false);
 
-	private void RefreshClicked(object? sender, EventArgs e) =>
-		Load(refresh: true);
+	private void RefreshClicked(object? sender, EventArgs e) => Load(refresh: true);
 
 	/// <summary>The view was rebuilt (its web view torn down and re-created): the plan went with the old instance.</summary>
 	private void ReloadPlan(object? sender, EventArgs e)
@@ -313,8 +305,7 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 			await Plan.MarkAsync(PlanMark.To, to?.Id, to?.Title, PlanFit.All);
 		}
 
-		if (_here is { } here
-			&& Find(here.Id, here.Name, here.Place) is { } stop)
+		if (_here is { } here && Find(here.Id, here.Name, here.Place) is { } stop)
 		{
 			await Plan.MarkAsync(PlanMark.Here, stop.Id, stop.Title, _target is null ? PlanFit.Center : PlanFit.None);
 		}
@@ -495,18 +486,15 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 		ZoomOutButton.IsEnabled = zoom.CanZoomOut;
 	}
 
-	private void ZoomInClicked(object? sender, EventArgs e) =>
-		_ = Plan.ZoomAsync(1);
+	private void ZoomInClicked(object? sender, EventArgs e) => _ = Plan.ZoomAsync(1);
 
-	private void ZoomOutClicked(object? sender, EventArgs e) =>
-		_ = Plan.ZoomAsync(-1);
+	private void ZoomOutClicked(object? sender, EventArgs e) => _ = Plan.ZoomAsync(-1);
 
 	// ---- a stop ----
 
 	private async void PlanStopTapped(object? sender, string id)
 	{
-		if (_busy
-			|| !_pins.TryGetValue(id, out VvoPlanPin? pin))
+		if (_busy || !_pins.TryGetValue(id, out VvoPlanPin? pin))
 		{
 			return;
 		}
@@ -565,8 +553,7 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 		List<Location> stops = [.. found.Where(location => location.IsStation)];
 
 		return stops.FirstOrDefault(stop => VvoZonePlans.VvoIdOf(stop.Id) == pin.Id)
-			?? stops.FirstOrDefault(stop => SameName(stop.Name, stop.Place, pin))
-			?? stops.FirstOrDefault();
+			?? stops.FirstOrDefault(stop => SameName(stop.Name, stop.Place, pin)) ?? stops.FirstOrDefault();
 	}
 
 	/// <summary>
@@ -675,8 +662,7 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 		SearchEntry.Focus();
 	}
 
-	private void SearchCloseClicked(object? sender, EventArgs e) =>
-		CloseSearch();
+	private void SearchCloseClicked(object? sender, EventArgs e) => CloseSearch();
 
 	private void CloseSearch()
 	{
@@ -686,8 +672,7 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 		SearchEntry.Text = string.Empty;
 	}
 
-	private void SearchTextChanged(object? sender, TextChangedEventArgs e) =>
-		ShowMatches(e.NewTextValue);
+	private void SearchTextChanged(object? sender, TextChangedEventArgs e) => ShowMatches(e.NewTextValue);
 
 	private void SearchCompleted(object? sender, EventArgs e)
 	{
@@ -711,10 +696,8 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 		}
 
 		string[] words = (text ?? string.Empty)
-			.Split([' ', ',', '-', '/'], StringSplitOptions.RemoveEmptyEntries)
-			.Select(VvoZonePlans.Fold)
-			.Where(word => word.Length > 0)
-			.ToArray();
+			.Split([' ', ',', '-', '/'], StringSplitOptions.RemoveEmptyEntries).Select(VvoZonePlans.Fold)
+			.Where(word => word.Length > 0).ToArray();
 
 		static int Rank(VvoPlanPin pin, string query, string[] words)
 		{
@@ -722,8 +705,7 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 			string all = VvoZonePlans.Fold($"{pin.Place} {pin.Name}");
 			string[] parts = $"{pin.Place} {pin.Name}"
 				.Split([' ', ',', '-', '/', '.'], StringSplitOptions.RemoveEmptyEntries)
-				.Select(VvoZonePlans.Fold)
-				.ToArray();
+				.Select(VvoZonePlans.Fold).ToArray();
 
 			if (name.StartsWith(query, StringComparison.Ordinal))
 			{
@@ -738,13 +720,10 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 			return all.Contains(query, StringComparison.Ordinal) ? 2 : int.MaxValue;
 		}
 
-		return [.. _pins.Values
-			.Select(pin => (Pin: pin, Rank: Rank(pin, query, words)))
-			.Where(match => match.Rank != int.MaxValue)
-			.OrderBy(match => match.Rank)
+		return [.. _pins.Values.Select(pin => (Pin: pin, Rank: Rank(pin, query, words)))
+			.Where(match => match.Rank != int.MaxValue).OrderBy(match => match.Rank)
 			.ThenBy(match => match.Pin.Name.Length)
-			.ThenBy(match => match.Pin.Title, StringComparer.CurrentCulture)
-			.Take(MaxMatches)
+			.ThenBy(match => match.Pin.Title, StringComparer.CurrentCulture).Take(MaxMatches)
 			.Select(match => match.Pin)];
 	}
 

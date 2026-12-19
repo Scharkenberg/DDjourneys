@@ -106,12 +106,7 @@ public sealed class BrouterClient(ApiClient apiClient)
 
 			int descent = Math.Max(0, ascent - (int)Math.Round(to - from));
 
-			return new BikeRoute(
-				meters,
-				TimeSpan.FromSeconds(seconds),
-				ascent,
-				descent,
-				path);
+			return new BikeRoute(meters, TimeSpan.FromSeconds(seconds), ascent, descent, path);
 		}
 		catch (Exception ex) when (ex is JsonException or InvalidOperationException or FormatException or OverflowException)
 		{
@@ -175,9 +170,7 @@ public sealed class BrouterClient(ApiClient apiClient)
 		$"{Math.Round(first, 6).ToString(CultureInfo.InvariantCulture)},{Math.Round(second, 6).ToString(CultureInfo.InvariantCulture)}";
 
 	private static double? Elevation(JsonArray triple) =>
-		triple.Count >= 3 && Value(triple[2], out double elevation)
-			? elevation
-			: null;
+		triple.Count >= 3 && Value(triple[2], out double elevation) ? elevation : null;
 
 	/// <summary>A property value that comes as a string ("1102") or, defensively, as a number.</summary>
 	private static bool Number(JsonObject properties, string name, out int value)
@@ -215,7 +208,6 @@ public sealed class BrouterClient(ApiClient apiClient)
 				node.GetValue<string>(),
 				NumberStyles.Float,
 				CultureInfo.InvariantCulture,
-				out value)
-			&& double.IsFinite(value);
+				out value) && double.IsFinite(value);
 	}
 }

@@ -142,8 +142,7 @@ public sealed class CityTilesStore(ApiClient api)
 								{
 									gate.Release();
 								}
-							}))
-					.ConfigureAwait(false);
+							})).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException)
 		{
@@ -286,8 +285,7 @@ public sealed class CityTilesStore(ApiClient api)
 		try
 		{
 			(byte[] content, _) = await api
-				.GetBytesAsync(url, "image/png", Timeout, UserAgent, cancellationToken)
-				.ConfigureAwait(false);
+				.GetBytesAsync(url, "image/png", Timeout, UserAgent, cancellationToken).ConfigureAwait(false);
 
 			// The magic bytes decide, not the server's word (an error page with status 200 is not a tile).
 			if (content.Length < 8 || content[0] != 0x89 || content[1] != 0x50 || content[2] != 0x4E || content[3] != 0x47)

@@ -34,15 +34,13 @@ public static class OnDemandBooking
 		if (ContactText(contact) is { } text)
 		{
 			// A phone link arrives as one.
-			if (text.StartsWith("tel:", StringComparison.OrdinalIgnoreCase)
-				&& text.Length > 4)
+			if (text.StartsWith("tel:", StringComparison.OrdinalIgnoreCase) && text.Length > 4)
 			{
 				return new Uri(text);
 			}
 
 			// A booking page is a web page, like a sale page (see FareLinks): no scripts, files or app intents.
-			if (Uri.TryCreate(text, UriKind.Absolute, out Uri? web)
-				&& web.Scheme is "https" or "http")
+			if (Uri.TryCreate(text, UriKind.Absolute, out Uri? web) && web.Scheme is "https" or "http")
 			{
 				return web;
 			}
@@ -69,20 +67,14 @@ public static class OnDemandBooking
 
 		if (text.StartsWith("tel:", StringComparison.OrdinalIgnoreCase))
 		{
-			return text["tel:".Length..].Trim() is { Length: > 0 } number
-				? number
-				: null;
+			return text["tel:".Length..].Trim() is { Length: > 0 } number ? number : null;
 		}
 
-		return DigitsOf(text) is { Length: >= 6 }
-			? text
-			: null;
+		return DigitsOf(text) is { Length: >= 6 } ? text : null;
 	}
 
 	private static string? ContactText(string? contact) =>
-		string.IsNullOrWhiteSpace(contact)
-			? null
-			: contact.Trim();
+		string.IsNullOrWhiteSpace(contact) ? null : contact.Trim();
 
 	/// <summary>
 	/// The number a piece of text is, cleaned for a <c>tel:</c> link (digits, a leading plus): a phone
@@ -102,12 +94,8 @@ public static class OnDemandBooking
 		string digits =
 			string.Concat(
 				text.Where(
-					(character, index) =>
-						char.IsAsciiDigit(character)
-						|| (character == '+' && index == 0)));
+					(character, index) => char.IsAsciiDigit(character) || (character == '+' && index == 0)));
 
-		return digits.Length >= 6
-			? digits
-			: null;
+		return digits.Length >= 6 ? digits : null;
 	}
 }

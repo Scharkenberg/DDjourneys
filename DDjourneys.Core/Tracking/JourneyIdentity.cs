@@ -4,10 +4,7 @@ using DDjourneys.Core.Models;
 namespace DDjourneys.Core.Tracking;
 
 /// <summary>One ride of a <see cref="JourneyIdentity"/>: planned line and planned times.</summary>
-public sealed record RideIdentity(
-	string Line,
-	long? DepartureMilliseconds,
-	long? ArrivalMilliseconds);
+public sealed record RideIdentity(string Line, long? DepartureMilliseconds, long? ArrivalMilliseconds);
 
 /// <summary>
 /// What makes a journey the same journey: its ride lines and planned timing, from planned values only, so
@@ -27,10 +24,7 @@ public sealed record JourneyIdentity
 
 	/// <summary>The persisted match key; null when the journey has no ride or no planned times.</summary>
 	public string? Key =>
-		Compose(
-			DepartureMilliseconds,
-			ArrivalMilliseconds,
-			Rides.Select(ride => ride.Line));
+		Compose(DepartureMilliseconds, ArrivalMilliseconds, Rides.Select(ride => ride.Line));
 
 	public static JourneyIdentity? Of(Journey journey)
 	{
@@ -64,18 +58,14 @@ public sealed record JourneyIdentity
 			return null;
 		}
 
-		string joined =
-			string.Join(
-				"|",
-				lines.Select(Normalize));
+		string joined = string.Join("|", lines.Select(Normalize));
 
 		return string.Create(
 			CultureInfo.InvariantCulture,
 			$"{departureMilliseconds}>{arrivalMilliseconds}#{joined}");
 	}
 
-	public static string Normalize(string? line) =>
-		(line ?? string.Empty).Trim().ToUpperInvariant();
+	public static string Normalize(string? line) => (line ?? string.Empty).Trim().ToUpperInvariant();
 
 	private static RideIdentity ToRide(JourneyLeg ride)
 	{

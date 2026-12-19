@@ -16,8 +16,7 @@ public partial class PlaceSearchPage : ContentPage
 		BindingContext = _vm = vm;
 	}
 
-	protected override void OnNavigatedFrom(
-		NavigatedFromEventArgs args)
+	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
 	{
 		base.OnNavigatedFrom(args);
 
@@ -31,9 +30,7 @@ public partial class PlaceSearchPage : ContentPage
 
 		// The page must be attached and laid out before the field can take focus; a short delay
 		// also lets the page transition finish, so the keyboard does not fight it.
-		Dispatcher.DispatchDelayed(
-			TimeSpan.FromMilliseconds(180),
-			() => _ = ShowKeyboardAsync());
+		Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(180), () => _ = ShowKeyboardAsync());
 	}
 
 	private async Task ShowKeyboardAsync()

@@ -9,10 +9,7 @@ namespace DDjourneys.Core.Storage;
 /// The line is stored in the normalized form of <see cref="Services.BoardFilter.LineKey"/> ("S 1" → "S1"),
 /// so a name that only differs in spaces or case finds its own state again.
 /// </summary>
-public sealed record WatchedLineState(
-	string ProviderId,
-	string Line,
-	string Fingerprint);
+public sealed record WatchedLineState(string ProviderId, string Line, string Fingerprint);
 
 /// <summary>
 /// The fingerprint states of the watched lines as a stored list (versioned envelope). This is bookkeeping,
@@ -28,8 +25,7 @@ public static class WatchedLineStateList
 		return read.Items;
 	}
 
-	public static string Write(IReadOnlyList<WatchedLineState> states) =>
-		StoredJson.Write(states, ToNode);
+	public static string Write(IReadOnlyList<WatchedLineState> states) => StoredJson.Write(states, ToNode);
 
 	private static JsonNode? ToNode(WatchedLineState state) =>
 		new JsonObject

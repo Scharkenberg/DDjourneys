@@ -13,8 +13,7 @@ namespace DDjourneys.Support;
 public static class TabRoots
 {
 	/// <summary>True on the phone form factor: the app shows the tab bar (see AppShell).</summary>
-	public static bool Enabled =>
-		DeviceInfo.Current.Idiom == DeviceIdiom.Phone;
+	public static bool Enabled => DeviceInfo.Current.Idiom == DeviceIdiom.Phone;
 
 	/// <summary>
 	/// Lands on one of the root pages — <see cref="Routes.Plan"/>, <see cref="Routes.Departures"/>,

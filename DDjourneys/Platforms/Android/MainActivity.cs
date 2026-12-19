@@ -175,8 +175,7 @@ public class MainActivity : MauiAppCompatActivity
 	/// </summary>
 	private static void Accept(Intent? intent)
 	{
-		if (intent is null
-			|| (intent.Flags & ActivityFlags.LaunchedFromHistory) != 0)
+		if (intent is null || (intent.Flags & ActivityFlags.LaunchedFromHistory) != 0)
 		{
 			return;
 		}
@@ -194,8 +193,7 @@ public class MainActivity : MauiAppCompatActivity
 
 		if (intent.Action == TrackingActions.Open)
 		{
-			Service<TrackedJourneyNavigator>()?.Request(
-				intent.GetStringExtra(TrackingActions.PlanIdKey));
+			Service<TrackedJourneyNavigator>()?.Request(intent.GetStringExtra(TrackingActions.PlanIdKey));
 
 			return;
 		}
@@ -234,8 +232,7 @@ public class MainActivity : MauiAppCompatActivity
 	}
 
 	private static T? Service<T>()
-		where T : class =>
-		IPlatformApplication.Current?.Services.GetService<T>();
+		where T : class => IPlatformApplication.Current?.Services.GetService<T>();
 
 	/// <summary>
 	/// Reloads the followed journeys and restarts monitoring (the foreground service may have

@@ -201,8 +201,7 @@ public sealed class SchutzengelWatchlistTests
 	[Fact]
 	public void Options_round_trip_through_the_payload()
 	{
-		SchutzengelOptions updated =
-			SchutzengelOptions.Default.With(new WatchOptions(true, 10, false, true));
+		SchutzengelOptions updated = SchutzengelOptions.Default.With(new WatchOptions(true, 10, false, true));
 
 		string json = updated.ToPayload().ToJsonString();
 
@@ -313,8 +312,7 @@ public sealed class SchutzengelWatchlistTests
 						Mode = TransitMode.Walk,
 						From = Station("a"),
 						To = Station("b")
-					}
-				]
+					}]
 			};
 
 		Assert.Null(JourneyFingerprint.Of(journey));
@@ -481,8 +479,7 @@ public sealed class SchutzengelWatchlistTests
 					ScheduledArrival = arrival,
 					RealtimeArrival = arrival + realtimeDelay,
 					Line = new TransitLine { Name = "11", Mode = TransitMode.Tram }
-				}
-			]
+				}]
 		};
 
 	private static Station Station(string id) =>
@@ -497,7 +494,6 @@ public sealed class SchutzengelWatchlistTests
 	{
 		protected override Task<HttpResponseMessage> SendAsync(
 			HttpRequestMessage request,
-			CancellationToken cancellationToken) =>
-			Task.FromResult(respond(request));
+			CancellationToken cancellationToken) => Task.FromResult(respond(request));
 	}
 }

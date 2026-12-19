@@ -56,9 +56,7 @@ public static class CityTiles
 	}
 
 	/// <summary>Every tile of the set, shallowest zoom first, rows north to south (the overview arrives before the detail).</summary>
-	public static IEnumerable<(int Zoom, int X, int Y)> Tiles(
-		int minZoom = MinZoom,
-		int maxZoom = MaxZoom)
+	public static IEnumerable<(int Zoom, int X, int Y)> Tiles(int minZoom = MinZoom, int maxZoom = MaxZoom)
 	{
 		foreach ((int zoom, int firstX, int lastX, int firstY, int lastY) in Levels(minZoom, maxZoom))
 		{

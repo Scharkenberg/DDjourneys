@@ -102,8 +102,7 @@ public static class WatchedLines
 
 		IReadOnlyList<string> watchSet = LineDisruptions.WatchSet(Load(), providerId, []);
 
-		if (watchSet.Count == 0
-			|| !await CheckGate.WaitAsync(0, cancellationToken).ConfigureAwait(false))
+		if (watchSet.Count == 0 || !await CheckGate.WaitAsync(0, cancellationToken).ConfigureAwait(false))
 		{
 			return new WatchedLineCheckResult([], []);
 		}
@@ -144,8 +143,7 @@ public static class WatchedLines
 
 		IReadOnlyList<string> watchSet = LineDisruptions.WatchSet([], providerId, rideLines);
 
-		if (watchSet.Count == 0
-			|| !await CheckGate.WaitAsync(0, cancellationToken).ConfigureAwait(false))
+		if (watchSet.Count == 0 || !await CheckGate.WaitAsync(0, cancellationToken).ConfigureAwait(false))
 		{
 			return null;
 		}
@@ -196,8 +194,7 @@ public static class WatchedLines
 		DisruptionReport report,
 		DateTimeOffset now)
 	{
-		IReadOnlyList<LineDisruptionReport> lines =
-			LineDisruptions.Report(watchSet, report.Changes, now);
+		IReadOnlyList<LineDisruptionReport> lines = LineDisruptions.Report(watchSet, report.Changes, now);
 
 		IReadOnlyList<WatchedLineState> previous = ReadState();
 
@@ -208,10 +205,7 @@ public static class WatchedLines
 		foreach (LineDisruptionReport line in lines)
 		{
 			states.Add(
-				new WatchedLineState(
-					providerId,
-					BoardFilter.LineKey(line.LineName),
-					line.Fingerprint));
+				new WatchedLineState(providerId, BoardFilter.LineKey(line.LineName), line.Fingerprint));
 		}
 
 		try

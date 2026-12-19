@@ -74,8 +74,7 @@ public sealed class WidgetLoader(
 		Location? from = await ResolveAsync(config.From, locate, cancellationToken).ConfigureAwait(false);
 		Location? to = await ResolveAsync(config.To, locate, cancellationToken).ConfigureAwait(false);
 
-		string title =
-			$"{Name(config.From, strings)} → {Name(config.To, strings)}";
+		string title = $"{Name(config.From, strings)} → {Name(config.To, strings)}";
 
 		if (from is null || to is null)
 		{
@@ -99,8 +98,7 @@ public sealed class WidgetLoader(
 						Routing = RoutingPreferences.Default,
 						TimeoutSeconds = (int)Timeout.TotalSeconds
 					},
-					cancellationToken)
-				.ConfigureAwait(false);
+					cancellationToken).ConfigureAwait(false);
 
 		if (!result.HasJourneys)
 		{
@@ -126,9 +124,7 @@ public sealed class WidgetLoader(
 	}
 
 	private static string Name(WidgetPlace? place, WidgetStrings strings) =>
-		place is { IsHere: true }
-			? strings.Here
-			: place?.Place?.Name ?? string.Empty;
+		place is { IsHere: true } ? strings.Here : place?.Place?.Name ?? string.Empty;
 
 	/// <summary>A chosen place as it is; "my location" as the stop nearest to the last known position.</summary>
 	private async Task<Location?> ResolveAsync(
@@ -297,15 +293,13 @@ public sealed class WidgetLoader(
 		CancellationToken cancellationToken)
 	{
 		IReadOnlyList<NearbyStop> found =
-			await network
-				.GetNearbyStopsAsync(latitude, longitude, radius, cancellationToken)
+			await network.GetNearbyStopsAsync(latitude, longitude, radius, cancellationToken)
 				.ConfigureAwait(false);
 
 		if (found.Count == 0)
 		{
 			IReadOnlyList<Location> stops =
-				await locations
-					.SearchByCoordinatesAsync(latitude, longitude, Timeout, cancellationToken)
+				await locations.SearchByCoordinatesAsync(latitude, longitude, Timeout, cancellationToken)
 					.ConfigureAwait(false);
 
 			found =
@@ -319,8 +313,7 @@ public sealed class WidgetLoader(
 								stop.Latitude is { } lat && stop.Longitude is { } lon
 									? (int)Math.Round(GeoMath.DistanceMeters(latitude, longitude, lat, lon))
 									: 0
-						})
-					.Where(stop => stop.DistanceMeters <= radius)];
+						}).Where(stop => stop.DistanceMeters <= radius)];
 		}
 
 		return (List<NearbyStop>)[.. found.OrderBy(stop => stop.DistanceMeters)];

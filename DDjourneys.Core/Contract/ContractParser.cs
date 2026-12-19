@@ -44,8 +44,7 @@ public static partial class ContractParser
 		"yyyy-MM-dd'T'HH:mm:sszzz",
 		"yyyy-MM-dd'T'HH:mmzzz",
 		"yyyy-MM-dd'T'HH:mm:ss'Z'",
-		"yyyy-MM-dd'T'HH:mm'Z'"
-	];
+		"yyyy-MM-dd'T'HH:mm'Z'"];
 
 	// ----- Entry points -----
 
@@ -436,8 +435,7 @@ public static partial class ContractParser
 			stop = stop[..colon].ToLowerInvariant() + stop[colon..];
 		}
 
-		if (ContractKeywords.IsKeyword(name)
-			&& !ContractKeywords.IsKnown(name))
+		if (ContractKeywords.IsKeyword(name) && !ContractKeywords.IsKnown(name))
 		{
 			throw new Refusal(
 				ContractErrorCode.InvalidParameter,
@@ -532,10 +530,7 @@ public static partial class ContractParser
 				text,
 				NumberStyles.Float,
 				CultureInfo.InvariantCulture,
-				out double value)
-			|| !double.IsFinite(value)
-			|| value < min
-			|| value > max)
+				out double value) || !double.IsFinite(value) || value < min || value > max)
 		{
 			throw new Refusal(
 				ContractErrorCode.InvalidParameter,
@@ -583,8 +578,7 @@ public static partial class ContractParser
 			return null;
 		}
 
-		if (!LineShape().IsMatch(text)
-			|| (numbersOnly && !NumbersShape().IsMatch(text)))
+		if (!LineShape().IsMatch(text) || (numbersOnly && !NumbersShape().IsMatch(text)))
 		{
 			throw new Refusal(
 				ContractErrorCode.InvalidParameter,
@@ -609,11 +603,9 @@ public static partial class ContractParser
 		return builder.ToString();
 	}
 
-	private static string Decode(string text) =>
-		Uri.UnescapeDataString(text.Replace('+', ' '));
+	private static string Decode(string text) => Uri.UnescapeDataString(text.Replace('+', ' '));
 
-	private static string Shorten(string text) =>
-		text.Length <= 32 ? text : text[..32] + "…";
+	private static string Shorten(string text) => text.Length <= 32 ? text : text[..32] + "…";
 
 	private static ContractParseResult Fail(ContractErrorCode code, string message) =>
 		ContractParseResult.Fail(new ContractFailure(code, message));

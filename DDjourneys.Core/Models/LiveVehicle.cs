@@ -7,10 +7,8 @@ public enum VehicleSource
 
 	/// <summary>A radio telegram of the vehicle (R09).</summary>
 	Telegram,
-
 	Gps
 }
-
 
 /// <summary>One live position of a vehicle.</summary>
 public sealed class LiveVehicle
@@ -34,10 +32,8 @@ public sealed class LiveVehicle
 
 	public int Region { get; init; }
 
-	public string Key =>
-		FormattableString.Invariant($"{Region}:{Line}:{Run}");
+	public string Key => FormattableString.Invariant($"{Region}:{Line}:{Run}");
 }
-
 
 /// <summary>What the passenger wants to see.</summary>
 public sealed class VehicleFilter

@@ -134,10 +134,8 @@ public sealed partial class RemotePlanTiles : IPlanTiles
 
 			// One download per tile, whoever asks.
 			return await _running
-				.GetOrAdd(file, _ => new Lazy<Task<byte[]?>>(() => DownloadAsync(level, x, y, slots)))
-				.Value
-				.WaitAsync(cancellationToken)
-				.ConfigureAwait(false);
+				.GetOrAdd(file, _ => new Lazy<Task<byte[]?>>(() => DownloadAsync(level, x, y, slots))).Value
+				.WaitAsync(cancellationToken).ConfigureAwait(false);
 		}
 		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)
 		{
@@ -215,12 +213,9 @@ public sealed partial class RemotePlanTiles : IPlanTiles
 		return x < columns && y < rows;
 	}
 
-	private string FileOf(int level, int x, int y) =>
-		Path.Combine(_directory, $"{level}_{x}_{y}.png");
+	private string FileOf(int level, int x, int y) => Path.Combine(_directory, $"{level}_{x}_{y}.png");
 
-	private string MissingOf(int level, int x, int y) =>
-		Path.Combine(_directory, $"{level}_{x}_{y}.none");
+	private string MissingOf(int level, int x, int y) => Path.Combine(_directory, $"{level}_{x}_{y}.none");
 
-	public void Dispose() =>
-		_life.Cancel();
+	public void Dispose() => _life.Cancel();
 }

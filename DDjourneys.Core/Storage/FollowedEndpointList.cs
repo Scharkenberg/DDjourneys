@@ -5,11 +5,7 @@ using DDjourneys.Core.Models;
 namespace DDjourneys.Core.Storage;
 
 /// <summary>The ends of one followed journey: where it started, where it was going, and its stop-over.</summary>
-public sealed record FollowedEndpoint(
-	string PlanId,
-	Location? From,
-	Location? To,
-	Location? Via = null);
+public sealed record FollowedEndpoint(string PlanId, Location? From, Location? To, Location? Via = null);
 
 /// <summary>
 /// The endpoints of followed journeys as a stored list (versioned envelope, one entry per plan id): what a
@@ -73,13 +69,9 @@ public static class FollowedEndpointList
 		Location? via = LocationJson.FromElement(Property(element, "Via"));
 
 		// An entry without any end says nothing (the writer never writes one; a foreign or older one is skipped).
-		return from is null && to is null && via is null
-				? null
-				: new FollowedEndpoint(planId, from, to, via);
+		return from is null && to is null && via is null ? null : new FollowedEndpoint(planId, from, to, via);
 	}
 
 	private static JsonElement Property(JsonElement element, string name) =>
-		element.TryGetProperty(name, out JsonElement property)
-			? property
-			: default;
+		element.TryGetProperty(name, out JsonElement property) ? property : default;
 }

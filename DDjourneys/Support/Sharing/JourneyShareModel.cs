@@ -205,10 +205,7 @@ public sealed record JourneyShareModel
 						new ShareStep
 						{
 							Kind = ShareStepKind.Walk,
-							Time =
-								steps.Count == 0
-									? journey.Departure
-									: journey.Arrival - walkTime,
+							Time = steps.Count == 0 ? journey.Departure : journey.Arrival - walkTime,
 							Duration = walkTime,
 							To = StopLabel.Compose(boundary.At)
 						});
@@ -318,9 +315,7 @@ public sealed record JourneyShareModel
 	private static DateTimeOffset? Differs(DateTimeOffset? realtime, DateTimeOffset? planned) =>
 		realtime is { } live
 		&& planned is { } plan
-		&& Math.Abs((live - plan).TotalMinutes) >= 1
-			? live
-			: null;
+		&& Math.Abs((live - plan).TotalMinutes) >= 1 ? live : null;
 
 	private static string? Platform(string? platform, PlatformKind kind, JourneyStrings text) =>
 		string.IsNullOrWhiteSpace(platform)

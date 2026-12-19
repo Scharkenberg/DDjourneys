@@ -515,9 +515,7 @@ public sealed class AppSettings
 		{
 			var modes = (ModeFilter)Read(Scoped("modes"), (int)ModeFilter.All) & ModeFilter.All;
 
-			return modes == ModeFilter.None
-				? ModeFilter.All
-				: modes;
+			return modes == ModeFilter.None ? ModeFilter.All : modes;
 		}
 		set => Write(Scoped("modes"), (int)(value & ModeFilter.All));
 	}

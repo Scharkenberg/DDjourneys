@@ -7,8 +7,7 @@ public static class GetOffAlarm
 	public static IReadOnlyList<int> LeadChoices { get; } = [0, 1, 2, 3];
 
 	/// <summary>The stored lead brought back into the offered range (a preference can hold anything).</summary>
-	public static int Lead(int minutes) =>
-		Math.Clamp(minutes, LeadChoices[0], LeadChoices[^1]);
+	public static int Lead(int minutes) => Math.Clamp(minutes, LeadChoices[0], LeadChoices[^1]);
 
 	/// <summary>The alarm's own default (what the notification alone did before the alarm existed: about a minute).</summary>
 	public const int DefaultLead = 1;
