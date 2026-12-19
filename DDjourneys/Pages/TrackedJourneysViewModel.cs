@@ -123,8 +123,10 @@ public sealed class TrackedRow
 	/// <summary>The rides as chips (a line, or the mark of a guaranteed change), in travel order.</summary>
 	public required IReadOnlyList<LinePart> LineParts { get; init; }
 
-	/// <summary>Opens the live map of the vehicles of this journey; null when its rides are not known.</summary>
-	public required ICommand MapCommand { get; init; }
+	/// <summary>The page that made the row: the card's buttons bind its commands with the row as parameter.</summary>
+	public required TrackedJourneysViewModel Owner { get; init; }
+
+	public required WatchedJourney Journey { get; init; }
 
 	public required bool HasMap { get; init; }
 	public required string StatusText { get; init; }
@@ -185,21 +187,6 @@ public sealed class TrackedRow
 			string.Join('\u001e', History.Select(entry => $"{entry.Time}|{entry.Text}|{entry.IsProblem}")),
 			string.Join('\u001e', RepeatDays.Select(day => $"{day.Text}|{day.IsOn}")));
 
-	public required ICommand ToggleExpandedCommand { get; init; }
-
-	/// <summary>Find alternatives for the broken connection (the same path as the notification button).</summary>
-	public required ICommand ReplanCommand { get; init; }
-	public required ICommand PauseResumeCommand { get; init; }
-	public required ICommand StopCommand { get; init; }
-	public required ICommand ToggleStartAlertCommand { get; init; }
-	public required ICommand CycleLeadCommand { get; init; }
-	public required ICommand ToggleChangeAlertCommand { get; init; }
-	public required ICommand ToggleProblemAlertCommand { get; init; }
-	public required ICommand ToggleCourseCommand { get; init; }
-
-	/// <summary>Hides the shown notice (swipe or the close button); a newer notice shows again.</summary>
-	public required ICommand DismissNoticeCommand { get; init; }
-
 	/// <summary>Every message of the service for this journey, newest first (the reference client lists all of them).</summary>
 	public required IReadOnlyList<HistoryRow> History { get; init; }
 
@@ -245,7 +232,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		_tracker = tracker;
 		_runs = runs;
 		_settings = settings;
-		_bridge = bridge ?? throw new ArgumentNullException(nameof(bridge));
+		_bridge = bridge;
 		_localization = LocalizationService.Current;
 
 		ListenToLocalization(_localization, OnLocalizationChanged);
@@ -255,6 +242,19 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		RefreshCommand = new AsyncCommand(RefreshAsync, null, ShowError);
 		DeleteAllCommand = new AsyncCommand(DeleteAllAsync, () => HasItems, ShowError);
 		OpenPlannerCommand = new AsyncCommand(() => TabRoots.OpenAsync(Routes.Plan));
+		MapCommand = new AsyncCommand<TrackedRow>(row => OpenMapAsync(row.Journey), null, ShowError);
+		ReplanCommand = new AsyncCommand<TrackedRow>(
+			row => _bridge.HandleActionAsync(TrackingActions.Replan, row.PlanId), null, ShowError);
+		DismissNoticeCommand =
+			new AsyncCommand<TrackedRow>(row => _tracker.DismissNoticeAsync(row.PlanId), null, ShowError);
+		ToggleCourseCommand = new Command<TrackedRow>(row => ToggleCourse(row.Journey));
+		ToggleExpandedCommand = new Command<TrackedRow>(row => ToggleExpanded(row.Journey));
+		PauseResumeCommand = new AsyncCommand<TrackedRow>(row => PauseResumeAsync(row.Journey), null, ShowError);
+		StopCommand = new AsyncCommand<TrackedRow>(row => StopAsync(row.Journey), null, ShowError);
+		ToggleStartAlertCommand = OptionCommand(o => o with { StartAlert = !o.StartAlert });
+		CycleLeadCommand = OptionCommand(o => o with { StartLeadMinutes = NextLead(o.StartLeadMinutes) });
+		ToggleChangeAlertCommand = OptionCommand(o => o with { ChangeAlert = !o.ChangeAlert });
+		ToggleProblemAlertCommand = OptionCommand(o => o with { ProblemAlert = !o.ProblemAlert });
 
 		Rebuild();
 	}
@@ -268,6 +268,25 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 	/// <summary>Nothing followed yet: the way to a journey that can be (the planner).</summary>
 	public AsyncCommand OpenPlannerCommand { get; }
+
+	// The commands of a card; the row is the parameter (one set for the page, not eleven per card and rebuild).
+
+	public AsyncCommand<TrackedRow> MapCommand { get; }
+
+	/// <summary>Find alternatives for the broken connection (the same path as the notification button).</summary>
+	public AsyncCommand<TrackedRow> ReplanCommand { get; }
+
+	/// <summary>Hides the shown notice (swipe or the close button); a newer notice shows again.</summary>
+	public AsyncCommand<TrackedRow> DismissNoticeCommand { get; }
+
+	public Command<TrackedRow> ToggleCourseCommand { get; }
+	public Command<TrackedRow> ToggleExpandedCommand { get; }
+	public AsyncCommand<TrackedRow> PauseResumeCommand { get; }
+	public AsyncCommand<TrackedRow> StopCommand { get; }
+	public AsyncCommand<TrackedRow> ToggleStartAlertCommand { get; }
+	public AsyncCommand<TrackedRow> CycleLeadCommand { get; }
+	public AsyncCommand<TrackedRow> ToggleChangeAlertCommand { get; }
+	public AsyncCommand<TrackedRow> ToggleProblemAlertCommand { get; }
 
 	public ObservableCollection<TrackedSection> Sections { get; } = [];
 
@@ -611,6 +630,9 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 	private Task PauseResumeAsync(WatchedJourney journey) =>
 		_tracker.SetActiveAsync(journey.PlanId, journey.Status == WatchStatus.Deactivated);
+
+	private AsyncCommand<TrackedRow> OptionCommand(Func<WatchOptions, WatchOptions> change) =>
+		new(row => ChangeOptionsAsync(row.Journey, change), null, ShowError);
 
 	private Task ChangeOptionsAsync(WatchedJourney journey, Func<WatchOptions, WatchOptions> change) =>
 		_tracker.SetOptionsAsync(journey.PlanId, change(journey.Options));
@@ -958,11 +980,9 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			ToPlace = StopLabel.PlaceFor(journey.Destination, ends?.To?.Place),
 			LineParts = LinePartsOf(journey, strings),
 			HasMap = FollowedRides.Has(journey.PlanId),
-			MapCommand = new AsyncCommand(() => OpenMapAsync(journey), null, ShowError),
 			StatusText = status,
 			IsProblem = problem,
 			ShowReplan = problem || cancelled,
-			ReplanCommand = new AsyncCommand(() => _bridge.HandleActionAsync(TrackingActions.Replan, journey.PlanId), null, ShowError),
 			IsCancelled = cancelled,
 			IsNormalStatus = !problem && !cancelled,
 			Progress = Math.Clamp(journey.Progress, 0, 1),
@@ -992,25 +1012,8 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 					[.. (journey.Notices ?? [])
 						.Select(item => new HistoryRow(Format.TimeOrDash(item.Time), item.Text, item.IsProblem))]
 					: [],
-			DismissNoticeCommand = new AsyncCommand(() => _tracker.DismissNoticeAsync(journey.PlanId), null, ShowError),
-			ToggleCourseCommand = new Command(() => ToggleCourse(journey)),
-			ToggleExpandedCommand = new Command(() => ToggleExpanded(journey)),
-			PauseResumeCommand = new AsyncCommand(() => PauseResumeAsync(journey), null, ShowError),
-			StopCommand = new AsyncCommand(() => StopAsync(journey), null, ShowError),
-			ToggleStartAlertCommand = new AsyncCommand(
-				() => ChangeOptionsAsync(journey, o => o with { StartAlert = !o.StartAlert }), null,
-				ShowError),
-			CycleLeadCommand =
-				new AsyncCommand(
-					() => ChangeOptionsAsync(journey, o => o with { StartLeadMinutes = NextLead(o.StartLeadMinutes) }),
-					null,
-					ShowError),
-			ToggleChangeAlertCommand = new AsyncCommand(
-				() => ChangeOptionsAsync(journey, o => o with { ChangeAlert = !o.ChangeAlert }), null,
-				ShowError),
-			ToggleProblemAlertCommand = new AsyncCommand(
-				() => ChangeOptionsAsync(journey, o => o with { ProblemAlert = !o.ProblemAlert }), null,
-				ShowError)
+			Owner = this,
+			Journey = journey
 		};
 	}
 

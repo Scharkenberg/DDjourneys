@@ -146,7 +146,7 @@
 															</VerticalStackLayout>
 
 															<Grid.GestureRecognizers>
-																<TapGestureRecognizer Command="{Binding ToggleExpandedCommand}" />
+																<TapGestureRecognizer Command="{Binding Owner.ToggleExpandedCommand}" CommandParameter="{Binding .}" />
 															</Grid.GestureRecognizers>
 														</Grid>
 
@@ -180,21 +180,24 @@
 
 															<!--  The connection is broken: find alternatives, like the notification button  -->
 															<controls:IconButton
-																Command="{Binding ReplanCommand}"
+																Command="{Binding Owner.ReplanCommand}"
+																CommandParameter="{Binding .}"
 																Glyph="Detour"
 																IsVisible="{Binding ShowReplan}"
 																SemanticProperties.Description="{localization:Tr Tracking.Replan}"
 																TargetSize="{StaticResource HitIconTight}" />
 
 															<controls:IconButton
-																Command="{Binding MapCommand}"
+																Command="{Binding Owner.MapCommand}"
+																CommandParameter="{Binding .}"
 																Glyph="MapPin"
 																IsVisible="{Binding HasMap}"
 																SemanticProperties.Description="{localization:Tr Tracking.ShowOnMap}"
 																TargetSize="{StaticResource HitIconTight}" />
 
 															<controls:IconButton
-																Command="{Binding ToggleExpandedCommand}"
+																Command="{Binding Owner.ToggleExpandedCommand}"
+																CommandParameter="{Binding .}"
 																Glyph="{Binding ExpandIcon}"
 																SemanticProperties.Description="{localization:Tr Tracking.ToggleDetails}"
 																TargetSize="{StaticResource HitIconTight}" />
@@ -278,7 +281,8 @@
 															<SwipeItems Mode="Execute" SwipeBehaviorOnInvoked="Close">
 																<SwipeItem
 																	BackgroundColor="{DynamicResource Raised}"
-																	Command="{Binding DismissNoticeCommand}"
+																	Command="{Binding Owner.DismissNoticeCommand}"
+																	CommandParameter="{Binding .}"
 																	Text="{localization:Tr Tracking.DismissNotice}" />
 															</SwipeItems>
 														</SwipeView.LeftItems>
@@ -286,7 +290,8 @@
 															<SwipeItems Mode="Execute" SwipeBehaviorOnInvoked="Close">
 																<SwipeItem
 																	BackgroundColor="{DynamicResource Raised}"
-																	Command="{Binding DismissNoticeCommand}"
+																	Command="{Binding Owner.DismissNoticeCommand}"
+																	CommandParameter="{Binding .}"
 																	Text="{localization:Tr Tracking.DismissNotice}" />
 															</SwipeItems>
 														</SwipeView.RightItems>
@@ -318,7 +323,8 @@
 																	VerticalOptions="Center" />
 																<controls:IconButton
 																	Grid.Column="2"
-																	Command="{Binding DismissNoticeCommand}"
+																	Command="{Binding Owner.DismissNoticeCommand}"
+																	CommandParameter="{Binding .}"
 																	Glyph="Close"
 																	SemanticProperties.Description="{localization:Tr Tracking.DismissNotice}"
 																	Size="{StaticResource IconInline}"
@@ -336,7 +342,7 @@
 														Text="{Binding CourseToggleText}"
 														TextColor="{DynamicResource Accent}">
 														<Label.GestureRecognizers>
-															<TapGestureRecognizer Command="{Binding ToggleCourseCommand}" />
+															<TapGestureRecognizer Command="{Binding Owner.ToggleCourseCommand}" CommandParameter="{Binding .}" />
 														</Label.GestureRecognizers>
 													</Label>
 
@@ -619,14 +625,14 @@
 																		VerticalOptions="Center" />
 																</HorizontalStackLayout>
 																<Border.GestureRecognizers>
-																	<TapGestureRecognizer Command="{Binding ToggleStartAlertCommand}" />
+																	<TapGestureRecognizer Command="{Binding Owner.ToggleStartAlertCommand}" CommandParameter="{Binding .}" />
 																</Border.GestureRecognizers>
 															</Border>
 
 															<Border support:Motion.Feedback="True" Margin="0,0,8,8" StyleClass="ChipButton">
 																<Label StyleClass="Caption" Text="{Binding LeadText}" />
 																<Border.GestureRecognizers>
-																	<TapGestureRecognizer Command="{Binding CycleLeadCommand}" />
+																	<TapGestureRecognizer Command="{Binding Owner.CycleLeadCommand}" CommandParameter="{Binding .}" />
 																</Border.GestureRecognizers>
 															</Border>
 
@@ -645,7 +651,7 @@
 																		VerticalOptions="Center" />
 																</HorizontalStackLayout>
 																<Border.GestureRecognizers>
-																	<TapGestureRecognizer Command="{Binding ToggleChangeAlertCommand}" />
+																	<TapGestureRecognizer Command="{Binding Owner.ToggleChangeAlertCommand}" CommandParameter="{Binding .}" />
 																</Border.GestureRecognizers>
 															</Border>
 
@@ -664,7 +670,7 @@
 																		VerticalOptions="Center" />
 																</HorizontalStackLayout>
 																<Border.GestureRecognizers>
-																	<TapGestureRecognizer Command="{Binding ToggleProblemAlertCommand}" />
+																	<TapGestureRecognizer Command="{Binding Owner.ToggleProblemAlertCommand}" CommandParameter="{Binding .}" />
 																</Border.GestureRecognizers>
 															</Border>
 														</FlexLayout>
@@ -702,14 +708,16 @@
 														<Grid ColumnDefinitions="*,*" ColumnSpacing="{DynamicResource SpaceS}">
 
 															<Button
-																Command="{Binding PauseResumeCommand}"
+																Command="{Binding Owner.PauseResumeCommand}"
+																CommandParameter="{Binding .}"
 																IsVisible="{Binding CanPause}"
 																StyleClass="Tonal"
 																Text="{Binding PauseText}" />
 
 															<Button
 																Grid.Column="1"
-																Command="{Binding StopCommand}"
+																Command="{Binding Owner.StopCommand}"
+																CommandParameter="{Binding .}"
 																StyleClass="Tonal"
 																Text="{localization:Tr Tracking.StopFollowing}" />
 														</Grid>
