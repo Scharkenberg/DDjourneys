@@ -34,7 +34,10 @@ public static class PointerLight
 
 	public static void SetEnabled(BindableObject view, bool value) => view.SetValue(EnabledProperty, value);
 
-	private static bool HasPointer => DeviceInfo.Idiom == DeviceIdiom.Desktop;
+	// Asked once: every card and pressable element asks, and on Android each answer reads the configuration.
+	private static bool? _hasPointer;
+
+	private static bool HasPointer => _hasPointer ??= DeviceInfo.Idiom == DeviceIdiom.Desktop;
 
 	private static void OnEnabledChanged(BindableObject bindable, object oldValue, object newValue)
 	{

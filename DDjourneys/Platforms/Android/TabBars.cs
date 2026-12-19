@@ -53,7 +53,7 @@ internal static class TabBars
 		}
 
 		// Only the phone has tabs: elsewhere the search would walk the whole window after every navigation.
-		if (DeviceInfo.Current.Idiom != DeviceIdiom.Phone) return;
+		if (!Support.TabRoots.Enabled) return;
 
 		try
 		{

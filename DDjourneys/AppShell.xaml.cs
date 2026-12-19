@@ -13,7 +13,7 @@ public partial class AppShell : Shell
 		// The phone shows the tab bar, every other form factor keeps the single door (the planner). The one not
 		// needed leaves the tree here, before anything is shown: Shell builds a tab's page only when the tab is
 		// first opened, so the planner exists only once, and with one door gone the "plan" route is unambiguous.
-		if (DeviceInfo.Current.Idiom == DeviceIdiom.Phone)
+		if (TabRoots.Enabled)
 		{
 			Items.Remove(SingleDoor);
 
