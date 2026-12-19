@@ -1,4 +1,4 @@
-<ContentPage
+<support:PlainPage
 	x:Class="DDjourneys.Pages.ExpertPage"
 	xmlns:local="clr-namespace:DDjourneys.Pages"
 	xmlns:localization="clr-namespace:DDjourneys.Localization"
@@ -59,4 +59,4 @@
 			</VerticalStackLayout>
 		</VerticalStackLayout>
 	</ScrollView>
-</ContentPage>
+</support:PlainPage>

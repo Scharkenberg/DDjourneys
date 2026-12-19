@@ -1,4 +1,4 @@
-<ContentPage
+<support:PlainPage
 	x:Class="DDjourneys.Pages.DisruptionsPage"
 	xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
 	xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
@@ -9,7 +9,7 @@
 	Title="{localization:Tr Disruptions.Title}"
 	x:DataType="local:DisruptionsViewModel">
 
-<ContentPage.Resources>
+<support:PlainPage.Resources>
 	<!--  B4: the row card is shared by the list and the pinned "Your lines" section  -->
 	<DataTemplate x:Key="DisruptionCard" x:DataType="local:DisruptionRow">
 		<Border
@@ -93,7 +93,7 @@
 			</Grid>
 		</Border>
 	</DataTemplate>
-</ContentPage.Resources>
+</support:PlainPage.Resources>
 
 	<!--  The search and filters stay where they are; only the list below them scrolls  -->
 	<Grid RowDefinitions="Auto,*" RowSpacing="0">
@@ -189,4 +189,4 @@
 			</CollectionView>
 		</RefreshView>
 	</Grid>
-</ContentPage>
+</support:PlainPage>

@@ -2,27 +2,11 @@ using DDjourneys.Support;
 
 namespace DDjourneys.Pages;
 
-public partial class ProvidersPage : ContentPage
+public partial class ProvidersPage : PlainPage
 {
 	public ProvidersPage(ProvidersViewModel vm)
 	{
 		InitializeComponent();
-		Motion.Prepare(this);
-
-		BindingContext = vm;
-	}
-
-	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
-	{
-		base.OnNavigatedFrom(args);
-
-		PageTeardown.DisposeIfLeft(args, this);
-	}
-
-	protected override void OnAppearing()
-	{
-		base.OnAppearing();
-
-		Motion.EnterPage(this, cascade: true);
+		Bind(vm);
 	}
 }

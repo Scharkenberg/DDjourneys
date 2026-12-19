@@ -3,16 +3,14 @@ using Location = DDjourneys.Core.Models.Location;
 
 namespace DDjourneys.Pages;
 
-public partial class StartSettingsPage : ContentPage, IQueryAttributable
+public partial class StartSettingsPage : PlainPage, IQueryAttributable
 {
 	private readonly StartSettingsViewModel _vm;
 
 	public StartSettingsPage(StartSettingsViewModel vm)
 	{
 		InitializeComponent();
-		Motion.Prepare(this);
-
-		BindingContext = _vm = vm;
+		Bind(_vm = vm);
 	}
 
 	public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -27,18 +25,9 @@ public partial class StartSettingsPage : ContentPage, IQueryAttributable
 		}
 	}
 
-	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
-	{
-		base.OnNavigatedFrom(args);
-
-		PageTeardown.DisposeIfLeft(args, this);
-	}
-
 	protected override void OnAppearing()
 	{
-		base.OnAppearing();
-
 		_vm.Refresh();
-		Motion.EnterPage(this, cascade: true);
+		base.OnAppearing();
 	}
 }

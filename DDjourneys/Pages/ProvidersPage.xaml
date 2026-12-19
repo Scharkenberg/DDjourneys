@@ -1,4 +1,4 @@
-<ContentPage
+<support:PlainPage
 	x:Class="DDjourneys.Pages.ProvidersPage"
 	xmlns:controls="clr-namespace:DDjourneys.Controls"
 	xmlns:local="clr-namespace:DDjourneys.Pages"
@@ -150,4 +150,4 @@
 
 		</VerticalStackLayout>
 	</ScrollView>
-</ContentPage>
+</support:PlainPage>
