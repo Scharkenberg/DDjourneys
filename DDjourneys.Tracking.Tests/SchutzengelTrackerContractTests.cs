@@ -17,9 +17,7 @@ public sealed class SchutzengelTrackerContractTests
 		"planRealtime?trip_id=trip%209",
 		"notifications?trip_id=trip%209",
 		"planSetOptions",
-		"activatePlan",
-		"register-firebase",
-		"unregister-firebase"
+		"activatePlan"
 	];
 
 	[Fact]
@@ -730,18 +728,6 @@ public sealed class SchutzengelTrackerContractTests
 		using var activated =
 			await api.ActivateAsync(
 				"plan-9",
-				TestContext.Current.CancellationToken);
-
-
-		using var registered =
-			await api.RegisterFirebaseAsync(
-				"fcm-9",
-				TestContext.Current.CancellationToken);
-
-
-		using var unregistered =
-			await api.UnregisterFirebaseAsync(
-				"fcm-9",
 				TestContext.Current.CancellationToken);
 
 

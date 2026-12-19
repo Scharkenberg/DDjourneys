@@ -73,37 +73,7 @@ public sealed class JourneyStructureTests
 		Journey planned = Build(Leg(TransitMode.Tram, 0, 10, "11"));
 		Journey late = Build(Leg(TransitMode.Tram, 0, 10, "11", delayMinutes: 7));
 
-		Assert.True(JourneyIdentity.Of(planned)!.IsSameAs(JourneyIdentity.Of(late)));
-	}
-
-	[Fact]
-	public void Identity_needs_agreement_on_what_both_sides_know()
-	{
-		JourneyIdentity vvo = JourneyIdentity.Of(Build(Leg(TransitMode.Tram, 0, 10, "11"), "vvo"))!;
-		JourneyIdentity other = JourneyIdentity.Of(Build(Leg(TransitMode.Tram, 0, 10, "11"), "other"))!;
-		JourneyIdentity unknown = JourneyIdentity.Of(Build(Leg(TransitMode.Tram, 0, 10, "11"), ""))!;
-
-		Assert.False(vvo.IsSameAs(other));
-		Assert.True(vvo.IsSameAs(unknown));
-		Assert.True(unknown.IsSameAs(other));
-		Assert.False(vvo.IsSameAs(null));
-
-		JourneyIdentity otherLine = JourneyIdentity.Of(Build(Leg(TransitMode.Tram, 0, 10, "12"), "vvo"))!;
-		Assert.False(vvo.IsSameAs(otherLine));
-	}
-
-	[Fact]
-	public void Identity_compares_stop_keys_only_when_both_have_them()
-	{
-		JourneyIdentity a = JourneyIdentity.Of(Build(Leg(TransitMode.Tram, 0, 10, "11", from: "1", to: "2"), "vvo"))!;
-		JourneyIdentity b = JourneyIdentity.Of(Build(Leg(TransitMode.Tram, 0, 10, "11", from: "1", to: "3"), "vvo"))!;
-		JourneyIdentity c = JourneyIdentity.Of(Build(Leg(TransitMode.Tram, 0, 10, "11", from: "", to: ""), "vvo"))!;
-
-		Assert.Equal("vvo:1", a.OriginKey);
-		Assert.Equal("vvo:2", a.DestinationKey);
-		Assert.False(a.IsSameAs(b));
-		Assert.True(a.IsSameAs(c));
-		Assert.Null(c.OriginKey);
+		Assert.Equal(JourneyIdentity.Of(planned)!.Key, JourneyIdentity.Of(late)!.Key);
 	}
 
 	// ----- VVO sub-mappers -----

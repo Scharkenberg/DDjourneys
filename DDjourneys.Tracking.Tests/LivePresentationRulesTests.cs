@@ -64,19 +64,6 @@ public sealed class LivePresentationRulesTests
 
 	// ----- Progress -----
 
-	[Theory]
-	[InlineData(0, 0.0)]
-	[InlineData(20, 0.5)]
-	[InlineData(40, 1.0)]
-	[InlineData(99, 1.0)]
-	[InlineData(-5, 0.0)]
-	public void Progress_is_position_along_the_summed_segments(int position, double expected) =>
-		Assert.Equal(expected, LivePresentationRules.ProgressValue(Content(position: position)), 6);
-
-	[Fact]
-	public void Progress_without_segments_is_zero() =>
-		Assert.Equal(0, LivePresentationRules.ProgressValue(Content(position: 5, segments: [])));
-
 	// ----- Countdown -----
 
 	[Fact]

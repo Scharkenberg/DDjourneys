@@ -278,25 +278,6 @@ internal sealed class SchutzengelApi
 	public Task<JsonDocument> GetServerTimeAsync(CancellationToken cancellationToken) =>
 		SendJsonAsync(HttpMethod.Get, "serverTime", null, cancellationToken);
 
-	// ----- Push registration (kept for parity with the reference client) -----
-
-	/// <summary>The reference client's application id ("APP_ID" of its config); the push endpoints take it with the token.</summary>
-	public const string ReferenceAppId = "dvb_web";
-
-	public Task<JsonDocument> RegisterFirebaseAsync(string token, CancellationToken cancellationToken, string appId = ReferenceAppId) =>
-		SendJsonAsync(
-			HttpMethod.Post,
-			"register-firebase",
-			new JsonObject { ["token"] = token, ["app_id"] = appId }.ToJsonString(),
-			cancellationToken);
-
-	public Task<JsonDocument> UnregisterFirebaseAsync(string token, CancellationToken cancellationToken, string appId = ReferenceAppId) =>
-		SendJsonAsync(
-			HttpMethod.Post,
-			"unregister-firebase",
-			new JsonObject { ["token"] = token, ["app_id"] = appId }.ToJsonString(),
-			cancellationToken);
-
 	// ----- Transport -----
 
 	private async Task<string> CreateAccountCoreAsync(CancellationToken cancellationToken)

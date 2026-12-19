@@ -20,21 +20,6 @@ public static class LivePresentationRules
 			content.Ongoing,
 			string.Join(',', content.Segments));
 
-	/// <summary>Position along the summed segment lengths, 0..1.</summary>
-	public static double ProgressValue(LiveJourneyContent content)
-	{
-		long total = 0;
-
-		foreach (int segment in content.Segments)
-		{
-			total += Math.Max(segment, 0);
-		}
-
-		return total <= 0
-			? 0
-			: Math.Clamp((double)content.Position / total, 0, 1);
-	}
-
 	/// <summary>Time until the next event; negative once it has passed. Null without a target.</summary>
 	public static TimeSpan? Remaining(LiveJourneyContent content, DateTimeOffset now) =>
 		content.When is { } when ? when - now : null;

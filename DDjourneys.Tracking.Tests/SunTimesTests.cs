@@ -54,29 +54,6 @@ public sealed class SunTimesTests
 		Assert.False(SunTimes.IsDaylight(69.65, 18.96, new DateTimeOffset(2026, 12, 21, 12, 0, 0, TimeSpan.Zero), margin));
 	}
 
-	[Fact]
-	public void The_next_boundary_wraps_past_midnight()
-	{
-		var slack = TimeSpan.FromMinutes(3);
-
-		// Before sunrise: today's sunrise. After sunset: tomorrow's sunrise.
-		Assert.Equal(
-			new DateTimeOffset(2026, 6, 21, 2, 50, 0, TimeSpan.Zero),
-			SunTimes.NextBoundary(DresdenLat, DresdenLon, new DateTimeOffset(2026, 6, 21, 1, 0, 0, TimeSpan.Zero))!.Value,
-			slack);
-
-		Assert.Equal(
-			new DateTimeOffset(2026, 6, 22, 2, 50, 0, TimeSpan.Zero),
-			SunTimes.NextBoundary(DresdenLat, DresdenLon, new DateTimeOffset(2026, 6, 21, 21, 0, 0, TimeSpan.Zero))!.Value,
-			slack);
-
-		// Between the events: the sunset of the same day.
-		Assert.Equal(
-			new DateTimeOffset(2026, 6, 21, 19, 23, 0, TimeSpan.Zero),
-			SunTimes.NextBoundary(DresdenLat, DresdenLon, new DateTimeOffset(2026, 6, 21, 12, 0, 0, TimeSpan.Zero))!.Value,
-			slack);
-	}
-
 	private static void AssertDay(DateOnly day, string sunrise, string sunset)
 	{
 		(DateTimeOffset? up, DateTimeOffset? down) = SunTimes.For(DresdenLat, DresdenLon, day);

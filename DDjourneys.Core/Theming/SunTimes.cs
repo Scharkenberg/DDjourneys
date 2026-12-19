@@ -34,33 +34,6 @@ public static class SunTimes
 			Instant(date, 720 - 4 * (longitude - ha) - eqTime));
 	}
 
-	/// <summary>The earlier of the next sunrise and sunset after <paramref name="after"/>, in UTC; null in the polar belt.</summary>
-	public static DateTimeOffset? NextBoundary(double latitude, double longitude, DateTimeOffset after)
-	{
-		DateTimeOffset utc = after.ToUniversalTime();
-		DateOnly day = DateOnly.FromDateTime(utc.UtcDateTime);
-
-		for (int i = 0; i < 3; i++)
-		{
-			(DateTimeOffset? sunrise, DateTimeOffset? sunset) = For(latitude, longitude, day.AddDays(i));
-
-			DateTimeOffset? next =
-				new DateTimeOffset?[] { sunrise, sunset }
-					.OfType<DateTimeOffset>()
-					.Where(time => time > utc)
-					.OrderBy(time => time)
-					.Cast<DateTimeOffset?>()
-					.FirstOrDefault();
-
-			if (next is { } boundary)
-			{
-				return boundary;
-			}
-		}
-
-		return null;
-	}
-
 	/// <summary>
 	/// The next moment <see cref="IsDaylight"/> flips: sunrise minus <paramref name="margin"/> or sunset plus it,
 	/// whichever comes first after <paramref name="after"/>; null in the polar belt.
