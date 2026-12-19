@@ -7,6 +7,15 @@
 	Title="{localization:Tr Routing.Title}"
 	x:DataType="local:RoutingSettingsViewModel">
 
+	<support:PlainPage.Resources>
+		<DataTemplate x:Key="ChoiceRow" x:DataType="support:ChoiceOption">
+			<controls:CheckRow Title="{Binding Title}" IsSelected="{Binding IsSelected}" Command="{Binding SelectCommand}" />
+		</DataTemplate>
+		<DataTemplate x:Key="ToggleRow" x:DataType="support:ToggleOption">
+			<controls:SwitchRow Title="{Binding Title}" Description="{Binding Description}" IsToggled="{Binding IsOn}" />
+		</DataTemplate>
+	</support:PlainPage.Resources>
+
 	<ScrollView>
 		<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceS}">
 
@@ -15,53 +24,17 @@
 			<Label StyleClass="Section" Text="{localization:Tr Routing.SectionModes}" />
 
 			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout>
-					<VerticalStackLayout BindableLayout.ItemsSource="{Binding Modes}">
-						<BindableLayout.ItemTemplate>
-							<DataTemplate x:DataType="support:ToggleOption">
-								<controls:SwitchRow
-									Title="{Binding Title}"
-									Description="{Binding Description}"
-									IsToggled="{Binding IsOn}" />
-							</DataTemplate>
-						</BindableLayout.ItemTemplate>
-					</VerticalStackLayout>
-				</VerticalStackLayout>
+				<VerticalStackLayout
+					BindableLayout.ItemsSource="{Binding Modes}"
+					BindableLayout.ItemTemplate="{StaticResource ToggleRow}" />
 			</Border>
 
 			<Label StyleClass="Section" Text="{localization:Tr Routing.SectionTransfers}" />
 
 			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout>
-					<VerticalStackLayout BindableLayout.ItemsSource="{Binding Transfers.Options}">
-						<BindableLayout.ItemTemplate>
-							<DataTemplate x:DataType="support:ChoiceOption">
-								<Grid support:Motion.Feedback="True"
-									support:Dense.Padding="12,8"
-									ColumnDefinitions="*,Auto"
-									support:Dense.MinHeight="{StaticResource HitRow}">
-
-									<Label
-										FontFamily="{DynamicResource FontSemibold}"
-										Text="{Binding Title}"
-										VerticalOptions="Center" />
-
-									<controls:Icon
-										Grid.Column="1"
-										Glyph="Check"
-										IsVisible="{Binding IsSelected}"
-										Size="{StaticResource IconRow}"
-										VerticalOptions="Center"
-										Color="{DynamicResource Accent}" />
-
-									<Grid.GestureRecognizers>
-										<TapGestureRecognizer Command="{Binding SelectCommand}" />
-									</Grid.GestureRecognizers>
-								</Grid>
-							</DataTemplate>
-						</BindableLayout.ItemTemplate>
-					</VerticalStackLayout>
-				</VerticalStackLayout>
+				<VerticalStackLayout
+					BindableLayout.ItemsSource="{Binding Transfers.Options}"
+					BindableLayout.ItemTemplate="{StaticResource ChoiceRow}" />
 			</Border>
 
 			<Label StyleClass="Section" Text="{localization:Tr Routing.SectionVia}" />
@@ -97,34 +70,9 @@
 
 			<Border Padding="0" StyleClass="Card">
 				<VerticalStackLayout>
-					<VerticalStackLayout BindableLayout.ItemsSource="{Binding Pace.Options}">
-						<BindableLayout.ItemTemplate>
-							<DataTemplate x:DataType="support:ChoiceOption">
-								<Grid support:Motion.Feedback="True"
-									support:Dense.Padding="12,8"
-									ColumnDefinitions="*,Auto"
-									support:Dense.MinHeight="{StaticResource HitRow}">
-
-									<Label
-										FontFamily="{DynamicResource FontSemibold}"
-										Text="{Binding Title}"
-										VerticalOptions="Center" />
-
-									<controls:Icon
-										Grid.Column="1"
-										Glyph="Check"
-										IsVisible="{Binding IsSelected}"
-										Size="{StaticResource IconRow}"
-										VerticalOptions="Center"
-										Color="{DynamicResource Accent}" />
-
-									<Grid.GestureRecognizers>
-										<TapGestureRecognizer Command="{Binding SelectCommand}" />
-									</Grid.GestureRecognizers>
-								</Grid>
-							</DataTemplate>
-						</BindableLayout.ItemTemplate>
-					</VerticalStackLayout>
+					<VerticalStackLayout
+						BindableLayout.ItemsSource="{Binding Pace.Options}"
+						BindableLayout.ItemTemplate="{StaticResource ChoiceRow}" />
 					<VerticalStackLayout IsVisible="{Binding ShowWalkToStops}">
 						<BoxView StyleClass="Divider" />
 						<VerticalStackLayout support:Dense.Padding="12,8" Spacing="4">
@@ -139,16 +87,9 @@
 								Value="{Binding FootpathMinutes}" />
 						</VerticalStackLayout>
 						<BoxView StyleClass="Divider" />
-						<VerticalStackLayout BindableLayout.ItemsSource="{Binding Walking}">
-							<BindableLayout.ItemTemplate>
-								<DataTemplate x:DataType="support:ToggleOption">
-									<controls:SwitchRow
-										Title="{Binding Title}"
-										Description="{Binding Description}"
-										IsToggled="{Binding IsOn}" />
-								</DataTemplate>
-							</BindableLayout.ItemTemplate>
-						</VerticalStackLayout>
+						<VerticalStackLayout
+							BindableLayout.ItemsSource="{Binding Walking}"
+							BindableLayout.ItemTemplate="{StaticResource ToggleRow}" />
 					</VerticalStackLayout>
 				</VerticalStackLayout>
 			</Border>
@@ -181,127 +122,34 @@
 			<Label StyleClass="Section" Text="{localization:Tr Routing.SectionAccessibility}" />
 
 			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout>
-					<VerticalStackLayout BindableLayout.ItemsSource="{Binding Accessibility.Options}">
-						<BindableLayout.ItemTemplate>
-							<DataTemplate x:DataType="support:ChoiceOption">
-								<Grid support:Motion.Feedback="True"
-									support:Dense.Padding="12,8"
-									ColumnDefinitions="*,Auto"
-									support:Dense.MinHeight="{StaticResource HitRow}">
-
-									<Label
-										FontFamily="{DynamicResource FontSemibold}"
-										Text="{Binding Title}"
-										VerticalOptions="Center" />
-
-									<controls:Icon
-										Grid.Column="1"
-										Glyph="Check"
-										IsVisible="{Binding IsSelected}"
-										Size="{StaticResource IconRow}"
-										VerticalOptions="Center"
-										Color="{DynamicResource Accent}" />
-
-									<Grid.GestureRecognizers>
-										<TapGestureRecognizer Command="{Binding SelectCommand}" />
-									</Grid.GestureRecognizers>
-								</Grid>
-							</DataTemplate>
-						</BindableLayout.ItemTemplate>
-					</VerticalStackLayout>
-				</VerticalStackLayout>
+				<VerticalStackLayout
+					BindableLayout.ItemsSource="{Binding Accessibility.Options}"
+					BindableLayout.ItemTemplate="{StaticResource ChoiceRow}" />
 			</Border>
 
 			<Label StyleClass="Section" Text="{localization:Tr Routing.SectionEntrance}" />
 
 			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout>
-					<VerticalStackLayout BindableLayout.ItemsSource="{Binding Entrance.Options}">
-						<BindableLayout.ItemTemplate>
-							<DataTemplate x:DataType="support:ChoiceOption">
-								<Grid support:Motion.Feedback="True"
-									support:Dense.Padding="12,8"
-									ColumnDefinitions="*,Auto"
-									support:Dense.MinHeight="{StaticResource HitRow}">
-
-									<Label
-										FontFamily="{DynamicResource FontSemibold}"
-										Text="{Binding Title}"
-										VerticalOptions="Center" />
-
-									<controls:Icon
-										Grid.Column="1"
-										Glyph="Check"
-										IsVisible="{Binding IsSelected}"
-										Size="{StaticResource IconRow}"
-										VerticalOptions="Center"
-										Color="{DynamicResource Accent}" />
-
-									<Grid.GestureRecognizers>
-										<TapGestureRecognizer Command="{Binding SelectCommand}" />
-									</Grid.GestureRecognizers>
-								</Grid>
-							</DataTemplate>
-						</BindableLayout.ItemTemplate>
-					</VerticalStackLayout>
-				</VerticalStackLayout>
+				<VerticalStackLayout
+					BindableLayout.ItemsSource="{Binding Entrance.Options}"
+					BindableLayout.ItemTemplate="{StaticResource ChoiceRow}" />
 			</Border>
 
 			<VerticalStackLayout IsVisible="{Binding ShowTickets}" Spacing="{DynamicResource SpaceS}">
 				<Label StyleClass="Section" Text="{localization:Tr Routing.SectionTickets}" />
 
 				<Border Padding="0" IsVisible="{Binding ShowPassenger}" StyleClass="Card">
-					<VerticalStackLayout>
-						<VerticalStackLayout BindableLayout.ItemsSource="{Binding Passenger.Options}">
-							<BindableLayout.ItemTemplate>
-								<DataTemplate x:DataType="support:ChoiceOption">
-									<Grid support:Motion.Feedback="True"
-										support:Dense.Padding="12,8"
-										ColumnDefinitions="*,Auto"
-										support:Dense.MinHeight="{StaticResource HitRow}">
-
-										<Label
-											FontFamily="{DynamicResource FontSemibold}"
-											Text="{Binding Title}"
-											VerticalOptions="Center" />
-
-										<controls:Icon
-											Grid.Column="1"
-											Glyph="Check"
-											IsVisible="{Binding IsSelected}"
-											Size="{StaticResource IconRow}"
-											VerticalOptions="Center"
-											Color="{DynamicResource Accent}" />
-
-										<Grid.GestureRecognizers>
-											<TapGestureRecognizer Command="{Binding SelectCommand}" />
-										</Grid.GestureRecognizers>
-									</Grid>
-								</DataTemplate>
-							</BindableLayout.ItemTemplate>
-						</VerticalStackLayout>
-					</VerticalStackLayout>
+					<VerticalStackLayout
+						BindableLayout.ItemsSource="{Binding Passenger.Options}"
+						BindableLayout.ItemTemplate="{StaticResource ChoiceRow}" />
 				</Border>
 
 				<!--  What the passenger already owns: switches the ticket advice of a journey on  -->
-				<Border Padding="12" StyleClass="Card">
-					<Grid
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}"
-						support:Dense.MinHeight="{StaticResource HitRow}">
-
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Ticket.DTicketSetting}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Ticket.DTicketSettingDescription}" />
-						</VerticalStackLayout>
-
-						<Switch
-							Grid.Column="1"
-							IsToggled="{Binding DeutschlandTicket}"
-							SemanticProperties.Description="{localization:Tr Ticket.DTicketSetting}"
-							VerticalOptions="Center" />
-					</Grid>
+				<Border Padding="0" StyleClass="Card">
+					<controls:SwitchRow
+						Title="{localization:Tr Ticket.DTicketSetting}"
+						Description="{localization:Tr Ticket.DTicketSettingDescription}"
+						IsToggled="{Binding DeutschlandTicket}" />
 				</Border>
 			</VerticalStackLayout>
 
@@ -309,36 +157,9 @@
 				<Label StyleClass="Section" Text="{localization:Tr Extras.OptSection}" />
 
 				<Border Padding="0" StyleClass="Card">
-					<VerticalStackLayout>
-						<VerticalStackLayout BindableLayout.ItemsSource="{Binding Optimisation.Options}">
-							<BindableLayout.ItemTemplate>
-								<DataTemplate x:DataType="support:ChoiceOption">
-									<Grid support:Motion.Feedback="True"
-										support:Dense.Padding="12,8"
-										ColumnDefinitions="*,Auto"
-										support:Dense.MinHeight="{StaticResource HitRow}">
-
-										<Label
-											FontFamily="{DynamicResource FontSemibold}"
-											Text="{Binding Title}"
-											VerticalOptions="Center" />
-
-										<controls:Icon
-											Grid.Column="1"
-											Glyph="Check"
-											IsVisible="{Binding IsSelected}"
-											Size="{StaticResource IconRow}"
-											VerticalOptions="Center"
-											Color="{DynamicResource Accent}" />
-
-										<Grid.GestureRecognizers>
-											<TapGestureRecognizer Command="{Binding SelectCommand}" />
-										</Grid.GestureRecognizers>
-									</Grid>
-								</DataTemplate>
-							</BindableLayout.ItemTemplate>
-						</VerticalStackLayout>
-					</VerticalStackLayout>
+					<VerticalStackLayout
+						BindableLayout.ItemsSource="{Binding Optimisation.Options}"
+						BindableLayout.ItemTemplate="{StaticResource ChoiceRow}" />
 				</Border>
 				<Label StyleClass="Caption" Text="{localization:Tr Extras.OptNote}" />
 			</VerticalStackLayout>
@@ -347,54 +168,18 @@
 				<Label StyleClass="Section" Text="{localization:Tr Routing.SectionExtraCharge}" />
 
 				<Border Padding="0" StyleClass="Card">
-					<VerticalStackLayout>
-						<VerticalStackLayout BindableLayout.ItemsSource="{Binding ExtraCharge.Options}">
-							<BindableLayout.ItemTemplate>
-								<DataTemplate x:DataType="support:ChoiceOption">
-									<Grid support:Motion.Feedback="True"
-										support:Dense.Padding="12,8"
-										ColumnDefinitions="*,Auto"
-										support:Dense.MinHeight="{StaticResource HitRow}">
-
-										<Label
-											FontFamily="{DynamicResource FontSemibold}"
-											Text="{Binding Title}"
-											VerticalOptions="Center" />
-
-										<controls:Icon
-											Grid.Column="1"
-											Glyph="Check"
-											IsVisible="{Binding IsSelected}"
-											Size="{StaticResource IconRow}"
-											VerticalOptions="Center"
-											Color="{DynamicResource Accent}" />
-
-										<Grid.GestureRecognizers>
-											<TapGestureRecognizer Command="{Binding SelectCommand}" />
-										</Grid.GestureRecognizers>
-									</Grid>
-								</DataTemplate>
-							</BindableLayout.ItemTemplate>
-						</VerticalStackLayout>
-					</VerticalStackLayout>
+					<VerticalStackLayout
+						BindableLayout.ItemsSource="{Binding ExtraCharge.Options}"
+						BindableLayout.ItemTemplate="{StaticResource ChoiceRow}" />
 				</Border>
 			</VerticalStackLayout>
 
 			<Label StyleClass="Section" Text="{localization:Tr Routing.SectionMore}" />
 
 			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout>
-					<VerticalStackLayout BindableLayout.ItemsSource="{Binding More}">
-						<BindableLayout.ItemTemplate>
-							<DataTemplate x:DataType="support:ToggleOption">
-								<controls:SwitchRow
-									Title="{Binding Title}"
-									Description="{Binding Description}"
-									IsToggled="{Binding IsOn}" />
-							</DataTemplate>
-						</BindableLayout.ItemTemplate>
-					</VerticalStackLayout>
-				</VerticalStackLayout>
+				<VerticalStackLayout
+					BindableLayout.ItemsSource="{Binding More}"
+					BindableLayout.ItemTemplate="{StaticResource ToggleRow}" />
 			</Border>
 
 			<Button

@@ -20,8 +20,6 @@ public sealed class LiveOption
 	public required string Subtitle { get; init; }
 	public required bool IsSelected { get; init; }
 	public required ICommand SelectCommand { get; init; }
-
-	public bool HasSubtitle => Subtitle.Length > 0;
 }
 
 /// <summary>One line of the extended course view: a segment heading or a stop.</summary>

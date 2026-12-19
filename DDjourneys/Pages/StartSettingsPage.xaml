@@ -23,50 +23,20 @@
 				<VerticalStackLayout>
 
 					<!--  The planner  -->
-					<Grid
-						support:Dense.Padding="12,8"
-						ColumnDefinitions="*,Auto"
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Motion.Feedback="True">
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Shell.StartScreenPlanner}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Shell.StartScreenPlannerDescription}" />
-						</VerticalStackLayout>
-						<controls:Icon
-							Grid.Column="1"
-							Glyph="Check"
-							IsVisible="{Binding StartOnPlanner}"
-							Size="{StaticResource IconRow}"
-							VerticalOptions="Center"
-							Color="{DynamicResource Accent}" />
-						<Grid.GestureRecognizers>
-							<TapGestureRecognizer Command="{Binding SelectPlannerCommand}" />
-						</Grid.GestureRecognizers>
-					</Grid>
+					<controls:CheckRow
+						Title="{localization:Tr Shell.StartScreenPlanner}"
+						Description="{localization:Tr Shell.StartScreenPlannerDescription}"
+						IsSelected="{Binding StartOnPlanner}"
+						Command="{Binding SelectPlannerCommand}" />
 
 					<BoxView StyleClass="Divider" />
 
 					<!--  The map  -->
-					<Grid
-						support:Dense.Padding="12,8"
-						ColumnDefinitions="*,Auto"
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Motion.Feedback="True">
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Shell.StartScreenMap}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Shell.StartScreenMapDescription}" />
-						</VerticalStackLayout>
-						<controls:Icon
-							Grid.Column="1"
-							Glyph="Check"
-							IsVisible="{Binding StartOnMap}"
-							Size="{StaticResource IconRow}"
-							VerticalOptions="Center"
-							Color="{DynamicResource Accent}" />
-						<Grid.GestureRecognizers>
-							<TapGestureRecognizer Command="{Binding SelectMapCommand}" />
-						</Grid.GestureRecognizers>
-					</Grid>
+					<controls:CheckRow
+						Title="{localization:Tr Shell.StartScreenMap}"
+						Description="{localization:Tr Shell.StartScreenMapDescription}"
+						IsSelected="{Binding StartOnMap}"
+						Command="{Binding SelectMapCommand}" />
 				</VerticalStackLayout>
 			</Border>
 
@@ -89,50 +59,20 @@
 				<VerticalStackLayout>
 
 					<!--  The device position  -->
-					<Grid
-						support:Dense.Padding="12,8"
-						ColumnDefinitions="*,Auto"
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Motion.Feedback="True">
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.StartFromLocation}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Settings.StartFromLocationDescription}" />
-						</VerticalStackLayout>
-						<controls:Icon
-							Grid.Column="1"
-							Glyph="Check"
-							IsVisible="{Binding UseLocation}"
-							Size="{StaticResource IconRow}"
-							VerticalOptions="Center"
-							Color="{DynamicResource Accent}" />
-						<Grid.GestureRecognizers>
-							<TapGestureRecognizer Command="{Binding SelectLocationCommand}" />
-						</Grid.GestureRecognizers>
-					</Grid>
+					<controls:CheckRow
+						Title="{localization:Tr Settings.StartFromLocation}"
+						Description="{localization:Tr Settings.StartFromLocationDescription}"
+						IsSelected="{Binding UseLocation}"
+						Command="{Binding SelectLocationCommand}" />
 
 					<BoxView StyleClass="Divider" />
 
 					<!--  A chosen stop, point of interest or address  -->
-					<Grid
-						support:Dense.Padding="12,8"
-						ColumnDefinitions="*,Auto"
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Motion.Feedback="True">
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.StartFromPlace}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Settings.StartFromPlaceDescription}" />
-						</VerticalStackLayout>
-						<controls:Icon
-							Grid.Column="1"
-							Glyph="Check"
-							IsVisible="{Binding UsePlace}"
-							Size="{StaticResource IconRow}"
-							VerticalOptions="Center"
-							Color="{DynamicResource Accent}" />
-						<Grid.GestureRecognizers>
-							<TapGestureRecognizer Command="{Binding SelectPlaceCommand}" />
-						</Grid.GestureRecognizers>
-					</Grid>
+					<controls:CheckRow
+						Title="{localization:Tr Settings.StartFromPlace}"
+						Description="{localization:Tr Settings.StartFromPlaceDescription}"
+						IsSelected="{Binding UsePlace}"
+						Command="{Binding SelectPlaceCommand}" />
 
 					<BoxView IsVisible="{Binding UsePlace}" StyleClass="Divider" />
 

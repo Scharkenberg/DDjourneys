@@ -28,29 +28,11 @@
 
 					<BindableLayout.ItemTemplate>
 						<DataTemplate x:DataType="localization:LocalizationPack">
-							<Grid
-								support:Dense.MinHeight="{StaticResource HitRow}"
-								support:Dense.Padding="12,8"
-								support:Motion.Feedback="True"
-								ColumnDefinitions="*,Auto">
-
-								<Label
-									FontFamily="{DynamicResource FontSemibold}"
-									Text="{Binding DisplayName}"
-									VerticalOptions="Center" />
-
-								<controls:Icon
-									Grid.Column="1"
-									Glyph="Check"
-									IsVisible="{Binding IsSelected}"
-									Size="{StaticResource IconRow}"
-									VerticalOptions="Center"
-									Color="{DynamicResource Accent}" />
-
-								<Grid.GestureRecognizers>
-									<TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type local:SettingsViewModel}}, x:DataType=local:SettingsViewModel, Path=SelectLanguageCommand}" CommandParameter="{Binding Code}" />
-								</Grid.GestureRecognizers>
-							</Grid>
+							<controls:CheckRow
+								Title="{Binding DisplayName}"
+								IsSelected="{Binding IsSelected}"
+								Command="{Binding Source={RelativeSource AncestorType={x:Type local:SettingsViewModel}}, x:DataType=local:SettingsViewModel, Path=SelectLanguageCommand}"
+								CommandParameter="{Binding Code}" />
 						</DataTemplate>
 					</BindableLayout.ItemTemplate>
 
@@ -116,57 +98,21 @@
 
 					<BoxView StyleClass="Divider" />
 
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8"
-						support:Motion.Feedback="True"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.MapEngineCarto}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Settings.MapEngineCartoDescription}" />
-						</VerticalStackLayout>
-
-						<controls:Icon
-							Grid.Column="1"
-							Glyph="Check"
-							IsVisible="{Binding MapEngineIsCarto}"
-							Size="{StaticResource IconRow}"
-							VerticalOptions="Center"
-							Color="{DynamicResource Accent}" />
-
-						<Grid.GestureRecognizers>
-							<TapGestureRecognizer Command="{Binding SelectMapEngineCommand}" CommandParameter="carto" />
-						</Grid.GestureRecognizers>
-					</Grid>
+					<controls:CheckRow
+						Title="{localization:Tr Settings.MapEngineCarto}"
+						Description="{localization:Tr Settings.MapEngineCartoDescription}"
+						IsSelected="{Binding MapEngineIsCarto}"
+						Command="{Binding SelectMapEngineCommand}"
+						CommandParameter="carto" />
 
 					<BoxView StyleClass="Divider" />
 
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8"
-						support:Motion.Feedback="True"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.MapEngineLeaflet}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Settings.MapEngineLeafletDescription}" />
-						</VerticalStackLayout>
-
-						<controls:Icon
-							Grid.Column="1"
-							Glyph="Check"
-							IsVisible="{Binding MapEngineIsLeaflet}"
-							Size="{StaticResource IconRow}"
-							VerticalOptions="Center"
-							Color="{DynamicResource Accent}" />
-
-						<Grid.GestureRecognizers>
-							<TapGestureRecognizer Command="{Binding SelectMapEngineCommand}" CommandParameter="leaflet" />
-						</Grid.GestureRecognizers>
-					</Grid>
+					<controls:CheckRow
+						Title="{localization:Tr Settings.MapEngineLeaflet}"
+						Description="{localization:Tr Settings.MapEngineLeafletDescription}"
+						IsSelected="{Binding MapEngineIsLeaflet}"
+						Command="{Binding SelectMapEngineCommand}"
+						CommandParameter="leaflet" />
 
 				</VerticalStackLayout>
 			</Border>

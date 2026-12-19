@@ -11,30 +11,12 @@
 	<support:PlainPage.Resources>
 		<DataTemplate x:Key="ChoiceRow" x:DataType="local:AppearanceChoice">
 			<VerticalStackLayout>
-				<Grid support:Motion.Feedback="True"
-					support:Dense.Padding="12,8"
-					ColumnDefinitions="*,Auto"
-					ColumnSpacing="{DynamicResource SpaceM}"
-					support:Dense.MinHeight="{StaticResource HitRow}"
-					SemanticProperties.Description="{Binding Title}">
-
-					<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-						<Label FontFamily="{DynamicResource FontSemibold}" Text="{Binding Title}" />
-						<Label StyleClass="Caption" Text="{Binding Description}" />
-					</VerticalStackLayout>
-
-					<controls:Icon
-						Grid.Column="1"
-						Glyph="Check"
-						IsVisible="{Binding IsSelected}"
-						Size="{StaticResource IconRow}"
-						VerticalOptions="Center"
-						Color="{DynamicResource Accent}" />
-
-					<Grid.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding Select}" CommandParameter="{Binding Id}" />
-					</Grid.GestureRecognizers>
-				</Grid>
+				<controls:CheckRow
+					Title="{Binding Title}"
+					Description="{Binding Description}"
+					IsSelected="{Binding IsSelected}"
+					Command="{Binding Select}"
+					CommandParameter="{Binding Id}" />
 
 				<BoxView IsVisible="{Binding ShowDivider}" StyleClass="Divider" />
 			</VerticalStackLayout>
