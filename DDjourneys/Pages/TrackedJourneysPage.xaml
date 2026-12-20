@@ -510,112 +510,119 @@
 														</BindableLayout.ItemTemplate>
 													</VerticalStackLayout>
 
-													<VerticalStackLayout IsVisible="{Binding IsExpanded}" Spacing="{DynamicResource SpaceS}">
+													<!--  The unfolded part is built the first time the card opens (LazyView)  -->
+													<controls:LazyView IsShown="{Binding IsExpanded}">
+														<controls:LazyView.Template>
+															<DataTemplate x:DataType="local:TrackedRow">
+																<VerticalStackLayout Spacing="{DynamicResource SpaceS}">
 
-														<BoxView StyleClass="Divider" />
+																	<BoxView StyleClass="Divider" />
 
-														<VerticalStackLayout IsVisible="{Binding HasHistory}" Spacing="4">
-															<Label StyleClass="Section" Text="{localization:Tr Tracking.NoticeHistory}" />
-															<VerticalStackLayout BindableLayout.ItemsSource="{Binding History}" Spacing="6">
-																<BindableLayout.ItemTemplate>
-																	<DataTemplate x:DataType="local:HistoryRow">
-																		<Grid ColumnDefinitions="48,*" ColumnSpacing="{DynamicResource SpaceS}">
-																			<Label
-																				FontFamily="{DynamicResource FontSemibold}"
-																				StyleClass="Caption"
-																				Text="{Binding Time}" />
-																			<Label
-																				Grid.Column="1"
-																				LineBreakMode="WordWrap"
-																				StyleClass="Caption"
-																				Text="{Binding Text}" />
-																		</Grid>
-																	</DataTemplate>
-																</BindableLayout.ItemTemplate>
-															</VerticalStackLayout>
-															<BoxView StyleClass="Divider" />
-														</VerticalStackLayout>
+																	<VerticalStackLayout IsVisible="{Binding HasHistory}" Spacing="4">
+																		<Label StyleClass="Section" Text="{localization:Tr Tracking.NoticeHistory}" />
+																		<VerticalStackLayout BindableLayout.ItemsSource="{Binding History}" Spacing="6">
+																			<BindableLayout.ItemTemplate>
+																				<DataTemplate x:DataType="local:HistoryRow">
+																					<Grid ColumnDefinitions="48,*" ColumnSpacing="{DynamicResource SpaceS}">
+																						<Label
+																							FontFamily="{DynamicResource FontSemibold}"
+																							StyleClass="Caption"
+																							Text="{Binding Time}" />
+																						<Label
+																							Grid.Column="1"
+																							LineBreakMode="WordWrap"
+																							StyleClass="Caption"
+																							Text="{Binding Text}" />
+																					</Grid>
+																				</DataTemplate>
+																			</BindableLayout.ItemTemplate>
+																		</VerticalStackLayout>
+																		<BoxView StyleClass="Divider" />
+																	</VerticalStackLayout>
 
-														<Label StyleClass="Section" Text="{localization:Tr Tracking.Alerts}" />
+																	<Label StyleClass="Section" Text="{localization:Tr Tracking.Alerts}" />
 
-														<FlexLayout AlignContent="Start" AlignItems="Start" Wrap="Wrap">
+																	<FlexLayout AlignContent="Start" AlignItems="Start" Wrap="Wrap">
 
-															<controls:ChipButton
-																Margin="0,0,8,8"
-																support:Themed.Background="Clear"
-																support:Themed.IsOn="{Binding StartAlertOn}"
-																support:Themed.OnBackground="AccentSoft"
-																Text="{localization:Tr Tracking.AlertStart}"
-																Command="{Binding Owner.ToggleStartAlertCommand}"
-																CommandParameter="{Binding .}" />
+																		<controls:ChipButton
+																			Margin="0,0,8,8"
+																			support:Themed.Background="Clear"
+																			support:Themed.IsOn="{Binding StartAlertOn}"
+																			support:Themed.OnBackground="AccentSoft"
+																			Text="{localization:Tr Tracking.AlertStart}"
+																			Command="{Binding Owner.ToggleStartAlertCommand}"
+																			CommandParameter="{Binding .}" />
 
-															<controls:ChipButton
-																Margin="0,0,8,8"
-																Text="{Binding LeadText}"
-																Command="{Binding Owner.CycleLeadCommand}"
-																CommandParameter="{Binding .}" />
+																		<controls:ChipButton
+																			Margin="0,0,8,8"
+																			Text="{Binding LeadText}"
+																			Command="{Binding Owner.CycleLeadCommand}"
+																			CommandParameter="{Binding .}" />
 
-															<controls:ChipButton
-																Margin="0,0,8,8"
-																support:Themed.Background="Clear"
-																support:Themed.IsOn="{Binding ChangeAlertOn}"
-																support:Themed.OnBackground="AccentSoft"
-																Text="{localization:Tr Tracking.AlertChange}"
-																Command="{Binding Owner.ToggleChangeAlertCommand}"
-																CommandParameter="{Binding .}" />
+																		<controls:ChipButton
+																			Margin="0,0,8,8"
+																			support:Themed.Background="Clear"
+																			support:Themed.IsOn="{Binding ChangeAlertOn}"
+																			support:Themed.OnBackground="AccentSoft"
+																			Text="{localization:Tr Tracking.AlertChange}"
+																			Command="{Binding Owner.ToggleChangeAlertCommand}"
+																			CommandParameter="{Binding .}" />
 
-															<controls:ChipButton
-																Margin="0,0,8,8"
-																support:Themed.Background="Clear"
-																support:Themed.IsOn="{Binding ProblemAlertOn}"
-																support:Themed.OnBackground="AccentSoft"
-																Text="{localization:Tr Tracking.AlertProblem}"
-																Command="{Binding Owner.ToggleProblemAlertCommand}"
-																CommandParameter="{Binding .}" />
-														</FlexLayout>
+																		<controls:ChipButton
+																			Margin="0,0,8,8"
+																			support:Themed.Background="Clear"
+																			support:Themed.IsOn="{Binding ProblemAlertOn}"
+																			support:Themed.OnBackground="AccentSoft"
+																			Text="{localization:Tr Tracking.AlertProblem}"
+																			Command="{Binding Owner.ToggleProblemAlertCommand}"
+																			CommandParameter="{Binding .}" />
+																	</FlexLayout>
 
-														<Label
-															IsVisible="{Binding HasRepeatDays}"
-															StyleClass="Section"
-															Text="{localization:Tr Tracking.Repeat}" />
+																	<Label
+																		IsVisible="{Binding HasRepeatDays}"
+																		StyleClass="Section"
+																		Text="{localization:Tr Tracking.Repeat}" />
 
-														<FlexLayout
-															AlignContent="Start"
-															AlignItems="Start"
-															BindableLayout.ItemsSource="{Binding RepeatDays}"
-															IsVisible="{Binding HasRepeatDays}"
-															Wrap="Wrap">
-															<BindableLayout.ItemTemplate>
-																<DataTemplate x:DataType="local:RepeatDay">
-																	<controls:ChipButton
-																		Margin="0,0,8,8"
-																		support:Themed.Background="Clear"
-																		support:Themed.IsOn="{Binding IsOn}"
-																		support:Themed.OnBackground="AccentSoft"
-																		SemanticProperties.Description="{Binding Description}"
-																		Text="{Binding Text}"
-																		Command="{Binding ToggleCommand}" />
-																</DataTemplate>
-															</BindableLayout.ItemTemplate>
-														</FlexLayout>
+																	<FlexLayout
+																		AlignContent="Start"
+																		AlignItems="Start"
+																		BindableLayout.ItemsSource="{Binding RepeatDays}"
+																		IsVisible="{Binding HasRepeatDays}"
+																		Wrap="Wrap">
+																		<BindableLayout.ItemTemplate>
+																			<DataTemplate x:DataType="local:RepeatDay">
+																				<controls:ChipButton
+																					Margin="0,0,8,8"
+																					support:Themed.Background="Clear"
+																					support:Themed.IsOn="{Binding IsOn}"
+																					support:Themed.OnBackground="AccentSoft"
+																					SemanticProperties.Description="{Binding Description}"
+																					Text="{Binding Text}"
+																					Command="{Binding ToggleCommand}" />
+																			</DataTemplate>
+																		</BindableLayout.ItemTemplate>
+																	</FlexLayout>
 
-														<Grid ColumnDefinitions="*,*" ColumnSpacing="{DynamicResource SpaceS}">
+																	<Grid ColumnDefinitions="*,*" ColumnSpacing="{DynamicResource SpaceS}">
 
-															<Button
-																Command="{Binding Owner.PauseResumeCommand}"
-																CommandParameter="{Binding .}"
-																IsVisible="{Binding CanPause}"
-																StyleClass="Tonal"
-																Text="{Binding PauseText}" />
+																		<Button
+																			Command="{Binding Owner.PauseResumeCommand}"
+																			CommandParameter="{Binding .}"
+																			IsVisible="{Binding CanPause}"
+																			StyleClass="Tonal"
+																			Text="{Binding PauseText}" />
 
-															<Button
-																Grid.Column="1"
-																Command="{Binding Owner.StopCommand}"
-																CommandParameter="{Binding .}"
-																StyleClass="Tonal"
-																Text="{localization:Tr Tracking.StopFollowing}" />
-														</Grid>
-													</VerticalStackLayout>
+																		<Button
+																			Grid.Column="1"
+																			Command="{Binding Owner.StopCommand}"
+																			CommandParameter="{Binding .}"
+																			StyleClass="Tonal"
+																			Text="{localization:Tr Tracking.StopFollowing}" />
+																	</Grid>
+																</VerticalStackLayout>
+															</DataTemplate>
+														</controls:LazyView.Template>
+													</controls:LazyView>
 
 												</VerticalStackLayout>
 											</Border>

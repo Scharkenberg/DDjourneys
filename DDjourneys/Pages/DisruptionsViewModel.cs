@@ -25,7 +25,7 @@ public sealed record DisruptionLineRow(DisruptionLine Line)
 public sealed partial class DisruptionRow : ObservableObject
 {
 	/// <summary>The page view model whose commands the row's buttons run (bound directly: no ancestor lookup per row).</summary>
-	public DisruptionsViewModel? Owner { get; init; }
+	public DisruptionsViewModel? Owner { get; set; }
 
 	private const int ExcerptLength = 160;
 
@@ -154,7 +154,8 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 	private bool _loaded;
 
 	// Rows reach the screen in small batches: building dozens of cards in one go freezes the page.
-	private const int BatchSize = 10;
+	/// <summary>The row made for each change or banner of the current answer: filtering reuses them (merged in place).</summary>
+	private readonly Dictionary<object, DisruptionRow> _rowOf = new(ReferenceEqualityComparer.Instance);
 
 	public DisruptionsViewModel(NetworkService network, ProviderRegistry providers)
 	{
@@ -270,6 +271,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 			_providerId = providerId;
 			_changes = [];
 			_banners = [];
+			_rowOf.Clear();
 			_only = [with(StringComparer.Ordinal)];
 			BuildYourLines();
 
@@ -300,6 +302,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 			if (cts.IsCancellationRequested || IsDisposed) return;
 
 			_changes = report.Changes;
+			_rowOf.Clear();
 			_loaded = true;
 
 			_banners = report.Banners;
@@ -366,6 +369,18 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 								: string.Empty;
 	}
 
+	private DisruptionRow RowOf(object source, Func<DisruptionRow> make)
+	{
+		if (!_rowOf.TryGetValue(source, out DisruptionRow? row))
+		{
+			row = make();
+			row.Owner = this;
+			_rowOf[source] = row;
+		}
+
+		return row;
+	}
+
 	private async Task RebuildAsync(bool debounce = false)
 	{
 		_build?.Cancel();
@@ -377,7 +392,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 		{
 			if (debounce)
 			{
-				if (!await Quietly.DelayAsync(TimeSpan.FromMilliseconds(250), cts.Token)) return;
+				if (!await Quietly.DelayAsync(TimeSpan.FromMilliseconds(120), cts.Token)) return;
 			}
 
 			string[] names = Filter.Split([',', ';', ' '],
@@ -403,27 +418,13 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 			Disruption[] shown = [.. source];
 
 			// General notices of the network lead the list, unless the list is narrowed down.
-			DisruptionRow[] entries =
+			List<DisruptionRow> entries =
 				[.. names.Length == 0 && _only.Count == 0
-						? _banners.Select(banner => new DisruptionRow(banner) { Owner = this })
-						: [],.. shown.Select(change => new DisruptionRow(change) { Owner = this })];
+						? _banners.Select(banner => RowOf(banner, () => new DisruptionRow(banner)))
+						: [],.. shown.Select(change => RowOf(change, () => new DisruptionRow(change)))];
 
-			Rows.Clear();
-
-			for (int i = 0; i < entries.Length; i += BatchSize)
-			{
-				if (cts.Token.IsCancellationRequested) return;
-
-				foreach (DisruptionRow row in entries.Skip(i).Take(BatchSize))
-				{
-					Rows.Add(row);
-				}
-
-				if (i + BatchSize < entries.Length)
-				{
-					if (!await Quietly.DelayAsync(TimeSpan.FromMilliseconds(16), cts.Token)) return;
-				}
-			}
+			// In place: a filter keystroke keeps the cards that stay (the list virtualizes, no batches needed).
+			CollectionSync.Merge(Rows, entries, ReferenceEquals);
 
 			Message =
 				entries.Length == 0 && _loaded ? _localization.CurrentStrings.Disruptions.None : string.Empty;
