@@ -18,7 +18,7 @@
 						x:Name="SegRegion"
 						support:Motion.Feedback="True"
 						StyleClass="ChipButton"
-						support:Themed.Background="Clear"
+						support:Themed.Background="AccentSoft"
 						support:Themed.OnBackground="Accent"
 						SemanticProperties.Description="{localization:Tr Extras.ZonePlanRegion}">
 						<Label
@@ -26,7 +26,7 @@
 							FontFamily="{DynamicResource FontSemibold}"
 							Text="{localization:Tr Extras.ZonePlanRegion}"
 							support:Themed.OnText="OnAccent"
-							support:Themed.Text="Ink" />
+							support:Themed.Text="Accent" />
 						<Border.GestureRecognizers>
 							<TapGestureRecognizer Tapped="RegionTapped" />
 						</Border.GestureRecognizers>
@@ -35,7 +35,7 @@
 						x:Name="SegDresden"
 						support:Motion.Feedback="True"
 						StyleClass="ChipButton"
-						support:Themed.Background="Clear"
+						support:Themed.Background="AccentSoft"
 						support:Themed.OnBackground="Accent"
 						SemanticProperties.Description="{localization:Tr Extras.ZonePlanDresden}">
 						<Label
@@ -43,7 +43,7 @@
 							FontFamily="{DynamicResource FontSemibold}"
 							Text="{localization:Tr Extras.ZonePlanDresden}"
 							support:Themed.OnText="OnAccent"
-							support:Themed.Text="Ink" />
+							support:Themed.Text="Accent" />
 						<Border.GestureRecognizers>
 							<TapGestureRecognizer Tapped="DresdenTapped" />
 						</Border.GestureRecognizers>
@@ -52,7 +52,7 @@
 						x:Name="SegNight"
 						support:Motion.Feedback="True"
 						StyleClass="ChipButton"
-						support:Themed.Background="Clear"
+						support:Themed.Background="AccentSoft"
 						support:Themed.OnBackground="Accent"
 						SemanticProperties.Description="{localization:Tr Extras.NetworkMapPlanNight}">
 						<Label
@@ -60,7 +60,7 @@
 							FontFamily="{DynamicResource FontSemibold}"
 							Text="{localization:Tr Extras.NetworkMapPlanNight}"
 							support:Themed.OnText="OnAccent"
-							support:Themed.Text="Ink" />
+							support:Themed.Text="Accent" />
 						<Border.GestureRecognizers>
 							<TapGestureRecognizer Tapped="NightTapped" />
 						</Border.GestureRecognizers>
@@ -69,7 +69,7 @@
 						x:Name="SegBarrierFree"
 						support:Motion.Feedback="True"
 						StyleClass="ChipButton"
-						support:Themed.Background="Clear"
+						support:Themed.Background="AccentSoft"
 						support:Themed.OnBackground="Accent"
 						SemanticProperties.Description="{localization:Tr Extras.NetworkMapPlanBarrierFree}">
 						<Label
@@ -77,7 +77,7 @@
 							FontFamily="{DynamicResource FontSemibold}"
 							Text="{localization:Tr Extras.NetworkMapPlanBarrierFree}"
 							support:Themed.OnText="OnAccent"
-							support:Themed.Text="Ink" />
+							support:Themed.Text="Accent" />
 						<Border.GestureRecognizers>
 							<TapGestureRecognizer Tapped="BarrierFreeTapped" />
 						</Border.GestureRecognizers>
@@ -86,7 +86,7 @@
 						x:Name="SegCity"
 						support:Motion.Feedback="True"
 						StyleClass="ChipButton"
-						support:Themed.Background="Clear"
+						support:Themed.Background="AccentSoft"
 						support:Themed.OnBackground="Accent"
 						SemanticProperties.Description="{localization:Tr Extras.NetworkMapPlanCityMap}">
 						<Label
@@ -94,7 +94,7 @@
 							FontFamily="{DynamicResource FontSemibold}"
 							Text="{localization:Tr Extras.NetworkMapPlanCityMap}"
 							support:Themed.OnText="OnAccent"
-							support:Themed.Text="Ink" />
+							support:Themed.Text="Accent" />
 						<Border.GestureRecognizers>
 							<TapGestureRecognizer Tapped="CityTapped" />
 						</Border.GestureRecognizers>

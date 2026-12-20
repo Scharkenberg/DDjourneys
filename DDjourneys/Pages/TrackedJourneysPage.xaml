@@ -546,9 +546,7 @@
 
 																		<controls:ChipButton
 																			Margin="0,0,8,8"
-																			support:Themed.Background="Clear"
-																			support:Themed.IsOn="{Binding StartAlertOn}"
-																			support:Themed.OnBackground="AccentSoft"
+																			IsOn="{Binding StartAlertOn}"
 																			Text="{localization:Tr Tracking.AlertStart}"
 																			Command="{Binding Owner.ToggleStartAlertCommand}"
 																			CommandParameter="{Binding .}" />
@@ -561,18 +559,14 @@
 
 																		<controls:ChipButton
 																			Margin="0,0,8,8"
-																			support:Themed.Background="Clear"
-																			support:Themed.IsOn="{Binding ChangeAlertOn}"
-																			support:Themed.OnBackground="AccentSoft"
+																			IsOn="{Binding ChangeAlertOn}"
 																			Text="{localization:Tr Tracking.AlertChange}"
 																			Command="{Binding Owner.ToggleChangeAlertCommand}"
 																			CommandParameter="{Binding .}" />
 
 																		<controls:ChipButton
 																			Margin="0,0,8,8"
-																			support:Themed.Background="Clear"
-																			support:Themed.IsOn="{Binding ProblemAlertOn}"
-																			support:Themed.OnBackground="AccentSoft"
+																			IsOn="{Binding ProblemAlertOn}"
 																			Text="{localization:Tr Tracking.AlertProblem}"
 																			Command="{Binding Owner.ToggleProblemAlertCommand}"
 																			CommandParameter="{Binding .}" />
@@ -593,9 +587,7 @@
 																			<DataTemplate x:DataType="local:RepeatDay">
 																				<controls:ChipButton
 																					Margin="0,0,8,8"
-																					support:Themed.Background="Clear"
-																					support:Themed.IsOn="{Binding IsOn}"
-																					support:Themed.OnBackground="AccentSoft"
+																					IsOn="{Binding IsOn}"
 																					SemanticProperties.Description="{Binding Description}"
 																					Text="{Binding Text}"
 																					Command="{Binding ToggleCommand}" />

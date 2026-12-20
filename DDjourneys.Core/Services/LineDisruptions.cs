@@ -143,7 +143,7 @@ public static class LineDisruptions
 			}
 		}
 
-		return [.. seen.OrderBy(name => name, StringComparer.Ordinal)];
+		return [.. seen.OrderBy(name => name, LineOrder.Instance)];
 	}
 
 	/// <summary>Whether the change is active and names this line (the same-line rule).</summary>

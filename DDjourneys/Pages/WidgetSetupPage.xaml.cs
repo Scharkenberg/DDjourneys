@@ -332,7 +332,7 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 		Themed.SetIsOn(segment, on);
 		Themed.SetIsOn(label, on);
 
-		icon.SetDynamicResource(Icon.ColorProperty, on ? "OnAccent" : "InkMuted");
+		icon.SetDynamicResource(Icon.ColorProperty, on ? "OnAccent" : "Accent");
 	}
 
 	/// <summary>Each field says what it holds (or that it holds nothing yet); the one being filled wears the accent outline.</summary>

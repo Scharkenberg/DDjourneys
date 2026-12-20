@@ -49,7 +49,6 @@
 														<Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="{DynamicResource SpaceS}">
 															<Label
 																FontFamily="{DynamicResource FontSemibold}"
-																FontSize="{DynamicResource FontSubtitle}"
 																Text="{Binding Name}"
 																VerticalOptions="Center" />
 

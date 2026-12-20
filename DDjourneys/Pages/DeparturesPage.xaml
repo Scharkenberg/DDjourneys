@@ -128,7 +128,7 @@
 							<!--  Every line again (appears while a line is picked)  -->
 							<controls:ChipButton
 								IsVisible="{Binding HasLineSelection}"
-								support:Themed.Background="Clear"
+								IsOn="False"
 								SemanticProperties.Description="{localization:Tr Departures.AllLines}"
 								Text="{localization:Tr Departures.AllLines}"
 								Command="{Binding ClearLineFilterCommand}" />
@@ -137,9 +137,7 @@
 								<BindableLayout.ItemTemplate>
 									<DataTemplate x:DataType="local:LineFilterChip">
 										<controls:ChipButton
-											support:Themed.Background="Clear"
-											support:Themed.IsOn="{Binding IsSelected}"
-											support:Themed.OnBackground="AccentSoft"
+											IsOn="{Binding IsSelected}"
 											SemanticProperties.Description="{Binding Description}"
 											SemanticProperties.Hint="{localization:Tr Departures.OnlyThisLine}"
 											Text="{Binding Name}"
@@ -154,9 +152,7 @@
 
 							<!--  Cancelled rows: hidden by default, struck through when shown  -->
 							<controls:ChipButton
-								support:Themed.Background="Clear"
-								support:Themed.IsOn="{Binding ShowCancelled}"
-								support:Themed.OnBackground="AccentSoft"
+								IsOn="{Binding ShowCancelled}"
 								SemanticProperties.Description="{localization:Tr Departures.ShowCancelled}"
 								Text="{localization:Tr Departures.ShowCancelled}"
 								Command="{Binding ToggleCancelledCommand}" />

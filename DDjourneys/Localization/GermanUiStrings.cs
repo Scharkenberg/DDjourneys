@@ -200,7 +200,7 @@ public sealed class GermanUiStrings : IUiStrings
 		MapTitle = "Karte",
 		MapShow = "Auf der Karte zeigen",
 		MapKeyOpenSettings = "Einstellungen öffnen",
-		MapUnsupported = "Dieses Gerät kann die Vektorkarte nicht zeichnen (braucht OpenGL ES 3 / WebView2). Nimm die Leaflet-Karte.",
+		MapUnsupported = "Dieses Gerät kann die Vektorkarte nicht zeichnen. Nimm Leaflet.",
 		MapCrashed = "Die Vektorkarte ist zuletzt abgestürzt und aus. Leaflet nutzen oder erneut versuchen.",
 		MapBypass = "Trotzdem versuchen",
 		MapUseLeaflet = "Leaflet-Karte verwenden",
@@ -343,7 +343,7 @@ public sealed class GermanUiStrings : IUiStrings
 		JourneysCouldNotBeDisplayed = "Verbindungen nicht darstellbar",
 		SearchServiceUnavailable = "Fahrplandienst nicht erreichbar",
 		PlacesNotUsable =
-		"Diese Orte lassen sich mit dem gewählten Datenanbieter nicht verwenden. Wähle sie bitte neu aus.",
+		"Diese Orte passen nicht zum Anbieter. Wähle sie neu.",
 		Refresh = "Aktualisieren",
 		Retry = "Erneut versuchen",
 		Previous = "Früher",
@@ -931,7 +931,7 @@ public sealed class GermanUiStrings : IUiStrings
 	{
 			YourLinesTitle = "Deine Linien",
 			YourLinesNone = "Keine deiner beobachteten Linien hat eine aktuelle Meldung.",
-			WatchHint = "Beobachte Linien mit dem Stern neben einer Linie unter „Um diese Haltestelle“ oder auf der Laufseite, dann stehen ihre Störungen hier.",
+			WatchHint = "Markiere eine Linie mit dem Stern unter „Um diese Haltestelle“ oder auf einer Fahrt, dann stehen ihre Störungen hier.",
 			WatchLine = "Linie {0} beobachten",
 			UnwatchLine = "Linie {0} nicht mehr beobachten",
 			BannerAffected = "{0} deiner Linien sind von Störungen betroffen.",

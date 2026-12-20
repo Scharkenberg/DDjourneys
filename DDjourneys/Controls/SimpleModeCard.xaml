@@ -32,7 +32,6 @@
 				VerticalOptions="Center">
 				<Label
 					FontFamily="{DynamicResource FontSemibold}"
-					FontSize="{DynamicResource FontSubtitle}"
 					Text="{localization:Tr Settings.PresetLargeSimple}" />
 				<Label
 					LineBreakMode="WordWrap"

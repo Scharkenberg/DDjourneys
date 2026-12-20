@@ -247,8 +247,8 @@ public sealed partial class WhenPicker : ContentView
 		{
 			bool on = day == Date.Date;
 
-			chip.SetDynamicResource(BackgroundColorProperty, on ? "Accent" : "Raised");
-			label.SetDynamicResource(Label.TextColorProperty, on ? "OnAccent" : "Ink");
+			chip.SetDynamicResource(BackgroundColorProperty, on ? "Accent" : "AccentSoft");
+			label.SetDynamicResource(Label.TextColorProperty, on ? "OnAccent" : "Accent");
 		}
 	}
 }

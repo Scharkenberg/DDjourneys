@@ -39,6 +39,15 @@ internal static class NativeStyling
 		PickerHandler2.Mapper.AppendToMapping("DDjourneysNoUnderline",
 			(handler, _) => ClearFrame(handler.PlatformView));
 
+		// A horizontal ScrollView is a NestedScrollView (MAUI's MauiScrollView) around a HorizontalScrollView. The
+		// outer view starts a VERTICAL nested scroll on touch-down and stops it only when its intercept sees the
+		// up - which never happens once the inner view claims a sideways drag. The page's ScrollView then
+		// believes a child is still scrolling vertically and stops intercepting drags (any page scroll that
+		// starts on a tappable element did nothing until the strip was touched again). A sideways strip has no
+		// vertical scroll to share, so it takes no part in nested scrolling at all.
+		ScrollViewHandler.Mapper.AppendToMapping(nameof(IScrollView.Orientation), (handler, view) =>
+			handler.PlatformView.NestedScrollingEnabled = view.Orientation != ScrollOrientation.Horizontal);
+
 		DatePickerHandler2.Mapper.AppendToMapping(
 			"DDjourneysNoUnderline",
 			(handler, _) =>

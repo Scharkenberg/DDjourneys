@@ -801,7 +801,7 @@
 							Grid.RowSpan="2"
 							Grid.Column="2"
 							FontFamily="{DynamicResource FontSemibold}"
-							FontSize="{DynamicResource FontTitle}"
+							FontSize="{DynamicResource FontSubtitle}"
 							Text="{Binding FaresSummaryPrice}"
 							TextColor="{DynamicResource Accent}"
 							VerticalOptions="Center"

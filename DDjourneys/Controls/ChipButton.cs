@@ -5,8 +5,8 @@ namespace DDjourneys.Controls;
 
 /// <summary>
 /// A tappable chip (the <c>ChipButton</c> style: one height, square corners): an optional icon and one line of
-/// semibold text. A toggle keeps its colours with <c>support:Themed</c> on the element (<c>IsOn</c> +
-/// <c>OnBackground</c>), the rule for every chip that can be on.
+/// semibold text. A toggle sets <see cref="IsOn"/>: off wears the tonal look (accent-soft fill, accent text),
+/// on the filled one (accent fill, on-accent text) - the departures/arrivals pair; every chip that can be on.
 /// </summary>
 public sealed partial class ChipButton : Border
 {
@@ -22,6 +22,12 @@ public sealed partial class ChipButton : Border
 
 	public static readonly BindableProperty CommandParameterProperty =
 		BindableProperty.Create(nameof(CommandParameter), typeof(object), typeof(ChipButton));
+
+	/// <summary>Null: an action chip. True/false: a toggle in its on or off look.</summary>
+	public static readonly BindableProperty IsOnProperty = BindableProperty.Create(nameof(IsOn), typeof(bool?),
+		typeof(ChipButton), null, propertyChanged: (chip, _, value) => ((ChipButton)chip).Toggle((bool?)value));
+
+	private Icon? _icon;
 
 	private readonly Label _label = new() { LineBreakMode = LineBreakMode.NoWrap, VerticalOptions = LayoutOptions.Center };
 
@@ -45,13 +51,28 @@ public sealed partial class ChipButton : Border
 
 	public object? CommandParameter { get => GetValue(CommandParameterProperty); set => SetValue(CommandParameterProperty, value); }
 
+	public bool? IsOn { get => (bool?)GetValue(IsOnProperty); set => SetValue(IsOnProperty, value); }
+
+	private void Toggle(bool? on)
+	{
+		if (on is not { } value) return;
+
+		Themed.SetBackground(this, "AccentSoft");
+		Themed.SetOnBackground(this, "Accent");
+		Themed.SetText(_label, "Accent");
+		Themed.SetOnText(_label, "OnAccent");
+		Themed.SetIsOn(this, value);
+		Themed.SetIsOn(_label, value);
+		_icon?.SetDynamicResource(Icon.ColorProperty, value ? "OnAccent" : "Accent");
+	}
+
 	// Built before the handler exists (XAML sets it first): no view with native views changes parent.
 	private void Lead(IconGlyph glyph)
 	{
 		if (glyph == IconGlyph.None || Content != _label) return;
 
-		Icon icon = new() { Glyph = glyph, Size = 16, VerticalOptions = LayoutOptions.Center };
-		icon.SetDynamicResource(Icon.ColorProperty, "Accent");
-		Content = new HorizontalStackLayout { Spacing = 6, Children = { icon, _label } };
+		_icon = new() { Glyph = glyph, Size = 16, VerticalOptions = LayoutOptions.Center };
+		_icon.SetDynamicResource(Icon.ColorProperty, IsOn == true ? "OnAccent" : "Accent");
+		Content = new HorizontalStackLayout { Spacing = 6, Children = { _icon, _label } };
 	}
 }

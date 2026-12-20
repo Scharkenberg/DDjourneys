@@ -194,7 +194,7 @@ public sealed partial class DeparturesViewModel
 
 			Lines.Clear();
 
-			foreach (StopLine line in lines.OrderBy(line => line.Name, StringComparer.CurrentCultureIgnoreCase))
+			foreach (StopLine line in lines.OrderBy(line => line.Name, LineOrder.Instance))
 			{
 				// The star state comes with the row (the watch list is read once per load).
 				Lines.Add(

@@ -71,7 +71,7 @@ public sealed partial class DeparturesViewModel
 		HashSet<string> seen = [with(StringComparer.Ordinal)];
 		List<LineFilterChip> chips = [];
 
-		foreach ((string name, TransitMode mode) in lines.OrderBy(line => line.Name, StringComparer.CurrentCultureIgnoreCase))
+		foreach ((string name, TransitMode mode) in lines.OrderBy(line => line.Name, LineOrder.Instance))
 		{
 			if (seen.Add(BoardFilter.LineKey(name)))
 			{

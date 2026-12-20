@@ -200,7 +200,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		MapTitle = "Map",
 		MapShow = "Show on map",
 		MapKeyOpenSettings = "Open settings",
-		MapUnsupported = "This device can't draw the vector map (needs OpenGL ES 3 / WebView2). Use the Leaflet map instead.",
+		MapUnsupported = "This device can't draw the vector map. Use Leaflet.",
 		MapCrashed = "The vector map crashed last time and is off. Use Leaflet or try again.",
 		MapBypass = "Try anyway",
 		MapUseLeaflet = "Use the Leaflet map",
@@ -343,7 +343,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		JourneysCouldNotBeDisplayed = "Journeys could not be shown",
 		SearchServiceUnavailable = "Timetable service unreachable",
 		PlacesNotUsable =
-			"These places can't be used with the selected data provider. Please choose them again.",
+			"These places don't work with this provider. Pick them again.",
 		Refresh = "Refresh",
 		Retry = "Try again",
 		Previous = "Earlier",
@@ -931,7 +931,7 @@ public sealed class EnglishUiStrings : IUiStrings
 	{
 			YourLinesTitle = "Your lines",
 			YourLinesNone = "None of your watched lines has a current change.",
-			WatchHint = "Watch lines with the star beside a line under \u201eAround this stop\u201c or on the run page, and their disruptions appear here.",
+			WatchHint = "Star a line under \u201eAround this stop\u201c or on a run to see its disruptions here.",
 			WatchLine = "Watch line {0}",
 			UnwatchLine = "Stop watching line {0}",
 			BannerAffected = "{0} of your lines are affected by disruptions.",
