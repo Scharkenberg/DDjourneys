@@ -1,4 +1,5 @@
 using DDjourneys.Core.Models;
+using DDjourneys.Support;
 
 namespace DDjourneys.Controls;
 
@@ -101,7 +102,7 @@ public sealed partial class StopNameView : ContentView
 			{
 				_tapForwarded = true;
 				var tap = new TapGestureRecognizer();
-				tap.Tapped += (_, _) => Tapped?.Invoke(this, EventArgs.Empty);
+				tap.Tapped += (_, _) => { Perf.Tap(nameof(StopNameView)); Tapped?.Invoke(this, EventArgs.Empty); };
 				_lines.GestureRecognizers.Add(tap);
 			}
 		}

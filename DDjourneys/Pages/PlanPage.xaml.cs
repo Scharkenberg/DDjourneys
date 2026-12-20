@@ -244,6 +244,8 @@ public partial class PlanPage : PanePage, IQueryAttributable
 		}
 	}
 
+	private void SearchPressed(object? sender, EventArgs e) => Perf.Tap("Search");
+
 	private void FromTapped(object? sender, TappedEventArgs e) => _vm.PickFromCommand.Execute(null);
 
 	private void ToTapped(object? sender, TappedEventArgs e) => _vm.PickToCommand.Execute(null);

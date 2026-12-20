@@ -358,7 +358,7 @@
 
 			<!--  Search; the bookmark of the connection sits next to it: filled when saved, one tap toggles  -->
 			<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceS}">
-				<Button Command="{Binding SearchCommand}" Text="{localization:Tr Plan.SearchJourneys}" />
+				<Button Command="{Binding SearchCommand}" Pressed="SearchPressed" Text="{localization:Tr Plan.SearchJourneys}" />
 
 				<!--  The route preferences belong to the search: one tap from here instead of the settings  -->
 				<Border
