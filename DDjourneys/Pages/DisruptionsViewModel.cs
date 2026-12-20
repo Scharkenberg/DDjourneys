@@ -427,7 +427,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 			CollectionSync.Merge(Rows, entries, ReferenceEquals);
 
 			Message =
-				entries.Length == 0 && _loaded ? _localization.CurrentStrings.Disruptions.None : string.Empty;
+				entries.Count == 0 && _loaded ? _localization.CurrentStrings.Disruptions.None : string.Empty;
 		}
 		catch (OperationCanceledException) { }
 	}
