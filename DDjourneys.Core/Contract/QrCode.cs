@@ -22,7 +22,7 @@ public sealed record QrMatrix(bool[,] Modules, int Version)
 public static class QrCode
 {
 	/// <summary>
-	/// Error correction M: about 15&nbsp;% of the code may be damaged and still read. The balanced choice
+	/// Error correction M: about 15 % of the code may be damaged and still read. The balanced choice
 	/// for a code shown on a screen and scanned by a phone - L saves modules nothing needs, Q and H only
 	/// make the code denser, which scans worse from a screen than the damage they guard against.
 	/// </summary>

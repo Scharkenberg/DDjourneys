@@ -540,7 +540,7 @@ public static partial class ContractParser
 	private static ContractParseResult Fail(ContractErrorCode code, string message) =>
 		ContractParseResult.Fail(new ContractFailure(code, message));
 
-	/// <summary>Control flow inside the parser only; never escapes <see cref="Parse"/>.</summary>
+	/// <summary>Control flow inside the parser only; never escapes <see cref="Parse(IReadOnlyDictionary{string, string?})"/>.</summary>
 	private sealed class Refusal(ContractErrorCode code, string message, string? parameter)
 		: Exception(message)
 	{

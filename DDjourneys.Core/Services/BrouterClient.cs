@@ -18,7 +18,7 @@ public sealed record BikeRoute(int DistanceMeters, TimeSpan Duration, int Ascent
 /// The public BRouter web service (brouter.de) that plans bike tracks between two points. No key, no
 /// authentication; one GET per track. A track that cannot be asked or read answers null — the feeder above
 /// this client decides what that means for the journey. Only tracks that were read are cached (the
-/// <see cref="TtlCache"/> contract: answers, never failures).
+/// <see cref="TtlCache{T}"/> contract: answers, never failures).
 /// </summary>
 public sealed class BrouterClient(ApiClient apiClient)
 {

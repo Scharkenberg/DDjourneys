@@ -8,7 +8,7 @@ namespace DDjourneys.Core.Contract;
 /// knows the stop, the app's own board link for it, and the geo link every phone understands. Composed in
 /// one place so the text, the QR code and the links never disagree (the <c>JourneyShareModel</c> discipline).
 /// </summary>
-/// <param name="Name">The display label: "Postplatz, Dresden" (<see cref="StopLabel.Compose"/>).</param>
+/// <param name="Name">The display label: "Postplatz, Dresden" (<see cref="StopLabel.Compose(string?, string?)"/>).</param>
 /// <param name="AppLink">The board link of the stop, as <see cref="ContractLinks.Departures"/> builds it.</param>
 /// <param name="GeoLink">A <c>geo:lat,lon?q=name</c> link (the interchange form of docs/EXTERNAL_CONTRACT.md §8), or null when the stop has no coordinates.</param>
 public sealed record StopSharePayload(string Name, Uri AppLink, string? GeoLink)

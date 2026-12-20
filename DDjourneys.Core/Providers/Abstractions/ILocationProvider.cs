@@ -12,7 +12,7 @@ public interface ILocationProvider
 
 	/// <summary>
 	/// Searches for the given kinds of places. A provider that knows addresses and points of interest
-	/// overrides this; the default filters what <see cref="SearchAsync(string, CancellationToken, TimeSpan?)"/> returns.
+	/// overrides this; the default filters what <see cref="SearchAsync(string, TimeSpan?, CancellationToken)"/> returns.
 	/// </summary>
 	async Task<IReadOnlyList<Location>> SearchAsync(string query, PlaceKinds kinds, TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default)
