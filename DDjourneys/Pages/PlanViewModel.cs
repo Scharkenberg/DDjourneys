@@ -852,11 +852,10 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 		if (!TryBuildQuery(out JourneyQuery query)) return;
 
-		_store.AddRecent(query.To);
-		_store.AddRecent(query.From);
-		_store.AddRecentRoute(new RoutePair(query.From, query.To, query.Stopovers));
-
 		await OpenResults(query);
+
+		// Behind the navigation: the planner's lists follow at once on this thread, and the results waited for them.
+		_store.AddRecentRoute(new RoutePair(query.From, query.To, query.Stopovers));
 	}
 
 	private bool TryBuildQuery(out JourneyQuery query)
@@ -932,17 +931,18 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 		IEnumerable<RoutePair> shown = ShowAllRoutes ? all : all.Take(CollapsedRoutes);
 
-		RouteLines.Clear();
-
-		foreach (SavedRoute saved in _store.SavedRoutes)
-		{
-			RouteLines.Add(new RouteLine(new(saved.From, saved.To, saved.Stopovers), saved) { Owner = this });
-		}
-
-		foreach (RoutePair route in shown)
-		{
-			RouteLines.Add(new RouteLine(route, null) { Owner = this });
-		}
+		// In place, like the chips: a new search builds one row, not the whole card. The store hands out the same
+		// objects while nothing about them changed.
+		CollectionSync.Merge(
+			RouteLines,
+			(List<RouteLine>)
+			[
+				.. _store.SavedRoutes.Select(saved =>
+					new RouteLine(new(saved.From, saved.To, saved.Stopovers), saved) { Owner = this }),
+				.. shown.Select(route => new RouteLine(route, null) { Owner = this })
+			],
+			static (line, next) => ReferenceEquals(line.Saved, next.Saved)
+				&& (next.Saved is not null || ReferenceEquals(line.Route, next.Route)));
 
 		CanExpandRoutes = all.Count > CollapsedRoutes;
 
@@ -976,18 +976,17 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			{
 				RefreshRoutes();
 
-				PlaceChips.Clear();
+				IReadOnlyList<Location> favourites = _store.Favourites;
 
-				foreach (Location favourite in _store.Favourites)
-				{
-					PlaceChips.Add(new PlaceChip(favourite, true));
-				}
-
-				foreach (Location recent in _store.Recents.Where(
-					recent => !_store.Favourites.Any(favourite => SamePlace(favourite, recent))))
-				{
-					PlaceChips.Add(new PlaceChip(recent, false));
-				}
+				CollectionSync.Merge(
+					PlaceChips,
+					(List<PlaceChip>)
+					[
+						.. favourites.Select(place => new PlaceChip(place, true)),
+						.. _store.Recents.Where(recent => !favourites.Any(favourite => SamePlace(favourite, recent)))
+							.Select(place => new PlaceChip(place, false))
+					],
+					static (chip, next) => chip.IsFavourite == next.IsFavourite && ReferenceEquals(chip.Place, next.Place));
 
 				Notify(nameof(HasFavourites), nameof(HasSavedRoutes), nameof(HasHome), nameof(HomeName),
 					nameof(HasRecents), nameof(IsPlacesEmpty), nameof(FromStar), nameof(ToStar));

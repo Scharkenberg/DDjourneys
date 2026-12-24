@@ -179,8 +179,8 @@ public sealed class PlaceStore
 	}
 
 	/// <summary>
-	/// Remembers a searched connection. Searching the same connection again moves it back to the
-	/// top instead of adding a second entry.
+	/// Remembers a searched connection and its two ends, as one change. Searching the same connection again moves it
+	/// back to the top instead of adding a second entry.
 	/// </summary>
 	public void AddRecentRoute(RoutePair searched)
 	{
@@ -198,6 +198,10 @@ public sealed class PlaceStore
 			}
 
 			SaveRoutes();
+
+			PutFirst(searched.To);
+			PutFirst(searched.From);
+			Save(RecentsKey, _recents);
 		}
 
 		RaiseChanged();
@@ -294,21 +298,25 @@ public sealed class PlaceStore
 	{
 		lock (_gate)
 		{
-			string key = KeyOf(place);
-
-			_recents.RemoveAll(p => KeyOf(p) == key);
-
-			_recents.Insert(0, place);
-
-			if (_recents.Count > MaxRecents)
-			{
-				_recents.RemoveRange(MaxRecents, _recents.Count - MaxRecents);
-			}
-
+			PutFirst(place);
 			Save(RecentsKey, _recents);
 		}
 
 		RaiseChanged();
+	}
+
+	private void PutFirst(Location place)
+	{
+		string key = KeyOf(place);
+
+		_recents.RemoveAll(p => KeyOf(p) == key);
+
+		_recents.Insert(0, place);
+
+		if (_recents.Count > MaxRecents)
+		{
+			_recents.RemoveRange(MaxRecents, _recents.Count - MaxRecents);
+		}
 	}
 
 	public void ClearRecents()
