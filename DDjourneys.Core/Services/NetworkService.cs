@@ -22,11 +22,22 @@ public sealed class NetworkService
 	private INetworkInfoProvider? Provider =>
 		_registry is null ? _providers.FirstOrDefault() : _providers.FirstOrDefault(_registry.IsSelected);
 
-	public Task<DisruptionReport> GetDisruptionsAsync(bool exactShortTerm = false,
-		CancellationToken cancellationToken = default) =>
-		Provider is { } provider
-			? provider.GetDisruptionsAsync(exactShortTerm, cancellationToken)
-			: Task.FromResult(DisruptionReport.Empty);
+	// The route changes are one answer of about 90 KB (never compressed) that the disruptions page, every line-course map
+	// and the watched-line checks all ask for: two minutes old is fresh enough for each of them; a person's pull asks anew.
+	private readonly TtlCache<DisruptionReport> _disruptions = new(TimeSpan.FromMinutes(2));
+
+	public async Task<DisruptionReport> GetDisruptionsAsync(bool exactShortTerm = false,
+		CancellationToken cancellationToken = default)
+	{
+		if (Provider is not { } provider) return DisruptionReport.Empty;
+
+		return await _disruptions.GetOrFetchAsync($"{provider.GetType().FullName}|{exactShortTerm}",
+			() => provider.GetDisruptionsAsync(exactShortTerm, cancellationToken), report => report.Changes.Count > 0)
+			.ConfigureAwait(false);
+	}
+
+	/// <summary>The next ask for the route changes goes to the provider (a person pulled to refresh).</summary>
+	public void ForgetDisruptions() => _disruptions.Clear();
 
 	public Task<IReadOnlyList<DisruptionLine>> GetDisruptedLinesAsync(
 		CancellationToken cancellationToken = default) =>

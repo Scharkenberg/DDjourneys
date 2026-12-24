@@ -167,7 +167,12 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 		Subscribe(() => providers.SelectionChanged += OnProviderChanged,
 			() => providers.SelectionChanged -= OnProviderChanged);
 
-		RefreshCommand = new AsyncCommand(LoadAsync);
+		RefreshCommand = new AsyncCommand(() =>
+		{
+			_network.ForgetDisruptions();
+
+			return LoadAsync();
+		});
 
 		ShowAllCommand =
 			new Command(
