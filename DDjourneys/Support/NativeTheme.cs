@@ -92,6 +92,10 @@ public static class NativeTheme
 			case Switch toggle:
 				toggle.OnColor = C("Accent");
 				toggle.ThumbColor = toggle.IsToggled ? C("OnAccent") : C("InkMuted");
+
+				// Without a colour of its own the track that is off keeps Material's tint of the moment it was built.
+				if (OperatingSystem.IsAndroid()) toggle.OffColor = C("Raised");
+
 				break;
 
 			case Slider slider:
