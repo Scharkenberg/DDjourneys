@@ -329,7 +329,9 @@ public sealed class ApiClient : IDisposable
 				| System.Net.DecompressionMethods.Deflate
 				| System.Net.DecompressionMethods.Brotli,
 			PooledConnectionLifetime = TimeSpan.FromMinutes(5),
-			PooledConnectionIdleTimeout = TimeSpan.FromMinutes(1)
+			// The VVO WebAPI drops a connection after 60 s idle (measured): closing it first means a request never
+			// meets a connection the server is just tearing down.
+			PooledConnectionIdleTimeout = TimeSpan.FromSeconds(45)
 		};
 
 	private static HttpClient CreateHttpClient()

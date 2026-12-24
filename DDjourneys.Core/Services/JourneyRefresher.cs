@@ -67,7 +67,7 @@ public sealed class JourneyRefresher(DepartureService departures)
 		// departure counts, so it is asked where the ride starts; under way it no longer knows it there, but where it ends.
 		bool underWay = (leg.EffectiveDeparture ?? departs) <= now;
 
-		RunDetail run = await departures.GetRunDetailAsync(
+		IReadOnlyList<RunStop> run = await departures.GetRunAsync(
 			new Departure
 			{
 				Id = course,
@@ -80,7 +80,7 @@ public sealed class JourneyRefresher(DepartureService departures)
 			timeoutSeconds, cancellationToken).ConfigureAwait(false);
 
 		// In its last minute a ride is not listed any more: what is known about it stands.
-		return Apply(leg, run.Stops) ?? (end <= now + TimeSpan.FromMinutes(1) ? leg : null);
+		return Apply(leg, run) ?? (end <= now + TimeSpan.FromMinutes(1) ? leg : null);
 	}
 
 	/// <summary>

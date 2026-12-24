@@ -122,7 +122,10 @@ public static class MauiProgram
 		builder.Services.AddSingleton<IJourneyProvider>(
 			services => services.GetRequiredService<VvoJourneyProvider>());
 
-		builder.Services.AddSingleton<VvoNetworkProvider>();
+		builder.Services.AddSingleton(services => new VvoNetworkProvider(services.GetRequiredService<VvoApiClient>())
+			{
+				ZoneFile = Path.Combine(FileSystem.CacheDirectory, "tariff-zones.json")
+			});
 		builder.Services.AddSingleton<IDepartureProvider>(
 			services => services.GetRequiredService<VvoNetworkProvider>());
 		builder.Services.AddSingleton<INetworkInfoProvider>(

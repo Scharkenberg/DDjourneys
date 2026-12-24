@@ -109,7 +109,7 @@ public sealed class VvoApiClient(ApiClient apiClient)
 	/// date as the server itself writes it (escaped slashes), as ISO 8601, and as plain "/Date()/".
 	/// </summary>
 	public IReadOnlyList<VvoRunAttempt> BuildRunAttempts(string tripId, string stopId, bool isArrival,
-		DateTimeOffset time)
+		DateTimeOffset time, bool mapData = true)
 	{
 		long ms = time.ToUnixTimeMilliseconds();
 
@@ -117,12 +117,12 @@ public sealed class VvoApiClient(ApiClient apiClient)
 			"{\"tripid\":" + JsonSerializer.Serialize(tripId, VvoJsonContext.Default.String)
 			+ ",\"time\":" + timeJson
 			+ ",\"stopid\":" + JsonSerializer.Serialize(stopId, VvoJsonContext.Default.String)
-			+ ",\"isarrival\":" + (isArrival ? "true" : "false") + ",\"mapdata\":true,\"format\":\"json\"}";
+			+ ",\"isarrival\":" + (isArrival ? "true" : "false") + ",\"mapdata\":" + Flag(mapData) + ",\"format\":\"json\"}";
 
 		string get =
 			$"{BaseUrl}/dm/trip?format=json" + $"&time={Uri.EscapeDataString($"/Date({ms}-0000)/")}"
 			+ $"&tripId={Uri.EscapeDataString(tripId)}" + $"&stopId={Uri.EscapeDataString(stopId)}"
-			+ $"&isarrival={(isArrival ? "true" : "false")}" + "&mapdata=true";
+			+ $"&isarrival={(isArrival ? "true" : "false")}" + $"&mapdata={Flag(mapData)}";
 
 		string post = $"{BaseUrl}/dm/trip";
 
@@ -241,11 +241,22 @@ public sealed class VvoApiClient(ApiClient apiClient)
 			VvoJsonContext.Default.VvoMapPinsRequest, VvoJsonContext.Default.VvoMapPinsResponse, timeout,
 			cancellationToken);
 
-	/// <summary>The polygons of the tariff zones.</summary>
-	public Task<VvoMapPolygonsResponse?> GetTariffPolygonsAsync(TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default) => PostAsync("map/polygons",
-			new VvoMapPolygonsRequest(), VvoJsonContext.Default.VvoMapPolygonsRequest,
-			VvoJsonContext.Default.VvoMapPolygonsResponse, timeout, cancellationToken);
+	/// <summary>The tariff zone polygons as the service wrote them (about 430 KB, never compressed): kept on disk.</summary>
+	public async Task<string> GetTariffPolygonsJsonAsync(TimeSpan? timeout = null,
+		CancellationToken cancellationToken = default)
+	{
+		string json = await _apiClient.PostJsonAsync($"{BaseUrl}/map/polygons",
+			JsonSerializer.Serialize(new VvoMapPolygonsRequest(), VvoJsonContext.Default.VvoMapPolygonsRequest),
+			timeout, cancellationToken).ConfigureAwait(false);
+
+		EnsureProviderSuccess(ParseTariffPolygons(json)?.Status);
+
+		return json;
+	}
+
+	/// <summary>Reads a stored or fresh polygon answer; null when it is not one.</summary>
+	public static VvoMapPolygonsResponse? ParseTariffPolygons(string json) =>
+		JsonSerializer.Deserialize(json, VvoJsonContext.Default.VvoMapPolygonsResponse);
 
 	/// <summary>One way of asking for the PDF: a label for the log and the address.</summary>
 	public sealed record VvoPdfAttempt(string Label, Uri Uri);

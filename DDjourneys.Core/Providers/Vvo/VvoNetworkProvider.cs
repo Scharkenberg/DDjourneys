@@ -21,6 +21,9 @@ public sealed class VvoNetworkProvider :
 {
 	private static readonly TimeSpan MaxZoneAge = TimeSpan.FromHours(24);
 
+	/// <summary>How long the copy on disk serves without asking the service.</summary>
+	private static readonly TimeSpan MaxKeptZoneAge = TimeSpan.FromDays(7);
+
 	private readonly VvoApiClient _apiClient;
 	private readonly SemaphoreSlim _zoneGate = new(1, 1);
 	private IReadOnlyList<ZonePolygon>? _zones;
@@ -30,6 +33,9 @@ public sealed class VvoNetworkProvider :
 	{
 		_apiClient = apiClient;
 	}
+
+	/// <summary>Where the tariff zone answer is kept between starts (null: memory only).</summary>
+	public string? ZoneFile { get; init; }
 
 	/// <inheritdoc />
 	public ProviderInfo Info => VvoProviderInfo.Value;
@@ -129,15 +135,21 @@ public sealed class VvoNetworkProvider :
 
 	/// <inheritdoc />
 	public async Task<IReadOnlyList<RunStop>> GetRunAsync(Departure departure, int timeoutSeconds = 15,
-		CancellationToken cancellationToken = default) =>
-		(await GetRunDetailAsync(departure, timeoutSeconds, cancellationToken).ConfigureAwait(false)).Stops;
+		CancellationToken cancellationToken = default)
+	{
+		// Without the course's geometry (about 40 % of the answer): nobody draws it from here.
+		VvoRunResponse? response =
+			await GetRunResponseAsync(departure, timeoutSeconds, mapData: false, cancellationToken).ConfigureAwait(false);
+
+		return response is null ? [] : VvoNetworkMapper.MapRun(response);
+	}
 
 	/// <inheritdoc />
 	public async Task<RunDetail> GetRunDetailAsync(Departure departure, int timeoutSeconds = 15,
 		CancellationToken cancellationToken = default)
 	{
 		VvoRunResponse? response =
-			await GetRunResponseAsync(departure, timeoutSeconds, cancellationToken).ConfigureAwait(false);
+			await GetRunResponseAsync(departure, timeoutSeconds, mapData: true, cancellationToken).ConfigureAwait(false);
 
 		return response is null ? new RunDetail([]) : new RunDetail(VvoNetworkMapper.MapRun(response))
 			{
@@ -146,7 +158,7 @@ public sealed class VvoNetworkProvider :
 	}
 
 	/// <summary>The run answer behind a departure, whichever of the request forms the service takes.</summary>
-	private async Task<VvoRunResponse?> GetRunResponseAsync(Departure departure, int timeoutSeconds,
+	private async Task<VvoRunResponse?> GetRunResponseAsync(Departure departure, int timeoutSeconds, bool mapData,
 		CancellationToken cancellationToken)
 	{
 		if (string.IsNullOrWhiteSpace(departure.StopId)) return null;
@@ -183,7 +195,7 @@ public sealed class VvoNetworkProvider :
 		}
 
 		VvoRunResponse? response = await _apiClient.GetDepartureRunAsync(
-			_apiClient.BuildRunAttempts(departure.Id, departure.StopId, departure.IsArrival, token), Matches,
+			_apiClient.BuildRunAttempts(departure.Id, departure.StopId, departure.IsArrival, token, mapData), Matches,
 			Timeout(timeoutSeconds), cancellationToken).ConfigureAwait(false);
 
 		return response;
@@ -424,16 +436,45 @@ public sealed class VvoNetworkProvider :
 		{
 			if (_zones is { } again && DateTimeOffset.UtcNow < _zonesExpire) return again;
 
-			VvoMapPolygonsResponse? response =
-				await _apiClient.GetTariffPolygonsAsync(cancellationToken: cancellationToken)
+			// The answer is about 430 KB and the service never compresses it: asked on every first stop of a start it
+			// cost seconds on a slow connection, beside the board. The zones change about once a year, so a copy on disk
+			// serves for a week, and an older copy still serves whenever the service cannot be reached.
+			(IReadOnlyList<ZonePolygon> Zones, DateTimeOffset Written)? kept =
+				await Task.Run(ReadKeptZones, cancellationToken).ConfigureAwait(false);
+
+			if (kept is { } fresh && DateTimeOffset.UtcNow - fresh.Written < MaxKeptZoneAge)
+			{
+				_zones = fresh.Zones;
+				_zonesExpire = fresh.Written + MaxKeptZoneAge;
+
+				return fresh.Zones;
+			}
+
+			string json;
+
+			try
+			{
+				json = await _apiClient.GetTariffPolygonsJsonAsync(cancellationToken: cancellationToken)
 					.ConfigureAwait(false);
+			}
+			catch (Exception ex) when (kept is { } stale && ex is not OperationCanceledException)
+			{
+				DiagnosticLog.Write($"[Zones] the service failed ({ex.GetType().Name}); the copy of {stale.Written:d} stands");
+
+				_zones = stale.Zones;
+				_zonesExpire = DateTimeOffset.UtcNow + TimeSpan.FromMinutes(10);
+
+				return stale.Zones;
+			}
+
+			VvoMapPolygonsResponse? response = VvoApiClient.ParseTariffPolygons(json);
 
 			IReadOnlyList<ZonePolygon> zones =
 				[.. (response?.Polygons ?? []).Select(ZonePolygon.Parse).OfType<ZonePolygon>()];
 
 			// An answer without zones is a bad answer, not a network without zones: it is not kept, so the next
 			// ask tries again (the rule of every cache here - empty answers and failures are never cached).
-			if (zones.Count == 0) return zones;
+			if (zones.Count == 0) return kept?.Zones ?? zones;
 
 			DateTimeOffset now = DateTimeOffset.UtcNow;
 			DateTimeOffset expires = response?.ExpirationTime ?? now + MaxZoneAge;
@@ -441,11 +482,50 @@ public sealed class VvoNetworkProvider :
 			_zones = zones;
 			_zonesExpire = expires > now + MaxZoneAge || expires <= now ? now + MaxZoneAge : expires;
 
+			KeepZones(json);
+
 			return zones;
 		}
 		finally
 		{
 			_zoneGate.Release();
+		}
+	}
+
+	private (IReadOnlyList<ZonePolygon> Zones, DateTimeOffset Written)? ReadKeptZones()
+	{
+		if (ZoneFile is not { } file || !File.Exists(file)) return null;
+
+		try
+		{
+			DateTimeOffset written = File.GetLastWriteTimeUtc(file);
+			IReadOnlyList<ZonePolygon> zones =
+				[.. (VvoApiClient.ParseTariffPolygons(File.ReadAllText(file))?.Polygons ?? [])
+					.Select(ZonePolygon.Parse).OfType<ZonePolygon>()];
+
+			return zones.Count > 0 ? (zones, written) : null;
+		}
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+		{
+			DiagnosticLog.Write($"[Zones] the kept copy is unreadable: {ex.Message}");
+
+			return null;
+		}
+	}
+
+	private void KeepZones(string json)
+	{
+		if (ZoneFile is not { } file) return;
+
+		try
+		{
+			Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+			File.WriteAllText(file + ".part", json);
+			File.Move(file + ".part", file, overwrite: true);
+		}
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+		{
+			DiagnosticLog.Write($"[Zones] could not keep the copy: {ex.Message}");
 		}
 	}
 
