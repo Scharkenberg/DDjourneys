@@ -63,6 +63,7 @@
 						ColumnDefinitions="*,36,36,36">
 
 						<VerticalStackLayout
+							Padding="0,4"
 							support:Motion.Feedback="True"
 							Spacing="0"
 							VerticalOptions="Center">
@@ -174,6 +175,7 @@
 						ColumnDefinitions="*,36,36,36">
 
 						<VerticalStackLayout
+							Padding="0,4"
 							support:Motion.Feedback="True"
 							Spacing="0"
 							VerticalOptions="Center">

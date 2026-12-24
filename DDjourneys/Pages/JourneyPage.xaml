@@ -20,7 +20,7 @@
 
 				<VerticalStackLayout
 					Grid.Column="0"
-					Padding="0,4,0,0"
+					Padding="0,4,0,8"
 					Spacing="1">
 
 					<Label FontFamily="{DynamicResource FontSemibold}" Text="{Binding Time}" />

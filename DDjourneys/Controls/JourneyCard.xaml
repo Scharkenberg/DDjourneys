@@ -10,11 +10,13 @@
 		<DataTemplate x:Key="SimpleBlock" x:DataType="support:JourneyCardModel">
 			<VerticalStackLayout Spacing="{DynamicResource SpaceM}">
 
-				<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceM}">
+				<!--  The time takes what it needs and never breaks; the facts beside it wrap in the rest  -->
+				<Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceM}">
 					<VerticalStackLayout Spacing="0" VerticalOptions="Center">
 						<Label
 							FontFamily="{DynamicResource FontSemibold}"
 							FontSize="{DynamicResource FontHeadline}"
+							LineBreakMode="NoWrap"
 							Text="{Binding DepartureTime}" />
 						<Label
 							IsVisible="{Binding HasDepartureDelay}"

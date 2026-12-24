@@ -46,6 +46,10 @@ public sealed partial class StopNameView : ContentView
 
 	private readonly VerticalStackLayout _lines;
 
+	// Single line: the NAME alone scrolls; the city stays under it in the view's own width (inside the scroller an
+	// end-aligned city stood at the far end of a long name, out of sight).
+	private ScrollView? _scroller;
+
 	private bool _tapForwarded;
 
 	/// <summary>
@@ -80,27 +84,30 @@ public sealed partial class StopNameView : ContentView
 	/// <summary>Set from XAML before the control is on screen, so the lines move into the scroller before any native view exists.</summary>
 	private void ApplyLayout()
 	{
-		Content = null;
-
 		if (SingleLine)
 		{
 			_name.LineBreakMode = LineBreakMode.NoWrap;
-			_place.LineBreakMode = LineBreakMode.NoWrap;
+			_place.LineBreakMode = LineBreakMode.TailTruncation;
 
-			Content =
-				new ScrollView
+			if (_scroller is null)
+			{
+				_lines.Remove(_name);
+				_scroller = new ScrollView
 				{
 					Orientation = ScrollOrientation.Horizontal,
 					HorizontalScrollBarVisibility = ScrollBarVisibility.Never,
-					Content = _lines
+					Content = _name
 				};
+				_lines.Insert(0, _scroller);
+				AlignScroller();
+			}
 
 			if (!_tapForwarded)
 			{
 				_tapForwarded = true;
 				var tap = new TapGestureRecognizer();
 				tap.Tapped += (_, _) => { Perf.Tap(nameof(StopNameView)); Tapped?.Invoke(this, EventArgs.Empty); };
-				_lines.GestureRecognizers.Add(tap);
+				_name.GestureRecognizers.Add(tap);
 			}
 		}
 		else
@@ -108,14 +115,19 @@ public sealed partial class StopNameView : ContentView
 			_name.LineBreakMode = LineBreakMode.WordWrap;
 			_place.LineBreakMode = LineBreakMode.TailTruncation;
 
-			if (_lines.Parent is ScrollView scroller)
+			if (_scroller is { } scroller)
 			{
+				_scroller = null;
 				scroller.Content = null;
+				_lines.Remove(scroller);
+				_lines.Insert(0, _name);
 			}
-
-			Content = _lines;
 		}
 	}
+
+	// A short name stands at the side its text is aligned to; a long one fills the width and scrolls.
+	private void AlignScroller() =>
+		_scroller?.HorizontalOptions = Alignment == TextAlignment.End ? LayoutOptions.End : LayoutOptions.Start;
 
 	/// <summary>
 	/// The city line keeps its height when there is no city (a planner row must not grow when a place is picked and
@@ -181,6 +193,7 @@ public sealed partial class StopNameView : ContentView
 
 		_name.HorizontalTextAlignment = Alignment;
 		_place.HorizontalTextAlignment = Alignment;
+		AlignScroller();
 
 		if (Compact)
 		{
