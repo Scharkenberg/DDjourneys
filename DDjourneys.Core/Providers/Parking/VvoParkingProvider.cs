@@ -22,7 +22,7 @@ public sealed partial class VvoParkingProvider(ApiClient apiClient) : IParkingPr
 		CancellationToken cancellationToken = default)
 	{
 		string json =
-			await apiClient.GetAsync(InterfaceSchemas.VvoPurUrl, timeout, cancellationToken)
+			await apiClient.GetRevalidatedAsync(InterfaceSchemas.VvoPurUrl, timeout, cancellationToken)
 				.ConfigureAwait(false);
 
 		VvoParkingSite[]? sites =

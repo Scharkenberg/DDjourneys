@@ -130,6 +130,65 @@ public sealed class ApiClient : IDisposable
 		}
 	}
 
+	// Answers of files the server marks with a validator (ETag, Last-Modified), by address: asked again, they cost 0 bytes
+	// while unchanged (304). Only for whole files fetched by GetRevalidatedAsync.
+	private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (string? ETag, DateTimeOffset? Modified, string Body)> _validated = new(StringComparer.Ordinal);
+
+	/// <summary>
+	/// A GET of a whole file that the server can confirm as unchanged: the second ask sends the validators of the first
+	/// answer and takes the kept body on 304 (the VVO P+R file: 195 KB, never compressed). No retries.
+	/// </summary>
+	public async Task<string> GetRevalidatedAsync(string requestUri, TimeSpan? timeout = null,
+		CancellationToken cancellationToken = default)
+	{
+		try
+		{
+			using var timeoutCts = new CancellationTokenSource(timeout ?? DefaultTimeout);
+			using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token);
+			using var request = new HttpRequestMessage(HttpMethod.Get, requestUri);
+
+			bool known = _validated.TryGetValue(requestUri, out (string? ETag, DateTimeOffset? Modified, string Body) kept);
+
+			if (known && kept.ETag is { } etag) request.Headers.TryAddWithoutValidation("If-None-Match", etag);
+			if (known && kept.Modified is { } modified) request.Headers.IfModifiedSince = modified;
+
+			long started = Stopwatch.GetTimestamp();
+
+			using HttpResponseMessage response =
+				await _httpClient.SendAsync(request, linkedCts.Token).ConfigureAwait(false);
+
+			if (known && response.StatusCode == System.Net.HttpStatusCode.NotModified)
+			{
+				DiagnosticLog.Write($"[HTTP] GET {requestUri} -> 304 unchanged in {Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms");
+
+				return kept.Body;
+			}
+
+			string content = await response.Content.ReadAsStringAsync(linkedCts.Token).ConfigureAwait(false);
+
+			LogExchange("GET", requestUri, null, response, content, started, 1);
+			EnsureSuccess(response, content);
+
+			string? tag = response.Headers.ETag?.ToString();
+			DateTimeOffset? lastModified = response.Content.Headers.LastModified;
+
+			if (tag is not null || lastModified is not null)
+			{
+				_validated[requestUri] = (tag, lastModified, content);
+			}
+
+			return content;
+		}
+		catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+		{
+			throw new ApiException(string.Empty, null, true, null, ex);
+		}
+		catch (Exception ex) when (ex is HttpRequestException or IOException)
+		{
+			throw new ApiException(string.Empty, null, true, null, ex);
+		}
+	}
+
 	/// <summary>
 	/// Sends a JSON POST once. A dropped response does not prove the server did not process
 	/// the request, so replaying it could create duplicate work at the provider.
