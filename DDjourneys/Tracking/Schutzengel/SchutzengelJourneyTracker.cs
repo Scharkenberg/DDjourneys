@@ -478,14 +478,26 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	/// <summary>Called when the app comes to the foreground: refreshes and resumes monitoring.</summary>
 	public async Task ResumeAsync(CancellationToken cancellationToken = default)
 	{
+		bool stoppedBySystem;
+
 		lock (_runtimeGate)
 		{
+			stoppedBySystem = _serviceStoppedBySystem;
 			_serviceStoppedBySystem = false;
 		}
 
 		try
 		{
-			await RefreshAsync(cancellationToken).ConfigureAwait(false);
+			// Every return to the app resumes (switching apps back and forth too): within a minute of a full sync the
+			// clock and the plan list are known, the trips are enough - the forced pass asked all of it again each time.
+			if (stoppedBySystem || DateTimeOffset.UtcNow - _planListSyncedAt >= TimeSpan.FromMinutes(1))
+			{
+				await RefreshAsync(cancellationToken).ConfigureAwait(false);
+			}
+			else
+			{
+				await PollAsync(cancellationToken).ConfigureAwait(false);
+			}
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
