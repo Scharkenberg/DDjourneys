@@ -503,7 +503,7 @@ public sealed class GermanUiStrings : IUiStrings
 		PureBlackDescription = "Spart Strom auf OLED-Displays",
 		ColorsHeader = "Farben",
 		ColorSystem = "Systemakzentfarbe",
-		ColorSystemDescription = "\u00dcbernimmt die Akzentfarbe Deines Ger\u00e4ts",
+		ColorSystemDescription = "\u00dcbernimmt die Akzentfarbe deines Ger\u00e4ts",
 		ColorSystemSolarized = "Systemakzentfarbe, Solarized",
 		ColorSystemSolarizedDescription = "Systemakzent auf warmen Solarized-Fl\u00e4chen",
 		DensityHeader = "Dichte",

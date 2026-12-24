@@ -1,8 +1,9 @@
-<ContentPage
+<support:FramedPage
 	x:Class="DDjourneys.Pages.DisruptionPage"
 	xmlns:controls="clr-namespace:DDjourneys.Controls"
 	xmlns:local="clr-namespace:DDjourneys.Pages"
 	xmlns:localization="clr-namespace:DDjourneys.Localization"
+	xmlns:support="clr-namespace:DDjourneys.Support"
 	Title="{localization:Tr Disruptions.Details}"
 	x:DataType="local:DisruptionRow">
 
@@ -69,4 +70,4 @@
 			VerticalOptions="Start"
 			Margin="0,16,0,0" />
 	</Grid>
-</ContentPage>
+</support:FramedPage>

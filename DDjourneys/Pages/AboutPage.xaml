@@ -1,7 +1,8 @@
-<ContentPage
+<support:FramedPage
 	x:Class="DDjourneys.Pages.AboutPage"
 	xmlns:controls="clr-namespace:DDjourneys.Controls"
 	xmlns:localization="clr-namespace:DDjourneys.Localization"
+	xmlns:support="clr-namespace:DDjourneys.Support"
 	Title="{localization:Tr Settings.About}">
 
 	<ScrollView>
@@ -16,4 +17,4 @@
 
 		</VerticalStackLayout>
 	</ScrollView>
-</ContentPage>
+</support:FramedPage>

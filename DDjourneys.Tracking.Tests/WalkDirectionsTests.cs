@@ -125,6 +125,16 @@ public sealed class WalkDirectionsTests
 	public void The_start_is_seen_in_the_direction_of_travel(int heading, double travel, WalkStart start) =>
 		Assert.Equal(start, new WalkPath([], null, heading).StartFrom(travel));
 
+	[Theory]
+	[InlineData("Pennricher Straße", "Pennricher Straße", true)]
+	[InlineData("S-Bahnhof Freiberger Straße", "Freiberger Straße", true)]
+	[InlineData("Pennricher Straße", "Dresden Pennricher Straße", true)]
+	[InlineData("Rudolf-Renner-Straße", "Pennricher Straße", false)]
+	[InlineData("", "Pennricher Straße", false)]
+	[InlineData("Pennricher Straße", null, false)]
+	public void A_way_named_like_the_stop_is_recognised(string way, string? stop, bool named) =>
+		Assert.Equal(named, new WalkStep(WalkTurn.Straight, way, 85).IsNamedLike(stop));
+
 	/// <summary>A point or a few metres are no direction.</summary>
 	[Fact]
 	public void A_way_too_short_has_no_heading()

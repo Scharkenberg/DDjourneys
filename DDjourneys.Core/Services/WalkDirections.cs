@@ -42,7 +42,16 @@ public enum WalkStart
 }
 
 /// <summary>One step of a walk: turn, then follow the way (its name, empty when the map has none) for so many metres.</summary>
-public sealed record WalkStep(WalkTurn Turn, string Name, int Meters, WalkWay Way = WalkWay.Street);
+public sealed record WalkStep(WalkTurn Turn, string Name, int Meters, WalkWay Way = WalkWay.Street)
+{
+	/// <summary>
+	/// The way is called like the stop: its platform, or the street the stop is named after. Someone who has just got off
+	/// would look for the street sign, so the name says nothing there.
+	/// </summary>
+	public bool IsNamedLike(string? stop) =>
+		Name.Length > 0 && !string.IsNullOrWhiteSpace(stop)
+		&& (stop.Contains(Name, StringComparison.OrdinalIgnoreCase) || Name.Contains(stop, StringComparison.OrdinalIgnoreCase));
+}
 
 /// <summary>
 /// A described walk: its steps (none when the server knows no way) and how long it takes, when it says so. The first

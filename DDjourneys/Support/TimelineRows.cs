@@ -56,7 +56,7 @@ public closed class WalkPathRow : TimelineRow
 	/// <summary>The way as it was found: its steps, and its length (and time) on the walk's chip.</summary>
 	public void Show(WalkPath path, IUiStrings strings)
 	{
-		Steps = (List<WalkStepRow>)[.. path.Steps.Select((step, i) => i == 0 ? WalkStepRow.First(path, Travel, strings) : WalkStepRow.Of(step, strings))];
+		Steps = (List<WalkStepRow>)[.. path.Steps.Select((step, i) => i == 0 ? WalkStepRow.First(path, Travel, From?.Name, strings) : WalkStepRow.Of(step, strings))];
 		StepsStatus = path.Steps.Count > 0 ? null : strings.Journey.DirectionsNone;
 
 		if (path.Steps.Count > 0)
@@ -291,16 +291,18 @@ public sealed partial class WalkRow : WalkPathRow
 }
 
 /// <summary>One step of a walk: its glyph (an arrow is the right arrow turned by <paramref name="Rotation"/>), the way and its length.</summary>
-public sealed record WalkStepRow(Controls.IconGlyph Glyph, double Rotation, string Text, string Length, string Description)
+public sealed record WalkStepRow(Controls.IconGlyph Glyph, double Rotation, string Text, string Description)
 {
 	/// <summary>
 	/// The first step. "Straight on" means nothing to someone who has just got off or left the house: it is told by the
-	/// vehicle's direction of travel, or by the compass where no vehicle brought one here.
+	/// vehicle's direction of travel, or by the compass where no vehicle brought one here. A way named like the stop
+	/// one got off at stays unnamed: it would send people to the street of that name.
 	/// </summary>
-	public static WalkStepRow First(WalkPath path, double? travel, IUiStrings strings)
+	public static WalkStepRow First(WalkPath path, double? travel, string? stop, IUiStrings strings)
 	{
 		JourneyStrings journey = strings.Journey;
-		string name = NameOf(path.Steps[0], journey);
+		WalkStep step = path.Steps[0];
+		string name = step.Way == WalkWay.Street && travel is not null && step.IsNamedLike(stop) ? string.Empty : NameOf(step, journey);
 
 		(Controls.IconGlyph glyph, double rotation, string where) = path.StartFrom(travel) switch
 		{
@@ -316,9 +318,9 @@ public sealed record WalkStepRow(Controls.IconGlyph Glyph, double Rotation, stri
 
 		if (text.Length == 0) text = journey.TurnStraight;
 
-		string length = LengthOf(path.Steps[0], strings);
+		string length = LengthOf(step, strings);
 
-		return new(glyph, rotation, char.ToUpper(text[0], System.Globalization.CultureInfo.CurrentCulture) + text[1..], length, $"{text}, {length}");
+		return new(glyph, rotation, $"{char.ToUpper(text[0], System.Globalization.CultureInfo.CurrentCulture)}{text[1..]} \u00b7 {length}", $"{text}, {length}");
 	}
 
 	public static WalkStepRow Of(WalkStep step, IUiStrings strings)
@@ -341,8 +343,8 @@ public sealed record WalkStepRow(Controls.IconGlyph Glyph, double Rotation, stri
 
 		// A way without a name is its turn, in words.
 		return name.Length == 0
-			? new(Controls.IconGlyph.ArrowRight, rotation, turn, length, $"{turn}, {length}")
-			: new(Controls.IconGlyph.ArrowRight, rotation, name, length, $"{turn}, {name}, {length}");
+			? new(Controls.IconGlyph.ArrowRight, rotation, $"{turn} \u00b7 {length}", $"{turn}, {length}")
+			: new(Controls.IconGlyph.ArrowRight, rotation, $"{name} \u00b7 {length}", $"{turn}, {name}, {length}");
 	}
 
 	private static string NameOf(WalkStep step, JourneyStrings journey) => step.Way switch

@@ -1,9 +1,6 @@
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Providers.Abstractions;
 using DDjourneys.Core.Theming;
-using System.Collections;
-using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
 using System.Runtime.CompilerServices;
 
 namespace DDjourneys.Support;
@@ -39,14 +36,8 @@ public static class Theme
 	// not shown, popups). The in-place update of Application.Resources notifies only what hangs under a window.
 	private static readonly List<WeakReference<VisualElement>> Tracked = [];
 
-	// Values every key had before: only an element that still shows one of them is stale. An element whose value comes
-	// from somewhere else (a binding, a local value: the colours of a line chip) is none of the repaint's business.
-	private static readonly Dictionary<string, HashSet<object>> Retired = [];
-
 	// Keys whose value changed in the latest Apply: all a sweep has to announce.
 	private static readonly HashSet<string> ChangedKeys = [];
-
-	private static readonly FieldInfo? RegistrationsField = FindRegistrations();
 
 	private static Application? _app;
 	private static AppSettings? _settings;
@@ -309,7 +300,6 @@ public static class Theme
 		Stamps.Add(root, new StampBox(_version));
 
 		Announce(root, Current.Keys);
-		Repaint(root, []);
 	}
 
 	/// <summary>
@@ -363,111 +353,18 @@ public static class Theme
 			}
 		}
 
-		HashSet<Element> visited = [];
-		int repaired = 0;
+		List<VisualElement> distinct = [.. roots.Distinct()];
 
-		foreach (VisualElement root in roots.Distinct())
+		foreach (VisualElement root in distinct)
 		{
 			Stamps.Remove(root);
 			Stamps.Add(root, new StampBox(_version));
 
 			Announce(root, keys);
-			repaired += Repaint(root, visited);
 		}
 
-		DiagnosticLog.Write($"[Theme] swept {visited.Count} elements in {roots.Count} roots, {repaired} stale registrations repaired");
+		DiagnosticLog.Write($"[Theme] {keys.Length} keys announced to {distinct.Count} roots");
 	}
-
-	/// <summary>
-	/// The safety net under the announcement: whatever the propagation missed (a registration that kept an old value
-	/// for any reason) is found by comparing each element's theme-bound properties with the palette in effect and is
-	/// registered again, which resolves the current value at once. Only elements that really differ are touched, so
-	/// nothing that is up to date changes its registration. Without the internal list (a future MAUI) it does nothing.
-	/// </summary>
-	private static int Repaint(Element element, HashSet<Element> visited)
-	{
-		if (!visited.Add(element)) return 0;
-
-		int repaired = 0;
-
-		try
-		{
-			if (RegistrationsField?.GetValue(element) is IDictionary map && map.Count > 0)
-			{
-				// A copy: registering again changes the dictionary. The generic dictionary yields key/value pairs
-				// through the non-generic interface's enumerator, so read it through IDictionaryEnumerator.
-				List<DictionaryEntry> entries = [];
-				IDictionaryEnumerator cursor = map.GetEnumerator();
-
-				while (cursor.MoveNext())
-				{
-					entries.Add(cursor.Entry);
-				}
-
-				foreach (DictionaryEntry entry in entries)
-				{
-					if (entry.Key is BindableProperty property
-						&& entry.Value is ITuple { Length: > 0 } pair
-						&& pair[0] is string key
-						&& Current.TryGetValue(key, out object? wanted)
-						&& element.GetValue(property) is { } shown
-						&& !IsCurrent(shown, wanted)
-						&& Retired.TryGetValue(key, out HashSet<object>? old)
-						&& Normalize(shown) is { } plain
-						&& old.Contains(plain))
-					{
-						element.SetDynamicResource(property, key);
-						repaired++;
-					}
-				}
-			}
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Theme] repaint skipped on {element.GetType().Name}: {ex.Message}");
-		}
-
-		if (element is IVisualTreeElement tree)
-		{
-			foreach (IVisualTreeElement child in tree.GetVisualChildren())
-			{
-				if (child is Element next)
-				{
-					repaired += Repaint(next, visited);
-				}
-			}
-		}
-
-		return repaired;
-	}
-
-	private static void Retire(string key, object? old)
-	{
-		if (Normalize(old) is not { } value) return;
-
-		if (!Retired.TryGetValue(key, out HashSet<object>? set))
-		{
-			Retired[key] = set = [];
-		}
-
-		if (set.Count > 48)
-		{
-			set.Clear();
-		}
-
-		set.Add(value);
-	}
-
-	private static object? Normalize(object? value) => value is SolidColorBrush brush ? brush.Color : value;
-
-	private static bool IsCurrent(object? now, object wanted) =>
-		Equals(now, wanted)
-		|| (now is SolidColorBrush solid && wanted is Color color && solid.Color == color)
-		|| (now is Color flat && wanted is SolidColorBrush brush && brush.Color == flat);
-
-	[DynamicDependency("_dynamicResources", typeof(Element))]
-	private static FieldInfo? FindRegistrations() =>
-		typeof(Element).GetField("_dynamicResources", BindingFlags.Instance | BindingFlags.NonPublic);
 
 	private static void AddPages(List<VisualElement> roots, IEnumerable<Page?> pages)
 	{
@@ -684,14 +581,12 @@ public static class Theme
 
 				changed = true;
 				ChangedKeys.Add(key);
-				Retire(key, old);
 				Current[key] = color;
 				resources[key] = color;
 
 				if (BrushKeys.Contains(key))
 				{
 					var brush = new SolidColorBrush(color);
-					Retire(key + "Brush", old is Color before ? new SolidColorBrush(before) : null);
 					Current[key + "Brush"] = brush;
 					ChangedKeys.Add(key + "Brush");
 					resources[key + "Brush"] = brush;
@@ -765,7 +660,6 @@ public static class Theme
 			return false;
 		}
 
-		Retire(key, old);
 		Current[key] = value;
 		ChangedKeys.Add(key);
 		resources[key] = value;
@@ -777,7 +671,6 @@ public static class Theme
 	{
 		if (Current.TryGetValue(key, out object? old) && old is string text && text == value) return false;
 
-		Retire(key, old);
 		Current[key] = value;
 		ChangedKeys.Add(key);
 		resources[key] = value;

@@ -4,7 +4,7 @@ using DDjourneys.Support;
 
 namespace DDjourneys.Pages;
 
-public partial class PlaceSearchPage : ContentPage
+public partial class PlaceSearchPage : FramedPage
 {
 	private readonly PlaceSearchViewModel _vm;
 
@@ -13,7 +13,7 @@ public partial class PlaceSearchPage : ContentPage
 	public PlaceSearchPage(PlaceSearchViewModel vm)
 	{
 		// The keyboard goes before the step back (it would stay up over the planner).
-		PageHeader.Attach(this).Back = () =>
+		Header.Back = () =>
 		{
 			HideKeyboard();
 			return Shell.Current.GoToAsync("..");

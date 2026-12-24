@@ -77,39 +77,4 @@ public sealed partial class PageHeader : Grid
 	public IList<IView> Actions => _actions.Children;
 
 	private static Task PopAsync() => Shell.Current is { } shell ? shell.GoToAsync("..") : Task.CompletedTask;
-
-	/// <summary>
-	/// Puts the header above whatever <paramref name="page"/> shows (call it in the constructor, before the content is
-	/// set): the content moves into the row under the header before it has native views. For pages that are neither a
-	/// <see cref="PanePage"/> nor a <see cref="PlainPage"/>, which build their header themselves.
-	/// </summary>
-	public static PageHeader Attach(ContentPage page)
-	{
-		var header = new PageHeader(page);
-		Grid root = Wrap(page, header);
-
-		page.PropertyChanged += (_, e) =>
-		{
-			if (e.PropertyName != ContentPage.ContentProperty.PropertyName || page.Content is not { } content
-				|| ReferenceEquals(content, root)) return;
-
-			Grid.SetRow(content, 1);
-			root.Add(content);
-			page.Content = root;
-		};
-		page.Appearing += (_, _) => header.CanGoBack = Shell.Current?.Navigation.NavigationStack.Count > 1;
-
-		return header;
-	}
-
-	/// <summary>The root of a page: the header in the first row, the content in the second.</summary>
-	internal static Grid Wrap(Page page, PageHeader header)
-	{
-		Shell.SetNavBarIsVisible(page, false);
-
-		var root = new Grid { RowSpacing = 0, RowDefinitions = [new(GridLength.Auto), new(GridLength.Star)] };
-		root.Add(header, 0, 0);
-
-		return root;
-	}
 }

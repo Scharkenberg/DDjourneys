@@ -10,7 +10,7 @@ namespace DDjourneys.Pages;
 /// of the app package (EmbeddedResource entries in the project file), so they are there without a network and always match
 /// the version of the app that shows them. The two files say the same; a test keeps their structure in step.
 /// </summary>
-public partial class AboutPage : ContentPage
+public partial class AboutPage : FramedPage
 {
 	/// <summary>Name of the English document inside the app package.</summary>
 	public const string ResourceName = "DDjourneys.README.md";
@@ -22,7 +22,6 @@ public partial class AboutPage : ContentPage
 
 	public AboutPage()
 	{
-		PageHeader.Attach(this);
 		InitializeComponent();
 		Document.LinkTapped += OnLinkTapped;
 		Motion.Prepare(this);

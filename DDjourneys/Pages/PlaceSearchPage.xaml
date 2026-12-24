@@ -1,4 +1,4 @@
-<ContentPage
+<support:FramedPage
 	xmlns:support="clr-namespace:DDjourneys.Support"
 	x:Class="DDjourneys.Pages.PlaceSearchPage"
 	xmlns:controls="clr-namespace:DDjourneys.Controls"
@@ -7,7 +7,7 @@
 	Title="{Binding PageTitle}"
 	x:DataType="local:PlaceSearchViewModel">
 
-	<ContentPage.Resources>
+	<support:FramedPage.Resources>
 		<DataTemplate x:Key="PlaceRow" x:DataType="local:PlaceRow">
 			<Grid RowDefinitions="Auto,Auto" RowSpacing="0" support:Motion.Feedback="True">
 				<VerticalStackLayout
@@ -30,7 +30,7 @@
 				</Grid.GestureRecognizers>
 			</Grid>
 		</DataTemplate>
-	</ContentPage.Resources>
+	</support:FramedPage.Resources>
 
 	<!--  Under the app's page header (every page has the same frame): the field lands where the planner's From card is  -->
 	<Grid
@@ -170,4 +170,4 @@
 		</ScrollView>
 	</Grid>
 
-</ContentPage>
+</support:FramedPage>

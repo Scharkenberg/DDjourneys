@@ -190,7 +190,7 @@
 
 				<VerticalStackLayout
 					Grid.Column="2"
-					Padding="0,2,0,12"
+					Padding="0,2,0,6"
 					Spacing="6">
 
 					<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
@@ -263,15 +263,17 @@
 						TextColor="{DynamicResource Accent}" />
 
 					<!--  The stops on the left; on the right what one can do with the ride: live position,
-					      an earlier or later one. Large text on a narrow phone puts the icons on a line of their own.  -->
+					      an earlier or later one, at the right edge also without stops. Large text on a narrow phone puts
+					      the icons on a line of their own.  -->
 					<FlexLayout
 						AlignContent="Start"
 						AlignItems="Start"
 						IsVisible="{Binding HasTools}"
-						JustifyContent="SpaceBetween"
+						JustifyContent="End"
 						Wrap="Wrap">
 
 						<HorizontalStackLayout
+							FlexLayout.Grow="1"
 							support:Dense.MinHeight="{StaticResource HitButton}"
 							support:Motion.Feedback="True"
 							IsVisible="{Binding HasIntermediates}"
@@ -389,7 +391,7 @@
 				<BindableLayout.ItemTemplate>
 					<DataTemplate x:DataType="support:WalkStepRow">
 						<Grid
-							ColumnDefinitions="Auto,*,Auto"
+							ColumnDefinitions="Auto,*"
 							ColumnSpacing="{DynamicResource SpaceS}"
 							SemanticProperties.Description="{Binding Description}">
 
@@ -408,11 +410,6 @@
 								StyleClass="Caption"
 								Text="{Binding Text}"
 								TextColor="{DynamicResource Ink}" />
-
-							<Label
-								Grid.Column="2"
-								StyleClass="Caption"
-								Text="{Binding Length}" />
 						</Grid>
 					</DataTemplate>
 				</BindableLayout.ItemTemplate>

@@ -8,13 +8,12 @@ namespace DDjourneys.Pages;
 /// One disruption or network notice in full. The text is HTML: it is shown by <see cref="Controls.NoticeView"/>;
 /// a tapped link is looked at first (what is it: PDF, picture, web page?) and then opened in the right place.
 /// </summary>
-public partial class DisruptionPage : ContentPage, IQueryAttributable
+public partial class DisruptionPage : FramedPage, IQueryAttributable
 {
 	private CancellationTokenSource? _link;
 
 	public DisruptionPage()
 	{
-		PageHeader.Attach(this);
 		InitializeComponent();
 		Motion.Prepare(this);
 

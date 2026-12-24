@@ -1,0 +1,44 @@
+using DDjourneys.Controls;
+
+namespace DDjourneys.Support;
+
+/// <summary>
+/// The one frame of every page: the app's own header (Shell's title bar is off) above the page's body, at the same height
+/// everywhere. XAML content goes to <see cref="Body"/>, not to <see cref="ContentPage.Content"/>: exchanging the content
+/// while MAUI is still announcing it left the body without a parent, so no later theme, text size or density reached it.
+/// </summary>
+[ContentProperty(nameof(Body))]
+public abstract class FramedPage : ContentPage
+{
+	private readonly Grid _root = new() { RowSpacing = 0, RowDefinitions = [new(GridLength.Auto), new(GridLength.Star)] };
+
+	protected FramedPage()
+	{
+		Shell.SetNavBarIsVisible(this, false);
+
+		Header = new PageHeader(this);
+		_root.Add(Header, 0, 0);
+		Content = _root;
+
+		Appearing += (_, _) => Header.CanGoBack = HasWayBack;
+	}
+
+	/// <summary>What the page shows under its header. Set once, by the XAML, before there are native views.</summary>
+	public View? Body
+	{
+		get;
+		set
+		{
+			field = value;
+			if (value is not null) Place(value);
+		}
+	}
+
+	protected PageHeader Header { get; }
+
+	/// <summary>Whether the header shows its back arrow.</summary>
+	protected virtual bool HasWayBack => Shell.Current?.Navigation.NavigationStack.Count > 1;
+
+	/// <summary>Puts a view into the row under the header.</summary>
+	protected virtual void Place(View body) => _root.Add(body, 0, 1);
+}

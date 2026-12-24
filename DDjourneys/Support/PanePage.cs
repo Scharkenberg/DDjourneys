@@ -16,19 +16,16 @@ namespace DDjourneys.Support;
 /// <see cref="Microsoft.Maui.Controls.Foldable.TwoPaneView"/>: the panes sit on either side of the fold, and a vertical fold
 /// always shows at least two panes.
 /// </summary>
-public partial class PanePage : ContentPage
+public abstract partial class PanePage : FramedPage
 {
 	private const uint MoveDuration = 300;
 
 	private readonly List<PaneSlot> _slots = [];
 	private readonly PaneFrame _frame;
-	private readonly PageHeader _header;
-	private readonly Grid _root;
 	private View? _own;
 	private List<(View View, double FromX, bool Fade)> _moving = [];
 	private int _capacity = 1;
 	private PanePage? _host;
-	private bool _framing;
 	private bool _wide;
 	private bool _appeared;
 	private bool _shownAsPane;
@@ -36,29 +33,25 @@ public partial class PanePage : ContentPage
 	private bool _gone;
 	private bool _evaluationQueued;
 
-	public PanePage()
+	protected PanePage()
 	{
 		PaneRoute = PaneRules.RouteOf(GetType());
 
-		// The frame is the page's content from the start; the page's own content goes into it when XAML sets it,
-		// so it never has to move later (moving a view that already has native views breaks its layout on Windows).
+		// The frame is under the header from the start; the page's own content goes into it when XAML sets it, so it
+		// never has to move later (moving a view that already has native views breaks its layout on Windows).
 		_frame = new PaneFrame();
 
 		// A fold appeared, moved or went: how many panes fit is decided again.
 		_frame.FoldChanged += (_, _) => QueueEvaluation();
 
-		// The app's own header sits above the frame on every page (no Shell title bar), always at the same height.
-		_header = new PageHeader(this) { Back = GoBackAsync };
-		_root = PageHeader.Wrap(this, _header);
-		_root.Add(_frame, 0, 1);
-
-		SetFrame();
+		base.Place(_frame);
+		Header.Back = GoBackAsync;
 
 		Theme.Track(this);
 	}
 
 	/// <summary>The page's own buttons in its header, right of the title.</summary>
-	public IList<IView> HeaderActions => _header.Actions;
+	public IList<IView> HeaderActions => Header.Actions;
 
 	/// <summary>The route the page stands for; pairs are decided by route.</summary>
 	public string? PaneRoute { get; internal set; }
@@ -118,42 +111,11 @@ public partial class PanePage : ContentPage
 
 	// ---------------------------------------------------------------- content
 
-	protected override void OnPropertyChanged(string? propertyName = null)
+	/// <summary>The page's own content is the first pane of the frame.</summary>
+	protected override void Place(View body)
 	{
-		base.OnPropertyChanged(propertyName);
-
-		if (propertyName == ContentProperty.PropertyName && !_framing && !ReferenceEquals(Content, _root))
-		{
-			SetFrame();
-		}
-	}
-
-	/// <summary>Whatever was set as content becomes the page's own content inside the frame.</summary>
-	private void SetFrame()
-	{
-		_framing = true;
-
-		try
-		{
-			View? content = Content;
-
-			if (_own is not null)
-			{
-				_frame.Strip.Remove(_own);
-			}
-
-			Content = _root;
-			_own = content;
-
-			if (content is not null)
-			{
-				_frame.Strip.Insert(0, content);
-			}
-		}
-		finally
-		{
-			_framing = false;
-		}
+		_own = body;
+		_frame.Strip.Insert(0, body);
 	}
 
 	// ---------------------------------------------------------------- lifecycle
@@ -165,7 +127,6 @@ public partial class PanePage : ContentPage
 		if (_host is null)
 		{
 			_appeared = true;
-			_header.CanGoBack = !IsStartPage || _slots.Count > 0;
 			SyncPanes();
 			QueueEvaluation();
 			Panes.NotifyBackChanged();
@@ -431,6 +392,8 @@ public partial class PanePage : ContentPage
 
 		if (content is not null)
 		{
+			// Its view model stays while it has no parent, else every binding would run empty and then again.
+			content.BindingContext = BindingContext;
 			_frame.Strip.Remove(content);
 		}
 
@@ -532,7 +495,7 @@ public partial class PanePage : ContentPage
 		_frame.Layout(visible);
 
 		// The header stays (same height whatever the chain shows); its arrow closes the deepest pane first.
-		_header.CanGoBack = !IsStartPage || _slots.Count > 0;
+		Header.CanGoBack = HasWayBack;
 
 		for (int i = 0; i < _slots.Count; i++)
 		{
@@ -545,8 +508,8 @@ public partial class PanePage : ContentPage
 		Panes.NotifyBackChanged();
 	}
 
-	/// <summary>The root of the Shell stack has no back of its own.</summary>
-	private static bool IsStartPage => Shell.Current?.Navigation.NavigationStack.Count is not > 1;
+	/// <summary>Back closes the deepest pane first, also on the root of the Shell stack.</summary>
+	protected override bool HasWayBack => base.HasWayBack || _slots.Count > 0;
 
 	/// <summary>
 	/// One motion for all panes (FLIP): each pane that stays starts where it was on screen and glides into its new cell; a

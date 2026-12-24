@@ -19,23 +19,21 @@ internal static class TabBars
 {
 	public static void Watch(ComponentActivity activity)
 	{
-		void Follow(object? sender, EventArgs e) => Apply(activity);
-
 		// MAUI resets the pill to Material's colorSecondaryContainer (the lavender of the default theme) on every
 		// shell appearance change (ShellItemHandler.OnAppearanceChanged -> BottomNavigationViewUtils.UpdateActiveIndicatorColor),
-		// which comes with each navigation and tab switch: the palette's colour is put back after each one, posted so
-		// it lands behind MAUI's own reset.
-		void AfterNavigation(object? sender, EventArgs e) =>
+		// which comes with each navigation, tab switch and theme change: the palette's colour is put back after each one,
+		// posted so it lands behind MAUI's own reset.
+		void PutBack(object? sender, EventArgs e) =>
 			activity.Window?.DecorView?.Post(() => Apply(activity));
 
-		Support.Theme.Changed += Follow;
-		Support.Panes.BackChanged += AfterNavigation;
+		Support.Theme.Changed += PutBack;
+		Support.Panes.BackChanged += PutBack;
 
 		// The activity can be recreated: the old followers stop listening.
 		activity.Lifecycle.AddObserver(new Ending(() =>
 		{
-			Support.Theme.Changed -= Follow;
-			Support.Panes.BackChanged -= AfterNavigation;
+			Support.Theme.Changed -= PutBack;
+			Support.Panes.BackChanged -= PutBack;
 		}));
 	}
 

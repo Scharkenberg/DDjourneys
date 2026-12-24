@@ -93,6 +93,7 @@ internal sealed partial class PaneSlot : Grid
 		if (content is not null)
 		{
 			Remove(content);
+			content.BindingContext = null;
 		}
 
 		return content;

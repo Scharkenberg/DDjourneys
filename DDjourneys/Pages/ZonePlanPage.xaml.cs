@@ -20,7 +20,7 @@ namespace DDjourneys.Pages;
 /// view (<see cref="Routes.ZonePlanTarget"/>) - the zones it crosses are what the ticket costs. A document, not a
 /// pane page: a plain Shell navigation, popped by back.
 /// </summary>
-public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
+public sealed partial class ZonePlanPage : FramedPage, IQueryAttributable
 {
 	private const string KindPreference = "ZonePlanKind";
 
@@ -68,7 +68,6 @@ public sealed partial class ZonePlanPage : ContentPage, IQueryAttributable
 
 	public ZonePlanPage(ZonePlanStore store, NetworkMapStore maps, PlannerLauncher planner, LocationService locations, ProviderRegistry providers)
 	{
-		PageHeader.Attach(this);
 		InitializeComponent();
 
 		_store = store;

@@ -118,7 +118,7 @@ public static class Format
 	public static string Time(DateTimeOffset value) =>
 		TimeZoneInfo.ConvertTime(value, Zone).ToString("HH:mm", CultureInfo.CurrentCulture);
 
-	/// <summary>"2,70 €": amount in the current culture, the currency as its symbol when it is a known one.</summary>
+	/// <summary>"2,70 €": amount in the current culture, the currency as its symbol when it is a known one; never broken between the two.</summary>
 	public static string Price(decimal amount, string? currency = "EUR")
 	{
 		string symbol =
@@ -131,7 +131,7 @@ public static class Format
 				var other => other
 			};
 
-		return string.Format(CultureInfo.CurrentCulture, "{0:N2} {1}", amount, symbol);
+		return string.Format(CultureInfo.CurrentCulture, "{0:N2}\u00a0{1}", amount, symbol);
 	}
 
 	public static string Duration(TimeSpan value)

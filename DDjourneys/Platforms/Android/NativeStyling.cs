@@ -44,9 +44,19 @@ internal static class NativeStyling
 		// up - which never happens once the inner view claims a sideways drag. The page's ScrollView then
 		// believes a child is still scrolling vertically and stops intercepting drags (any page scroll that
 		// starts on a tappable element did nothing until the strip was touched again). A sideways strip has no
-		// vertical scroll to share, so it takes no part in nested scrolling at all.
+		// vertical scroll to share, so it takes no part in nested scrolling at all. Its ends fade out where it goes on:
+		// a long stop name or a row of chips no longer looks cut off.
 		ScrollViewHandler.Mapper.AppendToMapping(nameof(IScrollView.Orientation), (handler, view) =>
-			handler.PlatformView.NestedScrollingEnabled = view.Orientation != ScrollOrientation.Horizontal);
+		{
+			bool sideways = view.Orientation == ScrollOrientation.Horizontal;
+			handler.PlatformView.NestedScrollingEnabled = !sideways;
+
+			if (sideways && handler.PlatformView.GetChildAt(0) is global::Android.Widget.HorizontalScrollView strip)
+			{
+				strip.HorizontalFadingEdgeEnabled = true;
+				strip.SetFadingEdgeLength((int)strip.Context!.ToPixels(20));
+			}
+		});
 
 		DatePickerHandler2.Mapper.AppendToMapping(
 			"DDjourneysNoUnderline",
