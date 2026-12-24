@@ -971,7 +971,9 @@ public final class DdNativeMap extends FrameLayout {
 		bitmaps.clear();
 		styleImages.clear();
 
-		boolean newStyle = (basemap == Basemap.CARTO || basemap == Basemap.OFFLINE) && wasDark != paint.dark;
+		// Light to dark or back: the style is loaded again for every basemap. The key-less one is only recoloured,
+		// and what the dark pass had painted stayed under the light one (a blue tint a newly opened map never had).
+		boolean newStyle = wasDark != paint.dark;
 
 		if (newStyle) {
 			loadStyle(basemap);
