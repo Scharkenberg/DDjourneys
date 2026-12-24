@@ -58,4 +58,18 @@ public static class TabRoots
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Opening '{route}' failed: {ex.Message}"); }
 	}
+
+	/// <summary>The tab in front goes back to its first page, panes included; nothing happens where it already shows. Never throws.</summary>
+	public static async Task ToRootAsync(ShellSection tab)
+	{
+		if (Panes.IsRearranging || Shell.Current is not { } shell || !ReferenceEquals(shell.CurrentItem?.CurrentItem, tab)) return;
+
+		try
+		{
+			(shell.CurrentPage as PanePage)?.CloseAllPanes();
+
+			if (tab.Stack.Count > 1) await shell.GoToAsync($"//{tab.Route}");
+		}
+		catch (Exception ex) { DiagnosticLog.Write($"Back to the root of '{tab.Route}' failed: {ex.Message}"); }
+	}
 }

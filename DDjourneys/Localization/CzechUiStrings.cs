@@ -82,7 +82,7 @@ public sealed class CzechUiStrings : IUiStrings
 		Nearby = "Zastávky poblíž",
 		UseMyLocation = "Použít mou polohu",
 		TariffZone = "Tarifní zóna {0}",
-		Metres = "{0} m",
+		Metres = "{0}\u00A0m",
 		Cancelled = "Zrušeno",
 		RouteChanges = "Změna trasy",
 		Refresh = "Obnovit",

@@ -82,7 +82,7 @@ public sealed class GermanUiStrings : IUiStrings
 		Nearby = "Haltestellen in der Nähe",
 		UseMyLocation = "Meinen Standort verwenden",
 		TariffZone = "Tarifzone {0}",
-		Metres = "{0} m",
+		Metres = "{0}\u00A0m",
 		Cancelled = "Fällt aus",
 		RouteChanges = "Fahrtänderung",
 		Refresh = "Aktualisieren",

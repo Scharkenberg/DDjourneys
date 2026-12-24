@@ -82,7 +82,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		Nearby = "Stops near you",
 		UseMyLocation = "Use my location",
 		TariffZone = "Tariff zone {0}",
-		Metres = "{0} m",
+		Metres = "{0}\u00A0m",
 		Cancelled = "Cancelled",
 		RouteChanges = "Route change",
 		Refresh = "Refresh",

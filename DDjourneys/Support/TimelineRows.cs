@@ -97,7 +97,7 @@ public sealed partial class StopRow : TimelineRow
 
 	public string? DelayText { get; init; }
 
-	public required string Name { get; init; }
+	public required string Name { get; set; }
 
 	/// <summary>City/region under the name; null when none applies or the row before already says it.</summary>
 	public string? Place { get; set; }
@@ -130,7 +130,7 @@ public sealed partial class IntermediateRow : TimelineRow
 {
 	public required string Time { get; init; }
 
-	public required string Name { get; init; }
+	public required string Name { get; set; }
 
 	public string? Place { get; set; }
 
@@ -370,7 +370,7 @@ public sealed partial class InterchangeRow : WalkPathRow
 
 	public string? DepartureDelay { get; init; }
 
-	public required string Name { get; init; }
+	public required string Name { get; set; }
 
 	public string? Place { get; set; }
 
@@ -613,7 +613,8 @@ public static class TimelineRowFactory
 
 	/// <summary>
 	/// The city of a stop is news only where it is another one than at the stop before; the first is the one the page's
-	/// header names under the start (<paramref name="city"/>).
+	/// header names under the start (<paramref name="city"/>). The names lose their city first: without it the row
+	/// could not take it off any more ("Dresden Bahnhof Mitte").
 	/// </summary>
 	private static void KeepNewPlaces(List<TimelineRow> rows, string? city)
 	{
@@ -622,10 +623,12 @@ public static class TimelineRowFactory
 			switch (row)
 			{
 				case StopRow stop:
+					stop.Name = StopLabel.NameFor(stop.Name, stop.Place);
 					(stop.Place, city) = (NewPlace(stop.Place, city), stop.Place);
 					break;
 
 				case InterchangeRow change:
+					change.Name = StopLabel.NameFor(change.Name, change.Place);
 					(change.Place, city) = (NewPlace(change.Place, city), change.Place);
 					break;
 
@@ -635,6 +638,7 @@ public static class TimelineRowFactory
 
 					foreach (IntermediateRow stop in leg.Intermediates)
 					{
+						stop.Name = StopLabel.NameFor(stop.Name, stop.Place);
 						(stop.Place, passing) = (NewPlace(stop.Place, passing), stop.Place);
 					}
 

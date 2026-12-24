@@ -1,5 +1,6 @@
 using Android.Content;
 using Android.Views.InputMethods;
+using DDjourneys.Support;
 using Microsoft.Maui.Controls.Handlers;
 
 namespace DDjourneys.Platforms.Android;
@@ -22,4 +23,7 @@ internal sealed partial class QuietShellItemHandler : ShellItemHandler
 		}
 		base.OnSectionChanged(shellSection, animate: false);
 	}
+
+	/// <summary>A tap on the tab one is on goes back to its first page. MAUI only offers the hook.</summary>
+	protected override void OnTabReselected(ShellSection shellSection) => _ = TabRoots.ToRootAsync(shellSection);
 }

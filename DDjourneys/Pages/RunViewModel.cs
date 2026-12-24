@@ -14,7 +14,8 @@ namespace DDjourneys.Pages;
 /// <summary>One stop of the vehicle's run.</summary>
 public sealed record RunRow(RunStop Stop, bool IsPassed = false, bool IsCurrent = false, bool ShowPlace = true)
 {
-	public string Name => Stop.Station.Name;
+	/// <summary>Without its city: a row that leaves the city out has nothing left to take it off by.</summary>
+	public string Name => StopLabel.NameFor(Stop.Station.Name, Stop.Station.Place);
 
 	/// <summary>The stop's city, only where it differs from the stop before (the first stop always says it).</summary>
 	public string? Place => ShowPlace ? PlaceOf(Stop) : null;
@@ -118,7 +119,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 	public string Title
 	{
 		get;
-		private set => SetProperty(ref field, value, [nameof(CanShowLive)]);
+		private set => SetProperty(ref field, value, [nameof(CanShowLive), nameof(WatchDescription)]);
 	} = string.Empty;
 
 	public string? Direction { get; private set => SetProperty(ref field, value, [nameof(HasDirection)]); }
@@ -284,7 +285,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 							.Where(row => row.Stop.Station.Latitude is not null && row.Stop.Station.Longitude is not null)
 							.Select(
 								row => new CoursePoint(row.Stop.Station.Latitude!.Value,
-									row.Stop.Station.Longitude!.Value, row.Stop.Effective, row.Name,
+									row.Stop.Station.Longitude!.Value, row.Stop.Effective, row.Stop.Station.Name,
 									row.Stop.Station.Id))],
 					Itinerary =
 						(List<CoursePoint>)
