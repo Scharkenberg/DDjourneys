@@ -700,7 +700,7 @@ public sealed class ExtrasStrings
 	public required string FaresTitle { get; init; }
 	public required string FareSingle { get; init; }
 	public required string FareDay { get; init; }
-	public required string FaresPerSection { get; init; }
+	public required string FareSingles { get; init; }
 	public required string FareZones { get; init; }
 	public required string FareNotAll { get; init; }
 	public required string FareBuy { get; init; }

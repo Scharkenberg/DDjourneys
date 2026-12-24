@@ -394,7 +394,12 @@ public sealed class JourneyService
 			}
 		}
 
-		return await ViaRouting.ComposeAsync(provider.SearchAsync, query, cancellationToken).ConfigureAwait(false);
+		JourneyResult joined = await ViaRouting.ComposeAsync(provider.SearchAsync, query, cancellationToken: cancellationToken).ConfigureAwait(false);
+
+		// Nothing serves a stopover: the stops around it are better than no journey.
+		return joined.Outcome == JourneyOutcome.Empty && query.Routing.AlternativeStops
+			? await ViaRouting.ComposeAsync(provider.SearchAsync, query, nearby: true, cancellationToken).ConfigureAwait(false)
+			: joined;
 	}
 
 	private static bool IsSuitable(IJourneyProvider provider, Location from, Location to) =>

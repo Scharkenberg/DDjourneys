@@ -165,8 +165,75 @@ public sealed class StopoverTests
 		Assert.Same(journey.Parts![2], moved.Parts![2]);
 	}
 
+	/// <summary>The stop before the stopover is not the stopover; only one that nothing serves may be reached from around it.</summary>
+	[Fact]
+	public async Task Stops_around_a_stopover_count_only_when_nothing_serves_it()
+	{
+		var served = new Timetable();
+		var unserved = new Timetable("b>c");
+
+		await new JourneyService([served]).SearchFirstAsync(Query(A, D, new(B), new(C)), TestContext.Current.CancellationToken);
+		await new JourneyService([unserved]).SearchFirstAsync(Query(A, D, new(B), new(C)), TestContext.Current.CancellationToken);
+
+		Assert.All(served.Asked, query => Assert.False(query.Routing.AlternativeStops));
+		Assert.Contains(unserved.Asked, query => query.Routing.AlternativeStops);
+	}
+
+	/// <summary>Back with the next tram is five minutes faster than riding on, yet nobody wants that without a stay.</summary>
+	[Theory]
+	[InlineData(1, "on")]
+	[InlineData(5, "back")]
+	public async Task Riding_on_beats_turning_back_where_nobody_stays(int stay, string line)
+	{
+		JourneyResult result = await ViaRouting.ComposeAsync(Search, Query(A, D, new Stopover(B, stay)), cancellationToken: TestContext.Current.CancellationToken);
+
+		Assert.NotEmpty(result.Journeys);
+		Assert.All(result.Journeys, journey => Assert.Equal(line, journey.Legs[1].Line!.Name));
+
+		static Task<JourneyResult> Search(JourneyQuery query, CancellationToken token) =>
+			Task.FromResult(JourneyResult.Success(query.From.Id == "a"
+				? [Trip(A, B, 8, 0)]
+				: [Join(Trip(B, A, 8, 25, "back"), Trip(A, D, 8, 45)), Trip(B, D, At(8, 50), "on")]));
+
+		static Journey Join(Journey first, Journey second) => first with { Legs = [.. first.Legs, .. second.Legs], To = second.To };
+	}
+
+	[Fact]
+	public void One_ticket_lasts_over_a_stopover_within_the_hour()
+	{
+		Journey joined = ViaRouting.Join([Priced(Trip(A, B, 8, 0)), Priced(Trip(B, C, 8, 30))], [new(B)]);
+
+		Assert.Equal([3.60m, 9.50m], joined.Fares.Select(fare => fare.Price!.Value));
+	}
+
+	[Theory]
+	[InlineData("d", 9, 0, "Dresden", 2)]             // 80 minutes in one zone
+	[InlineData("d", 9, 0, "Dresden, Radebeul", 1)]   // the wider ticket lasts 90
+	[InlineData("d", 8, 30, "Radebeul", 2)]           // neither ticket covers both
+	[InlineData("a", 8, 30, "Dresden", 2)]            // back to the start is no single ride
+	public void A_second_ticket_only_where_the_first_does_not_reach(string to, int hour, int minute, string zones, int count)
+	{
+		Journey[] parts = [Priced(Trip(A, B, 8, 0)), Priced(Trip(B, Place(to), hour, minute), zones)];
+
+		IReadOnlyList<JoinedTicket> tickets = JoinedTickets.Of(parts, part => part.Fares);
+
+		Assert.Equal(count, tickets.Count);
+		Assert.Equal(count == 1, ViaRouting.Join(parts, [new(B)]).Fares.Count > 0);
+		Assert.Equal(zones != "Radebeul", JoinedTickets.Day(tickets) is not null);
+	}
+
+	private static Journey Priced(Journey journey, string zones = "Dresden") =>
+		journey with
+		{
+			Fares =
+			[
+				new JourneyFare { Name = "Einzelfahrt", Kind = FareKind.Single, Price = 3.60m, Zones = zones },
+				new JourneyFare { Name = "Tageskarte", Kind = FareKind.Day, Price = 9.50m, Zones = zones }
+			]
+		};
+
 	private static Task<JourneyResult> Compose(Timetable timetable, JourneyQuery query) =>
-		ViaRouting.ComposeAsync(timetable.SearchAsync, query, TestContext.Current.CancellationToken);
+		ViaRouting.ComposeAsync(timetable.SearchAsync, query, cancellationToken: TestContext.Current.CancellationToken);
 
 	private static JourneyQuery Query(Location from, Location to, params Stopover[] stops) =>
 		new() { From = from, To = to, Stopovers = stops, DateTime = At(8, 0), MaxResults = 3 };

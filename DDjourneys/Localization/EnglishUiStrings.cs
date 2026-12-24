@@ -176,7 +176,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		FaresTitle = "Tickets and prices",
 		FareSingle = "Single ticket",
 		FareDay = "Day ticket",
-		FaresPerSection = "Per section",
+		FareSingles = "{0} single tickets",
 		FareZones = "Zones",
 		FareNotAll = "Provider prices only. BahnCard 25: estimate.",
 		FareBuy = "Buy ticket (website)",

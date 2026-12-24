@@ -404,7 +404,7 @@
 										<BindableLayout.ItemTemplate>
 											<DataTemplate x:DataType="support:WalkStepRow">
 												<Grid
-													ColumnDefinitions="Auto,*"
+													ColumnDefinitions="Auto,*,Auto"
 													ColumnSpacing="{DynamicResource SpaceS}"
 													SemanticProperties.Description="{Binding Description}">
 
@@ -419,7 +419,13 @@
 														Grid.Column="1"
 														LineBreakMode="WordWrap"
 														StyleClass="Caption"
-														Text="{Binding Text}" />
+														Text="{Binding Text}"
+														TextColor="{DynamicResource Ink}" />
+
+													<Label
+														Grid.Column="2"
+														StyleClass="Caption"
+														Text="{Binding Length}" />
 												</Grid>
 											</DataTemplate>
 										</BindableLayout.ItemTemplate>

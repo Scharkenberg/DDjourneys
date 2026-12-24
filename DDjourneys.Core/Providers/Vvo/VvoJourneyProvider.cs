@@ -47,7 +47,7 @@ public sealed partial class VvoJourneyProvider :
 				IsArrivalTime = query.SearchMode == JourneySearchMode.Arrival,
 				ShortTermChanges = true,
 				Via = viaStop?.Id,
-				StandardSettings = CreateStandardSettings(query.Routing),
+				StandardSettings = CreateStandardSettings(query.Routing, query.Via is not null),
 				MobilitySettings = CreateMobilitySettings(query.Routing)
 			};
 
@@ -258,7 +258,7 @@ public sealed partial class VvoJourneyProvider :
 				IsArrivalTime = query.SearchMode == JourneySearchMode.Arrival,
 				ShortTermChanges = true,
 				Via = query.Via?.Id,
-				StandardSettings = CreateStandardSettings(query.Routing),
+				StandardSettings = CreateStandardSettings(query.Routing, query.Via is not null),
 				MobilitySettings = CreateMobilitySettings(query.Routing),
 				Previous = previous,
 				NumberPrevious = previous ? count : 0,
@@ -299,7 +299,7 @@ public sealed partial class VvoJourneyProvider :
 				PartialRouteId = journey.Legs[legIndex].Id!,
 				Time = query.DateTime,
 				Via = query.Via is { IsStation: true } ? query.Via.Id : null,
-				StandardSettings = CreateStandardSettings(query.Routing),
+				StandardSettings = CreateStandardSettings(query.Routing, query.Via is not null),
 				MobilitySettings = CreateMobilitySettings(query.Routing),
 				Previous = previous
 			};
@@ -324,7 +324,7 @@ public sealed partial class VvoJourneyProvider :
 
 		return VvoApiClient.BuildTripPdfUri(journey.Id, journey.Context, query.From.Id!, query.To.Id!,
 			query.DateTime, query.SearchMode == JourneySearchMode.Arrival, query.Via?.Id,
-			CreateStandardSettings(query.Routing), CreateMobilitySettings(query.Routing));
+			CreateStandardSettings(query.Routing, query.Via is not null), CreateMobilitySettings(query.Routing));
 	}
 
 	// A VVO session id looks like "367417461:efa4".
@@ -360,7 +360,7 @@ public sealed partial class VvoJourneyProvider :
 
 		var attempts = VvoApiClient.BuildTripPdfAttempts(journey.Id, journey.Context, query.From.Id!,
 			query.To.Id!, query.DateTime, query.SearchMode == JourneySearchMode.Arrival, query.Via?.Id,
-			CreateStandardSettings(query.Routing), CreateMobilitySettings(query.Routing));
+			CreateStandardSettings(query.Routing, query.Via is not null), CreateMobilitySettings(query.Routing));
 
 		byte[]? pdf =
 			await _apiClient
@@ -588,7 +588,11 @@ public sealed partial class VvoJourneyProvider :
 			Longitude = station.Longitude
 		};
 
-	private static VvoStandardSettings CreateStandardSettings(RoutingPreferences? routing = null)
+	/// <summary>
+	/// With alternative stops allowed the VVO takes a stop five minutes away for the stopover itself and answers with a
+	/// journey that never gets there, so a search through one goes without them.
+	/// </summary>
+	private static VvoStandardSettings CreateStandardSettings(RoutingPreferences? routing, bool through = false)
 	{
 		routing ??= RoutingPreferences.Default;
 
@@ -599,7 +603,7 @@ public sealed partial class VvoJourneyProvider :
 			MaxChanges = routing.MaxTransfers.ToString(),
 			WalkingSpeed = routing.Pace.ToString(),
 			FootpathToStop = Math.Clamp(routing.FootpathMinutes, 0, 30),
-			IncludeAlternativeStops = routing.AlternativeStops,
+			IncludeAlternativeStops = routing.AlternativeStops && !through,
 			ExtraCharge =
 				routing.ExtraCharge switch
 				{

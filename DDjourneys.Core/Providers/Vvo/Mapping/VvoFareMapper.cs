@@ -44,8 +44,8 @@ public static partial class VvoFareMapper
 		}
 
 		// A ticket the planner names beyond the two prices: shown as the provider words it, and only when
-		// it is not one of them (the same kind at the same price). A list that carries nothing beyond them -
-		// the observed answer - leaves the fares exactly the two.
+		// it is not one of them (the same kind at the same price). A search through a stop answers with the whole list:
+		// a second single or day ticket (reduced, for a family, for a bike) is not the passenger's ordinary one.
 		foreach (VvoTicket ticket in route.Tickets)
 		{
 			if (string.IsNullOrWhiteSpace(ticket.Name) || ParsePrice(ticket.Price) is not { } price) continue;
@@ -53,6 +53,8 @@ public static partial class VvoFareMapper
 			FareKind kind = KindOf(ticket.Name);
 
 			if (fares.Any(fare => fare.Kind == kind && fare.Price == price)) continue;
+
+			if (fares.Any(fare => fare.Kind == kind)) kind = FareKind.Other;
 
 			fares.Add(
 				new JourneyFare

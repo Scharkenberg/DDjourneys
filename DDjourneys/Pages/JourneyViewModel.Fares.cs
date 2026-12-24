@@ -18,14 +18,21 @@ public sealed partial class JourneyViewModel
 	/// </summary>
 	private void BuildFares(Journey journey)
 	{
+		IReadOnlyList<JourneyFare> quoted = QuotedFares(journey);
+
 		if (journey.Parts is { } parts)
 		{
-			BuildSectionFares(parts);
+			IReadOnlyList<JoinedTicket> tickets = JoinedTickets.Of(parts, QuotedFares);
 
-			return;
+			if (tickets.Count > 1)
+			{
+				BuildJoinedFares(tickets);
+
+				return;
+			}
+
+			quoted = tickets.Count == 1 ? tickets[0].Fares : [];
 		}
-
-		IReadOnlyList<JourneyFare> quoted = QuotedFares(journey);
 
 		JourneyFare? preferred = FareChoice.Preferred(quoted, _settings.Passenger);
 
@@ -41,7 +48,7 @@ public sealed partial class JourneyViewModel
 		List<FareRow> fareRows =
 			(List<FareRow>)
 			[.. quoted.OrderBy(fare => ReferenceEquals(fare, preferred) ? 0 : 1)
-				.ThenBy(fare => fare.Kind == FareKind.Single ? 0 : fare.Kind == FareKind.Day ? 2 : 1)
+				.ThenBy(fare => fare.Kind == FareKind.Single ? 0 : fare.Kind == FareKind.Day ? 1 : 2)
 				.ThenBy(fare => fare.Price)
 				.Select(fare => RowOf(fare, NameOf(fare), Joined(fare.Description, WhoOf(fare)), ReferenceEquals(fare, preferred), covered))];
 
@@ -67,45 +74,49 @@ public sealed partial class JourneyViewModel
 	}
 
 	/// <summary>
-	/// The tickets of a joined journey: one per section, because nobody quotes a price for the whole and one ticket may
-	/// or may not last over a stopover. The day ticket is named once when it is the same one for every section.
+	/// A joined journey that needs more than one single ticket (<see cref="JoinedTickets"/>): each with the way it is
+	/// good for, and the day ticket when one covers it all. The cheaper of the two is the one to buy.
 	/// </summary>
-	private void BuildSectionFares(IReadOnlyList<Journey> parts)
+	private void BuildJoinedFares(IReadOnlyList<JoinedTicket> tickets)
 	{
-		TicketStrings ticket = _localization.CurrentStrings.Ticket;
+		JourneyFare?[] singles = [.. tickets.Select(ticket => FareChoice.Preferred(ticket.Fares, _settings.Passenger))];
+		JourneyFare? day = JoinedTickets.Day(tickets);
 
-		(Journey Part, IReadOnlyList<JourneyFare> Fares)[] sections =
-			[.. parts.Where(part => part.Rides.Any()).Select(part => (part, QuotedFares(part)))];
+		// A sum only when every ticket has a price.
+		decimal? sum = Array.TrueForAll(singles, fare => fare is not null) ? singles.Sum(fare => fare!.Price) : null;
+		bool dayWins = day?.Price < sum;
 
 		bool covered =
 			_settings.HasDeutschlandTicket
-			&& sections.Length > 0
-			&& sections.All(section => TicketAdvisor.Advise(section.Part, section.Fares, _settings.Passenger).Coverage == TicketCoverage.WithinVerbund);
+			&& tickets.All(ticket => ticket.Parts.All(part => TicketAdvisor.Advise(part, ticket.Fares, _settings.Passenger).Coverage == TicketCoverage.WithinVerbund));
 
 		List<FareRow> rows = [];
 
-		foreach ((Journey part, IReadOnlyList<JourneyFare> fares) in sections)
+		for (int i = 0; i < tickets.Count; i++)
 		{
-			if (FareChoice.Preferred(fares, _settings.Passenger) is { } fare)
-			{
-				Station from = part.Origin ?? part.From;
-				Station to = part.Destination ?? part.To;
+			if (singles[i] is not { } fare) continue;
 
-				rows.Add(
-					RowOf(fare, $"{StopLabel.NameFor(from.Name, from.Place)} → {StopLabel.NameFor(to.Name, to.Place)}",
-						Joined(NameOf(fare), Joined(fare.Description, WhoOf(fare))), true, covered));
-			}
+			Journey first = tickets[i].Parts[0];
+			Journey last = tickets[i].Parts[^1];
+			Station from = first.Origin ?? first.From;
+			Station to = last.Destination ?? last.To;
+
+			rows.Add(
+				RowOf(fare, $"{StopLabel.NameFor(from.Name, from.Place)} → {StopLabel.NameFor(to.Name, to.Place)}",
+					Joined(NameOf(fare), Joined(fare.Description, WhoOf(fare))), !dayWins, covered));
 		}
 
-		JourneyFare?[] days = [.. sections.Select(section => section.Fares.FirstOrDefault(fare => fare.Kind == FareKind.Day))];
-
-		if (days.Length > 1 && days[0] is { Price: not null } day && days.All(other => other?.Price == day.Price && other?.Zones == day.Zones))
+		if (day is not null)
 		{
-			rows.Add(RowOf(day, NameOf(day), Joined(day.Description, WhoOf(day)), false, covered));
+			rows.Insert(dayWins ? 0 : rows.Count, RowOf(day, NameOf(day), Joined(day.Description, WhoOf(day)), dayWins, covered));
 		}
 
-		ShowFares(rows, (List<JourneyFare>)[.. sections.SelectMany(section => section.Fares)],
-			covered ? ticket.CoveredShort : _localization.CurrentStrings.Extras.FaresPerSection, string.Empty);
+		ShowFares(rows, (List<JourneyFare>)[.. tickets.SelectMany(ticket => ticket.Fares)],
+			covered ? _localization.CurrentStrings.Ticket.CoveredShort
+				: dayWins ? NameOf(day!)
+				: sum is null ? string.Empty
+				: string.Format(CultureInfo.CurrentCulture, _localization.CurrentStrings.Extras.FareSingles, tickets.Count),
+			covered || sum is not { } total ? string.Empty : Format.Price(dayWins ? day!.Price!.Value : total, singles[0]!.Currency));
 
 		// The advice compares the tickets of one journey: it has nothing to say about several.
 		TicketAdviceComparison = null;

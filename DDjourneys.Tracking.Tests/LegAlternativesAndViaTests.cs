@@ -109,7 +109,7 @@ public sealed class LegAlternativesAndViaTests
 
 		JourneyQuery query = Query(via: ToLocation(B));
 
-		JourneyResult built = await ViaRouting.ComposeAsync(Search, query, TestContext.Current.CancellationToken);
+		JourneyResult built = await ViaRouting.ComposeAsync(Search, query, cancellationToken: TestContext.Current.CancellationToken);
 
 		Journey only = Assert.Single(built.Journeys);
 		Assert.Equal(2, only.Legs.Count);
@@ -249,7 +249,7 @@ public sealed class LegAlternativesAndViaTests
 				MaxResults = 3
 			};
 
-		JourneyResult built = await ViaRouting.ComposeAsync(Search, query, TestContext.Current.CancellationToken);
+		JourneyResult built = await ViaRouting.ComposeAsync(Search, query, cancellationToken: TestContext.Current.CancellationToken);
 
 		Assert.NotEmpty(built.Journeys);
 		Assert.Equal(Day.AddHours(10).AddMinutes(20).AddMinutes(5), askedForTail);

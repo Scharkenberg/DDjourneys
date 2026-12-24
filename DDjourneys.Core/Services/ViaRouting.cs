@@ -27,6 +27,9 @@ public static class ViaRouting
 	/// <summary>A later section is searched for this many journeys at once, spread over all, then for those still open.</summary>
 	private const int AtOnce = 4;
 
+	/// <summary>Riding on may arrive this much later than turning back at a stopover where nobody wants to stay.</summary>
+	private static readonly TimeSpan TurningBack = TimeSpan.FromMinutes(10);
+
 	/// <summary>A vehicle that waits longer than this at a stopover is one to get off and on again.</summary>
 	private static readonly TimeSpan LongestHalt = TimeSpan.FromMinutes(2);
 
@@ -141,12 +144,17 @@ public static class ViaRouting
 		return stops.Count == query.Stopovers.Count ? query : query with { Stopovers = stops };
 	}
 
-	/// <summary>One ordinary query per section, from each place to the next.</summary>
-	public static JourneyQuery[] Sections(JourneyQuery query)
+	/// <summary>
+	/// One ordinary query per section, from each place to the next. The stopover itself is meant, not a stop
+	/// <paramref name="nearby"/>: with neighbouring stops allowed the fastest section ends at the one before it, and the
+	/// passenger walks to the stopover and back again.
+	/// </summary>
+	public static JourneyQuery[] Sections(JourneyQuery query, bool nearby = false)
 	{
+		RoutingPreferences routing = nearby ? query.Routing : query.Routing with { AlternativeStops = false };
 		Location[] places = [query.From, .. query.Stopovers.Select(stop => stop.Place), query.To];
 
-		return [.. places.Zip(places.Skip(1), (from, to) => query with { From = from, To = to, Stopovers = [] })];
+		return [.. places.Zip(places.Skip(1), (from, to) => query with { From = from, To = to, Stopovers = [], Routing = routing })];
 	}
 
 	/// <summary>
@@ -155,14 +163,16 @@ public static class ViaRouting
 	/// time, the last one when arriving by one), over most of an hour at once: a rare line later on makes one journey out of
 	/// many. Then section by section what goes on from the journeys found so far; a few are asked for at the same time, and
 	/// the answer of one usually serves its neighbours too. An empty result names the section without a connection.
+	/// <paramref name="nearby"/> also takes the stops around a stopover, for one that nothing serves.
 	/// </summary>
 	public static async Task<JourneyResult> ComposeAsync(
 		Func<JourneyQuery, CancellationToken, Task<JourneyResult>> search,
 		JourneyQuery query,
+		bool nearby = false,
 		CancellationToken cancellationToken = default)
 	{
 		bool arrival = query.SearchMode == JourneySearchMode.Arrival;
-		JourneyQuery[] sections = Sections(query);
+		JourneyQuery[] sections = Sections(query, nearby);
 		int at = arrival ? sections.Length - 1 : 0;
 		int searches = Starts;
 
@@ -333,7 +343,11 @@ public static class ViaRouting
 		}
 
 		return JourneySplice.Assemble(parts[0], segments, notices: [.. parts.SelectMany(part => part.Notices).Distinct()],
-			destination: parts[^1].Destination ?? parts[^1].To, parts: parts, stays: stays);
+			destination: parts[^1].Destination ?? parts[^1].To, parts: parts, stays: stays) with
+		{
+			// One ticket for the whole is the ticket of the journey, on the cards too.
+			Fares = JoinedTickets.Of(parts, part => part.Fares) is [{ } ticket] ? ticket.Fares : []
+		};
 	}
 
 	/// <summary>
@@ -407,13 +421,30 @@ public static class ViaRouting
 		JourneyWindow.PlannedStart(after) - JourneyWindow.PlannedEnd(before) >= TimeSpan.FromMinutes(Math.Max(1, minutes)) - LegAlternatives.Tolerance
 		|| (minutes <= 1 && StaysOnBoard(before, after));
 
-	/// <summary>The part that goes on first behind <paramref name="beside"/> - or, for an arrival, sets out last before it.</summary>
+	/// <summary>
+	/// The part that goes on first behind <paramref name="beside"/> - or, for an arrival, sets out last before it. Without
+	/// a stay, riding on through the stopover beats turning back there while it costs little time.
+	/// </summary>
 	private static Journey? Nearest(IEnumerable<Journey> pool, Journey beside, int minutes, bool arrival) =>
 		arrival
 			? pool.Where(part => Fits(part, beside, minutes))
-				.OrderByDescending(JourneyWindow.PlannedStart).ThenBy(JourneyWindow.PlannedEnd).FirstOrDefault()
+				.OrderByDescending(part => JourneyWindow.PlannedStart(part) - Detour(part, beside, minutes)).ThenBy(JourneyWindow.PlannedEnd).FirstOrDefault()
 			: pool.Where(part => Fits(beside, part, minutes))
-				.OrderBy(JourneyWindow.PlannedEnd).ThenByDescending(JourneyWindow.PlannedStart).FirstOrDefault();
+				.OrderBy(part => JourneyWindow.PlannedEnd(part) + Detour(beside, part, minutes)).ThenByDescending(JourneyWindow.PlannedStart).FirstOrDefault();
+
+	/// <summary>What the second part has to be faster by: nothing, unless it goes back to a stop the first one just came from.</summary>
+	private static TimeSpan Detour(Journey before, Journey after, int minutes)
+	{
+		return minutes <= 1
+			&& before.Legs[^1] is { IsRide: true } came
+			&& after.Legs[0] is { IsRide: true } goes
+			&& StopsOf(goes).Skip(1).Any(stop => StopsOf(came).SkipLast(1).Any(passed => LegAlternatives.SameStop(passed, stop)))
+				? TurningBack
+				: TimeSpan.Zero;
+
+		static IEnumerable<Station> StopsOf(JourneyLeg ride) =>
+			ride.Stops.Count > 0 ? ride.Stops.Select(stop => stop.Station) : [ride.From, ride.To];
+	}
 
 	/// <summary>The query of a section, timed to the part next to it. Without a stay it starts in the very minute, to find the same vehicle.</summary>
 	private static JourneyQuery NextTo(JourneyQuery section, Journey beside, int minutes, bool arrival)

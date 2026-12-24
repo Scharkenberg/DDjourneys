@@ -176,7 +176,7 @@ public sealed class CzechUiStrings : IUiStrings
 		FaresTitle = "Jízdenky a ceny",
 		FareSingle = "Jednotlivá jízdenka",
 		FareDay = "Jednodenní jízdenka",
-		FaresPerSection = "Po úsecích",
+		FareSingles = "Jednotlivé jízdenky: {0}",
 		FareZones = "Zóny",
 		FareNotAll = "Jen ceny dopravce. BahnCard 25: odhad.",
 		FareBuy = "Koupit jízdenku (web)",

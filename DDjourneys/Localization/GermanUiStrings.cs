@@ -176,7 +176,7 @@ public sealed class GermanUiStrings : IUiStrings
 		FaresTitle = "Tickets und Preise",
 		FareSingle = "Einzelfahrt",
 		FareDay = "Tageskarte",
-		FaresPerSection = "Je Abschnitt",
+		FareSingles = "{0} Einzelfahrten",
 		FareZones = "Tarifzonen",
 		FareNotAll = "Nur Preise des Anbieters. BahnCard 25: geschätzt.",
 		FareBuy = "Ticket kaufen (Website)",

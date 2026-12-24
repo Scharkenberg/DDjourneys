@@ -231,7 +231,7 @@ public sealed class TicketAdvisorTests
 		Assert.Equal(24.50m, fares[2].Price);
 		Assert.Equal("Dresden", fares[2].Zones);
 
-		// A named single at another price is also shown (the provider said both); an unnamed one is not.
+		// A named single at another price is also shown, but not as the single ticket; an unnamed one is not.
 		var withOtherSingle =
 			new VvoRoute
 			{
@@ -246,6 +246,6 @@ public sealed class TicketAdvisorTests
 
 		Assert.Equal(2, fares.Count);
 		Assert.Equal("Einzelfahrt Bus", fares[1].Name);
-		Assert.Equal(FareKind.Single, fares[1].Kind);
+		Assert.Equal(FareKind.Other, fares[1].Kind);
 	}
 }

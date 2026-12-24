@@ -223,7 +223,7 @@ public sealed partial class WalkRow : TimelineRow
 }
 
 /// <summary>One step of a walk: an arrow (the right arrow turned by <paramref name="Rotation"/>), the way and its length.</summary>
-public sealed record WalkStepRow(double Rotation, string Text, string Description)
+public sealed record WalkStepRow(double Rotation, string Text, string Length, string Description)
 {
 	public static WalkStepRow Of(WalkStep step, IUiStrings strings)
 	{
@@ -243,8 +243,8 @@ public sealed record WalkStepRow(double Rotation, string Text, string Descriptio
 		string length = string.Format(System.Globalization.CultureInfo.CurrentCulture, strings.Departures.Metres, step.Meters);
 
 		return step.Name.Length == 0
-			? new(rotation, $"{turn} \u00b7 {length}", $"{turn}, {length}")
-			: new(rotation, $"{step.Name} \u00b7 {length}", $"{turn}, {step.Name}, {length}");
+			? new(rotation, turn, length, $"{turn}, {length}")
+			: new(rotation, step.Name, length, $"{turn}, {step.Name}, {length}");
 	}
 }
 
