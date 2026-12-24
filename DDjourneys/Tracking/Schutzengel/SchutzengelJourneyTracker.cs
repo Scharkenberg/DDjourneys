@@ -111,6 +111,10 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	private static readonly TimeSpan UnconfirmedEndPolling = TimeSpan.FromHours(2);
 	private DateTimeOffset _clockSyncedAt = DateTimeOffset.MinValue;
 	private DateTimeOffset _planListSyncedAt = DateTimeOffset.MinValue;
+	private DateTimeOffset _tripsSyncedAt = DateTimeOffset.MinValue;
+
+	/// <summary>The shortest gap between two periodic passes (the followed-journeys page asks every 15 s at the most).</summary>
+	private static readonly TimeSpan PollFloor = TimeSpan.FromSeconds(10);
 	private string? _liveKey;
 
 	// The user's choice for the live presentation (null: automatic) and what it shows right now.

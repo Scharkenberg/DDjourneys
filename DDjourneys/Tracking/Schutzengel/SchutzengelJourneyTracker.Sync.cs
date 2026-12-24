@@ -47,6 +47,10 @@ internal sealed partial class SchutzengelJourneyTracker
 
 		DateTimeOffset localNow = DateTimeOffset.UtcNow;
 
+		// Every journey page that opens polls for its follow state: opening a few results in a row asked every followed
+		// plan's trip each time. A periodic pass this soon after the last one has nothing new to learn.
+		if (!force && localNow - _tripsSyncedAt < PollFloor) return Recompute();
+
 		if (force || localNow - _clockSyncedAt >= ClockInterval)
 		{
 			await SyncClockAsync(localNow, cancellationToken).ConfigureAwait(false);
@@ -80,6 +84,8 @@ internal sealed partial class SchutzengelJourneyTracker
 					await LoadSummaryAsync(entry, token).ConfigureAwait(false);
 					await LoadTripAsync(entry, token).ConfigureAwait(false);
 				}).ConfigureAwait(false);
+
+			_tripsSyncedAt = localNow;
 		}
 
 		// B4: the periodic pass checks the ride lines of the live journey (the auto-watch of W1-B4b); a forced
