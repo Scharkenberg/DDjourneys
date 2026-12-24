@@ -36,6 +36,17 @@ internal static class NativeStyling
 		EditorHandler2.Mapper.AppendToMapping("DDjourneysNoUnderline",
 			(handler, _) => ClearFrame(handler.PlatformView));
 
+		// Material 3 shows a placeholder as the layout's FLOATING label (MAUI: EntryHandler2.MapPlaceholder sets
+		// TextInputLayout.Hint): on focus it shrinks and moves above the text, into room the frameless field does
+		// not have - the place search's "Station, stop or address" stood cut off at the card's top edge, and the
+		// field was taller than its row. The placeholder is the edit text's own hint here: it stays where the text
+		// will be and goes when something is typed. Keyed by the property, so it runs after MAUI's own mapping.
+		EntryHandler2.Mapper.AppendToMapping(nameof(IEntry.Placeholder),
+			(handler, entry) => InlineHint(handler.PlatformView, entry.Placeholder));
+
+		EntryHandler2.Mapper.AppendToMapping(nameof(IEntry.PlaceholderColor),
+			(handler, entry) => InlineHint(handler.PlatformView, entry.Placeholder));
+
 		PickerHandler2.Mapper.AppendToMapping("DDjourneysNoUnderline",
 			(handler, _) => ClearFrame(handler.PlatformView));
 
@@ -103,6 +114,19 @@ internal static class NativeStyling
 		edit.Clickable = true;
 		edit.Click -= OpenPicker;
 		edit.Click += OpenPicker;
+	}
+
+	private static void InlineHint(global::Android.Views.View view, string? placeholder)
+	{
+		if (view is not TextInputLayout { EditText: { } edit } layout) return;
+
+		// Switching the floating label off hands a hint the layout holds back to the edit text; with it off the
+		// layout ignores every later Hint (TextInputLayout.setHint), so the text is set here.
+		if (layout.HintEnabled) layout.HintEnabled = false;
+
+		if (edit.Hint != placeholder) edit.Hint = placeholder;
+
+		if (layout.DefaultHintTextColor is { } colors) edit.SetHintTextColor(colors);
 	}
 
 	private static void OpenPicker(object? sender, EventArgs e)

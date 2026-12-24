@@ -129,7 +129,7 @@ public sealed class CzechUiStrings : IUiStrings
 	public ExtrasStrings Extras { get; } = new()
 	{
 		KindAddress = "Adresa",
-		KindPoi = "Bod zájmu",
+		KindPoi = "Místo",
 		SearchAddresses = "Adresy",
 		SearchAddressesDescription = "Adresy ve vyhledávání, s chůzí k nejbližší zastávce",
 		SearchPois = "Body zájmu",

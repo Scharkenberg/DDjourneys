@@ -129,7 +129,7 @@ public sealed class GermanUiStrings : IUiStrings
 	public ExtrasStrings Extras { get; } = new()
 	{
 		KindAddress = "Adresse",
-		KindPoi = "Sehenswürdigkeit / Ort",
+		KindPoi = "Ort",
 		SearchAddresses = "Adressen",
 		SearchAddressesDescription = "Adressen in der Ortssuche, mit Fußweg zur nächsten Haltestelle",
 		SearchPois = "Orte und Sehenswürdigkeiten",

@@ -129,7 +129,7 @@ public sealed class EnglishUiStrings : IUiStrings
 	public ExtrasStrings Extras { get; } = new()
 	{
 		KindAddress = "Address",
-		KindPoi = "Point of interest",
+		KindPoi = "Place",
 		SearchAddresses = "Addresses",
 		SearchAddressesDescription = "Addresses in the place search, with the walk to the nearest stop",
 		SearchPois = "Points of interest",

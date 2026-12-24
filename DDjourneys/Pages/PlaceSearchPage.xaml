@@ -10,17 +10,23 @@
 	<support:FramedPage.Resources>
 		<DataTemplate x:Key="PlaceRow" x:DataType="local:PlaceRow">
 			<Grid RowDefinitions="Auto,Auto" RowSpacing="0" support:Motion.Feedback="True">
-				<VerticalStackLayout
+				<!--  Every row is as tall as the next: what kind of place it is stands beside the name, not under it  -->
+				<Grid
 					support:Dense.Padding="12,8"
 					support:Dense.MinHeight="{StaticResource HitRow}"
-					Spacing="2"
-					VerticalOptions="Center">
-					<controls:StopNameView Place="{Binding Detail}" Stop="{Binding Name}" />
+					ColumnDefinitions="*,Auto"
+					ColumnSpacing="{DynamicResource SpaceM}">
+					<controls:StopNameView
+						Place="{Binding Detail}"
+						Stop="{Binding Name}"
+						VerticalOptions="Center" />
 					<Label
+						Grid.Column="1"
 						IsVisible="{Binding HasKind}"
 						StyleClass="Caption"
-						Text="{Binding KindText}" />
-				</VerticalStackLayout>
+						Text="{Binding KindText}"
+						VerticalOptions="Center" />
+				</Grid>
 
 				<!--  Hairline between rows (the last one sits on the card border)  -->
 				<BoxView Grid.Row="1" StyleClass="Divider" />

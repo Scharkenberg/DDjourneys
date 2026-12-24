@@ -16,6 +16,10 @@ public abstract class FramedPage : ContentPage
 	{
 		Shell.SetNavBarIsVisible(this, false);
 
+		// Out of the system bars AND above the keyboard (MAUI docs, safe area: with the soft input mode "Resize" the
+		// layout that should avoid the keyboard says so itself): the header stays where it is, the body gets shorter.
+		_root.SafeAreaEdges = SafeAreaEdges.All;
+
 		Header = new PageHeader(this);
 		_root.Add(Header, 0, 0);
 		Content = _root;

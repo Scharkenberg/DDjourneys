@@ -1,5 +1,11 @@
 <Application
-	x:Class="DDjourneys.App">
+	xmlns:android="clr-namespace:Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific;assembly=Microsoft.Maui.Controls"
+	x:Class="DDjourneys.App"
+	android:Application.WindowSoftInputModeAdjust="Resize">
+	<!--
+		Android keyboard: the window is not panned for it (a pan pushed the page header and half the search field off the top);
+		the page frame keeps its body above the keyboard instead (FramedPage: SafeAreaEdges.All).
+	-->
 	<Application.Resources>
 		<ResourceDictionary>
 			<ResourceDictionary.MergedDictionaries>
