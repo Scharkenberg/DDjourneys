@@ -143,8 +143,9 @@ public static class ViaRouting
 	/// <summary>
 	/// Journeys through all stopovers of <paramref name="query"/>, put together with <paramref name="search"/> (one
 	/// provider's ordinary search). The section that the asked time fixes is searched first (the first one when leaving at a
-	/// time, the last one when arriving by one), then each next section once from where the earliest journey needs it; one
-	/// answer usually serves them all. An empty result names the section without a connection.
+	/// time, the last one when arriving by one), then section by section what goes on from the journeys found so far: every
+	/// second one is asked for at the same time, and the answer of one usually serves its neighbour too. An empty result
+	/// names the section without a connection.
 	/// </summary>
 	public static async Task<JourneyResult> ComposeAsync(
 		Func<JourneyQuery, CancellationToken, Task<JourneyResult>> search,
@@ -159,38 +160,49 @@ public static class ViaRouting
 
 		JourneyResult answer = await search(sections[at], cancellationToken).ConfigureAwait(false);
 
-		// The parts found so far, in travel order.
+		// The parts found so far, in travel order. A provider may answer "arrive by" with a journey that arrives just after.
+		IEnumerable<Journey> anchors =
+			arrival ? Timed(answer).Where(part => JourneyWindow.PlannedEnd(part) <= query.DateTime) : Timed(answer);
+
 		List<Journey[]> chains =
-			WithoutDetours([.. JourneyWindow.Shape(Timed(answer), query.SearchMode, wanted).Select(part => (Journey[])[part])]);
+			WithoutDetours([.. JourneyWindow.Shape(anchors, query.SearchMode, wanted).Select(part => (Journey[])[part])]);
 
 		for (int done = 1; done < sections.Length && chains.Count > 0; done++)
 		{
 			at += arrival ? -1 : 1;
 
 			int stay = query.Stopovers[arrival ? at : at - 1].Minutes;
-			List<Journey> pool = [];
+			Journey[][] ways = [.. arrival ? Enumerable.Reverse(chains) : chains];
+			JourneyResult?[] answers = new JourneyResult?[ways.Length];
+
+			for (int first = 0; first < 2; first++)
+			{
+				int[] open = [.. Enumerable.Range(0, ways.Length).Where(i => i % 2 == first && Next(i) is null)];
+
+				await Task.WhenAll(open.Select(AskAsync)).ConfigureAwait(false);
+
+				searches += open.Length;
+			}
+
+			answer = Array.Find(answers, found => found is { IsSuccessful: false }) ?? answers[0]!;
+
 			List<Journey[]> longer = [];
 
-			foreach (Journey[] chain in arrival ? Enumerable.Reverse(chains) : chains)
+			for (int i = 0; i < ways.Length; i++)
 			{
-				Journey beside = arrival ? chain[0] : chain[^1];
-				Journey? next = Nearest(pool, beside, stay, arrival);
-
-				if (next is null)
-				{
-					answer = await search(NextTo(sections[at], beside, stay, arrival), cancellationToken).ConfigureAwait(false);
-					searches++;
-					pool.AddRange(Timed(answer));
-					next = Nearest(pool, beside, stay, arrival);
-				}
-
-				if (next is not null)
-				{
-					longer.Add(arrival ? [next, .. chain] : [.. chain, next]);
-				}
+				if (Next(i) is { } next) longer.Add(arrival ? [next, .. ways[i]] : [.. ways[i], next]);
 			}
 
 			chains = WithoutDetours(longer);
+
+			Journey Beside(int i) => arrival ? ways[i][0] : ways[i][^1];
+
+			// Only its own answer and those of the journeys before it: a later one leaves out what goes in between.
+			Journey? Next(int i) =>
+				Nearest(answers.Take(i + 1).OfType<JourneyResult>().SelectMany(Timed), Beside(i), stay, arrival);
+
+			async Task AskAsync(int i) =>
+				answers[i] = await search(NextTo(sections[at], Beside(i), stay, arrival), cancellationToken).ConfigureAwait(false);
 		}
 
 		if (chains.Count == 0)

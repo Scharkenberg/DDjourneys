@@ -45,6 +45,27 @@ public sealed class StopoverTests
 	}
 
 	[Fact]
+	public async Task Nothing_arrives_after_the_time_asked_for()
+	{
+		JourneyQuery query = Query(A, C, new Stopover(B)) with { SearchMode = JourneySearchMode.Arrival, DateTime = At(12, 0) };
+
+		JourneyResult result = await Compose(new Timetable(late: true), query);
+
+		Assert.NotEmpty(result.Journeys);
+		Assert.All(result.Journeys, journey => Assert.True(journey.Arrival <= At(12, 0)));
+	}
+
+	/// <summary>Searches that run side by side must not leave a gap: each journey goes on with the very next ride.</summary>
+	[Fact]
+	public async Task Every_journey_goes_on_with_the_next_ride()
+	{
+		JourneyResult result = await Compose(new Timetable(answers: 1), Query(A, D, new(B), new(C)) with { MaxResults = 5 });
+
+		Assert.Equal(4, result.Journeys.Count);
+		Assert.All(result.Journeys, journey => Assert.Equal(TimeSpan.FromMinutes(80), journey.Arrival - journey.Departure));
+	}
+
+	[Fact]
 	public async Task One_answer_serves_as_many_journeys_as_it_can()
 	{
 		var timetable = new Timetable();
@@ -164,8 +185,11 @@ public sealed class StopoverTests
 			]
 		};
 
-	/// <summary>Between any two places a ride every half hour, twenty minutes long, each pair with a line of its own.</summary>
-	private sealed class Timetable(string? closed = null) : IJourneyProvider
+	/// <summary>
+	/// Between any two places a ride every half hour, twenty minutes long, each pair with a line of its own. An answer has
+	/// four of them from the start on and <paramref name="answers"/> elsewhere; a <paramref name="late"/> one overruns.
+	/// </summary>
+	private sealed class Timetable(string? closed = null, bool late = false, int answers = 4) : IJourneyProvider
 	{
 		public List<JourneyQuery> Asked { get; } = [];
 
@@ -179,8 +203,8 @@ public sealed class StopoverTests
 
 			DateTimeOffset[] starts =
 				query.SearchMode == JourneySearchMode.Arrival
-					? [.. all.Where(start => start.AddMinutes(20) <= query.DateTime).TakeLast(4)]
-					: [.. all.Where(start => start >= query.DateTime).Take(4)];
+					? [.. all.Where(start => start.AddMinutes(late ? -10 : 20) <= query.DateTime).TakeLast(answers)]
+					: [.. all.Where(start => start >= query.DateTime).Take(query.From.Id == "a" ? 4 : answers)];
 
 			return Task.FromResult(JourneyResult.Success([.. starts.Select(start => Trip(query.From, query.To, start))]));
 		}

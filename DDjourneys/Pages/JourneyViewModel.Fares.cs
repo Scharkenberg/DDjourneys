@@ -234,7 +234,9 @@ public sealed partial class JourneyViewModel
 		try
 		{
 			// A joined journey asks section by section, each with its own ends.
-			JourneyQuery?[] asked = pieces.Count > 1 && _query is { } query ? ViaRouting.Sections(ViaRouting.Normalize(query)) : [_query];
+			JourneyQuery?[] asked = [_query];
+
+			if (pieces.Count > 1 && _query is { } query) asked = ViaRouting.Sections(ViaRouting.Normalize(query));
 
 			IReadOnlyList<JourneyFare>[] fares =
 				await Task.WhenAll(

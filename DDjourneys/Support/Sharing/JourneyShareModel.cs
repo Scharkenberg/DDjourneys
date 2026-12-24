@@ -131,14 +131,14 @@ public sealed record JourneyShareModel
 		JourneyStrings text = strings.Journey;
 
 		List<ShareStep> steps = [];
-		(Journey Stretch, JourneyStay? After) before = default;
+		(Journey Stretch, JourneyStay? After)? before = null;
 
 		// Between two stretches the stopover stands for the arrival of the one and the start of the other.
 		foreach ((Journey Stretch, JourneyStay? After) part in ViaRouting.Stretches(journey))
 		{
 			List<ShareStep> next = StepsOf(part.Stretch, text);
 
-			if (before.After is { } stay)
+			if (before is { After: { } stay, Stretch: { } arrived })
 			{
 				if (steps[^1].Kind == ShareStepKind.Arrive) steps.RemoveAt(steps.Count - 1);
 				else steps[^1] = steps[^1] with { EndsJourney = false };
@@ -150,9 +150,9 @@ public sealed record JourneyShareModel
 					new ShareStep
 					{
 						Kind = ShareStepKind.Stay,
-						Time = before.Stretch.Arrival,
+						Time = arrived.Arrival,
 						From = StopLabel.Compose(stay.Stop.Place),
-						Duration = part.Stretch.Departure - before.Stretch.Arrival
+						Duration = part.Stretch.Departure - arrived.Arrival
 					});
 			}
 

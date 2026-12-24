@@ -117,6 +117,9 @@ public static class JourneyWindow
 
 		if (boundary is null || cursor is null) return new PageResult([], null);
 
+		// A joined journey is the best one of its minute, and asking for it once more costs a search per section.
+		if (edge?.Parts is not null) cursor += previous ? -Step : Step;
+
 		HashSet<string> seen = [with(StringComparer.Ordinal), .. shown.Select(IdentityOf)];
 		List<Journey> found = [];
 		JourneyResult? failure = null;
