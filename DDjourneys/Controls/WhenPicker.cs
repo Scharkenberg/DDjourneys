@@ -38,10 +38,12 @@ public sealed partial class WhenPicker : ContentView
 	private readonly HorizontalStackLayout _strip;
 	private readonly List<(DateTime Day, Border Chip, Label Text)> _chips = [];
 	private DateTime _stripStart;
+	private readonly DatePicker _date;
 
 	public WhenPicker()
 	{
 		var date = new DatePicker { Format = Format.DayPattern(brief: true), VerticalOptions = LayoutOptions.Center };
+		_date = date;
 		date.SetBinding(DatePicker.DateProperty, static (WhenPicker w) => w.Date, BindingMode.TwoWay, source: this);
 		date.SetBinding(DatePicker.MinimumDateProperty, static (WhenPicker w) => w.MinimumDate, source: this);
 		date.SetBinding(DatePicker.MaximumDateProperty, static (WhenPicker w) => w.MaximumDate, source: this);
@@ -121,6 +123,9 @@ public sealed partial class WhenPicker : ContentView
 			LocalizationService.Current.PropertyChanged -= OnLanguageChanged;
 			LocalizationService.Current.PropertyChanged += OnLanguageChanged;
 
+			// The language may have changed while the page was not shown: the date field words its day anew.
+			_date.Format = Support.Format.DayPattern(brief: true);
+
 			if (_stripStart != Support.Format.NowLocal().Date)
 			{
 				BuildStrip();
@@ -134,6 +139,7 @@ public sealed partial class WhenPicker : ContentView
 	{
 		// The chips carry words: another language is another strip.
 		_built = null;
+		_date.Format = Support.Format.DayPattern(brief: true);
 
 		BuildStrip();
 	}
