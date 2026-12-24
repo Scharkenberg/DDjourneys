@@ -61,8 +61,18 @@ public sealed class StopoverTests
 	{
 		JourneyResult result = await Compose(new Timetable(answers: 1), Query(A, D, new(B), new(C)) with { MaxResults = 5 });
 
-		Assert.Equal(4, result.Journeys.Count);
+		Assert.True(result.Journeys.Count >= 4);
 		Assert.All(result.Journeys, journey => Assert.Equal(TimeSpan.FromMinutes(80), journey.Arrival - journey.Departure));
+	}
+
+	/// <summary>A tram every three minutes to a bus every half hour: one search gives several buses, each with the last tram for it.</summary>
+	[Fact]
+	public async Task A_rare_line_later_on_still_gives_several_journeys()
+	{
+		JourneyResult result = await Compose(new Timetable(minutes: 3), Query(A, C, new Stopover(B)));
+
+		Assert.True(result.Journeys.Count > 1);
+		Assert.All(result.Journeys.SkipLast(1), journey => Assert.True(journey.Legs[1].ScheduledDeparture - journey.Legs[0].ScheduledArrival < TimeSpan.FromMinutes(5)));
 	}
 
 	[Fact]
@@ -73,7 +83,7 @@ public sealed class StopoverTests
 		JourneyResult result = await Compose(timetable, Query(A, D, new(B), new(C)));
 
 		Assert.True(result.Journeys.Count > 1);
-		Assert.True(timetable.Asked.Count <= 6, $"{timetable.Asked.Count} searches");
+		Assert.True(timetable.Asked.Count(query => query.From.Id != "a") <= 6, $"{timetable.Asked.Count} searches");
 	}
 
 	[Fact]
@@ -187,9 +197,10 @@ public sealed class StopoverTests
 
 	/// <summary>
 	/// Between any two places a ride every half hour, twenty minutes long, each pair with a line of its own. An answer has
-	/// four of them from the start on and <paramref name="answers"/> elsewhere; a <paramref name="late"/> one overruns.
+	/// four of them from the start on and <paramref name="answers"/> elsewhere; a <paramref name="late"/> one overruns, and
+	/// from the start on they run every <paramref name="minutes"/>.
 	/// </summary>
-	private sealed class Timetable(string? closed = null, bool late = false, int answers = 4) : IJourneyProvider
+	private sealed class Timetable(string? closed = null, bool late = false, int answers = 4, int minutes = 30) : IJourneyProvider
 	{
 		public List<JourneyQuery> Asked { get; } = [];
 
@@ -199,7 +210,9 @@ public sealed class StopoverTests
 
 			if ($"{query.From.Id}>{query.To.Id}" == closed) return Task.FromResult(JourneyResult.Success([]));
 
-			DateTimeOffset[] all = [.. Enumerable.Range(0, 40).Select(i => At(4, 0).AddMinutes(i * 30))];
+			int every = query.From.Id == "a" ? minutes : 30;
+
+			DateTimeOffset[] all = [.. Enumerable.Range(0, 1200 / every).Select(i => At(4, 0).AddMinutes(i * every))];
 
 			DateTimeOffset[] starts =
 				query.SearchMode == JourneySearchMode.Arrival

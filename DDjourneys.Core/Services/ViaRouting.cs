@@ -15,8 +15,17 @@ public static class ViaRouting
 	/// <summary>A stop closer to the stop-over than this is the stop-over (platforms of one stop lie apart).</summary>
 	public const double SameStopMeters = 120;
 
-	/// <summary>At most this many ways through the first section are followed to the end.</summary>
-	private const int Candidates = 5;
+	/// <summary>The first section is searched from this many times on at once, <see cref="StartStep"/> apart.</summary>
+	private const int Starts = 5;
+
+	/// <summary>About as long as one answer reaches in the city.</summary>
+	private static readonly TimeSpan StartStep = TimeSpan.FromMinutes(10);
+
+	/// <summary>At most this many ways through the first section are followed to the end; many of them meet in one vehicle later.</summary>
+	private const int Candidates = 16;
+
+	/// <summary>Searches of a later section that run at the same time.</summary>
+	private const int AtOnce = 4;
 
 	/// <summary>A vehicle that waits longer than this at a stopover is one to get off and on again.</summary>
 	private static readonly TimeSpan LongestHalt = TimeSpan.FromMinutes(2);
@@ -143,9 +152,9 @@ public static class ViaRouting
 	/// <summary>
 	/// Journeys through all stopovers of <paramref name="query"/>, put together with <paramref name="search"/> (one
 	/// provider's ordinary search). The section that the asked time fixes is searched first (the first one when leaving at a
-	/// time, the last one when arriving by one), then section by section what goes on from the journeys found so far: every
-	/// second one is asked for at the same time, and the answer of one usually serves its neighbour too. An empty result
-	/// names the section without a connection.
+	/// time, the last one when arriving by one), over most of an hour at once: a rare line later on makes one journey out of
+	/// many. Then section by section what goes on from the journeys found so far; a few are asked for at the same time, and
+	/// the answer of one usually serves its neighbours too. An empty result names the section without a connection.
 	/// </summary>
 	public static async Task<JourneyResult> ComposeAsync(
 		Func<JourneyQuery, CancellationToken, Task<JourneyResult>> search,
@@ -153,19 +162,22 @@ public static class ViaRouting
 		CancellationToken cancellationToken = default)
 	{
 		bool arrival = query.SearchMode == JourneySearchMode.Arrival;
-		int wanted = Math.Clamp(query.MaxResults, 1, Candidates);
-		JourneyQuery[] sections = Sections(query with { MaxResults = wanted });
+		JourneyQuery[] sections = Sections(query);
 		int at = arrival ? sections.Length - 1 : 0;
-		int searches = 1;
+		int searches = Starts;
 
-		JourneyResult answer = await search(sections[at], cancellationToken).ConfigureAwait(false);
+		JourneyResult[] opening =
+			await Task.WhenAll(Enumerable.Range(0, Starts).Select(i =>
+				search(sections[at] with { DateTime = query.DateTime + (arrival ? -i : i) * StartStep }, cancellationToken))).ConfigureAwait(false);
+
+		JourneyResult answer = Array.Find(opening, found => !found.IsSuccessful) ?? opening[0];
 
 		// The parts found so far, in travel order. A provider may answer "arrive by" with a journey that arrives just after.
 		IEnumerable<Journey> anchors =
-			arrival ? Timed(answer).Where(part => JourneyWindow.PlannedEnd(part) <= query.DateTime) : Timed(answer);
+			opening.SelectMany(Timed).Where(part => !arrival || JourneyWindow.PlannedEnd(part) <= query.DateTime);
 
 		List<Journey[]> chains =
-			WithoutDetours([.. JourneyWindow.Shape(anchors, query.SearchMode, wanted).Select(part => (Journey[])[part])]);
+			WithoutDetours([.. JourneyWindow.Shape(anchors, query.SearchMode, Candidates).Select(part => (Journey[])[part])]);
 
 		for (int done = 1; done < sections.Length && chains.Count > 0; done++)
 		{
@@ -175,9 +187,11 @@ public static class ViaRouting
 			Journey[][] ways = [.. arrival ? Enumerable.Reverse(chains) : chains];
 			JourneyResult?[] answers = new JourneyResult?[ways.Length];
 
-			for (int first = 0; first < 2; first++)
+			int stride = Math.Max(2, (ways.Length + AtOnce - 1) / AtOnce);
+
+			for (int first = 0; first < stride; first++)
 			{
-				int[] open = [.. Enumerable.Range(0, ways.Length).Where(i => i % 2 == first && Next(i) is null)];
+				int[] open = [.. Enumerable.Range(0, ways.Length).Where(i => i % stride == first && Next(i) is null)];
 
 				await Task.WhenAll(open.Select(AskAsync)).ConfigureAwait(false);
 
