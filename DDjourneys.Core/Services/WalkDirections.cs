@@ -19,8 +19,16 @@ public enum WalkTurn
 	SharpRight
 }
 
+/// <summary>What a step of a walk goes along. A track (platform) is named by its bare number.</summary>
+public enum WalkWay
+{
+	Street = 0,
+	Stairs,
+	Track
+}
+
 /// <summary>One step of a walk: turn, then follow the way (its name, empty when the map has none) for so many metres.</summary>
-public sealed record WalkStep(WalkTurn Turn, string Name, int Meters);
+public sealed record WalkStep(WalkTurn Turn, string Name, int Meters, WalkWay Way = WalkWay.Street);
 
 /// <summary>A described walk: its steps (none when the server knows no way) and how long it takes, when it says so.</summary>
 public sealed record WalkPath(IReadOnlyList<WalkStep> Steps, TimeSpan? Duration = null)
@@ -70,7 +78,7 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 
 	/// <summary>
 	/// The path of the one journey that is nothing but a footpath, as few steps as one can follow: straight stretches of
-	/// one way are one step, and very short pieces are part of their neighbour. The metres always add up.
+	/// one way are one step, and very short pieces (but no stairs) are part of their neighbour. The metres always add up.
 	/// </summary>
 	public static WalkPath Parse(string json)
 	{
@@ -89,91 +97,105 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 			DiagnosticLog.Write($"[Walk] the answer cannot be read: {ex.Message}");
 		}
 
-		List<WalkStep> steps = [];
+		List<Piece> pieces = [];
+		int turn = 0;
 
 		foreach (JsonNode? part in walk?["pathDescriptions"] as JsonArray ?? [])
 		{
 			int meters = Number(part?["distance"]);
+			turn = Normal(turn + DegreesOf(Text(part?["turnDirection"])));
 
+			// A turn without a way (between two levels) belongs to the way after it.
 			if (meters <= 0) continue;
 
-			steps.Add(new(TurnOf(Text(part?["turnDirection"])), RoadNumberRx().Replace(Text(part?["name"]), string.Empty).Trim(), meters));
-			JoinStraight(steps, steps.Count - 1);
+			string name = RoadNumberRx().Replace(Text(part?["name"]), string.Empty).Trim();
+
+			pieces.Add(new(turn, name, meters, KindOf(part?["properties"], name)));
+			JoinStraight(pieces, pieces.Count - 1);
+			turn = 0;
 		}
 
-		while (steps.Count > 1)
+		while (pieces.Count > 1)
 		{
-			int i = steps.IndexOf(steps.MinBy(step => step.Meters)!);
+			Piece shortest = pieces.MinBy(piece => piece.Kind == WalkWay.Stairs ? int.MaxValue : piece.Meters);
 
-			if (steps[i].Meters >= ShortestStep && steps.Count <= MostSteps) break;
+			if (shortest.Kind == WalkWay.Stairs || (shortest.Meters >= ShortestStep && pieces.Count <= MostSteps)) break;
 
-			if (i == steps.Count - 1)
+			int i = pieces.IndexOf(shortest);
+
+			if (i == pieces.Count - 1)
 			{
-				steps[i - 1] = steps[i - 1] with { Meters = steps[i - 1].Meters + steps[i].Meters };
-				steps.RemoveAt(i);
+				pieces[i - 1] = pieces[i - 1] with { Meters = pieces[i - 1].Meters + shortest.Meters };
+				pieces.RemoveAt(i);
 			}
 			else
 			{
-				// Both turns together: left and right again after three metres is straight on.
-				(WalkStep piece, WalkStep next) = (steps[i], steps[i + 1]);
+				// Both turns together: left and right again after three metres is straight on. The longer part names the
+				// step, if it has a name; stairs always do.
+				Piece next = pieces[i + 1];
+				bool keep = next.Kind != WalkWay.Stairs && shortest.Name.Length > 0 && (next.Name.Length == 0 || shortest.Meters > next.Meters);
 
-				steps[i] = new(Sum(piece.Turn, next.Turn), piece.Meters > next.Meters ? piece.Name : next.Name, piece.Meters + next.Meters);
-				steps.RemoveAt(i + 1);
-				JoinStraight(steps, i);
+				pieces[i] = (keep ? shortest : next) with { Degrees = Normal(shortest.Degrees + next.Degrees), Meters = shortest.Meters + next.Meters };
+				pieces.RemoveAt(i + 1);
+				JoinStraight(pieces, i);
 			}
 		}
 
 		int seconds = Number(walk?["duration"]);
 
-		return new(steps, seconds > 0 ? TimeSpan.FromSeconds(seconds) : null);
+		return new(
+			[.. pieces.Select(piece => new WalkStep(TurnOf(piece.Degrees), piece.Name, piece.Meters, piece.Kind))],
+			seconds > 0 ? TimeSpan.FromSeconds(seconds) : null);
 	}
 
-	/// <summary>Straight on along the same way (or one without a name) is no step of its own.</summary>
-	private static void JoinStraight(List<WalkStep> steps, int i)
-	{
-		if (i == 0 || steps[i].Turn != WalkTurn.Straight || (steps[i].Name.Length > 0 && steps[i].Name != steps[i - 1].Name)) return;
+	/// <summary>A part of the way while the steps are put together; the turn before it in degrees, right is positive.</summary>
+	private readonly record struct Piece(int Degrees, string Name, int Meters, WalkWay Kind);
 
-		steps[i - 1] = steps[i - 1] with { Meters = steps[i - 1].Meters + steps[i].Meters };
-		steps.RemoveAt(i);
+	/// <summary>Straight on along the same way (or one without a name) is no step of its own. Stairs always are.</summary>
+	private static void JoinStraight(List<Piece> pieces, int i)
+	{
+		if (i == 0 || pieces[i].Degrees != 0 || (pieces[i].Name.Length > 0 && pieces[i].Name != pieces[i - 1].Name)) return;
+		if (pieces[i].Kind == WalkWay.Stairs || pieces[i - 1].Kind == WalkWay.Stairs) return;
+
+		pieces[i - 1] = pieces[i - 1] with { Meters = pieces[i - 1].Meters + pieces[i].Meters };
+		pieces.RemoveAt(i);
 	}
 
-	private static WalkTurn Sum(WalkTurn first, WalkTurn second)
+	private static WalkWay KindOf(JsonNode? properties, string name)
 	{
-		int degrees = Degrees(first) + Degrees(second);
+		string kind = Text(properties?["INDOOR_TYPE"]) is { Length: > 0 } indoor ? indoor : Text(properties?["OUTDOOR_TYPE"]);
 
-		return (degrees > 180 ? degrees - 360 : degrees < -180 ? degrees + 360 : degrees) switch
+		return kind switch
 		{
-			-180 or -135 => WalkTurn.SharpLeft,
+			"STAIRS" or "OUTDOOR_STAIRS" => WalkWay.Stairs,
+			"PLATFORM_WAY" when name.Length is > 0 and <= 3 && char.IsAsciiDigit(name[0]) => WalkWay.Track,
+			_ => WalkWay.Street
+		};
+	}
+
+	private static int Normal(int degrees) => degrees > 180 ? degrees - 360 : degrees < -180 ? degrees + 360 : degrees;
+
+	private static int DegreesOf(string direction) =>
+		direction switch
+		{
+			"SHARP_LEFT" => -135,
+			"LEFT" => -90,
+			"SLIGHT_LEFT" => -45,
+			"SLIGHT_RIGHT" => 45,
+			"RIGHT" => 90,
+			"SHARP_RIGHT" => 135,
+			_ => 0
+		};
+
+	private static WalkTurn TurnOf(int degrees) =>
+		degrees switch
+		{
+			<= -135 => WalkTurn.SharpLeft,
 			-90 => WalkTurn.Left,
 			-45 => WalkTurn.SlightLeft,
 			45 => WalkTurn.SlightRight,
 			90 => WalkTurn.Right,
-			135 or 180 => WalkTurn.SharpRight,
-			_ => WalkTurn.Straight
-		};
-	}
-
-	private static int Degrees(WalkTurn turn) =>
-		turn switch
-		{
-			WalkTurn.SharpLeft => -135,
-			WalkTurn.Left => -90,
-			WalkTurn.SlightLeft => -45,
-			WalkTurn.SlightRight => 45,
-			WalkTurn.Right => 90,
-			WalkTurn.SharpRight => 135,
-			_ => 0
-		};
-
-	private static WalkTurn TurnOf(string direction) =>
-		direction switch
-		{
-			"SLIGHT_LEFT" => WalkTurn.SlightLeft,
-			"LEFT" => WalkTurn.Left,
-			"SHARP_LEFT" => WalkTurn.SharpLeft,
-			"SLIGHT_RIGHT" => WalkTurn.SlightRight,
-			"RIGHT" => WalkTurn.Right,
-			"SHARP_RIGHT" => WalkTurn.SharpRight,
+			>= 135 => WalkTurn.SharpRight,
 			_ => WalkTurn.Straight
 		};
 

@@ -293,10 +293,10 @@ public sealed record WalkStepRow(double Rotation, string Text, string Length, st
 
 		string length = string.Format(System.Globalization.CultureInfo.CurrentCulture, strings.Departures.Metres, step.Meters);
 
+		string name = step.Way == WalkWay.Track ? $"{journey.TrackShort} {step.Name}" : step.Name;
+
 		// A way without a name: the arrow says it all.
-		return step.Name.Length == 0
-			? new(rotation, string.Empty, length, $"{turn}, {length}")
-			: new(rotation, step.Name, length, $"{turn}, {step.Name}, {length}");
+		return new(rotation, name, length, name.Length == 0 ? $"{turn}, {length}" : $"{turn}, {name}, {length}");
 	}
 }
 

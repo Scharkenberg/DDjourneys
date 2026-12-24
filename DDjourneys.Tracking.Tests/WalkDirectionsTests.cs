@@ -44,6 +44,49 @@ public sealed class WalkDirectionsTests
 		Assert.Equal(590, walk.Meters);
 	}
 
+	/// <summary>Hauptbahnhof, tram platform 3 to track 13: stairs stay steps of their own however short, tracks are told from streets.</summary>
+	[Fact]
+	public void Stairs_and_tracks_are_kept_apart()
+	{
+		WalkPath walk = WalkDirections.Parse(
+			"""
+			{"journeys":[{"legs":[{"duration":420,"transportation":{"product":{"class":100}},"pathDescriptions":[
+			 {"turnDirection":"UNKNOWN","name":"Hauptbahnhof/3","distance":0},
+			 {"turnDirection":"LEFT","name":"12","distance":208,"properties":{"INDOOR_TYPE":"PLATFORM_WAY"}},
+			 {"turnDirection":"SLIGHT_RIGHT","name":"Treppe abwärts zur Ebene 0","distance":11,"properties":{"INDOOR_TYPE":"STAIRS"}},
+			 {"turnDirection":"SHARP_LEFT","name":"","distance":0},
+			 {"turnDirection":"SLIGHT_RIGHT","name":"","distance":31,"properties":{"INDOOR_TYPE":"BUILDING_WAY"}},
+			 {"turnDirection":"STRAIGHT","name":"Treppe aufwärts zur Ebene 1","distance":17,"properties":{"INDOOR_TYPE":"STAIRS"}},
+			 {"turnDirection":"STRAIGHT","name":"13","distance":54,"properties":{"INDOOR_TYPE":"PLATFORM_WAY"}}]}]}]}
+			""");
+
+		Assert.Equal(
+			[
+				new WalkStep(WalkTurn.Left, "12", 208, WalkWay.Track),
+				new WalkStep(WalkTurn.SlightRight, "Treppe abwärts zur Ebene 0", 11, WalkWay.Stairs),
+				new WalkStep(WalkTurn.Left, "", 31),
+				new WalkStep(WalkTurn.Straight, "Treppe aufwärts zur Ebene 1", 17, WalkWay.Stairs),
+				new WalkStep(WalkTurn.Straight, "13", 54, WalkWay.Track)],
+			walk.Steps);
+	}
+
+	/// <summary>Kirschenstraße to Altgorbitzer Ring 30 as answered: twelve parts, five steps.</summary>
+	[Fact]
+	public void A_winding_way_becomes_steps_one_can_follow()
+	{
+		WalkPath walk = Walk(
+			("STRAIGHT", "Kirschenstraße", 57), ("RIGHT", "", 10), ("LEFT", "", 43), ("LEFT", "", 14), ("RIGHT", "", 3),
+			("LEFT", "Espenstraße", 193), ("RIGHT", "Altgorbitzer Ring", 7), ("LEFT", "", 4), ("LEFT", "", 7),
+			("SHARP_RIGHT", "", 35), ("SLIGHT_LEFT", "Wirtschaftsweg", 70), ("LEFT", "Außenrampe", 8));
+
+		Assert.Equal(
+			[
+				new WalkStep(WalkTurn.Straight, "Kirschenstraße", 110), new WalkStep(WalkTurn.Left, "Espenstraße", 210),
+				new WalkStep(WalkTurn.Left, "Altgorbitzer Ring", 18), new WalkStep(WalkTurn.SharpRight, "", 35),
+				new WalkStep(WalkTurn.SlightLeft, "Wirtschaftsweg", 78)],
+			walk.Steps);
+	}
+
 	private static WalkPath Walk(params (string Turn, string Name, int Meters)[] parts) =>
 		WalkDirections.Parse(
 			$$"""{"journeys":[{"legs":[{"transportation":{"product":{"class":100}},"pathDescriptions":[{{string.Join(",",
