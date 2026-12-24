@@ -24,7 +24,7 @@ public static class ViaRouting
 	/// <summary>At most this many ways through the first section are followed to the end; many of them meet in one vehicle later.</summary>
 	private const int Candidates = 16;
 
-	/// <summary>Searches of a later section that run at the same time.</summary>
+	/// <summary>A later section is searched for this many journeys at once, spread over all, then for those still open.</summary>
 	private const int AtOnce = 4;
 
 	/// <summary>A vehicle that waits longer than this at a stopover is one to get off and on again.</summary>
@@ -189,9 +189,9 @@ public static class ViaRouting
 
 			int stride = Math.Max(2, (ways.Length + AtOnce - 1) / AtOnce);
 
-			for (int first = 0; first < stride; first++)
+			foreach (int step in (int[])[stride, 1])
 			{
-				int[] open = [.. Enumerable.Range(0, ways.Length).Where(i => i % stride == first && Next(i) is null)];
+				int[] open = [.. Enumerable.Range(0, ways.Length).Where(i => i % step == 0 && Next(i) is null)];
 
 				await Task.WhenAll(open.Select(AskAsync)).ConfigureAwait(false);
 
