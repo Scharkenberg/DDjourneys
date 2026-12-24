@@ -84,13 +84,16 @@ public static class InterfaceSchemas
 	/// <summary>BRouter: the public routing service that plans the bike track to the boarding stop.</summary>
 	public const string BrouterUrl = "https://brouter.de/brouter";
 
+	/// <summary>The VVO's public journey planner server (MENTZ EFA, rapidJSON): walking directions.</summary>
+	public const string VvoEfaUrl = "https://efa.vvo-online.de/std3/XML_TRIP_REQUEST2";
+
 	/// <summary>
 	/// Revisions the app keeps itself. Changing how the app reads or writes the interface means raising it here and
 	/// adding a line to the history below.
 	/// </summary>
 	public static class Revision
 	{
-		// History: r1 = first schema of the interface list (October 2026). Map bridge r2 = the page's diagnostics (log: messages), r3 = the page loads MapLibre only after its own check and reports unsupported:reason, r4 = the page waits for the app (boot, ddBoot start with engine carto|leaflet and force), r5 = per-layer sends (ddMapCall layer/layers with a layer id, the overlay command is gone), polygon payloads (tariff zones) and the reserved marker kinds parking and bike of the Tier 2 city layers. Carto r2 = raster tiles for the Leaflet engine (OpenStreetMap tiles first, CARTO raster as fallback). Plan bridge r1 = the plan page's own protocol (ddPlanCall and its messages, the /_plan/ tile addresses). Gbfs r2 = Lime's dockless feed read (free_bike_status and vehicle_types of the v2 partner feed). Plan bridge r2 = the zone plan's stops and marks (the stops and mark commands, the pin and unpin messages). VvoWebApi r2 = a trip answer's named ticket list is read (Tickets with Name, Price and the fare zone texts, beyond the two route prices), on-demand runs are recognised by their mot type (Alita, HailedSharedTaxi) and their booking contact (BookingLink) is carried on the leg. Map bridge r6 = offline city tiles: the Leaflet engine asks for a cached tile after a network tile fails (raw message tile:{z}/{x}/{y}), the app answers ddMapCall('tile', {z, x, y, data}) with a data: URL or a miss, and the init carries the note label for serving from the cache (labels.offlineTile). VvoWebApi r3 = route changes are always asked with shortterm=true (it means "include short-term changes"); short-term changes are told apart by comparing with the shortterm=false list. Brouter r1 = the GeoJSON track answer of the bike feeder (track-length, filtered ascend, total-time, the [lon, lat, elevation] coordinates). Map bridge r7 = the vector engine on Android is a native map (MapLibre Native) that speaks the same commands and messages; ddBoot start carries log (the page posts log: lines only while the app logs), init carries log and the zoomIn/zoomOut labels, and on Android offline (the city tile folder) and agent (the User-Agent); the native map adds the raw message drawn (first rendered frame). Carto r3 = the key is optional: without one, or once CARTO refused it, the vector map draws the key-less OpenFreeMap style instead (openfreemap r1, positron, recoloured like CARTO's).
+		// History: r1 = first schema of the interface list (October 2026). Map bridge r2 = the page's diagnostics (log: messages), r3 = the page loads MapLibre only after its own check and reports unsupported:reason, r4 = the page waits for the app (boot, ddBoot start with engine carto|leaflet and force), r5 = per-layer sends (ddMapCall layer/layers with a layer id, the overlay command is gone), polygon payloads (tariff zones) and the reserved marker kinds parking and bike of the Tier 2 city layers. Carto r2 = raster tiles for the Leaflet engine (OpenStreetMap tiles first, CARTO raster as fallback). Plan bridge r1 = the plan page's own protocol (ddPlanCall and its messages, the /_plan/ tile addresses). Gbfs r2 = Lime's dockless feed read (free_bike_status and vehicle_types of the v2 partner feed). Plan bridge r2 = the zone plan's stops and marks (the stops and mark commands, the pin and unpin messages). VvoWebApi r2 = a trip answer's named ticket list is read (Tickets with Name, Price and the fare zone texts, beyond the two route prices), on-demand runs are recognised by their mot type (Alita, HailedSharedTaxi) and their booking contact (BookingLink) is carried on the leg. Map bridge r6 = offline city tiles: the Leaflet engine asks for a cached tile after a network tile fails (raw message tile:{z}/{x}/{y}), the app answers ddMapCall('tile', {z, x, y, data}) with a data: URL or a miss, and the init carries the note label for serving from the cache (labels.offlineTile). VvoWebApi r3 = route changes are always asked with shortterm=true (it means "include short-term changes"); short-term changes are told apart by comparing with the shortterm=false list. Brouter r1 = the GeoJSON track answer of the bike feeder (track-length, filtered ascend, total-time, the [lon, lat, elevation] coordinates). Map bridge r7 = the vector engine on Android is a native map (MapLibre Native) that speaks the same commands and messages; ddBoot start carries log (the page posts log: lines only while the app logs), init carries log and the zoomIn/zoomOut labels, and on Android offline (the city tile folder) and agent (the User-Agent); the native map adds the raw message drawn (first rendered frame). Carto r3 = the key is optional: without one, or once CARTO refused it, the vector map draws the key-less OpenFreeMap style instead (openfreemap r1, positron, recoloured like CARTO's). VvoEfa r1 = the footpath-only journey of a coordinate-to-coordinate trip request (pathDescriptions: turnDirection, name, distance).
 		public const int VvoWebApi = 3;
 		public const int Schutzengel = 1;
 		public const int Tlms = 1;
@@ -104,6 +107,7 @@ public static class InterfaceSchemas
 		public const int VvoPur = 1;
 		public const int Gbfs = 2;
 		public const int Brouter = 1;
+		public const int VvoEfa = 1;
 		public const int WidgetData = 2;
 		public const int WidgetCardWin = 2;
 	}
@@ -149,6 +153,10 @@ public static class InterfaceSchemas
 			"brouter", InterfaceKind.External, "BRouter bike routes",
 			R(Revision.Brouter), BrouterUrl,
 			"one GET with lonlats (lon first, pipe-separated), profile trekking; the GeoJSON track answer is read for track-length, filtered ascend and total-time, and for the [lon, lat, elevation] coordinates (the path and the hills of the feeder leg)"),
+		new(
+			"vvo-efa", InterfaceKind.External, "VVO EFA walking directions",
+			R(Revision.VvoEfa), VvoEfaUrl,
+			"one GET from coordinate to coordinate (rapidJSON, no key); only the journey that is nothing but a footpath is read, for its pathDescriptions"),
 		new("storage-lists", InterfaceKind.Internal, "Stored lists (places, routes)",
 			Number(StoredJson.CurrentVersion), string.Empty,
 			"versioned envelope; unreadable entries are skipped one by one"),

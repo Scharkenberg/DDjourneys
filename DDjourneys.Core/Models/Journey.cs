@@ -1,6 +1,6 @@
 ﻿namespace DDjourneys.Core.Models;
 
-public sealed class Journey
+public sealed record Journey
 {
 	public required IReadOnlyList<JourneyLeg> Legs { get; init; }
 

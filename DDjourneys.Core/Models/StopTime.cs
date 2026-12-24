@@ -6,7 +6,7 @@ namespace DDjourneys.Core.Models;
 /// Unlike Station, this object contains timetable and realtime
 /// information for one occurrence of stopping at that station.
 /// </summary>
-public sealed class StopTime
+public sealed record StopTime
 {
 	/// <summary>Station where this event occurs.</summary>
 	public required Station Station { get; init; }

@@ -351,12 +351,83 @@
 						Look="{x:Static support:ModeChips.Walk}"
 						Text="{Binding Text}" />
 
-					<controls:StopNameView
-						Compact="True"
-						IsVisible="{Binding HasCaption}"
-						Place="{Binding CaptionPlace}"
-						Prefix="{Binding CaptionPrefix}"
-						Stop="{Binding CaptionName}" />
+					<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
+
+						<controls:StopNameView
+							Compact="True"
+							IsVisible="{Binding HasCaption}"
+							Place="{Binding CaptionPlace}"
+							Prefix="{Binding CaptionPrefix}"
+							Stop="{Binding CaptionName}"
+							VerticalOptions="Center" />
+
+						<HorizontalStackLayout
+							Grid.Column="1"
+							support:Dense.MinHeight="{StaticResource HitButton}"
+							support:Motion.Feedback="True"
+							IsVisible="{Binding HasDirections}"
+							SemanticProperties.Description="{localization:Tr Journey.DirectionsHint}"
+							Spacing="6"
+							VerticalOptions="Center">
+
+							<Label
+								FontFamily="{DynamicResource FontSemibold}"
+								FontSize="{DynamicResource FontBody}"
+								Text="{localization:Tr Journey.Directions}"
+								TextColor="{DynamicResource Accent}"
+								VerticalOptions="Center" />
+
+							<controls:Icon
+								support:Motion.Turn="{Binding ChevronRotation}"
+								Glyph="ChevronDown"
+								Size="{StaticResource IconRow}"
+								VerticalOptions="Center"
+								Color="{DynamicResource Accent}" />
+
+							<HorizontalStackLayout.GestureRecognizers>
+								<TapGestureRecognizer Tapped="DirectionsToggled" />
+							</HorizontalStackLayout.GestureRecognizers>
+						</HorizontalStackLayout>
+					</Grid>
+
+					<controls:LazyView IsShown="{Binding IsExpanded}">
+						<controls:LazyView.Template>
+							<DataTemplate x:DataType="support:WalkRow">
+								<VerticalStackLayout Spacing="6">
+
+									<Label
+										IsVisible="{Binding HasStepsStatus}"
+										StyleClass="Caption"
+										Text="{Binding StepsStatus}" />
+
+									<VerticalStackLayout BindableLayout.ItemsSource="{Binding Steps}" Spacing="6">
+										<BindableLayout.ItemTemplate>
+											<DataTemplate x:DataType="support:WalkStepRow">
+												<Grid
+													ColumnDefinitions="Auto,*"
+													ColumnSpacing="{DynamicResource SpaceS}"
+													SemanticProperties.Description="{Binding Description}">
+
+													<controls:Icon
+														Glyph="ArrowRight"
+														Rotation="{Binding Rotation}"
+														Size="{StaticResource IconInline}"
+														VerticalOptions="Start"
+														Color="{DynamicResource InkMuted}" />
+
+													<Label
+														Grid.Column="1"
+														LineBreakMode="WordWrap"
+														StyleClass="Caption"
+														Text="{Binding Text}" />
+												</Grid>
+											</DataTemplate>
+										</BindableLayout.ItemTemplate>
+									</VerticalStackLayout>
+								</VerticalStackLayout>
+							</DataTemplate>
+						</controls:LazyView.Template>
+					</controls:LazyView>
 				</VerticalStackLayout>
 			</Grid>
 		</DataTemplate>

@@ -147,6 +147,8 @@ public static class MauiProgram
 		// The lines seen at the stops the app loaded (line search); fed by the two services as a side effect.
 		builder.Services.AddSingleton<LineIndex>();
 		builder.Services.AddSingleton<LegRunResolver>();
+		builder.Services.AddSingleton<JourneyRefresher>();
+		builder.Services.AddSingleton<WalkDirections>();
 		builder.Services.AddSingleton<Support.Widgets.WidgetLoader>();
 #if WINDOWS
 		builder.Services.AddSingleton<Support.Widgets.IWidgetStore>(

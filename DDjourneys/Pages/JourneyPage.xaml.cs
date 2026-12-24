@@ -87,6 +87,14 @@ public partial class JourneyPage : PanePage
 		}
 	}
 
+	private void DirectionsToggled(object? sender, TappedEventArgs e)
+	{
+		if (sender is BindableObject { BindingContext: WalkRow walk })
+		{
+			_vm.ToggleDirectionsCommand.Execute(walk);
+		}
+	}
+
 	private static async Task<string?> ShowSharePopupAsync(ContentPage page, string[] options)
 	{
 		IPopupResult<string?> result = await page.ShowPopupAsync<string?>(

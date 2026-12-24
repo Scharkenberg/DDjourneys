@@ -467,19 +467,22 @@ public sealed partial class VvoJourneyProvider :
 			ex.Detail);
 	}
 
-	private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Journey, RoutingPreferences> RoutingByJourney = [];
+	private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, RoutingPreferences> RoutingByRoute = [];
 
 	private static void RememberRouting(IReadOnlyList<Journey> journeys, RoutingPreferences routing)
 	{
 		foreach (Journey journey in journeys)
 		{
-			RoutingByJourney.AddOrUpdate(journey, routing);
+			if (journey.ProviderData is { } route)
+			{
+				RoutingByRoute.AddOrUpdate(route, routing);
+			}
 		}
 	}
 
 	/// <summary>The routing the journey was found with (the follow search must repeat it), or null for the default.</summary>
 	private static RoutingPreferences? RoutingOf(Journey journey) =>
-		RoutingByJourney.TryGetValue(journey, out RoutingPreferences? routing) ? routing : null;
+		journey.ProviderData is { } route && RoutingByRoute.TryGetValue(route, out RoutingPreferences? routing) ? routing : null;
 
 	private static int GetTrackingMatchScore(Journey expected, Journey actual, bool strictStops = true)
 	{

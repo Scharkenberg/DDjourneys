@@ -230,6 +230,16 @@ public sealed class JourneyStrings
 	public required string ChangeAt { get; init; }
 	public required string Platform { get; init; }
 	public required string WithinStop { get; init; }
+	public required string Directions { get; init; }
+	public required string DirectionsHint { get; init; }
+	public required string DirectionsNone { get; init; }
+	public required string TurnStraight { get; init; }
+	public required string TurnSlightLeft { get; init; }
+	public required string TurnLeft { get; init; }
+	public required string TurnSharpLeft { get; init; }
+	public required string TurnSlightRight { get; init; }
+	public required string TurnRight { get; init; }
+	public required string TurnSharpRight { get; init; }
 	public required string Track { get; init; }
 	public required string PlatformShort { get; init; }
 	public required string TrackShort { get; init; }

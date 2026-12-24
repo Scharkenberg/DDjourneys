@@ -16,12 +16,17 @@ public static class VvoJourneyMapper
 	}
 
 	// The journeys a search produced are exactly the ones the user can ask to follow: their routes stay
-	// reachable here (weakly: the table forgets a journey once nothing else holds it) instead of being requiried.
-	private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Journey, VvoConnection> Connections = [];
+	// reachable here (weakly: the table forgets a route once no journey holds it) instead of being requeried. The key is
+	// the route, not the journey: a copy with fresh times (JourneyRefresher) is still the same connection.
+	private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<VvoRoute, VvoConnection> Connections = [];
 
-	/// <summary>The VVO route this journey was mapped from, while the journey is alive.</summary>
-	public static bool TryGetConnection(Journey journey, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out VvoConnection? connection) =>
-		Connections.TryGetValue(journey, out connection);
+	/// <summary>The VVO route this journey was mapped from, while the journey (or a copy of it) is alive.</summary>
+	public static bool TryGetConnection(Journey journey, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out VvoConnection? connection)
+	{
+		connection = null;
+
+		return journey.ProviderData is VvoRoute route && Connections.TryGetValue(route, out connection);
+	}
 
 	public static IReadOnlyList<Journey> Map(VvoTripResponse response, Location? origin = null,
 		Location? destination = null, DateTimeOffset? requested = null, bool arrival = false)
@@ -53,7 +58,7 @@ public static class VvoJourneyMapper
 				journeys.Add(journey);
 
 				// Remembered while the exact pair is at hand: routes the mapper drops would shift any index.
-				Connections.AddOrUpdate(journey, new VvoConnection(route, response.SessionId, response.Status));
+				Connections.AddOrUpdate(route, new VvoConnection(route, response.SessionId, response.Status));
 			}
 		}
 

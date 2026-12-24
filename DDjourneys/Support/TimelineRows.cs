@@ -1,4 +1,5 @@
 using DDjourneys.Core.Models;
+using DDjourneys.Core.Services;
 using DDjourneys.Localization;
 
 namespace DDjourneys.Support;
@@ -197,6 +198,51 @@ public sealed partial class WalkRow : TimelineRow
 	public string? CaptionPlace { get; init; }
 
 	public bool HasCaption => CaptionPrefix is not null || CaptionName.Length > 0;
+
+	/// <summary>The ends of a walk between two places; null for a walk inside one stop and for the bike feeder.</summary>
+	public Station? From { get; init; }
+
+	public Station? To { get; init; }
+
+	/// <summary>Both ends are on the map, so the way between them can be described.</summary>
+	public bool HasDirections => From is { Latitude: not null, Longitude: not null } && To is { Latitude: not null, Longitude: not null };
+
+	public bool IsExpanded { get; set => SetProperty(ref field, value, [nameof(ChevronRotation)]); }
+
+	public double ChevronRotation => IsExpanded ? 180 : 0;
+
+	public IReadOnlyList<WalkStepRow> Steps { get; set => SetProperty(ref field, value); } = [];
+
+	/// <summary>Loading, nothing found or failed; null once the steps are there.</summary>
+	public string? StepsStatus { get; set => SetProperty(ref field, value, [nameof(HasStepsStatus)]); }
+
+	public bool HasStepsStatus => StepsStatus is not null;
+}
+
+/// <summary>One step of a walk: an arrow (the right arrow turned by <paramref name="Rotation"/>), the way and its length.</summary>
+public sealed record WalkStepRow(double Rotation, string Text, string Description)
+{
+	public static WalkStepRow Of(WalkStep step, IUiStrings strings)
+	{
+		JourneyStrings journey = strings.Journey;
+
+		(double rotation, string turn) = step.Turn switch
+		{
+			WalkTurn.SlightLeft => (-135.0, journey.TurnSlightLeft),
+			WalkTurn.Left => (180.0, journey.TurnLeft),
+			WalkTurn.SharpLeft => (135.0, journey.TurnSharpLeft),
+			WalkTurn.SlightRight => (-45.0, journey.TurnSlightRight),
+			WalkTurn.Right => (0.0, journey.TurnRight),
+			WalkTurn.SharpRight => (45.0, journey.TurnSharpRight),
+			_ => (-90.0, journey.TurnStraight)
+		};
+
+		string length = string.Format(System.Globalization.CultureInfo.CurrentCulture, strings.Departures.Metres, step.Meters);
+
+		return step.Name.Length == 0
+			? new(rotation, $"{turn} \u00b7 {length}", $"{turn}, {length}")
+			: new(rotation, $"{step.Name} \u00b7 {length}", $"{turn}, {step.Name}, {length}");
+	}
 }
 
 /// <summary>Arrival of one ride and departure of the next, at the same place.</summary>
@@ -429,6 +475,8 @@ public static class TimelineRowFactory
 								CaptionPrefix = insideStop ? strings.WithinStop : strings.To,
 								CaptionName = insideStop ? platforms ?? string.Empty : walk.Leg.To.Name,
 								CaptionPlace = insideStop ? null : PlaceOf(walk.Leg.To),
+								From = insideStop ? null : walk.Leg.From,
+								To = insideStop ? null : walk.Leg.To,
 								RailBottom = WalkColor(),
 								Description =
 									$"{strings.Walk} {walkTime} " +
@@ -764,6 +812,8 @@ public static class TimelineRowFactory
 					CaptionPrefix = strings.To,
 					CaptionName = to.From.Name,
 					CaptionPlace = PlaceOf(to.From),
+					From = ((RideItem)items[i - 1]).Leg.To,
+					To = to.From,
 					RailTop = WalkColor(),
 					RailBottom = WalkColor(),
 					Description =
@@ -784,6 +834,8 @@ public static class TimelineRowFactory
 					CaptionPrefix = insideStop ? strings.WithinStop : strings.To,
 					CaptionName = insideStop ? string.Empty : boundary.At.Name,
 					CaptionPlace = insideStop ? null : PlaceOf(boundary.At),
+					From = insideStop ? null : i == 0 ? boundary.Origin : (items[i - 1] as RideItem)?.Leg.To,
+					To = insideStop ? null : boundary.At,
 
 					// Without a starting/ending point to connect to, an in-stop walk draws no rail.
 					RailTop = i == 0 ? Colors.Transparent : RailAt(items, i - 1, -1),

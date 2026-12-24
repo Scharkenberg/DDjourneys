@@ -225,26 +225,11 @@ public static class BikeFeeder
 	/// session, its fares, its raw data: a hint the app adds while planning must not degrade the journey it
 	/// explains.
 	/// </summary>
-	public static Journey WithNotice(Journey journey, string notice)
-	{
-		return new Journey
+	public static Journey WithNotice(Journey journey, string notice) =>
+		journey with
 		{
-			Legs = journey.Legs,
-			From = journey.From,
-			To = journey.To,
-			Origin = journey.Origin,
-			Destination = journey.Destination,
-			Id = journey.Id,
-			ProviderId = journey.ProviderId,
-			Context = journey.Context,
-			ProviderData = journey.ProviderData,
-			Parts = journey.Parts,
-			Notices = [.. journey.Notices.Where(item => !string.Equals(item, notice, StringComparison.Ordinal)), notice],
-			Fares = journey.Fares,
-			Transfers = journey.Transfers,
-			PlannedDuration = journey.PlannedDuration
+			Notices = [.. journey.Notices.Where(item => !string.Equals(item, notice, StringComparison.Ordinal)), notice]
 		};
-	}
 
 	/// <summary>
 	/// One journey with the bike leg in front: the leg arrives at the boarding stop one boarding buffer before

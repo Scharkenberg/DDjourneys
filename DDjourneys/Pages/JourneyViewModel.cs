@@ -37,6 +37,10 @@ public sealed partial class JourneyViewModel :
 
 	private readonly FareBorrower _fareBorrower;
 
+	private readonly JourneyRefresher _refresher;
+
+	private readonly WalkDirections _directions;
+
 	/// <summary>Tickets borrowed from another interface for the journey shown (a provider that quotes none).</summary>
 	private (Journey Journey, IReadOnlyList<JourneyFare> Fares)? _borrowedFares;
 
@@ -47,8 +51,10 @@ public sealed partial class JourneyViewModel :
 
 	public JourneyViewModel(AppSettings settings, IJourneyTracker tracker, ProviderRegistry providers,
 		ContractSession contract, JourneyService journeys, PlaceStore places, LegRunResolver runs,
-		FareBorrower fareBorrower)
+		FareBorrower fareBorrower, JourneyRefresher refresher, WalkDirections directions)
 	{
+		_refresher = refresher;
+		_directions = directions;
 		_runs = runs;
 		_fareBorrower = fareBorrower;
 
@@ -71,6 +77,8 @@ public sealed partial class JourneyViewModel :
 			() => SimpleMode.Changed -= OnSimpleModeChanged);
 
 		ToggleStopsCommand = new Command<LegRow>(ToggleStops);
+
+		ToggleDirectionsCommand = new Command<WalkRow>(row => _ = ToggleDirectionsAsync(row));
 
 		ToggleFaresCommand = new Command(() => FaresExpanded = !FaresExpanded);
 
@@ -126,6 +134,9 @@ public sealed partial class JourneyViewModel :
 
 	public Command<LegRow> ToggleStopsCommand { get; }
 
+	/// <summary>Unfolds the turn-by-turn directions of a walk (loaded the first time).</summary>
+	public Command<WalkRow> ToggleDirectionsCommand { get; }
+
 	public AsyncCommand ShareCommand { get; }
 
 	public AsyncCommand OpenFollowedCommand { get; }
@@ -146,7 +157,7 @@ public sealed partial class JourneyViewModel :
 	/// <summary>Shows the whole journey on a map.</summary>
 	public AsyncCommand OpenMapCommand { get; }
 
-	/// <summary>Asks the provider again and shows the same journey with its current times (pull to refresh and the toolbar button).</summary>
+	/// <summary>Shows the same journey with its current times (pull to refresh and the toolbar button).</summary>
 	public AsyncCommand RefreshCommand { get; }
 
 	public bool IsRefreshing { get; private set => SetProperty(ref field, value); }
@@ -632,38 +643,18 @@ public sealed partial class JourneyViewModel :
 
 	private async Task RefreshAsync()
 	{
-		if (_journey is not { } current || _query is not { } query) return;
+		if (_journey is not { } current) return;
 
 		IsRefreshing = true;
 
 		try
 		{
-			// The same connection again: a search that starts a little before it, and the answer that is this journey
-			// (by its timetable identity, else by its planned start and end).
-			DateTimeOffset start = JourneyWindow.PlannedStart(current) ?? query.DateTime;
-			DateTimeOffset? end = JourneyWindow.PlannedEnd(current);
-			string key = JourneyWindow.IdentityOf(current);
-
-			JourneyResult result =
-				await _journeys.SearchAsync(
-					new JourneyQuery
-					{
-						From = query.From,
-						To = query.To,
-						Via = query.Via,
-						DateTime = start - TimeSpan.FromMinutes(2),
-						SearchMode = JourneySearchMode.Departure,
-						MaxResults = 6,
-						TimeoutSeconds = query.TimeoutSeconds,
-						Routing = query.Routing
-					});
+			// The journey's own rides first; the search is only repeated when one of them cannot be asked.
+			Journey? fresh =
+				await _refresher.RefreshAsync(current, _settings.TimeoutSeconds) ?? await SearchAgainAsync(current);
 
 			// The page was left, or Earlier/Later replaced the journey meanwhile: this answer is stale.
 			if (IsDisposed || !ReferenceEquals(_journey, current)) return;
-
-			Journey? fresh =
-				result.Journeys.FirstOrDefault(item => JourneyWindow.IdentityOf(item) == key)
-				?? result.Journeys.FirstOrDefault(item => JourneyWindow.PlannedStart(item) == JourneyWindow.PlannedStart(current) && JourneyWindow.PlannedEnd(item) == end);
 
 			if (fresh is null)
 			{
@@ -689,6 +680,65 @@ public sealed partial class JourneyViewModel :
 		finally
 		{
 			IsRefreshing = false;
+		}
+	}
+
+	/// <summary>
+	/// The same connection from a new search that starts a little before it: by its timetable identity, else by its
+	/// planned start and end. Null when the provider no longer offers it.
+	/// </summary>
+	private async Task<Journey?> SearchAgainAsync(Journey current)
+	{
+		if (_query is not { } query) return null;
+
+		DateTimeOffset? start = JourneyWindow.PlannedStart(current);
+		DateTimeOffset? end = JourneyWindow.PlannedEnd(current);
+		string key = JourneyWindow.IdentityOf(current);
+
+		JourneyResult result =
+			await _journeys.SearchAsync(
+				new JourneyQuery
+				{
+					From = query.From,
+					To = query.To,
+					Via = query.Via,
+					DateTime = (start ?? query.DateTime) - TimeSpan.FromMinutes(2),
+					SearchMode = JourneySearchMode.Departure,
+					MaxResults = 6,
+					TimeoutSeconds = query.TimeoutSeconds,
+					Routing = query.Routing
+				});
+
+		return result.Journeys.FirstOrDefault(item => JourneyWindow.IdentityOf(item) == key)
+			?? result.Journeys.FirstOrDefault(item => JourneyWindow.PlannedStart(item) == start && JourneyWindow.PlannedEnd(item) == end);
+	}
+
+	private async Task ToggleDirectionsAsync(WalkRow row)
+	{
+		row.IsExpanded = !row.IsExpanded;
+
+		if (!row.IsExpanded || row.Steps.Count > 0 || row is not { From: { } from, To: { } to }) return;
+
+		IUiStrings strings = _localization.CurrentStrings;
+
+		row.StepsStatus = strings.Common.Loading;
+
+		try
+		{
+			// The server words nameless ways ("service road") in German or English only.
+			string language = _localization.LanguageCode.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? "de" : "en";
+
+			IReadOnlyList<WalkStep> steps = await _directions.GetAsync(from.Latitude ?? 0, from.Longitude ?? 0,
+				to.Latitude ?? 0, to.Longitude ?? 0, language);
+
+			row.Steps = (List<WalkStepRow>)[.. steps.Select(step => WalkStepRow.Of(step, strings))];
+			row.StepsStatus = steps.Count > 0 ? null : strings.Journey.DirectionsNone;
+		}
+		catch (Exception ex)
+		{
+			DiagnosticLog.Write($"[Walk] directions failed: {ex.GetType().Name}: {ex.Message}");
+
+			row.StepsStatus = UserError.Text(ex, _settings.ShowTechnicalDetails);
 		}
 	}
 

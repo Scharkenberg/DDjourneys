@@ -9,7 +9,7 @@ namespace DDjourneys.Core.Models;
 /// - riding a train
 /// - transfer movement
 /// </summary>
-public sealed class JourneyLeg
+public sealed record JourneyLeg
 {
 	/// <summary>Type of movement performed during this leg.</summary>
 	public required TransitMode Mode { get; init; }
