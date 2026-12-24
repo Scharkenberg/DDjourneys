@@ -47,6 +47,8 @@ public sealed class ZonePlanStore(ApiClient api)
 
 			edition = await SavedAsync(pointer, cancellationToken).ConfigureAwait(false)
 				?? throw new IOException($"No saved {name} plan.", ex);
+
+			DiagnosticLog.Write($"[Zone plan] {name}: the saved edition {edition.key} opens ({edition.pins.Count} stops)");
 		}
 
 		(double width, double height, IReadOnlyList<double> scales, int minLevel) = VvoZonePlans.Geometry(kind);
@@ -66,7 +68,12 @@ public sealed class ZonePlanStore(ApiClient api)
 
 		IReadOnlyList<VvoPlanPin> pins = VvoZonePlans.ParsePins(pinsJson);
 
-		if (pins.Count == 0) throw new InvalidDataException("The VVO pin list is empty or unreadable.");
+		// The request is the VVO website's own (its script asks exactly this); an empty list is the service's answer
+		// (seen at night, with "[]" for both plans). The plan is still a plan: it opens without its stops.
+		if (pins.Count == 0)
+		{
+			DiagnosticLog.Write($"[Zone plan] {name}: the VVO answered no stops ({pinsJson.Length} bytes); the plan opens without them");
+		}
 
 		List<(int Level, int X, int Y, byte[] Png)> tiles = [];
 
@@ -76,9 +83,21 @@ public sealed class ZonePlanStore(ApiClient api)
 
 		foreach ((int level, int x, int y) in VvoZonePlans.EditionTiles(kind))
 		{
-			(byte[] png, _) = await api
-				.GetBytesAsync(VvoZonePlans.TileUrl(kind, level, x, y), "image/png", Timeout, cancellationToken: cancellationToken)
-				.ConfigureAwait(false);
+			byte[] png;
+
+			try
+			{
+				(png, _) = await api
+					.GetBytesAsync(VvoZonePlans.TileUrl(kind, level, x, y), "image/png", Timeout, cancellationToken: cancellationToken)
+					.ConfigureAwait(false);
+			}
+			catch (ApiException ex) when (ex.StatusCode is 404)
+			{
+				// Not our request either: the website asks the same addresses.
+				DiagnosticLog.Write($"[Zone plan] {name}: the VVO tile server has no tile {level}/{x}/{y} (404): the plan is not served right now");
+
+				throw;
+			}
 
 			hash.AppendData(png);
 			tiles.Add((level, x, y, png));
@@ -118,7 +137,7 @@ public sealed class ZonePlanStore(ApiClient api)
 
 			IReadOnlyList<VvoPlanPin> pins = VvoZonePlans.ParsePins(await File.ReadAllBytesAsync(pinsFile, cancellationToken).ConfigureAwait(false));
 
-			return pins.Count > 0 ? (key, pins, false) : null;
+			return (key, pins, false);
 		}
 		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
 		{

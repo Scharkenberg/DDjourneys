@@ -264,6 +264,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		NetworkMapOpenPdf = "Open the network map as PDF",
 		NetworkMapCredit = "© Dresdner Verkehrsbetriebe (DVB)",
 		NetworkMapFailed = "Network map could not be loaded",
+		NetworkMapNotPublished = "Not published by the DVB at the moment",
 		NetworkMapZoomIn = "Zoom in",
 		NetworkMapZoomOut = "Zoom out",
 		MapOpenSummary = "Stops, zones, P+R, bikes, live vehicles",

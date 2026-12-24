@@ -239,8 +239,9 @@ public sealed partial class ZonePlanPage : FramedPage, IQueryAttributable
 				await Plan.SetStopsAsync((PlanStop[])[.. plan.Pins.Select(pin => new PlanStop(pin.Id, pin.X, pin.Y, pin.Title))], StopScale);
 				await PlaceMarksAsync();
 
-				SearchButton.IsEnabled = true;
-				LocateButton.IsEnabled = true;
+				// Without stops (the VVO answered none) there is nothing to find on the plan.
+				SearchButton.IsEnabled = plan.Pins.Count > 0;
+				LocateButton.IsEnabled = plan.Pins.Count > 0;
 			}
 			else
 			{
@@ -268,8 +269,12 @@ public sealed partial class ZonePlanPage : FramedPage, IQueryAttributable
 		}
 		catch (Exception ex)
 		{
-			DiagnosticLog.Write($"[Zone plan] {choice} load failed: {ex.GetType().Name}: {ex.Message}");
+			DiagnosticLog.Write(ex is NetworkMapNotPublishedException
+				? $"[Zone plan] {choice}: the DVB page names no such plan (not published), shown as such"
+				: $"[Zone plan] {choice} load failed: {ex.GetType().Name}: {ex.Message}");
 
+			MessageText.Text = ex is NetworkMapNotPublishedException ? Strings.NetworkMapNotPublished
+				: HasStops ? Strings.ZonePlanFailed : Strings.NetworkMapFailed;
 			Busy.IsRunning = false;
 			Busy.IsVisible = false;
 			Message.IsVisible = true;

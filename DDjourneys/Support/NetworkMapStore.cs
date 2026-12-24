@@ -63,7 +63,7 @@ public sealed class NetworkMapStore(ApiClient api)
 				VvoNetworkMapPlan? plan = catalog.Of(kind);
 
 				Uri? link = (pdf ? plan?.Pdf : plan?.Jpg)
-						?? throw new ApiException("The DVB page names no network map.", (int)System.Net.HttpStatusCode.NotFound);
+						?? throw new NetworkMapNotPublishedException(name);
 
 				(byte[] content, _) = await api
 						.GetBytesAsync(link.ToString(), pdf ? "application/pdf" : "image/jpeg", DownloadTimeout, cancellationToken: cancellationToken)
@@ -201,3 +201,6 @@ public sealed class NetworkMapStore(ApiClient api)
 		return updated;
 	}
 }
+
+/// <summary>The DVB page names no such plan right now (the night plan between editions): no failure of the app or the network.</summary>
+public sealed class NetworkMapNotPublishedException(string plan) : IOException($"The DVB page names no {plan} plan.");

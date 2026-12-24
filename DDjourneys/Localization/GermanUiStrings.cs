@@ -264,6 +264,7 @@ public sealed class GermanUiStrings : IUiStrings
 		NetworkMapOpenPdf = "Liniennetzplan als PDF öffnen",
 		NetworkMapCredit = "© Dresdner Verkehrsbetriebe (DVB)",
 		NetworkMapFailed = "Liniennetzplan konnte nicht geladen werden",
+		NetworkMapNotPublished = "Derzeit von der DVB nicht veröffentlicht",
 		NetworkMapZoomIn = "Vergrößern",
 		NetworkMapZoomOut = "Verkleinern",
 		MapOpenSummary = "Haltestellen, Zonen, P+R, Räder, Live-Fahrzeuge",

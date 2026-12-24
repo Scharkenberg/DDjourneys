@@ -795,6 +795,7 @@ public sealed class ExtrasStrings
 	public required string NetworkMapOpenPdf { get; init; }
 	public required string NetworkMapCredit { get; init; }
 	public required string NetworkMapFailed { get; init; }
+	public required string NetworkMapNotPublished { get; init; }
 	public required string NetworkMapZoomIn { get; init; }
 	public required string NetworkMapZoomOut { get; init; }
 	public required string MapOpenSummary { get; init; }

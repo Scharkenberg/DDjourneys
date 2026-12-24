@@ -264,6 +264,7 @@ public sealed class CzechUiStrings : IUiStrings
 		NetworkMapOpenPdf = "Otevřít síťovou mapu jako PDF",
 		NetworkMapCredit = "© Dresdner Verkehrsbetriebe (DVB)",
 		NetworkMapFailed = "Plán sítě se nepodařilo načíst",
+		NetworkMapNotPublished = "DVB tento plán momentálně nezveřejňuje",
 		NetworkMapZoomIn = "Přiblížit",
 		NetworkMapZoomOut = "Oddálit",
 		MapOpenSummary = "Zastávky, zóny, P+R, kola, živá vozidla",
