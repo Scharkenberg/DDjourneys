@@ -87,10 +87,14 @@ public sealed class WalkDirectionsTests
 			walk.Steps);
 	}
 
-	private static WalkPath Walk(params (string Turn, string Name, int Meters)[] parts) =>
-		WalkDirections.Parse(
-			$$"""{"journeys":[{"legs":[{"transportation":{"product":{"class":100}},"pathDescriptions":[{{string.Join(",",
-				parts.Select(part => $$"""{"turnDirection":"{{part.Turn}}","name":"{{part.Name}}","distance":{{part.Meters}}}"""))}}]}]}]}""");
+	private static WalkPath Walk(params (string Turn, string Name, int Meters)[] parts)
+	{
+		string steps = string.Join(",", parts.Select(part =>
+			$$"""{"turnDirection":"{{part.Turn}}","name":"{{part.Name}}","distance":{{part.Meters}} }"""));
+
+		return WalkDirections.Parse(
+			$$$"""{"journeys":[{"legs":[{"transportation":{"product":{"class":100}},"pathDescriptions":[{{{steps}}}]}]}]}""");
+	}
 
 	[Theory]
 	[InlineData("not json")]
