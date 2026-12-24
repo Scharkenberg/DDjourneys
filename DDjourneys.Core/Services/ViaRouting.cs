@@ -191,7 +191,7 @@ public static class ViaRouting
 
 			foreach (int step in (int[])[stride, 1])
 			{
-				int[] open = [.. Enumerable.Range(0, ways.Length).Where(i => i % step == 0 && Next(i) is null)];
+				int[] open = [.. Enumerable.Range(0, ways.Length).Where(i => i % step == 0 && answers[i] is null && Next(i) is null)];
 
 				await Task.WhenAll(open.Select(AskAsync)).ConfigureAwait(false);
 

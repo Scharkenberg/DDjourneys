@@ -89,10 +89,13 @@ public sealed class StopoverTests
 	[Fact]
 	public async Task A_section_without_a_connection_is_named()
 	{
-		JourneyResult result = await Compose(new Timetable("b>c"), Query(A, D, new(B), new(C)));
+		var timetable = new Timetable("b>c");
+
+		JourneyResult result = await Compose(timetable, Query(A, D, new(B), new(C)));
 
 		Assert.Equal(JourneyOutcome.Empty, result.Outcome);
 		Assert.Equal(("b", "c"), (result.Gap!.Value.From.Id, result.Gap.Value.To.Id));
+		Assert.Equal(timetable.Asked.Count, timetable.Asked.DistinctBy(query => (query.From.Id, query.DateTime)).Count());
 	}
 
 	[Fact]
