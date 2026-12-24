@@ -62,6 +62,13 @@
 	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net11.0-windows10.0.26100.0|AnyCPU'">
 	</PropertyGroup>
 
+	<!-- Windows release packages (dotnet publish, the CI MSIX) are precompiled: measured 2026-12-24 (unpackaged, alternating
+	     runs on a loaded PC) the planner showed about 0.6 s sooner (median 3.2 s instead of 3.9 s), for 31 MB more on disk
+	     (MSIX 57 MB). A plain build (Visual Studio deploy) is not affected. -->
+	<PropertyGroup Condition="'$(Configuration)' == 'Release' and $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+	  <PublishReadyToRun>true</PublishReadyToRun>
+	</PropertyGroup>
+
   <PropertyGroup Condition="'$(TargetFramework)'=='net11.0-android'">
 	<AndroidUseAapt2>True</AndroidUseAapt2>
 	<AndroidEnableMultiDex>True</AndroidEnableMultiDex>
