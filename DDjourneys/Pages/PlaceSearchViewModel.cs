@@ -390,8 +390,12 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 
 				IsSearching = true;
 
+				// A request once sent runs to its end even when the next keystroke has superseded it: cancelling it in
+				// flight tears its connection down (HTTP/1.1), so the next request paid a new TCP and TLS handshake. With
+				// a 300-600 ms round trip the last answer came 0.6-0.7 s later that way (measured); a superseded
+				// answer is only remembered for typing back.
 				found = await _locations.SearchAsync(text, TimeSpan.FromSeconds(_settings.TimeoutSeconds),
-					Kinds, token);
+					Kinds, CancellationToken.None);
 
 				Remember(key, found);
 			}
