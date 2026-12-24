@@ -78,6 +78,9 @@ public sealed class JourneyService
 
 		if (missing <= 0 || shown.Count == 0) return [];
 
+		// One more joined journey costs a whole round of searches for every section: "later" asks for it when wanted.
+		if (missing == 1 && shown[0].Parts is not null) return [];
+
 		// The same path as earlier/later: the provider's own continuation first (VVO tr/prevnext, one round
 		// trip for the next journeys of the session), time windows only for what it does not bring.
 		bool previous = query.SearchMode == JourneySearchMode.Arrival;
