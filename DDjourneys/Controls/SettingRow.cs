@@ -22,6 +22,7 @@ public abstract partial class SettingRow : ContentView
 
 	private readonly Label _title = new();
 	private readonly Label _description = new() { IsVisible = false, StyleClass = ["Caption"] };
+	private readonly BoxView _line = new() { IsVisible = false, StyleClass = ["Divider"] };
 
 	protected SettingRow(View end)
 	{
@@ -37,7 +38,18 @@ public abstract partial class SettingRow : ContentView
 		Dense.SetPadding(Row, new Thickness(12, 8));
 		Dense.SetMinHeight(Row, 52);
 
-		Content = Row;
+		Content = new VerticalStackLayout { Spacing = 0, Children = { _line, Row } };
+	}
+
+	/// <summary>
+	/// In a bound list (a plain stack) every row but the first draws the hairline above it; a <see cref="RowCard"/>
+	/// draws its own between its rows.
+	/// </summary>
+	protected override void OnParentSet()
+	{
+		base.OnParentSet();
+		_line.IsVisible = Parent is VerticalStackLayout { Parent: not RowCard } stack && stack.Count > 0 &&
+			!ReferenceEquals(stack[0], this);
 	}
 
 	public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }

@@ -308,8 +308,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	}
 
 	public string MaxResultsText =>
-		$"{_settings.MaxResults} " +
-		_localization.CurrentStrings.Settings.ResultsDescription.ToLowerInvariant();
+		$"{_settings.MaxResults} {_localization.CurrentStrings.Settings.ResultsDescription}";
 
 	/// <summary>Lead time for newly followed journeys; existing ones keep their own (changeable per journey).</summary>
 	public double LeadMinutes

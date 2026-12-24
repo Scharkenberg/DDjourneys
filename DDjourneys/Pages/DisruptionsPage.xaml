@@ -13,7 +13,6 @@
 	<!--  B4: the row card is shared by the list and the pinned "Your lines" section  -->
 	<DataTemplate x:Key="DisruptionCard" x:DataType="local:DisruptionRow">
 		<Border
-			Margin="16,0"
 			support:Motion.Feedback="True"
 			SemanticProperties.Description="{Binding Summary}"
 			StyleClass="Card">
@@ -87,7 +86,7 @@
 	<!--  The search and filters stay where they are; only the list below them scrolls  -->
 	<Grid RowDefinitions="Auto,*" RowSpacing="0">
 
-		<VerticalStackLayout Padding="16,12,16,8" Spacing="{DynamicResource SpaceS}">
+		<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceS}">
 
 			<Border Padding="12,0" StyleClass="Card">
 				<Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceS}">
@@ -141,7 +140,7 @@
 			Grid.Row="1"
 			Command="{Binding RefreshCommand}"
 			IsRefreshing="{Binding IsBusy}">
-			<CollectionView ItemTemplate="{StaticResource DisruptionCard}" ItemsSource="{Binding Rows}" SelectionMode="None">
+			<CollectionView Margin="{DynamicResource PadPageSides}" ItemTemplate="{StaticResource DisruptionCard}" ItemsSource="{Binding Rows}" SelectionMode="None">
 				<CollectionView.ItemsLayout>
 					<LinearItemsLayout ItemSpacing="8" Orientation="Vertical" />
 				</CollectionView.ItemsLayout>
@@ -151,11 +150,11 @@
 
 						<!--  B4: the watched lines' own disruptions, pinned above the list  -->
 						<Label
-								Margin="16,0,16,4"
+								Margin="0,0,0,4"
 								StyleClass="Section"
 								Text="{localization:Tr WatchedLines.YourLinesTitle}" />
 						<Label
-								Margin="16,0,16,8"
+								Margin="0,0,0,8"
 								IsVisible="{Binding HasYourLinesMessage}"
 								StyleClass="Caption"
 								Text="{Binding YourLinesMessage}" />
@@ -169,7 +168,7 @@
 				</CollectionView.Header>
 				<!--  The status goes under the list: a message never pushes the cards down  -->
 				<CollectionView.Footer>
-					<VerticalStackLayout Padding="16,0,16,16">
+					<VerticalStackLayout Padding="0,0,0,16">
 						<controls:StatusBlock
 							IsError="{Binding MessageIsError}"
 							RetryCommand="{Binding RefreshCommand}"

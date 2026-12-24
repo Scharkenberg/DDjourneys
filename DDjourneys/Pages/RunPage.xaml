@@ -67,12 +67,13 @@
 										support:Dense.Padding="12,8"
 										support:Dense.MinHeight="{StaticResource HitRow}"
 										ColumnDefinitions="Auto,*,Auto"
-										ColumnSpacing="{DynamicResource SpaceM}"
+										ColumnSpacing="0"
 										Opacity="{Binding RowOpacity}"
 										SemanticProperties.Description="{Binding Description}">
 
 										<controls:Icon
 											Glyph="Locate"
+											Margin="0,0,8,0"
 											IsVisible="{Binding IsCurrent}"
 											Size="{StaticResource IconRow}"
 											VerticalOptions="Center"
@@ -82,7 +83,7 @@
 											Grid.Column="1"
 											Spacing="1"
 											VerticalOptions="Center">
-											<controls:StopNameView Place="{Binding Place}" Stop="{Binding Name}" />
+											<controls:StopNameView SingleLine="True" Place="{Binding Place}" Stop="{Binding Name}" />
 											<Label
 												IsVisible="{Binding IsCurrent}"
 												StyleClass="Caption"
@@ -95,6 +96,7 @@
 
 										<HorizontalStackLayout
 											Grid.Column="2"
+											Margin="12,0,0,0"
 											Spacing="{DynamicResource SpaceS}"
 											VerticalOptions="Center">
 											<controls:OccupancyIndicator

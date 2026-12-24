@@ -558,7 +558,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		TechnicalDetails = "Technical details",
 		TechnicalDetailsDescription = "Add the cause to errors",
 		Results = "Results",
-		ResultsDescription = "Journeys per search",
+		ResultsDescription = "journeys per search",
 		RequestTimeout = "Request timeout",
 		LeadMinutes = "Alert before departure",
 		LeadMinutesDescription = "{0} min before departure",

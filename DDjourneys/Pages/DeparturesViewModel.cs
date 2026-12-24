@@ -222,7 +222,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 			if (SetProperty(ref field, value))
 			{
 				Notify(nameof(StopName), nameof(StopPlace), nameof(HasStop), nameof(NoStop),
-					nameof(ShowQuickPicks), nameof(ShowLineFilter));
+					nameof(ShowQuickPicks), nameof(ShowLineFilter), nameof(ShowHint));
 			}
 		}
 	}

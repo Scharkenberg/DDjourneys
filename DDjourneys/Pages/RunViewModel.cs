@@ -12,11 +12,14 @@ using DDjourneys.Support;
 namespace DDjourneys.Pages;
 
 /// <summary>One stop of the vehicle's run.</summary>
-public sealed record RunRow(RunStop Stop, bool IsPassed = false, bool IsCurrent = false)
+public sealed record RunRow(RunStop Stop, bool IsPassed = false, bool IsCurrent = false, bool ShowPlace = true)
 {
 	public string Name => Stop.Station.Name;
 
-	public string? Place => StopLabel.PlaceFor(Stop.Station.Name, Stop.Station.Place);
+	/// <summary>The stop's city, only where it differs from the stop before (the first stop always says it).</summary>
+	public string? Place => ShowPlace ? PlaceOf(Stop) : null;
+
+	public static string? PlaceOf(RunStop stop) => StopLabel.PlaceFor(stop.Station.Name, stop.Station.Place);
 
 	public string TimeText => Stop.Effective is { } time ? Format.Time(time) : string.Empty;
 
@@ -427,7 +430,9 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 
 			for (int i = 0; i < course.Count; i++)
 			{
-				Rows.Add(new RunRow(course[i], i < here, i == here));
+				bool newPlace = i == 0 || !string.Equals(RunRow.PlaceOf(course[i]), RunRow.PlaceOf(course[i - 1]),
+					StringComparison.Ordinal);
+				Rows.Add(new RunRow(course[i], i < here, i == here, newPlace));
 			}
 
 			Message = string.Empty;

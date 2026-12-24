@@ -23,6 +23,9 @@
 	<Thickness x:Key="SectionGap">0,8,0,0</Thickness>
 	<Thickness x:Key="PadCard">14</Thickness>
 	<Thickness x:Key="PadPage">16,12</Thickness>
+	<!-- The page's sides alone (lists that bring their own top and bottom), and sides + top for a pinned header -->
+	<Thickness x:Key="PadPageSides">16,0</Thickness>
+	<Thickness x:Key="PadPinned">16,12,16,0</Thickness>
 	<!-- The page header (PageHeader): the page padding without its bottom; the content below keeps its own top -->
 	<Thickness x:Key="PadHeader">8,0,8,0</Thickness>
 	<!-- Native controls (pickers, entries) get generous padding: their own chrome differs per platform -->

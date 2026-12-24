@@ -557,7 +557,7 @@ public sealed class CzechUiStrings : IUiStrings
 		TechnicalDetails = "Technické podrobnosti",
 		TechnicalDetailsDescription = "Příčina u chyb",
 		Results = "Výsledky",
-		ResultsDescription = "Spojení na jedno hledání",
+		ResultsDescription = "spojení na jedno hledání",
 		RequestTimeout = "Časový limit požadavku",
 		LeadMinutes = "Upozornění před odjezdem",
 		LeadMinutesDescription = "{0} min před odjezdem",

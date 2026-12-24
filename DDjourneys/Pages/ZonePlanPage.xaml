@@ -9,7 +9,8 @@
 
 		<!--  Which plan (segmented), then the tools at the trailing edge.  -->
 		<Grid
-			support:Dense.Padding="12,4"
+			Margin="0,4"
+			Padding="{DynamicResource PadPageSides}"
 			ColumnDefinitions="*,Auto"
 			ColumnSpacing="{DynamicResource SpaceS}">
 			<ScrollView HorizontalOptions="Start" Orientation="Horizontal" VerticalOptions="Center">
@@ -159,7 +160,8 @@
 		<Grid
 			x:Name="SearchPanel"
 			Grid.Row="1"
-			support:Dense.Padding="12,0,12,6"
+			Margin="0,0,0,6"
+			Padding="{DynamicResource PadPageSides}"
 			ColumnDefinitions="*,Auto"
 			ColumnSpacing="4"
 			IsVisible="False">

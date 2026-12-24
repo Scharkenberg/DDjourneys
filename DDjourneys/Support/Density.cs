@@ -108,6 +108,9 @@ public static class Density
 		Write(resources, "SpaceXL", p.SpaceXL);
 		Write(resources, "PadCard", new Thickness(p.CardPadding));
 		Write(resources, "PadPage", new Thickness(p.PagePaddingHorizontal, p.PagePaddingVertical));
+		Write(resources, "PadPageSides", new Thickness(p.PagePaddingHorizontal, 0));
+		Write(resources, "PadPinned",
+			new Thickness(p.PagePaddingHorizontal, p.PagePaddingVertical, p.PagePaddingHorizontal, 0));
 		// The header's icons (24 dp glyphs in 40 dp targets) line up with the page's content edge: 8 dp less at each side.
 		double headerSide = Math.Max(0, p.PagePaddingHorizontal - 8);
 		Write(resources, "PadHeader", new Thickness(headerSide, 0, headerSide, 0));

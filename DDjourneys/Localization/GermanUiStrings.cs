@@ -477,7 +477,7 @@ public sealed class GermanUiStrings : IUiStrings
 		MapSection = "Karte",
 		MapKeyTitle = "CARTO-API-Schlüssel",
 		MapKeyDescription = "Optional. Ohne Schlüssel: OpenFreeMap",
-		MapKeyPlaceholder = "Schlüssel hier einfügen",
+		MapKeyPlaceholder = "Schlüssel einfügen",
 		MapKeySave = "Schlüssel verwenden",
 		MapKeyStatusMissing = "Kein Schlüssel · OpenFreeMap",
 		MapKeyStatusInvalid = "CARTO hat diesen Schlüssel nicht akzeptiert",

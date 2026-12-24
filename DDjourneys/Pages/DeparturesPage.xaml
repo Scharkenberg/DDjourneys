@@ -11,7 +11,7 @@
 	<!--  The stop and the choice between departures and arrivals stay where they are; only the list below them scrolls  -->
 	<Grid RowDefinitions="Auto,*" RowSpacing="0">
 
-		<VerticalStackLayout Padding="12,8,12,0" Spacing="6">
+		<VerticalStackLayout Padding="{DynamicResource PadPinned}" Spacing="6">
 
 			<!--  Stop: one slim line, pinned  -->
 			<Border
@@ -27,9 +27,10 @@
 
 					<controls:StopNameView
 						x:Name="StopLine"
-						Compact="True"
-						Place="{Binding StopPlace}"
+						Muted="{Binding NoStop}"
+						ReservePlace="True"
 						SingleLine="True"
+						Place="{Binding StopPlace}"
 						Stop="{Binding StopName}"
 						VerticalOptions="Center" />
 
@@ -225,9 +226,12 @@
 												CommandParameter="{Binding .}"
 												Glyph="Warning"
 												IsVisible="{Binding HasChanges}"
-												SemanticProperties.Description="{localization:Tr Departures.RouteChanges}" />
+												SemanticProperties.Description="{localization:Tr Departures.RouteChanges}"
+												TargetSize="{StaticResource HitIconTight}"
+												VerticalOptions="Center" />
 
-											<VerticalStackLayout Spacing="0" HorizontalOptions="End">
+											<!--  One width for the times, so the warning icons stand in one column  -->
+											<VerticalStackLayout HorizontalOptions="End" MinimumWidthRequest="64" Spacing="0" VerticalOptions="Center">
 												<Label
 													FontFamily="{DynamicResource FontSemibold}"
 													HorizontalTextAlignment="End"
