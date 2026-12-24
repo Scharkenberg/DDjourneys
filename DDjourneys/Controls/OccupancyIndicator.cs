@@ -1,4 +1,5 @@
 using DDjourneys.Core.Models;
+using DDjourneys.Support;
 
 namespace DDjourneys.Controls;
 
@@ -59,6 +60,7 @@ public sealed partial class OccupancyIndicator : ContentView
 
 		Content = row;
 		IsVisible = true;
+		ToolTipProperties.SetText(this, TimelineRowFactory.FormatOccupancy(Level) ?? string.Empty);
 	}
 
 	/// <summary>Number of filled dots: 1 = many seats, 2 = few seats, 3 = standing room or worse.</summary>

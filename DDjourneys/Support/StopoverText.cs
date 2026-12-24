@@ -13,7 +13,8 @@ internal static class StopoverText
 	/// The line under the searched connection: "via A (30 min)", and with several stopovers first of all that the
 	/// journeys come from several searches. Null without stopovers.
 	/// </summary>
-	public static string? Header(JourneyQuery? query)
+	/// <param name="joined">The journey was put together from several searches (always so with several stopovers).</param>
+	public static string? Header(JourneyQuery? query, bool joined = false)
 	{
 		if (query is null || ViaRouting.Normalize(query).Stopovers is not { Count: > 0 } stops) return null;
 
@@ -23,7 +24,7 @@ internal static class StopoverText
 			string.Format(CultureInfo.CurrentCulture, strings.Plan.Via,
 				string.Join(", ", stops.Select(stop => stop.Minutes > 1 ? $"{NameOf(stop.Place)} ({Length(stop.Minutes)})" : NameOf(stop.Place))));
 
-		return stops.Count == 1
+		return stops.Count == 1 && !joined
 			? via
 			: $"{string.Format(CultureInfo.CurrentCulture, strings.Results.Combined, stops.Count + 1)} \u00b7 {via}";
 	}

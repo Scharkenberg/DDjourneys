@@ -78,7 +78,7 @@ public sealed partial class JourneyViewModel :
 
 		ToggleStopsCommand = new Command<LegRow>(ToggleStops);
 
-		ToggleDirectionsCommand = new Command<WalkRow>(row => _ = ToggleDirectionsAsync(row));
+		ToggleDirectionsCommand = new Command<WalkPathRow>(row => _ = ToggleDirectionsAsync(row));
 
 		ToggleFaresCommand = new Command(() => FaresExpanded = !FaresExpanded);
 
@@ -135,7 +135,7 @@ public sealed partial class JourneyViewModel :
 	public Command<LegRow> ToggleStopsCommand { get; }
 
 	/// <summary>Unfolds the turn-by-turn directions of a walk (loaded the first time).</summary>
-	public Command<WalkRow> ToggleDirectionsCommand { get; }
+	public Command<WalkPathRow> ToggleDirectionsCommand { get; }
 
 	public AsyncCommand ShareCommand { get; }
 
@@ -711,7 +711,7 @@ public sealed partial class JourneyViewModel :
 			?? result.Journeys.FirstOrDefault(item => JourneyWindow.PlannedStart(item) == start && JourneyWindow.PlannedEnd(item) == end);
 	}
 
-	private async Task ToggleDirectionsAsync(WalkRow row)
+	private async Task ToggleDirectionsAsync(WalkPathRow row)
 	{
 		row.IsExpanded = !row.IsExpanded;
 
@@ -726,11 +726,10 @@ public sealed partial class JourneyViewModel :
 			// The server words nameless ways ("service road") in German or English only.
 			string language = _localization.LanguageCode.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? "de" : "en";
 
-			IReadOnlyList<WalkStep> steps = await _directions.GetAsync(from.Latitude ?? 0, from.Longitude ?? 0,
+			WalkPath path = await _directions.GetAsync(from.Latitude ?? 0, from.Longitude ?? 0,
 				to.Latitude ?? 0, to.Longitude ?? 0, language);
 
-			row.Steps = (List<WalkStepRow>)[.. steps.Select(step => WalkStepRow.Of(step, strings))];
-			row.StepsStatus = steps.Count > 0 ? null : strings.Journey.DirectionsNone;
+			row.Show(path, strings);
 		}
 		catch (Exception ex)
 		{
@@ -875,10 +874,10 @@ public sealed partial class JourneyViewModel :
 
 		DayText =
 			journey.Departure is { } departure
-				? Format.ToWall(departure).ToString("dddd, d MMMM", CultureInfo.CurrentCulture)
+				? Format.LongDay(departure)
 				: string.Empty;
 
-		ViaText = StopoverText.Header(_query);
+		ViaText = StopoverText.Header(_query, journey.Parts is not null);
 
 		// Journey-level notices that a leg or transfer already
 		// carries would otherwise show twice.
@@ -911,7 +910,7 @@ public sealed partial class JourneyViewModel :
 		Rows.Clear();
 
 		foreach (TimelineRow row in
-			TimelineRowFactory.Build(journey, options))
+			TimelineRowFactory.Build(journey, options, _query is { } asked ? ViaRouting.Normalize(asked).Stopovers : null))
 		{
 			if (row is LegRow leg)
 			{

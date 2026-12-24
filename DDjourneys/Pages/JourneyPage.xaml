@@ -46,10 +46,11 @@
 				      card colour laid over itself showed as a dark dot, and the rail ran through the middle). Rails and
 				      rings sit DIRECTLY in the row grid's column, like every other row's rail: a nested grid rounded its
 				      own position to whole pixels first and put the stop rails one pixel off the leg rails.  -->
-				<BoxView
+				<controls:Rail
 					Grid.Column="1"
 					HeightRequest="7"
 					HorizontalOptions="Center"
+					IsDotted="{Binding TopOnFoot}"
 					VerticalOptions="Start"
 					WidthRequest="4"
 					Color="{Binding RailTop}" />
@@ -66,10 +67,11 @@
 					StrokeThickness="4"
 					WidthRequest="18" />
 
-				<BoxView
+				<controls:Rail
 					Grid.Column="1"
 					Margin="0,25,0,0"
 					HorizontalOptions="Center"
+					IsDotted="{Binding BottomOnFoot}"
 					WidthRequest="4"
 					Color="{Binding RailBottom}" />
 
@@ -129,6 +131,17 @@
 					VerticalOptions="Start"
 					WidthRequest="10"
 					Color="{Binding RailBottom}" />
+				<!--  A stopover of the search the ride goes through: an open dot  -->
+				<BoxView
+					Grid.Column="1"
+					Margin="0,10,0,0"
+					CornerRadius="3"
+					HeightRequest="6"
+					HorizontalOptions="Center"
+					IsVisible="{Binding IsStopover}"
+					VerticalOptions="Start"
+					WidthRequest="6"
+					Color="White" />
 
 				<VerticalStackLayout
 					Grid.Column="2"
@@ -185,6 +198,7 @@
 						<controls:LineChip
 							Look="{Binding Look}"
 							MaximumWidthRequest="204"
+							MinimumWidthRequest="{StaticResource ChipLineMin}"
 							Text="{Binding LineText}"
 							VerticalOptions="Center" />
 
@@ -324,6 +338,49 @@
 		</DataTemplate>
 
 
+		<!--  The way of a walk, step by step (unfolded in a walk's row and in a change's)  -->
+		<DataTemplate x:Key="WalkStepsTemplate" x:DataType="support:WalkPathRow">
+			<VerticalStackLayout Spacing="6">
+
+				<Label
+					IsVisible="{Binding HasStepsStatus}"
+					StyleClass="Caption"
+					Text="{Binding StepsStatus}" />
+
+				<VerticalStackLayout BindableLayout.ItemsSource="{Binding Steps}" Spacing="6">
+					<BindableLayout.ItemTemplate>
+						<DataTemplate x:DataType="support:WalkStepRow">
+							<Grid
+								ColumnDefinitions="Auto,*,Auto"
+								ColumnSpacing="{DynamicResource SpaceS}"
+								SemanticProperties.Description="{Binding Description}">
+
+								<controls:Icon
+									Glyph="ArrowRight"
+									Rotation="{Binding Rotation}"
+									Size="{StaticResource IconInline}"
+									VerticalOptions="Start"
+									Color="{DynamicResource InkMuted}" />
+
+								<Label
+									Grid.Column="1"
+									LineBreakMode="WordWrap"
+									StyleClass="Caption"
+									Text="{Binding Text}"
+									TextColor="{DynamicResource Ink}" />
+
+								<Label
+									Grid.Column="2"
+									StyleClass="Caption"
+									Text="{Binding Length}" />
+							</Grid>
+						</DataTemplate>
+					</BindableLayout.ItemTemplate>
+				</VerticalStackLayout>
+			</VerticalStackLayout>
+		</DataTemplate>
+
+
 		<!--  Walking  -->
 		<DataTemplate x:Key="WalkTemplate" x:DataType="support:WalkRow">
 
@@ -333,9 +390,10 @@
 				Loaded="RowLoaded"
 				SemanticProperties.Description="{Binding Description}">
 
-				<BoxView
+				<controls:Rail
 					Grid.Column="1"
 					HorizontalOptions="Center"
+					IsDotted="{Binding BottomOnFoot}"
 					WidthRequest="4"
 					Color="{Binding RailBottom}" />
 
@@ -345,24 +403,15 @@
 					Spacing="4">
 
 					<!--  Walk: dashed outline with the walking icon, like the walk heading on the followed-journeys page  -->
-					<controls:LineChip
-						HorizontalOptions="Start"
-						IsWalk="True"
-						Look="{x:Static support:ModeChips.Walk}"
-						Text="{Binding Text}" />
+					<HorizontalStackLayout Spacing="{DynamicResource SpaceM}">
 
-					<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
-
-						<controls:StopNameView
-							Compact="True"
-							IsVisible="{Binding HasCaption}"
-							Place="{Binding CaptionPlace}"
-							Prefix="{Binding CaptionPrefix}"
-							Stop="{Binding CaptionName}"
+						<controls:LineChip
+							IsWalk="True"
+							Look="{x:Static support:ModeChips.Walk}"
+							Text="{Binding Text}"
 							VerticalOptions="Center" />
 
 						<HorizontalStackLayout
-							Grid.Column="1"
 							support:Dense.MinHeight="{StaticResource HitButton}"
 							support:Motion.Feedback="True"
 							IsVisible="{Binding HasDirections}"
@@ -388,52 +437,20 @@
 								<TapGestureRecognizer Tapped="DirectionsToggled" />
 							</HorizontalStackLayout.GestureRecognizers>
 						</HorizontalStackLayout>
-					</Grid>
+					</HorizontalStackLayout>
 
-					<controls:LazyView IsShown="{Binding IsExpanded}">
-						<controls:LazyView.Template>
-							<DataTemplate x:DataType="support:WalkRow">
-								<VerticalStackLayout Spacing="6">
+					<Label
+						IsVisible="{Binding HasCaption}"
+						StyleClass="Caption"
+						Text="{Binding Caption}" />
 
-									<Label
-										IsVisible="{Binding HasStepsStatus}"
-										StyleClass="Caption"
-										Text="{Binding StepsStatus}" />
+					<Label
+						IsVisible="{Binding HasRisk}"
+						LineBreakMode="WordWrap"
+						StyleClass="Delay"
+						Text="{Binding RiskText}" />
 
-									<VerticalStackLayout BindableLayout.ItemsSource="{Binding Steps}" Spacing="6">
-										<BindableLayout.ItemTemplate>
-											<DataTemplate x:DataType="support:WalkStepRow">
-												<Grid
-													ColumnDefinitions="Auto,*,Auto"
-													ColumnSpacing="{DynamicResource SpaceS}"
-													SemanticProperties.Description="{Binding Description}">
-
-													<controls:Icon
-														Glyph="ArrowRight"
-														Rotation="{Binding Rotation}"
-														Size="{StaticResource IconInline}"
-														VerticalOptions="Start"
-														Color="{DynamicResource InkMuted}" />
-
-													<Label
-														Grid.Column="1"
-														LineBreakMode="WordWrap"
-														StyleClass="Caption"
-														Text="{Binding Text}"
-														TextColor="{DynamicResource Ink}" />
-
-													<Label
-														Grid.Column="2"
-														StyleClass="Caption"
-														Text="{Binding Length}" />
-												</Grid>
-											</DataTemplate>
-										</BindableLayout.ItemTemplate>
-									</VerticalStackLayout>
-								</VerticalStackLayout>
-							</DataTemplate>
-						</controls:LazyView.Template>
-					</controls:LazyView>
+					<controls:LazyView IsShown="{Binding IsExpanded}" Template="{StaticResource WalkStepsTemplate}" />
 				</VerticalStackLayout>
 			</Grid>
 		</DataTemplate>
@@ -592,12 +609,34 @@
 							TextColor="{DynamicResource Accent}" />
 					</Border>
 
-					<controls:LineChip
+					<!--  The walk between the platforms; the chevron unfolds its way  -->
+					<HorizontalStackLayout
+						support:Motion.Feedback="{Binding HasDirections}"
 						HorizontalOptions="Start"
 						IsVisible="{Binding HasWalk}"
-						IsWalk="True"
-						Look="{x:Static support:ModeChips.Walk}"
-						Text="{Binding WalkText}" />
+						SemanticProperties.Hint="{localization:Tr Journey.DirectionsHint}"
+						Spacing="6">
+
+						<controls:LineChip
+							IsWalk="True"
+							Look="{x:Static support:ModeChips.Walk}"
+							Text="{Binding WalkText}"
+							VerticalOptions="Center" />
+
+						<controls:Icon
+							support:Motion.Turn="{Binding ChevronRotation}"
+							Glyph="ChevronDown"
+							IsVisible="{Binding HasDirections}"
+							Size="{StaticResource IconRow}"
+							VerticalOptions="Center"
+							Color="{DynamicResource Accent}" />
+
+						<HorizontalStackLayout.GestureRecognizers>
+							<TapGestureRecognizer Tapped="DirectionsToggled" />
+						</HorizontalStackLayout.GestureRecognizers>
+					</HorizontalStackLayout>
+
+					<controls:LazyView IsShown="{Binding IsExpanded}" Template="{StaticResource WalkStepsTemplate}" />
 
 					<Border
 						Margin="0,2,0,0"

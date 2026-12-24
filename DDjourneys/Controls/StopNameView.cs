@@ -18,9 +18,6 @@ public sealed partial class StopNameView : ContentView
 	public static readonly BindableProperty PlaceProperty = BindableProperty.Create(nameof(Place),
 		typeof(string), typeof(StopNameView), null, propertyChanged: OnContentChanged);
 
-	public static readonly BindableProperty PrefixProperty = BindableProperty.Create(nameof(Prefix),
-		typeof(string), typeof(StopNameView), null, propertyChanged: OnContentChanged);
-
 	public static readonly BindableProperty CompactProperty = BindableProperty.Create(nameof(Compact),
 		typeof(bool), typeof(StopNameView), false, propertyChanged: OnLookChanged);
 
@@ -141,13 +138,6 @@ public sealed partial class StopNameView : ContentView
 	/// <summary>City, village or region; may be empty.</summary>
 	public string? Place { get => (string?)GetValue(PlaceProperty); set => SetValue(PlaceProperty, value); }
 
-	/// <summary>Muted lead-in before the name, e.g. "to" in a walking caption.</summary>
-	public string? Prefix
-	{
-		get => (string?)GetValue(PrefixProperty);
-		set => SetValue(PrefixProperty, value);
-	}
-
 	/// <summary>Caption-sized, regular weight name (intermediate stops).</summary>
 	public bool Compact { get => (bool)GetValue(CompactProperty); set => SetValue(CompactProperty, value); }
 
@@ -178,7 +168,7 @@ public sealed partial class StopNameView : ContentView
 	// (constructor, then Compact, Alignment, Stop, Place ...): the same look and the same text are not applied
 	// four to six times over - each pass re-merged a style and built the text again.
 	private (bool Compact, bool Muted, double Size, TextAlignment Alignment)? _look;
-	private (string? Stop, string? Place, string? Prefix)? _text;
+	private (string? Stop, string? Place)? _text;
 
 	private void ApplyLook()
 	{
@@ -218,13 +208,12 @@ public sealed partial class StopNameView : ContentView
 		// so a placeholder can be muted without losing the theme.
 		_name.SetDynamicResource(Label.TextColorProperty, Muted || Compact ? "InkMuted" : "Ink");
 
-		// The prefix span carries its own colour, so rebuild the text whenever the look changes.
 		Refresh();
 	}
 
 	private void Refresh()
 	{
-		(string?, string?, string?) shown = (Stop, Place, Prefix);
+		(string?, string?) shown = (Stop, Place);
 
 		if (_text is { } lastText && lastText == shown) return;
 
@@ -233,28 +222,7 @@ public sealed partial class StopNameView : ContentView
 		// One presentation everywhere: the name without its city, the city below it.
 		(string name, string? city) = StopLabel.Split(Stop, Place);
 
-		if (string.IsNullOrEmpty(Prefix))
-		{
-			_name.FormattedText = null;
-			_name.Text = name;
-		}
-		else
-		{
-			var text = new FormattedString();
-
-			var prefix = new Span { Text = name.Length == 0 ? Prefix : $"{Prefix} " };
-
-			prefix.SetDynamicResource(Span.TextColorProperty, "InkMuted");
-			text.Spans.Add(prefix);
-
-			if (name.Length > 0)
-			{
-				text.Spans.Add(new Span { Text = name });
-			}
-
-			_name.FormattedText = text;
-		}
-
+		_name.Text = name;
 		_place.Text = city ?? (ReservePlace ? " " : null);
 		_place.IsVisible = city is not null || ReservePlace;
 	}

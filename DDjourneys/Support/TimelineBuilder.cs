@@ -15,11 +15,12 @@ public sealed record BikeItem(JourneyLeg Leg) : TimelineItem;
 
 /// <summary>
 /// The boundary between two journey legs, or a terminal walking transfer
-/// at the beginning or end of the journey.
+/// at the beginning or end of the journey. <paramref name="Spare"/>: the wait is time to spare - the walk is known and
+/// taken off, or there is none (the same platform).
 /// </summary>
 public sealed record BoundaryItem(Station At, TimeSpan Wait, IReadOnlyList<string> Notes, bool ShowWait,
 	bool Endangered = false, TimeSpan? WalkTime = null, Station? Origin = null,
-	bool Ensured = false) : TimelineItem;
+	bool Ensured = false, bool Spare = false) : TimelineItem;
 
 /// <summary>
 /// Converts the provider-neutral journey model into a flat, display-ready
@@ -168,7 +169,13 @@ public static class TimelineBuilder
 			&& (computable && live ? missed : missed
 					|| transfers.Any(transfer => !transfer.IsGuaranteed));
 
-		return new BoundaryItem(location, wait, notes, showWait, endangered, walkTime, Ensured: ensured);
+		bool spare =
+			walkTime is not null
+			|| (previousLeg?.ArrivalPlatform?.Trim() is { Length: > 0 } platform
+				&& Station.Same(previousLeg.To, nextLeg!.From)
+				&& string.Equals(platform, nextLeg.DeparturePlatform?.Trim(), StringComparison.OrdinalIgnoreCase));
+
+		return new BoundaryItem(location, wait, notes, showWait, endangered, walkTime, Ensured: ensured, Spare: spare);
 	}
 
 	/// <summary>

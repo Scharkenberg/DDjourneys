@@ -64,7 +64,7 @@ public static class JourneyShareText
 
 						string wait =
 							step.WaitTime is { } left && left >= TimeSpan.FromMinutes(1)
-								? $" · {Format.Duration(left)} {text.ToChange}"
+								? $" · {Format.Wait(left, step.IsSpare, text)}"
 								: string.Empty;
 
 						string risk =
@@ -82,10 +82,7 @@ public static class JourneyShareText
 
 				case ShareStepKind.Change:
 					{
-						string wait =
-							step.Duration is { } left && left > TimeSpan.Zero
-								? $" · {Format.Duration(left)} {text.ToChange}"
-								: $" · {text.ImmediateChange}";
+						string wait = $" · {Format.Wait(step.Duration ?? TimeSpan.Zero, step.IsSpare, text)}";
 
 						string risk =
 							step.IsEndangered ? $" ⚠ {text.ConnectionMayBeMissed}" : step.IsGuaranteed
@@ -97,7 +94,7 @@ public static class JourneyShareText
 					}
 
 				case ShareStepKind.Stay:
-					builder.AppendLine($"\u23F8 {Time(step.Time)}  {text.Stopover} {step.From} · {Duration(step.Duration)}".TrimEnd(' ', '·'));
+					builder.AppendLine($"\u23F8 {Time(step.Time)}  {step.From} · {step.StayText(text)}".TrimEnd(' ', '·'));
 					break;
 
 				case ShareStepKind.Arrive:

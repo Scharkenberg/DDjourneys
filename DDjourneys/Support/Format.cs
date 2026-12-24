@@ -68,8 +68,20 @@ public static class Format
 		{
 			0 => strings.Common.Today,
 			1 => strings.Common.Tomorrow,
-			_ => day.ToString("ddd, d MMM", CultureInfo.CurrentCulture)
+			_ => day.ToString(DayPattern(brief: true), CultureInfo.CurrentCulture)
 		};
+	}
+
+	/// <summary>"Thursday, December 24", "Donnerstag, 24. Dezember".</summary>
+	public static string LongDay(DateTimeOffset value) =>
+		ToWall(value).ToString(DayPattern(brief: false), CultureInfo.CurrentCulture);
+
+	/// <summary>Weekday, day and month in the order (and with the dots) of the current culture.</summary>
+	public static string DayPattern(bool brief)
+	{
+		string pattern = CultureInfo.CurrentCulture.DateTimeFormat.MonthDayPattern;
+
+		return brief ? $"ddd, {pattern.Replace("MMMM", "MMM")}" : $"dddd, {pattern}";
 	}
 
 	/// <summary>Returns the localized passenger-visible name of a transport mode.</summary>
@@ -129,11 +141,20 @@ public static class Format
 		return minutes >= 60 ? $"{minutes / 60} h {minutes % 60:00} min" : $"{minutes} min";
 	}
 
-	/// <summary>"Direct", "2 transfers", or "Walk" without a ride; empty for a journey that only makes stopovers.</summary>
+	/// <summary>
+	/// The time at a change: "3 min spare" once the walk is taken off (or there is none), else "9 min wait" - what is left
+	/// of it after the walk nobody knows.
+	/// </summary>
+	public static string Wait(TimeSpan wait, bool spare, JourneyStrings strings) =>
+		wait < TimeSpan.FromMinutes(1)
+			? strings.ImmediateChange
+			: $"{Duration(wait)} {(spare ? strings.ToChange : strings.Wait)}";
+
+	/// <summary>"Direct", "2 transfers", or "Walk" without a ride.</summary>
 	public static string Transfers(Journey journey, JourneyStrings strings) =>
 		!journey.Rides.Any() ? strings.Walk : journey.TransferCount switch
 		{
-			0 => journey.Stays.Any(stay => stay.AfterLeg is not null) ? string.Empty : strings.Direct,
+			0 => strings.Direct,
 			1 => strings.OneTransfer,
 			int count => string.Format(CultureInfo.CurrentCulture, strings.MultipleTransfers, count)
 		};

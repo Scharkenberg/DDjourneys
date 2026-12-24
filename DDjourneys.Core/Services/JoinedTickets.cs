@@ -66,6 +66,7 @@ public static class JoinedTickets
 		fares.FirstOrDefault(fare => fare.Kind == kind && fare.Price is not null)?.Zones
 			?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];
 
+	/// <summary>How long a VVO single ticket lasts, by its zones (tariff as of 1 August 2026, "VVO-Kleingedrucktes" part B 3.1).</summary>
 	private static TimeSpan ValidityOf(IReadOnlyList<JourneyFare> fares) =>
 		TimeSpan.FromMinutes(ZonesOf(fares, FareKind.Single).Length switch { 1 => 60, 2 => 90, 3 => 120, _ => 240 });
 }

@@ -100,42 +100,8 @@ public sealed record Journey
 	/// <summary>The scheduled public-transport legs; everything else is part of a transfer.</summary>
 	public IEnumerable<JourneyLeg> Rides => Legs.Where(leg => leg.IsRide);
 
-	/// <summary>Changes between rides, however many walks lie between them; getting on again after a stopover is none.</summary>
-	public int TransferCount
-	{
-		get
-		{
-			int changes = 0;
-			bool riding = false;
-
-			for (int i = 0; i < Legs.Count; i++)
-			{
-				if (Legs[i].IsRide)
-				{
-					changes += riding ? 1 : 0;
-					riding = true;
-				}
-
-				if (StayAfter(i) is not null)
-				{
-					riding = false;
-				}
-			}
-
-			return changes;
-		}
-	}
-
-	/// <summary>The stopover the journey makes after this leg; null when it simply goes on.</summary>
-	public JourneyStay? StayAfter(int leg)
-	{
-		foreach (JourneyStay stay in Stays)
-		{
-			if (stay.AfterLeg == leg) return stay;
-		}
-
-		return null;
-	}
+	/// <summary>Changes between rides, however many walks lie between them and wherever they are (a stopover too).</summary>
+	public int TransferCount => Math.Max(0, Legs.Count(leg => leg.IsRide) - 1);
 
 	public bool HasDelay =>
 		Legs.Any(

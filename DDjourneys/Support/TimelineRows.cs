@@ -15,10 +15,55 @@ public closed class TimelineRow : ObservableObject
 
 	public Color RailBottom { get; init; } = Colors.Transparent;
 
+	/// <summary>The rail of a walk (or the bike feeder) is dotted, a vehicle's is a line.</summary>
+	public bool TopOnFoot => TimelineRowFactory.IsOnFoot(RailTop);
+
+	public bool BottomOnFoot => TimelineRowFactory.IsOnFoot(RailBottom);
+
 	public string Description { get; init; } = string.Empty;
 
 	/// <summary>Position used to stagger the entrance animation.</summary>
 	public int Index { get; set; }
+}
+
+/// <summary>A row with a walk whose way can be unfolded: a walk of its own, or the one inside a change.</summary>
+public closed class WalkPathRow : TimelineRow
+{
+	/// <summary>The ends of the walk; null when there is no way to describe.</summary>
+	public Station? From { get; init; }
+
+	public Station? To { get; init; }
+
+	/// <summary>Both ends are on the map, so the way between them can be described.</summary>
+	public bool HasDirections => From is { Latitude: not null, Longitude: not null } && To is { Latitude: not null, Longitude: not null };
+
+	public bool IsExpanded { get; set => SetProperty(ref field, value, [nameof(ChevronRotation)]); }
+
+	public double ChevronRotation => IsExpanded ? 180 : 0;
+
+	public IReadOnlyList<WalkStepRow> Steps { get; private set => SetProperty(ref field, value); } = [];
+
+	/// <summary>Loading, nothing found or failed; null once the steps are there.</summary>
+	public string? StepsStatus { get; set => SetProperty(ref field, value, [nameof(HasStepsStatus)]); }
+
+	public bool HasStepsStatus => StepsStatus is not null;
+
+	/// <summary>The way as it was found: its steps, and its length (and time) on the walk's chip.</summary>
+	public void Show(WalkPath path, IUiStrings strings)
+	{
+		Steps = (List<WalkStepRow>)[.. path.Steps.Select(step => WalkStepRow.Of(step, strings))];
+		StepsStatus = path.Steps.Count > 0 ? null : strings.Journey.DirectionsNone;
+
+		if (path.Steps.Count > 0)
+		{
+			int meters = Math.Max(10, (int)Math.Round(path.Meters / 10.0) * 10);
+
+			OnMeasured(path.Duration,
+				string.Format(System.Globalization.CultureInfo.CurrentCulture, strings.Departures.Metres, meters), strings.Journey);
+		}
+	}
+
+	protected abstract void OnMeasured(TimeSpan? duration, string length, JourneyStrings strings);
 }
 
 /// <summary>A stop where a leg starts or ends (or the journey's walking start/end).</summary>
@@ -35,8 +80,11 @@ public sealed partial class StopRow : TimelineRow
 
 	public required string Name { get; init; }
 
-	/// <summary>City/region shown right behind the name; null when none applies.</summary>
-	public string? Place { get; init; }
+	/// <summary>City/region under the name; null when none applies or the row before already says it.</summary>
+	public string? Place { get; set; }
+
+	/// <summary>The stop itself, where a ride starts or ends.</summary>
+	public Station? Stop { get; init; }
 
 	public string? PlatformText { get; init; }
 
@@ -65,7 +113,10 @@ public sealed partial class IntermediateRow : TimelineRow
 
 	public required string Name { get; init; }
 
-	public string? Place { get; init; }
+	public string? Place { get; set; }
+
+	/// <summary>A stopover of the search the ride goes through: an open dot.</summary>
+	public bool IsStopover { get; init; }
 
 	public string? DelayText { get; init; }
 
@@ -176,50 +227,50 @@ public sealed partial class LegRow : TimelineRow
 		set => SetProperty(ref field, value, [nameof(StopsText), nameof(ChevronRotation)]);
 	}
 
-	public string StopsText =>
-		IsExpanded ? LocalizationService.Current.CurrentStrings.Journey.HideStops : Intermediates.Count == 1
-				? LocalizationService.Current.CurrentStrings.Journey.OneStop
-				: string.Format(System.Globalization.CultureInfo.CurrentCulture,
-					LocalizationService.Current.CurrentStrings.Journey.MultipleStops, Intermediates.Count);
+	/// <summary>"5 stops · via Conertplatz": folded, a stopover the ride goes through is named.</summary>
+	public string StopsText
+	{
+		get
+		{
+			IUiStrings strings = LocalizationService.Current.CurrentStrings;
+			System.Globalization.CultureInfo culture = System.Globalization.CultureInfo.CurrentCulture;
+
+			if (IsExpanded) return strings.Journey.HideStops;
+
+			string count =
+				Intermediates.Count == 1 ? strings.Journey.OneStop : string.Format(culture, strings.Journey.MultipleStops, Intermediates.Count);
+
+			string through = string.Join(", ", Intermediates.Where(stop => stop.IsStopover).Select(stop => stop.Name));
+
+			return through.Length == 0 ? count : $"{count} \u00b7 {string.Format(culture, strings.Plan.Via, through)}";
+		}
+	}
 
 	/// <summary>Filled triangle: pointing down when collapsed, up when expanded.</summary>
 	public double ChevronRotation => IsExpanded ? 180 : 0;
 }
 
 /// <summary>One individual movement of its own between two places (a walk, or the bike ride of the feeder).</summary>
-public sealed partial class WalkRow : TimelineRow
+public sealed partial class WalkRow : WalkPathRow
 {
-	public required string Text { get; init; }
+	/// <summary>The minutes, and the length once the way is known. Where the walk leads says the next row.</summary>
+	public required string Text { get; set => SetProperty(ref field, value); }
 
-	/// <summary>Muted lead-in of the caption ("to", or "within the stop").</summary>
-	public string? CaptionPrefix { get; init; }
+	/// <summary>The walk stays inside one stop: the row has no place of its own.</summary>
+	public bool IsInside { get; init; }
 
-	/// <summary>Stop the walk leads to; empty when the walk stays inside one stop.</summary>
-	public string CaptionName { get; init; } = string.Empty;
+	/// <summary>"within the stop Pl. 3 → Pl. 1", or the time left after a walk between two rides.</summary>
+	public string? Caption { get; init; }
 
-	/// <summary>City of that stop, shown under the name.</summary>
-	public string? CaptionPlace { get; init; }
+	public bool HasCaption => Caption is not null;
 
-	public bool HasCaption => CaptionPrefix is not null || CaptionName.Length > 0;
+	/// <summary>Why the ride after the walk may be missed; null when nothing speaks for it.</summary>
+	public string? RiskText { get; init; }
 
-	/// <summary>The ends of a walk between two places; null for a walk inside one stop and for the bike feeder.</summary>
-	public Station? From { get; init; }
+	public bool HasRisk => RiskText is not null;
 
-	public Station? To { get; init; }
-
-	/// <summary>Both ends are on the map, so the way between them can be described.</summary>
-	public bool HasDirections => From is { Latitude: not null, Longitude: not null } && To is { Latitude: not null, Longitude: not null };
-
-	public bool IsExpanded { get; set => SetProperty(ref field, value, [nameof(ChevronRotation)]); }
-
-	public double ChevronRotation => IsExpanded ? 180 : 0;
-
-	public IReadOnlyList<WalkStepRow> Steps { get; set => SetProperty(ref field, value); } = [];
-
-	/// <summary>Loading, nothing found or failed; null once the steps are there.</summary>
-	public string? StepsStatus { get; set => SetProperty(ref field, value, [nameof(HasStepsStatus)]); }
-
-	public bool HasStepsStatus => StepsStatus is not null;
+	protected override void OnMeasured(TimeSpan? duration, string length, JourneyStrings strings) =>
+		Text = Text.Length == 0 ? length : $"{Text} \u00b7 {length}";
 }
 
 /// <summary>One step of a walk: an arrow (the right arrow turned by <paramref name="Rotation"/>), the way and its length.</summary>
@@ -242,14 +293,15 @@ public sealed record WalkStepRow(double Rotation, string Text, string Length, st
 
 		string length = string.Format(System.Globalization.CultureInfo.CurrentCulture, strings.Departures.Metres, step.Meters);
 
+		// A way without a name: the arrow says it all.
 		return step.Name.Length == 0
-			? new(rotation, turn, length, $"{turn}, {length}")
+			? new(rotation, string.Empty, length, $"{turn}, {length}")
 			: new(rotation, step.Name, length, $"{turn}, {step.Name}, {length}");
 	}
 }
 
 /// <summary>Arrival of one ride and departure of the next, at the same place.</summary>
-public sealed partial class InterchangeRow : TimelineRow
+public sealed partial class InterchangeRow : WalkPathRow
 {
 	public required string ArrivalTime { get; init; }
 
@@ -261,7 +313,7 @@ public sealed partial class InterchangeRow : TimelineRow
 
 	public required string Name { get; init; }
 
-	public string? Place { get; init; }
+	public string? Place { get; set; }
 
 	/// <summary>Occupancy on arrival (end of the incoming ride).</summary>
 	public OccupancyLevel ArrivalOccupancy { get; init; } = OccupancyLevel.Unknown;
@@ -271,9 +323,13 @@ public sealed partial class InterchangeRow : TimelineRow
 
 	public string? ConnectionText { get; init; }
 
-	public string? WaitText { get; init; }
+	public string? WaitText { get; set => SetProperty(ref field, value, [nameof(HasWait)]); }
 
-	public string? WalkText { get; init; }
+	/// <summary>The whole time at the change, as long as nobody knows how much of it is the walk; null otherwise.</summary>
+	public TimeSpan? Wait { get; init; }
+
+	/// <summary>Minutes of the walk between the platforms (and its length once the way is known).</summary>
+	public string? WalkText { get; set => SetProperty(ref field, value, [nameof(HasWalk)]); }
 
 	public string? RiskText { get; init; }
 
@@ -290,7 +346,8 @@ public sealed partial class InterchangeRow : TimelineRow
 
 	public bool HasWait => WaitText is not null;
 
-	public bool HasWalk => WalkText is not null;
+	/// <summary>The walk is worth a chip: its minutes are known, or its way can be shown.</summary>
+	public bool HasWalk => WalkText is not null || HasDirections;
 
 	public bool HasRisk => RiskText is not null;
 
@@ -313,6 +370,21 @@ public sealed partial class InterchangeRow : TimelineRow
 	public bool HasArrivalDelay => ArrivalDelay is not null;
 
 	public bool HasDepartureDelay => DepartureDelay is not null;
+
+	protected override void OnMeasured(TimeSpan? duration, string length, JourneyStrings strings)
+	{
+		if (WalkText is null && duration is { } walk)
+		{
+			WalkText = Format.Duration(walk);
+
+			if (Wait is { } wait)
+			{
+				WaitText = Format.Wait(wait - walk, spare: true, strings);
+			}
+		}
+
+		WalkText = WalkText is null ? length : $"{WalkText} \u00b7 {length}";
+	}
 }
 
 /// <summary>A message from the provider (leg notice, or a note on a boundary).</summary>
@@ -403,25 +475,32 @@ public static class TimelineRowFactory
 {
 	private const string Dash = "\u2013";
 
-	public static IReadOnlyList<TimelineRow> Build(Journey journey, TimelineOptions? options = null)
+	/// <summary>Two platforms closer than this are one place: there is no way to describe.</summary>
+	private const double SamePlatformMeters = 15;
+
+	/// <param name="stopovers">The stopovers of the search: the ones a ride only goes through are marked among its stops.</param>
+	public static IReadOnlyList<TimelineRow> Build(Journey journey, TimelineOptions? options = null, IReadOnlyList<Stopover>? stopovers = null)
 	{
 		options ??= new TimelineOptions();
 
 		List<TimelineRow> rows = [];
-		bool stopover = false;
+		IReadOnlyList<StopTime> passed = ViaRouting.PassedStops(journey, stopovers ?? []);
+		JourneyStay? stay = null;
 
 		foreach ((Journey stretch, JourneyStay? after) in ViaRouting.Stretches(journey))
 		{
-			List<TimelineRow> next = BuildStretch(stretch, options);
+			List<TimelineRow> next = BuildStretch(stretch, options, passed);
 
-			if (stopover)
+			if (stay is not null)
 			{
-				JoinAtStopover(rows, next);
+				JoinAtStopover(rows, next, stay.Stop.Minutes > 1);
 			}
 
 			rows.AddRange(next);
-			stopover = after is not null;
+			stay = after;
 		}
+
+		KeepNewPlaces(rows);
 
 		for (int i = 0; i < rows.Count; i++)
 		{
@@ -431,11 +510,45 @@ public static class TimelineRowFactory
 		return rows;
 	}
 
+	/// <summary>The city of a stop is news only where it is another one than at the stop before.</summary>
+	private static void KeepNewPlaces(List<TimelineRow> rows)
+	{
+		string? city = null;
+
+		foreach (TimelineRow row in rows)
+		{
+			switch (row)
+			{
+				case StopRow stop:
+					(stop.Place, city) = (NewPlace(stop.Place, city), stop.Place);
+					break;
+
+				case InterchangeRow change:
+					(change.Place, city) = (NewPlace(change.Place, city), change.Place);
+					break;
+
+				// Folded or not: the stops of a ride follow the one it starts at.
+				case LegRow leg:
+					string? passing = city;
+
+					foreach (IntermediateRow stop in leg.Intermediates)
+					{
+						(stop.Place, passing) = (NewPlace(stop.Place, passing), stop.Place);
+					}
+
+					break;
+			}
+		}
+
+		static string? NewPlace(string? place, string? before) =>
+			string.Equals(place, before, StringComparison.CurrentCultureIgnoreCase) ? null : place;
+	}
+
 	/// <summary>
-	/// The end of one stretch and the start of the next as one row: the stopover, how long it lasts and where it goes on.
-	/// It is no change, so nothing is "left to change" and nothing is said about missing it unless it no longer fits.
+	/// The end of one stretch and the start of the next as one row: the place, how long one is there (a stay that was
+	/// asked for, else a wait) and where it goes on. Nothing is said about missing it unless it no longer fits.
 	/// </summary>
-	private static void JoinAtStopover(List<TimelineRow> rows, List<TimelineRow> next)
+	private static void JoinAtStopover(List<TimelineRow> rows, List<TimelineRow> next, bool asked)
 	{
 		int last = rows.FindLastIndex(row => row is StopRow);
 		int first = next.FindIndex(row => row is StopRow);
@@ -448,7 +561,8 @@ public static class TimelineRowFactory
 		JourneyStrings strings = LocalizationService.Current.CurrentStrings.Journey;
 
 		TimeSpan? stay = goes.At - came.At;
-		string? length = stay >= TimeSpan.Zero ? Format.Duration(stay.Value) : null;
+		string? length = stay >= TimeSpan.FromMinutes(1) ? $"{Format.Duration(stay.Value)} {(asked ? strings.Stay : strings.Wait)}" : null;
+		(Station? from, Station? to) = PlatformWalk(came.Stop, goes.Stop);
 
 		string? platforms =
 			came.PlatformText is null || goes.PlatformText is null || came.PlatformText == goes.PlatformText
@@ -473,12 +587,14 @@ public static class TimelineRowFactory
 				DepartureOccupancy = goes.Occupancy,
 				Name = came.Name,
 				Place = came.Place,
-				ConnectionText = JoinText(strings.Stopover, length, came.Name == goes.Name ? null : $"{strings.ContinueFrom} {goes.Name}", platforms),
+				ConnectionText = JoinText(length, came.Name == goes.Name ? null : $"{strings.ContinueFrom} {goes.Name}", platforms),
 				BlockText = block,
+				From = from,
+				To = to,
 				NodeColor = goes.NodeColor,
 				RailTop = came.RailTop,
 				RailBottom = goes.RailBottom,
-				Description = $"{strings.Stopover} {came.Name}, {came.Time}\u2013{goes.Time}" + (length is null ? string.Empty : $", {length}")
+				Description = $"{came.Name}, {came.Time}\u2013{goes.Time}" + (length is null ? string.Empty : $", {length}")
 			};
 
 		next.RemoveAt(first);
@@ -486,16 +602,28 @@ public static class TimelineRowFactory
 		// A walk inside the stop is part of the stay.
 		for (int i = first - 1; i >= 0; i--)
 		{
-			if (next[i] is WalkRow { CaptionName.Length: 0 }) next.RemoveAt(i);
+			if (next[i] is WalkRow { IsInside: true }) next.RemoveAt(i);
 		}
 
 		for (int i = rows.Count - 1; i > last; i--)
 		{
-			if (rows[i] is WalkRow { CaptionName.Length: 0 }) rows.RemoveAt(i);
+			if (rows[i] is WalkRow { IsInside: true }) rows.RemoveAt(i);
 		}
 	}
 
-	private static List<TimelineRow> BuildStretch(Journey journey, TimelineOptions options)
+	/// <summary>The walk between two platforms of one stop, when both are on the map and apart; else nothing.</summary>
+	private static (Station? From, Station? To) PlatformWalk(Station? from, Station? to)
+	{
+		bool apart =
+			from is { Latitude: { } latitude, Longitude: { } longitude }
+			&& to is { Latitude: { } toLatitude, Longitude: { } toLongitude }
+			&& Station.Same(from, to)
+			&& GeoMath.DistanceMeters(latitude, longitude, toLatitude, toLongitude) >= SamePlatformMeters;
+
+		return apart ? (from, to) : default;
+	}
+
+	private static List<TimelineRow> BuildStretch(Journey journey, TimelineOptions options, IReadOnlyList<StopTime> passed)
 	{
 		IReadOnlyList<TimelineItem> items = TimelineBuilder.Build(journey);
 
@@ -537,7 +665,7 @@ public static class TimelineRowFactory
 			switch (items[i])
 			{
 				case RideItem ride:
-					AddRide(rows, items, i, ride.Leg, options);
+					AddRide(rows, items, i, ride.Leg, options, passed);
 					break;
 
 				case WalkItem walk:
@@ -561,15 +689,16 @@ public static class TimelineRowFactory
 									walk.Leg.ArrivalPlatform, walk.Leg.ArrivalPlatformKind)
 								: null;
 
+						(Station? from, Station? to) = insideStop ? PlatformWalk(walk.Leg.From, walk.Leg.To) : (walk.Leg.From, walk.Leg.To);
+
 						rows.Add(
 							new WalkRow
 							{
-								Text = $"{strings.Walk} {walkTime}",
-								CaptionPrefix = insideStop ? strings.WithinStop : strings.To,
-								CaptionName = insideStop ? platforms ?? string.Empty : walk.Leg.To.Name,
-								CaptionPlace = insideStop ? null : PlaceOf(walk.Leg.To),
-								From = insideStop ? null : walk.Leg.From,
-								To = insideStop ? null : walk.Leg.To,
+								Text = walkTime,
+								IsInside = insideStop,
+								Caption = insideStop ? $"{strings.WithinStop} {platforms}".TrimEnd() : null,
+								From = from,
+								To = to,
 								RailBottom = WalkColor(),
 								Description =
 									$"{strings.Walk} {walkTime} " +
@@ -618,7 +747,7 @@ public static class TimelineRowFactory
 	}
 
 	private static void AddRide(List<TimelineRow> rows, IReadOnlyList<TimelineItem> items, int i,
-		JourneyLeg leg, TimelineOptions options)
+		JourneyLeg leg, TimelineOptions options, IReadOnlyList<StopTime> passed)
 	{
 		Color color = ModeColors.For(leg.Mode);
 
@@ -684,6 +813,7 @@ public static class TimelineRowFactory
 									DelayText = Format.Delay(stop.DepartureDelay ?? stop.ArrivalDelay),
 									IsEarly = IsEarly(stop.DepartureDelay ?? stop.ArrivalDelay),
 									IsNotServed = stop.IsCancelled,
+									IsStopover = !stop.IsCancelled && passed.Contains(stop),
 									Occupancy =
 										stop.IsCancelled
 											? OccupancyLevel.Unknown
@@ -767,6 +897,7 @@ public static class TimelineRowFactory
 			IsEarly = IsEarly(delayBy),
 			Name = stop.Name,
 			Place = PlaceOf(stop),
+			Stop = stop,
 			PlatformText = options.ShowPlatforms ? platform : null,
 			IsNotServed = leg.IsRide
 				&& (departing
@@ -823,6 +954,8 @@ public static class TimelineRowFactory
 
 			string? block = ChangeBlock(from, to, strings, boundary.Ensured);
 
+			(Station? walkFrom, Station? walkTo) = options.ShowWalking ? PlatformWalk(from.To, to.From) : default;
+
 			rows.Add(
 				new InterchangeRow
 				{
@@ -837,13 +970,10 @@ public static class TimelineRowFactory
 					ArrivalOccupancy = arrivalOccupancy,
 					DepartureOccupancy = departureOccupancy,
 					ConnectionText = connectionText,
-					WaitText =
-						boundary.ShowWait
-							? boundary.Wait < TimeSpan.FromMinutes(1)
-								? strings.ImmediateChange
-								: $"{Format.Duration(boundary.Wait)} " +
-									$"{strings.ToChange}"
-							: null,
+					WaitText = boundary.ShowWait ? Format.Wait(boundary.Wait, boundary.Spare, strings) : null,
+					Wait = boundary.ShowWait && !boundary.Spare ? boundary.Wait : null,
+					From = walkFrom,
+					To = walkTo,
 
 					// Terse: the chip's walk icon says what the minutes are.
 					WalkText =
@@ -888,26 +1018,19 @@ public static class TimelineRowFactory
 
 			if (stopWalk is not null || risk is not null)
 			{
-				string? walkText = stopWalk is { } walk ? $"{strings.Walk} {Format.Duration(walk)}" : null;
+				string walkText = stopWalk is { } walk ? Format.Duration(walk) : string.Empty;
 
 				rows.Add(new WalkRow
 				{
-					Text = JoinText(
-						walkText,
-						boundary.ShowWait && boundary.Wait >= TimeSpan.FromMinutes(1)
-							? $"{Format.Duration(boundary.Wait)} {strings.ToChange}"
-							: null,
-						risk)!,
-					CaptionPrefix = strings.To,
-					CaptionName = to.From.Name,
-					CaptionPlace = PlaceOf(to.From),
+					Text = walkText,
+					Caption = boundary.ShowWait && boundary.Wait >= TimeSpan.FromMinutes(1) ? Format.Wait(boundary.Wait, boundary.Spare, strings) : null,
+					RiskText = risk,
 					From = ((RideItem)items[i - 1]).Leg.To,
 					To = to.From,
 					RailTop = WalkColor(),
 					RailBottom = WalkColor(),
 					Description =
-						JoinText($"{walkText ?? strings.Walk} {strings.To} {StopLabel.Compose(to.From)}",
-							risk)!
+						JoinText($"{strings.Walk} {walkText} {strings.To} {StopLabel.Compose(to.From)}".Replace("  ", " "), risk)!
 				});
 			}
 		}
@@ -919,10 +1042,9 @@ public static class TimelineRowFactory
 			rows.Add(
 				new WalkRow
 				{
-					Text = $"{strings.Walk} " + Format.Duration(walkTime),
-					CaptionPrefix = insideStop ? strings.WithinStop : strings.To,
-					CaptionName = insideStop ? string.Empty : boundary.At.Name,
-					CaptionPlace = insideStop ? null : PlaceOf(boundary.At),
+					Text = Format.Duration(walkTime),
+					IsInside = insideStop,
+					Caption = insideStop ? strings.WithinStop : null,
 					From = insideStop ? null : i == 0 ? boundary.Origin : (items[i - 1] as RideItem)?.Leg.To,
 					To = insideStop ? null : boundary.At,
 
@@ -1088,14 +1210,13 @@ public static class TimelineRowFactory
 		return result;
 	}
 
-	private static Color WalkColor() => ModeColors.For(TransitMode.Walk).WithAlpha(0.5f);
+	private static Color WalkColor() => ModeColors.For(TransitMode.Walk);
 
-	private static Color BikeColor() => ModeColors.For(TransitMode.Bike).WithAlpha(0.5f);
+	private static Color BikeColor() => ModeColors.For(TransitMode.Bike);
 
-	/// <summary>
-	/// The feeder movement as a row: the compact track summary (distance, hills, riding time) and the
-	/// stop it leads to.
-	/// </summary>
+	internal static bool IsOnFoot(Color rail) => rail.Equals(WalkColor()) || rail.Equals(BikeColor());
+
+	/// <summary>The feeder movement as a row: the compact track summary (distance, hills, riding time).</summary>
 	private static WalkRow BikeRow(JourneyLeg leg)
 	{
 		JourneyStrings strings = LocalizationService.Current.CurrentStrings.Journey;
@@ -1108,9 +1229,6 @@ public static class TimelineRowFactory
 			new WalkRow
 			{
 				Text = summary,
-				CaptionPrefix = strings.To,
-				CaptionName = leg.To.Name,
-				CaptionPlace = PlaceOf(leg.To),
 				RailBottom = BikeColor(),
 				Description = $"{summary} {strings.To} {StopLabel.Compose(leg.To)}"
 			};
@@ -1191,7 +1309,7 @@ public static class TimelineRowFactory
 		return values.Count == 0 ? null : string.Join(" \u00b7 ", values);
 	}
 
-	private static string? FormatOccupancy(OccupancyLevel? occupancy)
+	internal static string? FormatOccupancy(OccupancyLevel? occupancy)
 	{
 		if (occupancy is null || occupancy == OccupancyLevel.Unknown) return null;
 

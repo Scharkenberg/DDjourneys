@@ -1,4 +1,3 @@
-using System.Globalization;
 using DDjourneys.Core.Models;
 using DDjourneys.Core.Services;
 using DDjourneys.Localization;
@@ -69,6 +68,12 @@ public sealed record ShareStep
 	/// <summary>Walk between two stops of a change: time left after the walk.</summary>
 	public TimeSpan? WaitTime { get; init; }
 
+	/// <summary>Change (or walk between stops of a change): the time left is time to spare (see <see cref="BoundaryItem"/>).</summary>
+	public bool IsSpare { get; init; }
+
+	/// <summary>Stay: it was asked for; else one only waits there.</summary>
+	public bool IsAsked { get; init; }
+
 	/// <summary>Change: walking time within the change.</summary>
 	public TimeSpan? WalkTime { get; init; }
 
@@ -85,6 +90,10 @@ public sealed record ShareStep
 
 	/// <summary>Ride: it ends exactly at the destination (no separate arrival step).</summary>
 	public bool EndsJourney { get; init; }
+
+	/// <summary>Stay: "45 min stay"; empty when one goes on at once.</summary>
+	public string StayText(JourneyStrings text) =>
+		Duration >= TimeSpan.FromMinutes(1) ? $"{Format.Duration(Duration.Value)} {(IsAsked ? text.Stay : text.Wait)}" : string.Empty;
 }
 
 /// <summary>
@@ -152,7 +161,8 @@ public sealed record JourneyShareModel
 						Kind = ShareStepKind.Stay,
 						Time = arrived.Arrival,
 						From = StopLabel.Compose(stay.Stop.Place),
-						Duration = part.Stretch.Departure - arrived.Arrival
+						Duration = part.Stretch.Departure - arrived.Arrival,
+						IsAsked = stay.Stop.Minutes > 1
 					});
 			}
 
@@ -166,7 +176,7 @@ public sealed record JourneyShareModel
 			Destination = StopLabel.Compose(journey.Destination ?? journey.To),
 			Day =
 				journey.Departure is { } departure
-					? Format.ToWall(departure).ToString("dddd, d MMMM", CultureInfo.CurrentCulture)
+					? Format.LongDay(departure)
 					: string.Empty,
 			Departure = journey.Departure,
 			Arrival = journey.Arrival,
@@ -234,6 +244,7 @@ public sealed record JourneyShareModel
 							Time = before.Leg.EffectiveArrival,
 							Duration = change.WalkTime,
 							WaitTime = change.Wait,
+							IsSpare = change.Spare,
 							To = StopLabel.Compose(after.Leg.From),
 							IsEndangered = change.Endangered,
 							IsGuaranteed = change.Ensured
@@ -247,6 +258,7 @@ public sealed record JourneyShareModel
 							Kind = ShareStepKind.Change,
 							From = StopLabel.Compose(change.At),
 							Duration = change.Wait,
+							IsSpare = change.Spare,
 							WalkTime = change.WalkTime,
 							IsEndangered = change.Endangered,
 							IsGuaranteed = change.Ensured

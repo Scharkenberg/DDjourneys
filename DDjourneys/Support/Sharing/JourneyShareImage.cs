@@ -342,7 +342,7 @@ public static class JourneyShareImage
 
 			if (step.WaitTime is { } left && left >= TimeSpan.FromMinutes(1))
 			{
-				label += $" · {Format.Duration(left)} {text.ToChange}";
+				label += $" · {Format.Wait(left, step.IsSpare, text)}";
 			}
 
 			SKColor color = step.IsEndangered ? p.Cancelled : p.Muted;
@@ -370,10 +370,7 @@ public static class JourneyShareImage
 
 		private float Change(ShareStep step, JourneyStrings text, float rail, float content, float contentWidth, float y)
 		{
-			string wait =
-				step.Duration is { } left && left > TimeSpan.Zero
-					? $"{Format.Duration(left)} {text.ToChange}"
-					: text.ImmediateChange;
+			string wait = Format.Wait(step.Duration ?? TimeSpan.Zero, step.IsSpare, text);
 
 			SKColor color = step.IsEndangered ? p.Cancelled : p.Muted;
 			const float icon = 28;
@@ -407,8 +404,8 @@ public static class JourneyShareImage
 
 		private float Stay(ShareStep step, JourneyStrings text, float rail, float content, float contentWidth, float y)
 		{
-			string length = step.Duration is { } stay && stay > TimeSpan.Zero ? $" · {Format.Duration(stay)}" : string.Empty;
-			float height = Math.Max(44, Text($"{text.Stopover} {step.From}{length}", content, y + 4, contentWidth, SzSub, fonts.Semibold, p.Ink, 2) + 8);
+			string length = step.StayText(text) is { Length: > 0 } stay ? $" · {stay}" : string.Empty;
+			float height = Math.Max(44, Text($"{step.From}{length}", content, y + 4, contentWidth, SzSub, fonts.Semibold, p.Ink, 2) + 8);
 
 			if (canvas is not null)
 			{

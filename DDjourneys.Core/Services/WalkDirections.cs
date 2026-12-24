@@ -22,6 +22,12 @@ public enum WalkTurn
 /// <summary>One step of a walk: turn, then follow the way (its name, empty when the map has none) for so many metres.</summary>
 public sealed record WalkStep(WalkTurn Turn, string Name, int Meters);
 
+/// <summary>A described walk: its steps (none when the server knows no way) and how long it takes, when it says so.</summary>
+public sealed record WalkPath(IReadOnlyList<WalkStep> Steps, TimeSpan? Duration = null)
+{
+	public int Meters => Steps.Sum(step => step.Meters);
+}
+
 /// <summary>
 /// Turn-by-turn directions for a walk between two points, from the VVO's public journey planner server. It needs the
 /// two ends only, so it serves the walks of every provider.
@@ -30,7 +36,12 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 {
 	private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
-	private readonly TtlCache<IReadOnlyList<WalkStep>> _walks = new(TimeSpan.FromHours(1));
+	/// <summary>Nobody follows a turn after a few steps: a shorter piece belongs to the one after it.</summary>
+	private const int ShortestStep = 15;
+
+	private const int MostSteps = 8;
+
+	private readonly TtlCache<WalkPath> _walks = new(TimeSpan.FromHours(1));
 
 	/// <summary>
 	/// The request of one walk. Both walking options are needed: without them the server answers a walk that a vehicle
@@ -44,8 +55,8 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 		+ "&calcNumberOfTrips=1&itOptionsActive=1&trITMOTvalue100=60"
 		+ $"&genC=0&genMaps=0&noElevationProfile=1&noElevationSummary=1&language={language}";
 
-	/// <summary>The steps of the walk; empty when the server knows none. A failed request throws.</summary>
-	public async Task<IReadOnlyList<WalkStep>> GetAsync(double fromLatitude, double fromLongitude, double toLatitude,
+	/// <summary>The walk; without steps when the server knows none. A failed request throws.</summary>
+	public async Task<WalkPath> GetAsync(double fromLatitude, double fromLongitude, double toLatitude,
 		double toLongitude, string language, CancellationToken cancellationToken = default)
 	{
 		string query = Query(fromLatitude, fromLongitude, toLatitude, toLongitude, language);
@@ -54,21 +65,24 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 			query,
 			async () => Parse(
 				await apiClient.GetAsync($"{InterfaceSchemas.VvoEfaUrl}?{query}", Timeout, cancellationToken).ConfigureAwait(false)),
-			steps => steps.Count > 0).ConfigureAwait(false);
+			walk => walk.Steps.Count > 0).ConfigureAwait(false);
 	}
 
-	/// <summary>The path of the one journey that is nothing but a footpath; straight stretches of one way are one step.</summary>
-	public static IReadOnlyList<WalkStep> Parse(string json)
+	/// <summary>
+	/// The path of the one journey that is nothing but a footpath, as few steps as one can follow: straight stretches of
+	/// one way are one step, and very short pieces are part of their neighbour. The metres always add up.
+	/// </summary>
+	public static WalkPath Parse(string json)
 	{
-		JsonArray? path = null;
+		JsonNode? walk = null;
 
 		try
 		{
-			path = (JsonNode.Parse(json)?["journeys"] as JsonArray)?
+			walk = (JsonNode.Parse(json)?["journeys"] as JsonArray)?
 				.Select(journey => journey?["legs"] as JsonArray)
 				.Where(legs => legs is { Count: 1 } && Number(legs[0]?["transportation"]?["product"]?["class"]) is 99 or 100)
-				.Select(legs => legs![0]?["pathDescriptions"] as JsonArray)
-				.FirstOrDefault(found => found is { Count: > 0 });
+				.Select(legs => legs![0])
+				.FirstOrDefault(leg => leg?["pathDescriptions"] is JsonArray { Count: > 0 });
 		}
 		catch (Exception ex) when (ex is JsonException or InvalidOperationException)
 		{
@@ -77,27 +91,79 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 
 		List<WalkStep> steps = [];
 
-		foreach (JsonNode? part in path ?? [])
+		foreach (JsonNode? part in walk?["pathDescriptions"] as JsonArray ?? [])
 		{
 			int meters = Number(part?["distance"]);
 
 			if (meters <= 0) continue;
 
-			WalkTurn turn = TurnOf(Text(part?["turnDirection"]));
-			string name = RoadNumberRx().Replace(Text(part?["name"]), string.Empty).Trim();
+			steps.Add(new(TurnOf(Text(part?["turnDirection"])), RoadNumberRx().Replace(Text(part?["name"]), string.Empty).Trim(), meters));
+			JoinStraight(steps, steps.Count - 1);
+		}
 
-			if (turn == WalkTurn.Straight && steps.Count > 0 && (name.Length == 0 || name == steps[^1].Name))
+		while (steps.Count > 1)
+		{
+			int i = steps.IndexOf(steps.MinBy(step => step.Meters)!);
+
+			if (steps[i].Meters >= ShortestStep && steps.Count <= MostSteps) break;
+
+			if (i == steps.Count - 1)
 			{
-				steps[^1] = steps[^1] with { Meters = steps[^1].Meters + meters };
+				steps[i - 1] = steps[i - 1] with { Meters = steps[i - 1].Meters + steps[i].Meters };
+				steps.RemoveAt(i);
 			}
 			else
 			{
-				steps.Add(new WalkStep(turn, name, meters));
+				// Both turns together: left and right again after three metres is straight on.
+				(WalkStep piece, WalkStep next) = (steps[i], steps[i + 1]);
+
+				steps[i] = new(Sum(piece.Turn, next.Turn), piece.Meters > next.Meters ? piece.Name : next.Name, piece.Meters + next.Meters);
+				steps.RemoveAt(i + 1);
+				JoinStraight(steps, i);
 			}
 		}
 
-		return steps;
+		int seconds = Number(walk?["duration"]);
+
+		return new(steps, seconds > 0 ? TimeSpan.FromSeconds(seconds) : null);
 	}
+
+	/// <summary>Straight on along the same way (or one without a name) is no step of its own.</summary>
+	private static void JoinStraight(List<WalkStep> steps, int i)
+	{
+		if (i == 0 || steps[i].Turn != WalkTurn.Straight || (steps[i].Name.Length > 0 && steps[i].Name != steps[i - 1].Name)) return;
+
+		steps[i - 1] = steps[i - 1] with { Meters = steps[i - 1].Meters + steps[i].Meters };
+		steps.RemoveAt(i);
+	}
+
+	private static WalkTurn Sum(WalkTurn first, WalkTurn second)
+	{
+		int degrees = Degrees(first) + Degrees(second);
+
+		return (degrees > 180 ? degrees - 360 : degrees < -180 ? degrees + 360 : degrees) switch
+		{
+			-180 or -135 => WalkTurn.SharpLeft,
+			-90 => WalkTurn.Left,
+			-45 => WalkTurn.SlightLeft,
+			45 => WalkTurn.SlightRight,
+			90 => WalkTurn.Right,
+			135 or 180 => WalkTurn.SharpRight,
+			_ => WalkTurn.Straight
+		};
+	}
+
+	private static int Degrees(WalkTurn turn) =>
+		turn switch
+		{
+			WalkTurn.SharpLeft => -135,
+			WalkTurn.Left => -90,
+			WalkTurn.SlightLeft => -45,
+			WalkTurn.SlightRight => 45,
+			WalkTurn.Right => 90,
+			WalkTurn.SharpRight => 135,
+			_ => 0
+		};
 
 	private static WalkTurn TurnOf(string direction) =>
 		direction switch

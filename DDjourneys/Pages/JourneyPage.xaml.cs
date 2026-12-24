@@ -89,7 +89,7 @@ public partial class JourneyPage : PanePage
 
 	private void DirectionsToggled(object? sender, TappedEventArgs e)
 	{
-		if (sender is BindableObject { BindingContext: WalkRow walk })
+		if (sender is BindableObject { BindingContext: WalkPathRow { HasDirections: true } walk })
 		{
 			_vm.ToggleDirectionsCommand.Execute(walk);
 		}

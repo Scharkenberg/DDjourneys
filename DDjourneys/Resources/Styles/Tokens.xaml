@@ -38,6 +38,8 @@
 	<x:Double x:Key="HitRow">52</x:Double>
 	<!-- Fixed width of line chips in lists (board, nearby previews, line search): one width, so columns line up -->
 	<x:Double x:Key="ChipLineWidth">68</x:Double>
+	<!-- A line chip on a journey: "2" as wide as "12" -->
+	<x:Double x:Key="ChipLineMin">44</x:Double>
 
 	<!-- Icon sizes, three for the whole app (Icon/IconButton Size; the OS text scale still grows them):
 	     IconInline beside caption text, IconRow in rows and fields, IconAction for actions -->

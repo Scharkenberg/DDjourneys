@@ -207,6 +207,7 @@
 								<controls:LineChip
 									IsWalk="{Binding IsWalk}"
 									Look="{Binding Look}"
+									MinimumWidthRequest="{StaticResource ChipLineMin}"
 									Text="{Binding Text}"
 									VerticalOptions="Center" />
 							</DataTemplate>

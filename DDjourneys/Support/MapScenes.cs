@@ -316,8 +316,7 @@ public static class MapScenes
 			if (stay.Stop.Place is { IsStation: false, Latitude: { } latitude, Longitude: { } longitude, Name: var name })
 			{
 				markers.Add(
-					new MapMarker($"stay{markers.Count}", latitude, longitude, string.Empty, MapMarkerKind.Stop, null, name,
-						LocalizationService.Current.CurrentStrings.Journey.Stopover));
+					new MapMarker($"stay{markers.Count}", latitude, longitude, string.Empty, MapMarkerKind.Stop, null, name));
 			}
 		}
 

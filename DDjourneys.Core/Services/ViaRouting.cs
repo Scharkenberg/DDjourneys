@@ -54,6 +54,13 @@ public static class ViaRouting
 				|| Matches(transfer.To, via));
 	}
 
+	/// <summary>The stops where the journey goes through one of the places on board, without getting off there.</summary>
+	public static IReadOnlyList<StopTime> PassedStops(Journey journey, IEnumerable<Stopover> stops) =>
+		[.. stops
+			.Where(stop => !journey.Legs.Any(leg => Matches(leg.From, stop.Place) || Matches(leg.To, stop.Place)))
+			.Select(stop => journey.Legs.SelectMany(leg => leg.Stops).FirstOrDefault(halt => Matches(halt.Station, stop.Place)))
+			.OfType<StopTime>()];
+
 	/// <summary>
 	/// How long the journey stays at the stop-over. The gap between the legs around it when it changes
 	/// vehicles (or walks) there; the stop's own dwell when it stays on board; zero when it only passes
@@ -352,7 +359,8 @@ public static class ViaRouting
 
 	/// <summary>
 	/// The journey cut where the passenger really stops: one journey per stretch (its legs are the very ones of the whole)
-	/// and the stopover after it. A journey in one piece is its own only stretch.
+	/// and the stopover after it. A change of vehicle at a stopover without a stay is a change like any other and cuts
+	/// nothing. A journey in one piece is its own only stretch.
 	/// </summary>
 	public static IReadOnlyList<(Journey Stretch, JourneyStay? After)> Stretches(Journey journey)
 	{
@@ -366,7 +374,7 @@ public static class ViaRouting
 		{
 			JourneyStay? stay = i < journey.Stays.Count ? journey.Stays[i] : null;
 
-			if (stay is { AfterLeg: null }) continue;
+			if (stay is not null && !Stops(stay)) continue;
 
 			Journey stretch =
 				part == i ? parts[i] : Join([.. parts.Skip(part).Take(i + 1 - part)], [.. journey.Stays.Skip(part).Take(i - part).Select(held => held.Stop)]);
@@ -379,6 +387,14 @@ public static class ViaRouting
 		}
 
 		return stretches;
+
+		bool Stops(JourneyStay stay) =>
+			stay.AfterLeg is { } last
+			&& (stay.Stop.Minutes > 1
+				|| last + 1 >= journey.Legs.Count
+				|| !journey.Legs[last].IsRide
+				|| !journey.Legs[last + 1].IsRide
+				|| !Station.Same(journey.Legs[last].To, journey.Legs[last + 1].From));
 	}
 
 	/// <summary>Two rides in a row on the same vehicle as one.</summary>

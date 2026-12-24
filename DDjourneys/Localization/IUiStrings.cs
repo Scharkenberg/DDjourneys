@@ -210,8 +210,6 @@ public sealed class JourneyStrings
 	public required string HandOff { get; init; }
 	public required string HandOffFailed { get; init; }
 	public required string Direct { get; init; }
-	public required string Combined { get; init; }
-	public required string Stopover { get; init; }
 	public required string OneTransfer { get; init; }
 	public required string SimpleArrive { get; init; }
 	public required string SimpleTowards { get; init; }
@@ -228,6 +226,8 @@ public sealed class JourneyStrings
 	public required string ContinueFrom { get; init; }
 	public required string ImmediateChange { get; init; }
 	public required string ToChange { get; init; }
+	public required string Wait { get; init; }
+	public required string Stay { get; init; }
 	public required string ConnectionMayBeMissed { get; init; }
 
 	public required string ConnectionGuaranteed { get; init; }

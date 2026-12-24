@@ -27,7 +27,7 @@ public sealed class StopoverTests
 		Assert.Equal([0, 1], first.Stays.Select(stay => stay.AfterLeg!.Value));
 		Assert.Equal(["a", "d"], [first.From.Id, first.To.Id]);
 		Assert.Equal(3, first.Parts!.Count);
-		Assert.Equal(0, first.TransferCount);
+		Assert.Equal(2, first.TransferCount);
 		Assert.All(timetable.Asked, query => Assert.Empty(query.Stopovers));
 	}
 
@@ -113,7 +113,7 @@ public sealed class StopoverTests
 	[Fact]
 	public void The_same_vehicle_going_on_is_one_ride_and_no_change()
 	{
-		Journey joined = ViaRouting.Join([Trip(A, B, 8, 0, "11"), Trip(B, C, 8, 20, "11"), Trip(C, D, 9, 0, "5")], [new(B), new(C)]);
+		Journey joined = ViaRouting.Join([Trip(A, B, 8, 0, "11"), Trip(B, C, 8, 20, "11"), Trip(C, D, 9, 0, "5")], [new(B), new(C, 30)]);
 
 		Assert.Equal(2, joined.Legs.Count);
 		Assert.Equal(("a", "c"), (joined.Legs[0].From.Id, joined.Legs[0].To.Id));
@@ -132,6 +132,28 @@ public sealed class StopoverTests
 		Assert.Equal((0, 0), ViaRouting.Locate(joined, 0, last: false));
 		Assert.Equal((1, 0), ViaRouting.Locate(joined, 0, last: true));
 		Assert.Equal((2, 0), ViaRouting.Locate(joined, 1, last: false));
+	}
+
+	/// <summary>Without a stay the stopover is where one changes, nothing more: the journey is not cut there.</summary>
+	[Theory]
+	[InlineData(1, 1)]
+	[InlineData(30, 2)]
+	public void Only_a_stay_cuts_the_journey(int minutes, int stretches)
+	{
+		Journey joined = ViaRouting.Join([Trip(A, B, 8, 0), Trip(B, C, 9, 0)], [new(B, minutes)]);
+
+		Assert.Equal(stretches, ViaRouting.Stretches(joined).Count);
+		Assert.Equal(1, joined.TransferCount);
+	}
+
+	[Fact]
+	public void A_stopover_on_the_way_is_told_from_one_where_one_changes()
+	{
+		Journey ride = Trip(A, C, 8, 0);
+		StopTime[] calls = [.. new[] { A, B, C }.Select(place => new StopTime { Station = place.ToStation() })];
+		Journey journey = ride with { Legs = [ride.Legs[0] with { Stops = calls }] };
+
+		Assert.Same(calls[1], Assert.Single(ViaRouting.PassedStops(journey, [new(B), new(C), new(D)])));
 	}
 
 	[Fact]
