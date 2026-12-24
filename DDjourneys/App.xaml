@@ -4,7 +4,8 @@
 	android:Application.WindowSoftInputModeAdjust="Resize">
 	<!--
 		Android keyboard: the window is not panned for it (a pan pushed the page header and half the search field off the top);
-		the page frame keeps its body above the keyboard instead (FramedPage: SafeAreaEdges.All).
+		the page frame keeps its body above the keyboard instead (FramedPage: SafeAreaEdges.All). "Resize" is for Android 10
+		and older; from Android 11 on MainActivity sets "adjust nothing", so the tab bar stays where it is.
 	-->
 	<Application.Resources>
 		<ResourceDictionary>

@@ -42,6 +42,14 @@ public class MainActivity : MauiAppCompatActivity
 
 		SystemBars.Apply(this, Support.Theme.IsDark);
 
+		// The keyboard lies over the window and moves nothing of it: resizing (App.xaml) lifted the tab bar onto the keyboard,
+		// with the end of every list behind it. Android 11 and later still report the keyboard's insets in this mode, and the
+		// page frame pads its body by what the keyboard covers (FramedPage). Older versions report none: they keep the resize.
+		if (OperatingSystem.IsAndroidVersionAtLeast(30))
+		{
+			Window?.SetSoftInputMode(global::Android.Views.SoftInput.AdjustNothing);
+		}
+
 		// The tab bar's pill follows the palette; every other colour of the bar rides on the shell appearance.
 		TabBars.Watch(this);
 

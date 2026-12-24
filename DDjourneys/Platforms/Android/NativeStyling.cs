@@ -127,6 +127,19 @@ internal static class NativeStyling
 		if (edit.Hint != placeholder) edit.Hint = placeholder;
 
 		if (layout.DefaultHintTextColor is { } colors) edit.SetHintTextColor(colors);
+
+		// One row high, not Material's 56 dp box: 48 dp is also the height of the clear button, so the field does not grow
+		// when that appears with the first letter. Larger text still makes it taller.
+		float density = layout.Resources?.DisplayMetrics?.Density ?? 1f;
+		int vertical = (int)Math.Round(6 * density);
+
+		if (edit.PaddingTop != vertical || edit.PaddingBottom != vertical)
+		{
+			edit.SetPaddingRelative(edit.PaddingStart, vertical, edit.PaddingEnd, vertical);
+		}
+
+		layout.SetMinimumHeight(0);
+		edit.SetMinHeight((int)Math.Round(48 * density));
 	}
 
 	private static void OpenPicker(object? sender, EventArgs e)
