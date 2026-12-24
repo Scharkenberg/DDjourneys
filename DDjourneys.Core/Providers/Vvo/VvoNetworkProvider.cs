@@ -24,6 +24,8 @@ public sealed class VvoNetworkProvider :
 	/// <summary>How long the copy on disk serves without asking the service.</summary>
 	private static readonly TimeSpan MaxKeptZoneAge = TimeSpan.FromDays(7);
 
+	private static readonly TimeSpan ZoneTimeout = TimeSpan.FromSeconds(60);
+
 	private readonly VvoApiClient _apiClient;
 	private readonly SemaphoreSlim _zoneGate = new(1, 1);
 	private IReadOnlyList<ZonePolygon>? _zones;
@@ -454,7 +456,9 @@ public sealed class VvoNetworkProvider :
 
 			try
 			{
-				json = await _apiClient.GetTariffPolygonsJsonAsync(cancellationToken: cancellationToken)
+				// 430 KB do not fit the 15 s default at 30 KB/s (measured: every try ran out of time and was paid again
+				// at the next stop): a minute, and not cancelled by a caller who moved on - the copy serves everyone after.
+				json = await _apiClient.GetTariffPolygonsJsonAsync(ZoneTimeout, CancellationToken.None)
 					.ConfigureAwait(false);
 			}
 			catch (Exception ex) when (kept is { } stale && ex is not OperationCanceledException)

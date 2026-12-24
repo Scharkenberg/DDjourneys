@@ -18,11 +18,14 @@ namespace DDjourneys.Core.Providers.Parking;
 /// </summary>
 public sealed partial class VvoParkingProvider(ApiClient apiClient) : IParkingProvider
 {
+	// The first answer is 195 KB (never compressed): at 15 KB/s it needs 13 s, more than the 15 s default leaves.
+	private static readonly TimeSpan FileTimeout = TimeSpan.FromSeconds(45);
+
 	public async Task<IReadOnlyList<ParkingSite>> GetSitesAsync(TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default)
 	{
 		string json =
-			await apiClient.GetRevalidatedAsync(InterfaceSchemas.VvoPurUrl, timeout, cancellationToken)
+			await apiClient.GetRevalidatedAsync(InterfaceSchemas.VvoPurUrl, timeout ?? FileTimeout, cancellationToken)
 				.ConfigureAwait(false);
 
 		VvoParkingSite[]? sites =
