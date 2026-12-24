@@ -535,7 +535,9 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 						Limit = 25,
 						TimeoutSeconds = _settings.TimeoutSeconds
 					},
-					cts.Token);
+					// Not cancelled in flight when another stop or mode supersedes it (its answer is dropped below): a
+					// cancelled HTTP/1.1 request takes its connection along, and the next board paid a new handshake.
+					CancellationToken.None);
 
 			if (cts.IsCancellationRequested || IsDisposed) return;
 
