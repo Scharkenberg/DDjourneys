@@ -351,6 +351,7 @@ public sealed class CzechUiStrings : IUiStrings
 		Combined = "Spojená hledání: {0}",
 		JourneysCouldNotBeDisplayed = "Spojení nelze zobrazit",
 		SearchServiceUnavailable = "Služba jízdních řádů nedostupná",
+		KeptResults = "Offline · spojení z {0}",
 		PlacesNotUsable = "Tato místa s tímto poskytovatelem nefungují. Vyber je znovu.",
 		Refresh = "Obnovit",
 		Retry = "Zkusit znovu",

@@ -271,6 +271,12 @@ public sealed partial class ResultsViewModel :
 
 		SetStatus(StatusKind.None);
 
+		if (_showingKept)
+		{
+			_showingKept = false;
+			WhenText = DescribeWhen(query);
+		}
+
 		IsLoading = true;
 		IsRefreshing = pulled;
 
@@ -297,7 +303,7 @@ public sealed partial class ResultsViewModel :
 				{
 					SetStatus(StatusKind.PlacesNotUsable, result.ErrorMessage);
 				}
-				else
+				else if (!ShowKept(query))
 				{
 					SetStatus(StatusKind.SearchServiceUnavailable, result.ErrorDetail);
 				}
@@ -357,9 +363,12 @@ public sealed partial class ResultsViewModel :
 			{
 				Items.Clear();
 
-				HasError = true;
+				if (!ShowKept(query))
+				{
+					HasError = true;
 
-				SetStatus(StatusKind.SearchServiceUnavailable);
+					SetStatus(StatusKind.SearchServiceUnavailable);
+				}
 			}
 		}
 		finally
@@ -369,6 +378,11 @@ public sealed partial class ResultsViewModel :
 				IsLoading = false;
 				IsRefreshing = false;
 				_load = null;
+
+				if (!_showingKept && !HasError && Items.Count > 0)
+				{
+					Kept[KeyOf(query)] = (DateTimeOffset.Now, [.. Items.Select(item => item.Journey)]);
+				}
 
 				if (toppingUp)
 				{
@@ -688,6 +702,48 @@ public sealed partial class ResultsViewModel :
 		}
 
 		RefreshStatusText();
+	}
+
+	// The journeys last shown per route (process lifetime): a search the service cannot answer (offline, down) shows
+	// those still to come, stamped with when they were fetched, instead of an empty page.
+	private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (DateTimeOffset Fetched, Journey[] Journeys)> Kept =
+		new(StringComparer.Ordinal);
+
+	private bool _showingKept;
+
+	private static string KeyOf(JourneyQuery query) =>
+		string.Join('|', query.From.ProviderId, query.From.Id ?? query.From.Name, query.To.Id ?? query.To.Name, query.SearchMode,
+			string.Join(',', query.Stopovers.Select(stop => $"{stop.Place.Id ?? stop.Place.Name}:{stop.Minutes}")));
+
+	private bool ShowKept(JourneyQuery query)
+	{
+		if (!Kept.TryGetValue(KeyOf(query), out (DateTimeOffset Fetched, Journey[] Journeys) kept)) return false;
+
+		DateTimeOffset now = DateTimeOffset.Now;
+		// Only what still lies ahead and near the asked time (the key leaves the time out: a search for tomorrow must
+		// not show tonight's journeys).
+		bool Near(Journey journey) =>
+			(query.SearchMode == JourneySearchMode.Arrival ? JourneyWindow.PlannedEnd(journey) : JourneyWindow.PlannedStart(journey))
+				is { } at && at >= query.DateTime - TimeSpan.FromHours(query.SearchMode == JourneySearchMode.Arrival ? 2 : 0.1)
+				&& at <= query.DateTime + TimeSpan.FromHours(query.SearchMode == JourneySearchMode.Arrival ? 0.1 : 2);
+
+		Journey[] ahead = [.. kept.Journeys.Where(journey => (JourneyWindow.PlannedEnd(journey) ?? now) > now && Near(journey))];
+
+		if (ahead.Length == 0) return false;
+
+		foreach (Journey journey in ahead)
+		{
+			Items.Add(new JourneyCardModel(journey) { Passenger = _settings.Passenger, Actions = FollowActions(journey) });
+		}
+
+		_showingKept = true;
+		HasError = false;
+		WhenText = string.Format(CultureInfo.CurrentCulture, _localization.CurrentStrings.Results.KeptResults,
+			Format.Time(kept.Fetched));
+
+		DiagnosticLog.Write($"[Results] the service did not answer: {ahead.Length} journeys of {kept.Fetched:HH:mm} shown");
+
+		return true;
 	}
 
 	private void SetStatus(StatusKind kind, string? detail = null)

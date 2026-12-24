@@ -351,6 +351,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		Combined = "{0} searches combined",
 		JourneysCouldNotBeDisplayed = "Journeys could not be shown",
 		SearchServiceUnavailable = "Timetable service unreachable",
+		KeptResults = "Offline · journeys as of {0}",
 		PlacesNotUsable =
 			"These places don't work with this provider. Pick them again.",
 		Refresh = "Refresh",

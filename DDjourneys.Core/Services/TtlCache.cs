@@ -35,12 +35,24 @@ internal sealed class TtlCache<T>(TimeSpan lifetime, int capacity = 128)
 		_items[key] = (DateTimeOffset.UtcNow, value);
 	}
 
-	/// <summary>The kept answer, else <paramref name="fetch"/>'s, kept when <paramref name="keep"/> says so (a null key keeps nothing).</summary>
-	public async Task<T> GetOrFetchAsync(string? key, Func<Task<T>> fetch, Func<T, bool> keep)
+	/// <summary>
+	/// The kept answer, else <paramref name="fetch"/>'s, kept when <paramref name="keep"/> says so (a null key keeps nothing).
+	/// With <paramref name="staleOnFailure"/> a failed fetch answers with an expired answer of the key when there is one.
+	/// </summary>
+	public async Task<T> GetOrFetchAsync(string? key, Func<Task<T>> fetch, Func<T, bool> keep, bool staleOnFailure = false)
 	{
 		if (key is not null && TryGet(key, out T cached)) return cached;
 
-		T found = await fetch().ConfigureAwait(false);
+		T found;
+
+		try
+		{
+			found = await fetch().ConfigureAwait(false);
+		}
+		catch (Exception) when (staleOnFailure && key is not null && _items.TryGetValue(key, out (DateTimeOffset At, T Value) old))
+		{
+			return old.Value;
+		}
 
 		if (key is not null && keep(found))
 		{

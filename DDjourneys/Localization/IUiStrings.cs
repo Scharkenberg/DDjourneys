@@ -170,6 +170,7 @@ public sealed class ResultsStrings
 	public required string Combined { get; init; }
 	public required string JourneysCouldNotBeDisplayed { get; init; }
 	public required string SearchServiceUnavailable { get; init; }
+	public required string KeptResults { get; init; }
 	public required string PlacesNotUsable { get; init; }
 	public required string Refresh { get; init; }
 	public required string Retry { get; init; }

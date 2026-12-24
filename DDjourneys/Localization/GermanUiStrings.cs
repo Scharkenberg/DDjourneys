@@ -351,6 +351,7 @@ public sealed class GermanUiStrings : IUiStrings
 		Combined = "{0} Suchen kombiniert",
 		JourneysCouldNotBeDisplayed = "Verbindungen nicht darstellbar",
 		SearchServiceUnavailable = "Fahrplandienst nicht erreichbar",
+		KeptResults = "Offline · Verbindungen von {0}",
 		PlacesNotUsable =
 		"Diese Orte passen nicht zum Anbieter. Wähle sie neu.",
 		Refresh = "Aktualisieren",
