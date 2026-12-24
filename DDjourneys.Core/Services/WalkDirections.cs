@@ -19,21 +19,49 @@ public enum WalkTurn
 	SharpRight
 }
 
-/// <summary>What a step of a walk goes along. A track (platform) is named by its bare number.</summary>
+/// <summary>
+/// What a step of a walk goes along. A track is named by its bare number, a platform by its STOP: "Kirschenstraße" is
+/// then no street, so its name is never shown. A crossing has traffic lights.
+/// </summary>
 public enum WalkWay
 {
 	Street = 0,
 	Stairs,
-	Track
+	Track,
+	Platform,
+	Crossing
+}
+
+/// <summary>Which way a walk sets off, seen from the vehicle that brought one there.</summary>
+public enum WalkStart
+{
+	Ahead = 0,
+	Back,
+	Left,
+	Right
 }
 
 /// <summary>One step of a walk: turn, then follow the way (its name, empty when the map has none) for so many metres.</summary>
 public sealed record WalkStep(WalkTurn Turn, string Name, int Meters, WalkWay Way = WalkWay.Street);
 
-/// <summary>A described walk: its steps (none when the server knows no way) and how long it takes, when it says so.</summary>
-public sealed record WalkPath(IReadOnlyList<WalkStep> Steps, TimeSpan? Duration = null)
+/// <summary>
+/// A described walk: its steps (none when the server knows no way) and how long it takes, when it says so. The first
+/// step has no turn that means anything: <paramref name="Heading"/> is the compass direction it sets off in.
+/// </summary>
+public sealed record WalkPath(IReadOnlyList<WalkStep> Steps, TimeSpan? Duration = null, int? Heading = null)
 {
 	public int Meters => Steps.Sum(step => step.Meters);
+
+	/// <summary>Where it sets off for someone who arrived in the direction <paramref name="travel"/>; null when either is unknown.</summary>
+	public WalkStart? StartFrom(double? travel) =>
+		Heading - travel is not { } turn ? null
+			: (((turn % 360) + 360) % 360) switch
+			{
+				<= 45 or >= 315 => WalkStart.Ahead,
+				< 135 => WalkStart.Right,
+				<= 225 => WalkStart.Back,
+				_ => WalkStart.Left
+			};
 }
 
 /// <summary>
@@ -110,7 +138,7 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 
 			string name = RoadNumberRx().Replace(Text(part?["name"]), string.Empty).Trim();
 
-			pieces.Add(new(turn, name, meters, KindOf(part?["properties"], name)));
+			pieces.Add(new(turn, name, meters, KindOf(part?["properties"], name), part?["skyDirection"] is { } sky ? Number(sky) : null));
 			JoinStraight(pieces, pieces.Count - 1);
 			turn = 0;
 		}
@@ -135,7 +163,7 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 				Piece next = pieces[i + 1];
 				bool keep = next.Kind != WalkWay.Stairs && shortest.Name.Length > 0 && (next.Name.Length == 0 || shortest.Meters > next.Meters);
 
-				pieces[i] = (keep ? shortest : next) with { Degrees = Normal(shortest.Degrees + next.Degrees), Meters = shortest.Meters + next.Meters };
+				pieces[i] = (keep ? shortest : next) with { Degrees = Normal(shortest.Degrees + next.Degrees), Meters = shortest.Meters + next.Meters, Heading = next.Heading ?? shortest.Heading };
 				pieces.RemoveAt(i + 1);
 				JoinStraight(pieces, i);
 			}
@@ -145,16 +173,21 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 
 		return new(
 			[.. pieces.Select(piece => new WalkStep(TurnOf(piece.Degrees), piece.Name, piece.Meters, piece.Kind))],
-			seconds > 0 ? TimeSpan.FromSeconds(seconds) : null);
+			seconds > 0 ? TimeSpan.FromSeconds(seconds) : null,
+			pieces.Count > 0 ? pieces[0].Heading : null);
 	}
 
-	/// <summary>A part of the way while the steps are put together; the turn before it in degrees, right is positive.</summary>
-	private readonly record struct Piece(int Degrees, string Name, int Meters, WalkWay Kind);
+	/// <summary>
+	/// A part of the way while the steps are put together: the turn before it in degrees (right is positive) and its
+	/// compass direction.
+	/// </summary>
+	private readonly record struct Piece(int Degrees, string Name, int Meters, WalkWay Kind, int? Heading);
 
 	/// <summary>Straight on along the same way (or one without a name) is no step of its own. Stairs always are.</summary>
 	private static void JoinStraight(List<Piece> pieces, int i)
 	{
-		if (i == 0 || pieces[i].Degrees != 0 || (pieces[i].Name.Length > 0 && pieces[i].Name != pieces[i - 1].Name)) return;
+		if (i == 0 || pieces[i].Degrees != 0) return;
+		if (pieces[i].Name.Length > 0 && (pieces[i].Name, pieces[i].Kind) != (pieces[i - 1].Name, pieces[i - 1].Kind)) return;
 		if (pieces[i].Kind == WalkWay.Stairs || pieces[i - 1].Kind == WalkWay.Stairs) return;
 
 		pieces[i - 1] = pieces[i - 1] with { Meters = pieces[i - 1].Meters + pieces[i].Meters };
@@ -163,14 +196,14 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 
 	private static WalkWay KindOf(JsonNode? properties, string name)
 	{
-		string kind = Text(properties?["INDOOR_TYPE"]) is { Length: > 0 } indoor ? indoor : Text(properties?["OUTDOOR_TYPE"]);
+		// Each is one word or a list of them: ["HIKING_TRAIL","TRAFFICLIGHT"].
+		string kinds = $"{properties?["INDOOR_TYPE"]} {properties?["OUTDOOR_TYPE"]}";
 
-		return kind switch
-		{
-			"STAIRS" or "OUTDOOR_STAIRS" => WalkWay.Stairs,
-			"PLATFORM_WAY" when name.Length is > 0 and <= 3 && char.IsAsciiDigit(name[0]) => WalkWay.Track,
-			_ => WalkWay.Street
-		};
+		return kinds.Contains("STAIRS", StringComparison.Ordinal) ? WalkWay.Stairs
+			: kinds.Contains("TRAFFICLIGHT", StringComparison.Ordinal) ? WalkWay.Crossing
+			: !kinds.Contains("PLATFORM_WAY", StringComparison.Ordinal) ? WalkWay.Street
+			: name.Length is > 0 and <= 3 && char.IsAsciiDigit(name[0]) ? WalkWay.Track
+			: WalkWay.Platform;
 	}
 
 	private static int Normal(int degrees) => degrees > 180 ? degrees - 360 : degrees < -180 ? degrees + 360 : degrees;

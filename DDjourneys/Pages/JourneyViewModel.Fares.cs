@@ -50,7 +50,7 @@ public sealed partial class JourneyViewModel
 			[.. quoted.OrderBy(fare => ReferenceEquals(fare, preferred) ? 0 : 1)
 				.ThenBy(fare => fare.Kind == FareKind.Single ? 0 : fare.Kind == FareKind.Day ? 1 : 2)
 				.ThenBy(fare => fare.Price)
-				.Select(fare => RowOf(fare, NameOf(fare), Joined(fare.Description, WhoOf(fare)), ReferenceEquals(fare, preferred), covered))];
+				.Select(fare => RowOf(fare, NameOf(fare), DetailOf(fare), ReferenceEquals(fare, preferred), covered))];
 
 		// The BahnCard 25 price is the app's own estimate from the single fare - the provider quotes no
 		// conditional prices - so it is labelled as one, never preferred and never offered for buying.
@@ -70,7 +70,7 @@ public sealed partial class JourneyViewModel
 			covered ? ticket.CoveredShort : preferred is null ? string.Empty : Joined(NameOf(preferred), WhoOf(preferred)) ?? string.Empty,
 			!covered && preferred is { Price: { } best } ? Format.Price(best, preferred.Currency) : string.Empty);
 
-		BuildTicketAdvice(advice, covered);
+		TicketAdviceText = AdviceOf(advice);
 	}
 
 	/// <summary>
@@ -103,12 +103,12 @@ public sealed partial class JourneyViewModel
 
 			rows.Add(
 				RowOf(fare, $"{StopLabel.NameFor(from.Name, from.Place)} → {StopLabel.NameFor(to.Name, to.Place)}",
-					Joined(NameOf(fare), Joined(fare.Description, WhoOf(fare))), !dayWins, covered));
+					Joined(NameOf(fare), DetailOf(fare)), !dayWins, covered));
 		}
 
 		if (day is not null)
 		{
-			rows.Insert(dayWins ? 0 : rows.Count, RowOf(day, NameOf(day), Joined(day.Description, WhoOf(day)), dayWins, covered));
+			rows.Insert(dayWins ? 0 : rows.Count, RowOf(day, NameOf(day), DetailOf(day), dayWins, covered));
 		}
 
 		ShowFares(rows, (List<JourneyFare>)[.. tickets.SelectMany(ticket => ticket.Fares)],
@@ -119,9 +119,7 @@ public sealed partial class JourneyViewModel
 			covered || sum is not { } total ? string.Empty : Format.Price(dayWins ? day!.Price!.Value : total, singles[0]!.Currency));
 
 		// The advice compares the tickets of one journey: it has nothing to say about several.
-		TicketAdviceComparison = null;
-		TicketAdviceCoverage = null;
-		TicketAdviceAmortization = null;
+		TicketAdviceText = null;
 	}
 
 	/// <summary>The journey's own tickets, else the ones borrowed for this very journey.</summary>
@@ -140,6 +138,10 @@ public sealed partial class JourneyViewModel
 		fare.Passengers.Count > 0
 			? string.Join(", ", fare.Passengers.Select(who => OperatingDaysText.Passenger(who, _localization.CurrentStrings.Extras)))
 			: fare.ValidFor;
+
+	/// <summary>Who the ticket is for; its zone count only where the zones are not named below the list anyway.</summary>
+	private string? DetailOf(JourneyFare fare) =>
+		Joined(string.IsNullOrWhiteSpace(fare.Zones) ? fare.Description : null, WhoOf(fare));
 
 	private static string? Joined(string? first, string? second) =>
 		string.IsNullOrWhiteSpace(first) ? second : string.IsNullOrWhiteSpace(second) ? first : $"{first} · {second}";
@@ -177,53 +179,23 @@ public sealed partial class JourneyViewModel
 	}
 
 	/// <summary>
-	/// The one wording place of the ticket advice (the JourneyFacts discipline): the numbers of the
-	/// <see cref="TicketAdvisor"/> become the sentences of the advice card, in the language of the app.
+	/// The one wording place of the ticket advice: from which ride on another ticket pays off. With a Deutschlandticket
+	/// only its limit is worth a word (what it covers is said in the header).
 	/// </summary>
-	private void BuildTicketAdvice(TicketAdvice advice, bool covered)
+	private string? AdviceOf(TicketAdvice advice)
 	{
 		TicketStrings ticket = _localization.CurrentStrings.Ticket;
 
-		string? zones =
-			advice.ZoneCount is not { } count ? null : count == 1
-					? ticket.OneZone
-					: string.Format(CultureInfo.CurrentCulture, ticket.Zones, count);
+		if (_settings.HasDeutschlandTicket)
+		{
+			return advice.Coverage == TicketCoverage.LongDistance ? ticket.LongDistance : null;
+		}
 
-		string? single =
-			advice.SinglePrice is { } one
-				? string.Format(CultureInfo.CurrentCulture, ticket.Single,
-					Format.Price(one, advice.SingleCurrency ?? "EUR"))
-				: null;
-
-		string? day =
-			advice.DayPrice is { } all
-				? string.Format(CultureInfo.CurrentCulture, ticket.Day,
-					Format.Price(all, advice.DayCurrency ?? "EUR"))
-				: null;
-
-		string? comparison =
-			covered
-				? null
-				: string.Join(
-						" · ",
-						new[] { zones, single, day }.Where(part => !string.IsNullOrWhiteSpace(part))) is { Length: > 0 } parts
-					? advice.DayWinsFromRide is { } from
-						? $"{parts} – {string.Format(CultureInfo.CurrentCulture, ticket.DayWins, from)}"
-						: parts
-					: null;
-
-		TicketAdviceComparison = comparison;
-
-		TicketAdviceCoverage =
-			!_settings.HasDeutschlandTicket ? null : covered
-					? ticket.Covered
-					: advice.Coverage == TicketCoverage.LongDistance ? ticket.LongDistance : null;
-
-		TicketAdviceAmortization =
+		return Joined(
+			advice.DayWinsFromRide is { } from ? string.Format(CultureInfo.CurrentCulture, ticket.DayWins, from) : null,
 			advice.DeutschlandTicketRides is { } rides
-				? string.Format(CultureInfo.CurrentCulture, ticket.Amortize,
-					Format.Price(advice.DeutschlandTicketPrice), rides)
-				: null;
+				? string.Format(CultureInfo.CurrentCulture, ticket.Amortize, Format.Price(advice.DeutschlandTicketPrice), rides)
+				: null);
 	}
 
 	/// <summary>

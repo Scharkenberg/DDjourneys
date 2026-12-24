@@ -58,6 +58,8 @@ public sealed partial class LineChip : Border
 	{
 		_label = NewLabel(IsLarge);
 		ShowText();
+		if (IsWalk) Motion.SetPulse(_label, true);
+
 		_icon = IsWalk ? new Icon { Glyph = IconGlyph.Walk, Size = IsLarge ? 20 : 16, VerticalOptions = LayoutOptions.Center } : null;
 		Content = _icon is null
 			? _label

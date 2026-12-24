@@ -122,7 +122,7 @@ public sealed class TariffZone
 	public override string ToString() => string.IsNullOrWhiteSpace(Name) ? Number : $"{Number} · {Name}";
 }
 
-/// <summary>Great-circle distance, for ranking and showing "how far".</summary>
+/// <summary>Great-circle distance, for ranking and showing "how far", and compass directions.</summary>
 public static class GeoMath
 {
 	private const double EarthRadiusMeters = 6_371_000;
@@ -140,6 +140,32 @@ public static class GeoMath
 				* Math.Sin(dLon / 2));
 
 		return EarthRadiusMeters * 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+	}
+
+	/// <summary>Compass bearing in degrees (0 = north, clockwise) of the move from the first point to the second.</summary>
+	public static double Bearing(double latitude1, double longitude1, double latitude2, double longitude2)
+	{
+		double east = (longitude2 - longitude1) * Math.Cos(ToRadians(latitude1));
+
+		return (Math.Atan2(east, latitude2 - latitude1) * 180 / Math.PI + 360) % 360;
+	}
+
+	/// <summary>The direction a way ends in (its last 30 metres: a single point may be off); null without a way.</summary>
+	public static double? HeadingAtEnd(IReadOnlyList<(double Latitude, double Longitude)> path)
+	{
+		if (path.Count < 2) return null;
+
+		(double latitude, double longitude) = path[^1];
+
+		for (int i = path.Count - 2; i >= 0; i--)
+		{
+			if (DistanceMeters(path[i].Latitude, path[i].Longitude, latitude, longitude) >= 30)
+			{
+				return Bearing(path[i].Latitude, path[i].Longitude, latitude, longitude);
+			}
+		}
+
+		return null;
 	}
 
 	private static double ToRadians(double degrees) => degrees * Math.PI / 180;

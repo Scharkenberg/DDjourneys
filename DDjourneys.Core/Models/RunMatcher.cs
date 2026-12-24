@@ -48,7 +48,7 @@ public static class RunMatcher
 			{
 				bestDistance = distance;
 				bestSeconds = seconds;
-				bestBearing = Bearing(a.Latitude, a.Longitude, b.Latitude, b.Longitude);
+				bestBearing = GeoMath.Bearing(a.Latitude, a.Longitude, b.Latitude, b.Longitude);
 			}
 		}
 
@@ -59,7 +59,7 @@ public static class RunMatcher
 			&& Meters(previous.Latitude, previous.Longitude, vehicle.Latitude, vehicle.Longitude) > 15)
 		{
 			double heading =
-				Bearing(previous.Latitude, previous.Longitude, vehicle.Latitude, vehicle.Longitude);
+				GeoMath.Bearing(previous.Latitude, previous.Longitude, vehicle.Latitude, vehicle.Longitude);
 
 			double turn = Math.Abs(((heading - bestBearing + 540) % 360) - 180);
 
@@ -101,14 +101,5 @@ public static class RunMatcher
 		(double x2, double y2) = Local(lat2, lon2, lat1);
 
 		return Math.Sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
-	}
-
-	/// <summary>Compass bearing in degrees (0 = north) of the move from the first point to the second.</summary>
-	private static double Bearing(double lat1, double lon1, double lat2, double lon2)
-	{
-		(double x1, double y1) = Local(lat1, lon1, lat1);
-		(double x2, double y2) = Local(lat2, lon2, lat1);
-
-		return (Math.Atan2(x2 - x1, y2 - y1) * 180 / Math.PI + 360) % 360;
 	}
 }

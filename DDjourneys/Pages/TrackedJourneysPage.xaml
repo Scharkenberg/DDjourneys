@@ -349,32 +349,28 @@
 																			Text="{Binding Text}"
 																			VerticalOptions="Center" />
 																		<Border
-																			Padding="10,3"
-																			BackgroundColor="{DynamicResource AccentSoft}"
 																			IsVisible="{Binding IsOtherTowards}"
-																			StrokeShape="RoundRectangle 100"
-																			StrokeThickness="0"
+																			StyleClass="Chip"
 																			VerticalOptions="Center">
 																			<Label
 																				FontFamily="{DynamicResource FontSemibold}"
 																				FontSize="{DynamicResource FontCaption}"
 																				LineBreakMode="TailTruncation"
 																				Text="{Binding Towards}"
-																				TextColor="{DynamicResource Accent}" />
+																				VerticalOptions="Center" />
 																		</Border>
 																		<Border
-																			Padding="10,3"
 																			BackgroundColor="{DynamicResource Accent}"
 																			IsVisible="{Binding IsCurrentTowards}"
-																			StrokeShape="RoundRectangle 100"
-																			StrokeThickness="0"
+																			StyleClass="Chip"
 																			VerticalOptions="Center">
 																			<Label
 																				FontFamily="{DynamicResource FontSemibold}"
 																				FontSize="{DynamicResource FontCaption}"
 																				LineBreakMode="TailTruncation"
 																				Text="{Binding Towards}"
-																				TextColor="{DynamicResource OnAccent}" />
+																				TextColor="{DynamicResource OnAccent}"
+																				VerticalOptions="Center" />
 																		</Border>
 																	</HorizontalStackLayout>
 

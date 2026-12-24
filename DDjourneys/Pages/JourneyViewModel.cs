@@ -80,7 +80,7 @@ public sealed partial class JourneyViewModel :
 
 		ToggleDirectionsCommand = new Command<WalkPathRow>(row => _ = ToggleDirectionsAsync(row));
 
-		ToggleFaresCommand = new Command(() => FaresExpanded = !FaresExpanded);
+		ToggleFaresCommand = new Command(() => FaresExpanded = HasFares && !FaresExpanded);
 
 		ShowZonePlanCommand = new AsyncCommand(ShowZonePlanAsync);
 
@@ -379,11 +379,8 @@ public sealed partial class JourneyViewModel :
 	public IReadOnlyList<FareRow> Fares
 	{
 		get;
-		private set => SetProperty(ref field, value, [nameof(HasFares), nameof(ShownFares)]);
+		private set => SetProperty(ref field, value, [nameof(HasFares), nameof(HasTickets)]);
 	} = [];
-
-	/// <summary>The rows the folded section binds: none while it is collapsed (a bound list builds every row, visible or not).</summary>
-	public IReadOnlyList<FareRow> ShownFares => FaresExpanded ? Fares : (List<FareRow>)[];
 
 	public bool HasFares => Fares.Count > 0;
 
@@ -392,7 +389,7 @@ public sealed partial class JourneyViewModel :
 	{
 		get;
 		private set => SetProperty(ref field, value,
-			[nameof(FaresChevronRotation), nameof(ShownFares), nameof(FaresToggleDescription)]);
+			[nameof(FaresChevronRotation), nameof(FaresToggleDescription)]);
 	}
 
 	public double FaresChevronRotation => FaresExpanded ? 180 : 0;
@@ -426,42 +423,20 @@ public sealed partial class JourneyViewModel :
 
 	public bool HasFaresNotes => !string.IsNullOrWhiteSpace(FaresNotesText);
 
-	/// <summary>The zones-and-prices line of the ticket advice card (null when there is nothing to compare).</summary>
-	public string? TicketAdviceComparison
+	/// <summary>
+	/// When another ticket pays off, in one line under the passenger's own; null when there is nothing to say.
+	/// </summary>
+	public string? TicketAdviceText
 	{
 		get;
-		private set => SetProperty(ref field, value,
-			[nameof(HasTicketAdviceComparison), nameof(HasTicketAdvice)]);
+		private set => SetProperty(ref field, value, [nameof(HasTicketAdvice), nameof(HasTickets)]);
 	}
 
-	public bool HasTicketAdviceComparison => !string.IsNullOrWhiteSpace(TicketAdviceComparison);
+	/// <summary>Simple mode leaves the ticket arithmetic out (the ticket itself stays).</summary>
+	public bool HasTicketAdvice => SimpleMode.Current.Off && !string.IsNullOrEmpty(TicketAdviceText);
 
-	/// <summary>What a Deutschlandticket of the passenger means for this journey ("covers it" / "does not cover its long-distance legs").</summary>
-	public string? TicketAdviceCoverage
-	{
-		get;
-		private set => SetProperty(ref field, value,
-			[nameof(HasTicketAdviceCoverage), nameof(HasTicketAdvice)]);
-	}
-
-	public bool HasTicketAdviceCoverage => !string.IsNullOrWhiteSpace(TicketAdviceCoverage);
-
-	/// <summary>When a Deutschlandticket at its public price has paid for itself on this route.</summary>
-	public string? TicketAdviceAmortization
-	{
-		get;
-		private set => SetProperty(ref field, value,
-			[nameof(HasTicketAdviceAmortization), nameof(HasTicketAdvice)]);
-	}
-
-	public bool HasTicketAdviceAmortization => !string.IsNullOrWhiteSpace(TicketAdviceAmortization);
-
-	/// <summary>The ticket advice card; simple mode leaves the ticket arithmetic out (the fares card stays).</summary>
-	public bool HasTicketAdvice =>
-		SimpleMode.Current.Off
-		&& (HasTicketAdviceComparison
-		|| HasTicketAdviceCoverage
-		|| HasTicketAdviceAmortization);
+	/// <summary>The one ticket card: the passenger's ticket, the advice line, every ticket on demand.</summary>
+	public bool HasTickets => HasFares || HasTicketAdvice;
 
 	public Command ToggleFaresCommand { get; }
 
@@ -845,7 +820,7 @@ public sealed partial class JourneyViewModel :
 	private void OnSimpleModeChanged(object? sender, EventArgs e)
 	{
 		Summary?.Simple = SimpleMode.Current.IsOn;
-		OnPropertyChanged(nameof(HasTicketAdvice));
+		Notify(nameof(HasTicketAdvice), nameof(HasTickets));
 	}
 
 	private void BuildLocalizedDisplay(Journey journey)

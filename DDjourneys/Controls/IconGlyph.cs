@@ -40,6 +40,8 @@ public enum IconGlyph
 	Walk,
 	Bike,
 	History,
+	Later,
+	Compass,
 	Locate,
 	Home,
 	Bookmark,
@@ -181,6 +183,14 @@ internal static class IconPaths
 
 			[IconGlyph.History] =
 				new("M4.4 8.6 A8 8 0 1 0 12 4 M4.4 8.6 H9.4 M4.4 8.6 V3.6 M12 7.6 V12.4 L15.6 14.6"),
+
+			// The same clock turning the other way: a later ride.
+			[IconGlyph.Later] =
+				new("M19.6 8.6 A8 8 0 1 1 12 4 M19.6 8.6 H14.6 M19.6 8.6 V3.6 M12 7.6 V12.4 L15.6 14.6"),
+
+			// A dial with its needle: a direction by the compass.
+			[IconGlyph.Compass] =
+				new("M12 3 A9 9 0 1 0 12 21 A9 9 0 1 0 12 3 Z M15.8 8.2 L13.6 13.6 L8.2 15.8 L10.4 10.4 Z"),
 
 			// Crosshair: "where I am".
 			[IconGlyph.Locate] =

@@ -1,3 +1,4 @@
+using DDjourneys.Core.Models;
 using DDjourneys.Core.Services;
 
 namespace DDjourneys.Tracking.Tests;
@@ -85,6 +86,51 @@ public sealed class WalkDirectionsTests
 				new WalkStep(WalkTurn.Left, "Altgorbitzer Ring", 18), new WalkStep(WalkTurn.SharpRight, "", 35),
 				new WalkStep(WalkTurn.SlightLeft, "Wirtschaftsweg", 78)],
 			walk.Steps);
+	}
+
+	/// <summary>
+	/// Kirschenstraße, tram 7 to Espenstraße as answered: the first part is the platform, named after the stop, and runs
+	/// against the direction the tram came in. A crossing with lights has two kinds at once.
+	/// </summary>
+	[Fact]
+	public void The_first_step_is_told_from_the_vehicle_and_a_platform_is_no_street()
+	{
+		WalkPath walk = WalkDirections.Parse(
+			"""
+			{"journeys":[{"legs":[{"duration":200,"transportation":{"product":{"class":100}},"pathDescriptions":[
+			 {"turnDirection":"UNKNOWN","name":"","distance":0,"skyDirection":0},
+			 {"turnDirection":"STRAIGHT","name":"Kirschenstraße","distance":57,"skyDirection":171,"properties":{"INDOOR_TYPE":"PLATFORM_WAY"}},
+			 {"turnDirection":"LEFT","name":"","distance":20,"skyDirection":80,"properties":{"OUTDOOR_TYPE":["HIKING_TRAIL","TRAFFICLIGHT"]}},
+			 {"turnDirection":"RIGHT","name":"Kirschenstraße","distance":40,"skyDirection":170}]}]}]}
+			""");
+
+		Assert.Equal(
+			[
+				new WalkStep(WalkTurn.Straight, "Kirschenstraße", 57, WalkWay.Platform), new WalkStep(WalkTurn.Left, "", 20, WalkWay.Crossing),
+				new WalkStep(WalkTurn.Right, "Kirschenstraße", 40)],
+			walk.Steps);
+
+		double? travel = GeoMath.HeadingAtEnd([(51.045658, 13.663787), (51.046164, 13.663606)]);
+
+		Assert.InRange(travel!.Value, 344, 350);
+		Assert.Equal(WalkStart.Back, walk.StartFrom(travel));
+		Assert.Null(walk.StartFrom(null));
+	}
+
+	[Theory]
+	[InlineData(350, 10, WalkStart.Ahead)]
+	[InlineData(90, 0, WalkStart.Right)]
+	[InlineData(0, 90, WalkStart.Left)]
+	[InlineData(10, 200, WalkStart.Back)]
+	public void The_start_is_seen_in_the_direction_of_travel(int heading, double travel, WalkStart start) =>
+		Assert.Equal(start, new WalkPath([], null, heading).StartFrom(travel));
+
+	/// <summary>A point or a few metres are no direction.</summary>
+	[Fact]
+	public void A_way_too_short_has_no_heading()
+	{
+		Assert.Null(GeoMath.HeadingAtEnd([(51.0, 13.7)]));
+		Assert.Null(GeoMath.HeadingAtEnd([(51.0, 13.7), (51.0001, 13.7)]));
 	}
 
 	private static WalkPath Walk(params (string Turn, string Name, int Meters)[] parts)

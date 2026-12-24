@@ -178,7 +178,7 @@ public sealed class GermanUiStrings : IUiStrings
 		FareDay = "Tageskarte",
 		FareSingles = "{0} Einzelfahrten",
 		FareZones = "Tarifzonen",
-		FareNotAll = "Nur Preise des Anbieters. BahnCard 25: geschätzt.",
+		FareNotAll = "Nur Preise des Anbieters.",
 		FareBuy = "Ticket kaufen (Website)",
 		ShortcutHome = "Bring mich nach Hause",
 		ShortcutDepartures = "Abfahrten von hier",
@@ -360,8 +360,6 @@ public sealed class GermanUiStrings : IUiStrings
 
 	public JourneyStrings Journey { get; } = new()
 	{
-		LegEarlier = "Früher",
-		LegLater = "Später",
 		LegEarlierHint = "Frühere Alternative für diese Fahrt",
 		LegLaterHint = "Spätere Alternative für diese Fahrt",
 		LegNone = "Keine Alternative",
@@ -401,7 +399,6 @@ public sealed class GermanUiStrings : IUiStrings
 		AccessibilitySummary = "Abfahrt {0}, Ankunft {1}, {2}, {3}",
 		AccessibilityArrivalDelay = ", Ankunft {0}",
 		AccessibilityNotices = ", {0}",
-		HideStops = "Haltestellen ausblenden",
 		OneStop = "1 Halt",
 		MultipleStops = "{0} Halte",
 		To = "nach",
@@ -430,6 +427,13 @@ public sealed class GermanUiStrings : IUiStrings
 		TurnSlightRight = "Halb rechts",
 		TurnRight = "Rechts",
 		TurnSharpRight = "Scharf rechts",
+		AlongPlatform = "Am Steig entlang",
+		CrossAtLights = "Über die Ampel",
+		StartAhead = "in Fahrtrichtung",
+		StartBack = "gegen die Fahrtrichtung",
+		StartLeft = "in Fahrtrichtung links",
+		StartRight = "in Fahrtrichtung rechts",
+		CompassPoints = "nach Norden|nach Nordosten|nach Osten|nach Südosten|nach Süden|nach Südwesten|nach Westen|nach Nordwesten",
 		Track = "Gleis",
 		PlatformShort = "Stg.",
 		TrackShort = "Gl.",
@@ -923,16 +927,10 @@ public sealed class GermanUiStrings : IUiStrings
 	// B3 — ticketing advice
 	public TicketStrings Ticket { get; } = new()
 	{
-		Title = "Ticketberatung",
-		OneZone = "1 Tarifzone",
-		Zones = "{0} Tarifzonen",
-		Single = "Einzelfahrt {0}",
-		Day = "Tageskarte {0}",
-		DayWins = "die Tageskarte lohnt sich ab {0} Fahrten",
-		Covered = "Mit deinem Deutschlandticket abgedeckt",
+		DayWins = "Tageskarte lohnt ab {0} Fahrten",
 		CoveredShort = "vom Deutschlandticket abgedeckt",
 		LongDistance = "Fernzüge brauchen ein eigenes Ticket",
-		Amortize = "Deutschlandticket ({0}/Monat): lohnt ab ~{1} Fahrten",
+		Amortize = "Deutschlandticket ({0}/Monat) ab ~{1} Fahrten",
 		BahnCard25 = "BahnCard 25",
 		BahnCardEstimate = "geschätzt: ~25 % Rabatt",
 		DTicketSetting = "Ich habe ein Deutschlandticket",

@@ -178,7 +178,7 @@ public sealed class CzechUiStrings : IUiStrings
 		FareDay = "Jednodenní jízdenka",
 		FareSingles = "Jednotlivé jízdenky: {0}",
 		FareZones = "Zóny",
-		FareNotAll = "Jen ceny dopravce. BahnCard 25: odhad.",
+		FareNotAll = "Jen ceny dopravce.",
 		FareBuy = "Koupit jízdenku (web)",
 		ShortcutHome = "Vezměte mě domů",
 		ShortcutDepartures = "Odjezdy odsud",
@@ -359,8 +359,6 @@ public sealed class CzechUiStrings : IUiStrings
 
 	public JourneyStrings Journey { get; } = new()
 	{
-		LegEarlier = "Dříve",
-		LegLater = "Později",
 		LegEarlierHint = "Dřívější alternativa pro tuto jízdu",
 		LegLaterHint = "Pozdější alternativa pro tuto jízdu",
 		LegNone = "Žádná alternativa",
@@ -400,7 +398,6 @@ public sealed class CzechUiStrings : IUiStrings
 		AccessibilitySummary = "Odjezd {0}, příjezd {1}, {2}, {3}",
 		AccessibilityArrivalDelay = ", příjezd {0}",
 		AccessibilityNotices = ", {0}",
-		HideStops = "Skrýt zastávky",
 		OneStop = "1 zastávka",
 		MultipleStops = "{0} zastávek",
 		To = "do",
@@ -429,6 +426,13 @@ public sealed class CzechUiStrings : IUiStrings
 		TurnSlightRight = "Mírně vpravo",
 		TurnRight = "Vpravo",
 		TurnSharpRight = "Ostře vpravo",
+		AlongPlatform = "Podél nástupiště",
+		CrossAtLights = "Přes semafor",
+		StartAhead = "ve směru jízdy",
+		StartBack = "proti směru jízdy",
+		StartLeft = "ve směru jízdy vlevo",
+		StartRight = "ve směru jízdy vpravo",
+		CompassPoints = "na sever|na severovýchod|na východ|na jihovýchod|na jih|na jihozápad|na západ|na severozápad",
 		Track = "Kolej",
 		PlatformShort = "Nást.",
 		TrackShort = "Kol.",
@@ -922,16 +926,10 @@ public sealed class CzechUiStrings : IUiStrings
 	// B3 — ticketing advice
 	public TicketStrings Ticket { get; } = new()
 	{
-		Title = "Rady k jízdenkám",
-		OneZone = "1 zóna",
-		Zones = "{0} zón",
-		Single = "jednotlivá {0}",
-		Day = "jednodenní {0}",
-		DayWins = "jednodenní jízdenka se vyplatí od {0} jízd",
-		Covered = "Kryto tvým Deutschlandticketem",
+		DayWins = "Jednodenní se vyplatí od {0} jízd",
 		CoveredShort = "zahrnuto v Deutschlandticketu",
 		LongDistance = "Dálkové vlaky potřebují vlastní jízdenku",
-		Amortize = "Deutschlandticket ({0}/měsíc): vyplatí se po ~{1} jízdách",
+		Amortize = "Deutschlandticket ({0}/měsíc) od ~{1} jízd",
 		BahnCard25 = "BahnCard 25",
 		BahnCardEstimate = "odhad: ~25 % sleva",
 		DTicketSetting = "Mám Deutschlandticket",

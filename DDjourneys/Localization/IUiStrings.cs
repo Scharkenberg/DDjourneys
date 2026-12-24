@@ -178,8 +178,6 @@ public sealed class ResultsStrings
 }
 public sealed class JourneyStrings
 {
-	public required string LegEarlier { get; init; }
-	public required string LegLater { get; init; }
 	public required string LegEarlierHint { get; init; }
 	public required string LegLaterHint { get; init; }
 	public required string LegNone { get; init; }
@@ -219,7 +217,6 @@ public sealed class JourneyStrings
 	public required string AccessibilitySummary { get; init; }
 	public required string AccessibilityArrivalDelay { get; init; }
 	public required string AccessibilityNotices { get; init; }
-	public required string HideStops { get; init; }
 	public required string OneStop { get; init; }
 	public required string MultipleStops { get; init; }
 	public required string To { get; init; }
@@ -249,6 +246,16 @@ public sealed class JourneyStrings
 	public required string TurnSlightRight { get; init; }
 	public required string TurnRight { get; init; }
 	public required string TurnSharpRight { get; init; }
+	public required string AlongPlatform { get; init; }
+	public required string CrossAtLights { get; init; }
+	public required string StartAhead { get; init; }
+	public required string StartBack { get; init; }
+	public required string StartLeft { get; init; }
+	public required string StartRight { get; init; }
+
+	/// <summary>The eight directions from north, clockwise, divided by "|".</summary>
+	public required string CompassPoints { get; init; }
+
 	public required string Track { get; init; }
 	public required string PlatformShort { get; init; }
 	public required string TrackShort { get; init; }
@@ -949,13 +956,7 @@ public sealed class ShellStrings
 /// <summary>The ticket advice of a journey, the Deutschlandticket setting and the on-demand booking card (see TicketAdvisor).</summary>
 public sealed class TicketStrings
 {
-	public required string Title { get; init; }
-	public required string OneZone { get; init; }
-	public required string Zones { get; init; }
-	public required string Single { get; init; }
-	public required string Day { get; init; }
 	public required string DayWins { get; init; }
-	public required string Covered { get; init; }
 	public required string CoveredShort { get; init; }
 	public required string LongDistance { get; init; }
 	public required string Amortize { get; init; }

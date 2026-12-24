@@ -178,7 +178,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		FareDay = "Day ticket",
 		FareSingles = "{0} single tickets",
 		FareZones = "Zones",
-		FareNotAll = "Provider prices only. BahnCard 25: estimate.",
+		FareNotAll = "Provider prices only.",
 		FareBuy = "Buy ticket (website)",
 		ShortcutHome = "Take me home",
 		ShortcutDepartures = "Departures from here",
@@ -360,8 +360,6 @@ public sealed class EnglishUiStrings : IUiStrings
 
 	public JourneyStrings Journey { get; } = new()
 	{
-		LegEarlier = "Earlier",
-		LegLater = "Later",
 		LegEarlierHint = "Earlier alternative for this ride",
 		LegLaterHint = "Later alternative for this ride",
 		LegNone = "No alternative",
@@ -401,7 +399,6 @@ public sealed class EnglishUiStrings : IUiStrings
 		AccessibilitySummary = "Departs {0}, arrives {1}, {2}, {3}",
 		AccessibilityArrivalDelay = ", arrival {0}",
 		AccessibilityNotices = ", {0}",
-		HideStops = "Hide stops",
 		OneStop = "1 stop",
 		MultipleStops = "{0} stops",
 		To = "to",
@@ -430,6 +427,13 @@ public sealed class EnglishUiStrings : IUiStrings
 		TurnSlightRight = "Bear right",
 		TurnRight = "Right",
 		TurnSharpRight = "Sharp right",
+		AlongPlatform = "Along the platform",
+		CrossAtLights = "Cross at the lights",
+		StartAhead = "in the direction of travel",
+		StartBack = "against the direction of travel",
+		StartLeft = "left of the direction of travel",
+		StartRight = "right of the direction of travel",
+		CompassPoints = "heading north|heading northeast|heading east|heading southeast|heading south|heading southwest|heading west|heading northwest",
 		Track = "Track",
 		PlatformShort = "Pl.",
 		TrackShort = "Tr.",
@@ -923,16 +927,10 @@ public sealed class EnglishUiStrings : IUiStrings
 	// B3 — ticketing advice
 	public TicketStrings Ticket { get; } = new()
 	{
-		Title = "Ticket advice",
-		OneZone = "1 zone",
-		Zones = "{0} zones",
-		Single = "single {0}",
-		Day = "day ticket {0}",
-		DayWins = "the day ticket pays off from {0} rides",
-		Covered = "Covered by your Deutschlandticket",
+		DayWins = "Day ticket pays off from {0} rides",
 		CoveredShort = "covered by the Deutschlandticket",
 		LongDistance = "Long-distance trains need their own ticket",
-		Amortize = "Deutschlandticket ({0}/month): pays off after ~{1} rides",
+		Amortize = "Deutschlandticket ({0}/month) from ~{1} rides",
 		BahnCard25 = "BahnCard 25",
 		BahnCardEstimate = "estimate: ~25 % off",
 		DTicketSetting = "I have a Deutschlandticket",
