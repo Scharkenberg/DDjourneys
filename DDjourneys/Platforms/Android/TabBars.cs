@@ -20,20 +20,23 @@ internal static class TabBars
 	public static void Watch(ComponentActivity activity)
 	{
 		// MAUI resets the pill to Material's colorSecondaryContainer (the lavender of the default theme) on every
-		// shell appearance change (ShellItemHandler.OnAppearanceChanged -> BottomNavigationViewUtils.UpdateActiveIndicatorColor),
-		// which comes with each navigation, tab switch and theme change: the palette's colour is put back after each one,
-		// posted so it lands behind MAUI's own reset.
-		void PutBack(object? sender, EventArgs e) =>
-			activity.Window?.DecorView?.Post(() => Apply(activity));
+		// shell appearance change (ShellItemHandler.OnAppearanceChanged -> BottomNavigationViewUtils.UpdateActiveIndicatorColor).
+		// This listens to the same announcement with the same pivot and puts the palette's colour back, posted so it lands
+		// behind MAUI's own reset whichever of the two is asked first.
+		void PutBack() => activity.Window?.DecorView?.Post(() => Apply(activity));
+		void OnTheme(object? sender, EventArgs e) => PutBack();
 
-		Support.Theme.Changed += PutBack;
-		Support.Panes.BackChanged += PutBack;
+		var follower = new Follower(PutBack);
+		IShellController? shell = Support.TabRoots.Enabled ? Shell.Current : null;
+
+		Support.Theme.Changed += OnTheme;
+		shell?.AddAppearanceObserver(follower, Shell.Current.CurrentItem);
 
 		// The activity can be recreated: the old followers stop listening.
-		activity.Lifecycle.AddObserver(new Ending(() =>
+		activity.Lifecycle.AddObserver(new LifecycleEnd(() =>
 		{
-			Support.Theme.Changed -= PutBack;
-			Support.Panes.BackChanged -= PutBack;
+			Support.Theme.Changed -= OnTheme;
+			shell?.RemoveAppearanceObserver(follower);
 		}));
 	}
 
@@ -91,8 +94,8 @@ internal static class TabBars
 		return null;
 	}
 
-	private sealed class Ending(Action end) : Java.Lang.Object, AndroidX.Lifecycle.IDefaultLifecycleObserver
+	private sealed class Follower(Action changed) : IAppearanceObserver
 	{
-		public void OnDestroy(AndroidX.Lifecycle.ILifecycleOwner owner) => end();
+		public void OnAppearanceChanged(ShellAppearance appearance) => changed();
 	}
 }

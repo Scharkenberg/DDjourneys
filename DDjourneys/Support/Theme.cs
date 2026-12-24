@@ -354,16 +354,28 @@ public static class Theme
 		}
 
 		List<VisualElement> distinct = [.. roots.Distinct()];
+		int announced = 0;
 
 		foreach (VisualElement root in distinct)
 		{
 			Stamps.Remove(root);
 			Stamps.Add(root, new StampBox(_version));
 
+			// Writing the application's resources has reached whatever hangs under a window: once is enough.
+			if (HangsInWindow(root)) continue;
+
 			Announce(root, keys);
+			announced++;
 		}
 
-		DiagnosticLog.Write($"[Theme] {keys.Length} keys announced to {distinct.Count} roots");
+		DiagnosticLog.Write($"[Theme] {keys.Length} keys changed; announced to {announced} of {distinct.Count} roots, the others hang in a window");
+	}
+
+	private static bool HangsInWindow(Element? element)
+	{
+		while (element is not null and not Application) element = element.Parent;
+
+		return element is not null;
 	}
 
 	private static void AddPages(List<VisualElement> roots, IEnumerable<Page?> pages)
@@ -378,8 +390,9 @@ public static class Theme
 	}
 
 	/// <summary>
-	/// Writing a key into the root's own dictionary notifies every DynamicResource below it; removing it again lets the
-	/// tree keep following the application-level value afterwards. A key the root defines itself is left alone.
+	/// Merging the values into the root's own dictionary notifies every DynamicResource below it, in one pass through the
+	/// tree for all keys; taking them out again lets the tree follow the application-level values afterwards. A key the root
+	/// defines itself wins over a merged one.
 	/// </summary>
 	private static void Announce(VisualElement root, IEnumerable<string> keys)
 	{
@@ -387,22 +400,15 @@ public static class Theme
 
 		try
 		{
-			ResourceDictionary resources = root.Resources;
-			List<string> written = [];
+			var values = new ResourceDictionary();
 
 			foreach (string key in keys)
 			{
-				if (Current.TryGetValue(key, out object? value) && !resources.ContainsKey(key))
-				{
-					resources[key] = value;
-					written.Add(key);
-				}
+				if (Current.TryGetValue(key, out object? value)) values[key] = value;
 			}
 
-			foreach (string key in written)
-			{
-				resources.Remove(key);
-			}
+			root.Resources.MergedDictionaries.Add(values);
+			root.Resources.MergedDictionaries.Remove(values);
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Theme announce failed: {ex.Message}"); }
 	}

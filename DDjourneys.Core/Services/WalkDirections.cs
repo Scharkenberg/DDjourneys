@@ -48,9 +48,18 @@ public sealed record WalkStep(WalkTurn Turn, string Name, int Meters, WalkWay Wa
 	/// The way is called like the stop: its platform, or the street the stop is named after. Someone who has just got off
 	/// would look for the street sign, so the name says nothing there.
 	/// </summary>
-	public bool IsNamedLike(string? stop) =>
-		Name.Length > 0 && !string.IsNullOrWhiteSpace(stop)
-		&& (stop.Contains(Name, StringComparison.OrdinalIgnoreCase) || Name.Contains(stop, StringComparison.OrdinalIgnoreCase));
+	public bool IsNamedLike(string? stop)
+	{
+		string[] way = WordsOf(Name), place = WordsOf(stop ?? string.Empty);
+		(string[] few, string[] many) = way.Length <= place.Length ? (way, place) : (place, way);
+
+		return few.Length > 0 && few.All(word => many.Contains(word, StringComparer.OrdinalIgnoreCase));
+	}
+
+	/// <summary>The words of a name without the kind of station: "S-Bahnhof Mitte" and "S-Bf. Mitte" are one place.</summary>
+	private static string[] WordsOf(string name) =>
+		[.. name.Split([' ', ',', '(', ')'], StringSplitOptions.RemoveEmptyEntries)
+			.Where(static word => word.TrimEnd('.').ToLowerInvariant() is not ("s-bahnhof" or "s-bf" or "bahnhof" or "bf" or "bhf" or "hp" or "haltepunkt"))];
 }
 
 /// <summary>
