@@ -45,6 +45,10 @@ public sealed class Station
 			: string.Equals(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase)
 				&& string.Equals(a.Place, b.Place, StringComparison.CurrentCultureIgnoreCase);
 
+	/// <summary>The stop as a place to search from or to.</summary>
+	public Location ToLocation() =>
+		new() { Id = Id, ProviderId = ProviderId, Name = Name, Place = Place, Latitude = Latitude, Longitude = Longitude };
+
 	public override string ToString()
 	{
 		return string.IsNullOrWhiteSpace(Place) ? Name : $"{Name}, {Place}";

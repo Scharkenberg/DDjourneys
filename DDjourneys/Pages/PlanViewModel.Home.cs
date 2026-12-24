@@ -227,7 +227,7 @@ public sealed partial class PlanViewModel
 
 			From = here;
 			To = home;
-			Via = null;
+			SetStopovers([]);
 			IsArrival = false;
 
 			SetNow();
@@ -245,20 +245,6 @@ public sealed partial class PlanViewModel
 		if (_store.Home is { } home)
 		{
 			To = home;
-		}
-	}
-
-	private async Task UseSavedRouteAsync(SavedRoute? route)
-	{
-		if (route is null) return;
-
-		From = route.From;
-		To = route.To;
-		Via = null;
-
-		if (CanSearch)
-		{
-			await SearchAsync();
 		}
 	}
 }

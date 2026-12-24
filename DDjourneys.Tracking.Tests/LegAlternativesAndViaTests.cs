@@ -3,7 +3,7 @@ using DDjourneys.Core.Services;
 
 namespace DDjourneys.Tracking.Tests;
 
-/// <summary>Swapping one ride, and a stop-over for any start and destination, against a synthetic timetable.</summary>
+/// <summary>Swapping one ride, and a stopover for any start and destination, against a synthetic timetable.</summary>
 public sealed class LegAlternativesAndViaTests
 {
 	private static readonly DateTimeOffset Day = new(2026, 10, 5, 0, 0, 0, TimeSpan.FromHours(2));
@@ -109,9 +109,9 @@ public sealed class LegAlternativesAndViaTests
 
 		JourneyQuery query = Query(via: ToLocation(B));
 
-		IReadOnlyList<Journey> built = await ViaRouting.ComposeAsync(Search, query, TestContext.Current.CancellationToken);
+		JourneyResult built = await ViaRouting.ComposeAsync(Search, query, TestContext.Current.CancellationToken);
 
-		Journey only = Assert.Single(built);
+		Journey only = Assert.Single(built.Journeys);
 		Assert.Equal(2, only.Legs.Count);
 		Assert.True(ViaRouting.Passes(only, ToLocation(B)));
 		Assert.Equal(C.Id, only.To.Id);
@@ -244,15 +244,14 @@ public sealed class LegAlternativesAndViaTests
 			{
 				From = ToLocation(A),
 				To = ToLocation(C),
-				Via = ToLocation(B),
+				Stopovers = [new(ToLocation(B), 5)],
 				DateTime = Day.AddHours(10),
-				MaxResults = 3,
-				Routing = new RoutingPreferences { ViaMinutes = 5 }
+				MaxResults = 3
 			};
 
-		IReadOnlyList<Journey> built = await ViaRouting.ComposeAsync(Search, query, TestContext.Current.CancellationToken);
+		JourneyResult built = await ViaRouting.ComposeAsync(Search, query, TestContext.Current.CancellationToken);
 
-		Assert.NotEmpty(built);
+		Assert.NotEmpty(built.Journeys);
 		Assert.Equal(Day.AddHours(10).AddMinutes(20).AddMinutes(5), askedForTail);
 	}
 
@@ -261,7 +260,7 @@ public sealed class LegAlternativesAndViaTests
 		{
 			From = ToLocation(A),
 			To = ToLocation(C),
-			Via = via,
+			Stopovers = via is null ? [] : [new(via)],
 			DateTime = Day.AddHours(10),
 			MaxResults = 3
 		};

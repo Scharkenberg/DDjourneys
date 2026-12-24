@@ -696,7 +696,8 @@
 			FromPlace="{Binding FromPlace}"
 			Subtitle="{Binding DayText}"
 			To="{Binding ToName}"
-			ToPlace="{Binding ToPlace}">
+			ToPlace="{Binding ToPlace}"
+			Via="{Binding ViaText}">
 			<controls:IconButton
 				Command="{Binding OpenExpertCommand}"
 				Glyph="Code"

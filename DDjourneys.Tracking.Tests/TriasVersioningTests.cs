@@ -54,6 +54,25 @@ public sealed class TriasVersioningTests
 			},
 			dialect);
 
+	[Theory]
+	[InlineData(1, null)]
+	[InlineData(90, "PT90M")]
+	public void One_stopover_is_asked_with_its_stay(int minutes, string? expected)
+	{
+		XDocument request = TriasRequests.Trip(
+			new JourneyQuery
+			{
+				From = Stop("de:14612:28", "Hauptbahnhof"),
+				To = Stop("de:14612:5", "Postplatz"),
+				Stopovers = [new(Stop("de:14612:13", "Albertplatz"), minutes)]
+			},
+			TriasDialect.Latest);
+
+		XElement via = Assert.Single(request.Descendants(), element => element.Name.LocalName == "Via");
+
+		Assert.Equal(expected, via.Elements().SingleOrDefault(element => element.Name.LocalName == "DwellTime")?.Value);
+	}
+
 	[Fact]
 	public async Task A_rejected_request_steps_down_one_version_at_a_time()
 	{

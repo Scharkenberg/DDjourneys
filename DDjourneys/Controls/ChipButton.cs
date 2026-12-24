@@ -11,7 +11,7 @@ namespace DDjourneys.Controls;
 public sealed partial class ChipButton : Border
 {
 	public static readonly BindableProperty TextProperty = BindableProperty.Create(nameof(Text), typeof(string),
-		typeof(ChipButton), string.Empty, propertyChanged: (chip, _, value) => ((ChipButton)chip)._label.Text = (string?)value);
+		typeof(ChipButton), string.Empty, propertyChanged: (chip, _, value) => ((ChipButton)chip).Say((string?)value));
 
 	/// <summary>An accent icon in front of the text (set once, from XAML).</summary>
 	public static readonly BindableProperty GlyphProperty = BindableProperty.Create(nameof(Glyph), typeof(IconGlyph),
@@ -53,6 +53,13 @@ public sealed partial class ChipButton : Border
 
 	public bool? IsOn { get => (bool?)GetValue(IsOnProperty); set => SetValue(IsOnProperty, value); }
 
+	/// <summary>Without a text the icon stands alone, in the middle.</summary>
+	private void Say(string? text)
+	{
+		_label.Text = text;
+		_label.IsVisible = !string.IsNullOrEmpty(text);
+	}
+
 	private void Toggle(bool? on)
 	{
 		if (on is not { } value) return;
@@ -70,6 +77,8 @@ public sealed partial class ChipButton : Border
 	private void Lead(IconGlyph glyph)
 	{
 		if (glyph == IconGlyph.None || Content != _label) return;
+
+		_label.IsVisible = Text.Length > 0;
 
 		_icon = new() { Glyph = glyph, Size = 16, VerticalOptions = LayoutOptions.Center };
 		_icon.SetDynamicResource(Icon.ColorProperty, IsOn == true ? "OnAccent" : "Accent");

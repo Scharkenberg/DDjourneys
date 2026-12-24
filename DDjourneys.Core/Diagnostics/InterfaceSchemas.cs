@@ -159,7 +159,7 @@ public static class InterfaceSchemas
 			"one GET from coordinate to coordinate (rapidJSON, no key); only the journey that is nothing but a footpath is read, for its pathDescriptions"),
 		new("storage-lists", InterfaceKind.Internal, "Stored lists (places, routes)",
 			Number(StoredJson.CurrentVersion), string.Empty,
-			"versioned envelope; unreadable entries are skipped one by one"),
+			"versioned envelope; unreadable entries are skipped one by one; routes may carry their stopovers (Via, optional)"),
 		new(
 			"map-bridge", InterfaceKind.Internal, "Map page messages",
 			R(Revision.MapBridge), string.Empty,

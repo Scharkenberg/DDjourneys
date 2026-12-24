@@ -1,0 +1,188 @@
+using DDjourneys.Core.Models;
+using DDjourneys.Core.Providers.Abstractions;
+using DDjourneys.Core.Services;
+
+namespace DDjourneys.Tracking.Tests;
+
+/// <summary>Journeys through several stopovers, put together from one search per section of a synthetic timetable.</summary>
+public sealed class StopoverTests
+{
+	private static readonly DateTimeOffset Day = new(2026, 10, 5, 0, 0, 0, TimeSpan.FromHours(2));
+
+	private static readonly Location A = Place("a");
+	private static readonly Location B = Place("b");
+	private static readonly Location C = Place("c");
+	private static readonly Location D = Place("d");
+
+	[Fact]
+	public async Task Each_section_starts_after_the_stay_at_its_stopover()
+	{
+		var timetable = new Timetable();
+
+		JourneyResult result = await Compose(timetable, Query(A, D, new(B, 30), new(C)));
+
+		Journey first = result.Journeys[0];
+
+		Assert.Equal([At(8, 0), At(9, 0), At(9, 30)], first.Legs.Select(leg => leg.ScheduledDeparture!.Value));
+		Assert.Equal([0, 1], first.Stays.Select(stay => stay.AfterLeg!.Value));
+		Assert.Equal(["a", "d"], [first.From.Id, first.To.Id]);
+		Assert.Equal(3, first.Parts!.Count);
+		Assert.Equal(0, first.TransferCount);
+		Assert.All(timetable.Asked, query => Assert.Empty(query.Stopovers));
+	}
+
+	[Fact]
+	public async Task Arriving_by_a_time_is_planned_from_the_end()
+	{
+		var timetable = new Timetable();
+
+		JourneyResult result = await Compose(timetable, Query(A, C, new Stopover(B, 30)) with { SearchMode = JourneySearchMode.Arrival, DateTime = At(12, 0) });
+
+		Journey last = result.Journeys.MaxBy(journey => journey.Legs[0].ScheduledDeparture)!;
+
+		Assert.Equal(("b", "c"), (timetable.Asked[0].From.Id, timetable.Asked[0].To.Id));
+		Assert.Equal([At(10, 30), At(11, 30)], last.Legs.Select(leg => leg.ScheduledDeparture!.Value));
+	}
+
+	[Fact]
+	public async Task One_answer_serves_as_many_journeys_as_it_can()
+	{
+		var timetable = new Timetable();
+
+		JourneyResult result = await Compose(timetable, Query(A, D, new(B), new(C)));
+
+		Assert.True(result.Journeys.Count > 1);
+		Assert.True(timetable.Asked.Count <= 6, $"{timetable.Asked.Count} searches");
+	}
+
+	[Fact]
+	public async Task A_section_without_a_connection_is_named()
+	{
+		JourneyResult result = await Compose(new Timetable("b>c"), Query(A, D, new(B), new(C)));
+
+		Assert.Equal(JourneyOutcome.Empty, result.Outcome);
+		Assert.Equal(("b", "c"), (result.Gap!.Value.From.Id, result.Gap.Value.To.Id));
+	}
+
+	[Fact]
+	public async Task A_round_trip_is_joined_and_never_asked_as_one()
+	{
+		var timetable = new Timetable();
+
+		JourneyResult result = await new JourneyService([timetable]).SearchFirstAsync(Query(A, A, new Stopover(B, 45)), TestContext.Current.CancellationToken);
+
+		Assert.NotEmpty(result.Journeys);
+		Assert.All(timetable.Asked, query => Assert.NotEqual(query.From.Id, query.To.Id));
+		Assert.All(result.Journeys, journey => Assert.Equal(("a", "a"), (journey.From.Id, journey.To.Id)));
+	}
+
+	[Fact]
+	public void The_same_vehicle_going_on_is_one_ride_and_no_change()
+	{
+		Journey joined = ViaRouting.Join([Trip(A, B, 8, 0, "11"), Trip(B, C, 8, 20, "11"), Trip(C, D, 9, 0, "5")], [new(B), new(C)]);
+
+		Assert.Equal(2, joined.Legs.Count);
+		Assert.Equal(("a", "c"), (joined.Legs[0].From.Id, joined.Legs[0].To.Id));
+		Assert.Null(joined.Stays[0].AfterLeg);
+		Assert.Equal(0, joined.Stays[1].AfterLeg);
+
+		var stretches = ViaRouting.Stretches(joined);
+
+		Assert.Equal(2, stretches.Count);
+		Assert.Same(joined.Legs[0], Assert.Single(stretches[0].Stretch.Legs));
+		Assert.Same(joined.Legs[1], Assert.Single(stretches[1].Stretch.Legs));
+		Assert.Equal("c", stretches[0].After!.Stop.Place.Id);
+		Assert.Null(stretches[1].After);
+
+		// The ride belongs to both parts: an earlier one is looked for in the later part, a later one in the first.
+		Assert.Equal((0, 0), ViaRouting.Locate(joined, 0, last: false));
+		Assert.Equal((1, 0), ViaRouting.Locate(joined, 0, last: true));
+		Assert.Equal((2, 0), ViaRouting.Locate(joined, 1, last: false));
+	}
+
+	[Fact]
+	public void A_stay_gets_off_even_when_the_vehicle_goes_on() =>
+		Assert.Equal(2, ViaRouting.Join([Trip(A, B, 8, 0, "11"), Trip(B, C, 8, 20, "11")], [new(B, 5)]).Legs.Count);
+
+	[Fact]
+	public void Stopovers_that_are_none_are_left_out()
+	{
+		JourneyQuery query = ViaRouting.Normalize(Query(A, C, new(A), new(B, 5), new(B, 20), new(C)));
+
+		Stopover only = Assert.Single(query.Stopovers);
+
+		Assert.Equal(("b", 20), (only.Place.Id, only.Minutes));
+		Assert.Equal("b", query.Via!.Id);
+		Assert.Empty(ViaRouting.Normalize(Query(A, A, new Stopover(A))).Stopovers);
+	}
+
+	[Fact]
+	public async Task A_later_ride_moves_the_sections_behind_it_only_when_they_no_longer_fit()
+	{
+		var timetable = new Timetable();
+		JourneyQuery query = Query(A, D, new(B), new(C));
+
+		Journey journey = ViaRouting.Join([Trip(A, B, 8, 0), Trip(B, C, 8, 30), Trip(C, D, 10, 0)], [new(B), new(C)]);
+
+		Journey? moved = await ViaRouting.ReplaceAsync(timetable.SearchAsync, query, journey, 0, Trip(A, B, 8, 30), TestContext.Current.CancellationToken);
+
+		Assert.Equal([At(8, 30), At(9, 0), At(10, 0)], moved!.Legs.Select(leg => leg.ScheduledDeparture!.Value));
+		Assert.Single(timetable.Asked);
+		Assert.Same(journey.Parts![2], moved.Parts![2]);
+	}
+
+	private static Task<JourneyResult> Compose(Timetable timetable, JourneyQuery query) =>
+		ViaRouting.ComposeAsync(timetable.SearchAsync, query, TestContext.Current.CancellationToken);
+
+	private static JourneyQuery Query(Location from, Location to, params Stopover[] stops) =>
+		new() { From = from, To = to, Stopovers = stops, DateTime = At(8, 0), MaxResults = 3 };
+
+	private static DateTimeOffset At(int hour, int minute) => Day.AddHours(hour).AddMinutes(minute);
+
+	private static Location Place(string id) => new() { Id = id, Name = $"Stop {id}", Kind = PlaceKind.Stop };
+
+	/// <summary>One ride of twenty minutes.</summary>
+	private static Journey Trip(Location from, Location to, int hour, int minute, string? line = null) =>
+		Trip(from, to, At(hour, minute), line);
+
+	private static Journey Trip(Location from, Location to, DateTimeOffset start, string? line = null) =>
+		new()
+		{
+			From = from.ToStation(),
+			To = to.ToStation(),
+			Legs =
+			[
+				new JourneyLeg
+				{
+					Mode = TransitMode.Tram,
+					From = from.ToStation(),
+					To = to.ToStation(),
+					Line = new TransitLine { Name = line ?? $"{from.Id}{to.Id}", Mode = TransitMode.Tram },
+					ScheduledDeparture = start,
+					ScheduledArrival = start.AddMinutes(20)
+				}
+			]
+		};
+
+	/// <summary>Between any two places a ride every half hour, twenty minutes long, each pair with a line of its own.</summary>
+	private sealed class Timetable(string? closed = null) : IJourneyProvider
+	{
+		public List<JourneyQuery> Asked { get; } = [];
+
+		public Task<JourneyResult> SearchAsync(JourneyQuery query, CancellationToken cancellationToken = default)
+		{
+			Asked.Add(query);
+
+			if ($"{query.From.Id}>{query.To.Id}" == closed) return Task.FromResult(JourneyResult.Success([]));
+
+			DateTimeOffset[] all = [.. Enumerable.Range(0, 40).Select(i => At(4, 0).AddMinutes(i * 30))];
+
+			DateTimeOffset[] starts =
+				query.SearchMode == JourneySearchMode.Arrival
+					? [.. all.Where(start => start.AddMinutes(20) <= query.DateTime).TakeLast(4)]
+					: [.. all.Where(start => start >= query.DateTime).Take(4)];
+
+			return Task.FromResult(JourneyResult.Success([.. starts.Select(start => Trip(query.From, query.To, start))]));
+		}
+	}
+}

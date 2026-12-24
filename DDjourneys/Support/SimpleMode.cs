@@ -7,7 +7,7 @@ namespace DDjourneys.Support;
 /// Simple mode: ONE switch (Appearance and the More tab) for larger text, roomier controls and fewer details.
 /// Switching it on applies the largest text and the touch density and turns the journey cards into the simple
 /// card (when to leave, the first step, when you arrive); the advanced controls bind <see cref="Off"/> and step
-/// aside live (stop-over, time steps, route preferences, earlier/later on a ride, ticket advice, the board's line
+/// aside live (adding a stopover, time steps, route preferences, earlier/later on a ride, ticket advice, the board's line
 /// filter). Off returns text and density to normal. Text size and density stay adjustable on their own.
 /// </summary>
 public sealed class SimpleMode : ObservableObject

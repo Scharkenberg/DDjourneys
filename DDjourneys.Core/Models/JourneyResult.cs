@@ -62,6 +62,9 @@ public sealed class JourneyResult
 	/// </summary>
 	public string? ErrorDetail { get; init; }
 
+	/// <summary>The two places without a connection when a journey with stopovers found none; null otherwise.</summary>
+	public (Location From, Location To)? Gap { get; init; }
+
 	/// <summary>Indicates whether any journeys are available.</summary>
 	public bool HasJourneys => Journeys.Count > 0;
 

@@ -295,12 +295,13 @@ public sealed partial class JourneyCardModel : ObservableObject
 		_nextStepText = NextStep(strings);
 		_arriveText = string.Format(CultureInfo.CurrentCulture, strings.SimpleArrive, ArrivalTime);
 
-		_transfersText = !Journey.Rides.Any() ? strings.Walk : Journey.TransferCount switch
+		_transfersText = Format.Transfers(Journey, strings);
+
+		// Put together from several searches: no provider vouches for the journey as a whole, so every card says so.
+		if (Journey.Parts is not null)
 		{
-			0 => strings.Direct,
-			1 => strings.OneTransfer,
-			int n => string.Format(CultureInfo.CurrentCulture, strings.MultipleTransfers, n)
-		};
+			_transfersText = _transfersText.Length > 0 ? $"{strings.Combined} \u00b7 {_transfersText}" : strings.Combined;
+		}
 
 		_blockText = JourneyBlockText.Describe(_block, strings);
 

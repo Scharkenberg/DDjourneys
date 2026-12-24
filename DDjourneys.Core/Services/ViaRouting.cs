@@ -5,25 +5,21 @@ using DDjourneys.Core.Tracking;
 namespace DDjourneys.Core.Services;
 
 /// <summary>
-/// "Via" for any start and destination. A provider is asked with the stop-over first; what it answers is checked: a
-/// journey counts only when it really passes the stop (a stop of one of its rides, a transfer, or a walk past it).
-/// When the provider ignores the stop-over, fails on it, or has no journey that passes it, the journeys are built from two
-/// ordinary searches (start to stop-over, stop-over to destination), which every provider answers whatever kind of
-/// place the start and the destination are.
+/// Stopovers for any start and destination. A provider is asked for a single one first; what it answers is checked: a
+/// journey counts only when it really passes the stop (a stop of one of its rides, a transfer, or a walk past it) and
+/// stays as long as asked. Otherwise, and always with several stopovers (no VVO interface takes a second one), the
+/// journeys are put together from ordinary searches, one per section from each place to the next.
 /// </summary>
 public static class ViaRouting
 {
-	/// <summary>Time to change vehicles at the stop-over when the journey stays there at all: the floor.</summary>
-	public static readonly TimeSpan Stay = TimeSpan.FromMinutes(1);
-
-	/// <summary>The stay at the stop-over the routing asks for: its minutes, never less than <see cref="Stay"/>.</summary>
-	public static TimeSpan StayFor(RoutingPreferences routing) =>
-		TimeSpan.FromMinutes(Math.Max(Stay.TotalMinutes, routing.ViaMinutes));
-
 	/// <summary>A stop closer to the stop-over than this is the stop-over (platforms of one stop lie apart).</summary>
 	public const double SameStopMeters = 120;
 
-	private const int Candidates = 4;
+	/// <summary>At most this many ways through the first section are followed to the end.</summary>
+	private const int Candidates = 5;
+
+	/// <summary>A vehicle that waits longer than this at a stopover is one to get off and on again.</summary>
+	private static readonly TimeSpan LongestHalt = TimeSpan.FromMinutes(2);
 
 	/// <summary>True when the journey goes through the place.</summary>
 	public static bool Passes(Journey journey, Location via)
@@ -97,7 +93,7 @@ public static class ViaRouting
 	}
 
 	/// <summary>
-	/// True when the journey waits at the stop-over as long as the routing asks: from two minutes on,
+	/// True when the journey waits at the stop-over as long as asked: from two minutes on,
 	/// with one minute of tolerance for scheduled rounding. A dwell the timetable cannot show (null)
 	/// counts as kept - a journey the app cannot judge is not dropped for it.
 	/// </summary>
@@ -107,111 +103,322 @@ public static class ViaRouting
 		|| dwell >= TimeSpan.FromMinutes(viaMinutes - 1);
 
 	/// <summary>
-	/// Journeys that pass <paramref name="query"/>'s stop-over, built from two searches with
-	/// <paramref name="search"/> (one provider's ordinary search, which is asked without a stop-over).
+	/// The query without stopovers that are none: the start or the destination itself, or the same place twice in a row
+	/// (it keeps the longer stay).
 	/// </summary>
-	public static async Task<IReadOnlyList<Journey>> ComposeAsync(
+	public static JourneyQuery Normalize(JourneyQuery query)
+	{
+		if (query.Stopovers.Count == 0) return query;
+
+		List<Stopover> stops = [];
+
+		foreach (Stopover stop in query.Stopovers)
+		{
+			if (!SamePlace(stop.Place, stops.Count > 0 ? stops[^1].Place : query.From))
+			{
+				stops.Add(stop);
+			}
+			else if (stops.Count > 0 && stop.Minutes > stops[^1].Minutes)
+			{
+				stops[^1] = stop;
+			}
+		}
+
+		if (stops.Count > 0 && SamePlace(stops[^1].Place, query.To))
+		{
+			stops.RemoveAt(stops.Count - 1);
+		}
+
+		return stops.Count == query.Stopovers.Count ? query : query with { Stopovers = stops };
+	}
+
+	/// <summary>One ordinary query per section, from each place to the next.</summary>
+	public static JourneyQuery[] Sections(JourneyQuery query)
+	{
+		Location[] places = [query.From, .. query.Stopovers.Select(stop => stop.Place), query.To];
+
+		return [.. places.Zip(places.Skip(1), (from, to) => query with { From = from, To = to, Stopovers = [] })];
+	}
+
+	/// <summary>
+	/// Journeys through all stopovers of <paramref name="query"/>, put together with <paramref name="search"/> (one
+	/// provider's ordinary search). The section that the asked time fixes is searched first (the first one when leaving at a
+	/// time, the last one when arriving by one), then each next section once from where the earliest journey needs it; one
+	/// answer usually serves them all. An empty result names the section without a connection.
+	/// </summary>
+	public static async Task<JourneyResult> ComposeAsync(
 		Func<JourneyQuery, CancellationToken, Task<JourneyResult>> search,
 		JourneyQuery query,
 		CancellationToken cancellationToken = default)
 	{
-		if (query.Via is not { } via) return [];
-
 		bool arrival = query.SearchMode == JourneySearchMode.Arrival;
 		int wanted = Math.Clamp(query.MaxResults, 1, Candidates);
+		JourneyQuery[] sections = Sections(query with { MaxResults = wanted });
+		int at = arrival ? sections.Length - 1 : 0;
+		int searches = 1;
 
-		// The part that the requested time fixes is searched first (the way to the stop-over when leaving at a time, the way
-		// from it when arriving by one); the other part is fitted to each of its answers.
-		JourneyQuery first =
-			arrival
-				? Sub(query, via, query.To, JourneySearchMode.Arrival, query.DateTime, wanted)
-				: Sub(query, query.From, via, JourneySearchMode.Departure, query.DateTime, wanted);
+		JourneyResult answer = await search(sections[at], cancellationToken).ConfigureAwait(false);
 
-		JourneyResult primary = await search(first, cancellationToken).ConfigureAwait(false);
+		// The parts found so far, in travel order.
+		List<Journey[]> chains =
+			WithoutDetours([.. JourneyWindow.Shape(Timed(answer), query.SearchMode, wanted).Select(part => (Journey[])[part])]);
 
-		List<Journey> anchors =
-			[.. JourneyWindow.Order(primary.Journeys, query.SearchMode)
-				.Where(journey => journey.Legs.Count > 0)];
-
-		anchors =
-			arrival ? [.. anchors.Skip(Math.Max(0, anchors.Count - wanted))] : [.. anchors.Take(wanted)];
-
-		if (anchors.Count == 0)
+		for (int done = 1; done < sections.Length && chains.Count > 0; done++)
 		{
-			DiagnosticLog.Write($"[Via] no journey {(arrival ? "from" : "to")} the stop-over {via.Name}");
+			at += arrival ? -1 : 1;
 
-			return [];
+			int stay = query.Stopovers[arrival ? at : at - 1].Minutes;
+			List<Journey> pool = [];
+			List<Journey[]> longer = [];
+
+			foreach (Journey[] chain in arrival ? Enumerable.Reverse(chains) : chains)
+			{
+				Journey beside = arrival ? chain[0] : chain[^1];
+				Journey? next = Nearest(pool, beside, stay, arrival);
+
+				if (next is null)
+				{
+					answer = await search(NextTo(sections[at], beside, stay, arrival), cancellationToken).ConfigureAwait(false);
+					searches++;
+					pool.AddRange(Timed(answer));
+					next = Nearest(pool, beside, stay, arrival);
+				}
+
+				if (next is not null)
+				{
+					longer.Add(arrival ? [next, .. chain] : [.. chain, next]);
+				}
+			}
+
+			chains = WithoutDetours(longer);
 		}
 
-		Journey?[] joined =
-			await Task.WhenAll(
-				anchors.Select(anchor => JoinAsync(search, query, via, anchor, arrival, cancellationToken)))
-			.ConfigureAwait(false);
+		if (chains.Count == 0)
+		{
+			DiagnosticLog.Write($"[Via] nothing found {sections[at].From.Name} > {sections[at].To.Name} ({answer.Outcome}, {searches} searches)");
 
-		List<Journey> result =
-			JourneyWindow.Order(joined.OfType<Journey>().DistinctBy(JourneyWindow.IdentityOf),
-				query.SearchMode);
+			return answer.IsSuccessful
+				? new JourneyResult { Outcome = JourneyOutcome.Empty, Gap = (sections[at].From, sections[at].To) }
+				: answer;
+		}
 
-		DiagnosticLog.Write($"[Via] {result.Count} journey(s) built through {via.Name} from {anchors.Count} first part(s)");
+		List<Journey> found =
+			JourneyWindow.Order(chains.Select(parts => Join(parts, query.Stopovers)).DistinctBy(JourneyWindow.IdentityOf), query.SearchMode);
 
-		return result;
+		DiagnosticLog.Write($"[Via] {found.Count} journey(s) through {string.Join(", ", query.Stopovers.Select(stop => stop.Place.Name))} from {searches} searches");
+
+		return JourneyResult.Success(found);
 	}
 
-	private static async Task<Journey?> JoinAsync(
-		Func<JourneyQuery, CancellationToken, Task<JourneyResult>> search, JourneyQuery query, Location via,
-		Journey anchor, bool arrival, CancellationToken cancellationToken)
+	/// <summary>
+	/// The joined journey with part <paramref name="index"/> replaced. The parts after and before it stay as long as they
+	/// still fit and are searched again from there on when they do not. Null when one of them finds nothing.
+	/// </summary>
+	public static async Task<Journey?> ReplaceAsync(
+		Func<JourneyQuery, CancellationToken, Task<JourneyResult>> search, JourneyQuery query,
+		Journey journey, int index, Journey part, CancellationToken cancellationToken = default)
 	{
-		if (arrival)
+		if (journey.Parts is not { } old) return null;
+
+		JourneyQuery[] sections = Sections(query);
+		Stopover[] stops = [.. journey.Stays.Select(stay => stay.Stop)];
+		Journey[] parts = [.. old];
+		parts[index] = part;
+
+		for (int i = index + 1; i < parts.Length && !Fits(parts[i - 1], parts[i], stops[i - 1].Minutes); i++)
 		{
-			// anchor: stop-over -> destination; fit the beginning to arrive at the stop-over in time.
-			if (JourneyWindow.PlannedStart(anchor) is not { } departs) return null;
+			if (await FindAsync(i, parts[i - 1], stops[i - 1].Minutes, arrival: false).ConfigureAwait(false) is not { } next) return null;
 
-			JourneyResult head =
-				await search(
-					Sub(query, query.From, via, JourneySearchMode.Arrival, departs - StayFor(query.Routing), 3),
-					cancellationToken).ConfigureAwait(false);
-
-			Journey? best =
-				head.Journeys
-					.Where(journey => journey.Legs.Count > 0 && JourneyWindow.PlannedEnd(journey) <= departs - StayFor(query.Routing) + LegAlternatives.Tolerance)
-					.OrderByDescending(journey => JourneyWindow.PlannedStart(journey)).FirstOrDefault();
-
-			return best is null ? null : Join(best, anchor);
+			parts[i] = next;
 		}
 
-		// anchor: start -> stop-over; fit the rest to leave the stop-over after arriving.
-		if (JourneyWindow.PlannedEnd(anchor) is not { } arrives) return null;
+		for (int i = index - 1; i >= 0 && !Fits(parts[i], parts[i + 1], stops[i].Minutes); i--)
+		{
+			if (await FindAsync(i, parts[i + 1], stops[i].Minutes, arrival: true).ConfigureAwait(false) is not { } next) return null;
 
-		JourneyResult tail =
-			await search(
-				Sub(query, via, query.To, JourneySearchMode.Departure, arrives + StayFor(query.Routing), 3),
-				cancellationToken).ConfigureAwait(false);
+			parts[i] = next;
+		}
 
-		Journey? next =
-			tail.Journeys
-				.Where(journey => journey.Legs.Count > 0 && JourneyWindow.PlannedStart(journey) >= arrives + StayFor(query.Routing) - LegAlternatives.Tolerance)
-				.OrderBy(journey => JourneyWindow.PlannedEnd(journey)).FirstOrDefault();
+		return Join(parts, stops);
 
-		return next is null ? null : Join(anchor, next);
+		async Task<Journey?> FindAsync(int section, Journey beside, int stay, bool arrival) =>
+			Nearest(Timed(await search(NextTo(sections[section], beside, stay, arrival), cancellationToken).ConfigureAwait(false)),
+				beside, stay, arrival);
 	}
 
-	private static Journey Join(Journey head, Journey tail) => JourneySplice.Assemble(head,
-		[JourneySegment.Of(head), JourneySegment.Of(tail)], keepFares: false,
-		notices: [.. head.Notices.Concat(tail.Notices).Distinct()], destination: tail.Destination,
-		parts: [head, tail]);
+	/// <summary>
+	/// The part a leg of the joined journey belongs to and its index there. A ride that stays on board through a stopover
+	/// belongs to two parts: <paramref name="last"/> picks the later one.
+	/// </summary>
+	public static (int Part, int Leg) Locate(Journey journey, int leg, bool last)
+	{
+		(int Part, int Leg) found = (0, leg);
+		int start = 0;
 
-	private static JourneyQuery Sub(JourneyQuery query, Location from, Location to, JourneySearchMode mode,
-		DateTimeOffset time, int results) =>
-		new()
+		for (int i = 0; i < (journey.Parts?.Count ?? 0); i++)
 		{
-			From = from,
-			To = to,
-			DateTime = time,
-			SearchMode = mode,
-			MaxResults = results,
-			TimeoutSeconds = query.TimeoutSeconds,
-			Routing = query.Routing
+			start -= i > 0 && journey.Stays[i - 1].AfterLeg is null ? 1 : 0;
+
+			if (leg >= start && leg < start + journey.Parts![i].Legs.Count)
+			{
+				found = (i, leg - start);
+
+				if (!last) break;
+			}
+
+			start += journey.Parts![i].Legs.Count;
+		}
+
+		return found;
+	}
+
+	/// <summary>One journey out of its parts, with the stopovers between them.</summary>
+	public static Journey Join(IReadOnlyList<Journey> parts, IReadOnlyList<Stopover> stops)
+	{
+		List<JourneySegment> segments = [JourneySegment.Of(parts[0])];
+		List<JourneyStay> stays = [];
+		int legs = parts[0].Legs.Count;
+
+		for (int i = 1; i < parts.Count; i++)
+		{
+			JourneySegment next = JourneySegment.Of(parts[i]);
+
+			if (stops[i - 1].Minutes <= 1 && StaysOnBoard(parts[i - 1], parts[i]))
+			{
+				// The same vehicle goes on: one ride, and the stopover is a stop of it.
+				JourneySegment open = segments[^1];
+				int shift = open.Legs.Count - 1;
+
+				segments[^1] = new(
+					[.. open.Legs.SkipLast(1), Through(open.Legs[^1], next.Legs[0]), .. next.Legs.Skip(1)],
+					[.. open.Transfers, .. next.Transfers.Select(transfer =>
+						JourneySplice.Reindex(transfer, transfer.PreviousLegIndex + shift, transfer.NextLegIndex + shift))]);
+
+				stays.Add(new(stops[i - 1], null));
+				legs--;
+			}
+			else
+			{
+				stays.Add(new(stops[i - 1], legs - 1));
+				segments.Add(next);
+			}
+
+			legs += next.Legs.Count;
+		}
+
+		return JourneySplice.Assemble(parts[0], segments, notices: [.. parts.SelectMany(part => part.Notices).Distinct()],
+			destination: parts[^1].Destination ?? parts[^1].To, parts: parts, stays: stays);
+	}
+
+	/// <summary>
+	/// The journey cut where the passenger really stops: one journey per stretch (its legs are the very ones of the whole)
+	/// and the stopover after it. A journey in one piece is its own only stretch.
+	/// </summary>
+	public static IReadOnlyList<(Journey Stretch, JourneyStay? After)> Stretches(Journey journey)
+	{
+		if (journey.Parts is not { } parts) return [(journey, null)];
+
+		List<(Journey, JourneyStay?)> stretches = [];
+		int part = 0;
+		int leg = 0;
+
+		for (int i = 0; i < parts.Count; i++)
+		{
+			JourneyStay? stay = i < journey.Stays.Count ? journey.Stays[i] : null;
+
+			if (stay is { AfterLeg: null }) continue;
+
+			Journey stretch =
+				part == i ? parts[i] : Join([.. parts.Skip(part).Take(i + 1 - part)], [.. journey.Stays.Skip(part).Take(i - part).Select(held => held.Stop)]);
+
+			int end = stay?.AfterLeg + 1 ?? journey.Legs.Count;
+
+			stretches.Add((stretch with { Legs = [.. journey.Legs.Take(end).Skip(leg)] }, stay));
+			part = i + 1;
+			leg = end;
+		}
+
+		return stretches;
+	}
+
+	/// <summary>Two rides in a row on the same vehicle as one.</summary>
+	private static JourneyLeg Through(JourneyLeg first, JourneyLeg second) =>
+		first with
+		{
+			To = second.To,
+			ScheduledArrival = second.ScheduledArrival,
+			RealtimeArrival = second.RealtimeArrival,
+			ArrivalPlatform = second.ArrivalPlatform,
+			ArrivalPlatformKind = second.ArrivalPlatformKind,
+			IsCancelled = first.IsCancelled || second.IsCancelled,
+			Path = [.. first.Path, .. second.Path],
+			Notices = [.. first.Notices.Union(second.Notices)],
+			Stops =
+				first.Stops.Count == 0 || second.Stops.Count == 0
+					? []
+					: [.. first.Stops.SkipLast(1),
+						first.Stops[^1] with
+						{
+							ScheduledDeparture = second.Stops[0].ScheduledDeparture,
+							RealtimeDeparture = second.Stops[0].RealtimeDeparture
+						},
+						.. second.Stops.Skip(1)]
 		};
+
+	/// <summary>The second part goes on in the vehicle the first one arrives with.</summary>
+	private static bool StaysOnBoard(Journey before, Journey after) =>
+		before.Legs[^1] is { IsRide: true } last
+		&& after.Legs[0] is { IsRide: true } first
+		&& before.EgressDuration + after.AccessDuration == TimeSpan.Zero
+		&& LegAlternatives.SameService(last, first)
+		&& LegAlternatives.SameStop(last.To, first.From)
+		&& (last.Vehicle?.StatelessId is not { Length: > 0 } one || first.Vehicle?.StatelessId is not { Length: > 0 } other || one == other)
+		&& JourneyWindow.PlannedStart(after) - JourneyWindow.PlannedEnd(before) is { } halt
+		&& halt >= TimeSpan.Zero && halt <= LongestHalt;
+
+	/// <summary>The second part leaves after the first one arrived and the stay is over (a minute at least, unless one stays on board).</summary>
+	private static bool Fits(Journey before, Journey after, int minutes) =>
+		JourneyWindow.PlannedStart(after) - JourneyWindow.PlannedEnd(before) >= TimeSpan.FromMinutes(Math.Max(1, minutes)) - LegAlternatives.Tolerance
+		|| (minutes <= 1 && StaysOnBoard(before, after));
+
+	/// <summary>The part that goes on first behind <paramref name="beside"/> - or, for an arrival, sets out last before it.</summary>
+	private static Journey? Nearest(IEnumerable<Journey> pool, Journey beside, int minutes, bool arrival) =>
+		arrival
+			? pool.Where(part => Fits(part, beside, minutes))
+				.OrderByDescending(JourneyWindow.PlannedStart).ThenBy(JourneyWindow.PlannedEnd).FirstOrDefault()
+			: pool.Where(part => Fits(beside, part, minutes))
+				.OrderBy(JourneyWindow.PlannedEnd).ThenByDescending(JourneyWindow.PlannedStart).FirstOrDefault();
+
+	/// <summary>The query of a section, timed to the part next to it. Without a stay it starts in the very minute, to find the same vehicle.</summary>
+	private static JourneyQuery NextTo(JourneyQuery section, Journey beside, int minutes, bool arrival)
+	{
+		TimeSpan stay = TimeSpan.FromMinutes(minutes > 1 ? minutes : 0);
+
+		return arrival
+			? section with { SearchMode = JourneySearchMode.Arrival, DateTime = JourneyWindow.PlannedStart(beside)!.Value - stay }
+			: section with { SearchMode = JourneySearchMode.Departure, DateTime = JourneyWindow.PlannedEnd(beside)!.Value + stay };
+	}
+
+	private static IEnumerable<Journey> Timed(JourneyResult answer) =>
+		answer.Journeys.Where(part => JourneyWindow.PlannedStart(part) is not null && JourneyWindow.PlannedEnd(part) is not null);
+
+	/// <summary>In order of departure, without those that leave earlier than another one and arrive no earlier (or arrive later and leave no later).</summary>
+	private static List<Journey[]> WithoutDetours(List<Journey[]> chains)
+	{
+		return [.. chains.Where(chain => !chains.Exists(other => Beats(other, chain))).OrderBy(chain => JourneyWindow.PlannedStart(chain[0]))];
+
+		static bool Beats(Journey[] one, Journey[] other)
+		{
+			DateTimeOffset? start = JourneyWindow.PlannedStart(one[0]);
+			DateTimeOffset? end = JourneyWindow.PlannedEnd(one[^1]);
+			DateTimeOffset? otherStart = JourneyWindow.PlannedStart(other[0]);
+			DateTimeOffset? otherEnd = JourneyWindow.PlannedEnd(other[^1]);
+
+			return start >= otherStart && end <= otherEnd && (start != otherStart || end != otherEnd);
+		}
+	}
+
+	private static bool SamePlace(Location a, Location b) => LegAlternatives.SameStop(a.ToStation(), b.ToStation());
 
 	private static bool Matches(Station? station, Location via)
 	{

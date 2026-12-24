@@ -41,10 +41,6 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 			(MaxTransfers.Two, () => Strings.TransfersTwo),
 			(MaxTransfers.One, () => Strings.TransfersOne), (MaxTransfers.None, () => Strings.TransfersNone));
 
-		ViaStay = ChoiceGroup.Of<int>(() => Math.Max(1, _settings.ViaMinutes),
-			value => _settings.ViaMinutes = value,
-			[(1, () => Strings.ViaAny), .. ((int[])[3, 5, 10, 15, 20, 30, 45, 60]).Select(ViaStayChoice)]);
-
 		Pace = ChoiceGroup.Of(() => _settings.WalkingPace, value => _settings.WalkingPace = value,
 			(WalkingPace.VerySlow, () => Strings.PaceVerySlow), (WalkingPace.Slow, () => Strings.PaceSlow),
 			(WalkingPace.Normal, () => Strings.PaceNormal), (WalkingPace.Fast, () => Strings.PaceFast),
@@ -97,13 +93,6 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 	public IReadOnlyList<ToggleOption> Modes { get; }
 
 	public ChoiceGroup Transfers { get; }
-
-	/// <summary>How long the journey stays at the stop-over (client-side; every provider).</summary>
-	public ChoiceGroup ViaStay { get; }
-
-	/// <summary>A stay at the stop-over with its unit: a bare "3" does not say minutes.</summary>
-	private (int, Func<string>) ViaStayChoice(int minutes) => (minutes,
-		() => string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.ViaMinutesValue, minutes));
 
 	public ChoiceGroup Pace { get; }
 
@@ -231,7 +220,7 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 			option.Refresh();
 		}
 
-		foreach (ChoiceGroup group in (ChoiceGroup[])[Transfers, ViaStay, Pace, Accessibility, Entrance, Optimisation,
+		foreach (ChoiceGroup group in (ChoiceGroup[])[Transfers, Pace, Accessibility, Entrance, Optimisation,
 			ExtraCharge, Passenger])
 		{
 			group.Refresh();

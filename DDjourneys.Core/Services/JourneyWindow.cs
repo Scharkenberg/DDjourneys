@@ -127,7 +127,11 @@ public static class JourneyWindow
 
 			// Earlier: what arrives up to the first journey; later: what departs from the last one on.
 			JourneyQuery step =
-				Copy(query, cursor.Value, previous ? JourneySearchMode.Arrival : JourneySearchMode.Departure);
+				query with
+				{
+					DateTime = cursor.Value,
+					SearchMode = previous ? JourneySearchMode.Arrival : JourneySearchMode.Departure
+				};
 
 			JourneyResult result = await search(step, cancellationToken).ConfigureAwait(false);
 
@@ -226,19 +230,6 @@ public static class JourneyWindow
 
 		return [.. journeys.Where(journey => seen.Add(IdentityOf(journey)))];
 	}
-
-	private static JourneyQuery Copy(JourneyQuery query, DateTimeOffset time, JourneySearchMode mode) =>
-		new()
-		{
-			From = query.From,
-			To = query.To,
-			DateTime = time,
-			SearchMode = mode,
-			MaxResults = query.MaxResults,
-			TimeoutSeconds = query.TimeoutSeconds,
-			Routing = query.Routing,
-			Via = query.Via
-		};
 
 	private static DateTimeOffset Earliest(DateTimeOffset a, DateTimeOffset b) => a < b ? a : b;
 

@@ -129,6 +129,15 @@ public static class Format
 		return minutes >= 60 ? $"{minutes / 60} h {minutes % 60:00} min" : $"{minutes} min";
 	}
 
+	/// <summary>"Direct", "2 transfers", or "Walk" without a ride; empty for a journey that only makes stopovers.</summary>
+	public static string Transfers(Journey journey, JourneyStrings strings) =>
+		!journey.Rides.Any() ? strings.Walk : journey.TransferCount switch
+		{
+			0 => journey.Stays.Any(stay => stay.AfterLeg is not null) ? string.Empty : strings.Direct,
+			1 => strings.OneTransfer,
+			int count => string.Format(CultureInfo.CurrentCulture, strings.MultipleTransfers, count)
+		};
+
 	/// <summary>
 	/// "+3 min" for late, "−1 min" for early,
 	/// null when on time or unknown.

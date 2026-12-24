@@ -19,7 +19,8 @@
 			FromPlace="{Binding FromPlace}"
 			Subtitle="{Binding WhenText}"
 			To="{Binding ToName}"
-			ToPlace="{Binding ToPlace}">
+			ToPlace="{Binding ToPlace}"
+			Via="{Binding ViaText}">
 			<controls:IconButton
 				Command="{Binding Bookmark.ToggleCommand}"
 				Glyph="{Binding Bookmark.Glyph}"

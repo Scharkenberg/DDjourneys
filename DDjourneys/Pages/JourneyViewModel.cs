@@ -41,8 +41,8 @@ public sealed partial class JourneyViewModel :
 
 	private readonly WalkDirections _directions;
 
-	/// <summary>Tickets borrowed from another interface for the journey shown (a provider that quotes none).</summary>
-	private (Journey Journey, IReadOnlyList<JourneyFare> Fares)? _borrowedFares;
+	/// <summary>Tickets borrowed from another interface (a provider that quotes none): per journey, or per part of a joined one.</summary>
+	private Dictionary<Journey, IReadOnlyList<JourneyFare>> _borrowedFares = new(ReferenceEqualityComparer.Instance);
 
 	private CancellationTokenSource? _borrowing;
 
@@ -58,7 +58,7 @@ public sealed partial class JourneyViewModel :
 		_runs = runs;
 		_fareBorrower = fareBorrower;
 
-		Bookmark = new RouteBookmark(places, () => _query is { } asked ? (asked.From, asked.To) : null,
+		Bookmark = new RouteBookmark(places, () => _query is { } asked ? new RoutePair(asked.From, asked.To, asked.Stopovers) : null,
 			hideWhenUnavailable: true);
 
 		_journeys = journeys;
@@ -360,6 +360,9 @@ public sealed partial class JourneyViewModel :
 	public ObservableCollection<TimelineRow> Rows { get; } = [];
 
 	public JourneyCardModel? Summary { get; private set => SetProperty(ref field, value); }
+
+	/// <summary>The stopovers, and that the journey is put together from several searches.</summary>
+	public string? ViaText { get; private set => SetProperty(ref field, value); }
 
 	public string DayText { get; private set => SetProperty(ref field, value); } = string.Empty;
 
@@ -697,16 +700,11 @@ public sealed partial class JourneyViewModel :
 
 		JourneyResult result =
 			await _journeys.SearchAsync(
-				new JourneyQuery
+				query with
 				{
-					From = query.From,
-					To = query.To,
-					Via = query.Via,
 					DateTime = (start ?? query.DateTime) - TimeSpan.FromMinutes(2),
 					SearchMode = JourneySearchMode.Departure,
-					MaxResults = 6,
-					TimeoutSeconds = query.TimeoutSeconds,
-					Routing = query.Routing
+					MaxResults = 6
 				});
 
 		return result.Journeys.FirstOrDefault(item => JourneyWindow.IdentityOf(item) == key)
@@ -879,6 +877,8 @@ public sealed partial class JourneyViewModel :
 			journey.Departure is { } departure
 				? Format.ToWall(departure).ToString("dddd, d MMMM", CultureInfo.CurrentCulture)
 				: string.Empty;
+
+		ViaText = StopoverText.Header(_query);
 
 		// Journey-level notices that a leg or transfer already
 		// carries would otherwise show twice.

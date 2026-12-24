@@ -1,5 +1,6 @@
 using DDjourneys.Core.Models;
 using DDjourneys.Core.Tracking;
+using Location = DDjourneys.Core.Models.Location;
 
 namespace DDjourneys.Support;
 
@@ -21,8 +22,10 @@ internal static class JourneyFollowing
 	{
 		WatchedJourney watched = await tracker.FollowAsync(journey, replaces, default);
 
-		// A journey through a stop-over that was joined from two parts is followed as two plans, one per part.
+		// A journey joined at its stopovers is followed as one plan per part, each from one place to the next.
 		IReadOnlyList<Journey> pieces = PiecesOf(journey);
+
+		Location?[] places = [query?.From, .. journey.Stays.Select(stay => stay.Stop.Place), query?.To];
 
 		for (int index = 0; index < pieces.Count; index++)
 		{
@@ -34,18 +37,7 @@ internal static class JourneyFollowing
 			FollowedRides.Save(plan.PlanId, pieces[index]);
 
 			// A missed connection is recovered from these ends; the notification's search needs them.
-			if (pieces.Count == 1)
-			{
-				FollowedEndpoints.Save(plan.PlanId, query?.From, query?.To, query?.Via);
-			}
-			else if (index == 0)
-			{
-				FollowedEndpoints.Save(plan.PlanId, query?.From, query?.Via, null);
-			}
-			else
-			{
-				FollowedEndpoints.Save(plan.PlanId, query?.Via, query?.To, null);
-			}
+			FollowedEndpoints.Save(plan.PlanId, places[index], places[index + 1], pieces.Count == 1 ? query?.Via : null);
 		}
 	}
 

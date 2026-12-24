@@ -117,7 +117,9 @@ public static class LegAlternatives
 			&& index + 1 < journey.Legs.Count
 			&& !Reaches(newArrival, journey, index, index + 1, journey.Legs[index + 1].EffectiveDeparture))
 		{
-			tail = await PlanAsync(search, query, AsLocation(ride.To), query.To, JourneySearchMode.Departure,
+			JourneyQuery rest = Remaining(query, journey with { Legs = [.. journey.Legs.Take(index + 1)], To = ride.To, Transfers = [] });
+
+			tail = await PlanAsync(search, rest, ride.To.ToLocation(), query.To, JourneySearchMode.Departure,
 				newArrival + MinimumChange, cancellationToken).ConfigureAwait(false);
 
 			replanned = true;
@@ -126,7 +128,9 @@ public static class LegAlternatives
 			&& index > 0
 			&& !Reaches(journey.Legs[index - 1].EffectiveArrival, journey, index - 1, index, newDeparture))
 		{
-			head = await PlanAsync(search, query, query.From, AsLocation(ride.From),
+			JourneyQuery rest = Remaining(query, journey with { Legs = [.. journey.Legs.Skip(index)], From = ride.From, Transfers = [] });
+
+			head = await PlanAsync(search, rest, query.From, ride.From.ToLocation(),
 				JourneySearchMode.Arrival, newDeparture - MinimumChange,
 				cancellationToken).ConfigureAwait(false);
 
@@ -156,23 +160,17 @@ public static class LegAlternatives
 		CancellationToken cancellationToken)
 	{
 		// Direct connections only, between exactly these two stops.
-		RoutingPreferences routing =
-			query.Routing with
+		JourneyQuery sub =
+			query with
 			{
-				MaxTransfers = MaxTransfers.None,
-				AlternativeStops = false
+				From = ride.From.ToLocation(),
+				To = ride.To.ToLocation(),
+				Stopovers = [],
+				DateTime = previous ? arrival - Tolerance : departure + Tolerance,
+				SearchMode = previous ? JourneySearchMode.Arrival : JourneySearchMode.Departure,
+				MaxResults = SearchResults,
+				Routing = query.Routing with { MaxTransfers = MaxTransfers.None, AlternativeStops = false }
 			};
-
-		var sub = new JourneyQuery
-		{
-			From = AsLocation(ride.From),
-			To = AsLocation(ride.To),
-			DateTime = previous ? arrival - Tolerance : departure + Tolerance,
-			SearchMode = previous ? JourneySearchMode.Arrival : JourneySearchMode.Departure,
-			MaxResults = SearchResults,
-			TimeoutSeconds = query.TimeoutSeconds,
-			Routing = routing
-		};
 
 		HashSet<string> seen = [with(StringComparer.Ordinal)];
 		List<JourneyLeg> rides = [];
@@ -212,16 +210,7 @@ public static class LegAlternatives
 					? rides.Select(PlannedDeparture).Min() ?? sub.DateTime
 					: rides.Select(PlannedDeparture).Max() ?? sub.DateTime;
 
-			sub = new JourneyQuery
-			{
-				From = sub.From,
-				To = sub.To,
-				DateTime = previous ? edge.Value : edge.Value + Tolerance,
-				SearchMode = sub.SearchMode,
-				MaxResults = SearchResults,
-				TimeoutSeconds = query.TimeoutSeconds,
-				Routing = routing
-			};
+			sub = sub with { DateTime = previous ? edge.Value : edge.Value + Tolerance };
 		}
 
 		return null;
@@ -245,6 +234,10 @@ public static class LegAlternatives
 			: pool.OrderBy(leg => PlannedDeparture(leg)).FirstOrDefault();
 	}
 
+	/// <summary>The query for what is planned again: with its stopover only while the part that is kept does not pass it.</summary>
+	private static JourneyQuery Remaining(JourneyQuery query, Journey kept) =>
+		query.Via is { } via && ViaRouting.Passes(kept, via) ? query with { Stopovers = [] } : query;
+
 	/// <summary>
 	/// Plans the rest (departing from <paramref name="at"/>) or the beginning (arriving by it) of the journey again and
 	/// returns the best connection as a run, or null when there is none.
@@ -253,16 +246,8 @@ public static class LegAlternatives
 		Func<JourneyQuery, CancellationToken, Task<JourneyResult>> search, JourneyQuery query, Location from,
 		Location to, JourneySearchMode mode, DateTimeOffset at, CancellationToken cancellationToken)
 	{
-		var sub = new JourneyQuery
-		{
-			From = from,
-			To = to,
-			DateTime = at,
-			SearchMode = mode,
-			MaxResults = 3,
-			TimeoutSeconds = query.TimeoutSeconds,
-			Routing = query.Routing
-		};
+		JourneyQuery sub =
+			query with { From = from, To = to, DateTime = at, SearchMode = mode, MaxResults = 3 };
 
 		JourneyResult result = await search(sub, cancellationToken).ConfigureAwait(false);
 
@@ -298,18 +283,6 @@ public static class LegAlternatives
 
 		return to >= from + walk + MinimumChange;
 	}
-
-	private static Location AsLocation(Station station) =>
-		new()
-		{
-			Id = station.Id,
-			ProviderId = station.ProviderId,
-			Name = station.Name,
-			Place = station.Place,
-			Latitude = station.Latitude,
-			Longitude = station.Longitude,
-			Kind = PlaceKind.Stop
-		};
 
 	private static DateTimeOffset? PlannedDeparture(JourneyLeg leg) =>
 		leg.ScheduledDeparture is { } planned && planned != default ? planned : leg.EffectiveDeparture;

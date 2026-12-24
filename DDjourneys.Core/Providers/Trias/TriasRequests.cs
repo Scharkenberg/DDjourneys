@@ -180,9 +180,11 @@ internal static class TriasRequests
 
 		var request = new XElement(T + "TripRequest", origin, destination);
 
-		if (query.Via is { } via)
+		if (query.Stopovers is [{ } stop])
 		{
-			request.Add(new XElement(T + "Via", new XElement(T + "ViaPoint", LocationParts(via))));
+			request.Add(
+				new XElement(T + "Via", new XElement(T + "ViaPoint", LocationParts(stop.Place)),
+					stop.Minutes > 1 ? new XElement(T + "DwellTime", $"PT{stop.Minutes}M") : null));
 		}
 
 		request.Add(TripParams(query, dialect));

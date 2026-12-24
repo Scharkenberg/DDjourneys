@@ -152,7 +152,7 @@ public sealed class JourneyService
 			// for the bike feeder (see SearchWithFeederAsync): a feeder journey carries no session of its own.
 			if (provider is IJourneyContinuationProvider continuation
 				&& shown.Count > 0
-				&& query.Via is null
+				&& query.Stopovers.Count == 0
 				&& !shown.Any(BikeFeeder.IsFeeder))
 			{
 				List<Journey> orderedShown = JourneyWindow.Order(shown, query.SearchMode);
@@ -222,6 +222,26 @@ public sealed class JourneyService
 
 		if (issuer is null) return JourneyResult.NotSuitable("no_leg_alternatives");
 
+		// A ride of a joined journey is swapped within its own part; the parts around it follow where they no longer fit.
+		if (journey.Parts is { } parts)
+		{
+			query = ViaRouting.Normalize(query);
+
+			(int part, int leg) = ViaRouting.Locate(journey, legIndex, last: previous);
+
+			JourneyResult swapped =
+				await GetLegAlternativeAsync(ViaRouting.Sections(query)[part], parts[part], leg, previous, cancellationToken)
+					.ConfigureAwait(false);
+
+			if (swapped.Outcome != JourneyOutcome.Found) return swapped;
+
+			Journey? whole =
+				await ViaRouting.ReplaceAsync(issuer.SearchAsync, query, journey, part, swapped.Journeys[0], cancellationToken)
+					.ConfigureAwait(false);
+
+			return JourneyResult.Success(whole is null ? [] : [whole]);
+		}
+
 		JourneyResult? native = null;
 
 		if (issuer is IJourneyExtrasProvider extras)
@@ -253,7 +273,7 @@ public sealed class JourneyService
 
 		Journey? composed =
 			await LegAlternatives
-				.ComposeAsync(issuer.SearchAsync, query, journey, legIndex, previous, cancellationToken)
+				.ComposeAsync((next, token) => SearchAsync(issuer, next, token), query, journey, legIndex, previous, cancellationToken)
 				.ConfigureAwait(false);
 
 		if (composed is not null) return JourneyResult.Success([composed]);
@@ -303,7 +323,7 @@ public sealed class JourneyService
 	private async Task<JourneyResult> SearchWithFeederAsync(IJourneyProvider provider, JourneyQuery query,
 		CancellationToken cancellationToken)
 	{
-		if (_stops is null || _brouter is null || query.Via is not null || !BikeFeeder.Applies(query))
+		if (_stops is null || _brouter is null || query.Stopovers.Count > 0 || !BikeFeeder.Applies(query))
 		{
 			return await SearchAsync(provider, query, cancellationToken).ConfigureAwait(false);
 		}
@@ -335,60 +355,43 @@ public sealed class JourneyService
 	}
 
 	/// <summary>
-	/// A search of one provider that applies the stop-over itself when the query has one: the provider is asked with it,
-	/// and only journeys that really pass the place are kept; when there are none (the provider ignores the stop-over,
-	/// refuses it or fails on it) the journeys are put together from two searches (see <see cref="ViaRouting"/>).
+	/// A search of one provider that applies the stopovers itself when the query has any: the provider is asked for a
+	/// single one, and only journeys that really stop there long enough are kept; when there are none (the provider
+	/// ignores it, refuses it or fails on it), and always with several, the journeys are put together from one search per
+	/// section (see <see cref="ViaRouting"/>).
 	/// </summary>
 	private static async Task<JourneyResult> SearchAsync(IJourneyProvider provider, JourneyQuery query,
 		CancellationToken cancellationToken)
 	{
-		if (query.Via is not { } via)
+		query = ViaRouting.Normalize(query);
+
+		if (query.Stopovers.Count == 0) return await provider.SearchAsync(query, cancellationToken).ConfigureAwait(false);
+
+		// A round trip is no question for a provider either: it would answer "you are already there".
+		if (query.Stopovers is [{ } stop] && !LegAlternatives.SameStop(query.From.ToStation(), query.To.ToStation()))
 		{
-			return await provider.SearchAsync(query, cancellationToken).ConfigureAwait(false);
+			try
+			{
+				JourneyResult direct = await provider.SearchAsync(query, cancellationToken).ConfigureAwait(false);
+
+				Journey[] passing =
+					[.. direct.Journeys.Where(journey => ViaRouting.Passes(journey, stop.Place) && ViaRouting.KeepsDwell(journey, stop.Place, stop.Minutes))];
+
+				if (passing.Length > 0) return JourneyResult.Success(passing, direct.Notices);
+
+				DiagnosticLog.Write($"[Via] the provider answered {direct.Outcome} ({direct.ErrorMessage}) with {direct.Journeys.Count} journey(s), none stops at {stop.Place.Name}; combining searches");
+			}
+			catch (OperationCanceledException)
+			{
+				throw;
+			}
+			catch (Exception ex)
+			{
+				DiagnosticLog.Write($"[Via] the provider failed with the stopover: {ex.Message}");
+			}
 		}
 
-		JourneyResult direct = JourneyResult.NotSuitable("via_not_asked");
-
-		try
-		{
-			direct = await provider.SearchAsync(query, cancellationToken).ConfigureAwait(false);
-		}
-		catch (OperationCanceledException)
-		{
-			throw;
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Via] the provider failed with the stop-over: {ex.Message}");
-		}
-
-		if (direct.Outcome == JourneyOutcome.Found)
-		{
-					Journey[] passing = [.. direct.Journeys.Where(journey => ViaRouting.Passes(journey, via)
-							&& ViaRouting.KeepsDwell(journey, via, query.Routing.ViaMinutes))];
-
-			if (passing.Length > 0) return JourneyResult.Success(passing, direct.Notices);
-
-			DiagnosticLog.Write($"[Via] {direct.Journeys.Count} journey(s) came back, none passes {via.Name}; building them from two searches");
-		}
-		else
-		{
-			DiagnosticLog.Write($"[Via] the provider answered {direct.Outcome} ({direct.ErrorMessage}) with the stop-over; building journeys from two searches");
-		}
-
-		IReadOnlyList<Journey> built =
-			await ViaRouting.ComposeAsync(provider.SearchAsync, query, cancellationToken)
-				.ConfigureAwait(false);
-
-		if (built.Count > 0)
-		{
-			Journey[] waiting = [.. built.Where(journey => ViaRouting.KeepsDwell(journey, via, query.Routing.ViaMinutes))];
-
-			if (waiting.Length > 0) return JourneyResult.Success(waiting);
-		}
-
-		// Nothing either way: what the provider said about the stop-over is the answer (a failure stays a failure).
-		return direct.Outcome == JourneyOutcome.Found ? JourneyResult.Success([]) : direct;
+		return await ViaRouting.ComposeAsync(provider.SearchAsync, query, cancellationToken).ConfigureAwait(false);
 	}
 
 	private static bool IsSuitable(IJourneyProvider provider, Location from, Location to) =>

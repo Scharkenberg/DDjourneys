@@ -21,6 +21,20 @@ public sealed class JourneyRefresher(DepartureService departures)
 	{
 		if (!departures.IsAvailable || !journey.Rides.Any()) return null;
 
+		// A joined journey is brought up to date part by part, so that its parts (which following uses) stay current too.
+		if (journey.Parts is { } parts)
+		{
+			Journey?[] fresh = await Task.WhenAll(
+				parts.Select(part => part.Rides.Any() ? RefreshAsync(part, timeoutSeconds, cancellationToken) : Task.FromResult<Journey?>(part)))
+				.ConfigureAwait(false);
+
+			if (fresh.Any(part => part is null)) return null;
+
+			return fresh.Zip(parts).All(pair => ReferenceEquals(pair.First, pair.Second))
+				? journey
+				: ViaRouting.Join([.. fresh.OfType<Journey>()], [.. journey.Stays.Select(stay => stay.Stop)]);
+		}
+
 		JourneyLeg?[] legs = await Task.WhenAll(
 			journey.Legs.Select(
 				leg => leg.IsRide ? RideAsync(leg, timeoutSeconds, cancellationToken) : Task.FromResult<JourneyLeg?>(leg)))

@@ -24,11 +24,15 @@ public sealed partial class SearchHeader : ContentView
 	public static readonly BindableProperty SubtitleProperty = BindableProperty.Create(nameof(Subtitle),
 		typeof(string), typeof(SearchHeader), string.Empty, propertyChanged: OnChanged);
 
+	public static readonly BindableProperty ViaProperty = BindableProperty.Create(nameof(Via),
+		typeof(string), typeof(SearchHeader), null, propertyChanged: OnChanged);
+
 	private readonly StopNameView _from = new();
 	private readonly StopNameView _to = new();
 	private readonly Icon _arrow =
 		new() { Glyph = IconGlyph.ArrowRight, Size = 18, Margin = new(8, 4, 8, 0), VerticalOptions = LayoutOptions.Start };
 	private readonly ScrollView _route;
+	private readonly Label _via = new() { StyleClass = ["Caption"], LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 2 };
 	private readonly Label _subtitle = new() { StyleClass = ["Caption"] };
 	private readonly HorizontalStackLayout _actions = new() { Spacing = 0, VerticalOptions = LayoutOptions.Start };
 
@@ -56,7 +60,7 @@ public sealed partial class SearchHeader : ContentView
 
 		var grid = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)], ColumnSpacing = 8 };
 		grid.Add(
-			new VerticalStackLayout { Spacing = 4, VerticalOptions = LayoutOptions.Center, Children = { _route, _subtitle } });
+			new VerticalStackLayout { Spacing = 4, VerticalOptions = LayoutOptions.Center, Children = { _route, _via, _subtitle } });
 		grid.Add(_actions, 1);
 
 		Content = grid;
@@ -79,6 +83,9 @@ public sealed partial class SearchHeader : ContentView
 		set => SetValue(ToPlaceProperty, value);
 	}
 
+	/// <summary>Caption under the route: its stopovers. Known with the search, so it never arrives late.</summary>
+	public string? Via { get => (string?)GetValue(ViaProperty); set => SetValue(ViaProperty, value); }
+
 	/// <summary>Caption under the route: the day, or the requested time.</summary>
 	public string Subtitle
 	{
@@ -98,9 +105,11 @@ public sealed partial class SearchHeader : ContentView
 		_from.Place = FromPlace;
 		_to.Stop = To;
 		_to.Place = ToPlace;
+		_via.Text = Via;
+		_via.IsVisible = !string.IsNullOrWhiteSpace(Via);
 		_subtitle.Text = Subtitle;
 		_subtitle.IsVisible = !string.IsNullOrWhiteSpace(Subtitle);
 
-		SemanticProperties.SetDescription(_route, $"{From} → {To}");
+		SemanticProperties.SetDescription(_route, _via.IsVisible ? $"{From} → {To}, {Via}" : $"{From} → {To}");
 	}
 }

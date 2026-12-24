@@ -1,5 +1,6 @@
 using System.Globalization;
 using DDjourneys.Core.Models;
+using DDjourneys.Core.Services;
 using DDjourneys.Localization;
 
 namespace DDjourneys.Support.Sharing;
@@ -17,6 +18,9 @@ public enum ShareStepKind
 
 	/// <summary>A change between two rides.</summary>
 	Change,
+
+	/// <summary>A stopover: the time spent at a place on the way.</summary>
+	Stay,
 
 	/// <summary>Arrival at the destination.</summary>
 	Arrive
@@ -40,7 +44,7 @@ public sealed record ShareStep
 
 	public string? Direction { get; init; }
 
-	/// <summary>Where the step starts (ride: boarding stop; change: the stop).</summary>
+	/// <summary>Where the step starts (ride: boarding stop; change: the stop; stay: the place).</summary>
 	public string From { get; init; } = string.Empty;
 
 	public string? FromPlatform { get; init; }
@@ -59,7 +63,7 @@ public sealed record ShareStep
 	/// <summary>Ride: stops between boarding and alighting.</summary>
 	public int IntermediateStops { get; init; }
 
-	/// <summary>Walk: walking time. Change: time left to change.</summary>
+	/// <summary>Walk: walking time. Change: time left to change. Stay: its length.</summary>
 	public TimeSpan? Duration { get; init; }
 
 	/// <summary>Walk between two stops of a change: time left after the walk.</summary>
@@ -126,6 +130,61 @@ public sealed record JourneyShareModel
 	{
 		JourneyStrings text = strings.Journey;
 
+		List<ShareStep> steps = [];
+		(Journey Stretch, JourneyStay? After) before = default;
+
+		// Between two stretches the stopover stands for the arrival of the one and the start of the other.
+		foreach ((Journey Stretch, JourneyStay? After) part in ViaRouting.Stretches(journey))
+		{
+			List<ShareStep> next = StepsOf(part.Stretch, text);
+
+			if (before.After is { } stay)
+			{
+				if (steps[^1].Kind == ShareStepKind.Arrive) steps.RemoveAt(steps.Count - 1);
+				else steps[^1] = steps[^1] with { EndsJourney = false };
+
+				if (next[0].Kind == ShareStepKind.Depart) next.RemoveAt(0);
+				else next[0] = next[0] with { StartsJourney = false };
+
+				steps.Add(
+					new ShareStep
+					{
+						Kind = ShareStepKind.Stay,
+						Time = before.Stretch.Arrival,
+						From = StopLabel.Compose(stay.Stop.Place),
+						Duration = part.Stretch.Departure - before.Stretch.Arrival
+					});
+			}
+
+			steps.AddRange(next);
+			before = part;
+		}
+
+		return new JourneyShareModel
+		{
+			Origin = StopLabel.Compose(journey.Origin ?? journey.From),
+			Destination = StopLabel.Compose(journey.Destination ?? journey.To),
+			Day =
+				journey.Departure is { } departure
+					? Format.ToWall(departure).ToString("dddd, d MMMM", CultureInfo.CurrentCulture)
+					: string.Empty,
+			Departure = journey.Departure,
+			Arrival = journey.Arrival,
+			DurationText = Format.Duration(journey.Duration),
+			TransfersText = Format.Transfers(journey, text),
+			Steps = steps,
+			PriceText =
+				FareChoice.Preferred(journey.Fares, passenger) is { Price: { } price } fare
+					? Format.Price(price, fare.Currency)
+					: null,
+			IsCancelled = journey.IsImpossible,
+			BlockText = JourneyBlockText.Describe(journey.Block, text),
+			BlockReason = JourneyBlockText.Reason(journey.Block, text)
+		};
+	}
+
+	private static List<ShareStep> StepsOf(Journey journey, JourneyStrings text)
+	{
 		Station start = journey.Origin ?? journey.From;
 		Station end = journey.Destination ?? journey.To;
 
@@ -244,35 +303,7 @@ public sealed record JourneyShareModel
 			steps.Add(new ShareStep { Kind = ShareStepKind.Arrive, Time = journey.Arrival, To = endLabel });
 		}
 
-		int transfers = journey.TransferCount;
-
-		return new JourneyShareModel
-		{
-			Origin = startLabel,
-			Destination = endLabel,
-			Day =
-				journey.Departure is { } departure
-					? Format.ToWall(departure).ToString("dddd, d MMMM", CultureInfo.CurrentCulture)
-					: string.Empty,
-			Departure = journey.Departure,
-			Arrival = journey.Arrival,
-			DurationText = Format.Duration(journey.Duration),
-			TransfersText =
-				transfers switch
-				{
-					0 => text.Direct,
-					1 => text.OneTransfer,
-					_ => string.Format(CultureInfo.CurrentCulture, text.MultipleTransfers, transfers)
-				},
-			Steps = steps,
-			PriceText =
-				FareChoice.Preferred(journey.Fares, passenger) is { Price: { } price } fare
-					? Format.Price(price, fare.Currency)
-					: null,
-			IsCancelled = journey.IsImpossible,
-			BlockText = JourneyBlockText.Describe(journey.Block, text),
-			BlockReason = JourneyBlockText.Reason(journey.Block, text)
-		};
+		return steps;
 	}
 
 	private static ShareStep Ride(JourneyLeg leg, JourneyStrings text) =>

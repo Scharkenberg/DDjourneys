@@ -10,8 +10,8 @@ using Location = DDjourneys.Core.Models.Location;
 
 namespace DDjourneys.Support;
 
-/// <summary>One searched connection: where the passenger wanted to go, and from where.</summary>
-public sealed record RoutePair(Location From, Location To);
+/// <summary>One searched connection: where the passenger wanted to go, from where and through which stopovers.</summary>
+public sealed record RoutePair(Location From, Location To, IReadOnlyList<Stopover> Stopovers);
 
 /// <summary>
 /// Remembers recent and favourite places, and the connections that were searched,
@@ -182,15 +182,15 @@ public sealed class PlaceStore
 	/// Remembers a searched connection. Searching the same connection again moves it back to the
 	/// top instead of adding a second entry.
 	/// </summary>
-	public void AddRecentRoute(Location from, Location to)
+	public void AddRecentRoute(RoutePair searched)
 	{
 		lock (_gate)
 		{
-			string key = RouteKeyOf(from, to);
+			string key = RouteKeyOf(searched);
 
-			_routes.RemoveAll(route => RouteKeyOf(route.From, route.To) == key);
+			_routes.RemoveAll(route => RouteKeyOf(route) == key);
 
-			_routes.Insert(0, new RoutePair(from, to));
+			_routes.Insert(0, searched);
 
 			if (_routes.Count > MaxRoutes)
 			{
@@ -207,9 +207,9 @@ public sealed class PlaceStore
 	{
 		lock (_gate)
 		{
-			string key = RouteKeyOf(route.From, route.To);
+			string key = RouteKeyOf(route);
 
-			if (_routes.RemoveAll(item => RouteKeyOf(item.From, item.To) == key) == 0) return;
+			if (_routes.RemoveAll(item => RouteKeyOf(item) == key) == 0) return;
 
 			SaveRoutes();
 		}
@@ -262,16 +262,16 @@ public sealed class PlaceStore
 		RaiseChanged();
 	}
 
-	/// <summary>The saved connection between exactly these two places, if there is one.</summary>
-	public SavedRoute? FindSavedRoute(Location from, Location to)
+	/// <summary>The saved connection of exactly these places and stays, if there is one.</summary>
+	public SavedRoute? FindSavedRoute(RoutePair route)
 	{
 		lock (_gate)
 		{
-			string fromKey = KeyOf(from);
-			string toKey = KeyOf(to);
+			string key = RouteKeyOf(route);
 
 			return _savedRoutes.FirstOrDefault(
-				route => KeyOf(route.From) == fromKey && KeyOf(route.To) == toKey);
+				saved => RouteKeyOf(new(saved.From, saved.To, saved.Stopovers)) == key
+					&& saved.Stopovers.Select(stop => stop.Minutes).SequenceEqual(route.Stopovers.Select(stop => stop.Minutes)));
 		}
 	}
 
@@ -406,7 +406,8 @@ public sealed class PlaceStore
 
 	// Stations are identified by provider and provider ID (the same raw ID can mean different stops at
 	// different providers); free-form places by name and position.
-	private static string RouteKeyOf(Location from, Location to) => $"{KeyOf(from)}>{KeyOf(to)}";
+	private static string RouteKeyOf(RoutePair route) =>
+		string.Join('>', (string[])[KeyOf(route.From), .. route.Stopovers.Select(stop => KeyOf(stop.Place)), KeyOf(route.To)]);
 
 	private static string KeyOf(Location place) =>
 		place.StopKey is { } stopKey
@@ -420,12 +421,6 @@ public sealed class PlaceStore
 	private sealed record Entry(string? Id, string Name, string? Place, double? Latitude, double? Longitude,
 		string? ProviderId = null, string? Kind = null);
 
-	/// <summary>Stored shape of a connection: the two endpoints, nothing else.</summary>
-	private sealed record RouteEntry(Entry? From, Entry? To);
-
-	/// <summary>Stored shape of a named connection.</summary>
-	private sealed record SavedRouteEntry(string Name, Entry? From, Entry? To);
-
 	private static JsonNode? EntryNode(Entry? entry) =>
 		entry is null ? null : new JsonObject
 			{
@@ -438,16 +433,35 @@ public sealed class PlaceStore
 				["Kind"] = entry.Kind
 			};
 
-	private static JsonNode? RouteNode(RouteEntry entry) =>
-		new JsonObject { ["From"] = EntryNode(entry.From), ["To"] = EntryNode(entry.To) };
+	/// <summary>Stored shape of a connection: the two ends, and "Via" (a place with its "Minutes") only when there are stopovers.</summary>
+	private static JsonObject RouteNode(RoutePair route)
+	{
+		var node = new JsonObject { ["From"] = EntryNode(ToEntry(route.From)), ["To"] = EntryNode(ToEntry(route.To)) };
 
-	private static JsonNode? SavedRouteNode(SavedRouteEntry entry) =>
-		new JsonObject
+		if (route.Stopovers.Count > 0)
 		{
-			["Name"] = entry.Name,
-			["From"] = EntryNode(entry.From),
-			["To"] = EntryNode(entry.To)
-		};
+			var stops = new JsonArray();
+
+			foreach (Stopover stop in route.Stopovers)
+			{
+				JsonNode place = EntryNode(ToEntry(stop.Place))!;
+				place["Minutes"] = stop.Minutes;
+				stops.Add(place);
+			}
+
+			node["Via"] = stops;
+		}
+
+		return node;
+	}
+
+	private static JsonNode? SavedRouteNode(SavedRoute route)
+	{
+		JsonObject node = RouteNode(new(route.From, route.To, route.Stopovers));
+		node["Name"] = route.Name;
+
+		return node;
+	}
 
 	private static Entry? ParseEntry(JsonElement element)
 	{
@@ -460,7 +474,7 @@ public sealed class PlaceStore
 			StoredJson.String(element, "ProviderId"), StoredJson.String(element, "Kind"));
 	}
 
-	private static RouteEntry? ParseRoute(JsonElement element)
+	private static RoutePair? ParseRoute(JsonElement element)
 	{
 		if (!StoredJson.TryGet(element, "From", out JsonElement from)
 			|| !StoredJson.TryGet(element, "To", out JsonElement to)
@@ -470,10 +484,23 @@ public sealed class PlaceStore
 			return null;
 		}
 
-		return new RouteEntry(fromEntry, toEntry);
+		List<Stopover> stops = [];
+
+		if (StoredJson.TryGet(element, "Via", out JsonElement via) && via.ValueKind == JsonValueKind.Array)
+		{
+			foreach (JsonElement stop in via.EnumerateArray())
+			{
+				if (ParseEntry(stop) is { } place)
+				{
+					stops.Add(new Stopover(ToLocation(place), Math.Max(1, (int)(StoredJson.Number(stop, "Minutes") ?? 1))));
+				}
+			}
+		}
+
+		return new RoutePair(ToLocation(fromEntry), ToLocation(toEntry), stops);
 	}
 
-	private static SavedRouteEntry? ParseSavedRoute(JsonElement element)
+	private static SavedRoute? ParseSavedRoute(JsonElement element)
 	{
 		if (StoredJson.String(element, "Name") is not { } name
 			|| string.IsNullOrWhiteSpace(name)
@@ -482,27 +509,17 @@ public sealed class PlaceStore
 			return null;
 		}
 
-		return new SavedRouteEntry(name, route.From, route.To);
+		return new SavedRoute(name, route.From, route.To, route.Stopovers);
 	}
 
 	private List<SavedRoute> LoadSavedRoutes() =>
-		[.. LoadList(SavedRoutesKey, ParseSavedRoute)
-			.Select(entry => new SavedRoute(entry.Name, ToLocation(entry.From!), ToLocation(entry.To!)))
-			.Take(MaxSavedRoutes)];
+		[.. LoadList(SavedRoutesKey, ParseSavedRoute).Take(MaxSavedRoutes)];
 
-	private void SaveSavedRoutes() =>
-		SaveList(
-			SavedRoutesKey,
-			_savedRoutes.Select(
-				route => new SavedRouteEntry(route.Name, ToEntry(route.From), ToEntry(route.To))),
-			SavedRouteNode);
+	private void SaveSavedRoutes() => SaveList(SavedRoutesKey, _savedRoutes, SavedRouteNode);
 
-	private List<RoutePair> LoadRoutes() =>
-		[.. LoadList(RoutesKey, ParseRoute)
-			.Select(entry => new RoutePair(ToLocation(entry.From!), ToLocation(entry.To!))).Take(MaxRoutes)];
+	private List<RoutePair> LoadRoutes() => [.. LoadList(RoutesKey, ParseRoute).Take(MaxRoutes)];
 
-	private void SaveRoutes() => SaveList(RoutesKey,
-		_routes.Select(route => new RouteEntry(ToEntry(route.From), ToEntry(route.To))), RouteNode);
+	private void SaveRoutes() => SaveList(RoutesKey, _routes, RouteNode);
 
 	private static Entry ToEntry(Location place) => new(place.Id, place.Name, place.Place, place.Latitude,
 		place.Longitude, string.IsNullOrWhiteSpace(place.ProviderId) ? null : place.ProviderId,

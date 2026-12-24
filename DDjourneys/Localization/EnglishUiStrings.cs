@@ -31,6 +31,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		ToPlaceholder = "To",
 		ChooseStart = "Choose start",
 		ChooseDestination = "Choose destination",
+		ChooseStopover = "Choose stopover",
 		ToggleFavouriteFrom = "Toggle favourite for start",
 		ToggleFavouriteTo = "Toggle favourite for destination",
 		SwapDescription = "Swap start and destination",
@@ -57,9 +58,13 @@ public sealed class EnglishUiStrings : IUiStrings
 		LocationPermissionDenied = "No location permission",
 		LocationUnavailable = "Position unavailable",
 		NoStopNearby = "No stop nearby",
-		Via = "Via",
-		AddVia = "Add stop over",
-		ClearVia = "Remove stop over",
+		Via = "via {0}",
+		AddVia = "Add stopover",
+		ClearVia = "Remove stopover",
+		MoveViaUp = "Move up",
+		ViaHint = "Each section is searched on its own, then joined up.",
+		Stay = "Stay",
+		StayNone = "None",
 		PlacesYouSearchForWillAppearHere = "Your searches appear here"
 	};
 
@@ -171,6 +176,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		FaresTitle = "Tickets and prices",
 		FareSingle = "Single ticket",
 		FareDay = "Day ticket",
+		FaresPerSection = "Per section",
 		FareZones = "Zones",
 		FareNotAll = "Provider prices only. BahnCard 25: estimate.",
 		FareBuy = "Buy ticket (website)",
@@ -340,6 +346,8 @@ public sealed class EnglishUiStrings : IUiStrings
 		Title = "Journeys",
 		Loading = "Loading journeys...",
 		NoConnections = "No journeys found for this time.",
+		NoConnectionBetween = "No connection {0} \u2192 {1} for this time.",
+		Combined = "{0} searches combined",
 		JourneysCouldNotBeDisplayed = "Journeys could not be shown",
 		SearchServiceUnavailable = "Timetable service unreachable",
 		PlacesNotUsable =
@@ -384,6 +392,8 @@ public sealed class EnglishUiStrings : IUiStrings
 		HandOff = "Use this journey",
 		HandOffFailed = "Could not hand over the journey",
 		Direct = "Direct",
+		Combined = "Combined",
+		Stopover = "Stopover",
 		OneTransfer = "1 transfer",
 		SimpleArrive = "Arrive {0}",
 		SimpleTowards = "towards {0}",
@@ -675,12 +685,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		BikeFeeder = "Bike to the stop",
 		BikeFeederPrivacy = "Planned by brouter.de (receives start and stop)",
 		BikeFeederRadius = "Search radius",
-		BikeFeederRadiusText = "Stops up to {0} km away",
-		SectionVia = "Stop over",
-		ViaMinutes = "Stay at the stop over",
-		ViaMinutesHint = "Stay at the stop-over. Any: 1 min",
-		ViaAny = "Any",
-		ViaMinutesValue = "{0} min"
+		BikeFeederRadiusText = "Stops up to {0} km away"
 	};
 
 	public ProviderStrings Provider { get; } = new()

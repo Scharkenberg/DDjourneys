@@ -310,6 +310,17 @@ public static class MapScenes
 			}
 		}
 
+		// A stopover that is no stop (an address, a sight) gets a marker of its own; the stops have theirs.
+		foreach (JourneyStay stay in journey.Stays)
+		{
+			if (stay.Stop.Place is { IsStation: false, Latitude: { } latitude, Longitude: { } longitude, Name: var name })
+			{
+				markers.Add(
+					new MapMarker($"stay{markers.Count}", latitude, longitude, string.Empty, MapMarkerKind.Stop, null, name,
+						LocalizationService.Current.CurrentStrings.Journey.Stopover));
+			}
+		}
+
 		if (startPoint is { } startAt)
 		{
 			markers.Add(

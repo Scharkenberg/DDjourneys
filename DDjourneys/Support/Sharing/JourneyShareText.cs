@@ -30,7 +30,11 @@ public static class JourneyShareText
 
 		figures.Add($"{Format.TimeOrDash(model.Departure)}–{Format.TimeOrDash(model.Arrival)}");
 		figures.Add(model.DurationText);
-		figures.Add(model.TransfersText);
+
+		if (model.TransfersText.Length > 0)
+		{
+			figures.Add(model.TransfersText);
+		}
 
 		if (model.PriceText is { Length: > 0 } price)
 		{
@@ -91,6 +95,10 @@ public static class JourneyShareText
 						builder.AppendLine($"⇄       {text.ChangeAt} {step.From}{wait}{risk}");
 						break;
 					}
+
+				case ShareStepKind.Stay:
+					builder.AppendLine($"\u23F8 {Time(step.Time)}  {text.Stopover} {step.From} · {Duration(step.Duration)}".TrimEnd(' ', '·'));
+					break;
 
 				case ShareStepKind.Arrive:
 					builder.AppendLine($"\U0001F3C1 {Time(step.Time)}  {text.Arrive} {step.To}");

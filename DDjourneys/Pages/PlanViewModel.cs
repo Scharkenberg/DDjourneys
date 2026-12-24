@@ -28,36 +28,53 @@ public sealed record PlaceChip(Location Place, bool IsFavourite)
 	public string Description => StopLabel.Compose(Place);
 }
 
-/// <summary>One line of the routes card: a saved route (bookmark) or a recent search (clock), "From \u2192 To".</summary>
-public sealed record RouteLine(Location From, Location To, SavedRoute? Saved, RouteRow? Recent)
+/// <summary>One line of the routes card: a saved route (bookmark) or a recent search (clock), "From → To".</summary>
+public sealed record RouteLine(RoutePair Route, SavedRoute? Saved)
 {
 	/// <summary>The page view model whose commands the row's buttons run (bound directly: no ancestor lookup per row).</summary>
 	public PlanViewModel? Owner { get; init; }
 
-	public bool IsSaved => Saved is not null;
-
-	public IconGlyph Glyph => IsSaved ? IconGlyph.BookmarkFilled : IconGlyph.History;
+	public IconGlyph Glyph => Saved is not null ? IconGlyph.BookmarkFilled : IconGlyph.History;
 
 	public string Text =>
 		Saved is { Name: { Length: > 0 } name } && name != Saved.Description
 			? name
-			: $"{StopLabel.NameFor(From.Name, From.Place)} \u2192 {StopLabel.NameFor(To.Name, To.Place)}";
+			: StopoverText.Route(Route.From, Route.Stopovers, Route.To);
 
-	public string Description => $"{StopLabel.Compose(From)} \u2192 {StopLabel.Compose(To)}";
+	public string Description =>
+		string.Join(" → ", (string[])[StopLabel.Compose(Route.From), .. Route.Stopovers.Select(stop => StopLabel.Compose(stop.Place)), StopLabel.Compose(Route.To)]);
 }
 
-/// <summary>A connection the passenger searched before, as the planner lists it.</summary>
-public sealed record RouteRow(RoutePair Route)
+/// <summary>One stopover of the planner, between start and destination.</summary>
+public sealed partial class StopoverRow(PlanViewModel owner, Location place, int minutes) : ObservableObject
 {
-	public string FromName => Route.From.Name;
+	/// <summary>The page view model whose commands the row's buttons run (bound directly: no ancestor lookup per row).</summary>
+	public PlanViewModel Owner { get; } = owner;
 
-	public string? FromPlace => StopLabel.PlaceFor(Route.From.Name, Route.From.Place);
+	public Location Place { get; set => SetProperty(ref field, value, [nameof(Name), nameof(City)]); } = place;
 
-	public string ToName => Route.To.Name;
+	/// <summary>How long to stay there; 1 = no longer than the change takes.</summary>
+	public int Minutes { get; set => SetProperty(ref field, value, [nameof(StayText), nameof(StayDescription)]); } = minutes;
 
-	public string? ToPlace => StopLabel.PlaceFor(Route.To.Name, Route.To.Place);
+	/// <summary>There is a stopover before it to change places with.</summary>
+	public bool CanMoveUp { get; set => SetProperty(ref field, value); }
 
-	public string Description => $"{StopLabel.Compose(Route.From)} \u2192 {StopLabel.Compose(Route.To)}";
+	public string Name => Place.Name;
+
+	public string? City => StopLabel.PlaceFor(Place.Name, Place.Place);
+
+	/// <summary>The stay on its chip; empty without one (the clock stands alone).</summary>
+	public string StayText => Minutes > 1 ? StopoverText.Length(Minutes) : string.Empty;
+
+	public string StayDescription
+	{
+		get
+		{
+			PlanStrings strings = LocalizationService.Current.CurrentStrings.Plan;
+
+			return $"{strings.Stay} {Name}: {(Minutes > 1 ? StayText : strings.StayNone)}";
+		}
+	}
 }
 
 public sealed partial class PlanViewModel : DisposableViewModel
@@ -122,7 +139,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 		Subscribe(() => _store.Changed += OnStoreChanged, () => _store.Changed -= OnStoreChanged);
 
-		// Simple mode hides "add a stop-over" (a stop-over already set stays, so it can be cleared).
+		// Simple mode hides "add a stopover" (stopovers already set stay, so they can be removed).
 		Subscribe(() => SimpleMode.Changed += OnSimpleModeChanged,
 			() => SimpleMode.Changed -= OnSimpleModeChanged);
 
@@ -148,10 +165,34 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 		SwapCommand = new Command(() => Safe(Swap));
 
-		PickViaCommand =
-			new AsyncCommand(() => SafeAsync(() => OpenViaSearch is { } open ? open() : Task.CompletedTask));
+		AddViaCommand = new AsyncCommand(() => SafeAsync(() => PickViaAsync(null)));
 
-		ClearViaCommand = new Command(() => Via = null);
+		EditViaCommand = new AsyncCommand<StopoverRow>(row => SafeAsync(() => PickViaAsync(row)));
+
+		StayCommand = new AsyncCommand<StopoverRow>(row => SafeAsync(() => ChooseStayAsync(row)));
+
+		MoveViaUpCommand =
+			new Command<StopoverRow>(
+				row => Safe(
+					() =>
+					{
+						if (Stopovers.IndexOf(row) is > 0 and int at)
+						{
+							Stopovers.Move(at, at - 1);
+							OnStopoversChanged();
+						}
+					}));
+
+		RemoveViaCommand =
+			new Command<StopoverRow>(
+				row => Safe(
+					() =>
+					{
+						if (Stopovers.Remove(row))
+						{
+							OnStopoversChanged();
+						}
+					}));
 
 		DepartCommand = new Command(() => IsArrival = false);
 
@@ -194,28 +235,24 @@ public sealed partial class PlanViewModel : DisposableViewModel
 				() => !IsLocating);
 
 		Bookmark = new RouteBookmark(_store,
-			() => From is { } start && To is { } end && !SamePlace(start, end) ? (start, end) : null,
+			() => CanSearch ? new RoutePair(From!, To!, StopoversNow()) : null,
 			TellAsync);
 
 		UseLineCommand =
-			new AsyncCommand<RouteLine>(
-				line => SafeAsync(
-					() => line?.Saved is { } saved
-						? UseSavedRouteAsync(saved)
-						: UseRouteAsync(line?.Recent)));
+			new AsyncCommand<RouteLine>(line => SafeAsync(() => UseRouteAsync(line.Route)));
 
 		ForgetLineCommand =
 			new Command<RouteLine>(
 				line => Safe(
 					() =>
 					{
-						if (line?.Saved is { } saved)
+						if (line.Saved is { } saved)
 						{
 							_store.RemoveSavedRoute(saved);
 						}
-						else if (line?.Recent is { } recent)
+						else
 						{
-							_store.RemoveRecentRoute(recent.Route);
+							_store.RemoveRecentRoute(line.Route);
 						}
 					}));
 
@@ -235,8 +272,11 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 	public Func<string, Task>? ShowError { get; set; }
 
-	/// <summary>Opens the place search for the stop-over.</summary>
+	/// <summary>Opens the place search for a stopover; the answer comes back through <see cref="ViaPicked"/>.</summary>
 	public Func<Task>? OpenViaSearch { get; set; }
+
+	/// <summary>Asks for one of several answers (title, options); null when nothing was chosen.</summary>
+	public Func<string, string[], Task<string?>>? Choose { get; set; }
 
 	/// <summary>Opens the place search for the home place; the answer comes back through <see cref="SetHome"/>.</summary>
 	public Func<Task>? OpenHomeSearch { get; set; }
@@ -256,9 +296,15 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 	public Command SwapCommand { get; }
 
-	public AsyncCommand PickViaCommand { get; }
+	public AsyncCommand AddViaCommand { get; }
 
-	public Command ClearViaCommand { get; }
+	public AsyncCommand<StopoverRow> EditViaCommand { get; }
+
+	public AsyncCommand<StopoverRow> StayCommand { get; }
+
+	public Command<StopoverRow> MoveViaUpCommand { get; }
+
+	public Command<StopoverRow> RemoveViaCommand { get; }
 
 	public Command DepartCommand { get; }
 
@@ -318,24 +364,85 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		}
 	}
 
-	/// <summary>Stop the journey has to pass through (optional).</summary>
-	public Location? Via
-	{
-		get;
-		set => SetProperty(ref field, value,
-			[nameof(HasVia), nameof(ShowAddVia), nameof(ViaName), nameof(ViaPlace)]);
-	}
+	/// <summary>The places to stop at on the way, in travel order.</summary>
+	public ObservableCollection<StopoverRow> Stopovers { get; } = [];
 
-	public bool HasVia => Via is not null;
+	/// <summary>The "add a stopover" row: room for one more, and not in simple mode.</summary>
+	public bool ShowAddVia => Stopovers.Count < Stopover.Most && SimpleMode.Current.Off;
 
-	/// <summary>The "add a stop-over" row: no stop-over yet, and not in simple mode.</summary>
-	public bool ShowAddVia => Via is null && SimpleMode.Current.Off;
+	/// <summary>From two stopovers on, no provider plans the journey in one piece: the planner says how it is found.</summary>
+	public bool ShowViaHint => Stopovers.Count > 1;
 
 	private void OnSimpleModeChanged(object? sender, EventArgs e) => OnPropertyChanged(nameof(ShowAddVia));
 
-	public string ViaName => Via?.Name ?? string.Empty;
+	/// <summary>The stays offered, in minutes; the first one means none.</summary>
+	private static readonly int[] Stays = [1, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240];
 
-	public string? ViaPlace => Via is null ? null : StopLabel.PlaceFor(Via.Name, Via.Place);
+	/// <summary>The stopover the open place search is for; null for a new one.</summary>
+	private StopoverRow? _pickingVia;
+
+	private Task PickViaAsync(StopoverRow? row)
+	{
+		_pickingVia = row;
+
+		return OpenViaSearch is { } open ? open() : Task.CompletedTask;
+	}
+
+	/// <summary>The answer of the place search for a stopover.</summary>
+	public void ViaPicked(Location place)
+	{
+		if (_pickingVia is { } row)
+		{
+			row.Place = place;
+		}
+		else if (Stopovers.Count < Stopover.Most)
+		{
+			Stopovers.Add(new StopoverRow(this, place, 1));
+		}
+
+		OnStopoversChanged();
+	}
+
+	private async Task ChooseStayAsync(StopoverRow row)
+	{
+		if (Choose is not { } choose) return;
+
+		PlanStrings strings = _localization.CurrentStrings.Plan;
+
+		string[] options = [.. Stays.Select(minutes => minutes > 1 ? StopoverText.Length(minutes) : strings.StayNone)];
+
+		if (Array.IndexOf(options, await choose($"{strings.Stay} · {row.Name}", options)) is >= 0 and int chosen)
+		{
+			row.Minutes = Stays[chosen];
+			OnStopoversChanged();
+		}
+	}
+
+	private Stopover[] StopoversNow() => [.. Stopovers.Select(row => new Stopover(row.Place, row.Minutes))];
+
+	private void SetStopovers(IEnumerable<Stopover> stops)
+	{
+		Stopovers.Clear();
+
+		foreach (Stopover stop in stops.Take(Stopover.Most))
+		{
+			Stopovers.Add(new StopoverRow(this, stop.Place, stop.Minutes));
+		}
+
+		OnStopoversChanged();
+	}
+
+	private void OnStopoversChanged()
+	{
+		for (int i = 0; i < Stopovers.Count; i++)
+		{
+			Stopovers[i].CanMoveUp = i > 0;
+		}
+
+		Notify(nameof(ShowAddVia), nameof(ShowViaHint));
+
+		OnRouteChanged();
+	}
 
 	/// <summary>The header's departures button: the provider has a monitor and no tab bar offers it already.</summary>
 	public bool HasDepartures => !TabRoots.Enabled && _providers.Supports(ProviderCapabilities.Departures);
@@ -498,7 +605,9 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 	public bool IsPlacesEmpty => !HasFavourites && !HasRecents && !HasRecentRoutes && !HasSavedRoutes;
 
-	public bool CanSearch => From is not null && To is not null && !SamePlace(From, To);
+	/// <summary>Two places; the same one twice only with a stopover elsewhere (there and back).</summary>
+	public bool CanSearch =>
+		From is { } from && To is { } to && (!SamePlace(from, to) || Stopovers.Any(row => !SamePlace(row.Place, from)));
 
 	/// <summary>
 	/// The watched-lines banner of B4: "N of your lines are affected by disruptions", dismissible for this
@@ -552,7 +661,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 					_providerId = _providers.SelectedId;
 					From = null;
 					To = null;
-					Via = null;
+					SetStopovers([]);
 					Notify(nameof(IsTrackingAvailable), nameof(HasDepartures), nameof(HasDisruptions));
 				}
 
@@ -610,9 +719,14 @@ public sealed partial class PlanViewModel : DisposableViewModel
 					To = to;
 				}
 
+				// A request that names its destination is a journey of its own: stopovers of an earlier one do not belong to it.
 				if (plan.Via is { } via)
 				{
-					Via = via;
+					SetStopovers([new Stopover(via)]);
+				}
+				else if (plan.To is not null)
+				{
+					SetStopovers([]);
 				}
 
 				if (plan.Mode is { } mode)
@@ -740,7 +854,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 		_store.AddRecent(query.To);
 		_store.AddRecent(query.From);
-		_store.AddRecentRoute(query.From, query.To);
+		_store.AddRecentRoute(new RoutePair(query.From, query.To, query.Stopovers));
 
 		await OpenResults(query);
 	}
@@ -758,7 +872,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		{
 			From = From,
 			To = To,
-			Via = Via,
+			Stopovers = StopoversNow(),
 			DateTime = IsNow ? Format.Now() : Format.ToOffset(target),
 			SearchMode = IsArrival ? JourneySearchMode.Arrival : JourneySearchMode.Departure,
 			MaxResults = _settings.MaxResults,
@@ -769,7 +883,16 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		return true;
 	}
 
-	private void Swap() => (From, To) = (To, From);
+	/// <summary>The way back: the stopovers turn round too.</summary>
+	private void Swap()
+	{
+		(From, To) = (To, From);
+
+		if (Stopovers.Count > 1)
+		{
+			SetStopovers(Enumerable.Reverse(StopoversNow()));
+		}
+	}
 
 	private void ToggleFavourite(Location? place)
 	{
@@ -813,14 +936,12 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 		foreach (SavedRoute saved in _store.SavedRoutes)
 		{
-			RouteLines.Add(new RouteLine(saved.From, saved.To, saved, null) { Owner = this });
+			RouteLines.Add(new RouteLine(new(saved.From, saved.To, saved.Stopovers), saved) { Owner = this });
 		}
 
 		foreach (RoutePair route in shown)
 		{
-			var row = new RouteRow(route);
-
-			RouteLines.Add(new RouteLine(route.From, route.To, null, row) { Owner = this });
+			RouteLines.Add(new RouteLine(route, null) { Owner = this });
 		}
 
 		CanExpandRoutes = all.Count > CollapsedRoutes;
@@ -834,13 +955,11 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		Notify(nameof(HasRecentRoutes), nameof(HasRouteLines), nameof(RoutesToggleText));
 	}
 
-	private async Task UseRouteAsync(RouteRow? row)
+	private async Task UseRouteAsync(RoutePair route)
 	{
-		if (row is null) return;
-
-		From = row.Route.From;
-		To = row.Route.To;
-		Via = null;
+		From = route.From;
+		To = route.To;
+		SetStopovers(route.Stopovers);
 
 		if (CanSearch)
 		{

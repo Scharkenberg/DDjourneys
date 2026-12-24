@@ -2,7 +2,7 @@
 
 namespace DDjourneys.Core.Models;
 
-public sealed class JourneyTransfer
+public sealed record JourneyTransfer
 {
 	public required Station Location { get; init; }
 

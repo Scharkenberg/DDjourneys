@@ -52,6 +52,10 @@ public sealed class Location
 	/// <summary>Provider-qualified stop key ("vvo:33000028"); null for free-form places.</summary>
 	public string? StopKey => ProviderKey.Compose(ProviderId, Id);
 
+	/// <summary>The same place as an end of a leg.</summary>
+	public Station ToStation() =>
+		new() { Id = Id ?? string.Empty, ProviderId = ProviderId, Name = Name, Place = Place, Latitude = Latitude, Longitude = Longitude };
+
 	public override string ToString()
 	{
 		return string.IsNullOrWhiteSpace(Place) ? Name : $"{Name}, {Place}";

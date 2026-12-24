@@ -51,6 +51,7 @@ public sealed class PlanStrings
 	public required string ToPlaceholder { get; init; }
 	public required string ChooseStart { get; init; }
 	public required string ChooseDestination { get; init; }
+	public required string ChooseStopover { get; init; }
 	public required string ToggleFavouriteFrom { get; init; }
 	public required string ToggleFavouriteTo { get; init; }
 	public required string SwapDescription { get; init; }
@@ -70,6 +71,10 @@ public sealed class PlanStrings
 	public required string Via { get; init; }
 	public required string AddVia { get; init; }
 	public required string ClearVia { get; init; }
+	public required string MoveViaUp { get; init; }
+	public required string ViaHint { get; init; }
+	public required string Stay { get; init; }
+	public required string StayNone { get; init; }
 	public required string UseLocationFrom { get; init; }
 	public required string UseLocationTo { get; init; }
 	public required string SetHome { get; init; }
@@ -161,6 +166,8 @@ public sealed class ResultsStrings
 	public required string Title { get; init; }
 	public required string Loading { get; init; }
 	public required string NoConnections { get; init; }
+	public required string NoConnectionBetween { get; init; }
+	public required string Combined { get; init; }
 	public required string JourneysCouldNotBeDisplayed { get; init; }
 	public required string SearchServiceUnavailable { get; init; }
 	public required string PlacesNotUsable { get; init; }
@@ -203,6 +210,8 @@ public sealed class JourneyStrings
 	public required string HandOff { get; init; }
 	public required string HandOffFailed { get; init; }
 	public required string Direct { get; init; }
+	public required string Combined { get; init; }
+	public required string Stopover { get; init; }
 	public required string OneTransfer { get; init; }
 	public required string SimpleArrive { get; init; }
 	public required string SimpleTowards { get; init; }
@@ -505,11 +514,6 @@ public sealed class RoutingStrings
 	public required string EntranceSmallStep { get; init; }
 	public required string EntranceNoStep { get; init; }
 	public required string SectionExtraCharge { get; init; }
-	public required string SectionVia { get; init; }
-	public required string ViaMinutes { get; init; }
-	public required string ViaMinutesHint { get; init; }
-	public required string ViaAny { get; init; }
-	public required string ViaMinutesValue { get; init; }
 	public required string ExtraChargeAny { get; init; }
 	public required string ExtraChargeNone { get; init; }
 	public required string ExtraChargeLocal { get; init; }
@@ -696,6 +700,7 @@ public sealed class ExtrasStrings
 	public required string FaresTitle { get; init; }
 	public required string FareSingle { get; init; }
 	public required string FareDay { get; init; }
+	public required string FaresPerSection { get; init; }
 	public required string FareZones { get; init; }
 	public required string FareNotAll { get; init; }
 	public required string FareBuy { get; init; }

@@ -41,11 +41,14 @@ public sealed record Journey
 	public object? ProviderData { get; init; }
 
 	/// <summary>
-	/// The journeys this one was joined from (a journey through a stop-over that no provider could plan in one
-	/// piece: start to stop-over, stop-over to destination). Each part is a journey of the provider with its own
-	/// route, so following the joined journey follows the parts. Null for every journey that is one piece.
+	/// The journeys this one was joined from (stopovers that no provider could plan in one piece: one part from each
+	/// place to the next). Each part is a journey of the provider with its own route, so following the joined journey
+	/// follows the parts. Null for every journey that is one piece.
 	/// </summary>
 	public IReadOnlyList<Journey>? Parts { get; init; }
+
+	/// <summary>What lies between the parts: entry <c>i</c> is the stopover between part <c>i</c> and the next one.</summary>
+	public IReadOnlyList<JourneyStay> Stays { get; init; } = [];
 
 	public IReadOnlyList<string> Notices { get; init; } = [];
 
@@ -97,8 +100,42 @@ public sealed record Journey
 	/// <summary>The scheduled public-transport legs; everything else is part of a transfer.</summary>
 	public IEnumerable<JourneyLeg> Rides => Legs.Where(leg => leg.IsRide);
 
-	/// <summary>Changes between rides: rides minus one, however many walks lie between them.</summary>
-	public int TransferCount => Math.Max(0, Rides.Count() - 1);
+	/// <summary>Changes between rides, however many walks lie between them; getting on again after a stopover is none.</summary>
+	public int TransferCount
+	{
+		get
+		{
+			int changes = 0;
+			bool riding = false;
+
+			for (int i = 0; i < Legs.Count; i++)
+			{
+				if (Legs[i].IsRide)
+				{
+					changes += riding ? 1 : 0;
+					riding = true;
+				}
+
+				if (StayAfter(i) is not null)
+				{
+					riding = false;
+				}
+			}
+
+			return changes;
+		}
+	}
+
+	/// <summary>The stopover the journey makes after this leg; null when it simply goes on.</summary>
+	public JourneyStay? StayAfter(int leg)
+	{
+		foreach (JourneyStay stay in Stays)
+		{
+			if (stay.AfterLeg == leg) return stay;
+		}
+
+		return null;
+	}
 
 	public bool HasDelay =>
 		Legs.Any(

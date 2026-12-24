@@ -8,6 +8,7 @@ using DDjourneys.Core.Tracking;
 using DDjourneys.Core.Services;
 using DDjourneys.Localization;
 using DDjourneys.Support;
+using Location = DDjourneys.Core.Models.Location;
 
 namespace DDjourneys.Pages;
 
@@ -46,6 +47,9 @@ public sealed partial class ResultsViewModel :
 	private StatusKind _statusKind;
 	private string? _statusDetail;
 
+	/// <summary>The two places without a connection, when a journey with stopovers found none.</summary>
+	private (Location From, Location To)? _gap;
+
 	public ResultsViewModel(JourneyService journeys, AppSettings settings, PlaceStore places,
 		IJourneyTracker tracker, ProviderRegistry providers)
 	{
@@ -55,7 +59,7 @@ public sealed partial class ResultsViewModel :
 		_tracker = tracker;
 		_providers = providers;
 
-		Bookmark = new RouteBookmark(places, () => _query is { } asked ? (asked.From, asked.To) : null,
+		Bookmark = new RouteBookmark(places, () => _query is { } asked ? new RoutePair(asked.From, asked.To, asked.Stopovers) : null,
 			message => ShowError?.Invoke(message) ?? Task.CompletedTask, hideWhenUnavailable: true);
 
 		ListenToLocalization(_localization, RefreshLanguage);
@@ -125,6 +129,9 @@ public sealed partial class ResultsViewModel :
 
 	public string WhenText { get; private set => SetProperty(ref field, value); } = string.Empty;
 
+	/// <summary>The stopovers, and that the journeys are put together from several searches.</summary>
+	public string? ViaText { get; private set => SetProperty(ref field, value); }
+
 	public string StatusText { get; private set => SetProperty(ref field, value); } = string.Empty;
 
 	public bool IsRefreshing { get; set => SetProperty(ref field, value); }
@@ -186,6 +193,8 @@ public sealed partial class ResultsViewModel :
 			ToPlace = StopLabel.PlaceFor(journeyQuery.To.Name, journeyQuery.To.Place);
 
 			WhenText = DescribeWhen(journeyQuery);
+
+			ViaText = StopoverText.Header(journeyQuery);
 
 			_ = LoadAsync(pulled: false);
 		}
@@ -328,6 +337,7 @@ public sealed partial class ResultsViewModel :
 			if (Items.Count == 0)
 			{
 				HasError = skipped > 0;
+				_gap = result.Gap;
 
 				SetStatus(skipped > 0 ? StatusKind.JourneysCouldNotBeDisplayed : StatusKind.NoConnections);
 			}
@@ -669,6 +679,7 @@ public sealed partial class ResultsViewModel :
 		if (_query is not null)
 		{
 			WhenText = DescribeWhen(_query);
+			ViaText = StopoverText.Header(_query);
 		}
 
 		foreach (JourneyCardModel item in Items)
@@ -698,7 +709,11 @@ public sealed partial class ResultsViewModel :
 		string text =
 			kind switch
 			{
-				StatusKind.NoConnections => _localization.CurrentStrings.Results.NoConnections,
+				StatusKind.NoConnections =>
+					_gap is { } gap
+						? string.Format(CultureInfo.CurrentCulture, _localization.CurrentStrings.Results.NoConnectionBetween,
+							StopoverText.NameOf(gap.From), StopoverText.NameOf(gap.To))
+						: _localization.CurrentStrings.Results.NoConnections,
 				StatusKind.JourneysCouldNotBeDisplayed =>
 					_localization.CurrentStrings.Results.JourneysCouldNotBeDisplayed,
 				StatusKind.SearchServiceUnavailable =>

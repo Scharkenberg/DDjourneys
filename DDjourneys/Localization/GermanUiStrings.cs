@@ -31,6 +31,7 @@ public sealed class GermanUiStrings : IUiStrings
 		ToPlaceholder = "Nach",
 		ChooseStart = "Start w\u00e4hlen",
 		ChooseDestination = "Ziel w\u00e4hlen",
+		ChooseStopover = "Zwischenstopp wählen",
 		ToggleFavouriteFrom = "Start als Favorit umschalten",
 		ToggleFavouriteTo = "Ziel als Favorit umschalten",
 		SwapDescription = "Start und Ziel tauschen",
@@ -57,9 +58,13 @@ public sealed class GermanUiStrings : IUiStrings
 		LocationPermissionDenied = "Keine Standortberechtigung",
 		LocationUnavailable = "Standort nicht verfügbar",
 		NoStopNearby = "Keine Haltestelle in der Nähe",
-		Via = "Über",
-		AddVia = "Zwischenhalt hinzufügen",
-		ClearVia = "Zwischenhalt entfernen",
+		Via = "über {0}",
+		AddVia = "Zwischenstopp hinzufügen",
+		ClearVia = "Zwischenstopp entfernen",
+		MoveViaUp = "Nach oben",
+		ViaHint = "Jeder Abschnitt wird einzeln gesucht und dann verbunden.",
+		Stay = "Aufenthalt",
+		StayNone = "Keiner",
 		PlacesYouSearchForWillAppearHere = "Deine Suchen erscheinen hier"
 	};
 
@@ -171,6 +176,7 @@ public sealed class GermanUiStrings : IUiStrings
 		FaresTitle = "Tickets und Preise",
 		FareSingle = "Einzelfahrt",
 		FareDay = "Tageskarte",
+		FaresPerSection = "Je Abschnitt",
 		FareZones = "Tarifzonen",
 		FareNotAll = "Nur Preise des Anbieters. BahnCard 25: geschätzt.",
 		FareBuy = "Ticket kaufen (Website)",
@@ -340,6 +346,8 @@ public sealed class GermanUiStrings : IUiStrings
 		Title = "Verbindungen",
 		Loading = "Verbindungen werden geladen...",
 		NoConnections = "Für diese Zeit wurden keine Verbindungen gefunden.",
+		NoConnectionBetween = "Keine Verbindung {0} \u2192 {1} für diese Zeit.",
+		Combined = "{0} Suchen kombiniert",
 		JourneysCouldNotBeDisplayed = "Verbindungen nicht darstellbar",
 		SearchServiceUnavailable = "Fahrplandienst nicht erreichbar",
 		PlacesNotUsable =
@@ -384,6 +392,8 @@ public sealed class GermanUiStrings : IUiStrings
 		HandOff = "Diese Verbindung \u00FCbernehmen",
 		HandOffFailed = "Übergabe fehlgeschlagen",
 		Direct = "Direkt",
+		Combined = "Kombiniert",
+		Stopover = "Zwischenstopp",
 		OneTransfer = "1 Umstieg",
 		SimpleArrive = "Ankunft {0}",
 		SimpleTowards = "Richtung {0}",
@@ -675,12 +685,7 @@ public sealed class GermanUiStrings : IUiStrings
 		BikeFeeder = "Mit dem Rad zur Haltestelle",
 		BikeFeederPrivacy = "Geplant von brouter.de (erhält Start und Haltestelle)",
 		BikeFeederRadius = "Suchradius",
-		BikeFeederRadiusText = "Haltestellen bis {0} km entfernt",
-		SectionVia = "Zwischenhalt",
-		ViaMinutes = "Aufenthalt am Zwischenhalt",
-		ViaMinutesHint = "Aufenthalt am Zwischenhalt. Beliebig: 1 Min.",
-		ViaAny = "Beliebig",
-		ViaMinutesValue = "{0} Min."
+		BikeFeederRadiusText = "Haltestellen bis {0} km entfernt"
 	};
 
 	public ProviderStrings Provider { get; } = new()

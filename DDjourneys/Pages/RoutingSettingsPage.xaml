@@ -37,28 +37,6 @@
 					BindableLayout.ItemTemplate="{StaticResource ChoiceRow}" />
 			</Border>
 
-			<Label StyleClass="Section" Text="{localization:Tr Routing.SectionVia}" />
-
-			<!--  Stay at the stop over: chips, not a radio list, because nine options must wrap  -->
-			<Border Padding="12" StyleClass="Card">
-				<VerticalStackLayout Spacing="{DynamicResource SpaceS}">
-					<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Routing.ViaMinutes}" />
-					<Label StyleClass="Caption" Text="{localization:Tr Routing.ViaMinutesHint}" />
-					<FlexLayout AlignContent="Start" AlignItems="Start" BindableLayout.ItemsSource="{Binding ViaStay.Options}" Wrap="Wrap">
-						<BindableLayout.ItemTemplate>
-							<DataTemplate x:DataType="support:ChoiceOption">
-								<controls:ChipButton
-									Margin="0,0,8,8"
-									IsOn="{Binding IsSelected}"
-									SemanticProperties.Description="{Binding Title}"
-									Text="{Binding Title}"
-									Command="{Binding SelectCommand}" />
-							</DataTemplate>
-						</BindableLayout.ItemTemplate>
-					</FlexLayout>
-				</VerticalStackLayout>
-			</Border>
-
 			<Label StyleClass="Section" Text="{localization:Tr Routing.SectionWalking}" />
 
 			<controls:RowCard>

@@ -398,8 +398,8 @@ internal static partial class TriasMapper
 
 	public static IReadOnlyList<Journey> MapJourneys(XDocument document, Location from, Location to)
 	{
-		Station origin = ToStation(from);
-		Station destination = ToStation(to);
+		Station origin = from.ToStation();
+		Station destination = to.ToStation();
 		IReadOnlyDictionary<string, string> situations = SituationTexts(document);
 
 		return
@@ -440,17 +440,6 @@ internal static partial class TriasMapper
 		[.. references.Select(reference => reference.ChildText("SituationNumber"))
 			.Where(number => number is not null && situations.ContainsKey(number))
 			.Select(number => situations[number!]).Distinct()];
-
-	private static Station ToStation(Location place) =>
-		new()
-		{
-			Id = place.Id ?? string.Empty,
-			ProviderId = place.ProviderId,
-			Name = place.Name,
-			Place = place.Place,
-			Latitude = place.Latitude,
-			Longitude = place.Longitude
-		};
 
 	private static Journey? MapJourney(XElement result, Station origin, Station destination,
 		IReadOnlyDictionary<string, string> situations)

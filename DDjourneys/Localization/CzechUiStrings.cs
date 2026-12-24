@@ -31,6 +31,7 @@ public sealed class CzechUiStrings : IUiStrings
 		ToPlaceholder = "Kam",
 		ChooseStart = "Vybrat start",
 		ChooseDestination = "Vybrat cíl",
+		ChooseStopover = "Vybrat mezizastávku",
 		ToggleFavouriteFrom = "Přidat či odebrat start z oblíbených",
 		ToggleFavouriteTo = "Přidat či odebrat cíl z oblíbených",
 		SwapDescription = "Prohodit start a cíl",
@@ -57,9 +58,13 @@ public sealed class CzechUiStrings : IUiStrings
 		LocationPermissionDenied = "Chybí oprávnění k poloze",
 		LocationUnavailable = "Poloha nedostupná",
 		NoStopNearby = "Žádná zastávka poblíž",
-		Via = "Přes",
-		AddVia = "Přidat prostřední zastávku",
-		ClearVia = "Odebrat prostřední zastávku",
+		Via = "přes {0}",
+		AddVia = "Přidat mezizastávku",
+		ClearVia = "Odebrat mezizastávku",
+		MoveViaUp = "Posunout nahoru",
+		ViaHint = "Každý úsek se hledá zvlášť a pak se spojí.",
+		Stay = "Pobyt",
+		StayNone = "Žádný",
 		PlacesYouSearchForWillAppearHere = "Tvá hledání se objeví zde"
 	};
 
@@ -171,6 +176,7 @@ public sealed class CzechUiStrings : IUiStrings
 		FaresTitle = "Jízdenky a ceny",
 		FareSingle = "Jednotlivá jízdenka",
 		FareDay = "Jednodenní jízdenka",
+		FaresPerSection = "Po úsecích",
 		FareZones = "Zóny",
 		FareNotAll = "Jen ceny dopravce. BahnCard 25: odhad.",
 		FareBuy = "Koupit jízdenku (web)",
@@ -340,6 +346,8 @@ public sealed class CzechUiStrings : IUiStrings
 		Title = "Spojení",
 		Loading = "Načítání spojení...",
 		NoConnections = "Pro tento čas nebyla nalezena žádná spojení.",
+		NoConnectionBetween = "Pro tento čas není spojení {0} \u2192 {1}.",
+		Combined = "Spojená hledání: {0}",
 		JourneysCouldNotBeDisplayed = "Spojení nelze zobrazit",
 		SearchServiceUnavailable = "Služba jízdních řádů nedostupná",
 		PlacesNotUsable = "Tato místa s tímto poskytovatelem nefungují. Vyber je znovu.",
@@ -383,6 +391,8 @@ public sealed class CzechUiStrings : IUiStrings
 		HandOff = "Použít toto spojení",
 		HandOffFailed = "Předání se nepodařilo",
 		Direct = "Bez přestupu",
+		Combined = "Spojeno",
+		Stopover = "Mezizastávka",
 		OneTransfer = "1 přestup",
 		SimpleArrive = "Příjezd {0}",
 		SimpleTowards = "směr {0}",
@@ -674,12 +684,7 @@ public sealed class CzechUiStrings : IUiStrings
 		BikeFeeder = "Na kole k zastávce",
 		BikeFeederPrivacy = "Plánuje brouter.de (dostane start a zastávku)",
 		BikeFeederRadius = "Poloměr hledání",
-		BikeFeederRadiusText = "Zastávky až {0} km daleko",
-		SectionVia = "Prostřední zastávka",
-		ViaMinutes = "Pobyt na prostřední zastávce",
-		ViaMinutesHint = "Pobyt na zastávce. Libovolně: 1 min",
-		ViaAny = "Libovolná",
-		ViaMinutesValue = "{0} min"
+		BikeFeederRadiusText = "Zastávky až {0} km daleko"
 	};
 
 	public ProviderStrings Provider { get; } = new()

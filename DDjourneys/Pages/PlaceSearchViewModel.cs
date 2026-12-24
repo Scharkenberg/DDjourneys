@@ -72,11 +72,11 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 	private string CacheKey(string text) => $"{_providerId}\0{(int)Kinds}\0{text}";
 
 	/// <summary>
-	/// What this search may return: stops only when the place is for the departure monitor or a stop
-	/// over; otherwise what the settings allow.
+	/// What this search may return: stops only when the place is for the departure monitor; otherwise what the
+	/// settings allow (a stopover is the end of one section and the start of the next, so it is as free as they are).
 	/// </summary>
 	private PlaceKinds Kinds =>
-		_target is Routes.TargetDepartures or Routes.TargetVia
+		_target is Routes.TargetDepartures
 			? PlaceKinds.Stops
 			: _target is Routes.TargetHome
 				? PlaceKinds.Stops | PlaceKinds.Addresses | PlaceKinds.Pois
@@ -195,6 +195,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 		{
 			null or "" when _targetIsFrom => _localization.CurrentStrings.Plan.ChooseStart,
 			null or "" => _localization.CurrentStrings.Plan.ChooseDestination,
+			Routes.TargetVia => _localization.CurrentStrings.Plan.ChooseStopover,
 			_ => _localization.CurrentStrings.PlaceSearch.Title
 		};
 

@@ -26,6 +26,9 @@ public sealed partial class StopRow : TimelineRow
 {
 	public required string Time { get; init; }
 
+	/// <summary>The moment <see cref="Time"/> shows.</summary>
+	public DateTimeOffset? At { get; init; }
+
 	public string? ScheduledTime { get; init; }
 
 	public string? DelayText { get; init; }
@@ -404,6 +407,96 @@ public static class TimelineRowFactory
 	{
 		options ??= new TimelineOptions();
 
+		List<TimelineRow> rows = [];
+		bool stopover = false;
+
+		foreach ((Journey stretch, JourneyStay? after) in ViaRouting.Stretches(journey))
+		{
+			List<TimelineRow> next = BuildStretch(stretch, options);
+
+			if (stopover)
+			{
+				JoinAtStopover(rows, next);
+			}
+
+			rows.AddRange(next);
+			stopover = after is not null;
+		}
+
+		for (int i = 0; i < rows.Count; i++)
+		{
+			rows[i].Index = i;
+		}
+
+		return rows;
+	}
+
+	/// <summary>
+	/// The end of one stretch and the start of the next as one row: the stopover, how long it lasts and where it goes on.
+	/// It is no change, so nothing is "left to change" and nothing is said about missing it unless it no longer fits.
+	/// </summary>
+	private static void JoinAtStopover(List<TimelineRow> rows, List<TimelineRow> next)
+	{
+		int last = rows.FindLastIndex(row => row is StopRow);
+		int first = next.FindIndex(row => row is StopRow);
+
+		if (last < 0 || first < 0) return;
+
+		var came = (StopRow)rows[last];
+		var goes = (StopRow)next[first];
+
+		JourneyStrings strings = LocalizationService.Current.CurrentStrings.Journey;
+
+		TimeSpan? stay = goes.At - came.At;
+		string? length = stay >= TimeSpan.Zero ? Format.Duration(stay.Value) : null;
+
+		string? platforms =
+			came.PlatformText is null || goes.PlatformText is null || came.PlatformText == goes.PlatformText
+				? came.PlatformText ?? goes.PlatformText
+				: $"{came.PlatformText} \u2192 {goes.PlatformText}";
+
+		string? block =
+			came.IsNotServed || goes.IsNotServed
+				? string.Format(System.Globalization.CultureInfo.CurrentCulture, strings.BlockNotServed, came.IsNotServed ? came.Name : goes.Name)
+				: stay < TimeSpan.Zero ? strings.ConnectionUnreachable : null;
+
+		rows[last] =
+			new InterchangeRow
+			{
+				ArrivalTime = came.Time,
+				ArrivalDelay = came.DelayText,
+				ArrivalIsEarly = came.IsEarly,
+				ArrivalOccupancy = came.Occupancy,
+				DepartureTime = goes.Time,
+				DepartureDelay = goes.DelayText,
+				DepartureIsEarly = goes.IsEarly,
+				DepartureOccupancy = goes.Occupancy,
+				Name = came.Name,
+				Place = came.Place,
+				ConnectionText = JoinText(strings.Stopover, length, came.Name == goes.Name ? null : $"{strings.ContinueFrom} {goes.Name}", platforms),
+				BlockText = block,
+				NodeColor = goes.NodeColor,
+				RailTop = came.RailTop,
+				RailBottom = goes.RailBottom,
+				Description = $"{strings.Stopover} {came.Name}, {came.Time}\u2013{goes.Time}" + (length is null ? string.Empty : $", {length}")
+			};
+
+		next.RemoveAt(first);
+
+		// A walk inside the stop is part of the stay.
+		for (int i = first - 1; i >= 0; i--)
+		{
+			if (next[i] is WalkRow { CaptionName.Length: 0 }) next.RemoveAt(i);
+		}
+
+		for (int i = rows.Count - 1; i > last; i--)
+		{
+			if (rows[i] is WalkRow { CaptionName.Length: 0 }) rows.RemoveAt(i);
+		}
+	}
+
+	private static List<TimelineRow> BuildStretch(Journey journey, TimelineOptions options)
+	{
 		IReadOnlyList<TimelineItem> items = TimelineBuilder.Build(journey);
 
 		List<TimelineRow> rows = [];
@@ -519,11 +612,6 @@ public static class TimelineRowFactory
 			rows.Add(
 				EndpointStop(egressWalk.At.Name, PlaceOf(egressWalk.At), journey.Arrival, WalkColor(),
 					Colors.Transparent));
-		}
-
-		for (int i = 0; i < rows.Count; i++)
-		{
-			rows[i].Index = i;
 		}
 
 		return rows;
@@ -673,6 +761,7 @@ public static class TimelineRowFactory
 		return new StopRow
 		{
 			Time = Format.TimeOrDash(time),
+			At = time,
 			ScheduledTime = delay is null ? null : Format.TimeOrDash(departing ? leg.ScheduledDeparture : leg.ScheduledArrival),
 			DelayText = delay,
 			IsEarly = IsEarly(delayBy),
@@ -896,6 +985,7 @@ public static class TimelineRowFactory
 			Place = place,
 			PlatformText = platform,
 			Time = Format.TimeOrDash(time),
+			At = time,
 			Name = name,
 			NodeColor = WalkColor(),
 			RailTop = top,

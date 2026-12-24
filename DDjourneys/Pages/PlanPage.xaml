@@ -55,7 +55,7 @@
 				<Grid
 					ColumnDefinitions="*,Auto"
 					ColumnSpacing="4"
-					RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+					RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
 
 					<Grid
 						Grid.Row="0"
@@ -110,8 +110,66 @@
 						HeightRequest="1"
 						Color="{DynamicResource Outline}" />
 
+					<!--  The stopovers, where they happen: between start and destination, in travel order  -->
+					<VerticalStackLayout Grid.Row="2" BindableLayout.ItemsSource="{Binding Stopovers}">
+						<BindableLayout.ItemTemplate>
+							<DataTemplate x:DataType="local:StopoverRow">
+								<Grid
+									support:Dense.MinHeight="{StaticResource HitRowTight}"
+									ColumnDefinitions="*,Auto,Auto,Auto"
+									RowDefinitions="*,Auto">
+
+									<VerticalStackLayout support:Motion.Feedback="True" VerticalOptions="Center">
+										<controls:StopNameView
+											Place="{Binding City}"
+											ReservePlace="True"
+											SingleLine="True"
+											Stop="{Binding Name}"
+											Tapped="ViaNameTapped" />
+										<VerticalStackLayout.GestureRecognizers>
+											<TapGestureRecognizer Command="{Binding Owner.EditViaCommand}" CommandParameter="{Binding .}" />
+										</VerticalStackLayout.GestureRecognizers>
+									</VerticalStackLayout>
+
+									<controls:ChipButton
+										Grid.Column="1"
+										Margin="4,0"
+										Command="{Binding Owner.StayCommand}"
+										CommandParameter="{Binding .}"
+										Glyph="Clock"
+										SemanticProperties.Description="{Binding StayDescription}"
+										Text="{Binding StayText}"
+										VerticalOptions="Center" />
+
+									<controls:IconButton
+										Grid.Column="2"
+										Command="{Binding Owner.MoveViaUpCommand}"
+										CommandParameter="{Binding .}"
+										Glyph="ChevronUp"
+										IsVisible="{Binding CanMoveUp}"
+										SemanticProperties.Description="{localization:Tr Plan.MoveViaUp}"
+										TargetSize="{StaticResource HitIconTight}" />
+
+									<controls:IconButton
+										Grid.Column="3"
+										Command="{Binding Owner.RemoveViaCommand}"
+										CommandParameter="{Binding .}"
+										Glyph="Close"
+										SemanticProperties.Description="{localization:Tr Plan.ClearVia}"
+										TargetSize="{StaticResource HitIconTight}" />
+
+									<BoxView
+										Grid.Row="1"
+										Grid.ColumnSpan="4"
+										HeightRequest="1"
+										Color="{DynamicResource Outline}" />
+								</Grid>
+							</DataTemplate>
+						</BindableLayout.ItemTemplate>
+					</VerticalStackLayout>
+
 					<Grid
-						Grid.Row="2"
+						Grid.Row="3"
 						support:Dense.MinHeight="{StaticResource HitRow}"
 						ColumnDefinitions="*,36,36,36">
 
@@ -158,15 +216,14 @@
 							TargetSize="{StaticResource HitIconTight}" />
 					</Grid>
 
-					<!--  A stop over is added where it happens: between start and destination  -->
 					<BoxView
-						Grid.Row="3"
+						Grid.Row="4"
 						HeightRequest="1"
 						IsVisible="{Binding ShowAddVia}"
 						Color="{DynamicResource Outline}" />
 
 					<HorizontalStackLayout
-						Grid.Row="4"
+						Grid.Row="5"
 						Grid.ColumnSpan="2"
 						Padding="0,2"
 						support:Dense.MinHeight="{StaticResource HitButton}"
@@ -186,12 +243,21 @@
 							TextColor="{DynamicResource Accent}"
 							VerticalOptions="Center" />
 						<HorizontalStackLayout.GestureRecognizers>
-							<TapGestureRecognizer Command="{Binding PickViaCommand}" />
+							<TapGestureRecognizer Command="{Binding AddViaCommand}" />
 						</HorizontalStackLayout.GestureRecognizers>
 					</HorizontalStackLayout>
 
+					<!--  How journeys with several stopovers are found: no provider plans them in one piece  -->
+					<Label
+						Grid.Row="6"
+						Grid.ColumnSpan="2"
+						Margin="0,0,0,8"
+						IsVisible="{Binding ShowViaHint}"
+						StyleClass="Caption"
+						Text="{localization:Tr Plan.ViaHint}" />
+
 					<controls:IconButton
-						Grid.RowSpan="3"
+						Grid.RowSpan="4"
 						Grid.Column="1"
 						Clicked="SwapClicked"
 						Command="{Binding SwapCommand}"
@@ -201,43 +267,6 @@
 						TargetSize="{StaticResource HitIconTight}"
 						VerticalOptions="Center" />
 
-				</Grid>
-			</Border>
-
-			<!--  Stop over  -->
-			<Border
-				Padding="0"
-				IsVisible="{Binding HasVia}"
-				StyleClass="Card">
-				<Grid
-					support:Dense.MinHeight="{StaticResource HitRowTight}"
-					support:Dense.Padding="12,4"
-					ColumnDefinitions="*,38">
-
-					<VerticalStackLayout
-						support:Motion.Feedback="True"
-						Spacing="0"
-						VerticalOptions="Center">
-						<Label StyleClass="Caption" Text="{localization:Tr Plan.Via}" />
-
-						<controls:StopNameView
-							x:Name="ViaStop"
-							ReservePlace="True"
-							Place="{Binding ViaPlace}"
-							SingleLine="True"
-							Stop="{Binding ViaName}" />
-
-						<VerticalStackLayout.GestureRecognizers>
-							<TapGestureRecognizer Command="{Binding PickViaCommand}" />
-						</VerticalStackLayout.GestureRecognizers>
-					</VerticalStackLayout>
-
-					<controls:IconButton
-						Grid.Column="1"
-						Command="{Binding ClearViaCommand}"
-						Glyph="Close"
-						SemanticProperties.Description="{localization:Tr Plan.ClearVia}"
-						TargetSize="{StaticResource HitIconTight}" />
 				</Grid>
 			</Border>
 

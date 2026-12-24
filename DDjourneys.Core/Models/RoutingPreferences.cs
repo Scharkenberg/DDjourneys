@@ -115,14 +115,6 @@ public sealed record RoutingPreferences
 	public RouteOptimisation Optimisation { get; init; } = RouteOptimisation.Fastest;
 
 	/// <summary>
-	/// Minutes the journey should stay at the stop-over. One is the floor ("Any"); two and more also drop
-	/// answers that only pass through. No provider API carries a dwell (the VVO WebAPI knows a stop id
-	/// only, verified against its docs), so the app filters the answers itself and fits its own
-	/// two-search fallback to this (see <see cref="Services.ViaRouting"/>).
-	/// </summary>
-	public int ViaMinutes { get; init; } = 1;
-
-	/// <summary>
 	/// The passenger rides a bike to the first stop: the app plans a real bike track from the searched start
 	/// to a boarding stop (see <see cref="Services.BikeFeeder"/>), with the hills of the track. Off by
 	/// default; when it cannot run, the ordinary journey answers.

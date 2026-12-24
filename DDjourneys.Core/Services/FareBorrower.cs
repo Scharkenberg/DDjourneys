@@ -19,10 +19,11 @@ public sealed class FareBorrower(JourneyService journeys, LocationService locati
 	/// <summary>The planned start of the first ride may differ by this much between the interfaces.</summary>
 	private static readonly TimeSpan StartTolerance = TimeSpan.FromMinutes(2);
 
-	/// <summary>Whether looking for fares elsewhere is worth a request.</summary>
+	/// <summary>Whether looking for fares elsewhere is worth a request (a joined journey is asked part by part).</summary>
 	public bool Wants(Journey journey)
 	{
 		return journey.Fares.Count == 0
+			&& journey.Parts is null
 			&& journey.Legs.Any(leg => leg.IsRide)
 			&& providers.Find(VvoProviderInfo.Id) is not null
 			&& !string.Equals(providers.SelectedId, VvoProviderInfo.Id, StringComparison.OrdinalIgnoreCase);
@@ -44,8 +45,8 @@ public sealed class FareBorrower(JourneyService journeys, LocationService locati
 			using IDisposable scope = providers.Override(VvoProviderInfo.Id);
 
 			// The places are looked up side by side (one round trip instead of two or three in a row).
-			Task<Location?> fromLookup = ResolveAsync(asked?.From ?? Of(journey.Origin ?? journey.From), cancellationToken);
-			Task<Location?> toLookup = ResolveAsync(asked?.To ?? Of(journey.Destination ?? journey.To), cancellationToken);
+			Task<Location?> fromLookup = ResolveAsync(asked?.From ?? (journey.Origin ?? journey.From).ToLocation(), cancellationToken);
+			Task<Location?> toLookup = ResolveAsync(asked?.To ?? (journey.Destination ?? journey.To).ToLocation(), cancellationToken);
 			Task<Location?> viaLookup = asked?.Via is { } stopOver ? ResolveAsync(stopOver, cancellationToken) : Task.FromResult<Location?>(null);
 
 			await Task.WhenAll(fromLookup, toLookup, viaLookup).ConfigureAwait(false);
@@ -69,7 +70,7 @@ public sealed class FareBorrower(JourneyService journeys, LocationService locati
 					{
 						From = from,
 						To = to,
-						Via = via,
+						Stopovers = via is null ? [] : [asked!.Stopovers[0] with { Place = via }],
 						DateTime = start - TimeSpan.FromMinutes(3),
 						MaxResults = 8
 					},
@@ -145,17 +146,6 @@ public sealed class FareBorrower(JourneyService journeys, LocationService locati
 
 		return best;
 	}
-
-	private static Location Of(Station station) =>
-		new()
-		{
-			Id = station.Id,
-			ProviderId = station.ProviderId,
-			Name = station.Name,
-			Place = station.Place,
-			Latitude = station.Latitude,
-			Longitude = station.Longitude
-		};
 
 	private static double Metres(Location a, Location b)
 	{

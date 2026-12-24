@@ -213,6 +213,7 @@ public static class JourneyShareImage
 					ShareStepKind.Ride => Ride(step, text, left, timeColumn, rail, content, contentWidth, y),
 					ShareStepKind.Walk => Walk(step, text, rail, content, contentWidth, y),
 					ShareStepKind.Change => Change(step, text, rail, content, contentWidth, y),
+					ShareStepKind.Stay => Stay(step, text, rail, content, contentWidth, y),
 					_ => Endpoint(step, text.Arrive, left, timeColumn, rail, content, contentWidth, y)
 				};
 			}
@@ -398,6 +399,19 @@ public static class JourneyShareImage
 			if (canvas is not null)
 			{
 				// The rail goes on through the change (dotted: no vehicle), like a walk.
+				Dots(rail, y, height);
+			}
+
+			return y + height + 16;
+		}
+
+		private float Stay(ShareStep step, JourneyStrings text, float rail, float content, float contentWidth, float y)
+		{
+			string length = step.Duration is { } stay && stay > TimeSpan.Zero ? $" · {Format.Duration(stay)}" : string.Empty;
+			float height = Math.Max(44, Text($"{text.Stopover} {step.From}{length}", content, y + 4, contentWidth, SzSub, fonts.Semibold, p.Ink, 2) + 8);
+
+			if (canvas is not null)
+			{
 				Dots(rail, y, height);
 			}
 

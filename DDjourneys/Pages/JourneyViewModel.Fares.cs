@@ -18,30 +18,16 @@ public sealed partial class JourneyViewModel
 	/// </summary>
 	private void BuildFares(Journey journey)
 	{
-		ExtrasStrings strings = _localization.CurrentStrings.Extras;
+		if (journey.Parts is { } parts)
+		{
+			BuildSectionFares(parts);
 
-		// The journey's own tickets, else the ones borrowed for this very journey.
-		IReadOnlyList<JourneyFare> quoted =
-			journey.Fares.Count > 0
-				? journey.Fares
-				: _borrowedFares is { } borrowed && ReferenceEquals(borrowed.Journey, journey)
-					? borrowed.Fares
-					: journey.Fares;
+			return;
+		}
+
+		IReadOnlyList<JourneyFare> quoted = QuotedFares(journey);
 
 		JourneyFare? preferred = FareChoice.Preferred(quoted, _settings.Passenger);
-
-		string NameOf(JourneyFare fare) =>
-			fare.Kind switch
-			{
-				FareKind.Single => strings.FareSingle,
-				FareKind.Day => strings.FareDay,
-				_ => fare.Name
-			};
-
-		string? WhoOf(JourneyFare fare) =>
-			fare.Passengers.Count > 0
-				? string.Join(", ", fare.Passengers.Select(who => OperatingDaysText.Passenger(who, strings)))
-				: fare.ValidFor;
 
 		// What the quoted fares say about the zones, the day ticket and the Deutschlandticket of this journey.
 		TicketAdvice advice = TicketAdvisor.Advise(journey, quoted, _settings.Passenger);
@@ -57,24 +43,7 @@ public sealed partial class JourneyViewModel
 			[.. quoted.OrderBy(fare => ReferenceEquals(fare, preferred) ? 0 : 1)
 				.ThenBy(fare => fare.Kind == FareKind.Single ? 0 : fare.Kind == FareKind.Day ? 2 : 1)
 				.ThenBy(fare => fare.Price)
-				.Select(
-					fare => new FareRow
-					{
-						Owner = this,
-						Name = NameOf(fare),
-						PriceText =
-							fare.Price is { } price ? Format.Price(price, fare.Currency) : string.Empty,
-						Detail =
-							string.Join(
-								" · ",
-								new[] { fare.Description, WhoOf(fare) }.Where(
-									part => !string.IsNullOrWhiteSpace(part))) is { Length: > 0 } detail
-								? detail
-								: null,
-						IsPreferred = ReferenceEquals(fare, preferred),
-						IsStruck = covered,
-						Link = covered ? null : FareLinks.For(fare, _providers.SelectedId)
-					})];
+				.Select(fare => RowOf(fare, NameOf(fare), Joined(fare.Description, WhoOf(fare)), ReferenceEquals(fare, preferred), covered))];
 
 		// The BahnCard 25 price is the app's own estimate from the single fare - the provider quotes no
 		// conditional prices - so it is labelled as one, never preferred and never offered for buying.
@@ -90,32 +59,108 @@ public sealed partial class JourneyViewModel
 				});
 		}
 
-		Fares = fareRows;
+		ShowFares(fareRows, quoted,
+			covered ? ticket.CoveredShort : preferred is null ? string.Empty : Joined(NameOf(preferred), WhoOf(preferred)) ?? string.Empty,
+			!covered && preferred is { Price: { } best } ? Format.Price(best, preferred.Currency) : string.Empty);
 
-		FaresSummaryName =
-			covered ? ticket.CoveredShort : preferred is null
-				? string.Empty
-				: string.Join(
-					" · ",
-					new[] { NameOf(preferred), WhoOf(preferred) }.Where(
-						part => !string.IsNullOrWhiteSpace(part)));
+		BuildTicketAdvice(advice, covered);
+	}
 
-		FaresSummaryPrice =
-			covered ? string.Empty : preferred is { Price: { } best }
-				? Format.Price(best, preferred.Currency)
-				: string.Empty;
+	/// <summary>
+	/// The tickets of a joined journey: one per section, because nobody quotes a price for the whole and one ticket may
+	/// or may not last over a stopover. The day ticket is named once when it is the same one for every section.
+	/// </summary>
+	private void BuildSectionFares(IReadOnlyList<Journey> parts)
+	{
+		TicketStrings ticket = _localization.CurrentStrings.Ticket;
+
+		(Journey Part, IReadOnlyList<JourneyFare> Fares)[] sections =
+			[.. parts.Where(part => part.Rides.Any()).Select(part => (part, QuotedFares(part)))];
+
+		bool covered =
+			_settings.HasDeutschlandTicket
+			&& sections.Length > 0
+			&& sections.All(section => TicketAdvisor.Advise(section.Part, section.Fares, _settings.Passenger).Coverage == TicketCoverage.WithinVerbund);
+
+		List<FareRow> rows = [];
+
+		foreach ((Journey part, IReadOnlyList<JourneyFare> fares) in sections)
+		{
+			if (FareChoice.Preferred(fares, _settings.Passenger) is { } fare)
+			{
+				Station from = part.Origin ?? part.From;
+				Station to = part.Destination ?? part.To;
+
+				rows.Add(
+					RowOf(fare, $"{StopLabel.NameFor(from.Name, from.Place)} → {StopLabel.NameFor(to.Name, to.Place)}",
+						Joined(NameOf(fare), Joined(fare.Description, WhoOf(fare))), true, covered));
+			}
+		}
+
+		JourneyFare?[] days = [.. sections.Select(section => section.Fares.FirstOrDefault(fare => fare.Kind == FareKind.Day))];
+
+		if (days.Length > 1 && days[0] is { Price: not null } day && days.All(other => other?.Price == day.Price && other?.Zones == day.Zones))
+		{
+			rows.Add(RowOf(day, NameOf(day), Joined(day.Description, WhoOf(day)), false, covered));
+		}
+
+		ShowFares(rows, (List<JourneyFare>)[.. sections.SelectMany(section => section.Fares)],
+			covered ? ticket.CoveredShort : _localization.CurrentStrings.Extras.FaresPerSection, string.Empty);
+
+		// The advice compares the tickets of one journey: it has nothing to say about several.
+		TicketAdviceComparison = null;
+		TicketAdviceCoverage = null;
+		TicketAdviceAmortization = null;
+	}
+
+	/// <summary>The journey's own tickets, else the ones borrowed for this very journey.</summary>
+	private IReadOnlyList<JourneyFare> QuotedFares(Journey journey) =>
+		journey.Fares.Count > 0 ? journey.Fares : _borrowedFares.GetValueOrDefault(journey, []);
+
+	private string NameOf(JourneyFare fare) =>
+		fare.Kind switch
+		{
+			FareKind.Single => _localization.CurrentStrings.Extras.FareSingle,
+			FareKind.Day => _localization.CurrentStrings.Extras.FareDay,
+			_ => fare.Name
+		};
+
+	private string? WhoOf(JourneyFare fare) =>
+		fare.Passengers.Count > 0
+			? string.Join(", ", fare.Passengers.Select(who => OperatingDaysText.Passenger(who, _localization.CurrentStrings.Extras)))
+			: fare.ValidFor;
+
+	private static string? Joined(string? first, string? second) =>
+		string.IsNullOrWhiteSpace(first) ? second : string.IsNullOrWhiteSpace(second) ? first : $"{first} · {second}";
+
+	private FareRow RowOf(JourneyFare fare, string name, string? detail, bool preferred, bool covered) =>
+		new()
+		{
+			Owner = this,
+			Name = name,
+			PriceText = fare.Price is { } price ? Format.Price(price, fare.Currency) : string.Empty,
+			Detail = detail,
+			IsPreferred = preferred,
+			IsStruck = covered,
+			Link = covered ? null : FareLinks.For(fare, _providers.SelectedId)
+		};
+
+	/// <summary>The rows, the header line, and what the tickets share said once: zones and conditions.</summary>
+	private void ShowFares(List<FareRow> rows, IReadOnlyList<JourneyFare> quoted, string name, string price)
+	{
+		Fares = rows;
+		FaresSummaryName = name;
+		FaresSummaryPrice = price;
 
 		string zones = string.Join(", ",
 			quoted.Select(fare => fare.Zones).Where(text => !string.IsNullOrWhiteSpace(text)).Distinct());
 
-		FaresZonesText = zones.Length > 0 ? $"{strings.FareZones}: {zones}" : null;
+		FaresZonesText = zones.Length > 0 ? $"{_localization.CurrentStrings.Extras.FareZones}: {zones}" : null;
 
 		string notes = string.Join(" ",
 			quoted.Select(fare => fare.Notes).Where(text => !string.IsNullOrWhiteSpace(text)).Distinct());
 
 		FaresNotesText = notes.Length > 0 ? notes : null;
-
-		BuildTicketAdvice(advice, covered);
 
 		OnPropertyChanged(nameof(FaresToggleDescription));
 	}
@@ -178,7 +223,9 @@ public sealed partial class JourneyViewModel
 	{
 		_borrowing?.Cancel();
 
-		if (!_fareBorrower.Wants(journey)) return;
+		IReadOnlyList<Journey> pieces = JourneyFollowing.PiecesOf(journey);
+
+		if (!pieces.Any(_fareBorrower.Wants)) return;
 
 		var cancel = new CancellationTokenSource();
 
@@ -186,9 +233,17 @@ public sealed partial class JourneyViewModel
 
 		try
 		{
-			IReadOnlyList<JourneyFare> fares = await _fareBorrower.BorrowAsync(journey, _query, cancel.Token);
+			// A joined journey asks section by section, each with its own ends.
+			JourneyQuery?[] asked = pieces.Count > 1 && _query is { } query ? ViaRouting.Sections(ViaRouting.Normalize(query)) : [_query];
 
-			if (fares.Count == 0
+			IReadOnlyList<JourneyFare>[] fares =
+				await Task.WhenAll(
+					pieces.Select(
+						(piece, i) => _fareBorrower.Wants(piece)
+							? _fareBorrower.BorrowAsync(piece, asked.Length == pieces.Count ? asked[i] : null, cancel.Token)
+							: Task.FromResult(piece.Fares)));
+
+			if (fares.All(found => found.Count == 0)
 				|| cancel.IsCancellationRequested
 				|| IsDisposed
 				|| !ReferenceEquals(_journey, journey))
@@ -196,7 +251,14 @@ public sealed partial class JourneyViewModel
 				return;
 			}
 
-			_borrowedFares = (journey, fares);
+			Dictionary<Journey, IReadOnlyList<JourneyFare>> borrowed = new(ReferenceEqualityComparer.Instance);
+
+			for (int i = 0; i < pieces.Count; i++)
+			{
+				borrowed[pieces[i]] = fares[i];
+			}
+
+			_borrowedFares = borrowed;
 
 			await MainThread.InvokeOnMainThreadAsync(() => BuildFares(journey));
 		}

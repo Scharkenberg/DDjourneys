@@ -69,7 +69,7 @@ public static class JourneySplice
 	/// </summary>
 	public static Journey Assemble(Journey template, IReadOnlyList<JourneySegment> segments,
 		bool keepFares = false, IReadOnlyList<string>? notices = null, Station? origin = null,
-		Station? destination = null, IReadOnlyList<Journey>? parts = null)
+		Station? destination = null, IReadOnlyList<Journey>? parts = null, IReadOnlyList<JourneyStay>? stays = null)
 	{
 		List<JourneyLeg> legs = [];
 		List<JourneyTransfer> transfers = [];
@@ -111,6 +111,7 @@ public static class JourneySplice
 			Context = null,
 			ProviderData = null,
 			Parts = parts,
+			Stays = stays ?? [],
 			PlannedDuration = null
 		};
 	}
@@ -120,27 +121,12 @@ public static class JourneySplice
 	/// the old pair of legs, so they are reset when <paramref name="changed"/> (the legs next to it were replaced).
 	/// </summary>
 	public static JourneyTransfer Reindex(JourneyTransfer transfer, int? previous, int? next,
-		bool changed = false) =>
-		new()
-		{
-			Location = transfer.Location,
-			PreviousLegIndex = previous,
-			NextLegIndex = next,
-			Duration = transfer.Duration,
-			WaitingTime = changed ? null : transfer.WaitingTime,
-			Kind = transfer.Kind,
-			Path = transfer.Path,
-			IsGuaranteed = changed || transfer.IsGuaranteed,
-			IsEnsured = !changed && transfer.IsEnsured,
-			ProviderData = transfer.ProviderData,
-			ArrivalPlatform = transfer.ArrivalPlatform,
-			ArrivalPlatformKind = transfer.ArrivalPlatformKind,
-			DeparturePlatform = transfer.DeparturePlatform,
-			DeparturePlatformKind = transfer.DeparturePlatformKind,
-			From = transfer.From,
-			To = transfer.To,
-			Notices = transfer.Notices
-		};
+		bool changed = false)
+	{
+		JourneyTransfer moved = transfer with { PreviousLegIndex = previous, NextLegIndex = next };
+
+		return changed ? moved with { WaitingTime = null, IsGuaranteed = true, IsEnsured = false } : moved;
+	}
 
 	/// <summary>The same segment with the connection flags of every transfer reset (see <see cref="Reindex"/>).</summary>
 	public static JourneySegment Renewed(JourneySegment segment) =>

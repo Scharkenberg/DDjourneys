@@ -462,13 +462,6 @@ public sealed class AppSettings
 		set => Write(Scoped("extraCharge"), value);
 	}
 
-	/// <summary>Minutes to stay at the stop-over. 0 and 1 are the same thing: one minute is the floor ("Any").</summary>
-	public int ViaMinutes
-	{
-		get => Math.Clamp(Read(Scoped("viaMinutes"), 1), 0, 60);
-		set => Write(Scoped("viaMinutes"), Math.Clamp(value, 0, 60));
-	}
-
 	/// <summary>
 	/// The passenger rides a bike to the first stop: the planner puts a real bike track in front of the
 	/// transit part (BRouter, see <c>DDjourneys.Core.Services.BikeFeeder</c>). Off by default; the app is
@@ -503,7 +496,6 @@ public sealed class AppSettings
 			Optimisation = Optimisation,
 			Entrance = Entrance,
 			ExtraCharge = ExtraCharge,
-			ViaMinutes = ViaMinutes,
 			Passenger = Passenger,
 			BikeFeeder = BikeFeeder,
 			BikeFeederRadiusKm = BikeFeederRadiusKm
@@ -523,7 +515,6 @@ public sealed class AppSettings
 		Optimisation = RouteOptimisation.Fastest;
 		Entrance = EntranceNeed.Any;
 		ExtraCharge = ExtraChargeFilter.Any;
-		ViaMinutes = 1;
 		Passenger = PassengerCategory.Adult;
 		BikeFeeder = false;
 		BikeFeederRadiusKm = 2;

@@ -31,7 +31,9 @@ public partial class PlanPage : PanePage, IQueryAttributable
 		// The names scroll sideways; on Android the scroller keeps the tap from the row, so it is forwarded.
 		FromStop.Tapped += (_, _) => FromTapped(FromStop, new TappedEventArgs(null));
 		ToStop.Tapped += (_, _) => ToTapped(ToStop, new TappedEventArgs(null));
-		ViaStop.Tapped += (_, _) => vm.PickViaCommand.Execute(null);
+
+		vm.Choose = async (title, options) =>
+			await DisplayActionSheetAsync(title, _localization.CurrentStrings.Common.Cancel, null, options);
 
 		vm.ShowError = message => DisplayAlertAsync(_localization.CurrentStrings.Common.SomethingWentWrong,
 			message, _localization.CurrentStrings.Common.Ok);
@@ -171,7 +173,7 @@ public partial class PlanPage : PanePage, IQueryAttributable
 	{
 		if (Routes.Picked(query, Routes.TargetVia) is { } stopOver)
 		{
-			_vm.Via = stopOver;
+			_vm.ViaPicked(stopOver);
 
 			return;
 		}
@@ -245,6 +247,15 @@ public partial class PlanPage : PanePage, IQueryAttributable
 	}
 
 	private void SearchPressed(object? sender, EventArgs e) => Perf.Tap("Search");
+
+	/// <summary>The name of a stopover scrolls sideways like the others: its tap is forwarded on Android.</summary>
+	private void ViaNameTapped(object? sender, EventArgs e)
+	{
+		if (sender is BindableObject { BindingContext: StopoverRow row })
+		{
+			_vm.EditViaCommand.Execute(row);
+		}
+	}
 
 	private void FromTapped(object? sender, TappedEventArgs e) => _vm.PickFromCommand.Execute(null);
 
