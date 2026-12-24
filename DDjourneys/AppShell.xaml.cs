@@ -28,9 +28,6 @@ public partial class AppShell : Shell
 			Items.Remove(PhoneTabs);
 		}
 
-		// Up and showing a page for a few seconds: this start counts as finished (see StartupGuard).
-		Navigated += OnFirstNavigated;
-
 		// Pushed pages are routes only. Only the home page is a ShellContent.
 		Routing.RegisterRoute(Routes.PlaceSearch, typeof(PlaceSearchPage));
 		Routing.RegisterRoute(Routes.Results, typeof(ResultsPage));
@@ -59,13 +56,6 @@ public partial class AppShell : Shell
 
 		// Whether Back closes a pane depends on the page in front (Android's back callback follows it).
 		Navigated += (_, _) => Panes.NotifyBackChanged();
-	}
-
-	private void OnFirstNavigated(object? sender, ShellNavigatedEventArgs e)
-	{
-		Navigated -= OnFirstNavigated;
-
-		Dispatcher.DispatchDelayed(TimeSpan.FromSeconds(3), StartupGuard.Complete);
 	}
 
 	/// <summary>

@@ -3,7 +3,7 @@ using DDjourneys.Core.Diagnostics;
 namespace DDjourneys.Support;
 
 /// <summary>
-/// Notices a start that never finished. <see cref="Begin"/> runs first thing in <c>MauiProgram</c>, <see cref="Complete"/>
+/// Notices a start that never finished. <see cref="Begin"/> runs first thing in <c>App.StartUi</c>, <see cref="Complete"/>
 /// when the app has been up for a few seconds. Two starts in a row that did not get there (a crash while the app comes
 /// up, the system killing it for memory) make the next one a safe start: only what the first screen needs is done, the
 /// rest waits, and what could be the cause and is cheap to rebuild is reset (the saved window position).
@@ -53,6 +53,7 @@ public static class StartupGuard
 			Preferences.Default.Set(PendingKey, false);
 			Preferences.Default.Set(FailedKey, 0);
 			FailedStarts = 0;
+			DiagnosticLog.Write("[Start] finished");
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"[Start] guard could not be cleared: {ex.Message}"); }
 	}

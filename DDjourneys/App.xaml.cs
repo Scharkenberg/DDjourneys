@@ -60,6 +60,10 @@ public partial class App : Application
 		// only after a restart or a density change.
 		Theme.Changed += (_, _) => Dense.Refresh();
 		Density.Initialize(this, _settings);
+
+		// Still alive after building the first page: this start counts as finished. By the clock, not by the shell's first
+		// Navigated: on the desktop that does not come while only the planner is shown.
+		Dispatcher.DispatchDelayed(TimeSpan.FromSeconds(5), StartupGuard.Complete);
 	}
 
 	private static DateTimeOffset _lastSystemRefresh;
