@@ -39,6 +39,9 @@ public enum MapMarkerKind
 	/// <summary>A physical bike station with docks (a MOBIpunkt): a solid rounded square with a bike and the count.</summary>
 	Dock,
 
+	/// <summary>A platform, track or pier of the chosen stop: a small sign with its number (the label).</summary>
+	Platform,
+
 	/// <summary>A shared vehicle standing free: a small disc in the operator's colour; the label is its glyph (b, e, c, s).</summary>
 	Shared
 }
@@ -93,6 +96,7 @@ public sealed class MapScene
 			MapMarkerKind.Parking => "parking",
 			MapMarkerKind.Bike => "bike",
 			MapMarkerKind.Dock => "dock",
+			MapMarkerKind.Platform => "platform",
 			MapMarkerKind.Shared => "shared",
 			_ => "stop"
 		};

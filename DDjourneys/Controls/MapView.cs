@@ -255,7 +255,7 @@ public sealed partial class MapView : ContentView
 	/// <summary>A marker of a layer (see <see cref="SetLayerAsync"/>) was tapped: its id.</summary>
 	public event EventHandler<string>? MarkerTapped;
 
-	/// <summary>The map was tapped in pick mode: the point.</summary>
+	/// <summary>The bare map was tapped (no marker): the point.</summary>
 	public event EventHandler<(double Latitude, double Longitude)>? PointTapped;
 
 	/// <summary>A row of the map's layer switch panel; a link row announces its tap instead of toggling.</summary>
@@ -313,7 +313,7 @@ public sealed partial class MapView : ContentView
 	}
 
 	/// <summary>
-	/// Explore mode follows the viewport (no auto-fit) and pick mode reports taps on the map as points.
+	/// Explore mode follows the viewport (no auto-fit); pick mode asks for a point.
 	/// A centre moves the view there at once.
 	/// </summary>
 	public async Task SetModeAsync(bool explore, bool pick, double? latitude = null, double? longitude = null, int zoom = 15)
@@ -323,7 +323,7 @@ public sealed partial class MapView : ContentView
 		await PushModeAsync();
 	}
 
-	/// <summary>Centres the marker with this id and opens its popup.</summary>
+	/// <summary>Centres the marker with this id, close enough to see its surroundings; a marker of the scene opens its popup.</summary>
 	public async Task FocusAsync(string markerId)
 	{
 		if (!_ready)

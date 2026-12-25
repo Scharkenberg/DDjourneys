@@ -191,7 +191,7 @@ public static class TimelineBuilder
 	{
 		if (previousArrival is { } arrives && nextDeparture is { } departs)
 		{
-			TimeSpan window = departs - arrives - (walkTime ?? TimeSpan.Zero);
+			TimeSpan window = JourneyFeasibility.MinutesLeft(departs - arrives - (walkTime ?? TimeSpan.Zero));
 
 			return window > TimeSpan.Zero || walkTime is not null ? window : TimeSpan.Zero;
 		}
@@ -221,7 +221,7 @@ public static class TimelineBuilder
 			total += transfer.Duration;
 		}
 
-		return total > TimeSpan.Zero ? total : null;
+		return total > TimeSpan.Zero ? JourneyFeasibility.WalkMinutes(total) : null;
 	}
 
 	private static JourneyTransfer[] GetTransfers(Journey journey, int? previousLegIndex,

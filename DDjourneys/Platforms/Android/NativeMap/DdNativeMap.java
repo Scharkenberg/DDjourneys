@@ -1363,7 +1363,7 @@ public final class DdNativeMap extends FrameLayout {
 	}
 
 	private String iconKey(String kind, String color, String label) {
-		boolean labelled = "vehicle".equals(kind) || "bike".equals(kind) || "dock".equals(kind) || "shared".equals(kind);
+		boolean labelled = "vehicle".equals(kind) || "platform".equals(kind) || "bike".equals(kind) || "dock".equals(kind) || "shared".equals(kind);
 
 		return "dd-i|" + kind + "|" + color + "|" + (labelled ? label : "");
 	}
@@ -1639,17 +1639,34 @@ public final class DdNativeMap extends FrameLayout {
 	}
 
 	private void focus(String markerId) {
-		Store store = stores.get("scene");
-		JSONObject m = store == null || markerId == null ? null : store.byId.get(markerId);
+		if (markerId == null || map == null) {
+			return;
+		}
 
-		if (m == null || map == null) {
+		Store store = stores.get("scene");
+		JSONObject m = store == null ? null : store.byId.get(markerId);
+		boolean inScene = m != null;
+
+		if (m == null) {
+			for (Store other : stores.values()) {
+				if (m == null) {
+					m = other.byId.get(markerId);
+				}
+			}
+		}
+
+		if (m == null) {
 			return;
 		}
 
 		LatLng at = new LatLng(m.optDouble("lat"), m.optDouble("lon"));
 
 		map.easeCamera(CameraUpdateFactory.newLatLngZoom(at, Math.max(map.getCameraPosition().zoom, 16)), 350);
-		showPopup(markerId, m);
+
+		// A layer's marker is chosen, not described: the app shows what can be done with it.
+		if (inScene) {
+			showPopup(markerId, m);
+		}
 	}
 
 	private void setMode(JSONObject arg) {
@@ -1812,6 +1829,7 @@ public final class DdNativeMap extends FrameLayout {
 
 			if (store != null && store.byId.containsKey(id)) {
 				showPopup(id, store.byId.get(id));
+				send("point:" + point.getLatitude() + "," + point.getLongitude());
 
 				return true;
 			}
@@ -1819,13 +1837,9 @@ public final class DdNativeMap extends FrameLayout {
 
 		hidePopup();
 
-		if (pick) {
-			send("point:" + point.getLatitude() + "," + point.getLongitude());
+		send("point:" + point.getLatitude() + "," + point.getLongitude());
 
-			return true;
-		}
-
-		return false;
+		return true;
 	}
 
 	private void buildPopup() {

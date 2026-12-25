@@ -391,6 +391,33 @@
 		</DataTemplate>
 
 
+		<!--  A change that cannot be made: the next ride that can be reached  -->
+		<DataTemplate x:Key="NextRideTemplate" x:DataType="support:WalkPathRow">
+			<HorizontalStackLayout
+				support:Dense.MinHeight="{StaticResource HitButton}"
+				support:Motion.Feedback="True"
+				HorizontalOptions="Start"
+				SemanticProperties.Description="{Binding NextRideText}"
+				Spacing="2">
+				<Label
+					FontFamily="{DynamicResource FontSemibold}"
+					FontSize="{DynamicResource FontCaption}"
+					Text="{Binding NextRideText}"
+					TextColor="{DynamicResource Accent}"
+					VerticalOptions="Center" />
+				<controls:Icon
+					Glyph="ChevronRight"
+					Size="{StaticResource IconInline}"
+					VerticalOptions="Center"
+					Color="{DynamicResource Accent}" />
+
+				<HorizontalStackLayout.GestureRecognizers>
+					<TapGestureRecognizer Command="{Binding Owner.NextRideCommand}" CommandParameter="{Binding .}" />
+				</HorizontalStackLayout.GestureRecognizers>
+			</HorizontalStackLayout>
+		</DataTemplate>
+
+
 		<!--  The toggle of a walk's way, its map and its chip (a walk's row and a change's). The chip stands last: the time of a
 		      walk nobody quoted arrives after the page, and what one taps must not move for it.  -->
 		<DataTemplate x:Key="WalkHeadTemplate" x:DataType="support:WalkPathRow">
@@ -543,6 +570,8 @@
 							StyleClass="Delay"
 							Text="{Binding RiskText}" />
 					</Grid>
+
+					<controls:LazyView IsShown="{Binding HasNextRide}" Template="{StaticResource NextRideTemplate}" />
 
 					<controls:LazyView IsShown="{Binding IsExpanded}" Template="{StaticResource WalkStepsTemplate}" />
 				</VerticalStackLayout>
@@ -733,6 +762,8 @@
 							StyleClass="Delay"
 							Text="{Binding RiskText}" />
 					</Grid>
+
+					<controls:LazyView IsShown="{Binding HasNextRide}" Template="{StaticResource NextRideTemplate}" />
 
 					<!--  B5: the walk only works for a faster pace than the user's setting  -->
 					<Label

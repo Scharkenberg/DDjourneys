@@ -115,7 +115,7 @@ public sealed partial class DeparturesViewModel
 	{
 		try
 		{
-			await MapScenes.OpenAsync(MapScenes.FromStops(null, (Location[])[], (ServicePoint[])[row.Point]),
+			await MapScenes.OpenAsync(MapScenes.FromStops((Location[])[], (ServicePoint[])[row.Point]),
 				row.Name);
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Opening the map failed: {ex.Message}"); }
@@ -127,13 +127,10 @@ public sealed partial class DeparturesViewModel
 		{
 			ExtrasStrings strings = _localization.CurrentStrings.Extras;
 
-			bool shown =
-				await MapScenes.OpenAsync(
-					MapScenes.FromStops(Stop, Nearby.Select(row => row.Stop),
-						ShowServicePoints ? ServicePoints.Select(row => row.Point) : []),
-					Stop?.Name ?? strings.MapStopTitle);
+			IEnumerable<ServicePoint> points = ShowServicePoints ? ServicePoints.Select(row => row.Point) : (ServicePoint[])[];
 
-			if (!shown)
+			if (!(Stop is { } stop && await MapScenes.OpenStopAsync(stop, points))
+				&& !await MapScenes.OpenAsync(MapScenes.FromStops(Nearby.Select(row => row.Stop), points), Stop?.Name ?? strings.MapStopTitle))
 			{
 				Message = strings.MapNoData;
 			}

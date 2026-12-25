@@ -45,5 +45,59 @@
 			<!--  The app's one notice card: all changes of the line in one card that folds as a whole  -->
 			<controls:NoticeCard x:Name="NoticeBox" />
 		</Border>
+
+		<!--  The chosen stop: what can be done there, while the map shows its platforms instead of the other stops  -->
+		<Border
+			x:Name="StopCard"
+			Margin="12,12,12,86"
+			Padding="12,4,4,10"
+			BackgroundColor="{DynamicResource Surface}"
+			IsVisible="False"
+			MaximumWidthRequest="480"
+			Stroke="{DynamicResource Outline}"
+			StrokeShape="RoundRectangle 6"
+			StrokeThickness="1"
+			VerticalOptions="End">
+			<Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto">
+				<controls:StopNameView
+					x:Name="StopName"
+					SingleLine="True"
+					VerticalOptions="Center" />
+				<controls:IconButton
+					x:Name="ShareStop"
+					Grid.Column="1"
+					Glyph="Share"
+					SemanticProperties.Description="{localization:Tr Extras.ShareStop}" />
+				<controls:IconButton
+					x:Name="CloseStop"
+					Grid.Column="2"
+					Glyph="Close"
+					SemanticProperties.Description="{localization:Tr Common.Close}" />
+				<FlexLayout
+					Grid.Row="1"
+					Grid.ColumnSpan="3"
+					AlignContent="Start"
+					AlignItems="Start"
+					Wrap="Wrap">
+					<controls:ChipButton
+						x:Name="StopDepartures"
+						Margin="0,4,8,0"
+						Glyph="Clock"
+						Text="{localization:Tr Departures.DeparturesTab}" />
+					<controls:ChipButton
+						x:Name="StopTo"
+						Margin="0,4,8,0"
+						Glyph="Flag"
+						SemanticProperties.Description="{localization:Tr Extras.MapJourneyToHere}"
+						Text="{localization:Tr Extras.MapToHere}" />
+					<controls:ChipButton
+						x:Name="StopFrom"
+						Margin="0,4,0,0"
+						Glyph="ArrowRight"
+						SemanticProperties.Description="{localization:Tr Extras.MapJourneyFromHere}"
+						Text="{localization:Tr Extras.MapFromHere}" />
+				</FlexLayout>
+			</Grid>
+		</Border>
 	</Grid>
 </support:PanePage>

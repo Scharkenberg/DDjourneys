@@ -100,6 +100,15 @@ public static class JourneyFeasibility
 		return false;
 	}
 
+	/// <summary>
+	/// A walk in the whole minutes the app shows, rounded up: with <see cref="MinutesLeft"/> a change never looks
+	/// easier than it is (2:20 on foot between 19:12 and 19:12 is three minutes short, not two).
+	/// </summary>
+	public static TimeSpan WalkMinutes(TimeSpan walk) => TimeSpan.FromMinutes(Math.Ceiling(walk.TotalMinutes));
+
+	/// <summary>The time left at a change in whole minutes, rounded down; below zero is what is missing.</summary>
+	public static TimeSpan MinutesLeft(TimeSpan left) => TimeSpan.FromMinutes(Math.Floor(left.TotalMinutes));
+
 	// ----- Walk pace (roadmap #6, B5: "tight at your pace") -----
 
 	/// <summary>

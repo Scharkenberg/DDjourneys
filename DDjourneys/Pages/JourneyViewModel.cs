@@ -100,9 +100,11 @@ public sealed partial class JourneyViewModel :
 		OpenExpertCommand = new AsyncCommand(OpenExpertAsync);
 		HandOffCommand = new AsyncCommand(HandOffAsync);
 
-		LegEarlierCommand = new AsyncCommand<LegRow>(row => ShowAlternativeAsync(row, previous: true));
+		LegEarlierCommand = new AsyncCommand<LegRow>(row => ShowAlternativeAsync(row.Source, previous: true));
 
-		LegLaterCommand = new AsyncCommand<LegRow>(row => ShowAlternativeAsync(row, previous: false));
+		LegLaterCommand = new AsyncCommand<LegRow>(row => ShowAlternativeAsync(row.Source, previous: false));
+
+		NextRideCommand = new AsyncCommand<WalkPathRow>(row => ShowAlternativeAsync(row.MissedRide, previous: false, row.Arrives + (row.Walk ?? TimeSpan.Zero)));
 
 		OpenDocumentCommand = new AsyncCommand(OpenDocumentAsync);
 
@@ -153,6 +155,9 @@ public sealed partial class JourneyViewModel :
 	public AsyncCommand<LegRow> LegEarlierCommand { get; }
 
 	public AsyncCommand<LegRow> LegLaterCommand { get; }
+
+	/// <summary>The next ride that can still be reached after a change that is too short.</summary>
+	public AsyncCommand<WalkPathRow> NextRideCommand { get; }
 
 	/// <summary>Opens the live page for the line of a ride.</summary>
 	public AsyncCommand<LegRow> ShowLiveCommand { get; }
@@ -484,9 +489,10 @@ public sealed partial class JourneyViewModel :
 		}
 	}
 
-	private async Task ShowAlternativeAsync(LegRow row, bool previous)
+	/// <param name="notBefore">When one can be at the stop at the earliest: later rides that leave before it are passed over.</param>
+	private async Task ShowAlternativeAsync(JourneyLeg? leg, bool previous, DateTimeOffset? notBefore = null)
 	{
-		if (row?.Source is not { } leg || _journey is not { } journey || _query is not { } query) return;
+		if (leg is null || _journey is not { } journey || _query is not { } query) return;
 
 		int index = -1;
 
@@ -527,6 +533,17 @@ public sealed partial class JourneyViewModel :
 
 			// The one journey that was asked for; a journey that is the same as the one on screen is no answer.
 			Journey? next = result.Journeys.Count > 0 ? result.Journeys[0] : null;
+
+			for (int more = 0; more < 3 && next?.Legs.ElementAtOrDefault(index)?.EffectiveDeparture < notBefore; more++)
+			{
+				result = await _journeys.GetLegAlternativeAsync(query, next, index, previous, cts.Token);
+
+				if (cts.IsCancellationRequested || IsDisposed) return;
+
+				if (result.Journeys.Count == 0) break;
+
+				next = result.Journeys[0];
+			}
 
 			if (next is null || ReferenceEquals(next, journey))
 			{
@@ -962,6 +979,11 @@ public sealed partial class JourneyViewModel :
 			else if (row is OnDemandRow onDemand)
 			{
 				onDemand.Owner = this;
+			}
+			else if (row is WalkPathRow walk)
+			{
+				walk.CanSwapRide = HasLegAlternatives;
+				walk.Owner = this;
 			}
 		}
 

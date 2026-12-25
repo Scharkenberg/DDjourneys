@@ -42,6 +42,25 @@ public closed class WalkPathRow : TimelineRow
 
 	public string? ToPlatform { get; init; }
 
+	/// <summary>When one gets off here, and the ride one then cannot reach on foot: the row offers the next one that can be. Null where the change works.</summary>
+	public DateTimeOffset? Arrives { get; init; }
+
+	public JourneyLeg? MissedRide { get; init; }
+
+	/// <summary>How long the walk takes, as far as it is known.</summary>
+	public TimeSpan? Walk { get; set; }
+
+	public bool CanSwapRide { get; set; }
+
+	/// <summary>Known when the row is built: the line never pushes the page down later.</summary>
+	public bool HasNextRide => CanSwapRide && MissedRide is not null;
+
+	public string NextRideText => string.Format(System.Globalization.CultureInfo.CurrentCulture,
+		LocalizationService.Current.CurrentStrings.Journey.NextRide, MissedRide?.Line?.Name).TrimEnd();
+
+	/// <summary>The journey view model whose commands the row's buttons run (bound directly: no ancestor lookup per row).</summary>
+	public DDjourneys.Pages.JourneyViewModel? Owner { get; set; }
+
 	/// <summary>Both ends are on the map, so the way between them can be described.</summary>
 	public bool HasDirections => From is { Latitude: not null, Longitude: not null } && To is { Latitude: not null, Longitude: not null };
 
@@ -64,15 +83,33 @@ public closed class WalkPathRow : TimelineRow
 	{
 		if (HasSteps) return;
 
-		List<WalkStepRow> steps =
-			[.. path.Steps.Select((step, i) => i == 0 ? WalkStepRow.First(path, Travel, From?.Name, fromHouse, strings) : WalkStepRow.Of(step, strings))];
+		List<WalkStepRow> steps = path.Steps.Count > 0 ? [WalkStepRow.First(path, Travel, From?.Name, fromHouse, strings)] : [];
 
-		if (steps.Count > 0 && path.Goal is { } side)
+		for (int i = 1; i < path.Steps.Count; i++)
 		{
-			string goal = side == WalkStart.Left ? strings.Journey.GoalLeft : strings.Journey.GoalRight;
+			WalkStep step = path.Steps[i];
+			WalkStep before = path.Steps[i - 1];
 
+			// The far half of a wide street: straight on over the next lights is still the same crossing.
+			if (step is { Way: WalkWay.Crossing, Turn: WalkTurn.Straight } && before.Way == WalkWay.Crossing && step.Name == before.Name) continue;
+
+			steps.Add(WalkStepRow.Of(step, again: step.Way == before.Way && step.Name == before.Name, strings));
+		}
+
+		// Where it ends: the platform one looks for, else "goal", and its side.
+		string? goal = path.Goal switch
+		{
+			WalkStart.Left => Say(strings.Journey.GoalLeft, ToPlatform ?? strings.Journey.Goal),
+			WalkStart.Right => Say(strings.Journey.GoalRight, ToPlatform ?? strings.Journey.Goal),
+			_ => ToPlatform is null ? null : Say(strings.Journey.GoalAhead, ToPlatform)
+		};
+
+		if (steps.Count > 0 && goal is not null)
+		{
 			steps[^1] = steps[^1] with { Text = $"{steps[^1].Text} \u00b7 {goal}", Description = $"{steps[^1].Description}, {goal}" };
 		}
+
+		static string Say(string format, string what) => string.Format(System.Globalization.CultureInfo.CurrentCulture, format, what);
 
 		Steps = steps;
 		StepsStatus = path.Steps.Count > 0 ? null : strings.Journey.DirectionsNone;
@@ -362,12 +399,15 @@ public sealed record WalkStepRow(Controls.IconGlyph Glyph, double Rotation, stri
 
 		if (text.Length == 0) text = journey.TurnStraight;
 
-		string length = LengthOf(step, strings);
-
-		return new(glyph, rotation, $"{char.ToUpper(text[0], System.Globalization.CultureInfo.CurrentCulture)}{text[1..]} \u00b7 {length}", $"{text}, {length}");
+		return Row(glyph, rotation, text, step, strings);
 	}
 
-	public static WalkStepRow Of(WalkStep step, IUiStrings strings)
+	/// <summary>
+	/// A later step. A way with a name is told by it, the arrow says the turn. Where the name says little (none, lights,
+	/// the same drive again) the turn is said in words: "Right over the lights", "Left \u00b7 40 m".
+	/// </summary>
+	/// <param name="again">The way is called like the one before it.</param>
+	public static WalkStepRow Of(WalkStep step, bool again, IUiStrings strings)
 	{
 		JourneyStrings journey = strings.Journey;
 
@@ -383,11 +423,24 @@ public sealed record WalkStepRow(Controls.IconGlyph Glyph, double Rotation, stri
 		};
 
 		string name = NameOf(step, journey);
-		string length = LengthOf(step, strings);
+		string text = step is { Way: WalkWay.Crossing, Name.Length: 0 } ? $"{turn} {name}" : name.Length == 0 || (again && step.Way != WalkWay.Street) ? turn : name;
 
-		if (name.Length == 0) name = journey.Footpath;
+		WalkStepRow row = Row(Controls.IconGlyph.ArrowRight, rotation, text, step, strings);
 
-		return new(Controls.IconGlyph.ArrowRight, rotation, $"{name} \u00b7 {length}", $"{turn}, {name}, {length}");
+		// The arrow is only seen: spoken, every step begins with its turn.
+		return text.StartsWith(turn, StringComparison.Ordinal) ? row : row with { Description = $"{turn}, {row.Description}" };
+	}
+
+	/// <summary>How long a crossing is helps nobody; every other way says its metres.</summary>
+	private static WalkStepRow Row(Controls.IconGlyph glyph, double rotation, string text, WalkStep step, IUiStrings strings)
+	{
+		text = $"{char.ToUpper(text[0], System.Globalization.CultureInfo.CurrentCulture)}{text[1..]}";
+
+		if (step.Way == WalkWay.Crossing) return new(glyph, rotation, text, text);
+
+		string length = string.Format(System.Globalization.CultureInfo.CurrentCulture, strings.Departures.Metres, step.Meters);
+
+		return new(glyph, rotation, $"{text} \u00b7 {length}", $"{text}, {length}");
 	}
 
 	private static string NameOf(WalkStep step, JourneyStrings journey) => step.Way switch
@@ -400,9 +453,6 @@ public sealed record WalkStepRow(Controls.IconGlyph Glyph, double Rotation, stri
 		WalkWay.Access => journey.AccessRoad,
 		_ => step.Name
 	};
-
-	private static string LengthOf(WalkStep step, IUiStrings strings) =>
-		string.Format(System.Globalization.CultureInfo.CurrentCulture, strings.Departures.Metres, step.Meters);
 }
 
 /// <summary>Arrival of one ride and departure of the next, at the same place.</summary>
@@ -485,8 +535,11 @@ public sealed partial class InterchangeRow : WalkPathRow
 
 	protected override void OnMeasured(TimeSpan? duration, string length, JourneyStrings strings)
 	{
-		if (WalkText is null && duration is { } walk)
+		if (WalkText is null && duration is { } exact)
 		{
+			TimeSpan walk = JourneyFeasibility.WalkMinutes(exact);
+
+			Walk = walk;
 			WalkText = Format.Duration(walk);
 
 			if (Wait is { } wait)
@@ -1157,6 +1210,7 @@ public static class TimelineRowFactory
 			string? block = ChangeBlock(from, to, strings, boundary.Ensured);
 
 			(Station? walkFrom, Station? walkTo) = options.ShowWalking ? PlatformWalk(from.To, to.From) : default;
+			bool missed = IsMissed(boundary, block, strings, walkFrom, walkTo);
 
 			rows.Add(
 				new InterchangeRow
@@ -1180,6 +1234,9 @@ public static class TimelineRowFactory
 					Wait = boundary.ShowWait && !boundary.Spare && block is null ? boundary.Wait : null,
 					Spare = boundary.ShowWait && boundary.Spare && !boundary.Ensured ? boundary.Wait : null,
 					From = walkFrom,
+					Arrives = missed ? from.EffectiveArrival : null,
+					MissedRide = missed ? to : null,
+					Walk = boundary.WalkTime,
 					FromPlatform = PlatformText(from.ArrivalPlatform, from.ArrivalPlatformKind),
 					ToPlatform = PlatformText(to.DeparturePlatform, to.DeparturePlatformKind),
 					Travel = GeoMath.HeadingAtEnd(from.Path),
@@ -1232,6 +1289,7 @@ public static class TimelineRowFactory
 
 			if (stopWalk is not null || risk is not null)
 			{
+				bool missed = IsMissed(boundary, block, strings);
 				string walkText = stopWalk is { } walk ? Format.Duration(walk) : string.Empty;
 
 				rows.Add(new WalkRow
@@ -1241,6 +1299,9 @@ public static class TimelineRowFactory
 					Caption = boundary.ShowWait && (tooShort || boundary.Wait >= TimeSpan.FromMinutes(1)) ? Format.Wait(boundary.Wait, boundary.Spare, strings) : null,
 					Spare = boundary.ShowWait && boundary.Spare && !boundary.Ensured ? boundary.Wait : null,
 					RiskText = risk,
+					Arrives = missed ? ((RideItem)items[i - 1]).Leg.EffectiveArrival : null,
+					MissedRide = missed ? to : null,
+					Walk = boundary.WalkTime,
 					From = ((RideItem)items[i - 1]).Leg.To,
 					To = to.From,
 					FromPlatform = PlatformText(((RideItem)items[i - 1]).Leg.ArrivalPlatform, ((RideItem)items[i - 1]).Leg.ArrivalPlatformKind),
@@ -1280,6 +1341,22 @@ public static class TimelineRowFactory
 		}
 
 		AddNotices(rows, boundary.Notes, between ? WalkColor() : next, options);
+	}
+
+	/// <summary>
+	/// The next ride cannot be reached: it leaves before one is there. A walk nobody quoted is measured after the page
+	/// shows; until then the straight line between the platforms (at 0.9 m/s, for the detours) decides.
+	/// </summary>
+	private static bool IsMissed(BoundaryItem boundary, string? block, JourneyStrings strings, Station? from = null, Station? to = null)
+	{
+		if (boundary.Ensured || !boundary.ShowWait) return false;
+
+		if (boundary.Wait < TimeSpan.Zero || block == strings.ConnectionUnreachable) return true;
+
+		return boundary.WalkTime is null && block is null
+			&& from is { Latitude: { } latitude, Longitude: { } longitude }
+			&& to is { Latitude: { } toLatitude, Longitude: { } toLongitude }
+			&& TimeSpan.FromSeconds(GeoMath.DistanceMeters(latitude, longitude, toLatitude, toLongitude) / 0.9) > boundary.Wait;
 	}
 
 	/// <summary>All notices of a leg or change as one card (one row each), not one box per notice.</summary>

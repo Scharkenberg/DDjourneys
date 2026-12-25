@@ -58,7 +58,7 @@ The fare zone plan is the interactive plan of the VVO website in the app: the fa
 
 If the phone cannot draw the vector map, the app says so instead of showing an empty square, and offers to use Leaflet instead or to try anyway. Trying anyway can end the app. If that happens the app remembers it and keeps the vector map off until you try again or save the key again. Everything else in the app works without a map.
 
-When the map shows the surroundings, stops appear once you zoom in. Tap a stop to see its departures or to plan a journey to or from it.
+When the map shows the surroundings, stops appear once you zoom in. Tap a stop, and instead of the other stops the map shows exactly where its platforms, tracks and ferry piers are; from there you get to its departures or plan a journey to or from it. A tap beside it brings the other stops back.
 
 A park and ride site shows how many of its spaces are free right now, green while there is room, amber when it is filling up and red when it is full. A site that does not count its cars shows only how many spaces it has, in grey.
 

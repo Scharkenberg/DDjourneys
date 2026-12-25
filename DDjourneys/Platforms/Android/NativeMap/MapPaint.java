@@ -269,6 +269,8 @@ final class MapPaint {
 				return vehicle(label, hasColor ? color : accent);
 			case "parking":
 				return parking(hasColor ? color : accent);
+			case "platform":
+				return platform(label, hasColor ? color : accent);
 			case "bike":
 			case "dock":
 				return bike("dock".equals(kind), color, hasColor, label);
@@ -360,6 +362,33 @@ final class MapPaint {
 
 		text.setTextAlign(Paint.Align.CENTER);
 		c.drawText("P", b.getWidth() / 2f, b.getHeight() / 2f - (text.ascent() + text.descent()) / 2f, text);
+
+		return b;
+	}
+
+	/** A platform, track or pier: the small sign with its number. */
+	private Bitmap platform(String label, int border) {
+		String value = label == null ? "" : label;
+		Paint text = text(bold, rem(0.9f), ink);
+		float h = rem(1.55f);
+		float w = Math.max(h, text.measureText(value) / density + rem(0.6f) + 4);
+		float margin = 4;
+		Bitmap b = bitmap(w + 2 * margin, h + 2 * margin);
+		Canvas c = new Canvas(b);
+		RectF box = new RectF(px(margin), px(margin), px(margin + w), px(margin + h));
+		RectF rim = new RectF(box);
+
+		rim.inset(px(-1), px(-1));
+
+		Paint shade = fill(Color.argb(102, 0, 0, 0));
+		shade.setMaskFilter(new android.graphics.BlurMaskFilter(px(2), android.graphics.BlurMaskFilter.Blur.NORMAL));
+		c.drawRoundRect(new RectF(rim.left, rim.top + px(1), rim.right, rim.bottom + px(1)), px(6), px(6), shade);
+		c.drawRoundRect(rim, px(6), px(6), fill(surface));
+		c.drawRoundRect(box, px(5), px(5), fill(border));
+		box.inset(px(2), px(2));
+		c.drawRoundRect(box, px(3), px(3), fill(surface));
+		text.setTextAlign(Paint.Align.CENTER);
+		c.drawText(value, box.centerX(), box.centerY() - (text.ascent() + text.descent()) / 2f, text);
 
 		return b;
 	}

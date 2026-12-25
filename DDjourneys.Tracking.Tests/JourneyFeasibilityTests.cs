@@ -49,9 +49,9 @@ public sealed class JourneyFeasibilityTests
 		Assert.False(journey.IsImpossible);
 	}
 
-	/// <summary>Altcotta on 25 December 2026: 2:20 min of walk, one minute there. The walk may take more than there is, unless the vehicle waits.</summary>
+	/// <summary>Altcotta on 25 December 2026: 2:20 min of walk are three minutes on the page, one minute is there: two are missing, unless the vehicle waits.</summary>
 	[Theory]
-	[InlineData(false, -80)]
+	[InlineData(false, -120)]
 	[InlineData(true, 0)]
 	public void A_walk_longer_than_the_change_is_too_short_by_the_difference(bool ensured, int seconds)
 	{

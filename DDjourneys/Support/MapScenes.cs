@@ -701,18 +701,52 @@ public static class MapScenes
 
 	// ----- Stops and places -----
 
-	public static MapScene FromStops(Location? stop, IEnumerable<Location> nearby,
-		IEnumerable<ServicePoint> servicePoints)
+	/// <summary>What the marker ids of a chosen stop's platforms begin with.</summary>
+	public const string PlatformPrefix = "pf:";
+
+	/// <summary>The platforms, tracks and piers of one stop, each a small sign at its exact place.</summary>
+	public static MapScene FromPlatforms(IReadOnlyList<StopPlatform> platforms)
+	{
+		JourneyStrings strings = LocalizationService.Current.CurrentStrings.Journey;
+
+		return new MapScene
+		{
+			Markers = (List<MapMarker>)[.. platforms.Select(platform => new MapMarker(PlatformPrefix + platform.Id, platform.Latitude, platform.Longitude,
+				platform.Kind switch
+				{
+					StopPlatformKind.Track => $"{strings.TrackShort} {platform.Number}",
+					StopPlatformKind.Pier => LocalizationService.Current.CurrentStrings.Transport.Ferry,
+					_ => platform.Number
+				},
+				MapMarkerKind.Platform,
+				platform.Kind switch
+				{
+					StopPlatformKind.Track => ModeColor(TransitMode.RegionalTrain),
+					StopPlatformKind.Pier => ModeColor(TransitMode.Ferry),
+					StopPlatformKind.Replacement => ThemeRef("InkMuted", "#607D8B"),
+					_ => AccentColor
+				}))],
+			Fit = false
+		};
+	}
+
+	/// <summary>The explore map with this stop chosen (its platforms shown), and the service points on it. False without a position.</summary>
+	public static async Task<bool> OpenStopAsync(Location stop, IEnumerable<ServicePoint> servicePoints)
+	{
+		if (Position(stop.Latitude, stop.Longitude) is null) return false;
+
+		await Panes.GoToAsync(Routes.Map, new ShellNavigationQueryParameters
+		{
+			[Routes.MapStop] = stop,
+			[Routes.MapScene] = FromStops((Location[])[], servicePoints)
+		});
+
+		return true;
+	}
+
+	public static MapScene FromStops(IEnumerable<Location> nearby, IEnumerable<ServicePoint> servicePoints)
 	{
 		List<MapMarker> markers = [];
-
-		if (stop is not null && Position(stop.Latitude, stop.Longitude) is { } here)
-		{
-			markers.Add(
-				new MapMarker("stop", here.Latitude, here.Longitude, string.Empty, MapMarkerKind.Current,
-					AccentColor, stop.Name, stop.Place));
-		}
-
 		int index = 0;
 
 		foreach (Location other in nearby)

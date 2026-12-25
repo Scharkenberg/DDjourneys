@@ -147,7 +147,7 @@ public static class Format
 	/// </summary>
 	public static string Wait(TimeSpan wait, bool spare, JourneyStrings strings) =>
 		wait < TimeSpan.Zero
-			? $"{Duration(-wait < TimeSpan.FromMinutes(1) ? TimeSpan.FromMinutes(1) : -wait)} {strings.TooShort}"
+			? $"{Duration(-wait)} {strings.TooShort}"
 			: wait < TimeSpan.FromMinutes(1)
 			? strings.ImmediateChange
 			: $"{Duration(wait)} {(spare ? strings.ToChange : strings.Wait)}";

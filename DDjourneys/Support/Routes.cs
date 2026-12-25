@@ -67,6 +67,9 @@ public static class Routes
 	/// <summary>Query key: a <c>Location</c> the map opens centred on (instead of the device, the last stop, the provider's city).</summary>
 	public const string MapAt = "MapAt";
 
+	/// <summary>Query key: the stop (a <c>Location</c>) the explore map opens on, as if it had been tapped; a scene beside it only adds its markers.</summary>
+	public const string MapStop = "MapStop";
+
 	/// <summary>Query keys of the departures page: show arrivals (bool) and the time (DateTime, provider time).</summary>
 	public const string BoardArrivals = "BoardArrivals";
 	public const string BoardTime = "BoardTime";

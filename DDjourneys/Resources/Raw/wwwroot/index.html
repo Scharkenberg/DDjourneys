@@ -376,6 +376,9 @@ body.dark .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1
 /* A park &amp; ride site (square with a P) or a bike station (Tier 2): the site is named from zoom 13 and
    carries its counts from zoom 14 - the short form below, the full form at the stops' zoom (see .zz/.zl). */
 .dd-parking { width: 18px; height: 18px; border-radius: 5px; background: var(--surface); border: 2px solid var(--accent); box-shadow: 0 0 0 1px var(--surface); font: 700 .7rem/1 var(--font); line-height: 14px; text-align: center; color: var(--ink); }
+/* A platform, track or pier of the chosen stop: the small sign with its number. */
+.dd-plat { min-width: 1.55rem; height: 1.55rem; padding: 0 .3rem; border-radius: 5px; background: var(--surface); border: 2px solid var(--accent); box-shadow: 0 0 0 1px var(--surface), 0 1px 4px rgba(0,0,0,.4);
+	font: 700 .9rem/1 var(--font); line-height: calc(1.55rem - 4px); text-align: center; white-space: nowrap; color: var(--ink); }
 .dd-lbl.dd-site .s, .dd-lbl.dd-site .f { display: none; }
 .zz .dd-m .dd-lbl.dd-site { display: block; }
 .zz .dd-lbl.dd-site .s { display: inline; }
@@ -759,6 +762,9 @@ window.ddMain = function (engineName) {
 			case 'bike':
 			case 'dock':
 				inner = bikeStation(m) + siteLabel(m);
+				break;
+			case 'platform':
+				inner = '<i class="dd-plat"' + style + '>' + esc(m.label) + '</i>';
 				break;
 			case 'shared':
 				inner = sharedVehicle(m);
@@ -1281,7 +1287,7 @@ window.ddMain = function (engineName) {
 		});
 
 		map.on('click', function (e) {
-			if (pickMode) { send('point:' + e.lngLat.lat + ',' + e.lngLat.lng); }
+			send('point:' + e.lngLat.lat + ',' + e.lngLat.lng);
 		});
 
 		map.on('style.load', function () {
@@ -1480,7 +1486,7 @@ window.ddMain = function (engineName) {
 		});
 
 		map.on('click', function (e) {
-			if (pickMode) { send('point:' + e.latlng.lat + ',' + e.latlng.lng); }
+			send('point:' + e.latlng.lat + ',' + e.latlng.lng);
 		});
 
 		drawLines();
@@ -1692,11 +1698,15 @@ window.ddMain = function (engineName) {
 
 			case 'focus':
 				var entry = markers[arg];
+				// A layer's marker (a chosen stop): its platforms need a closer look; Leaflet's zoom levels are one step wider.
+				var close = entry || gl ? 16 : 17;
+
+				if (!entry) { Object.keys(layerStores).forEach(function (layer) { entry = entry || layerStores[layer][arg]; }); }
 
 				if (entry && map) {
 					var at = entry.marker.position();
 
-					eng.ease(at[0], at[1], Math.max(map.getZoom(), 16), 350);
+					eng.ease(at[0], at[1], Math.max(map.getZoom(), close), 350);
 					entry.marker.showPopup();
 				}
 				break;

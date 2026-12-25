@@ -184,6 +184,7 @@ public sealed class JourneyStrings
 	public required string LegEarlierHint { get; init; }
 	public required string LegLaterHint { get; init; }
 	public required string LegNone { get; init; }
+	public required string NextRide { get; init; }
 	public required string LegSearching { get; init; }
 	public required string OpenPdf { get; init; }
 	public required string AlternativeShown { get; init; }
@@ -263,6 +264,8 @@ public sealed class JourneyStrings
 	public required string StartRight { get; init; }
 	public required string HouseLeft { get; init; }
 	public required string HouseRight { get; init; }
+	public required string Goal { get; init; }
+	public required string GoalAhead { get; init; }
 	public required string GoalLeft { get; init; }
 	public required string GoalRight { get; init; }
 
@@ -763,6 +766,8 @@ public sealed class ExtrasStrings
 	public required string MapStopDepartures { get; init; }
 	public required string MapJourneyToHere { get; init; }
 	public required string MapJourneyFromHere { get; init; }
+	public required string MapToHere { get; init; }
+	public required string MapFromHere { get; init; }
 	public required string MapUsePlace { get; init; }
 	public required string MapNothingHere { get; init; }
 	public required string MapJourneyTitle { get; init; }

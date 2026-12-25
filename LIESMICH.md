@@ -58,7 +58,7 @@ Der Tarifzonenplan ist der interaktive Plan der VVO-Website in der App: die Tari
 
 Kann das Telefon die Vektorkarte nicht zeichnen, sagt die App das, statt ein leeres Feld zu zeigen, und bietet an, stattdessen Leaflet zu verwenden oder es trotzdem zu versuchen. Der Versuch kann die App beenden. Passiert das, merkt sich die App es und lässt die Vektorkarte aus, bis du es noch einmal versuchst oder den Schlüssel erneut speicherst. Alles andere in der App funktioniert ohne Karte.
 
-Wenn die Karte die Umgebung zeigt, erscheinen Haltestellen, sobald du hineinzoomst. Tippe auf eine Haltestelle, um ihre Abfahrten zu sehen oder eine Verbindung dorthin oder von dort zu planen.
+Wenn die Karte die Umgebung zeigt, erscheinen Haltestellen, sobald du hineinzoomst. Tippe auf eine Haltestelle, und die Karte zeigt statt der übrigen Haltestellen genau, wo ihre Steige, Gleise und Fähranleger liegen; von dort aus kommst du zu ihren Abfahrten oder planst eine Verbindung dorthin oder von dort. Ein Tippen daneben bringt die übrigen Haltestellen zurück.
 
 Ein Park-and-Ride-Platz zeigt, wie viele seiner Stellplätze gerade frei sind, grün, solange Platz ist, gelb, wenn er sich füllt, und rot, wenn er voll ist. Ein Platz, der seine Autos nicht zählt, zeigt nur, wie viele Stellplätze er hat, in Grau.
 

@@ -154,6 +154,7 @@ public static class MauiProgram
 		builder.Services.AddSingleton<LegRunResolver>();
 		builder.Services.AddSingleton<JourneyRefresher>();
 		builder.Services.AddSingleton<WalkDirections>();
+		builder.Services.AddSingleton<StopPlatforms>();
 		builder.Services.AddSingleton<Support.Widgets.WidgetLoader>();
 #if WINDOWS
 		builder.Services.AddSingleton<Support.Widgets.IWidgetStore>(

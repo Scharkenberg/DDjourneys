@@ -13,8 +13,8 @@ namespace DDjourneys.Pages;
 
 /// <summary>
 /// A full-screen map. With a scene (journey, run) it shows that; without one it explores. Every map shows the stops
-/// of the area in view (loaded again after each pan or zoom) and a tapped stop offers departures and a journey
-/// to or from it. In pick mode (<see cref="Routes.MapModePick"/>) a tap answers the place search that opened it.
+/// of the area in view (loaded again after each pan or zoom); a tapped stop is chosen: its platforms stand in for
+/// the other stops, with departures and a journey to or from it, until something else is tapped. In pick mode (<see cref="Routes.MapModePick"/>) a tap answers the place search that opened it.
 /// </summary>
 public partial class MapPage : PanePage, IQueryAttributable
 {
@@ -36,8 +36,10 @@ public partial class MapPage : PanePage, IQueryAttributable
 	private readonly ParkingService _parking;
 	private readonly SharedMobilityService _bikes;
 	private readonly AppSettings _settings;
+	private readonly StopPlatforms _platforms;
 
 	private const string StopsLayer = "stops";
+	private const string PlatformsLayer = "platforms";
 	private const string ZonesLayer = "zones";
 	private const string ParkingLayer = "parking";
 	private const string BikesLayer = "bikes";
@@ -65,6 +67,15 @@ public partial class MapPage : PanePage, IQueryAttributable
 	private IDispatcherTimer? _vehicleTimer;
 
 	private readonly Dictionary<string, Location> _stops = [];
+
+	/// <summary>The stops of the area in view: what the map goes back to when no stop is chosen any more.</summary>
+	private MapScene _stopsScene = MapScene.Empty;
+
+	/// <summary>The stop that was tapped; while it is set, the map shows its platforms and no other stop.</summary>
+	private Location? _chosen;
+
+	/// <summary>The stop the page was opened on, from its departures.</summary>
+	private Location? _opened;
 	private MapScene _scene = MapScene.Empty;
 	private CancellationTokenSource? _load;
 
@@ -87,7 +98,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	public MapPage(StopAreaService areas, DeviceLocator locator, LocationService locations,
 		ProviderRegistry providers, PlaceStore store, PlannerLauncher planner, NetworkService network,
 		ParkingService parking, SharedMobilityService bikes, VehicleStreamHub vehicleHub,
-		AppSettings settings)
+		AppSettings settings, StopPlatforms platforms)
 	{
 		InitializeComponent();
 		Motion.Prepare(this);
@@ -103,11 +114,18 @@ public partial class MapPage : PanePage, IQueryAttributable
 		_bikes = bikes;
 		_vehicleLayer = new LiveVehicleLayer(vehicleHub);
 		_settings = settings;
+		_platforms = platforms;
 
 		Map.ViewportChanged += OnViewportChanged;
 		Map.MarkerTapped += OnMarkerTapped;
 		Map.PointTapped += OnPointTapped;
 		Map.LayersChanged += OnLayersChanged;
+
+		CloseStop.Clicked += (_, _) => EndChoice();
+		ShareStop.Command = new AsyncCommand(() => AtStopAsync(StopAction.Share));
+		StopDepartures.Command = new AsyncCommand(() => AtStopAsync(StopAction.Departures));
+		StopTo.Command = new AsyncCommand(() => AtStopAsync(StopAction.JourneyTo));
+		StopFrom.Command = new AsyncCommand(() => AtStopAsync(StopAction.JourneyFrom));
 	}
 
 	private static ExtrasStrings Strings => LocalizationService.Current.CurrentStrings.Extras;
@@ -129,6 +147,11 @@ public partial class MapPage : PanePage, IQueryAttributable
 			_at = centre;
 		}
 
+		if (query.TryGetValue(Routes.MapStop, out object? opened) && opened is Location onStop)
+		{
+			_at = _opened = onStop;
+		}
+
 		if (query.TryGetValue(Routes.MapMode, out object? mode) && mode is Routes.MapModePick)
 		{
 			_pick = true;
@@ -144,7 +167,11 @@ public partial class MapPage : PanePage, IQueryAttributable
 		if (query.TryGetValue(Routes.MapScene, out object? value) && value is MapScene scene)
 		{
 			_scene = scene;
-			_ = Map.ShowAsync(scene);
+		}
+
+		if (value is MapScene && _opened is null)
+		{
+			_ = Map.ShowAsync(_scene);
 		}
 		else
 		{
@@ -241,7 +268,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	{
 		(double latitude, double longitude, int zoom, bool me) = await FindCentreAsync();
 
-		List<MapMarker> markers = [];
+		List<MapMarker> markers = [.. _scene.Markers];
 
 		if (me)
 		{
@@ -253,6 +280,11 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 		await Map.ShowAsync(_scene);
 		await Map.SetModeAsync(explore: true, pick: _pick, latitude, longitude, zoom);
+
+		if (_opened is { } stop)
+		{
+			await ChooseAsync(stop);
+		}
 	}
 
 	private async Task<(double Latitude, double Longitude, int Zoom, bool Me)> FindCentreAsync()
@@ -310,7 +342,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 			_load?.Cancel();
 			_stops.Clear();
 			_stopsCover = null;
-			await Map.SetLayerAsync(StopsLayer, MapScene.Empty);
+			await ShowStopsAsync(MapScene.Empty);
 
 			return;
 		}
@@ -363,7 +395,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 					continue;
 				}
 
-				string id = stop.StopKey ?? stop.Id ?? $"{lat:F5},{lon:F5}";
+				string id = KeyOf(stop);
 
 				if (_stops.TryAdd(id, stop))
 				{
@@ -373,11 +405,74 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 			DiagnosticLog.Write($"[Map] stops layer: {markers.Count} stops for the view at {viewport.Latitude:F5},{viewport.Longitude:F5} zoom {viewport.Zoom:F1}, radius {viewport.RadiusMeters():F0} m");
 
-			await Map.SetLayerAsync(StopsLayer, new MapScene { Markers = markers, Fit = false });
+			await ShowStopsAsync(new MapScene { Markers = markers, Fit = false });
 		}
 		catch (OperationCanceledException) { }
 		catch (Exception ex) { DiagnosticLog.Write($"[Map] stops for the view failed: {ex.Message}"); }
 	}
+
+	private static string KeyOf(Location stop) => stop.StopKey ?? stop.Id ?? $"{stop.Latitude:F5},{stop.Longitude:F5}";
+
+	/// <summary>The stops of the area: kept up to date behind a chosen stop, so they are back at once.</summary>
+	private Task ShowStopsAsync(MapScene stops)
+	{
+		_stopsScene = stops;
+
+		return _chosen is null ? Map.SetLayerAsync(StopsLayer, stops) : Task.CompletedTask;
+	}
+
+	/// <summary>One stop alone on the map, close up, with its platforms, tracks and piers at their exact places as soon as they are known.</summary>
+	private async Task ChooseAsync(Location stop)
+	{
+		try
+		{
+			_chosen = stop;
+			StopName.Stop = stop.Name;
+			StopName.Place = stop.Place;
+			Notice.IsVisible = false;
+			StopCard.IsVisible = true;
+			_ = Motion.RevealAsync(StopCard);
+
+			string id = KeyOf(stop);
+
+			await Map.SetLayerAsync(StopsLayer, new MapScene
+			{
+				Markers = (List<MapMarker>)[new(id, stop.Latitude ?? 0, stop.Longitude ?? 0, string.Empty, MapMarkerKind.Current)],
+				Fit = false
+			});
+			await Map.FocusAsync(id);
+
+			IReadOnlyList<StopPlatform> platforms = await _platforms.GetAsync(stop);
+
+			DiagnosticLog.Write($"[Map] {platforms.Count} platforms of {stop.Name}");
+
+			if (ReferenceEquals(_chosen, stop) && platforms.Count > 0)
+			{
+				// The dot was only where the stop is said to be: it goes, the signs stand where one really boards.
+				await Map.SetLayerAsync(PlatformsLayer, MapScenes.FromPlatforms(platforms));
+				await Map.SetLayerAsync(StopsLayer, MapScene.Empty);
+			}
+		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Map] platforms of {stop.Name} failed: {ex.Message}"); }
+	}
+
+	/// <summary>Something else was tapped: the platforms go, the other stops are back.</summary>
+	private void EndChoice()
+	{
+		if (_chosen is null) return;
+
+		_chosen = null;
+		StopCard.IsVisible = false;
+		Notice.IsVisible = !string.IsNullOrEmpty(NoticeBox.Text);
+		_ = Map.SetLayerAsync(PlatformsLayer, MapScene.Empty);
+		_ = Map.SetLayerAsync(StopsLayer, _stopsScene);
+	}
+
+	/// <summary>The board the map was opened from is still behind it: back to that one, not a second one on top.</summary>
+	private Task AtStopAsync(StopAction action) =>
+		_chosen is not { } stop ? Task.CompletedTask
+			: action == StopAction.Departures && ReferenceEquals(stop, _opened) ? Shell.Current.GoToAsync("..")
+			: StopActions.RunAsync(action, stop, DialogPage, _planner);
 
 	/// <summary>
 	/// A theme change: the zones depend on light or dark (their fill strength), the markers' colours are
@@ -403,8 +498,9 @@ public partial class MapPage : PanePage, IQueryAttributable
 				_zonesPrepared = false;
 				_stops.Clear();
 				_stopsCover = null;
+				EndChoice();
 				_ = Map.SetLayerAsync(ZonesLayer, MapScene.Empty);
-				_ = Map.SetLayerAsync(StopsLayer, MapScene.Empty);
+				_ = ShowStopsAsync(MapScene.Empty);
 				_ = PrepareLayersAsync();
 
 				if (_viewport is { } viewport)
@@ -972,9 +1068,14 @@ public partial class MapPage : PanePage, IQueryAttributable
 				return;
 			}
 
+			// The chosen stop and its platforms are what is being looked at; anything else ends that.
+			if (id.StartsWith(MapScenes.PlatformPrefix, StringComparison.Ordinal) || (_chosen is { } chosen && KeyOf(chosen) == id)) return;
+
+			EndChoice();
+
 			if (_stops.TryGetValue(id, out Location? stop))
 			{
-				await OfferAsync(stop);
+				_ = ChooseAsync(stop);
 			}
 			else if (_parkingLayer.Items.TryGetValue(id, out ParkingSite? site))
 			{
@@ -1000,13 +1101,17 @@ public partial class MapPage : PanePage, IQueryAttributable
 		}
 	}
 
-	private async Task OfferAsync(Location stop) =>
-		await StopActions.RunAsync(await StopActions.AskAsync(DialogPage, stop.Name), stop, DialogPage, _planner);
-
-	/// <summary>Pick mode: a point on the map becomes an address (journeys) or the nearest stop, and is confirmed once.</summary>
+	/// <summary>A tap beside every marker lets go of the chosen stop. In pick mode the point becomes an address (journeys) or the nearest stop, and is confirmed once.</summary>
 	private async void OnPointTapped(object? sender, (double Latitude, double Longitude) point)
 	{
-		if (!_pick || _busy) return;
+		if (!_pick)
+		{
+			EndChoice();
+
+			return;
+		}
+
+		if (_busy) return;
 
 		_busy = true;
 
