@@ -71,7 +71,10 @@ public sealed partial class JourneyCardModel : ObservableObject
 	public bool Detailed => !Simple;
 
 	/// <summary>The legs row: the chips (detailed card), or on a simple card its state and the actions beside it, one row.</summary>
-	public bool HasLegsRow => Detailed || HasSimpleState || Actions is not null || HasMap || HasNotices;
+	public bool HasLegsRow => Detailed || HasSimpleState || Actions is not null || HasMap || HasNotices || HasRisk;
+
+	/// <summary>A change of the journey is tight or may be missed (set by the journey page from its timeline).</summary>
+	public bool HasRisk { get; set => SetProperty(ref field, value, [nameof(HasLegsRow)]); }
 
 	/// <summary>The simple card's state in words (cannot take place, or on time), in the legs row beside the actions.</summary>
 	public bool HasSimpleState => Simple && (IsCancelled || IsOnTime);

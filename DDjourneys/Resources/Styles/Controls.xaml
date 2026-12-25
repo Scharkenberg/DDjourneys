@@ -70,7 +70,7 @@
 		Class="Card"
 		TargetType="Border">
 		<Setter Property="BackgroundColor" Value="{DynamicResource Surface}" />
-		<Setter Property="Stroke" Value="{DynamicResource OutlineBrush}" />
+		<Setter Property="Stroke" Value="{DynamicResource HairlineBrush}" />
 		<Setter Property="StrokeThickness" Value="1" />
 		<Setter Property="StrokeShape" Value="RoundRectangle 6" />
 		<Setter Property="Padding" Value="{DynamicResource PadCard}" />

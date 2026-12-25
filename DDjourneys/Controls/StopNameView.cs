@@ -144,6 +144,20 @@ public sealed partial class StopNameView : ContentView
 		}
 	}
 
+	/// <summary>The city is said elsewhere (a header whose two ends share it): the name still loses it, no line shows it.</summary>
+	public bool HidePlace
+	{
+		get;
+		set
+		{
+			if (field == value) return;
+
+			field = value;
+			_text = null;
+			Refresh();
+		}
+	}
+
 	/// <summary>The stop's name.</summary>
 	public string Stop { get => (string)GetValue(StopProperty); set => SetValue(StopProperty, value); }
 
@@ -237,6 +251,6 @@ public sealed partial class StopNameView : ContentView
 
 		_name.Text = name;
 		_place.Text = city ?? (ReservePlace ? " " : null);
-		_place.IsVisible = city is not null || ReservePlace;
+		_place.IsVisible = !HidePlace && (city is not null || ReservePlace);
 	}
 }

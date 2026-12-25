@@ -9,6 +9,7 @@ public enum IconGlyph
 	None = 0,
 	Check,
 	ChevronRight,
+	ChevronLeft,
 	ChevronDown,
 	ChevronUp,
 	ArrowRight,
@@ -82,6 +83,7 @@ internal static class IconPaths
 			[IconGlyph.Check] = new("M4 12.5 L9.5 18 L20 6.5"),
 
 			[IconGlyph.ChevronRight] = new("M9 5 L16 12 L9 19"),
+			[IconGlyph.ChevronLeft] = new("M15 5 L8 12 L15 19"),
 
 			[IconGlyph.ChevronDown] = new("M5 9 L12 16 L19 9"),
 

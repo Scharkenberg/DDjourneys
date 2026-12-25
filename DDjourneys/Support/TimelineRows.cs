@@ -181,6 +181,11 @@ public sealed partial class LegRow : TimelineRow
 
 	public string? OccupancyText { get; init; }
 
+	/// <summary>The dots beside the line: the vehicle's own level, else the level where one boards.</summary>
+	public OccupancyLevel Dots { get; set; } = OccupancyLevel.Unknown;
+
+	public bool HasDots => Dots != OccupancyLevel.Unknown;
+
 	public bool IsCancelled { get; init; }
 
 	/// <summary>When the vehicle is under way (real-time times); the ride is "in progress" only between them.</summary>
@@ -378,7 +383,7 @@ public sealed partial class InterchangeRow : WalkPathRow
 	public OccupancyLevel ArrivalOccupancy { get; set; } = OccupancyLevel.Unknown;
 
 	/// <summary>Occupancy on departure (start of the outgoing ride).</summary>
-	public OccupancyLevel DepartureOccupancy { get; init; } = OccupancyLevel.Unknown;
+	public OccupancyLevel DepartureOccupancy { get; set; } = OccupancyLevel.Unknown;
 
 	public string? ConnectionText { get; init; }
 
@@ -567,33 +572,33 @@ public static class TimelineRowFactory
 		return rows;
 	}
 
-	/// <summary>The dots of a ride show where it starts and wherever it gets fuller or emptier, not at every stop.</summary>
+	/// <summary>
+	/// The dots describe the vehicle, so they stand beside its line (the level where one boards) and among its stops
+	/// wherever it gets fuller or emptier. The time column carries times only.
+	/// </summary>
 	private static void KeepNewOccupancy(List<TimelineRow> rows)
 	{
-		int boarded = 0;
-		bool riding = false;
+		OccupancyLevel boarded = OccupancyLevel.Unknown;
 
 		foreach (TimelineRow row in rows)
 		{
 			switch (row)
 			{
-				case StopRow stop when riding:
-					stop.Occupancy = News(stop.Occupancy, boarded);
-					riding = false;
-					break;
-
 				case StopRow stop:
-					boarded = Dots(stop.Occupancy);
+					boarded = stop.Occupancy;
+					stop.Occupancy = OccupancyLevel.Unknown;
 					break;
 
 				case InterchangeRow change:
-					change.ArrivalOccupancy = News(change.ArrivalOccupancy, boarded);
-					boarded = Dots(change.DepartureOccupancy);
+					boarded = change.DepartureOccupancy;
+					change.ArrivalOccupancy = OccupancyLevel.Unknown;
+					change.DepartureOccupancy = OccupancyLevel.Unknown;
 					break;
 
 				case LegRow leg:
-					riding = true;
-					int before = boarded;
+					leg.Dots = leg.Occupancy != OccupancyLevel.Unknown ? leg.Occupancy : boarded;
+					boarded = OccupancyLevel.Unknown;
+					int before = Dots(leg.Dots);
 
 					foreach (IntermediateRow stop in leg.Intermediates)
 					{

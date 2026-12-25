@@ -22,7 +22,7 @@ public static class Theme
 	public const string ModeDark = "dark";
 	public const string ModeSun = "sun";
 
-	private static readonly string[] BrushKeys = ["Outline", "Accent", "Surface", "Ink", "AccentSoft", "OnAccent"];
+	private static readonly string[] BrushKeys = ["Outline", "Hairline", "Accent", "Surface", "Ink", "AccentSoft", "OnAccent"];
 
 	// Everything currently written to Application.Resources by the theme (colours, brushes, fonts).
 	private static readonly Dictionary<string, object> Current = [];
@@ -46,6 +46,30 @@ public static class Theme
 	private static bool _materialDirty;
 
 	public static event EventHandler? Changed;
+
+	/// <summary>
+	/// The palette plus "Hairline", the contour of cards: the ink at a fifth over the surface, so it is thin and
+	/// neutral in every colour set (the set's own outline framed every card in its hue: loud with a vivid set).
+	/// The contrast set keeps its full outline.
+	/// </summary>
+	private static IEnumerable<KeyValuePair<string, Color>> WithHairline(
+		IReadOnlyDictionary<string, Color> palette, bool contrast)
+	{
+		foreach (KeyValuePair<string, Color> entry in palette) yield return entry;
+
+		Color surface = palette["Surface"];
+		Color ink = palette["Ink"];
+		const float share = 0.22f;
+
+		yield return new(
+			"Hairline",
+			contrast
+				? palette["Outline"]
+				: Color.FromRgb(
+					surface.Red + ((ink.Red - surface.Red) * share),
+					surface.Green + ((ink.Green - surface.Green) * share),
+					surface.Blue + ((ink.Blue - surface.Blue) * share)));
+	}
 
 	/// <summary>Follows <see cref="Changed"/> while <paramref name="on"/>: one subscription at most, however often it is asked.</summary>
 	public static void Follow(EventHandler handler, ref bool following, bool on)
@@ -574,7 +598,9 @@ public static class Theme
 			ResourceDictionary resources = _app.Resources;
 			bool changed = materialWas != Material.Active || _materialDirty;
 
-			foreach ((string key, Color solid) in ColorCatalog.Resolve(colorId, dark, PureBlack))
+			IReadOnlyDictionary<string, Color> palette = ColorCatalog.Resolve(colorId, dark, PureBlack);
+
+			foreach ((string key, Color solid) in WithHairline(palette, colorId == ColorCatalog.ContrastId))
 			{
 				Solid[key] = solid;
 

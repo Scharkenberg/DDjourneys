@@ -889,6 +889,9 @@ public sealed partial class JourneyViewModel :
 		List<TimelineRow> rows =
 			[.. TimelineRowFactory.Build(journey, options, _query is { } asked ? ViaRouting.Normalize(asked).Stopovers : null)];
 
+		// The overview says at once that a change is at risk (its row may be far down the page).
+		Summary?.HasRisk = rows.Exists(row => row is InterchangeRow { HasRisk: true } or WalkRow { HasRisk: true });
+
 		Rows.Clear();
 
 		foreach (TimelineRow row in rows)

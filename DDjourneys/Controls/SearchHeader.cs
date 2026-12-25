@@ -1,3 +1,5 @@
+using DDjourneys.Core.Models;
+
 namespace DDjourneys.Controls;
 
 /// <summary>
@@ -103,8 +105,19 @@ public sealed partial class SearchHeader : ContentView
 		_to.Place = ToPlace;
 		_via.Text = Via;
 		_via.IsVisible = !string.IsNullOrWhiteSpace(Via);
-		_subtitle.Text = Subtitle;
-		_subtitle.IsVisible = !string.IsNullOrWhiteSpace(Subtitle);
+
+		// Both ends in one city: it is said once, in front of the day, not under each name.
+		string? fromCity = StopLabel.Split(From, FromPlace).Place;
+		string? toCity = StopLabel.Split(To, ToPlace).Place;
+		bool same = fromCity is not null && string.Equals(fromCity, toCity, StringComparison.OrdinalIgnoreCase);
+		string? shared = same ? fromCity : null;
+
+		_from.HidePlace = shared is not null;
+		_to.HidePlace = shared is not null;
+
+		_subtitle.Text =
+			shared is null ? Subtitle : string.IsNullOrWhiteSpace(Subtitle) ? shared : $"{shared} \u00b7 {Subtitle}";
+		_subtitle.IsVisible = !string.IsNullOrWhiteSpace(_subtitle.Text);
 
 		SemanticProperties.SetDescription(_route, _via.IsVisible ? $"{From} → {To}, {Via}" : $"{From} → {To}");
 	}

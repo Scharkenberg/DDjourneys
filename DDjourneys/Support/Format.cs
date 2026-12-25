@@ -163,6 +163,7 @@ public static class Format
 	/// "+3 min" for late, "−1 min" for early,
 	/// null when on time or unknown.
 	/// </summary>
+	/// <summary>"+3" or "−1": a delay is always minutes, so the unit is not said (owner, 2026-12-25).</summary>
 	public static string? Delay(TimeSpan? value)
 	{
 		if (value is not { } delay) return null;
@@ -172,8 +173,8 @@ public static class Format
 		return minutes switch
 		{
 			0 => null,
-			> 0 => $"+{minutes} min",
-			_ => $"\u2212{-minutes} min"
+			> 0 => $"+{minutes}",
+			_ => $"\u2212{-minutes}"
 		};
 	}
 

@@ -110,28 +110,12 @@
 						HorizontalTextAlignment="Center"
 						StyleClass="Caption"
 						Text="{Binding TransfersText}" />
-					<!--  Price: a soft pill (not tappable)  -->
-					<Border
-						Padding="10,2"
-						BackgroundColor="{DynamicResource AccentSoft}"
-						HorizontalOptions="Center"
+					<!--  The price is a fact: plain text (a pill looked like a button)  -->
+					<Label
+						HorizontalTextAlignment="Center"
 						IsVisible="{Binding HasPrice}"
-						StrokeShape="RoundRectangle 100"
-						StrokeThickness="0">
-						<HorizontalStackLayout Spacing="6">
-							<controls:Icon
-								Glyph="Ticket"
-								Size="{StaticResource IconInline}"
-								VerticalOptions="Center"
-								Color="{DynamicResource Accent}" />
-							<Label
-								FontFamily="{DynamicResource FontSemibold}"
-								FontSize="{DynamicResource FontCaption}"
-								Text="{Binding PriceText}"
-								TextColor="{DynamicResource Accent}"
-								VerticalOptions="Center" />
-						</HorizontalStackLayout>
-					</Border>
+						StyleClass="Caption"
+						Text="{Binding PriceText}" />
 				</VerticalStackLayout>
 
 				<VerticalStackLayout
@@ -229,6 +213,16 @@
 					HorizontalOptions="End"
 					Spacing="0"
 					VerticalOptions="Center">
+
+					<!--  A change of this journey is tight or may be missed: said before anybody scrolls to it  -->
+					<controls:Icon
+						Margin="0,0,8,0"
+						Glyph="Warning"
+						IsVisible="{Binding HasRisk}"
+						SemanticProperties.Description="{localization:Tr Journey.ConnectionMayBeMissed}"
+						Size="{StaticResource IconRow}"
+						VerticalOptions="Center"
+						Color="{DynamicResource Delay}" />
 
 					<Border
 						Margin="0,0,4,0"
