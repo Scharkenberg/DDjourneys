@@ -906,19 +906,8 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	}
 
 	/// <summary>No star without a place; the button keeps its room.</summary>
-	private IconGlyph Star(Location? place)
-	{
-		if (place is null) return IconGlyph.None;
-
-		try
-		{
-			return _store.IsFavourite(place) ? IconGlyph.StarFilled : IconGlyph.Star;
-		}
-		catch
-		{
-			return IconGlyph.Star;
-		}
-	}
+	private IconGlyph Star(Location? place) =>
+		place is null ? IconGlyph.None : _store.IsFavourite(place) ? IconGlyph.StarFilled : IconGlyph.Star;
 
 	private void OnRouteChanged()
 	{
@@ -1049,7 +1038,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		}
 		catch (Exception inner)
 		{
-			DiagnosticLog.Write($"Plan error reporting failed: " + $"{inner.Message}");
+			DiagnosticLog.Write($"Plan error reporting failed: {inner.Message}");
 		}
 	}
 }

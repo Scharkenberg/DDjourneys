@@ -471,6 +471,9 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	/// <summary>When the board was last asked for.</summary>
 	private long _refreshAt;
 
+	/// <summary>The rows on screen answer another question (departures while arrivals are asked for, another time).</summary>
+	private bool _rowsAreOld;
+
 	/// <summary>Reloads the departures. <paramref name="silent"/>: no busy indicator, and an error keeps what is shown.</summary>
 	public async Task RefreshAsync(bool silent = false)
 	{
@@ -529,6 +532,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 			if (cts.IsCancellationRequested || IsDisposed) return;
 
 			_current = board.Departures;
+			_rowsAreOld = false;
 			RebuildRows();
 			RebuildLineChips();
 
@@ -553,6 +557,14 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 			// A request that another one has replaced (another stop, another time) has nothing to say
 			// anymore, whatever it failed with: its error or its stop's kept board would land on the new one.
 			if (cts.IsCancellationRequested || IsDisposed) return;
+
+			// Rows of another question must not stand under this one's heading.
+			if (_rowsAreOld)
+			{
+				_rowsAreOld = false;
+				_current = [];
+				RebuildRows();
+			}
 
 			// Offline, or the provider is down: the last board of this stop still answers, stamped with
 			// when it was fetched (B7). Only when nothing is on screen — a silent pass keeps the rows it
@@ -768,6 +780,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		if (IsArrival == arrival) return;
 
 		IsArrival = arrival;
+		_rowsAreOld = true;
 		_ = RefreshAsync();
 	}
 
@@ -775,6 +788,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	{
 		IsNow = true;
 		SetWhen(Format.NowLocal());
+		_rowsAreOld = true;
 		_ = RefreshAsync();
 	}
 
@@ -782,6 +796,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	{
 		IsNow = false;
 		Notify(nameof(Date), nameof(Time));
+		_rowsAreOld = true;
 		_ = RefreshAsync();
 	}
 
