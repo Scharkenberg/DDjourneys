@@ -21,9 +21,6 @@ public closed class TimelineRow : ObservableObject
 	public bool BottomOnFoot => TimelineRowFactory.IsOnFoot(RailBottom);
 
 	public string Description { get; init; } = string.Empty;
-
-	/// <summary>Position used to stagger the entrance animation.</summary>
-	public int Index { get; set; }
 }
 
 /// <summary>A row with a walk whose way can be unfolded: a walk of its own, or the one inside a change.</summary>
@@ -156,8 +153,6 @@ public sealed partial class StopRow : TimelineRow
 	/// <summary>The moment <see cref="Time"/> shows.</summary>
 	public DateTimeOffset? At { get; init; }
 
-	public string? ScheduledTime { get; init; }
-
 	public string? DelayText { get; init; }
 
 	public required string Name { get; set; }
@@ -179,8 +174,6 @@ public sealed partial class StopRow : TimelineRow
 	public bool IsEarly { get; init; }
 
 	public bool HasPlatform => PlatformText is not null;
-
-	public bool HasOccupancy => Occupancy != OccupancyLevel.Unknown;
 
 	/// <summary>The vehicle skips this stop where the journey gets on (start) or off (end).</summary>
 	public bool IsNotServed { get; init; }
@@ -219,8 +212,6 @@ public sealed partial class LegRow : TimelineRow
 
 	/// <summary>The ride this row shows (the journey view model asks for alternatives to it).</summary>
 	public JourneyLeg? Source { get; init; }
-
-	public required Color ModeColor { get; init; }
 
 	public required ChipLook Look { get; init; }
 
@@ -469,9 +460,6 @@ public sealed partial class InterchangeRow : WalkPathRow
 
 	public string? Place { get; set; }
 
-	/// <summary>Occupancy on arrival (end of the incoming ride).</summary>
-	public OccupancyLevel ArrivalOccupancy { get; set; } = OccupancyLevel.Unknown;
-
 	/// <summary>Occupancy on departure (start of the outgoing ride).</summary>
 	public OccupancyLevel DepartureOccupancy { get; set; } = OccupancyLevel.Unknown;
 
@@ -495,10 +483,6 @@ public sealed partial class InterchangeRow : WalkPathRow
 	public string? AssuranceText { get; init; }
 
 	public bool HasAssurance => AssuranceText is not null;
-
-	public bool HasArrivalOccupancy => ArrivalOccupancy != OccupancyLevel.Unknown;
-
-	public bool HasDepartureOccupancy => DepartureOccupancy != OccupancyLevel.Unknown;
 
 	public bool HasConnection => ConnectionText is not null;
 
@@ -676,11 +660,6 @@ public static class TimelineRowFactory
 			change.ShowsDeparture = false;
 		}
 
-		for (int i = 0; i < rows.Count; i++)
-		{
-			rows[i].Index = i;
-		}
-
 		return rows;
 	}
 
@@ -703,7 +682,6 @@ public static class TimelineRowFactory
 
 				case InterchangeRow change:
 					boarded = change.DepartureOccupancy;
-					change.ArrivalOccupancy = OccupancyLevel.Unknown;
 					change.DepartureOccupancy = OccupancyLevel.Unknown;
 					break;
 
@@ -807,7 +785,6 @@ public static class TimelineRowFactory
 				ArrivalTime = came.Time,
 				ArrivalDelay = came.DelayText,
 				ArrivalIsEarly = came.IsEarly,
-				ArrivalOccupancy = came.Occupancy,
 				DepartureTime = goes.Time,
 				DepartureDelay = goes.DelayText,
 				DepartureIsEarly = goes.IsEarly,
@@ -1023,7 +1000,6 @@ public static class TimelineRowFactory
 			{
 				Source = leg,
 				LineText = leg.Line?.Name ?? Format.TransportMode(leg.Mode),
-				ModeColor = color,
 				Look = ModeChips.For(leg.Mode),
 				Direction =
 					string.IsNullOrWhiteSpace(leg.Line?.Destination)
@@ -1125,7 +1101,6 @@ public static class TimelineRowFactory
 		{
 			Time = Format.TimeOrDash(time),
 			At = time,
-			ScheduledTime = delay is null ? null : Format.TimeOrDash(departing ? leg.ScheduledDeparture : leg.ScheduledArrival),
 			DelayText = delay,
 			IsEarly = IsEarly(delayBy),
 			Name = stop.Name,
@@ -1200,7 +1175,6 @@ public static class TimelineRowFactory
 					DepartureIsEarly = IsEarly(to.DepartureDelay),
 					Name = from.To.Name,
 					Place = PlaceOf(from.To),
-					ArrivalOccupancy = arrivalOccupancy,
 					DepartureOccupancy = departureOccupancy,
 					ConnectionText = connectionText,
 

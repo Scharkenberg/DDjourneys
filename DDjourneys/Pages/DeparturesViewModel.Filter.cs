@@ -59,8 +59,7 @@ public sealed partial class DeparturesViewModel
 
 	/// <summary>
 	/// The chip row: every line the stop's lines say or the fetched board shows, one chip each (multi-select,
-	/// see the commands). The collection is left alone when nothing changed — the row scrolls, and a rebuild
-	/// would jump it back.
+	/// see the commands). A chip that is there stays: the row scrolls, and a rebuild would jump it back.
 	/// </summary>
 	private void RebuildLineChips()
 	{
@@ -75,24 +74,12 @@ public sealed partial class DeparturesViewModel
 		{
 			if (seen.Add(BoardFilter.LineKey(name)))
 			{
-				chips.Add(new LineFilterChip(name, BoardFilter.LineKey(name), ToggleLine, OnlyLine));
+				string key = BoardFilter.LineKey(name);
+				chips.Add(new LineFilterChip(name, key, ToggleLine, OnlyLine) { IsSelected = _selectedLines.Contains(key) });
 			}
 		}
 
-		if (LineChips.Select(chip => chip.Key).SequenceEqual(chips.Select(chip => chip.Key)))
-		{
-			ApplyLineFilter();
-
-			return;
-		}
-
-		LineChips.Clear();
-
-		foreach (LineFilterChip chip in chips)
-		{
-			chip.IsSelected = _selectedLines.Contains(chip.Key);
-			LineChips.Add(chip);
-		}
+		CollectionSync.Merge(LineChips, chips, static (shown, next) => shown.Key == next.Key);
 
 		// A line without a chip (changed stop, switched provider) must not go on filtering silently.
 		_selectedLines.IntersectWith((List<string>)[.. chips.Select(chip => chip.Key)]);

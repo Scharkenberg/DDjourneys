@@ -50,6 +50,22 @@ public static class CollectionSync
 		}
 	}
 
+	/// <summary>
+	/// <paramref name="target"/> reads like <paramref name="source"/> afterwards, position by position. A replaced row of the
+	/// same template keeps its views and only changes what they show (MAUI 11 hands them the new binding context), so a
+	/// refreshed page neither blinks nor loses its place. For rows that keep their order: a timeline, the stops of a run.
+	/// </summary>
+	public static void Show<T>(ObservableCollection<T> target, IReadOnlyList<T> source)
+	{
+		for (int i = 0; i < source.Count; i++)
+		{
+			if (i < target.Count) target[i] = source[i];
+			else target.Add(source[i]);
+		}
+
+		while (target.Count > source.Count) target.RemoveAt(target.Count - 1);
+	}
+
 	/// <summary>The first row behind <paramref name="index"/> that matches, or -1.</summary>
 	private static int Later<T>(IReadOnlyList<T> rows, int index, Func<T, bool> matches)
 	{

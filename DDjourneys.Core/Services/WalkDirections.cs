@@ -145,6 +145,10 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 			walk => walk.Steps.Count > 0).ConfigureAwait(false);
 	}
 
+	/// <summary>The way when it was asked for before and is still kept; null when it would have to be fetched.</summary>
+	public WalkPath? Kept(double fromLatitude, double fromLongitude, double toLatitude, double toLongitude, string language, WalkingPace pace = WalkingPace.Normal) =>
+		_walks.TryGet(Query(fromLatitude, fromLongitude, toLatitude, toLongitude, language, pace), out WalkPath way) ? way : null;
+
 	/// <summary>
 	/// The path of the one journey that is nothing but a footpath, as few steps as one can follow: straight stretches of
 	/// one way are one step, and very short pieces (but no stairs and no crossings) are part of their neighbour. A corner

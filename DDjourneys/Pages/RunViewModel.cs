@@ -471,16 +471,18 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 
 		int here = RunCourse.VehicleIndex(course, DateTimeOffset.UtcNow);
 
-		Rows.Clear();
-
 		bool notes = course.Any(stop => !stop.IsCancelled && Format.Delay(stop.Delay) is not null);
+
+		List<RunRow> rows = [with(capacity: course.Count)];
 
 		for (int i = 0; i < course.Count; i++)
 		{
 			bool newPlace = i == 0 || !string.Equals(RunRow.PlaceOf(course[i]), RunRow.PlaceOf(course[i - 1]),
 				StringComparison.Ordinal);
-			Rows.Add(new RunRow(course[i], i < here, i == here, newPlace, notes));
+			rows.Add(new RunRow(course[i], i < here, i == here, newPlace, notes));
 		}
+
+		CollectionSync.Show(Rows, rows);
 
 		_vehicle = detail.Vehicle;
 		_window = detail.Stops;

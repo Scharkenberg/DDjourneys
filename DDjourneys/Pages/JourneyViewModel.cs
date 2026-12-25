@@ -731,12 +731,24 @@ public sealed partial class JourneyViewModel :
 	/// <summary>The way of a walk whose ends are on the map (kept for an hour), at the passenger's own pace.</summary>
 	private Task<WalkPath> WayOfAsync(WalkPathRow row)
 	{
-		// The server words nameless ways ("service road") in German or English only.
-		string language = _localization.LanguageCode.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? "de" : "en";
+		(double latitude, double longitude, double toLatitude, double toLongitude) = EndsOf(row);
 
-		return _directions.GetAsync(row.From?.Latitude ?? 0, row.From?.Longitude ?? 0, row.To?.Latitude ?? 0,
-			row.To?.Longitude ?? 0, language, _settings.Routing.Pace);
+		return _directions.GetAsync(latitude, longitude, toLatitude, toLongitude, WayLanguage, _settings.Routing.Pace);
 	}
+
+	/// <summary>The same way when it was shown before: no request, and nothing changes after the row is on screen.</summary>
+	private WalkPath? KeptWayOf(WalkPathRow row)
+	{
+		(double latitude, double longitude, double toLatitude, double toLongitude) = EndsOf(row);
+
+		return _directions.Kept(latitude, longitude, toLatitude, toLongitude, WayLanguage, _settings.Routing.Pace);
+	}
+
+	private static (double, double, double, double) EndsOf(WalkPathRow row) =>
+		(row.From?.Latitude ?? 0, row.From?.Longitude ?? 0, row.To?.Latitude ?? 0, row.To?.Longitude ?? 0);
+
+	/// <summary>The server words nameless ways ("service road") in German or English only.</summary>
+	private string WayLanguage => _localization.LanguageCode.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? "de" : "en";
 
 	private bool StartsAtHouse(WalkPathRow row) =>
 		_query?.From.Kind == PlaceKind.Address && _journey?.Origin is { } origin && row.From is { } from && Station.Same(from, origin);
@@ -965,9 +977,8 @@ public sealed partial class JourneyViewModel :
 		List<TimelineRow> rows =
 			[.. TimelineRowFactory.Build(journey, options, _query is { } asked ? ViaRouting.Normalize(asked).Stopovers : null)];
 
+		KeepUnfolded(rows);
 		ShowRisk(rows);
-
-		Rows.Clear();
 
 		foreach (TimelineRow row in rows)
 		{
@@ -989,7 +1000,7 @@ public sealed partial class JourneyViewModel :
 
 		int now = first && rows.Count > FirstRows ? FirstRows : rows.Count;
 
-		for (int i = 0; i < now; i++) Rows.Add(rows[i]);
+		CollectionSync.Show(Rows, now < rows.Count ? rows[..now] : rows);
 
 		if (now < rows.Count) _ = AddRestAsync(rows, now, build);
 
@@ -997,6 +1008,39 @@ public sealed partial class JourneyViewModel :
 
 		LoadError = null;
 	}
+
+	/// <summary>
+	/// A refreshed journey stays as the passenger left it: unfolded stops and ways are unfolded again, a measured walk is
+	/// known from the start.
+	/// </summary>
+	private void KeepUnfolded(List<TimelineRow> rows)
+	{
+		Dictionary<string, bool> was = [];
+
+		foreach (TimelineRow row in Rows)
+		{
+			if (row is LegRow ride) was[KeyOf(ride)] = ride.IsExpanded;
+			else if (row is WalkPathRow walk) was[KeyOf(walk)] = walk.IsExpanded;
+		}
+
+		for (int i = rows.Count - 1; i >= 0; i--)
+		{
+			if (rows[i] is LegRow ride && was.TryGetValue(KeyOf(ride), out bool open) && open != ride.IsExpanded)
+			{
+				Unfold(rows, i, ride);
+			}
+			else if (rows[i] is WalkPathRow { HasDirections: true } walk && was.TryGetValue(KeyOf(walk), out open)
+				&& (open || walk is InterchangeRow { WalkText: null }) && KeptWayOf(walk) is { } way)
+			{
+				walk.Show(way, StartsAtHouse(walk), _localization.CurrentStrings);
+				walk.IsExpanded = open;
+			}
+		}
+	}
+
+	private static string KeyOf(LegRow ride) => $"{ride.LineText}|{ride.Source?.From.Id ?? ride.Source?.From.Name}";
+
+	private static string KeyOf(WalkPathRow walk) => $"{walk.From?.Id ?? walk.From?.Name}|{walk.To?.Id ?? walk.To?.Name}";
 
 	/// <summary>The rows a phone screen shows under the overview card.</summary>
 	private const int FirstRows = 6;
@@ -1041,38 +1085,23 @@ public sealed partial class JourneyViewModel :
 		}
 	}
 
-	/// <summary>Inserts or removes a leg's intermediate stops directly below its row.</summary>
+	/// <summary>Puts the stops of the ride at <paramref name="at"/> under its row, or takes exactly those away again.</summary>
+	private static void Unfold(IList<TimelineRow> rows, int at, LegRow leg)
+	{
+		for (int i = 0; i < leg.Intermediates.Count; i++)
+		{
+			if (!leg.IsExpanded) rows.Insert(at + 1 + i, leg.Intermediates[i]);
+			else if (at + 1 < rows.Count && rows[at + 1] is IntermediateRow) rows.RemoveAt(at + 1);
+		}
+
+		leg.IsExpanded = !leg.IsExpanded;
+	}
+
 	private void ToggleStops(LegRow? leg)
 	{
 		try
 		{
-			int at = leg is null ? -1 : Rows.IndexOf(leg);
-
-			if (leg is null || at < 0 || !leg.HasIntermediates) return;
-
-			if (leg.IsExpanded)
-			{
-				// Remove only what this leg inserted,
-				// never a neighbour.
-				for (
-					int i = 0;
-					i < leg.Intermediates.Count && at + 1 < Rows.Count && Rows[at + 1] is IntermediateRow;
-					i++)
-				{
-					Rows.RemoveAt(at + 1);
-				}
-			}
-			else
-			{
-				for (int i = 0; i < leg.Intermediates.Count; i++)
-				{
-					leg.Intermediates[i].Index = i;
-
-					Rows.Insert(at + 1 + i, leg.Intermediates[i]);
-				}
-			}
-
-			leg.IsExpanded = !leg.IsExpanded;
+			if (leg is { HasIntermediates: true } && Rows.IndexOf(leg) is >= 0 and int at) Unfold(Rows, at, leg);
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Toggle stops failed:\n{ex}"); }
 	}

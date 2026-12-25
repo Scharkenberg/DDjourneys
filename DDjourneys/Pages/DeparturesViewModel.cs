@@ -412,27 +412,8 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 			_info?.Cancel();
 			_previews?.Cancel();
 
-			Stop = null;
-			_current = [];
-			Rows.Clear();
 			Nearby.Clear();
-			Lines.Clear();
-			LineChips.Clear();
-			_selectedLines.Clear();
-			ShowCancelled = false;
-			_linesLoaded = false;
-			Accessibility.Clear();
-			AccessibilityMessage = string.Empty;
-			_accessibilityFor = null;
-			ServicePoints.Clear();
-			ServicePointsMessage = string.Empty;
-			_servicePointsLoaded = false;
-			ZoneText = null;
-			Message = string.Empty;
-
-			Notify(nameof(HasLines), nameof(LinesSummary), nameof(ServicePointsSummary),
-				nameof(HasLineSelection), nameof(ShowLineFilter));
-
+			ChangeStop(null);
 			RefreshQuickPicks();
 		});
 
@@ -447,24 +428,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Remembering the place failed: {ex.Message}"); }
 
-		Stop = stop;
-		_current = [];
-		Rows.Clear();
-		Lines.Clear();
-		_linesLoaded = false;
-		_selectedLines.Clear();
-		ShowCancelled = false;
-		LineChips.Clear();
-		Notify(nameof(HasLineSelection), nameof(ShowLineFilter));
-		Accessibility.Clear();
-		AccessibilityMessage = string.Empty;
-		_accessibilityFor = null;
-		ServicePoints.Clear();
-		ServicePointsMessage = string.Empty;
-		_servicePointsLoaded = false;
-		ZoneText = null;
-		Message = string.Empty;
-		Notify(nameof(HasLines), nameof(LinesSummary), nameof(ServicePointsSummary));
+		ChangeStop(stop);
 
 		_ = RefreshAsync();
 		_ = LoadStopInfoAsync(stop);
@@ -479,6 +443,29 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		{
 			_ = LoadServicePointsAsync();
 		}
+	}
+
+	/// <summary>Another stop, or none: nothing of the one before stays.</summary>
+	private void ChangeStop(Location? stop)
+	{
+		Stop = stop;
+		_current = [];
+		Rows.Clear();
+		Lines.Clear();
+		LineChips.Clear();
+		_selectedLines.Clear();
+		ShowCancelled = false;
+		_linesLoaded = false;
+		Accessibility.Clear();
+		AccessibilityMessage = string.Empty;
+		_accessibilityFor = null;
+		ServicePoints.Clear();
+		ServicePointsMessage = string.Empty;
+		_servicePointsLoaded = false;
+		ZoneText = null;
+		Message = string.Empty;
+
+		Notify(nameof(HasLines), nameof(LinesSummary), nameof(ServicePointsSummary), nameof(HasLineSelection), nameof(ShowLineFilter));
 	}
 
 	/// <summary>When the board was last asked for.</summary>
@@ -813,14 +800,16 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		}
 	}
 
-	private void RebuildRows()
+	/// <param name="all">Every row anew, not only those that show something else.</param>
+	private void RebuildRows(bool all = false)
 	{
 		// The board is refreshed every half minute and hardly changes: rows that show the same stay as they are.
 		List<DepartureRow> board =
 			[.. BoardFilter.Apply(_current, _selectedLines, ShowCancelled)
 				.Select(departure => new DepartureRow(departure) { Owner = this })];
 
-		CollectionSync.Merge(Rows, board, static (shown, next) => shown.Shows(next));
+		if (all) CollectionSync.Show(Rows, board);
+		else CollectionSync.Merge(Rows, board, static (shown, next) => shown.Shows(next));
 
 		// The rows that stayed count down in place.
 		foreach (DepartureRow row in Rows)
@@ -852,9 +841,8 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	{
 		Notify(nameof(StopName), nameof(LinesSummary), nameof(ServicePointsSummary));
 
-		// Kept rows hold words and colours of when they were built: rebuild them all.
-		Rows.Clear();
-		RebuildRows();
+		// Kept rows hold words and colours of when they were built.
+		RebuildRows(all: true);
 	}
 
 	private void OnModeColorSetChanged(object? sender, EventArgs e) => OnUi(RebuildWords);

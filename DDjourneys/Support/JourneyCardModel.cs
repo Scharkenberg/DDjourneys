@@ -43,9 +43,6 @@ public sealed partial class JourneyCardModel : ObservableObject
 	private string _accessibilityText = string.Empty;
 	private string _nextStepText = string.Empty;
 
-	/// <summary>Set once the entrance animation ran, so recycled cards never replay it while scrolling.</summary>
-	public bool Revealed { get; set; }
-
 	private string _arriveText = string.Empty;
 
 	/// <summary>

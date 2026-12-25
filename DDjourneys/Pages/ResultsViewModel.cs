@@ -265,17 +265,13 @@ public sealed partial class ResultsViewModel :
 
 		var cts = _load = new CancellationTokenSource();
 
-		Items.Clear();
+		// The same search asked again keeps its cards until the answer is in; a new one starts empty.
+		if (!ReferenceEquals(_shown, query)) Items.Clear();
 
+		_shown = query;
 		HasError = false;
 
 		SetStatus(StatusKind.None);
-
-		if (_showingKept)
-		{
-			_showingKept = false;
-			WhenText = DescribeWhen(query);
-		}
 
 		IsLoading = true;
 		IsRefreshing = pulled;
@@ -291,11 +287,11 @@ public sealed partial class ResultsViewModel :
 
 			if (!result.IsSuccessful)
 			{
-				HasError = true;
+				DiagnosticLog.Write($"Journey search not answered: {result.Outcome} {result.ErrorMessage} {result.ErrorDetail}");
 
-				DiagnosticLog.Write(
-					$"Journey search not answered: {result.Outcome} " +
-					$"{result.ErrorMessage} {result.ErrorDetail}");
+				if (KeepsCards()) return;
+
+				HasError = true;
 
 				// "Not suitable" is about the chosen places, not about the service: choosing them again
 				// helps, trying again does not.
@@ -311,8 +307,6 @@ public sealed partial class ResultsViewModel :
 				return;
 			}
 
-			int skipped = 0;
-
 			// The searched place may come without a city; the journeys know which one it is in.
 			if (result.Journeys.Count > 0)
 			{
@@ -321,31 +315,20 @@ public sealed partial class ResultsViewModel :
 				ToPlace ??= StopLabel.PlaceFor(ToName, result.Journeys[0].Destination?.Place);
 			}
 
-			foreach (Journey journey in result.Journeys)
+			if (_showingKept)
 			{
-				try
-				{
-					Items.Add(
-						new JourneyCardModel(journey)
-						{
-							Passenger = _settings.Passenger,
-							Actions = FollowActions(journey)
-						});
-				}
-				catch (Exception ex)
-				{
-					skipped++;
-
-					DiagnosticLog.Write($"Journey card failed:\n{ex}");
-				}
+				_showingKept = false;
+				WhenText = DescribeWhen(query);
 			}
+
+			CollectionSync.Show(Items, CardsOf(result.Journeys));
 
 			if (Items.Count == 0)
 			{
-				HasError = skipped > 0;
+				HasError = result.Journeys.Count > 0;
 				_gap = result.Gap;
 
-				SetStatus(skipped > 0 ? StatusKind.JourneysCouldNotBeDisplayed : StatusKind.NoConnections);
+				SetStatus(HasError ? StatusKind.JourneysCouldNotBeDisplayed : StatusKind.NoConnections);
 			}
 			else if (Items.Count < query.MaxResults)
 			{
@@ -359,16 +342,11 @@ public sealed partial class ResultsViewModel :
 		{
 			DiagnosticLog.Write($"Journey search failed:\n{ex}");
 
-			if (!cts.IsCancellationRequested)
+			if (!cts.IsCancellationRequested && !KeepsCards() && !ShowKept(query))
 			{
-				Items.Clear();
+				HasError = true;
 
-				if (!ShowKept(query))
-				{
-					HasError = true;
-
-					SetStatus(StatusKind.SearchServiceUnavailable);
-				}
+				SetStatus(StatusKind.SearchServiceUnavailable);
 			}
 		}
 		finally
@@ -394,6 +372,33 @@ public sealed partial class ResultsViewModel :
 
 			cts.Dispose();
 		}
+	}
+
+	/// <summary>A search repeated in vain leaves its cards where they are and only says so.</summary>
+	private bool KeepsCards()
+	{
+		if (Items.Count == 0) return false;
+
+		ShowError?.Invoke(_localization.CurrentStrings.Common.CouldNotReachService);
+
+		return true;
+	}
+
+	/// <summary>A card per journey; one that cannot be shown is left out and logged.</summary>
+	private List<JourneyCardModel> CardsOf(IReadOnlyList<Journey> journeys)
+	{
+		List<JourneyCardModel> cards = [with(capacity: journeys.Count)];
+
+		foreach (Journey journey in journeys)
+		{
+			try
+			{
+				cards.Add(new JourneyCardModel(journey) { Passenger = _settings.Passenger, Actions = FollowActions(journey) });
+			}
+			catch (Exception ex) { DiagnosticLog.Write($"Journey card failed:\n{ex}"); }
+		}
+
+		return cards;
 	}
 
 	/// <summary>
@@ -430,37 +435,9 @@ public sealed partial class ResultsViewModel :
 
 		bool front = query.SearchMode == JourneySearchMode.Arrival;
 
-		int at = 0;
+		int at = front ? 0 : Items.Count;
 
-		foreach (Journey journey in more)
-		{
-			JourneyCardModel card;
-
-			try
-			{
-				card =
-					new JourneyCardModel(journey)
-					{
-						Passenger = _settings.Passenger,
-						Actions = FollowActions(journey)
-					};
-			}
-			catch (Exception ex)
-			{
-				DiagnosticLog.Write($"Journey card failed:\n{ex}");
-
-				continue;
-			}
-
-			if (front)
-			{
-				Items.Insert(at++, card);
-			}
-			else
-			{
-				Items.Add(card);
-			}
-		}
+		foreach (JourneyCardModel card in CardsOf(more)) Items.Insert(at++, card);
 
 		DiagnosticLog.Write($"[Results] topped up by {more.Count} after the first answer");
 	}
@@ -496,41 +473,14 @@ public sealed partial class ResultsViewModel :
 
 			if (!result.IsSuccessful) throw new SearchFailedException(result);
 
-			var replacement = new List<JourneyCardModel>(result.Journeys.Count);
-
-			int skipped = 0;
-
-			foreach (Journey journey in result.Journeys)
-			{
-				try
-				{
-					replacement.Add(
-						new JourneyCardModel(journey)
-						{
-							Passenger = _settings.Passenger,
-							Actions = FollowActions(journey)
-						});
-				}
-				catch (Exception ex)
-				{
-					skipped++;
-
-					DiagnosticLog.Write($"Adjacent journey card failed:\n{ex}");
-				}
-			}
-
-			// Nothing new in that direction: keep what is on screen instead of
-			// replacing the list with an empty one.
-			if (replacement.Count == 0 && skipped == 0) return;
+			// Nothing new in that direction: keep what is on screen instead of replacing the list with an empty one.
+			if (result.Journeys.Count == 0) return;
 
 			Items.Clear();
 
-			foreach (JourneyCardModel item in replacement)
-			{
-				Items.Add(item);
-			}
+			foreach (JourneyCardModel card in CardsOf(result.Journeys)) Items.Add(card);
 
-			if (Items.Count == 0 && skipped > 0)
+			if (Items.Count == 0)
 			{
 				HasError = true;
 
@@ -711,6 +661,9 @@ public sealed partial class ResultsViewModel :
 
 	private bool _showingKept;
 
+	/// <summary>The search the cards on screen answer.</summary>
+	private JourneyQuery? _shown;
+
 	private static string KeyOf(JourneyQuery query) =>
 		string.Join('|', query.From.ProviderId, query.From.Id ?? query.From.Name, query.To.Id ?? query.To.Name, query.SearchMode,
 			string.Join(',', query.Stopovers.Select(stop => $"{stop.Place.Id ?? stop.Place.Name}:{stop.Minutes}")));
@@ -731,10 +684,7 @@ public sealed partial class ResultsViewModel :
 
 		if (ahead.Length == 0) return false;
 
-		foreach (Journey journey in ahead)
-		{
-			Items.Add(new JourneyCardModel(journey) { Passenger = _settings.Passenger, Actions = FollowActions(journey) });
-		}
+		CollectionSync.Show(Items, CardsOf(ahead));
 
 		_showingKept = true;
 		HasError = false;

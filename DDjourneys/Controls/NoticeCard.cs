@@ -72,18 +72,7 @@ public sealed partial class NoticeCard : ContentView
 	{
 		base.OnPropertyChanged(propertyName);
 
-		if (propertyName is nameof(Text)
-			or nameof(Texts)
-			or nameof(Expanded)
-			or nameof(Technical))
-		{
-			if (propertyName is not nameof(Technical))
-			{
-				_toggled = false;
-			}
-
-			Rebuild();
-		}
+		if (propertyName is nameof(Text) or nameof(Texts) or nameof(Expanded) or nameof(Technical)) Rebuild();
 	}
 
 	private void OnLocalizationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -92,14 +81,17 @@ public sealed partial class NoticeCard : ContentView
 	}
 
 	/// <summary>What the card was last built from: the bindings of one row arrive one by one, most change nothing.</summary>
-	private (IReadOnlyList<string>? Texts, string? Text, bool Expanded, bool Technical) _built;
+	private (string? Text, bool Expanded, bool Technical) _built;
 
 	private void Rebuild(bool force = false)
 	{
 		// Texts wins over Text, so Text only counts without them.
-		var state = (Texts, Texts is { Count: > 0 } ? null : Text, Expanded, Technical);
+		var state = (Texts is { Count: > 0 } texts ? string.Join('\u001e', texts) : Text, Expanded, Technical);
 
 		if (!force && _built == state) return;
+
+		// Other notices start as the setting says; the same ones after a refresh stay as they were left.
+		if (_built != state) _toggled = false;
 
 		_built = state;
 
