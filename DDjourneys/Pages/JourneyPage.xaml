@@ -789,13 +789,12 @@
 
 
 	<!--  As on the results page: the searched connection stays up there, what scrolls (and refreshes) is below it  -->
-	<Grid
-		Padding="{DynamicResource PadPage}"
-		RowDefinitions="Auto,*"
-		RowSpacing="{DynamicResource SpaceM}">
+	<!--  The side padding belongs to the content, not to the scroller: its bar runs at the window's edge, not over the cards  -->
+	<Grid RowDefinitions="Auto,*" RowSpacing="{DynamicResource SpaceM}">
 
 		<controls:SearchHeader
 			Grid.Row="0"
+			Margin="{DynamicResource PadPinned}"
 			From="{Binding FromName}"
 			FromPlace="{Binding FromPlace}"
 			Subtitle="{Binding DayText}"
@@ -822,7 +821,7 @@
 			Command="{Binding RefreshCommand}"
 			IsRefreshing="{Binding IsRefreshing, Mode=OneWay}">
 			<ScrollView x:Name="PageScroll">
-				<VerticalStackLayout Spacing="{DynamicResource SpaceM}">
+				<VerticalStackLayout Margin="0,0,0,12" Padding="{DynamicResource PadPageSides}" Spacing="{DynamicResource SpaceM}">
 
 					<VerticalStackLayout x:Name="HeaderBlock" Spacing="{DynamicResource SpaceM}">
 
