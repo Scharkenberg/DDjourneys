@@ -266,7 +266,6 @@
 
 						<Button
 							Grid.Column="0"
-							support:Dense.MinHeight="{StaticResource HitButton}"
 							support:Themed.IsOn="{Binding IsDeparture}"
 							support:Themed.OnBackground="Accent"
 							support:Themed.OnText="OnAccent"
@@ -276,7 +275,6 @@
 
 						<Button
 							Grid.Column="1"
-							support:Dense.MinHeight="{StaticResource HitButton}"
 							support:Themed.IsOn="{Binding IsArrival}"
 							support:Themed.OnBackground="Accent"
 							support:Themed.OnText="OnAccent"
@@ -307,7 +305,6 @@
 							<Button
 								Grid.Column="0"
 								Padding="0"
-								support:Dense.MinHeight="{StaticResource HitButton}"
 								Command="{Binding NudgeCommand}"
 								CommandParameter="-60"
 								FontSize="{DynamicResource FontCaption}"
@@ -319,7 +316,6 @@
 							<Button
 								Grid.Column="1"
 								Padding="0"
-								support:Dense.MinHeight="{StaticResource HitButton}"
 								Command="{Binding NudgeCommand}"
 								CommandParameter="-15"
 								FontSize="{DynamicResource FontCaption}"
@@ -332,7 +328,6 @@
 							<Button
 								Grid.Column="2"
 								Padding="0"
-								support:Dense.MinHeight="{StaticResource HitButton}"
 								Command="{Binding NowCommand}"
 								FontSize="{DynamicResource FontCaption}"
 								IsEnabled="{Binding IsNotNow}"
@@ -344,7 +339,6 @@
 							<Button
 								Grid.Column="3"
 								Padding="0"
-								support:Dense.MinHeight="{StaticResource HitButton}"
 								Command="{Binding NudgeCommand}"
 								CommandParameter="15"
 								FontSize="{DynamicResource FontCaption}"
@@ -356,7 +350,6 @@
 							<Button
 								Grid.Column="4"
 								Padding="0"
-								support:Dense.MinHeight="{StaticResource HitButton}"
 								Command="{Binding NudgeCommand}"
 								CommandParameter="60"
 								FontSize="{DynamicResource FontCaption}"
@@ -415,8 +408,7 @@
 						Grid.Column="1"
 						Command="{Binding DismissWatchedBannerCommand}"
 						StyleClass="Tonal"
-						Text="{localization:Tr WatchedLines.BannerDismiss}"
-						support:Dense.MinHeight="{StaticResource HitButton}" />
+						Text="{localization:Tr WatchedLines.BannerDismiss}" />
 				</Grid>
 				<Border.GestureRecognizers>
 					<TapGestureRecognizer Command="{Binding OpenWatchedDisruptionsCommand}" />

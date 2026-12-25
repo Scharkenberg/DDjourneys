@@ -56,7 +56,6 @@
 
 		<Button
 			Grid.Column="1"
-			support:Dense.MinHeight="{StaticResource HitButton}"
 			Clicked="ShareClicked"
 			StyleClass="Tonal"
 			Text="{localization:Tr Common.Share}"

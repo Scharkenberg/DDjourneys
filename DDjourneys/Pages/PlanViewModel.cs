@@ -288,8 +288,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	/// <summary>Opens the disruptions page (the watched-lines banner leads there).</summary>
 	public Func<Task>? OpenWatchedDisruptions { get; set; }
 
-	/// <summary>Asks for a name (title, message, suggestion); null when the passenger cancels.</summary>
-
 	public AsyncCommand PickFromCommand { get; }
 
 	public AsyncCommand PickToCommand { get; }
@@ -320,7 +318,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 	public AsyncCommand SearchCommand { get; }
 
-	/// <summary>Opens the route preferences (they are part of a search, so they are one tap from the planner).</summary>
+	/// <summary>Opens the search options (they are part of a search, so they are one tap from the planner).</summary>
 	public AsyncCommand OpenRoutingCommand { get; } = new(() => Shell.Current.GoToAsync(Routes.Routing));
 
 	public Command ClearRoutesCommand { get; }
@@ -363,7 +361,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		{
 			if (SetProperty(ref field, value))
 			{
-				Notify(nameof(FromText), nameof(FromName), nameof(FromPlace), nameof(NoFrom),
+				Notify(nameof(FromName), nameof(FromPlace), nameof(NoFrom),
 					nameof(StarOpacityFrom), nameof(FromStar));
 
 				OnRouteChanged();
@@ -464,17 +462,13 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		{
 			if (SetProperty(ref field, value))
 			{
-				Notify(nameof(ToText), nameof(ToName), nameof(ToPlace), nameof(NoTo), nameof(StarOpacityTo),
+				Notify(nameof(ToName), nameof(ToPlace), nameof(NoTo), nameof(StarOpacityTo),
 					nameof(ToStar));
 
 				OnRouteChanged();
 			}
 		}
 	}
-
-	public string FromText => From?.ToString() ?? _localization.CurrentStrings.Plan.ChooseStart;
-
-	public string ToText => To?.ToString() ?? _localization.CurrentStrings.Plan.ChooseDestination;
 
 	/// <summary>Name line of the start; the placeholder when nothing is chosen yet.</summary>
 	public string FromName => From?.Name ?? _localization.CurrentStrings.Plan.ChooseStart;
@@ -1011,7 +1005,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	{
 		UpdateWatchedBanner();
 
-		Notify(nameof(WatchedBannerText), nameof(FromText), nameof(FromName), nameof(ToText), nameof(ToName),
+		Notify(nameof(WatchedBannerText), nameof(FromName), nameof(ToName),
 			nameof(WhenText), nameof(RoutesToggleText), nameof(HomeName));
 	}
 

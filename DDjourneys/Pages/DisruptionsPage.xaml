@@ -128,8 +128,7 @@
 						Grid.Column="1"
 						Command="{Binding ShowAllCommand}"
 						StyleClass="Tonal"
-						Text="{localization:Tr Disruptions.ShowAll}"
-						support:Dense.MinHeight="{StaticResource HitButton}" />
+						Text="{localization:Tr Disruptions.ShowAll}" />
 				</Grid>
 			</Border>
 

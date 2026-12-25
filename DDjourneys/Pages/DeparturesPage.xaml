@@ -77,7 +77,6 @@
 				IsEnabled="{Binding HasStop}">
 				<Button
 					Command="{Binding DepartCommand}"
-					support:Dense.MinHeight="{StaticResource HitButton}"
 					StyleClass="Tonal"
 					support:Themed.IsOn="{Binding IsDeparture}"
 					support:Themed.OnBackground="Accent"
@@ -86,7 +85,6 @@
 				<Button
 					Grid.Column="1"
 					Command="{Binding ArriveCommand}"
-					support:Dense.MinHeight="{StaticResource HitButton}"
 					StyleClass="Tonal"
 					support:Themed.IsOn="{Binding IsArrival}"
 					support:Themed.OnBackground="Accent"
@@ -97,7 +95,6 @@
 					Padding="14,0"
 					Command="{Binding NowCommand}"
 					IsEnabled="{Binding IsNotNow}"
-					support:Dense.MinHeight="{StaticResource HitButton}"
 					StyleClass="Tonal"
 					Text="{localization:Tr Departures.Now}" />
 			</Grid>

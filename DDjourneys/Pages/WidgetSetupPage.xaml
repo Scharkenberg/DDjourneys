@@ -294,7 +294,6 @@
 						<Label StyleClass="Caption" Text="{localization:Tr Widgets.DiagHint}" />
 						<Button
 							x:Name="DiagButton"
-							support:Dense.MinHeight="{StaticResource HitButton}"
 							Clicked="OnDiagnostics"
 							HorizontalOptions="Start"
 							StyleClass="Tonal"
