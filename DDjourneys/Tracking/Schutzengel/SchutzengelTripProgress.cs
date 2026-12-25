@@ -483,6 +483,20 @@ internal sealed class TripTimeline
 	}
 
 	/// <summary>
+	/// Where a new search starts when the journey breaks, and how many rides are done by then: the change at risk, else
+	/// (it was missed by now, or a later ride is cancelled) where the ride or walk under way ends. No stop before the
+	/// journey starts and in its last ride.
+	/// </summary>
+	public (string? Stop, int Rides) RecoveryPoint(TripSnapshot snapshot)
+	{
+		int at = snapshot.Risk?.EpisodeIndex ?? (snapshot.Stage is TripStage.Riding or TripStage.Changing ? snapshot.EpisodeIndex : -1);
+
+		return at >= 0 && at < Episodes.Count && Episodes.Skip(at + 1).Any(episode => !episode.IsIndividual)
+			? (Episodes[at].To.Name, Episodes.Take(at + 1).Count(episode => !episode.IsIndividual))
+			: (snapshot.Risk?.Station, 0);
+	}
+
+	/// <summary>
 	/// The earliest change between two rides that has not been left yet and cannot be made:
 	/// the next vehicle leaves before the previous one arrives (missed), or earlier than the
 	/// footpath allows (at risk).

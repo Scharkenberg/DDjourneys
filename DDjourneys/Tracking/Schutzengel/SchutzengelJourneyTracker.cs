@@ -537,6 +537,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		try
 		{
 			string? riskStation = null;
+			int rides = 0;
 			string? destinationName = null;
 
 			await _gate.WaitAsync().ConfigureAwait(false);
@@ -545,7 +546,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 			{
 				if (_entries.TryGetValue(planId, out WatchEntry? entry))
 				{
-					riskStation = entry.Snapshot.Risk?.Station;
+					(riskStation, rides) = entry.Timeline?.RecoveryPoint(entry.Snapshot) ?? (entry.Snapshot.Risk?.Station, 0);
 					destinationName = entry.Summary?.Destination;
 				}
 			}
@@ -557,8 +558,12 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 			FollowedEndpoint? endpoints = FollowedEndpoints.Find(planId);
 
 			Location? from =
-				await ResolveStopAsync(riskStation).ConfigureAwait(false) ?? endpoints?.From
-				?? await (_planner?.NearMeAsync() ?? Task.FromResult<Location?>(null)).ConfigureAwait(false);
+				await ResolveStopAsync(riskStation).ConfigureAwait(false);
+
+			// From the start again: every stopover lies ahead.
+			if (from is null) rides = 0;
+
+			from ??= endpoints?.From ?? await (_planner?.NearMeAsync() ?? Task.FromResult<Location?>(null)).ConfigureAwait(false);
 
 			// The destination of the whole journey, not of the part that broke: a journey joined at its stopovers
 			// is followed as one plan per part.
@@ -581,7 +586,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 			// The stopovers that were asked for and still lie ahead go into the new search, with their stays; one
 			// that is the new start or the destination is none.
 			Stopover[] ahead =
-				[.. (endpoints?.Stopovers ?? []).Where(stop => !SamePlace(stop.Place, from) && !SamePlace(stop.Place, to))];
+				[.. (endpoints?.StopoversAfter(rides) ?? []).Where(stop => !SamePlace(stop.Place, from) && !SamePlace(stop.Place, to))];
 
 			await PlannerLauncher.RecoverAsync(from, to, ahead).ConfigureAwait(false);
 

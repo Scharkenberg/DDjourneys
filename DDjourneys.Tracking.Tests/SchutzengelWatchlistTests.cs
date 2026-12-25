@@ -63,6 +63,17 @@ public sealed class SchutzengelWatchlistTests
 		Assert.Equal(TrackingPhase.Arrived, timeline.Calculate(ridesEnd.AddMinutes(5)).Phase);
 	}
 
+	/// <summary>Also after the missed vehicle has gone the search starts where the ride under way ends, not at the journey's start.</summary>
+	[Fact]
+	public void A_new_search_starts_where_the_ride_under_way_ends()
+	{
+		TripTimeline timeline = Parse(Trip(rideOneArrival: 10, secondDeparture: 15, realtimeArrival: null));
+
+		Assert.Equal((null, 0), timeline.RecoveryPoint(timeline.Calculate(Base.AddMinutes(-3))));
+		Assert.Equal((timeline.Episodes[0].To.Name, 1), timeline.RecoveryPoint(timeline.Calculate(Base.AddMinutes(3))));
+		Assert.Equal((null, 0), timeline.RecoveryPoint(timeline.Calculate(timeline.End!.Value.AddMinutes(-1))));
+	}
+
 	[Fact]
 	public void The_walks_can_be_set_again_and_taken_away()
 	{

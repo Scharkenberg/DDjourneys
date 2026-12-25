@@ -16,9 +16,9 @@ public static class FollowedEndpoints
 
 	/// <summary>
 	/// Keeps the ends of one plan, with the stopovers a new search from it still has to go through and the
-	/// destination of the whole journey (null: the plan's own end).
+	/// destination of the whole journey (null: the plan's own end). <paramref name="passedAfter"/>: see <see cref="FollowedEndpoint"/>.
 	/// </summary>
-	public static void Save(string planId, Location? from, Location? to, IReadOnlyList<Stopover> ahead, Location? goal)
+	public static void Save(string planId, Location? from, Location? to, IReadOnlyList<Stopover> ahead, Location? goal, int? passedAfter)
 	{
 		if (from is null && to is null) return;
 
@@ -29,7 +29,7 @@ public static class FollowedEndpoints
 			Preferences.Default.Set(
 				Key,
 				FollowedEndpointList.Write(
-					(List<FollowedEndpoint>)[.. all, new FollowedEndpoint(planId, from, to, Ahead: ahead.Count > 0 ? ahead : null, Goal: goal)]));
+					(List<FollowedEndpoint>)[.. all, new FollowedEndpoint(planId, from, to, Ahead: ahead.Count > 0 ? ahead : null, Goal: goal, PassedAfter: passedAfter)]));
 		}
 		catch (Exception ex)
 		{

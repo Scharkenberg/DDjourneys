@@ -54,6 +54,35 @@ public static class ViaRouting
 				|| Matches(transfer.To, via));
 	}
 
+	/// <summary>
+	/// True when the journey is one through all <paramref name="stops"/> with the stays asked for: the one test for what a
+	/// provider answers and for every alternative. A joined journey is (its sections lead from stopover to stopover).
+	/// </summary>
+	public static bool Keeps(Journey journey, IReadOnlyList<Stopover> stops) =>
+		journey.Parts is not null || stops.All(stop => Passes(journey, stop.Place) && KeepsDwell(journey, stop.Place, stop.Minutes));
+
+	/// <summary>True when the leg starts, ends or stops at the place.</summary>
+	public static bool Calls(JourneyLeg leg, Location place) =>
+		Matches(leg.From, place) || Matches(leg.To, place) || leg.Stops.Any(stop => Matches(stop.Station, place));
+
+	/// <summary>The stay asked for at this stop; zero without one.</summary>
+	public static TimeSpan StayAt(IReadOnlyList<Stopover> stops, Station stop) =>
+		stops.FirstOrDefault(asked => Matches(stop, asked.Place)) is { Minutes: > 1 } stay ? TimeSpan.FromMinutes(stay.Minutes) : TimeSpan.Zero;
+
+	/// <summary>After how many rides the place is behind the passenger; null when no leg calls there.</summary>
+	public static int? RidesTo(Journey journey, Location place)
+	{
+		int rides = 0;
+
+		foreach (JourneyLeg leg in journey.Legs)
+		{
+			if (leg.IsRide) rides++;
+			if (Calls(leg, place)) return rides;
+		}
+
+		return null;
+	}
+
 	/// <summary>The stops where the journey goes through one of the places on board, without getting off there.</summary>
 	public static IReadOnlyList<StopTime> PassedStops(Journey journey, IEnumerable<Stopover> stops) =>
 		[.. stops

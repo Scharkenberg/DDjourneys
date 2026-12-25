@@ -255,6 +255,52 @@ public sealed class LegAlternativesAndViaTests
 		Assert.Equal(Day.AddHours(10).AddMinutes(20).AddMinutes(5), askedForTail);
 	}
 
+	/// <summary>The next tram still reaches the bus, but not after the half hour one wanted to stay.</summary>
+	[Fact]
+	public async Task A_later_ride_keeps_the_stay_at_the_stopover()
+	{
+		Journey original = Trip(Ride(A, B, "11", 10, 0, 10), Ride(B, C, "61", 10, 45, 15));
+		DateTimeOffset asked = default;
+
+		Task<JourneyResult> Search(JourneyQuery query, CancellationToken token)
+		{
+			if (query.To.Id == "2") return Task.FromResult(JourneyResult.Success([Trip(Ride(A, B, "11", 10, 10, 10))]));
+
+			asked = query.DateTime;
+
+			return Task.FromResult(JourneyResult.Success([Trip(Ride(B, C, "61", 11, 0, 15))]));
+		}
+
+		JourneyQuery query = Query() with { Stopovers = [new(ToLocation(B), 30)] };
+		Journey? result = await LegAlternatives.ComposeAsync(Search, query, original, 0, previous: false, TestContext.Current.CancellationToken);
+
+		Assert.Equal(Day.AddHours(10).AddMinutes(50), asked);
+		Assert.Equal(Day.AddHours(11), result!.Legs[1].ScheduledDeparture);
+	}
+
+	/// <summary>Another line between the same two stops takes another way: no alternative, the stopover lies on the old one.</summary>
+	[Fact]
+	public async Task A_later_ride_that_misses_the_stopover_is_no_alternative()
+	{
+		JourneyLeg ride = Ride(A, C, "11", 10, 0, 20) with { Stops = [new StopTime { Station = A }, new StopTime { Station = B }, new StopTime { Station = C }] };
+
+		Task<JourneyResult> Search(JourneyQuery query, CancellationToken token) =>
+			Task.FromResult(JourneyResult.Success([Trip(Ride(A, C, "5", 10, 10, 15))]));
+
+		Assert.Null(await LegAlternatives.ComposeAsync(Search, Query(ToLocation(B)), Trip(ride), 0, previous: false, TestContext.Current.CancellationToken));
+		Assert.NotNull(await LegAlternatives.ComposeAsync(Search, Query(), Trip(ride), 0, previous: false, TestContext.Current.CancellationToken));
+	}
+
+	[Fact]
+	public void A_stopover_is_behind_after_the_ride_that_gets_there()
+	{
+		Journey journey = Trip(Ride(A, B, "11", 10, 0, 20), Ride(B, C, "61", 10, 30, 15));
+
+		Assert.Equal(1, ViaRouting.RidesTo(journey, ToLocation(B)));
+		Assert.Equal(2, ViaRouting.RidesTo(journey, ToLocation(C)));
+		Assert.Null(ViaRouting.RidesTo(Trip(Ride(A, C, "5", 10, 0, 30)), ToLocation(B)));
+	}
+
 	private static JourneyQuery Query(Location? via = null) =>
 		new()
 		{

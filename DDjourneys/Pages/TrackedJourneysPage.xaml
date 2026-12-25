@@ -76,7 +76,7 @@
 
 												<VerticalStackLayout Spacing="{DynamicResource SpaceM}">
 
-													<!--  Header: the route, and the card's actions (live badge, map, expand) in one row of equal icon targets  -->
+													<!--  Header: the route, and the card's actions (alternatives, map, expand) in one row of equal icon targets  -->
 													<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceM}">
 
 														<!--  Times with their ends right under them, the day between (as on the journey card)  -->
@@ -87,7 +87,7 @@
 															VerticalOptions="Center">
 
 															<VerticalStackLayout Spacing="2">
-																<Label StyleClass="Time" Text="{Binding DepartureTime}" />
+																<Label LineBreakMode="NoWrap" StyleClass="Time" Text="{Binding DepartureTime}" />
 																<controls:StopNameView
 																	Compact="True"
 																	Place="{Binding FromPlace}"
@@ -106,6 +106,7 @@
 															<VerticalStackLayout Grid.Column="2" Spacing="2">
 																<Label
 																	HorizontalTextAlignment="End"
+																	LineBreakMode="NoWrap"
 																	StyleClass="Time"
 																	Text="{Binding ArrivalTime}" />
 																<controls:StopNameView
@@ -125,29 +126,6 @@
 															Grid.Column="1"
 															Spacing="0"
 															VerticalOptions="Start">
-
-															<!--  This journey drives the live notification (not interactive: a pill)  -->
-															<Border
-																Margin="0,0,6,0"
-																Padding="8,2"
-																BackgroundColor="{DynamicResource Accent}"
-																IsVisible="{Binding IsLive}"
-																StrokeShape="RoundRectangle 100"
-																StrokeThickness="0"
-																VerticalOptions="Center">
-																<HorizontalStackLayout Spacing="5">
-																	<Ellipse
-																		Fill="{DynamicResource OnAccentBrush}"
-																		HeightRequest="6"
-																		VerticalOptions="Center"
-																		WidthRequest="6" />
-																	<Label
-																		FontFamily="{DynamicResource FontSemibold}"
-																		FontSize="{DynamicResource FontCaption}"
-																		Text="{localization:Tr Tracking.LiveBadge}"
-																		TextColor="{DynamicResource OnAccent}" />
-																</HorizontalStackLayout>
-															</Border>
 
 															<!--  The connection is broken: find alternatives, like the notification button  -->
 															<controls:IconButton
@@ -176,37 +154,62 @@
 													</Grid>
 
 													<!--  The rides: one line, swipeable when it is longer than the card; the line under way is filled  -->
-													<ScrollView
-														support:Dense.MinHeight="{StaticResource HitIconTight}"
-														HorizontalScrollBarVisibility="Never"
-														IsVisible="{Binding HasLines}"
-														Orientation="Horizontal">
-														<HorizontalStackLayout
-															BindableLayout.ItemsSource="{Binding LineParts}"
-															Spacing="6"
+													<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceM}">
+														<ScrollView
+															support:Dense.MinHeight="{StaticResource HitIconTight}"
+															HorizontalScrollBarVisibility="Never"
+															IsVisible="{Binding HasLines}"
+															Orientation="Horizontal">
+															<HorizontalStackLayout
+																BindableLayout.ItemsSource="{Binding LineParts}"
+																Spacing="6"
+																VerticalOptions="Center">
+																<BindableLayout.ItemTemplate>
+																	<DataTemplate x:DataType="local:LinePart">
+																		<Grid VerticalOptions="Center">
+																			<!--  The same chip as on the journey card: the mode's colour and shape; the ride under way has the accent as its outline  -->
+																			<controls:LineChip
+																				IsVisible="{Binding IsLine}"
+																				Look="{Binding Look}"
+																				MinimumWidthRequest="{StaticResource ChipLineMin}"
+																				Text="{Binding Text}"
+																				VerticalOptions="Center" />
+																			<Label
+																				FontSize="{DynamicResource FontCaption}"
+																				IsVisible="{Binding IsMark}"
+																				LineBreakMode="NoWrap"
+																				StyleClass="Faint"
+																				Text="{Binding Text}"
+																				VerticalOptions="Center" />
+																		</Grid>
+																	</DataTemplate>
+																</BindableLayout.ItemTemplate>
+															</HorizontalStackLayout>
+														</ScrollView>
+
+														<!--  This journey drives the live notification (not interactive: a pill)  -->
+														<Border
+															Grid.Column="1"
+															Padding="8,2"
+															BackgroundColor="{DynamicResource Accent}"
+															IsVisible="{Binding IsLive}"
+															StrokeShape="RoundRectangle 100"
+															StrokeThickness="0"
 															VerticalOptions="Center">
-															<BindableLayout.ItemTemplate>
-																<DataTemplate x:DataType="local:LinePart">
-																	<Grid VerticalOptions="Center">
-																		<!--  The same chip as on the journey card: the mode's colour and shape; the ride under way has the accent as its outline  -->
-																		<controls:LineChip
-																			IsVisible="{Binding IsLine}"
-																			Look="{Binding Look}"
-																			MinimumWidthRequest="{StaticResource ChipLineMin}"
-																			Text="{Binding Text}"
-																			VerticalOptions="Center" />
-																		<Label
-																			FontSize="{DynamicResource FontCaption}"
-																			IsVisible="{Binding IsMark}"
-																			LineBreakMode="NoWrap"
-																			StyleClass="Faint"
-																			Text="{Binding Text}"
-																			VerticalOptions="Center" />
-																	</Grid>
-																</DataTemplate>
-															</BindableLayout.ItemTemplate>
-														</HorizontalStackLayout>
-													</ScrollView>
+															<HorizontalStackLayout Spacing="5">
+																<Ellipse
+																	Fill="{DynamicResource OnAccentBrush}"
+																	HeightRequest="6"
+																	VerticalOptions="Center"
+																	WidthRequest="6" />
+																<Label
+																	FontFamily="{DynamicResource FontSemibold}"
+																	FontSize="{DynamicResource FontCaption}"
+																	Text="{localization:Tr Tracking.LiveBadge}"
+																	TextColor="{DynamicResource OnAccent}" />
+															</HorizontalStackLayout>
+														</Border>
+													</Grid>
 
 													<Label
 														FontFamily="{DynamicResource FontSemibold}"

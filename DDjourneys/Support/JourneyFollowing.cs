@@ -42,7 +42,8 @@ internal static class JourneyFollowing
 
 			// A missed connection is recovered from these ends; the notification's search needs them.
 			FollowedEndpoints.Save(plan.PlanId, places[index], places[index + 1],
-				pieces.Count == 1 ? asked : [.. journey.Stays.Skip(index).Select(stay => stay.Stop)], query?.To);
+				pieces.Count == 1 ? asked : [.. journey.Stays.Skip(index).Select(stay => stay.Stop)], query?.To,
+				pieces.Count == 1 && asked is [{ } only] ? ViaRouting.RidesTo(journey, only.Place) : null);
 		}
 	}
 

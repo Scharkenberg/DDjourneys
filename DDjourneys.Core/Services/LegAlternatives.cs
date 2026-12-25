@@ -102,36 +102,40 @@ public static class LegAlternatives
 		JourneySegment tail = JourneySplice.Slice(journey, index + 1, journey.Legs.Count);
 		bool replanned = false;
 
+		// At a stopover the change takes at least the stay that was asked for.
+		TimeSpan stayBefore = ViaRouting.StayAt(query.Stopovers, ride.From);
+		TimeSpan stayAfter = ViaRouting.StayAt(query.Stopovers, ride.To);
+
 		// What the swapped ride needs to reach the leg after it (a later ride) or to be reached from the leg before it
 		// (an earlier ride): the walk the provider planned between them plus a minute.
 		// An earlier ride that is so much slower (another line) that it misses the leg after it is no
 		// alternative: the journey would be impossible, and "earlier" has nothing later to re-plan into.
 		if (previous
 			&& index + 1 < journey.Legs.Count
-			&& !Reaches(newArrival, journey, index, index + 1, journey.Legs[index + 1].EffectiveDeparture))
+			&& !Reaches(newArrival, journey, index, index + 1, journey.Legs[index + 1].EffectiveDeparture, stayAfter))
 		{
 			return null;
 		}
 
 		if (!previous
 			&& index + 1 < journey.Legs.Count
-			&& !Reaches(newArrival, journey, index, index + 1, journey.Legs[index + 1].EffectiveDeparture))
+			&& !Reaches(newArrival, journey, index, index + 1, journey.Legs[index + 1].EffectiveDeparture, stayAfter))
 		{
 			JourneyQuery rest = Remaining(query, journey with { Legs = [.. journey.Legs.Take(index + 1)], To = ride.To, Transfers = [] });
 
 			tail = await PlanAsync(search, rest, ride.To.ToLocation(), query.To, JourneySearchMode.Departure,
-				newArrival + MinimumChange, cancellationToken).ConfigureAwait(false);
+				newArrival + Longer(MinimumChange, stayAfter), cancellationToken).ConfigureAwait(false);
 
 			replanned = true;
 		}
 		else if (previous
 			&& index > 0
-			&& !Reaches(journey.Legs[index - 1].EffectiveArrival, journey, index - 1, index, newDeparture))
+			&& !Reaches(journey.Legs[index - 1].EffectiveArrival, journey, index - 1, index, newDeparture, stayBefore))
 		{
 			JourneyQuery rest = Remaining(query, journey with { Legs = [.. journey.Legs.Skip(index)], From = ride.From, Transfers = [] });
 
 			head = await PlanAsync(search, rest, query.From, ride.From.ToLocation(),
-				JourneySearchMode.Arrival, newDeparture - MinimumChange,
+				JourneySearchMode.Arrival, newDeparture - Longer(MinimumChange, stayBefore),
 				cancellationToken).ConfigureAwait(false);
 
 			// The re-planned beginning ends at this stop by itself; the walk the old one led into the ride is gone.
@@ -151,7 +155,13 @@ public static class LegAlternatives
 			tail = JourneySplice.RenewedLeading(tail);
 		}
 
-		return JourneySplice.Assemble(journey, [head, middle, tail], keepFares: !replanned);
+		Journey result = JourneySplice.Assemble(journey, [head, middle, tail], keepFares: !replanned);
+
+		if (ViaRouting.Keeps(result, query.Stopovers)) return result;
+
+		DiagnosticLog.Write("[Leg alternative] dropped: it no longer keeps the stopover");
+
+		return null;
 	}
 
 	private static async Task<JourneyLeg?> FindRideAsync(
@@ -172,6 +182,9 @@ public static class LegAlternatives
 				Routing = query.Routing with { MaxTransfers = MaxTransfers.None, AlternativeStops = false }
 			};
 
+		// A stopover the ride goes through on board: another line between the same stops may take another way.
+		Location[] through = [.. query.Stopovers.Select(stop => stop.Place).Where(place => ViaRouting.Calls(ride, place))];
+
 		HashSet<string> seen = [with(StringComparer.Ordinal)];
 		List<JourneyLeg> rides = [];
 
@@ -189,6 +202,7 @@ public static class LegAlternatives
 				if (direct.Length != 1
 					|| !SameStop(direct[0].From, ride.From)
 					|| !SameStop(direct[0].To, ride.To)
+					|| !through.All(place => ViaRouting.Calls(direct[0], place))
 					|| PlannedDeparture(direct[0]) is not { } start)
 				{
 					continue;
@@ -270,7 +284,7 @@ public static class LegAlternatives
 
 	/// <summary>True when the vehicle that arrives at <paramref name="arrival"/> still reaches the next one (or, for an earlier ride, when the ride before it still reaches this one).</summary>
 	private static bool Reaches(DateTimeOffset? arrival, Journey journey, int previousIndex, int nextIndex,
-		DateTimeOffset? departure)
+		DateTimeOffset? departure, TimeSpan stay)
 	{
 		if (arrival is not { } from || departure is not { } to)
 		{
@@ -283,8 +297,11 @@ public static class LegAlternatives
 				.Where(transfer => transfer.PreviousLegIndex == previousIndex && transfer.NextLegIndex == nextIndex)
 				.Aggregate(TimeSpan.Zero, (sum, transfer) => sum + transfer.Duration);
 
-		return to >= from + walk + MinimumChange;
+		// A minute of the stay may be lost to rounding, as everywhere (ViaRouting.KeepsDwell).
+		return to >= from + Longer(walk + MinimumChange, stay - TimeSpan.FromMinutes(1));
 	}
+
+	private static TimeSpan Longer(TimeSpan a, TimeSpan b) => a > b ? a : b;
 
 	private static DateTimeOffset? PlannedDeparture(JourneyLeg leg) =>
 		leg.ScheduledDeparture is { } planned && planned != default ? planned : leg.EffectiveDeparture;

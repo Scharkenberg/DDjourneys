@@ -205,15 +205,19 @@ public static class JourneyShareImage
 			float content = rail + RailGap;
 			float contentWidth = Width - Margin - CardInset - content;
 
-			foreach (ShareStep step in model.Steps)
+			_leftAt = null;
+
+			for (int i = 0; i < model.Steps.Count; i++)
 			{
+				ShareStep step = model.Steps[i];
+
 				y = step.Kind switch
 				{
 					ShareStepKind.Depart => Endpoint(step, text.Depart, left, timeColumn, rail, content, contentWidth, y),
 					ShareStepKind.Ride => Ride(step, text, left, timeColumn, rail, content, contentWidth, y),
 					ShareStepKind.Walk => Walk(step, text, rail, content, contentWidth, y),
 					ShareStepKind.Change => Change(step, text, rail, content, contentWidth, y),
-					ShareStepKind.Stay => Stay(step, text, rail, content, contentWidth, y),
+					ShareStepKind.Stay => Stay(step, text, rail, content, contentWidth, y, walksOn: i + 1 < model.Steps.Count && model.Steps[i + 1].Kind == ShareStepKind.Walk),
 					_ => Endpoint(step, text.Arrive, left, timeColumn, rail, content, contentWidth, y)
 				};
 			}
@@ -232,6 +236,9 @@ public static class JourneyShareImage
 		}
 
 		// ----- Blocks -----
+
+		/// <summary>Where the last ride ended, while nothing but a change or a stay came after it.</summary>
+		private float? _leftAt;
 
 		/// <summary>A stop name in the content colour, its platform small underneath; returns the height.</summary>
 		private float StopBlock(string name, string? platform, float x, float y, float width)
@@ -311,6 +318,15 @@ public static class JourneyShareImage
 				float to = arrival + (LineHeight(SzBody) / 2);
 
 				using var paint = new SKPaint { Color = line, IsAntialias = true };
+
+				// A change within a stop is no walk: the rail comes down from the ride before, in this ride's colour.
+				if (_leftAt is { } end)
+				{
+					canvas.DrawRect(new SKRect(rail - (RailWidth / 2), end + 13, rail + (RailWidth / 2), from), paint);
+				}
+
+				_leftAt = to;
+
 				canvas.DrawRoundRect(new SKRect(rail - (RailWidth / 2), from, rail + (RailWidth / 2), to), RailWidth / 2, RailWidth / 2, paint);
 
 				if (step.StartsJourney)
@@ -363,6 +379,7 @@ public static class JourneyShareImage
 			{
 				// Dotted rail: walking is not a vehicle.
 				Dots(rail, y, height);
+				_leftAt = null;
 			}
 
 			return y + height + 16;
@@ -391,25 +408,18 @@ public static class JourneyShareImage
 				height += Text(text.ConnectionGuaranteed, content + icon + 10, y + height, contentWidth - icon - 10, SzSmall, fonts.Semibold, p.OnTime, 2);
 			}
 
-			height = Math.Max(44, height);
-
-			if (canvas is not null)
-			{
-				// A change at one stop is no walking leg: the rail goes on solid, in the next line's colour.
-				Solid(step, rail, y, height);
-			}
-
-			return y + height + 16;
+			// The next ride draws the rail through the change.
+			return y + Math.Max(44, height) + 16;
 		}
 
-		private float Stay(ShareStep step, JourneyStrings text, float rail, float content, float contentWidth, float y)
+		private float Stay(ShareStep step, JourneyStrings text, float rail, float content, float contentWidth, float y, bool walksOn)
 		{
 			string length = step.StayText(text) is { Length: > 0 } stay ? $" · {stay}" : string.Empty;
 			float height = Math.Max(44, Text($"{step.From}{length}", content, y + 4, contentWidth, SzSub, fonts.Semibold, p.Ink, 2) + 8);
 
-			if (canvas is not null)
+			if (canvas is not null && walksOn)
 			{
-				Solid(step, rail, y, height);
+				Dots(rail, y, height);
 			}
 
 			return y + height + 16;
@@ -444,22 +454,7 @@ public static class JourneyShareImage
 			canvas.DrawCircle(x, y, 5.5f, hole);
 		}
 
-		/// <summary>The rail through a change or a stay at one stop: solid in the colour of the ride that follows; dots when a walk follows.</summary>
-		private void Solid(ShareStep step, float x, float top, float height)
-		{
-			if (!p.Modes.TryGetValue(step.Mode, out SKColor line) || step.Mode == TransitMode.Unknown)
-			{
-				Dots(x, top, height);
-
-				return;
-			}
-
-			using var paint = new SKPaint { Color = line, IsAntialias = true };
-
-			canvas!.DrawRoundRect(new SKRect(x - (RailWidth / 2), top, x + (RailWidth / 2), top + height), RailWidth / 2, RailWidth / 2, paint);
-		}
-
-		/// <summary>A dotted stretch of rail (a walking leg: no vehicle).</summary>
+		/// <summary>A dotted stretch of rail: a walk from one place to another.</summary>
 		private void Dots(float x, float top, float height)
 		{
 			using var dots = new SKPaint { Color = p.Muted.WithAlpha(150), IsAntialias = true };

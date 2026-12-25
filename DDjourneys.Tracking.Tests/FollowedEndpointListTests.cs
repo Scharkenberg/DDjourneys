@@ -27,10 +27,10 @@ public sealed class FollowedEndpointListTests
 
 		FollowedEndpoint read = Assert.Single(FollowedEndpointList.Parse(FollowedEndpointList.Write(endpoints)));
 
-		Assert.Equal(2, read.Stopovers.Count);
-		Assert.Equal("Löbtau", read.Stopovers[0].Place.Name);
-		Assert.Equal(30, read.Stopovers[0].Minutes);
-		Assert.Equal(1, read.Stopovers[1].Minutes);
+		Assert.Equal(2, read.StopoversAfter(0).Count);
+		Assert.Equal("Löbtau", read.StopoversAfter(0)[0].Place.Name);
+		Assert.Equal(30, read.StopoversAfter(0)[0].Minutes);
+		Assert.Equal(1, read.StopoversAfter(0)[1].Minutes);
 		Assert.Equal("Hauptbahnhof", read.Destination!.Name);
 	}
 
@@ -39,7 +39,7 @@ public sealed class FollowedEndpointListTests
 	{
 		var old = new FollowedEndpoint("plan", Home, Work, Home);
 
-		Assert.Equal("Hauptbahnhof", Assert.Single(old.Stopovers).Place.Name);
+		Assert.Equal("Hauptbahnhof", Assert.Single(old.StopoversAfter(0)).Place.Name);
 		Assert.Equal("Löbtau", old.Destination!.Name);
 	}
 
@@ -59,6 +59,16 @@ public sealed class FollowedEndpointListTests
 		Assert.Equal("plan-2", read[1].PlanId);
 		Assert.NotNull(read[1].Via);
 		Assert.Equal(51.05, read[1].Via!.Latitude);
+	}
+
+	[Fact]
+	public void A_stopover_already_behind_is_not_searched_again()
+	{
+		string json = FollowedEndpointList.Write([new("plan-1", Home, Work, Ahead: [new Stopover(Work, 30)], PassedAfter: 2)]);
+		FollowedEndpoint read = Assert.Single(FollowedEndpointList.Parse(json));
+
+		Assert.Equal(30, Assert.Single(read.StopoversAfter(1)).Minutes);
+		Assert.Empty(read.StopoversAfter(2));
 	}
 
 	[Fact]

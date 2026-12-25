@@ -9,12 +9,14 @@ namespace DDjourneys.Core.Storage;
 /// followed as one plan per part, so each plan also keeps what still lies ahead of it: the stopovers not yet
 /// reached, with their stays (<paramref name="Ahead"/>), and the destination of the whole journey
 /// (<paramref name="Goal"/>). <paramref name="Via"/> is the single stop-over of entries written before that.
+/// <paramref name="PassedAfter"/>: a plan that itself goes through its (only) stopover has it behind after that many rides.
 /// </summary>
 public sealed record FollowedEndpoint(string PlanId, Location? From, Location? To, Location? Via = null,
-	IReadOnlyList<Stopover>? Ahead = null, Location? Goal = null)
+	IReadOnlyList<Stopover>? Ahead = null, Location? Goal = null, int? PassedAfter = null)
 {
-	/// <summary>The stopovers a new search from this plan must still go through.</summary>
-	public IReadOnlyList<Stopover> Stopovers => Ahead ?? (Via is { } via ? [new Stopover(via)] : []);
+	/// <summary>The stopovers a new search must still go through once <paramref name="rides"/> rides of the plan are done.</summary>
+	public IReadOnlyList<Stopover> StopoversAfter(int rides) =>
+		PassedAfter <= rides ? [] : Ahead ?? (Via is { } via ? [new Stopover(via)] : []);
 
 	/// <summary>Where the whole journey was going.</summary>
 	public Location? Destination => Goal ?? To;
@@ -75,6 +77,11 @@ public static class FollowedEndpointList
 			node["Ahead"] = stops;
 		}
 
+		if (endpoint.PassedAfter is { } passed)
+		{
+			node["PassedAfter"] = passed;
+		}
+
 		if (endpoint.Goal is { } goal)
 		{
 			node["Goal"] = LocationJson.ToNode(goal);
@@ -111,7 +118,8 @@ public static class FollowedEndpointList
 		// An entry without any end says nothing (the writer never writes one; a foreign or older one is skipped).
 		return from is null && to is null && via is null
 			? null
-			: new FollowedEndpoint(planId, from, to, via, ahead, LocationJson.FromElement(Property(element, "Goal")));
+			: new FollowedEndpoint(planId, from, to, via, ahead, LocationJson.FromElement(Property(element, "Goal")),
+				(int?)StoredJson.Number(element, "PassedAfter"));
 	}
 
 	private static JsonElement Property(JsonElement element, string name) =>

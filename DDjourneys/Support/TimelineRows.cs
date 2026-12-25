@@ -842,8 +842,6 @@ public static class TimelineRowFactory
 				Travel = travel,
 				NodeColor = goes.NodeColor,
 				RailTop = came.RailTop,
-
-				// Staying at a stop is no walk: the rail is the next vehicle's, solid.
 				RailBottom = goes.RailBottom,
 				Description = $"{came.Name}, {came.Time}\u2013{goes.Time}" + (length is null ? string.Empty : $", {length}")
 			};
@@ -898,8 +896,7 @@ public static class TimelineRowFactory
 				&& !WalkStaysInStop(items, 0, accessWalk))
 			{
 				rows.Add(
-					EndpointStop(start.Name, PlaceOf(start), journey.Departure, Colors.Transparent,
-						WalkColor()));
+					EndpointStop(start.Name, PlaceOf(start), journey.Departure, Colors.Transparent, RailOf(items, 0, options)));
 			}
 		}
 		else if (items.Count > 0 && items[0] is WalkItem firstWalk)
@@ -910,14 +907,14 @@ public static class TimelineRowFactory
 					PlaceOf(firstWalk.Leg.From),
 					firstWalk.EffectiveDeparture ?? firstWalk.Leg.EffectiveDeparture,
 					Colors.Transparent,
-					WalkColor(),
+					RailOf(items, 0, options),
 					options.ShowPlatforms
 						? PlatformText(firstWalk.Leg.DeparturePlatform, firstWalk.Leg.DeparturePlatformKind)
 						: null));
 		}
 		else if (items.Count > 0 && items[0] is BikeItem firstBike)
 		{
-			rows.Add(EndpointStop(firstBike.Leg.From.Name, PlaceOf(firstBike.Leg.From), firstBike.Leg.EffectiveDeparture, Colors.Transparent, BikeColor()));
+			rows.Add(EndpointStop(firstBike.Leg.From.Name, PlaceOf(firstBike.Leg.From), firstBike.Leg.EffectiveDeparture, Colors.Transparent, RailOf(items, 0, options)));
 		}
 
 		for (int i = 0; i < items.Count; i++)
@@ -962,9 +959,7 @@ public static class TimelineRowFactory
 								To = to,
 								FromPlatform = PlatformText(walk.Leg.DeparturePlatform, walk.Leg.DeparturePlatformKind),
 								ToPlatform = PlatformText(walk.Leg.ArrivalPlatform, walk.Leg.ArrivalPlatformKind),
-
-								// Dots are for a walk of its own; between two platforms of one stop the rail goes on.
-								RailBottom = insideStop && RideAfter(items, i) is { } boarded ? ModeColors.For(boarded.Mode) : WalkColor(),
+								RailBottom = RailOf(items, i, options),
 								Description =
 									$"{strings.Walk} {walkTime} " +
 									(insideStop
@@ -992,7 +987,7 @@ public static class TimelineRowFactory
 					lastWalk.Leg.To.Name,
 					PlaceOf(lastWalk.Leg.To),
 					lastWalk.EffectiveArrival ?? lastWalk.Leg.EffectiveArrival,
-					WalkColor(),
+					RailOf(items, items.Count - 1, options),
 					Colors.Transparent,
 					options.ShowPlatforms
 						? PlatformText(lastWalk.Leg.ArrivalPlatform, lastWalk.Leg.ArrivalPlatformKind)
@@ -1004,8 +999,8 @@ public static class TimelineRowFactory
 			&& !WalkStaysInStop(items, items.Count - 1, egressWalk))
 		{
 			rows.Add(
-				EndpointStop(egressWalk.At.Name, PlaceOf(egressWalk.At), journey.Arrival, WalkColor(),
-					Colors.Transparent));
+				EndpointStop(egressWalk.At.Name, PlaceOf(egressWalk.At), journey.Arrival,
+					RailOf(items, items.Count - 1, options), Colors.Transparent));
 		}
 
 		return rows;
@@ -1037,12 +1032,7 @@ public static class TimelineRowFactory
 
 		if (!departureMerged)
 		{
-			bool walkBefore =
-				(i == 1 && items[0] is BoundaryItem accessWalk && ShowsWalk(accessWalk, options)
-					&& !WalkStaysInStop(items, 0, accessWalk))
-				|| (i >= 2 && items[i - 1] is BoundaryItem stopChange && ShowsWalk(stopChange, options));
-
-			rows.Add(RideStop(leg, true, color, walkBefore ? WalkColor() : RailAt(items, i - 1, -1), color, options, strings));
+			rows.Add(RideStop(leg, true, color, RailOf(items, i - 1, options), color, options, strings));
 		}
 
 		var legRow =
@@ -1130,12 +1120,7 @@ public static class TimelineRowFactory
 
 		if (!arrivalMerged)
 		{
-			bool walkAfter =
-				(i + 2 == items.Count && items[i + 1] is BoundaryItem egressWalk && ShowsWalk(egressWalk, options)
-					&& !WalkStaysInStop(items, i + 1, egressWalk))
-				|| (i + 2 < items.Count && items[i + 1] is BoundaryItem stopChange && ShowsWalk(stopChange, options));
-
-			rows.Add(RideStop(leg, false, color, color, walkAfter ? WalkColor() : RailAt(items, i + 1, +1), options, strings));
+			rows.Add(RideStop(leg, false, color, color, RailOf(items, i + 1, options), options, strings));
 		}
 	}
 
@@ -1187,7 +1172,7 @@ public static class TimelineRowFactory
 		bool between =
 			ridesAround && Station.Same(((RideItem)items[i - 1]).Leg.To, ((RideItem)items[i + 1]).Leg.From);
 
-		Color next = RailAt(items, i + 1, +1);
+		Color rail = RailOf(items, i, options);
 
 		JourneyStrings strings = LocalizationService.Current.CurrentStrings.Journey;
 
@@ -1274,9 +1259,7 @@ public static class TimelineRowFactory
 					BlockText = block,
 					NodeColor = ModeColors.For(to.Mode),
 					RailTop = ModeColors.For(from.Mode),
-
-					// A change at one stop (other platform, waiting) is no walking leg: solid, in the next vehicle's colour.
-					RailBottom = ModeColors.For(to.Mode),
+					RailBottom = rail,
 					Description =
 						$"{strings.ChangeAt} {StopLabel.Compose(from.To)}, " +
 						Format.Duration(boundary.Wait) +
@@ -1316,8 +1299,8 @@ public static class TimelineRowFactory
 					To = to.From,
 					FromPlatform = PlatformText(((RideItem)items[i - 1]).Leg.ArrivalPlatform, ((RideItem)items[i - 1]).Leg.ArrivalPlatformKind),
 					ToPlatform = PlatformText(to.DeparturePlatform, to.DeparturePlatformKind),
-					RailTop = WalkColor(),
-					RailBottom = WalkColor(),
+					RailTop = rail,
+					RailBottom = rail,
 					Description =
 						JoinText($"{strings.Walk} {walkText} {strings.To} {StopLabel.Compose(to.From)}".Replace("  ", " "), risk)!
 				});
@@ -1339,8 +1322,8 @@ public static class TimelineRowFactory
 					To = insideStop ? null : boundary.At,
 
 					// Without a starting/ending point to connect to, an in-stop walk draws no rail.
-					RailTop = i == 0 ? Colors.Transparent : RailAt(items, i - 1, -1),
-					RailBottom = insideStop ? Colors.Transparent : WalkColor(),
+					RailTop = RailOf(items, i - 1, options),
+					RailBottom = rail,
 					Description =
 						$"{strings.Walk} " +
 						Format.Duration(walkTime) +
@@ -1350,7 +1333,7 @@ public static class TimelineRowFactory
 				});
 		}
 
-		AddNotices(rows, boundary.Notes, next, options);
+		AddNotices(rows, boundary.Notes, rail, options);
 	}
 
 	/// <summary>
@@ -1416,52 +1399,55 @@ public static class TimelineRowFactory
 			Time = Format.TimeOrDash(time),
 			At = time,
 			Name = name,
-			NodeColor = WalkColor(),
+			NodeColor = top.Equals(Colors.Transparent) ? bottom : top,
 			RailTop = top,
 			RailBottom = bottom,
 			Description = $"{Format.TimeOrDash(time)}, {name}"
 		};
 
 	/// <summary>
-	/// Colour of the neighbouring leg in the given direction,
-	/// skipping boundaries.
+	/// The one rule for the rail along an item: a vehicle has its colour, a walk from one place to another the walking
+	/// colour (which draws dots, <see cref="IsOnFoot"/>). A change within a stop is no walk of its own, whatever way lies
+	/// between its platforms: the rail goes on in the colour of the vehicle one changes to (at the end, the one left).
+	/// Before the first item, behind the last one and along a walk that is not shown there is none.
 	/// </summary>
-	private static Color RailAt(IReadOnlyList<TimelineItem> items, int index, int step)
+	private static Color RailOf(IReadOnlyList<TimelineItem> items, int index, TimelineOptions options)
 	{
-		while (index >= 0 && index < items.Count)
+		if (index < 0 || index >= items.Count) return Colors.Transparent;
+
+		if (items[index] is BoundaryItem boundary)
 		{
-			switch (items[index])
+			if (index == 0 || index == items.Count - 1)
 			{
-				case RideItem ride:
-					return ModeColors.For(ride.Leg.Mode);
-
-				// A footpath inside one stop is no leg of its own: the rail is that of the vehicle one boards after it.
-				case WalkItem walk when Station.Same(walk.Leg.From, walk.Leg.To) && RideAfter(items, index) is { } boarded:
-					return ModeColors.For(boarded.Mode);
-
-				case WalkItem:
-					return WalkColor();
-
-				case BikeItem bike:
-					return ModeColors.For(bike.Leg.Mode);
+				return ShowsWalk(boundary, options) && !WalkStaysInStop(items, index, boundary) ? WalkColor() : Colors.Transparent;
 			}
 
-			index += step;
+			bool inStop = items[index - 1] is RideItem before && items[index + 1] is RideItem after && Station.Same(before.Leg.To, after.Leg.From);
+
+			if (ShowsWalk(boundary, options) && !inStop) return WalkColor();
 		}
 
-		return Colors.Transparent;
-	}
+		return Along(index, +1) ?? Along(index, -1) ?? WalkColor();
 
-	/// <summary>The ride that follows item <paramref name="index"/> with nothing but boundaries between; null at the journey's end or before another walk.</summary>
-	private static JourneyLeg? RideAfter(IReadOnlyList<TimelineItem> items, int index)
-	{
-		for (index++; index < items.Count; index++)
+		Color? Along(int at, int step)
 		{
-			if (items[index] is RideItem ride) return ride.Leg;
-			if (items[index] is not BoundaryItem) return null;
-		}
+			for (; at >= 0 && at < items.Count; at += step)
+			{
+				switch (items[at])
+				{
+					case RideItem ride:
+						return ModeColors.For(ride.Leg.Mode);
 
-		return null;
+					case BikeItem:
+						return BikeColor();
+
+					case WalkItem walk when !Station.Same(walk.Leg.From, walk.Leg.To):
+						return WalkColor();
+				}
+			}
+
+			return null;
+		}
 	}
 
 	private static string? JoinText(params string?[] values)
@@ -1537,7 +1523,7 @@ public static class TimelineRowFactory
 
 	private static Color BikeColor() => ModeColors.For(TransitMode.Bike);
 
-	internal static bool IsOnFoot(Color rail) => rail.Equals(WalkColor()) || rail.Equals(BikeColor());
+	internal static bool IsOnFoot(Color rail) => rail.Equals(WalkColor());
 
 	/// <summary>The feeder movement as a row: the compact track summary (distance, hills, riding time).</summary>
 	private static WalkRow BikeRow(JourneyLeg leg)
