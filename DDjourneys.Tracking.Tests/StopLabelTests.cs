@@ -1,4 +1,5 @@
 using DDjourneys.Core.Models;
+using DDjourneys.Core.Providers.Vvo.Mapping;
 
 namespace DDjourneys.Tracking.Tests;
 
@@ -21,6 +22,14 @@ public sealed class StopLabelTests
 		Assert.Equal(expected, shown);
 		Assert.Equal(place.Trim('(', ')'), city, ignoreCase: true);
 	}
+
+	[Theory]
+	[InlineData(null, "Dresden Bahnhof Mitte", "Dresden")]
+	[InlineData("", "Radeberg Bahnhof", null)]
+	[InlineData(null, "Dresdner Straße", null)]
+	[InlineData("Pirna", "Dresden Tor", "Pirna")]
+	public void A_stop_of_a_vvo_run_is_in_dresden_only_where_its_name_says_so(string? place, string name, string? expected) =>
+		Assert.Equal(expected, VvoPlaces.OfRunStop(place, name));
 
 	[Fact]
 	public void Without_a_city_a_trailing_parenthesis_becomes_it()

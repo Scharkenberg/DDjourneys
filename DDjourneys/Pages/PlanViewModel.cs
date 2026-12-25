@@ -479,7 +479,10 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 	public string? ToPlace => To is null ? null : StopLabel.PlaceFor(To.Name, To.Place);
 
-	public bool HasRecentRoutes => _store.RecentRoutes.Count > 0;
+	public bool HasRecentRoutes => Searched.Count > 0;
+
+	/// <summary>The latest searches without the saved ones: those stand above them already.</summary>
+	private List<RoutePair> Searched => [.. _store.RecentRoutes.Where(route => _store.FindSavedRoute(route) is null)];
 
 	/// <summary>True while the list is cut short; the toggle then offers the rest.</summary>
 	public bool CanExpandRoutes { get; private set => SetProperty(ref field, value); }
@@ -500,7 +503,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		ShowAllRoutes
 			? _localization.CurrentStrings.Plan.ShowFewer
 			: string.Format(CultureInfo.CurrentCulture, _localization.CurrentStrings.Plan.ShowAllSearches,
-				_store.RecentRoutes.Count);
+				Searched.Count);
 
 	public bool NoFrom => From is null;
 
@@ -927,7 +930,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	/// <summary>Rebuilds the list of searched connections, honouring the "show all" toggle.</summary>
 	private void RefreshRoutes()
 	{
-		IReadOnlyList<RoutePair> all = _store.RecentRoutes;
+		List<RoutePair> all = Searched;
 
 		IEnumerable<RoutePair> shown = ShowAllRoutes ? all : all.Take(CollapsedRoutes);
 

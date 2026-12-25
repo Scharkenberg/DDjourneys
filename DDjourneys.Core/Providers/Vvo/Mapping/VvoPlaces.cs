@@ -20,4 +20,13 @@ public static class VvoPlaces
 	/// </summary>
 	public static string? Resolve(string? place, PlaceKind kind) =>
 		kind == PlaceKind.Coordinate ? place : Resolve(place);
+
+	/// <summary>
+	/// The city of a stop in a trip answer, which names none. Dresden only where the name itself says so (regional
+	/// trains: "Dresden Bahnhof Mitte"); anything else would be a guess (line 219 runs in Pirna).
+	/// </summary>
+	public static string? OfRunStop(string? place, string? name) =>
+		!string.IsNullOrWhiteSpace(place) ? place.Trim()
+		: name?.TrimStart().StartsWith(ImplicitCity + " ", StringComparison.OrdinalIgnoreCase) == true ? ImplicitCity
+		: null;
 }
