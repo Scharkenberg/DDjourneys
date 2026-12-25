@@ -1,5 +1,6 @@
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Contract;
+using DDjourneys.Controls;
 using DDjourneys.Localization;
 using DDjourneys.Support;
 using Location = DDjourneys.Core.Models.Location;
@@ -32,8 +33,7 @@ public partial class PlanPage : PanePage, IQueryAttributable
 		FromStop.Tapped += (_, _) => FromTapped(FromStop, new TappedEventArgs(null));
 		ToStop.Tapped += (_, _) => ToTapped(ToStop, new TappedEventArgs(null));
 
-		vm.Choose = async (title, options) =>
-			await DisplayActionSheetAsync(title, _localization.CurrentStrings.Common.Cancel, null, options);
+		vm.Choose = (title, detail, options) => ChoiceSheet.AskChipsAsync(DialogPage, IconGlyph.Clock, title, detail, options);
 
 		vm.ShowError = message => DisplayAlertAsync(_localization.CurrentStrings.Common.SomethingWentWrong,
 			message, _localization.CurrentStrings.Common.Ok);

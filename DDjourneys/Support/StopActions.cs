@@ -1,3 +1,4 @@
+using DDjourneys.Controls;
 using DDjourneys.Localization;
 using DDjourneys.Pages;
 using Location = DDjourneys.Core.Models.Location;
@@ -26,8 +27,9 @@ public static class StopActions
 		IUiStrings strings = LocalizationService.Current.CurrentStrings;
 		ExtrasStrings extras = strings.Extras;
 
-		string choice = await dialogs.DisplayActionSheetAsync(title, strings.Common.Cancel, null,
-			extras.MapStopDepartures, extras.MapJourneyToHere, extras.MapJourneyFromHere, extras.ShareStop);
+		string? choice = await ChoiceSheet.AskAsync(dialogs, IconGlyph.MapPin, title, null,
+			(IconGlyph.Clock, extras.MapStopDepartures), (IconGlyph.Flag, extras.MapJourneyToHere),
+			(IconGlyph.ArrowRight, extras.MapJourneyFromHere), (IconGlyph.Share, extras.ShareStop));
 
 		return choice == extras.MapStopDepartures ? StopAction.Departures
 			: choice == extras.MapJourneyToHere ? StopAction.JourneyTo

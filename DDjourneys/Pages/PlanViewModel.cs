@@ -276,7 +276,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	public Func<Task>? OpenViaSearch { get; set; }
 
 	/// <summary>Asks for one of several answers (title, options); null when nothing was chosen.</summary>
-	public Func<string, string[], Task<string?>>? Choose { get; set; }
+	public Func<string, string, string[], Task<string?>>? Choose { get; set; }
 
 	/// <summary>Opens the place search for the home place; the answer comes back through <see cref="SetHome"/>.</summary>
 	public Func<Task>? OpenHomeSearch { get; set; }
@@ -411,7 +411,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 		string[] options = [.. Stays.Select(minutes => minutes > 1 ? StopoverText.Length(minutes) : strings.StayNone)];
 
-		if (Array.IndexOf(options, await choose($"{strings.Stay} · {row.Name}", options)) is >= 0 and int chosen)
+		if (Array.IndexOf(options, await choose(strings.Stay, row.Name, options)) is >= 0 and int chosen)
 		{
 			row.Minutes = Stays[chosen];
 			OnStopoversChanged();

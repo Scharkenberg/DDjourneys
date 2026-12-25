@@ -20,11 +20,11 @@ public partial class Sheet : ContentView
 		typeof(Sheet), string.Empty, propertyChanged: (sheet, _, value) => ((Sheet)sheet)._title.Text = (string?)value);
 
 	public static readonly BindableProperty SubtitleProperty = BindableProperty.Create(nameof(Subtitle), typeof(string),
-		typeof(Sheet), string.Empty, propertyChanged: (sheet, _, value) => ((Sheet)sheet)._subtitle.Text = (string?)value);
+		typeof(Sheet), string.Empty, propertyChanged: (sheet, _, value) => ((Sheet)sheet).Say((string?)value));
 
 	private readonly Icon _icon = new() { Glyph = IconGlyph.Share, Size = 22, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
 	private readonly Label _title = new() { StyleClass = ["Subtitle"] };
-	private readonly Label _subtitle = new() { StyleClass = ["Caption"], LineBreakMode = LineBreakMode.WordWrap };
+	private readonly Label _subtitle = new() { StyleClass = ["Caption"], LineBreakMode = LineBreakMode.WordWrap, IsVisible = false };
 	private readonly RowCard _card = new();
 
 	/// <summary>The sheet radius (4 for controls, 6 for cards, 8 for sheets).</summary>
@@ -69,6 +69,13 @@ public partial class Sheet : ContentView
 	public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
 
 	public string Subtitle { get => (string)GetValue(SubtitleProperty); set => SetValue(SubtitleProperty, value); }
+
+	/// <summary>The line under the title; without one the title stands alone in the middle.</summary>
+	private void Say(string? text)
+	{
+		_subtitle.Text = text;
+		_subtitle.IsVisible = !string.IsNullOrEmpty(text);
+	}
 
 	/// <summary>The rows under the header.</summary>
 	public IList<View> Rows => _card.Rows;

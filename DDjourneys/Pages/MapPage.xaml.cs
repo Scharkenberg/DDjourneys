@@ -603,14 +603,13 @@ public partial class MapPage : PanePage, IQueryAttributable
 	{
 		ExtrasStrings strings = Strings;
 
-		string title =
-			$"{site.Name}: {ParkingText(site)}" + (site.LiveAt is { } liveAt
+		string detail =
+			ParkingText(site) + (site.LiveAt is { } liveAt
 					? $" · {string.Format(CultureInfo.CurrentCulture, strings.ParkingUpdated, AgeText(liveAt))}"
 					: string.Empty);
 
-		string choice = await DisplayActionSheetAsync(title,
-			LocalizationService.Current.CurrentStrings.Common.Cancel, null, strings.MapStopDepartures,
-			strings.MapJourneyFromHere);
+		string? choice = await ChoiceSheet.AskAsync(DialogPage, IconGlyph.MapPin, site.Name, detail,
+			(IconGlyph.Clock, strings.MapStopDepartures), (IconGlyph.ArrowRight, strings.MapJourneyFromHere));
 
 		if (choice == strings.MapStopDepartures)
 		{
@@ -797,15 +796,11 @@ public partial class MapPage : PanePage, IQueryAttributable
 	{
 		ExtrasStrings strings = Strings;
 		string rent = string.Format(CultureInfo.CurrentCulture, strings.BikesOpenApp, operatorName);
-		var buttons = new List<string> { strings.MapJourneyToHere };
+		List<(IconGlyph, string)> rows = [(IconGlyph.Flag, strings.MapJourneyToHere)];
 
-		if (link is not null || package is not null || web is not null)
-		{
-			buttons.Add(rent);
-		}
+		if (link is not null || package is not null || web is not null) rows.Add((IconGlyph.External, rent));
 
-		string choice = await DisplayActionSheetAsync(title,
-			LocalizationService.Current.CurrentStrings.Common.Cancel, null, [.. buttons]);
+		string? choice = await ChoiceSheet.AskAsync(DialogPage, IconGlyph.Bike, title, null, [.. rows]);
 
 		if (choice == strings.MapJourneyToHere)
 		{
@@ -940,11 +935,12 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 		string title =
 			$"{string.Format(CultureInfo.CurrentCulture, strings.LiveLine, vehicle.Line)} · "
-			+ $"{string.Format(CultureInfo.CurrentCulture, strings.LiveRun, vehicle.Run)}: {delay} · "
-			+ string.Format(CultureInfo.CurrentCulture, strings.VehicleSeen, AgeText(vehicle.Time));
+			+ string.Format(CultureInfo.CurrentCulture, strings.LiveRun, vehicle.Run);
 
-		string choice = await DisplayActionSheetAsync(title,
-			LocalizationService.Current.CurrentStrings.Common.Cancel, null, strings.VehicleFollowLine);
+		string detail = $"{delay} · {string.Format(CultureInfo.CurrentCulture, strings.VehicleSeen, AgeText(vehicle.Time))}";
+
+		string? choice = await ChoiceSheet.AskAsync(DialogPage, IconGlyph.Bus, title, detail,
+			(IconGlyph.Pulse, strings.VehicleFollowLine));
 
 		if (choice == strings.VehicleFollowLine)
 		{
