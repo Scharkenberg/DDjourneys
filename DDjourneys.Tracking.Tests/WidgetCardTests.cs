@@ -79,12 +79,13 @@ public class WidgetCardTests
 
 		JsonNode[] rows = [.. RowsOf(TemplateOf(WidgetCard.For(snapshot, WidgetCardSize.Large, Strings(), now: snapshot.UpdatedAt))).Take(3)];
 
-		// The time column is the last one; without a countdown (the rows have no clock time) its second item is the delay.
-		string Colour(JsonNode row) => row["columns"]![2]!["items"]![1]!["color"]!.GetValue<string>();
+		// The time column is the last one: a delay is the note behind the time, a cancellation the line under it.
+		JsonNode Items(JsonNode row) => row["columns"]![2]!["items"]!;
+		string Note(JsonNode row) => Items(row)[0]!["inlines"]![1]!["color"]!.GetValue<string>();
 
-		Assert.Equal("warning", Colour(rows[0]));
-		Assert.Equal("attention", Colour(rows[1]));
-		Assert.Equal("good", Colour(rows[2]));
+		Assert.Equal("warning", Note(rows[0]));
+		Assert.Equal("attention", Items(rows[1])[1]!["color"]!.GetValue<string>());
+		Assert.Equal("good", Note(rows[2]));
 	}
 
 	[Fact]
@@ -147,18 +148,19 @@ public class WidgetCardTests
 	}
 
 	[Fact]
-	public void A_delay_and_a_countdown_share_the_second_line()
+	public void A_delay_is_a_note_behind_its_time_and_the_countdown_the_second_line()
 	{
 		var now = new DateTimeOffset(2026, 10, 5, 7, 40, 0, TimeSpan.Zero);
 
-		WidgetRow row = Row("8", "07:43", WidgetDelay.Late, "+3") with { At = now.AddMinutes(3) };
+		WidgetRow row = Row("8", "07:43", WidgetDelay.Late, "(+3)") with { At = now.AddMinutes(3) };
 
-		JsonNode second = RowsOf(TemplateOf(WidgetCard.For(Snapshot(row), WidgetCardSize.Medium, Strings(), now: now))).First()["columns"]![2]!["items"]![1]!;
+		JsonNode items = RowsOf(TemplateOf(WidgetCard.For(Snapshot(row), WidgetCardSize.Medium, Strings(), now: now))).First()["columns"]![2]!["items"]!;
 
-		Assert.Equal("RichTextBlock", second["type"]!.GetValue<string>());
-		Assert.Equal("+3", second["inlines"]![0]!["text"]!.GetValue<string>());
-		Assert.Equal("warning", second["inlines"]![0]!["color"]!.GetValue<string>());
-		Assert.Contains("in 3 min", second["inlines"]![1]!["text"]!.GetValue<string>());
+		Assert.Equal("RichTextBlock", items[0]!["type"]!.GetValue<string>());
+		Assert.Equal("07:43", items[0]!["inlines"]![0]!["text"]!.GetValue<string>());
+		Assert.Equal(" (+3)", items[0]!["inlines"]![1]!["text"]!.GetValue<string>());
+		Assert.Equal("warning", items[0]!["inlines"]![1]!["color"]!.GetValue<string>());
+		Assert.Equal("in 3 min", items[1]!["text"]!.GetValue<string>());
 	}
 
 	[Fact]

@@ -139,7 +139,8 @@ public sealed partial class JourneyCardModel : ObservableObject
 			!IsCancelled
 			&& !journey.HasDelay
 			&& journey.Legs.Any(l => l.RealtimeDeparture.HasValue || l.RealtimeArrival.HasValue);
-		DepartureIsGood = IsOnTime || firstRide?.DepartureDelay < TimeSpan.Zero;
+		DepartureMark = Format.Delay(firstRide?.DepartureDelay, onTime: true);
+		DepartureIsGood = Format.IsOnTime(firstRide?.DepartureDelay);
 
 		NoticeCount =
 			journey.Notices.Count + journey.Legs.Sum(l => l.Notices.Count)
@@ -194,8 +195,8 @@ public sealed partial class JourneyCardModel : ObservableObject
 
 	public bool HasArrivalDelay => ArrivalDelay is not null;
 
-	/// <summary>What stands behind the departure time: the delay, or "+0" for a journey that runs on time.</summary>
-	public string? DepartureMark => DepartureDelay ?? (IsOnTime ? "(+0)" : null);
+	/// <summary>What stands behind the departure time: the first ride's delay, "(+0)" when it is on time (as in the timeline), nothing without live data.</summary>
+	public string? DepartureMark { get; }
 
 	public bool HasDepartureMark => DepartureMark is not null;
 

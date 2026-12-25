@@ -45,7 +45,6 @@ public sealed record DepartureRow(Departure Departure) : System.ComponentModel.I
 		if (had != (now is not null))
 		{
 			PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(HasIn)));
-			PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(HasSubText)));
 		}
 	}
 
@@ -77,11 +76,12 @@ public sealed record DepartureRow(Departure Departure) : System.ComponentModel.I
 
 	public string TimeText => Format.Time(Departure.Effective);
 
-	public string? DelayText => Departure.IsCancelled ? null : Format.Delay(Departure.Delay);
+	public string? DelayText => Departure.IsCancelled ? null : Format.Delay(Departure.Delay, onTime: true);
 
 	public bool HasDelay => DelayText is not null;
 
-	public bool IsEarly => Departure.Delay is { } delay && delay < TimeSpan.Zero;
+	/// <summary>Early or on time: the note wears the good colour.</summary>
+	public bool IsEarly => Format.IsOnTime(Departure.Delay);
 
 	/// <summary>"in 5 min" / "now" for what leaves within the hour.</summary>
 	public string? InText => _in;
@@ -103,18 +103,8 @@ public sealed record DepartureRow(Departure Departure) : System.ComponentModel.I
 
 	public bool HasIn => _in is not null;
 
-	private readonly bool _large = Theme.TextFactor > 1;
-
-	/// <summary>At a larger text size the delay stands beside the time: delay and countdown on one line would cut the direction.</summary>
-	public bool HasDelayBesideTime => _large && HasDelay;
-
-	public bool HasDelayBelow => !_large && HasDelay;
-
-	/// <summary>Room for the longest "+12 in 12 min" (larger text: "16:08 +12"), so the warning icon stands at the same place in every row.</summary>
-	public double TimesWidth { get; } =
-		(Theme.TextFactor > 1 ? 70 : 90) * Theme.TextFactor * Math.Max(1, SystemAccessibility.TextScale);
-
-	public bool HasSubText => HasDelayBelow || HasIn;
+	/// <summary>One width for every row, so the times, their notes and the warning icons each stand in one column.</summary>
+	public double TimesWidth { get; } = Format.TimeWidth;
 
 	public string? PlatformText
 	{

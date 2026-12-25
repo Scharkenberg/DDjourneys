@@ -231,11 +231,10 @@
 												TargetSize="{StaticResource HitIconTight}"
 												VerticalOptions="Center" />
 
-											<!--  One width for the times, so the warning icons stand in one column  -->
-											<VerticalStackLayout HorizontalOptions="End" MinimumWidthRequest="{Binding TimesWidth}" Spacing="0" VerticalOptions="Center">
-												<!--  The delay stands before the countdown; at a larger text size, where that line would cut
-												      the direction, beside the time. Every row is two lines tall either way.  -->
-												<HorizontalStackLayout HorizontalOptions="End" Spacing="4">
+											<!--  One width for the times: they start in one column, the note behind them in another, and the
+											      warning icons stand in one, too  -->
+											<VerticalStackLayout MinimumWidthRequest="{Binding TimesWidth}" Spacing="0" VerticalOptions="Center">
+												<HorizontalStackLayout Spacing="4">
 													<Label
 														FontFamily="{DynamicResource FontSemibold}"
 														Text="{Binding TimeText}"
@@ -244,24 +243,16 @@
 														support:Themed.IsOn="{Binding IsEarly}"
 														support:Themed.OnText="OnTime"
 														support:Themed.Text="Delay"
-														IsVisible="{Binding HasDelayBesideTime}"
+														FontSize="{DynamicResource FontMicro}"
+														IsVisible="{Binding HasDelay}"
 														StyleClass="Delay"
 														Text="{Binding DelayText}"
 														VerticalOptions="Center" />
 												</HorizontalStackLayout>
-												<HorizontalStackLayout HorizontalOptions="End" IsVisible="{Binding HasSubText}" Spacing="4">
-													<Label
-														support:Themed.IsOn="{Binding IsEarly}"
-														support:Themed.OnText="OnTime"
-														support:Themed.Text="Delay"
-														IsVisible="{Binding HasDelayBelow}"
-														StyleClass="Delay"
-														Text="{Binding DelayText}" />
-													<Label
-														IsVisible="{Binding HasIn}"
-														StyleClass="Caption"
-														Text="{Binding InText}" />
-												</HorizontalStackLayout>
+												<Label
+													IsVisible="{Binding HasIn}"
+													StyleClass="Caption"
+													Text="{Binding InText}" />
 											</VerticalStackLayout>
 										</HorizontalStackLayout>
 

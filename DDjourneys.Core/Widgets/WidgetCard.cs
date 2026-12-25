@@ -191,8 +191,7 @@ public static class WidgetCard
 		if (row.Arrival.Length > 0)
 		{
 			// A journey: "23:09 → 23:17" and the facts below; the countdown to the start and the delay on the right.
-			main = Wire.Array(
-				Text($"{row.Time} \u2192 {row.Arrival}", weight: "bolder", wrap: false, spacing: "none"));
+			main = Wire.Array(TimeOf(row, $" \u2192 {row.Arrival}", "left"));
 
 			string facts = string.Join(" \u00b7 ", new[] { row.Lead, row.Facts }.Where(part => part.Length > 0));
 
@@ -208,7 +207,7 @@ public static class WidgetCard
 				tail.Add(Text(countdown, weight: "bolder", wrap: false, spacing: "none", align: "right"));
 			}
 
-			if (row.Delay.Length > 0)
+			if (row.DelayLevel == WidgetDelay.Cancelled && row.Delay.Length > 0)
 			{
 				tail.Add(Text(row.Delay, size: "small", weight: "bolder", color: Level(row), wrap: false, spacing: "none", align: "right"));
 			}
@@ -222,11 +221,15 @@ public static class WidgetCard
 				main.Add(Text(row.Sub, size: "small", isSubtle: true, wrap: false, spacing: "none"));
 			}
 
-			tail = Wire.Array(Text(row.Time, weight: "bolder", wrap: false, spacing: "none", align: "right"));
+			tail = Wire.Array(TimeOf(row, string.Empty, "right"));
 
-			if (Detail(row, countdown) is { } detail)
+			if (row.DelayLevel == WidgetDelay.Cancelled && row.Delay.Length > 0)
 			{
-				tail.Add(detail);
+				tail.Add(Text(row.Delay, size: "small", weight: "bolder", color: Level(row), wrap: false, spacing: "none", align: "right"));
+			}
+			else if (countdown is not null)
+			{
+				tail.Add(Text(countdown, size: "small", isSubtle: true, wrap: false, spacing: "none", align: "right"));
 			}
 		}
 
@@ -267,42 +270,37 @@ public static class WidgetCard
 		};
 	}
 
-	/// <summary>The second line on the right of a departure: the delay in the host's colour, then the countdown, subtle.</summary>
-	private static JsonObject? Detail(WidgetRow row, string? countdown)
+	/// <summary>The time with the delay as a small note behind it, "16:43 (+2)", in the host's colour; a cancellation is a line of its own.</summary>
+	private static JsonObject TimeOf(WidgetRow row, string after, string align)
 	{
-		if (row.Delay.Length == 0 && countdown is null) return null;
-
-		if (row.Delay.Length == 0)
+		if (row.Delay.Length == 0 || row.DelayLevel == WidgetDelay.Cancelled)
 		{
-			return Text(countdown!, size: "small", isSubtle: true, wrap: false, spacing: "none", align: "right");
+			return Text($"{row.Time}{after}", weight: "bolder", wrap: false, spacing: "none", align: align);
 		}
 
-		if (countdown is null)
+		JsonArray inlines =
+			Wire.Array(
+				new JsonObject { ["type"] = "TextRun", ["text"] = row.Time, ["weight"] = "bolder" },
+				new JsonObject
+				{
+					["type"] = "TextRun",
+					["text"] = $" {row.Delay}",
+					["size"] = "small",
+					["weight"] = "bolder",
+					["color"] = Level(row)
+				});
+
+		if (after.Length > 0)
 		{
-			return Text(row.Delay, size: "small", weight: "bolder", color: Level(row), wrap: false, spacing: "none", align: "right");
+			inlines.Add((JsonNode)new JsonObject { ["type"] = "TextRun", ["text"] = after, ["weight"] = "bolder" });
 		}
 
 		return new JsonObject
 		{
 			["type"] = "RichTextBlock",
 			["spacing"] = "none",
-			["horizontalAlignment"] = "right",
-			["inlines"] = Wire.Array(
-				new JsonObject
-				{
-					["type"] = "TextRun",
-					["text"] = row.Delay,
-					["size"] = "small",
-					["weight"] = "bolder",
-					["color"] = Level(row)
-				},
-				new JsonObject
-				{
-					["type"] = "TextRun",
-					["text"] = $" \u00b7 {countdown}",
-					["size"] = "small",
-					["isSubtle"] = true
-				})
+			["horizontalAlignment"] = align,
+			["inlines"] = inlines
 		};
 	}
 

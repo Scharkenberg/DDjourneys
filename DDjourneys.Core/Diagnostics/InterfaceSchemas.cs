@@ -112,7 +112,7 @@ public static class InterfaceSchemas
 		public const int Brouter = 1;
 		public const int VvoEfa = 5;
 		public const int WidgetData = 2;
-		public const int WidgetCardWin = 2;
+		public const int WidgetCardWin = 3;
 	}
 
 	/// <summary>Interfaces that exist in the core library; the app adds its own (see <c>AppInterfaces</c>).</summary>

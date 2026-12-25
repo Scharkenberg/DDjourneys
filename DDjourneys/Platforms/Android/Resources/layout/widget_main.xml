@@ -115,18 +115,6 @@
             </LinearLayout>
 
             <TextView
-                android:id="@+id/w_delay_0"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:includeFontPadding="false"
-                android:singleLine="true"
-                android:textColor="@color/widget_late"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
-            <TextView
                 android:id="@+id/w_time_0"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -136,6 +124,18 @@
                 android:textColor="@color/widget_ink"
                 android:textSize="12sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/w_delay_0"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="2dp"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textColor="@color/widget_late"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
         </LinearLayout>
 
         <LinearLayout
@@ -194,18 +194,6 @@
             </LinearLayout>
 
             <TextView
-                android:id="@+id/w_delay_1"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:includeFontPadding="false"
-                android:singleLine="true"
-                android:textColor="@color/widget_late"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
-            <TextView
                 android:id="@+id/w_time_1"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -215,6 +203,18 @@
                 android:textColor="@color/widget_ink"
                 android:textSize="12sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/w_delay_1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="2dp"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textColor="@color/widget_late"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
         </LinearLayout>
 
         <LinearLayout
@@ -273,18 +273,6 @@
             </LinearLayout>
 
             <TextView
-                android:id="@+id/w_delay_2"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:includeFontPadding="false"
-                android:singleLine="true"
-                android:textColor="@color/widget_late"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
-            <TextView
                 android:id="@+id/w_time_2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -294,6 +282,18 @@
                 android:textColor="@color/widget_ink"
                 android:textSize="12sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/w_delay_2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="2dp"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textColor="@color/widget_late"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
         </LinearLayout>
 
         <LinearLayout
@@ -352,18 +352,6 @@
             </LinearLayout>
 
             <TextView
-                android:id="@+id/w_delay_3"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:includeFontPadding="false"
-                android:singleLine="true"
-                android:textColor="@color/widget_late"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
-            <TextView
                 android:id="@+id/w_time_3"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -373,6 +361,18 @@
                 android:textColor="@color/widget_ink"
                 android:textSize="12sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/w_delay_3"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="2dp"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textColor="@color/widget_late"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
         </LinearLayout>
 
         <LinearLayout
@@ -431,18 +431,6 @@
             </LinearLayout>
 
             <TextView
-                android:id="@+id/w_delay_4"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:includeFontPadding="false"
-                android:singleLine="true"
-                android:textColor="@color/widget_late"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
-            <TextView
                 android:id="@+id/w_time_4"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -452,6 +440,18 @@
                 android:textColor="@color/widget_ink"
                 android:textSize="12sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/w_delay_4"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="2dp"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textColor="@color/widget_late"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
         </LinearLayout>
 
         <LinearLayout
@@ -510,18 +510,6 @@
             </LinearLayout>
 
             <TextView
-                android:id="@+id/w_delay_5"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:includeFontPadding="false"
-                android:singleLine="true"
-                android:textColor="@color/widget_late"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
-            <TextView
                 android:id="@+id/w_time_5"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -531,6 +519,18 @@
                 android:textColor="@color/widget_ink"
                 android:textSize="12sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/w_delay_5"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="2dp"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textColor="@color/widget_late"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
         </LinearLayout>
 
         <LinearLayout
@@ -589,18 +589,6 @@
             </LinearLayout>
 
             <TextView
-                android:id="@+id/w_delay_6"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:includeFontPadding="false"
-                android:singleLine="true"
-                android:textColor="@color/widget_late"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
-            <TextView
                 android:id="@+id/w_time_6"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -610,6 +598,18 @@
                 android:textColor="@color/widget_ink"
                 android:textSize="12sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/w_delay_6"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="2dp"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textColor="@color/widget_late"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
         </LinearLayout>
 
         <LinearLayout
@@ -668,18 +668,6 @@
             </LinearLayout>
 
             <TextView
-                android:id="@+id/w_delay_7"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:includeFontPadding="false"
-                android:singleLine="true"
-                android:textColor="@color/widget_late"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
-            <TextView
                 android:id="@+id/w_time_7"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -689,6 +677,18 @@
                 android:textColor="@color/widget_ink"
                 android:textSize="12sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/w_delay_7"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="2dp"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textColor="@color/widget_late"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
         </LinearLayout>
 
         <LinearLayout
@@ -747,18 +747,6 @@
             </LinearLayout>
 
             <TextView
-                android:id="@+id/w_delay_8"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:includeFontPadding="false"
-                android:singleLine="true"
-                android:textColor="@color/widget_late"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
-            <TextView
                 android:id="@+id/w_time_8"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -768,6 +756,18 @@
                 android:textColor="@color/widget_ink"
                 android:textSize="12sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/w_delay_8"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="2dp"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textColor="@color/widget_late"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
         </LinearLayout>
 
         <LinearLayout
@@ -826,18 +826,6 @@
             </LinearLayout>
 
             <TextView
-                android:id="@+id/w_delay_9"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:includeFontPadding="false"
-                android:singleLine="true"
-                android:textColor="@color/widget_late"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
-            <TextView
                 android:id="@+id/w_time_9"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -847,6 +835,18 @@
                 android:textColor="@color/widget_ink"
                 android:textSize="12sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/w_delay_9"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="2dp"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textColor="@color/widget_late"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
         </LinearLayout>
 
 </LinearLayout>

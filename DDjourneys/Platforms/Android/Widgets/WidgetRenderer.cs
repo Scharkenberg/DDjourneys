@@ -58,9 +58,12 @@ internal static class WidgetRenderer
 		double extra = WidgetLayout.RowPadding(heightDp, rows.Count, layout.Detail, fontScale, message.Length > 0);
 		int vertical = (int)Math.Round((1 + (extra / 2)) * density);
 
+		// One row with a note keeps its room in every row: the times stay in one column.
+		bool notes = rows.Any(row => row.Delay.Length > 0 && row.DelayLevel != WidgetDelay.Cancelled);
+
 		for (int slot = 0; slot < WidgetLayout.MaxRows; slot++)
 		{
-			Row(context, views, slot, slot < rows.Count ? rows[slot] : null, layout.Detail);
+			Row(context, views, slot, slot < rows.Count ? rows[slot] : null, layout.Detail, notes);
 
 			if (slot < rows.Count)
 			{
@@ -121,7 +124,7 @@ internal static class WidgetRenderer
 		views.SetViewVisibility(updated, text.Length > 0 ? ViewStates.Visible : ViewStates.Gone);
 	}
 
-	private static void Row(Context context, RemoteViews views, int slot, WidgetRow? row, WidgetDetail detail)
+	private static void Row(Context context, RemoteViews views, int slot, WidgetRow? row, WidgetDetail detail, bool notes)
 	{
 		int container = WidgetResources.Id(context, $"w_row_{slot}");
 
@@ -175,7 +178,14 @@ internal static class WidgetRenderer
 
 		bool showDelay = detail == WidgetDetail.Full && row.Delay.Length > 0;
 
-		views.SetViewVisibility(delay, showDelay ? ViewStates.Visible : ViewStates.Gone);
+		bool keepsRoom = notes && !showDelay && detail == WidgetDetail.Full && row.Time.Length > 0;
+
+		views.SetViewVisibility(delay, showDelay ? ViewStates.Visible : keepsRoom ? ViewStates.Invisible : ViewStates.Gone);
+
+		if (keepsRoom)
+		{
+			views.SetTextViewText(delay, "(+0)");
+		}
 
 		if (showDelay)
 		{

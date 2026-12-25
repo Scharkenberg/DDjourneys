@@ -104,17 +104,19 @@
 												IsVisible="{Binding HasOccupancy}"
 												Level="{Binding Occupancy}"
 												VerticalOptions="Center" />
-											<VerticalStackLayout Spacing="0">
+											<!--  The times start in one column, the notes behind them in another (no room is kept on a run without any)  -->
+											<HorizontalStackLayout MinimumWidthRequest="{Binding TimesWidth}" Spacing="4">
+												<Label FontFamily="{DynamicResource FontSemibold}" Text="{Binding TimeText}" />
 												<Label
-													FontFamily="{DynamicResource FontSemibold}"
-													HorizontalTextAlignment="End"
-													Text="{Binding TimeText}" />
-												<Label
-													HorizontalTextAlignment="End"
+													support:Themed.IsOn="{Binding IsEarly}"
+													support:Themed.OnText="OnTime"
+													support:Themed.Text="Delay"
+													FontSize="{DynamicResource FontMicro}"
 													IsVisible="{Binding HasDelay}"
-													StyleClass="Caption"
-													Text="{Binding DelayText}" />
-											</VerticalStackLayout>
+													StyleClass="Delay"
+													Text="{Binding DelayText}"
+													VerticalOptions="Center" />
+											</HorizontalStackLayout>
 										</HorizontalStackLayout>
 									</Grid>
 

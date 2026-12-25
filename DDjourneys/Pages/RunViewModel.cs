@@ -12,7 +12,7 @@ using DDjourneys.Support;
 namespace DDjourneys.Pages;
 
 /// <summary>One stop of the vehicle's run.</summary>
-public sealed record RunRow(RunStop Stop, bool IsPassed = false, bool IsCurrent = false, bool ShowPlace = true)
+public sealed record RunRow(RunStop Stop, bool IsPassed = false, bool IsCurrent = false, bool ShowPlace = true, bool HasNotes = false)
 {
 	/// <summary>Without its city: a row that leaves the city out has nothing left to take it off by.</summary>
 	public string Name => StopLabel.NameFor(Stop.Station.Name, Stop.Station.Place);
@@ -27,6 +27,10 @@ public sealed record RunRow(RunStop Stop, bool IsPassed = false, bool IsCurrent 
 	public string? DelayText => Stop.IsCancelled ? null : Format.Delay(Stop.Delay);
 
 	public bool HasDelay => DelayText is not null;
+
+	public bool IsEarly => Format.IsOnTime(Stop.Delay);
+
+	public double TimesWidth => HasNotes ? Format.TimeWidth : 0;
 
 	public bool IsCancelled => Stop.IsCancelled;
 
@@ -471,11 +475,13 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 
 		Rows.Clear();
 
+		bool notes = course.Any(stop => !stop.IsCancelled && Format.Delay(stop.Delay) is not null);
+
 		for (int i = 0; i < course.Count; i++)
 		{
 			bool newPlace = i == 0 || !string.Equals(RunRow.PlaceOf(course[i]), RunRow.PlaceOf(course[i - 1]),
 				StringComparison.Ordinal);
-			Rows.Add(new RunRow(course[i], i < here, i == here, newPlace));
+			Rows.Add(new RunRow(course[i], i < here, i == here, newPlace, notes));
 		}
 
 		_vehicle = detail.Vehicle;

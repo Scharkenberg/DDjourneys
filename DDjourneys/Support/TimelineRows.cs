@@ -440,7 +440,7 @@ public sealed record WalkStepRow(Controls.IconGlyph Glyph, double Rotation, stri
 
 		string length = string.Format(System.Globalization.CultureInfo.CurrentCulture, strings.Departures.Metres, step.Meters);
 
-		return new(glyph, rotation, $"{text} \u00b7 {length}", $"{text}, {length}");
+		return new(glyph, rotation, $"{text} \u00b7\u00a0{length}", $"{text}, {length}");
 	}
 
 	private static string NameOf(WalkStep step, JourneyStrings journey) => step.Way switch
@@ -1480,8 +1480,7 @@ public static class TimelineRowFactory
 		return null;
 	}
 
-	// Early or on time: the note wears the good colour ("(+0)" is said only where live data exists).
-	private static bool IsEarly(TimeSpan? delay) => delay is { } value && value < TimeSpan.FromSeconds(30);
+	private static bool IsEarly(TimeSpan? delay) => Format.IsOnTime(delay);
 
 	private static OccupancyLevel OccupancyAt(StopTime? stop, TimelineOptions options) =>
 		options.ShowOccupancy && stop is { IsCancelled: false } ? stop.Occupancy : OccupancyLevel.Unknown;

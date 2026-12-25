@@ -188,6 +188,12 @@ public static class Format
 	public static string? Delay(TimeSpan? value, bool onTime = false) =>
 		DelayAlone(value, onTime) is { } delay ? $"({delay})" : null;
 
+	/// <summary>Early or on time (less than half a minute late): the note wears the good colour.</summary>
+	public static bool IsOnTime(TimeSpan? delay) => delay is { } value && value < TimeSpan.FromSeconds(30);
+
+	/// <summary>Room for the longest time with its note, "16:08 (+12)", at the text size of the app and the system.</summary>
+	public static double TimeWidth => 78 * Theme.TextFactor * Math.Max(1, SystemAccessibility.TextScale);
+
 	private static TimeZoneInfo ResolveZone()
 	{
 		foreach (string id in

@@ -13,7 +13,7 @@
 		<DataTemplate x:Key="StopTemplate" x:DataType="support:StopRow">
 
 			<Grid
-				ColumnDefinitions="60,18,*"
+				ColumnDefinitions="66,18,*"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				Loaded="RowLoaded"
 				SemanticProperties.Description="{Binding Description}">
@@ -23,14 +23,14 @@
 				      stands beside its time); the occupancy dots stand beside the line.  -->
 				<FlexLayout
 					Grid.Column="0"
-					Margin="0,4,-10,8"
+					Margin="0,4,-6,8"
 					AlignContent="Start"
 					AlignItems="Center"
 					JustifyContent="SpaceBetween"
 					VerticalOptions="Start"
 					Wrap="Wrap">
 
-					<Label Margin="0,0,3,0" FontFamily="{DynamicResource FontSemibold}" Text="{Binding Time}" />
+					<Label Margin="0,0,2,0" FontFamily="{DynamicResource FontSemibold}" Text="{Binding Time}" />
 
 					<Label
 						support:Themed.IsOn="{Binding IsEarly}"
@@ -102,20 +102,21 @@
 		<DataTemplate x:Key="IntermediateTemplate" x:DataType="support:IntermediateRow">
 
 			<Grid
-				ColumnDefinitions="60,18,*"
+				ColumnDefinitions="66,18,*"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				Loaded="RowLoaded"
 				SemanticProperties.Description="{Binding Description}">
 
 				<FlexLayout
 					Grid.Column="0"
-					Margin="0,4,-10,0"
+					Margin="0,4,-6,0"
 					AlignContent="Start"
 					AlignItems="Center"
+					JustifyContent="SpaceBetween"
 					VerticalOptions="Start"
 					Wrap="Wrap">
 
-					<Label Margin="0,0,4,0" StyleClass="Caption" Text="{Binding Time}" />
+					<Label Margin="0,0,2,0" StyleClass="Caption" Text="{Binding Time}" />
 
 					<Label
 						support:Themed.IsOn="{Binding IsEarly}"
@@ -179,7 +180,7 @@
 		<DataTemplate x:Key="LegTemplate" x:DataType="support:LegRow">
 
 			<Grid
-				ColumnDefinitions="60,18,*"
+				ColumnDefinitions="66,18,*"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				Loaded="RowLoaded"
 				SemanticProperties.Description="{Binding Description}">
@@ -187,7 +188,7 @@
 				<!--  After a change: when this ride leaves, on the line of its chip  -->
 				<FlexLayout
 					Grid.Column="0"
-					Margin="0,6,-10,0"
+					Margin="0,6,-6,0"
 					AlignContent="Start"
 					AlignItems="Center"
 					IsVisible="{Binding HasBoardTime}"
@@ -195,7 +196,7 @@
 					VerticalOptions="Start"
 					Wrap="Wrap">
 
-					<Label Margin="0,0,3,0" FontFamily="{DynamicResource FontSemibold}" Text="{Binding BoardTime}" />
+					<Label Margin="0,0,2,0" FontFamily="{DynamicResource FontSemibold}" Text="{Binding BoardTime}" />
 
 					<Label
 						support:Themed.IsOn="{Binding BoardIsEarly}"
@@ -473,7 +474,7 @@
 
 		<DataTemplate x:Key="StepListTemplate" x:DataType="support:WalkPathRow">
 			<!--  The steps of a way read like the stops of a ride: the same quiet text at the same pitch  -->
-			<VerticalStackLayout BindableLayout.ItemsSource="{Binding Steps}" Spacing="8">
+			<VerticalStackLayout BindableLayout.ItemsSource="{Binding Steps}" Spacing="12">
 				<BindableLayout.ItemTemplate>
 					<DataTemplate x:DataType="support:WalkStepRow">
 						<Grid
@@ -504,7 +505,7 @@
 
 		<!--  The way of a walk, step by step (unfolded in a walk's row and in a change's)  -->
 		<DataTemplate x:Key="WalkStepsTemplate" x:DataType="support:WalkPathRow">
-			<VerticalStackLayout Padding="0,0,0,4">
+			<VerticalStackLayout Padding="0,4,0,0">
 
 				<Label
 					IsVisible="{Binding HasStepsStatus}"
@@ -520,7 +521,7 @@
 		<DataTemplate x:Key="WalkTemplate" x:DataType="support:WalkRow">
 
 			<Grid
-				ColumnDefinitions="60,18,*"
+				ColumnDefinitions="66,18,*"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				Loaded="RowLoaded"
 				SemanticProperties.Description="{Binding Description}">
@@ -534,8 +535,8 @@
 
 				<VerticalStackLayout
 					Grid.Column="2"
-					Padding="0,4,0,12"
-					Spacing="4">
+					Padding="0,2,0,8"
+					Spacing="6">
 
 					<controls:LazyView IsShown="{Binding HasWalk}" Template="{StaticResource WalkHeadTemplate}" />
 
@@ -583,7 +584,7 @@
 		<DataTemplate x:Key="OnDemandTemplate" x:DataType="support:OnDemandRow">
 
 			<Grid
-				ColumnDefinitions="60,18,*"
+				ColumnDefinitions="66,18,*"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				Loaded="RowLoaded"
 				SemanticProperties.Description="{Binding Description}">
@@ -623,14 +624,14 @@
 			<!--  Built like a stop row: the ring stands beside the name, the arrival on the name's line, the departure
 			      at the foot of the row, where the next ride's rail begins. Times only in the time column.  -->
 			<Grid
-				ColumnDefinitions="60,18,*"
+				ColumnDefinitions="66,18,*"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				Loaded="RowLoaded"
 				SemanticProperties.Description="{Binding Description}">
 
 				<Grid
 					Grid.Column="0"
-					Margin="0,0,-10,0"
+					Margin="0,0,-6,0"
 					Padding="0,4,0,2"
 					RowDefinitions="Auto,*,Auto"
 					RowSpacing="2">
@@ -642,7 +643,7 @@
 						VerticalOptions="Start"
 						Wrap="Wrap">
 
-						<Label Margin="0,0,3,0" FontFamily="{DynamicResource FontSemibold}" Text="{Binding ArrivalTime}" />
+						<Label Margin="0,0,2,0" FontFamily="{DynamicResource FontSemibold}" Text="{Binding ArrivalTime}" />
 
 						<Label
 							support:Themed.IsOn="{Binding ArrivalIsEarly}"
@@ -663,7 +664,7 @@
 						VerticalOptions="Start"
 						Wrap="Wrap">
 
-						<Label Margin="0,0,3,0" FontFamily="{DynamicResource FontSemibold}" Text="{Binding DepartureTime}" />
+						<Label Margin="0,0,2,0" FontFamily="{DynamicResource FontSemibold}" Text="{Binding DepartureTime}" />
 
 						<Label
 							support:Themed.IsOn="{Binding DepartureIsEarly}"
@@ -707,7 +708,7 @@
 
 				<VerticalStackLayout
 					Grid.Column="2"
-					Padding="0,4,0,12"
+					Padding="0,4,0,8"
 					Spacing="6">
 
 					<controls:StopNameView Place="{Binding Place}" Stop="{Binding Name}" />
@@ -742,6 +743,8 @@
 						</HorizontalStackLayout>
 					</FlexLayout>
 
+					<controls:LazyView IsShown="{Binding HasNextRide}" Template="{StaticResource NextRideTemplate}" />
+
 					<!--  The walk between the platforms  -->
 					<controls:LazyView IsShown="{Binding HasWalk}" Template="{StaticResource WalkHeadTemplate}" />
 
@@ -762,8 +765,6 @@
 							StyleClass="Delay"
 							Text="{Binding RiskText}" />
 					</Grid>
-
-					<controls:LazyView IsShown="{Binding HasNextRide}" Template="{StaticResource NextRideTemplate}" />
 
 					<!--  B5: the walk only works for a faster pace than the user's setting  -->
 					<Label
@@ -794,7 +795,7 @@
 		<DataTemplate x:Key="NoticeTemplate" x:DataType="support:NoticeRow">
 
 			<Grid
-				ColumnDefinitions="60,18,*"
+				ColumnDefinitions="66,18,*"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				Loaded="RowLoaded"
 				SemanticProperties.Description="{Binding Description}">
