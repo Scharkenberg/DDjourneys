@@ -795,6 +795,11 @@
 										Text="{Binding PriceText}"
 										TextDecorations="{Binding TextDecorations}"
 										VerticalOptions="Center" />
+									<!--  A row without a sale page keeps the button's place: the prices stand in one column  -->
+									<ContentView
+										Grid.Column="3"
+										support:Dense.MinWidth="{StaticResource HitButton}"
+										IsVisible="{Binding KeepsLinkPlace}" />
 									<!--  Where the authority or the provider names a sale page: an honest hand-off, the app sells nothing  -->
 									<controls:IconButton
 										Grid.Column="3"

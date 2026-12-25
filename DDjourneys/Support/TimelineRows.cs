@@ -509,6 +509,9 @@ public sealed class FareRow
 
 	public bool HasLink => Link is not null;
 
+	/// <summary>Another ticket of the list has a buy button: this row leaves its place free.</summary>
+	public bool KeepsLinkPlace { get; set; }
+
 	/// <summary>A ticket the passenger already owns a covering one for: shown struck through, without its buy button.</summary>
 	public bool IsStruck { get; init; }
 

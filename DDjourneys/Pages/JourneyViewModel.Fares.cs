@@ -149,6 +149,13 @@ public sealed partial class JourneyViewModel
 	/// <summary>The rows, the header line, and what the tickets share said once: zones and conditions.</summary>
 	private void ShowFares(List<FareRow> rows, IReadOnlyList<JourneyFare> quoted, string name, string price)
 	{
+		bool links = rows.Exists(row => row.HasLink);
+
+		foreach (FareRow row in rows)
+		{
+			row.KeepsLinkPlace = links && !row.HasLink;
+		}
+
 		Fares = rows;
 		FaresSummaryName = name;
 		FaresSummaryPrice = price;
