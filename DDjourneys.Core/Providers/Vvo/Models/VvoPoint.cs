@@ -101,8 +101,10 @@ public sealed class VvoPoint
 	/// <returns>
 	/// A parsed <see cref="VvoPoint"/> instance.
 	/// </returns>
-	public static VvoPoint Parse(string raw)
+	public static VvoPoint Parse(string? raw)
 	{
+		raw ??= string.Empty;
+
 		string[] fields = raw.Split('|');
 
 		return new VvoPoint

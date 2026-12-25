@@ -54,8 +54,7 @@ public sealed class VvoApiClient(ApiClient apiClient)
 
 		string json = await _apiClient.GetAsync(requestUri, timeout, cancellationToken).ConfigureAwait(false);
 
-		VvoPointResponse? response =
-			JsonSerializer.Deserialize(json, VvoJsonContext.Default.VvoPointResponse);
+		VvoPointResponse? response = Read(json, VvoJsonContext.Default.VvoPointResponse);
 
 		EnsureProviderSuccess(response?.Status);
 
@@ -199,6 +198,25 @@ public sealed class VvoApiClient(ApiClient apiClient)
 		return null;
 	}
 
+	/// <summary>
+	/// An answer that is no JSON of the expected shape (a maintenance page in HTML, an empty or cut-off body) is a failed
+	/// request like a 5xx, not a parsing error for the caller: it becomes an <see cref="ApiException"/> (found by feeding
+	/// such answers to every call - they escaped as JsonException).
+	/// </summary>
+	internal static T? Read<T>(string json, JsonTypeInfo<T> info)
+	{
+		try
+		{
+			return JsonSerializer.Deserialize(json, info);
+		}
+		catch (JsonException ex)
+		{
+			DiagnosticLog.Write($"[VVO] unreadable answer ({ex.Message}): {Head(json)}");
+
+			throw new ApiException(string.Empty, null, true, Head(json), ex);
+		}
+	}
+
 	private static string Head(string text)
 	{
 		string flat = text.ReplaceLineEndings(" ");
@@ -249,7 +267,7 @@ public sealed class VvoApiClient(ApiClient apiClient)
 			JsonSerializer.Serialize(new VvoMapPolygonsRequest(), VvoJsonContext.Default.VvoMapPolygonsRequest),
 			timeout, cancellationToken).ConfigureAwait(false);
 
-		EnsureProviderSuccess(ParseTariffPolygons(json)?.Status);
+		EnsureProviderSuccess(Read(json, VvoJsonContext.Default.VvoMapPolygonsResponse)?.Status);
 
 		return json;
 	}
@@ -400,7 +418,7 @@ public sealed class VvoApiClient(ApiClient apiClient)
 		string jsonResponse = await _apiClient.PostJsonAsync($"{BaseUrl}/{path}",
 			JsonSerializer.Serialize(request, requestInfo), timeout, cancellationToken).ConfigureAwait(false);
 
-		TResponse? response = JsonSerializer.Deserialize(jsonResponse, responseInfo);
+		TResponse? response = Read(jsonResponse, responseInfo);
 
 		EnsureProviderSuccess(StatusOf(response));
 

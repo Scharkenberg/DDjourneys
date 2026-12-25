@@ -356,8 +356,10 @@ public sealed class VvoNetworkProvider :
 	/// the id nor a number, the position the first two numbers in the GK4 range (either order), a stop has a DHID
 	/// id and a type that is empty or says stop.
 	/// </summary>
-	private static Location? PinToStop(string pin)
+	private static Location? PinToStop(string? pin)
 	{
+		if (pin is null) return null;
+
 		string[] fields = pin.Split('|');
 
 		if (fields.Length < 6 || !IsStopId(fields[0])) return null;
@@ -599,8 +601,10 @@ public sealed class VvoNetworkProvider :
 		public (double X, double Y)[] Ring => _ring;
 
 		/// <summary>"zone|name|#colour|centreN|centreE|n|e|n|e|..."; values with decimals are WGS84 degrees.</summary>
-		public static ZonePolygon? Parse(string raw)
+		public static ZonePolygon? Parse(string? raw)
 		{
+			if (raw is null) return null;
+
 			string[] fields = raw.Split('|');
 
 			if (fields.Length < 11 || string.IsNullOrWhiteSpace(fields[0])) return null;

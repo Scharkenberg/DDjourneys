@@ -5,6 +5,7 @@ using DDjourneys.Core.Api;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Models;
 using DDjourneys.Core.Providers.Abstractions;
+using DDjourneys.Core.Providers.Vvo;
 using DDjourneys.Core.Providers.Vvo.Models;
 using DDjourneys.Core.Providers.Vvo.Serialization;
 
@@ -29,7 +30,7 @@ public sealed partial class VvoParkingProvider(ApiClient apiClient) : IParkingPr
 				.ConfigureAwait(false);
 
 		VvoParkingSite[]? sites =
-			JsonSerializer.Deserialize(json, VvoJsonContext.Default.VvoParkingSiteArray);
+			VvoApiClient.Read(json, VvoJsonContext.Default.VvoParkingSiteArray);
 
 		if (sites is null || sites.Length == 0) return [];
 
@@ -38,7 +39,7 @@ public sealed partial class VvoParkingProvider(ApiClient apiClient) : IParkingPr
 
 		if (Array.Exists(sites, static site => site.FreeNow is null))
 		{
-			live = JsonSerializer.Deserialize(json, VvoJsonContext.Default.VvoParkingSiteLiveArray);
+			live = VvoApiClient.Read(json, VvoJsonContext.Default.VvoParkingSiteLiveArray);
 		}
 
 		return MapSites(sites, live);
