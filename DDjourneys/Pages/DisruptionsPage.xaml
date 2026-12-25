@@ -140,7 +140,13 @@
 			Grid.Row="1"
 			Command="{Binding RefreshCommand}"
 			IsRefreshing="{Binding IsBusy}">
-			<CollectionView Margin="{DynamicResource PadPageSides}" ItemTemplate="{StaticResource DisruptionCard}" ItemsSource="{Binding Rows}" SelectionMode="None">
+			<!--  The offset is kept when the changes arrive: the default jumps to the first of them, past "Your lines"  -->
+			<CollectionView
+				Margin="{DynamicResource PadPageSides}"
+				ItemTemplate="{StaticResource DisruptionCard}"
+				ItemsSource="{Binding Rows}"
+				ItemsUpdatingScrollMode="KeepScrollOffset"
+				SelectionMode="None">
 				<CollectionView.ItemsLayout>
 					<LinearItemsLayout ItemSpacing="8" Orientation="Vertical" />
 				</CollectionView.ItemsLayout>
@@ -150,7 +156,7 @@
 
 						<!--  B4: the watched lines' own disruptions, pinned above the list  -->
 						<Label
-								Margin="0,0,0,4"
+								Margin="4,0,0,4"
 								StyleClass="Section"
 								Text="{localization:Tr WatchedLines.YourLinesTitle}" />
 						<Label
