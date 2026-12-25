@@ -7,13 +7,13 @@
 
 	<Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="0">
 
-		<!--  Which plan (segmented), then the tools at the trailing edge.  -->
+		<!--  Which plan (segmented), under it the tools at the trailing edge: beside them only one and a half plans showed.  -->
 		<Grid
 			Margin="0,4"
 			Padding="{DynamicResource PadPageSides}"
-			ColumnDefinitions="*,Auto"
-			ColumnSpacing="{DynamicResource SpaceS}">
-			<ScrollView HorizontalOptions="Start" Orientation="Horizontal" VerticalOptions="Center">
+			RowDefinitions="Auto,Auto"
+			RowSpacing="4">
+			<ScrollView HorizontalOptions="Start" HorizontalScrollBarVisibility="Never" Orientation="Horizontal">
 				<HorizontalStackLayout Padding="0,0,8,0" Spacing="4">
 					<Border
 						x:Name="SegRegion"
@@ -104,9 +104,9 @@
 			</ScrollView>
 
 			<HorizontalStackLayout
-				Grid.Column="1"
-				Spacing="2"
-				VerticalOptions="Center">
+				Grid.Row="1"
+				HorizontalOptions="End"
+				Spacing="2">
 				<controls:IconButton
 					x:Name="SearchButton"
 					Clicked="SearchClicked"
