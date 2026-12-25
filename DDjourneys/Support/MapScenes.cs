@@ -199,7 +199,10 @@ public static class MapScenes
 			: Position(searched) ?? Position(legStation) ?? fallback;
 	}
 
-	/// <summary>One walk alone: its way from end to end. Without a way the two ends still say where it leads.</summary>
+	/// <summary>
+	/// One walk alone: its way from end to end, in the accent (the walks' grey was lost among the rails of the map).
+	/// Without a way the two ends still say where it leads.
+	/// </summary>
 	public static MapScene FromWalk(WalkPath path, Station from, Station to)
 	{
 		List<MapMarker> markers = [];
@@ -209,7 +212,7 @@ public static class MapScenes
 
 		return new MapScene
 		{
-			Lines = path.Line.Count >= 2 ? (List<MapLine>)[new MapLine(path.Line, WalkColor, true, 5)] : (List<MapLine>)[],
+			Lines = path.Line.Count >= 2 ? (List<MapLine>)[new MapLine(path.Line, AccentColor, true, 5)] : (List<MapLine>)[],
 			Markers = markers,
 			Fit = true
 		};
