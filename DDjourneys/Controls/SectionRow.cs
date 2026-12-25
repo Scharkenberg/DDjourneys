@@ -123,8 +123,8 @@ public sealed partial class SectionRow : Grid
 		_icon.Glyph = Glyph;
 		_icon.IsVisible = hasGlyph;
 
-		SetColumn(_text, hasGlyph ? 1 : 0);
-		SetColumnSpan(_text, hasGlyph ? 1 : 2);
+		SetColumn((IView)_text, hasGlyph ? 1 : 0);
+		SetColumnSpan((IView)_text, hasGlyph ? 1 : 2);
 	}
 
 	private void Say(string? summary)
