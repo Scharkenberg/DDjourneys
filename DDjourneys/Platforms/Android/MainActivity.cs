@@ -50,9 +50,6 @@ public class MainActivity : MauiAppCompatActivity
 			Window?.SetSoftInputMode(global::Android.Views.SoftInput.AdjustNothing);
 		}
 
-		// The tab bar's pill follows the palette; every other colour of the bar rides on the shell appearance.
-		TabBars.Watch(this);
-
 		// A cold start from a notification: the request waits until the shell is ready.
 		// Not when the activity is recreated (rotation, theme): that intent was handled already.
 		if (savedInstanceState is null)
@@ -106,17 +103,6 @@ public class MainActivity : MauiAppCompatActivity
 		SystemBars.Apply(this, Support.Theme.IsDark);
 	}
 
-	public override void OnWindowFocusChanged(bool hasFocus)
-	{
-		base.OnWindowFocusChanged(hasFocus);
-
-		// The first layout is through: the phone's tab bar exists now and takes its colour.
-		if (hasFocus)
-		{
-			TabBars.Apply(this);
-		}
-	}
-
 	protected override void OnNewIntent(Intent? intent)
 	{
 		base.OnNewIntent(intent);
@@ -147,7 +133,6 @@ public class MainActivity : MauiAppCompatActivity
 		base.OnResume();
 
 		SystemBars.Apply(this, Support.Theme.IsDark);
-		TabBars.Apply(this);
 
 		// The whole-window sweep runs on every resume (frames Material put back while away), not per layout pass.
 		NativeStyling.Watch(this);
