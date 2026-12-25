@@ -19,9 +19,9 @@ public sealed class CzechUiStrings : IUiStrings
 		Search = "Hledat",
 		Clear = "Vymazat",
 		CouldNotReachService = "Služba jízdních řádů nedostupná",
-		SomethingWentWrong = "Něco se pokazilo.",
-		NavigationError = "Chyba navigace.",
-		CouldNotOpenJourney = "Spojení se nepodařilo otevřít."
+		SomethingWentWrong = "Nezdařilo se",
+		NavigationError = "Chyba navigace",
+		CouldNotOpenJourney = "Spojení nelze otevřít"
 	};
 
 	public PlanStrings Plan { get; } = new()
@@ -294,9 +294,9 @@ public sealed class CzechUiStrings : IUiStrings
 		TrackShowAll = "Zobrazit všechna vozidla linky",
 		TrackOnlyThisRun = "Jen tento spoj",
 		NoticeClose = "Zavřít",
-		NoticeImageFailed = "Obrázek se nepodařilo načíst.",
+		NoticeImageFailed = "Obrázek se nepodařilo načíst",
 		NoticeEmpty = "Toto oznámení nemá žádný další text.",
-		NoticeLinkFailed = "Tento odkaz se nepodařilo otevřít.",
+		NoticeLinkFailed = "Odkaz se nepodařilo otevřít",
 		AroundTitle = "V okolí této zastávky",
 		LinesTitle = "Linky na této zastávce",
 		LinesCount = "{0} linek",
@@ -346,7 +346,7 @@ public sealed class CzechUiStrings : IUiStrings
 	{
 		Title = "Spojení",
 		Loading = "Načítání spojení...",
-		NoConnections = "Pro tento čas nebyla nalezena žádná spojení.",
+		NoConnections = "V tuto dobu žádná spojení",
 		NoConnectionBetween = "Pro tento čas není spojení {0} \u2192 {1}.",
 		Combined = "Spojená hledání: {0}",
 		JourneysCouldNotBeDisplayed = "Spojení nelze zobrazit",
@@ -781,7 +781,7 @@ public sealed class CzechUiStrings : IUiStrings
 		FollowedJourneys = "Sledovaná spojení",
 		Following = "Sledováno",
 		FollowFailed = "Sledování selhalo: {0}",
-		NotificationsDenied = "Upozornění vypnuta: bez živých aktualizací.",
+		NotificationsDenied = "Upozornění vypnuta: bez živých aktualizací",
 		ChannelLive = "Spojení naživo",
 		ChannelAlerts = "Upozornění o spojeních",
 		NotifStartsAt = "Spojení začíná v {0}",

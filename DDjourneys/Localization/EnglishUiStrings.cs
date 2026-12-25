@@ -19,9 +19,9 @@ public sealed class EnglishUiStrings : IUiStrings
 		Search = "Search",
 		Clear = "Clear",
 		CouldNotReachService = "Timetable service unreachable",
-		SomethingWentWrong = "Something went wrong.",
-		NavigationError = "Navigation error.",
-		CouldNotOpenJourney = "Could not open journey."
+		SomethingWentWrong = "Failed",
+		NavigationError = "Navigation error",
+		CouldNotOpenJourney = "Journey cannot be opened"
 	};
 
 	public PlanStrings Plan { get; } = new()
@@ -294,9 +294,9 @@ public sealed class EnglishUiStrings : IUiStrings
 		TrackShowAll = "Show all vehicles of the line",
 		TrackOnlyThisRun = "Only this run",
 		NoticeClose = "Close",
-		NoticeImageFailed = "The image could not be loaded.",
+		NoticeImageFailed = "Image could not be loaded",
 		NoticeEmpty = "This notice has no further text.",
-		NoticeLinkFailed = "This link could not be opened.",
+		NoticeLinkFailed = "Link could not be opened",
 		AroundTitle = "Around this stop",
 		LinesTitle = "Lines at this stop",
 		LinesCount = "{0} lines",
@@ -346,7 +346,7 @@ public sealed class EnglishUiStrings : IUiStrings
 	{
 		Title = "Journeys",
 		Loading = "Loading journeys...",
-		NoConnections = "No journeys found for this time.",
+		NoConnections = "No journeys at this time",
 		NoConnectionBetween = "No connection {0} \u2192 {1} for this time.",
 		Combined = "{0} searches combined",
 		JourneysCouldNotBeDisplayed = "Journeys could not be shown",
@@ -390,7 +390,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		ShareCalendarDescription = "One entry with the steps and a reminder",
 		ShareChooseFormat = "Choose a format.",
 		HandOff = "Use this journey",
-		HandOffFailed = "Could not hand over the journey",
+		HandOffFailed = "Hand-over failed",
 		Direct = "Direct",
 		OneTransfer = "1 transfer",
 		SimpleArrive = "Arrive {0}",
@@ -781,8 +781,8 @@ public sealed class EnglishUiStrings : IUiStrings
 		PhasePaused = "Paused",
 		FollowedJourneys = "Followed journeys",
 		Following = "Following",
-		FollowFailed = "Could not follow: {0}",
-		NotificationsDenied = "Notifications off: no live updates.",
+		FollowFailed = "Following failed: {0}",
+		NotificationsDenied = "Notifications off: no live updates",
 		ChannelLive = "Live journey",
 		ChannelAlerts = "Journey alerts",
 		NotifStartsAt = "Journey starts at {0}",
@@ -850,7 +850,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		NoJourneys = "No journey found",
 		NoStopsNearby = "No stop within {0} m",
 		NeedsLocation = "No location: open the app once",
-		RefreshFailed = "Could not refresh",
+		RefreshFailed = "Refresh failed",
 		UpdatedAt = "Updated {0}",
 		Meters = "{0} m",
 		ConfigFrom = "From",

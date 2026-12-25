@@ -19,9 +19,9 @@ public sealed class GermanUiStrings : IUiStrings
 		Search = "Suchen",
 		Clear = "Leeren",
 		CouldNotReachService = "Fahrplandienst nicht erreichbar",
-		SomethingWentWrong = "Etwas ist schiefgelaufen.",
-		NavigationError = "Navigationsfehler.",
-		CouldNotOpenJourney = "Verbindung konnte nicht ge\u00f6ffnet werden."
+		SomethingWentWrong = "Fehlgeschlagen",
+		NavigationError = "Navigationsfehler",
+		CouldNotOpenJourney = "Verbindung lässt sich nicht öffnen"
 	};
 
 	public PlanStrings Plan { get; } = new()
@@ -294,9 +294,9 @@ public sealed class GermanUiStrings : IUiStrings
 		TrackShowAll = "Alle Fahrzeuge der Linie zeigen",
 		TrackOnlyThisRun = "Nur diese Fahrt",
 		NoticeClose = "Schließen",
-		NoticeImageFailed = "Das Bild konnte nicht geladen werden.",
+		NoticeImageFailed = "Bild konnte nicht geladen werden",
 		NoticeEmpty = "Diese Meldung enthält keinen weiteren Text.",
-		NoticeLinkFailed = "Dieser Link konnte nicht geöffnet werden.",
+		NoticeLinkFailed = "Link konnte nicht geöffnet werden",
 		AroundTitle = "Rund um die Haltestelle",
 		LinesTitle = "Linien an dieser Haltestelle",
 		LinesCount = "{0} Linien",
@@ -346,7 +346,7 @@ public sealed class GermanUiStrings : IUiStrings
 	{
 		Title = "Verbindungen",
 		Loading = "Verbindungen werden geladen...",
-		NoConnections = "Für diese Zeit wurden keine Verbindungen gefunden.",
+		NoConnections = "Keine Verbindungen zu dieser Zeit",
 		NoConnectionBetween = "Keine Verbindung {0} \u2192 {1} für diese Zeit.",
 		Combined = "{0} Suchen kombiniert",
 		JourneysCouldNotBeDisplayed = "Verbindungen nicht darstellbar",
@@ -782,7 +782,7 @@ public sealed class GermanUiStrings : IUiStrings
 		FollowedJourneys = "Verfolgte Verbindungen",
 		Following = "Verfolgt",
 		FollowFailed = "Verfolgen fehlgeschlagen: {0}",
-		NotificationsDenied = "Benachrichtigungen aus: keine Live-Updates.",
+		NotificationsDenied = "Benachrichtigungen aus: keine Live-Updates",
 		ChannelLive = "Live-Verbindung",
 		ChannelAlerts = "Verbindungshinweise",
 		NotifStartsAt = "Fahrt beginnt um {0}",
