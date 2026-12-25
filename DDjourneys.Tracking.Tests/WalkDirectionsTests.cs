@@ -128,7 +128,7 @@ public sealed class WalkDirectionsTests
 		WalkPath walk = WalkDirections.Parse(
 			"""
 			{"journeys":[{"legs":[{"duration":341,"transportation":{"product":{"class":100}},"coords":[
-			 [51.04007,13.66604],[51.04007,13.66611],[51.04008,13.66611],[51.04008,13.66629],[51.04008,13.66633],[51.04009,13.66637],[51.04012,13.66639],[51.04016,13.66641],[51.04064,13.66641],[51.04074,13.66641],[51.04074,13.66649],[51.04089,13.66649],[51.04095,13.66649],[51.04099,13.66649],[51.04113,13.66645],[51.04126,13.66639],[51.04134,13.66635],[51.04141,13.66629],[51.04204,13.66552],[51.04209,13.66548],[51.0422,13.6654],[51.04231,13.66535],[51.04242,13.66532],[51.04245,13.66555],[51.04256,13.66552],[51.04269,13.66549],[51.04282,13.66546],[51.04282,13.66549],[51.04282,13.66551],[51.04283,13.66558]],"pathDescriptions":[
+			 [51.040066,13.666043],[51.040066,13.666115],[51.040077,13.666115],[51.040077,13.666286],[51.040077,13.666331],[51.040094,13.666367],[51.040123,13.666394],[51.040156,13.666412],[51.040642,13.666412],[51.040738,13.666412],[51.040738,13.666493],[51.040885,13.666493],[51.040947,13.666493],[51.040987,13.666493],[51.041128,13.666448],[51.041258,13.666394],[51.041337,13.666349],[51.04141,13.666295],[51.042043,13.665522],[51.042088,13.665478],[51.042201,13.665397],[51.042308,13.665352],[51.042421,13.665316],[51.04245,13.665549],[51.042563,13.665522],[51.042687,13.665487],[51.042817,13.66546],[51.042822,13.665495],[51.042822,13.665513],[51.042828,13.665576]],"pathDescriptions":[
 			 {"turnDirection":"UNKNOWN","name":"Kapellenweg","distance":0,"fromCoordsIndex":0,"toCoordsIndex":0},
 			 {"turnDirection":"STRAIGHT","name":"Kapellenweg","distance":5,"skyDirection":97,"fromCoordsIndex":0,"toCoordsIndex":1},
 			 {"turnDirection":"LEFT","name":"","distance":1,"skyDirection":0,"fromCoordsIndex":1,"toCoordsIndex":2,"properties":{"OUTDOOR_TYPE":"HIKING_TRAIL"}},
@@ -183,19 +183,21 @@ public sealed class WalkDirectionsTests
 	}
 
 	/// <summary>S-Bf. Freiberger Straße, platform 3 to 2 as answered: right across the tracks, then left; a footpath's slight bend is none.</summary>
-	[Fact]
-	public void A_short_crossing_keeps_its_turn()
+	[Theory]
+	[InlineData("Fußgängerampel", "Fußweg", "Fußweg")]
+	[InlineData("traffic light", "shared-use path", "sidewalk")]
+	public void A_short_crossing_keeps_its_turn(string light, string path, string sidewalk)
 	{
 		WalkPath walk = WalkDirections.Parse(
-			"""
+			$$$"""
 			{"journeys":[{"legs":[{"duration":281,"transportation":{"product":{"class":100}},"pathDescriptions":[
 			 {"turnDirection":"STRAIGHT","name":"S-Bahnhof Freiberger Straße","distance":38,"skyDirection":342,"properties":{"OUTDOOR_TYPE":"HIKING_TRAIL"}},
-			 {"turnDirection":"RIGHT","name":"Fußgängerampel","distance":8,"skyDirection":72,"properties":{"OUTDOOR_TYPE":"TRAFFICLIGHT"}},
+			 {"turnDirection":"RIGHT","name":"{{{light}}}","distance":8,"skyDirection":72,"properties":{"OUTDOOR_TYPE":"TRAFFICLIGHT"}},
 			 {"turnDirection":"LEFT","name":"","distance":22,"skyDirection":3,"properties":{"OUTDOOR_TYPE":"HIKING_TRAIL"}},
-			 {"turnDirection":"SLIGHT_LEFT","name":"Fußweg","distance":18,"skyDirection":344},
-			 {"turnDirection":"RIGHT","name":"Fußgängerampel","distance":26,"skyDirection":75,"properties":{"OUTDOOR_TYPE":"TRAFFICLIGHT"}},
-			 {"turnDirection":"SLIGHT_LEFT","name":"Fußweg","distance":7,"skyDirection":359},
-			 {"turnDirection":"SLIGHT_LEFT","name":"Fußgängerampel","distance":17,"skyDirection":342,"properties":{"OUTDOOR_TYPE":"TRAFFICLIGHT"}},
+			 {"turnDirection":"SLIGHT_LEFT","name":"{{{path}}}","distance":18,"skyDirection":344},
+			 {"turnDirection":"RIGHT","name":"{{{light}}}","distance":26,"skyDirection":75,"properties":{"OUTDOOR_TYPE":"TRAFFICLIGHT"}},
+			 {"turnDirection":"SLIGHT_LEFT","name":"{{{sidewalk}}}","distance":7,"skyDirection":359},
+			 {"turnDirection":"SLIGHT_LEFT","name":"{{{light}}}","distance":17,"skyDirection":342,"properties":{"OUTDOOR_TYPE":"TRAFFICLIGHT"}},
 			 {"turnDirection":"RIGHT","name":"S-Bahnhof Freiberger Straße","distance":19,"skyDirection":72,"properties":{"OUTDOOR_TYPE":"HIKING_TRAIL","INDOOR_TYPE":"PLATFORM_WAY"}}]}]}]}
 			""");
 

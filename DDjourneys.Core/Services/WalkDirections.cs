@@ -187,7 +187,7 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 			WalkWay kind = KindOf(part?["properties"], name);
 
 			// "Footpath" is what a way without a name is called anyway.
-			if (name == "Fußweg") name = string.Empty;
+			if (name is "Fußweg" or "shared-use path" or "sidewalk") name = string.Empty;
 
 			// At a right angle to the street one walked along, a crossing leads across that very street.
 			if (kind == WalkWay.Crossing)
@@ -289,11 +289,12 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 
 	/// <summary>
 	/// The sharpest corner inside a way, when it is about a right angle: its point, the share of the way before it, the turn
-	/// and the direction after it. Looked at over some metres to both sides: the map draws corners round.
+	/// and the direction after it. Looked at over 20 metres to both sides: the map draws corners round, and over 12 a real
+	/// one (Kapellenweg) measured only 65 degrees.
 	/// </summary>
 	private static (int At, double Share, int Degrees, int Heading)? CornerOf(List<(double Latitude, double Longitude)> way)
 	{
-		const double Nearest = 5, Look = 12;
+		const double Nearest = 5, Look = 20;
 
 		if (way.Count < 3) return null;
 
