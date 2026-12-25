@@ -313,11 +313,6 @@ public sealed class JourneyService
 	}
 
 	/// <summary>
-	/// A provider that declares its id is only asked about places it issued. Places without a provider
-	/// id (hand-made or stored before ids existed) are not held against it, and neither are free-form
-	/// places without a stop id: the provider itself decides whether it can resolve those.
-	/// </summary>
-	/// <summary>
 	/// A search of one provider with the bike feeder applied when the query asks for it (see <see cref="BikeFeeder"/>):
 	/// the feeder composes the journeys (a real bike leg in front of the transit part); when it cannot run, the ordinary
 	/// search of this provider answers, and when no bike track led to any stop its journeys carry the feeder's notice
@@ -403,6 +398,11 @@ public sealed class JourneyService
 			: joined;
 	}
 
+	/// <summary>
+	/// A provider that declares its id is only asked about places it issued. Places without a provider
+	/// id (hand-made or stored before ids existed) are not held against it, and neither are free-form
+	/// places without a stop id: the provider itself decides whether it can resolve those.
+	/// </summary>
 	private static bool IsSuitable(IJourneyProvider provider, Location from, Location to) =>
 		provider is not IProviderDescriptor descriptor
 		|| IsOwnedBy(descriptor.Info.Id, from)
