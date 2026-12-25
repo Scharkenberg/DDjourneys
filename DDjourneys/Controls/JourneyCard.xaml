@@ -61,7 +61,7 @@
 						Grid.Column="1"
 						FontFamily="{DynamicResource FontSemibold}"
 						FontSize="{DynamicResource FontSubtitle}"
-						LineBreakMode="WordWrap"
+						LineBreakMode="TailTruncation"
 						MaxLines="2"
 						Text="{Binding NextStepText}"
 						VerticalOptions="Center" />
@@ -86,6 +86,11 @@
 						IsVisible="{Binding HasDepartureDelay}"
 						StyleClass="Delay"
 						Text="{Binding DepartureDelay}" />
+					<!--  On time stands where a delay would stand: cards with live times are equally tall  -->
+					<Label
+						IsVisible="{Binding HasStatusRow}"
+						StyleClass="OnTime"
+						Text="{localization:Tr Journey.OnTime}" />
 				</VerticalStackLayout>
 
 				<VerticalStackLayout
@@ -280,12 +285,6 @@
 				LineBreakMode="WordWrap"
 				StyleClass="Cancelled"
 				Text="{Binding BlockText}" />
-
-			<!--  State  -->
-			<Label
-				IsVisible="{Binding HasStatusRow}"
-				StyleClass="OnTime"
-				Text="{localization:Tr Journey.OnTime}" />
 
 		</VerticalStackLayout>
 	</Border>
