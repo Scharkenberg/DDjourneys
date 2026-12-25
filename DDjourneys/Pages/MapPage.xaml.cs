@@ -40,6 +40,9 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 	private const string StopsLayer = "stops";
 	private const string PlatformsLayer = "platforms";
+
+	/// <summary>Metres per unit in the view a stop is chosen in (zoom 16).</summary>
+	private const double ChosenScale = 0.75;
 	private const string ZonesLayer = "zones";
 	private const string ParkingLayer = "parking";
 	private const string BikesLayer = "bikes";
@@ -90,6 +93,10 @@ public partial class MapPage : PanePage, IQueryAttributable
 	private Location? _at;
 	private bool _exploring;
 	private MapViewport? _viewport;
+
+	/// <summary>The signs of the chosen stop at their exact places, and the scale they were last moved apart for.</summary>
+	private MapScene? _signs;
+	private double _signScale;
 	private Dictionary<string, object>? _query;
 
 	/// <summary>The provider the page last showed: a switch made while it was hidden (Settings over the tab) is caught up on return.</summary>
@@ -290,7 +297,8 @@ public partial class MapPage : PanePage, IQueryAttributable
 	private async Task<(double Latitude, double Longitude, int Zoom, bool Me)> FindCentreAsync()
 	{
 		// Asked for a place (by another app, or a place the user is looking at): there first.
-		if (_at is { Latitude: { } atLat, Longitude: { } atLon }) return (atLat, atLon, 16, false);
+		// Leaflet's zoom levels are one step wider.
+		if (_at is { Latitude: { } atLat, Longitude: { } atLon }) return (atLat, atLon, MapAvailability.Engine == MapEngine.Leaflet ? 17 : 16, false);
 
 		try
 		{
@@ -321,6 +329,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		_viewport = viewport;
 
 		UpdateHint(viewport);
+		_ = ShowSignsAsync();
 
 		// A viewport change never re-sends a static layer; it only looks whether the cached counts are stale,
 		// which the services turn into one fetch per two minutes (parking) or one minute (bikes) at most.
@@ -449,11 +458,29 @@ public partial class MapPage : PanePage, IQueryAttributable
 			if (ReferenceEquals(_chosen, stop) && platforms.Count > 0)
 			{
 				// The dot was only where the stop is said to be: it goes, the signs stand where one really boards.
-				await Map.SetLayerAsync(PlatformsLayer, MapScenes.FromPlatforms(platforms));
+				_signs = MapScenes.FromPlatforms(platforms);
+				_signScale = 0;
+
+				await ShowSignsAsync();
 				await Map.SetLayerAsync(StopsLayer, MapScene.Empty);
 			}
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"[Map] platforms of {stop.Name} failed: {ex.Message}"); }
+	}
+
+	/// <summary>The signs so that none covers another in this view: exact as soon as it is close enough.</summary>
+	private Task ShowSignsAsync()
+	{
+		if (_signs is not { } signs) return Task.CompletedTask;
+
+		// A stop is chosen from a closer view than the one still shown while the map moves there.
+		double scale = Math.Min(_viewport is { } view && Map.Width > 0 ? view.MetersPerUnit(Map.Width) : ChosenScale, _signScale == 0 ? ChosenScale : double.MaxValue);
+
+		if (Math.Abs(scale - _signScale) <= _signScale * 0.02) return Task.CompletedTask;
+
+		_signScale = scale;
+
+		return Map.SetLayerAsync(PlatformsLayer, new MapScene { Markers = MapSigns.Apart(signs.Markers, scale, Theme.TextFactor), Fit = false });
 	}
 
 	/// <summary>Something else was tapped: the platforms go, the other stops are back.</summary>
@@ -462,6 +489,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		if (_chosen is null) return;
 
 		_chosen = null;
+		_signs = null;
 		StopCard.IsVisible = false;
 		Notice.IsVisible = !string.IsNullOrEmpty(NoticeBox.Text);
 		_ = Map.SetLayerAsync(PlatformsLayer, MapScene.Empty);

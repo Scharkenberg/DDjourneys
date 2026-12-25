@@ -1655,7 +1655,8 @@ window.ddMain = function (engineName) {
 				explore = !!arg.explore;
 				pickMode = !!arg.pick;
 				if (explore || pickMode) { setAuto(false); }
-				if (arg.center && map) { eng.jump(arg.center.lat, arg.center.lon, arg.center.zoom || 15); }
+				// The view asked for stands: a fit of the scene still waiting for the style must not undo it.
+				if (arg.center && map) { wantFit = false; eng.jump(arg.center.lat, arg.center.lon, arg.center.zoom || 15); }
 				reportView();
 				break;
 

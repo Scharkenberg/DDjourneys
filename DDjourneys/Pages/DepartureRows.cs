@@ -327,10 +327,6 @@ public sealed record ServicePointRow(ServicePoint Point)
 
 	public string Name => Point.Name;
 
-	public string Details => string.Join("\n", Point.Details.Take(4).Select(detail => detail.Value));
-
-	public bool HasDetails => Details.Length > 0;
-
 	public string DistanceText => string.Format(CultureInfo.CurrentCulture,
 		LocalizationService.Current.CurrentStrings.Departures.Metres, Point.DistanceMeters);
 }

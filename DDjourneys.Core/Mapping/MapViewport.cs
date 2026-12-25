@@ -13,4 +13,7 @@ public sealed record MapViewport(double South, double West, double North, double
 				GeoMath.DistanceMeters(Latitude, Longitude, South, West)),
 			100,
 			maximum);
+
+	/// <summary>How many metres one unit of a map this wide shows (its zoom levels differ from engine to engine).</summary>
+	public double MetersPerUnit(double width) => GeoMath.DistanceMeters(Latitude, West, Latitude, East) / width;
 }

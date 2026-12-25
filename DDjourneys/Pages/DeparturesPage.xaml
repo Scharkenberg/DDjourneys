@@ -472,13 +472,7 @@
 													support:Motion.Feedback="True"
 													ColumnDefinitions="*,Auto"
 													ColumnSpacing="{DynamicResource SpaceM}">
-													<VerticalStackLayout Spacing="2">
-														<Label FontFamily="{DynamicResource FontSemibold}" Text="{Binding Name}" />
-														<Label
-															IsVisible="{Binding HasDetails}"
-															StyleClass="Caption"
-															Text="{Binding Details}" />
-													</VerticalStackLayout>
+													<Label FontFamily="{DynamicResource FontSemibold}" Text="{Binding Name}" />
 													<Label
 														Grid.Column="1"
 														StyleClass="Caption"

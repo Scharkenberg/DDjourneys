@@ -104,7 +104,7 @@ public sealed partial class JourneyViewModel :
 
 		LegLaterCommand = new AsyncCommand<LegRow>(row => ShowAlternativeAsync(row.Source, previous: false));
 
-		NextRideCommand = new AsyncCommand<WalkPathRow>(row => ShowAlternativeAsync(row.MissedRide, previous: false, row.Arrives + (row.Walk ?? TimeSpan.Zero)));
+		NextRideCommand = new AsyncCommand<WalkPathRow>(row => ShowAlternativeAsync(row.RideAfter, previous: false, row.Arrives + (row.Walk ?? TimeSpan.Zero)));
 
 		OpenDocumentCommand = new AsyncCommand(OpenDocumentAsync);
 

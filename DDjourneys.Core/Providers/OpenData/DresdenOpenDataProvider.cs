@@ -56,33 +56,20 @@ public sealed class DresdenOpenDataProvider(ApiClient apiClient) : IOpenDataProv
 			await QueryAsync(ServicePointLayer, latitude, longitude, radiusMeters, timeout, cancellationToken)
 				.ConfigureAwait(false);
 
-		return
-			[.. features.Where(feature => feature.Latitude is not null && feature.Longitude is not null)
-				.Select(
-					feature =>
-					{
-						string name =
-							FirstText(feature.Properties, "name", "bezeichnung", "titel", "standort", "einrichtung")
-							?? feature.Properties.Values.FirstOrDefault(value => value.Length > 0)
-							?? ServicePointLayer;
-
-						return new ServicePoint
-						{
-							Name = name,
-							Details =
-								[.. feature.Properties
-									.Where(property => property.Value.Length > 0 && property.Value != name)
-									.Select(property => new KeyValuePair<string, string>(property.Key, property.Value))],
-							Latitude = feature.Latitude!.Value,
-							Longitude = feature.Longitude!.Value,
-							DistanceMeters =
-								(int)Math.Round(
-									GeoMath.DistanceMeters(latitude, longitude, feature.Latitude!.Value,
-										feature.Longitude!.Value))
-						};
-					}).Where(point => point.DistanceMeters <= radiusMeters * 1.25)
-				.OrderBy(point => point.DistanceMeters).Take(25)];
+		return ServicePointsOf(features, latitude, longitude, radiusMeters);
 	}
+
+	/// <summary>The points nearest first. The layer calls the name "name0"; a point without one is left out.</summary>
+	internal static IReadOnlyList<ServicePoint> ServicePointsOf(IReadOnlyList<Feature> features, double latitude, double longitude, int radiusMeters) =>
+	[
+		.. from feature in features
+			let name = FirstText(feature.Properties, "name0", "name", "art")
+			where name is not null && feature.Latitude is not null && feature.Longitude is not null
+			let distance = (int)Math.Round(GeoMath.DistanceMeters(latitude, longitude, feature.Latitude!.Value, feature.Longitude!.Value))
+			where distance <= radiusMeters * 1.25
+			orderby distance
+			select new ServicePoint { Name = name!, Latitude = feature.Latitude!.Value, Longitude = feature.Longitude!.Value, DistanceMeters = distance }
+	];
 
 	private static StopAccessibility ToAccessibility(Feature feature) =>
 		new()

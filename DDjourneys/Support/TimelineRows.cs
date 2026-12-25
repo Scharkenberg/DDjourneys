@@ -42,21 +42,26 @@ public closed class WalkPathRow : TimelineRow
 
 	public string? ToPlatform { get; init; }
 
-	/// <summary>When one gets off here, and the ride one then cannot reach on foot: the row offers the next one that can be. Null where the change works.</summary>
+	/// <summary>When one gets off here, and the ride after the change; null where there is none, or it waits.</summary>
 	public DateTimeOffset? Arrives { get; init; }
 
-	public JourneyLeg? MissedRide { get; init; }
+	public JourneyLeg? RideAfter { get; init; }
 
 	/// <summary>How long the walk takes, as far as it is known.</summary>
 	public TimeSpan? Walk { get; set; }
 
 	public bool CanSwapRide { get; set; }
 
-	/// <summary>Known when the row is built: the line never pushes the page down later.</summary>
-	public bool HasNextRide => CanSwapRide && MissedRide is not null;
+	/// <summary>
+	/// The ride after the change cannot be reached: the row offers the next one that can be. Decided when the row is built,
+	/// so that the line pushes nothing down later; only a walk that turns out longer than its estimate adds it afterwards.
+	/// </summary>
+	public bool IsMissed { get; set => SetProperty(ref field, value, [nameof(HasNextRide)]); }
+
+	public bool HasNextRide => CanSwapRide && IsMissed && RideAfter is not null;
 
 	public string NextRideText => string.Format(System.Globalization.CultureInfo.CurrentCulture,
-		LocalizationService.Current.CurrentStrings.Journey.NextRide, MissedRide?.Line?.Name).TrimEnd();
+		LocalizationService.Current.CurrentStrings.Journey.NextRide, RideAfter?.Line?.Name).TrimEnd();
 
 	/// <summary>The journey view model whose commands the row's buttons run (bound directly: no ancestor lookup per row).</summary>
 	public DDjourneys.Pages.JourneyViewModel? Owner { get; set; }
@@ -106,7 +111,7 @@ public closed class WalkPathRow : TimelineRow
 
 		if (steps.Count > 0 && goal is not null)
 		{
-			steps[^1] = steps[^1] with { Text = $"{steps[^1].Text} \u00b7 {goal}", Description = $"{steps[^1].Description}, {goal}" };
+			steps[^1] = steps[^1] with { Text = $"{steps[^1].Text} \u00b7\u00a0{goal}", Description = $"{steps[^1].Description}, {goal}" };
 		}
 
 		static string Say(string format, string what) => string.Format(System.Globalization.CultureInfo.CurrentCulture, format, what);
@@ -548,6 +553,7 @@ public sealed partial class InterchangeRow : WalkPathRow
 
 				Spare = HasAssurance ? null : left;
 				WaitText = Format.Wait(left, spare: true, strings);
+				IsMissed |= left < TimeSpan.Zero;
 			}
 		}
 
@@ -1214,7 +1220,6 @@ public static class TimelineRowFactory
 			string? block = ChangeBlock(from, to, strings, boundary.Ensured);
 
 			(Station? walkFrom, Station? walkTo) = options.ShowWalking ? PlatformWalk(from.To, to.From) : default;
-			bool missed = IsMissed(boundary, block, strings, walkFrom, walkTo);
 
 			rows.Add(
 				new InterchangeRow
@@ -1238,8 +1243,9 @@ public static class TimelineRowFactory
 					Wait = boundary.ShowWait && !boundary.Spare && block is null ? boundary.Wait : null,
 					Spare = boundary.ShowWait && boundary.Spare && !boundary.Ensured ? boundary.Wait : null,
 					From = walkFrom,
-					Arrives = missed ? from.EffectiveArrival : null,
-					MissedRide = missed ? to : null,
+					Arrives = from.EffectiveArrival,
+					RideAfter = boundary.Ensured ? null : to,
+					IsMissed = IsMissed(boundary, block, strings, walkFrom, walkTo),
 					Walk = boundary.WalkTime,
 					FromPlatform = PlatformText(from.ArrivalPlatform, from.ArrivalPlatformKind),
 					ToPlatform = PlatformText(to.DeparturePlatform, to.DeparturePlatformKind),
@@ -1293,7 +1299,6 @@ public static class TimelineRowFactory
 
 			if (stopWalk is not null || risk is not null)
 			{
-				bool missed = IsMissed(boundary, block, strings);
 				string walkText = stopWalk is { } walk ? Format.Duration(walk) : string.Empty;
 
 				rows.Add(new WalkRow
@@ -1303,8 +1308,9 @@ public static class TimelineRowFactory
 					Caption = boundary.ShowWait && (tooShort || boundary.Wait >= TimeSpan.FromMinutes(1)) ? Format.Wait(boundary.Wait, boundary.Spare, strings) : null,
 					Spare = boundary.ShowWait && boundary.Spare && !boundary.Ensured ? boundary.Wait : null,
 					RiskText = risk,
-					Arrives = missed ? ((RideItem)items[i - 1]).Leg.EffectiveArrival : null,
-					MissedRide = missed ? to : null,
+					Arrives = ((RideItem)items[i - 1]).Leg.EffectiveArrival,
+					RideAfter = boundary.Ensured ? null : to,
+					IsMissed = IsMissed(boundary, block, strings),
 					Walk = boundary.WalkTime,
 					From = ((RideItem)items[i - 1]).Leg.To,
 					To = to.From,
@@ -1349,7 +1355,8 @@ public static class TimelineRowFactory
 
 	/// <summary>
 	/// The next ride cannot be reached: it leaves before one is there. A walk nobody quoted is measured after the page
-	/// shows; until then the straight line between the platforms (at 0.9 m/s, for the detours) decides.
+	/// shows; until then the straight line between the platforms (at 0.9 m/s, for the detours) decides, in whole minutes
+	/// like the time left on the page.
 	/// </summary>
 	private static bool IsMissed(BoundaryItem boundary, string? block, JourneyStrings strings, Station? from = null, Station? to = null)
 	{
@@ -1360,7 +1367,7 @@ public static class TimelineRowFactory
 		return boundary.WalkTime is null && block is null
 			&& from is { Latitude: { } latitude, Longitude: { } longitude }
 			&& to is { Latitude: { } toLatitude, Longitude: { } toLongitude }
-			&& TimeSpan.FromSeconds(GeoMath.DistanceMeters(latitude, longitude, toLatitude, toLongitude) / 0.9) > boundary.Wait;
+			&& JourneyFeasibility.WalkMinutes(TimeSpan.FromSeconds(GeoMath.DistanceMeters(latitude, longitude, toLatitude, toLongitude) / 0.9)) > boundary.Wait;
 	}
 
 	/// <summary>All notices of a leg or change as one card (one row each), not one box per notice.</summary>

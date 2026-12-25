@@ -137,6 +137,7 @@ public final class DdNativeMap extends FrameLayout {
 	private String offlineNote = "";
 	private boolean autoFit = true;
 	private boolean wantFit;
+	private CameraPosition start;
 	private boolean explore;
 	private boolean pick;
 	private boolean destroyed;
@@ -488,6 +489,11 @@ public final class DdNativeMap extends FrameLayout {
 			}
 
 			map = m;
+
+			if (start != null) {
+				map.moveCamera(CameraUpdateFactory.newCameraPosition(start));
+			}
+
 			map.getUiSettings().setRotateGesturesEnabled(false);
 			map.getUiSettings().setTiltGesturesEnabled(false);
 			map.getUiSettings().setCompassEnabled(false);
@@ -1683,8 +1689,14 @@ public final class DdNativeMap extends FrameLayout {
 
 		JSONObject center = arg.optJSONObject("center");
 
-		if (center != null && map != null) {
-			map.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(center.optDouble("lat"), center.optDouble("lon")), center.optDouble("zoom", 15)));
+		if (center != null) {
+			// The view asked for stands: a fit of the scene still waiting for the style must not undo it.
+			wantFit = false;
+			start = new CameraPosition.Builder().target(new LatLng(center.optDouble("lat"), center.optDouble("lon"))).zoom(center.optDouble("zoom", 15)).build();
+
+			if (map != null) {
+				map.moveCamera(CameraUpdateFactory.newCameraPosition(start));
+			}
 		}
 
 		reportView();

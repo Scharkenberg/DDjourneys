@@ -33,9 +33,6 @@ public sealed class ServicePoint
 {
 	public required string Name { get; init; }
 
-	/// <summary>Every other attribute the city publishes, as label and text.</summary>
-	public IReadOnlyList<KeyValuePair<string, string>> Details { get; init; } = [];
-
 	public double Latitude { get; init; }
 
 	public double Longitude { get; init; }

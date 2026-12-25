@@ -100,7 +100,7 @@ public static class InterfaceSchemas
 		public const int VvoWebApi = 5;
 		public const int Schutzengel = 1;
 		public const int Tlms = 1;
-		public const int OpenData = 1;
+		public const int OpenData = 2;
 		public const int Carto = 3;
 		public const int MapBridge = 8;
 		public const int OpenFreeMap = 1;
