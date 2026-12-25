@@ -233,32 +233,35 @@
 
 											<!--  One width for the times, so the warning icons stand in one column  -->
 											<VerticalStackLayout HorizontalOptions="End" MinimumWidthRequest="{Binding TimesWidth}" Spacing="0" VerticalOptions="Center">
-												<Label
-													FontFamily="{DynamicResource FontSemibold}"
-													HorizontalTextAlignment="End"
-													Text="{Binding TimeText}"
-													TextDecorations="{Binding TextDecorations}" />
-												<!--  One line, so every row is equally tall (two at a larger text size, for the direction's sake)  -->
-												<StackLayout
-													HorizontalOptions="End"
-													IsVisible="{Binding HasSubText}"
-													Orientation="{Binding SubTextOrientation}"
-													Spacing="0">
+												<!--  The delay stands before the countdown; at a larger text size, where that line would cut
+												      the direction, beside the time. Every row is two lines tall either way.  -->
+												<HorizontalStackLayout HorizontalOptions="End" Spacing="4">
+													<Label
+														FontFamily="{DynamicResource FontSemibold}"
+														Text="{Binding TimeText}"
+														TextDecorations="{Binding TextDecorations}" />
 													<Label
 														support:Themed.IsOn="{Binding IsEarly}"
 														support:Themed.OnText="OnTime"
 														support:Themed.Text="Delay"
-														HorizontalTextAlignment="End"
-														IsVisible="{Binding HasDelay}"
+														IsVisible="{Binding HasDelayBesideTime}"
+														StyleClass="Delay"
+														Text="{Binding DelayText}"
+														VerticalOptions="Center" />
+												</HorizontalStackLayout>
+												<HorizontalStackLayout HorizontalOptions="End" IsVisible="{Binding HasSubText}" Spacing="4">
+													<Label
+														support:Themed.IsOn="{Binding IsEarly}"
+														support:Themed.OnText="OnTime"
+														support:Themed.Text="Delay"
+														IsVisible="{Binding HasDelayBelow}"
 														StyleClass="Delay"
 														Text="{Binding DelayText}" />
 													<Label
-														Margin="4,0,0,0"
-														HorizontalTextAlignment="End"
 														IsVisible="{Binding HasIn}"
 														StyleClass="Caption"
 														Text="{Binding InText}" />
-												</StackLayout>
+												</HorizontalStackLayout>
 											</VerticalStackLayout>
 										</HorizontalStackLayout>
 
