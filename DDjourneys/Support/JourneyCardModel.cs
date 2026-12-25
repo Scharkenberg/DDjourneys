@@ -62,7 +62,7 @@ public sealed partial class JourneyCardModel : ObservableObject
 			field = value;
 
 			OnPropertyChanged();
-			Notify(nameof(Detailed), nameof(ShownChips), nameof(HasBlockRow), nameof(HasStatusRow),
+			Notify(nameof(Detailed), nameof(ShownChips), nameof(HasBlockRow),
 				nameof(HasLegsRow), nameof(HasSimpleState));
 		}
 	} = SimpleMode.Current.IsOn;
@@ -129,6 +129,7 @@ public sealed partial class JourneyCardModel : ObservableObject
 		// Delays come from the rides: walking legs carry no realtime data.
 		DepartureDelay = Format.Delay(firstRide?.DepartureDelay);
 		ArrivalDelay = Format.Delay(lastRide?.ArrivalDelay);
+		ArrivalIsEarly = lastRide?.ArrivalDelay < TimeSpan.Zero;
 
 		// "Cancelled" on the card means "cannot take place": also a skipped boarding/alighting stop
 		// or a connection the real-time data makes unreachable (see JourneyFeasibility).
@@ -138,6 +139,7 @@ public sealed partial class JourneyCardModel : ObservableObject
 			!IsCancelled
 			&& !journey.HasDelay
 			&& journey.Legs.Any(l => l.RealtimeDeparture.HasValue || l.RealtimeArrival.HasValue);
+		DepartureIsGood = IsOnTime || firstRide?.DepartureDelay < TimeSpan.Zero;
 
 		NoticeCount =
 			journey.Notices.Count + journey.Legs.Sum(l => l.Notices.Count)
@@ -192,6 +194,16 @@ public sealed partial class JourneyCardModel : ObservableObject
 
 	public bool HasArrivalDelay => ArrivalDelay is not null;
 
+	/// <summary>What stands behind the departure time: the delay, or "+0" for a journey that runs on time.</summary>
+	public string? DepartureMark => DepartureDelay ?? (IsOnTime ? "+0" : null);
+
+	public bool HasDepartureMark => DepartureMark is not null;
+
+	/// <summary>On time or early: the mark wears the on-time colour.</summary>
+	public bool DepartureIsGood { get; }
+
+	public bool ArrivalIsEarly { get; }
+
 	/// <summary>The chips the legs row builds: none on a simple card, which hides that row's chips anyway.</summary>
 	public IReadOnlyList<LegChip> ShownChips => Detailed ? _chips : [];
 
@@ -209,9 +221,6 @@ public sealed partial class JourneyCardModel : ObservableObject
 
 	/// <summary>How many notices the journey carries; the card shows it as a small badge, not as a line of its own.</summary>
 	public int NoticeCount { get; }
-
-	/// <summary>The line under the legs: only "on time" is worth a line; notices are a badge.</summary>
-	public bool HasStatusRow => Detailed && IsOnTime;
 
 	/// <summary>The icons next to the map icon (journey page); null on the cards of the result list.</summary>
 	public JourneyActions? Actions { get; init; }
@@ -316,14 +325,15 @@ public sealed partial class JourneyCardModel : ObservableObject
 				DepartureTime,
 				ArrivalTime,
 				DurationText,
-				TransfersText) + (IsCancelled ? $", {_blockText}" : string.Empty) + (ArrivalDelay is { } late
+				TransfersText) + (IsCancelled ? $", {_blockText}" : string.Empty)
+				+ (IsOnTime ? $", {strings.OnTime}" : string.Empty) + (ArrivalDelay is { } late
 				? string.Format(CultureInfo.CurrentCulture, strings.AccessibilityArrivalDelay, late)
 				: string.Empty) + (HasNotices
 				? string.Format(CultureInfo.CurrentCulture, strings.AccessibilityNotices, NoticesText)
 				: string.Empty);
 
 		Notify(nameof(BlockText), nameof(HasBlockRow), nameof(TransfersText), nameof(ShownChips),
-			nameof(NoticesText), nameof(HasNotices), nameof(HasStatusRow), nameof(AccessibilityText),
+			nameof(NoticesText), nameof(HasNotices), nameof(AccessibilityText),
 			nameof(NextStepText), nameof(HasNextStep), nameof(NextStepChip), nameof(HasNextStepChip),
 			nameof(ArriveText), nameof(FactsText));
 	}

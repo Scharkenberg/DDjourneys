@@ -19,25 +19,35 @@
 							LineBreakMode="NoWrap"
 							Text="{Binding DepartureTime}" />
 						<Label
+							support:Themed.IsOn="{Binding DepartureIsGood}"
+							support:Themed.OnText="OnTime"
+							support:Themed.Text="Delay"
 							IsVisible="{Binding HasDepartureDelay}"
 							StyleClass="Delay"
 							Text="{Binding DepartureDelay}" />
 					</VerticalStackLayout>
 					<VerticalStackLayout
 						Grid.Column="1"
-						HorizontalOptions="End"
 						Spacing="2"
 						VerticalOptions="Center">
-						<Label
-							FontFamily="{DynamicResource FontSemibold}"
-							FontSize="{DynamicResource FontSubtitle}"
-							HorizontalTextAlignment="End"
-							Text="{Binding ArriveText}" />
-						<Label
-							HorizontalTextAlignment="End"
-							IsVisible="{Binding HasArrivalDelay}"
-							StyleClass="Delay"
-							Text="{Binding ArrivalDelay}" />
+						<FlexLayout
+							AlignContent="Start"
+							AlignItems="Center"
+							JustifyContent="End"
+							Wrap="Wrap">
+							<Label
+								FontFamily="{DynamicResource FontSemibold}"
+								FontSize="{DynamicResource FontSubtitle}"
+								Text="{Binding ArriveText}" />
+							<Label
+								Margin="4,0,0,0"
+								support:Themed.IsOn="{Binding ArrivalIsEarly}"
+								support:Themed.OnText="OnTime"
+								support:Themed.Text="Delay"
+								IsVisible="{Binding HasArrivalDelay}"
+								StyleClass="Delay"
+								Text="{Binding ArrivalDelay}" />
+						</FlexLayout>
 						<Label
 							HorizontalTextAlignment="End"
 							StyleClass="Caption"
@@ -74,7 +84,18 @@
 			<Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="{DynamicResource SpaceM}">
 
 				<VerticalStackLayout Grid.Column="0" Spacing="2">
-					<Label StyleClass="Time" Text="{Binding DepartureTime}" />
+					<!--  The delay stands behind its time, as in the timeline; "+0" is on time. It wraps under the time only
+					      when large text leaves no room, so cards with and without live times are equally tall.  -->
+					<FlexLayout AlignContent="Start" AlignItems="Center" Wrap="Wrap">
+						<Label Margin="0,0,4,0" StyleClass="Time" Text="{Binding DepartureTime}" />
+						<Label
+							support:Themed.IsOn="{Binding DepartureIsGood}"
+							support:Themed.OnText="OnTime"
+							support:Themed.Text="Delay"
+							IsVisible="{Binding HasDepartureMark}"
+							StyleClass="Delay"
+							Text="{Binding DepartureMark}" />
+					</FlexLayout>
 					<controls:StopNameView
 						Tapped="OnEndpointTapped"
 						Compact="True"
@@ -82,15 +103,6 @@
 						Place="{Binding FromPlace}"
 						SingleLine="True"
 						Stop="{Binding FromName}" />
-					<Label
-						IsVisible="{Binding HasDepartureDelay}"
-						StyleClass="Delay"
-						Text="{Binding DepartureDelay}" />
-					<!--  On time stands where a delay would stand: cards with live times are equally tall  -->
-					<Label
-						IsVisible="{Binding HasStatusRow}"
-						StyleClass="OnTime"
-						Text="{localization:Tr Journey.OnTime}" />
 				</VerticalStackLayout>
 
 				<VerticalStackLayout
@@ -120,12 +132,22 @@
 
 				<VerticalStackLayout
 					Grid.Column="2"
-					HorizontalOptions="End"
 					Spacing="2">
-					<Label
-						HorizontalTextAlignment="End"
-						StyleClass="Time"
-						Text="{Binding ArrivalTime}" />
+					<FlexLayout
+						AlignContent="Start"
+						AlignItems="Center"
+						JustifyContent="End"
+						Wrap="Wrap">
+						<Label StyleClass="Time" Text="{Binding ArrivalTime}" />
+						<Label
+							Margin="4,0,0,0"
+							support:Themed.IsOn="{Binding ArrivalIsEarly}"
+							support:Themed.OnText="OnTime"
+							support:Themed.Text="Delay"
+							IsVisible="{Binding HasArrivalDelay}"
+							StyleClass="Delay"
+							Text="{Binding ArrivalDelay}" />
+					</FlexLayout>
 					<controls:StopNameView
 						Tapped="OnEndpointTapped"
 						Alignment="End"
@@ -134,11 +156,6 @@
 						Place="{Binding ToPlace}"
 						SingleLine="True"
 						Stop="{Binding ToName}" />
-					<Label
-						HorizontalTextAlignment="End"
-						IsVisible="{Binding HasArrivalDelay}"
-						StyleClass="Delay"
-						Text="{Binding ArrivalDelay}" />
 				</VerticalStackLayout>
 
 			</Grid>
