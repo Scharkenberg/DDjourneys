@@ -24,6 +24,10 @@ public sealed partial class Icon : Shapes.Shape
 	public static readonly BindableProperty SizeProperty = BindableProperty.Create(nameof(Size),
 		typeof(double), typeof(Icon), 22d, propertyChanged: OnSizeChanged);
 
+	// Follows a type-scale token only to hear when the app's own text size changes.
+	private static readonly BindableProperty TextStepProperty = BindableProperty.Create("TextStep",
+		typeof(double), typeof(Icon), 0d, propertyChanged: OnSizeChanged);
+
 	private Shapes.Geometry? _geometry;
 	private float _scale = 1;
 
@@ -39,6 +43,7 @@ public sealed partial class Icon : Shapes.Shape
 
 		ApplySize();
 		ApplyGlyph();
+		SetDynamicResource(TextStepProperty, "FontBody");
 	}
 
 	/// <summary>Which icon to draw.</summary>
@@ -65,8 +70,9 @@ public sealed partial class Icon : Shapes.Shape
 
 	private void ApplySize()
 	{
-		// Icons next to text grow with the OS text size (up to 1.6x; a bigger icon would break rows).
-		double size = Math.Max(1, Size) * Math.Clamp(DDjourneys.Support.SystemAccessibility.TextScale, 1, 1.6);
+		// Icons next to text grow with the OS text size and the app's own (up to 1.6x; a bigger icon would break rows).
+		double scale = DDjourneys.Support.SystemAccessibility.TextScale * DDjourneys.Support.Theme.TextFactor;
+		double size = Math.Max(1, Size) * Math.Clamp(scale, 1, 1.6);
 
 		WidthRequest = size;
 		HeightRequest = size;

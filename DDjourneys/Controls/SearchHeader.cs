@@ -45,10 +45,6 @@ public sealed partial class SearchHeader : ContentView
 		// The size of the two stop names on every page that shows the searched connection; the cities stay small.
 		_from.SetDynamicResource(StopNameView.NameFontSizeProperty, "FontSubtitle");
 		_to.SetDynamicResource(StopNameView.NameFontSizeProperty, "FontSubtitle");
-		_from.PropertyChanged += (_, e) =>
-		{
-			if (e.PropertyName == nameof(StopNameView.NameFontSize)) _arrow.Size = Math.Max(14, _from.NameFontSize - 2);
-		};
 
 		_route =
 			new ScrollView
