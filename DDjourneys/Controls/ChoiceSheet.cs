@@ -1,13 +1,14 @@
 using CommunityToolkit.Maui.Core;
 using CommunityToolkit.Maui.Extensions;
 using DDjourneys.Core.Diagnostics;
+using DDjourneys.Support;
 
 namespace DDjourneys.Controls;
 
 /// <summary>
 /// What to do with the thing just tapped, asked on a <see cref="Sheet"/>: the app's own action sheet (the platform
 /// one is a grey system dialog). A few actions are rows with an icon; a longer list of short values (the stay at a
-/// stopover) is one row of wrapping chips. A tap outside, or back, answers null.
+/// stopover) is a grid of chips. A tap outside, or back, answers null.
 /// </summary>
 public sealed partial class ChoiceSheet : Sheet
 {
@@ -20,6 +21,10 @@ public sealed partial class ChoiceSheet : Sheet
 		Glyph = glyph;
 		Title = title;
 		Subtitle = detail ?? string.Empty;
+
+		// One width for every question, all a phone has beside the popup's own rim (margin 30 and padding 15 a side):
+		// a sheet that hugs its title measured it a fraction too narrow, and an empty second line stood under it.
+		if (host.Width > 0) Widen(Math.Min(host.Width - 90, 360));
 	}
 
 	/// <summary>Asks with one row per action; answers the chosen text, or null.</summary>
@@ -41,11 +46,22 @@ public sealed partial class ChoiceSheet : Sheet
 	public static Task<string?> AskChipsAsync(Page host, IconGlyph glyph, string title, string? detail, string[] values)
 	{
 		ChoiceSheet sheet = new(host, glyph, title, detail);
-		FlexLayout chips = new() { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap, AlignContent = Microsoft.Maui.Layouts.FlexAlignContent.Start, AlignItems = Microsoft.Maui.Layouts.FlexAlignItems.Start, Padding = new Thickness(8, 8, 8, 4) };
+		// A grid, not a FlexLayout: that one takes the margins off the width twice, and the last chip of a full line came out too narrow.
+		Grid chips = new() { ColumnSpacing = 8, RowSpacing = 8, Padding = 12 };
+		// Three to a line; two where the phone's own large font comes on top of the app's (a sheet is about 290 dp wide).
+		int columns = SystemAccessibility.TextScale * Theme.TextFactor > 1.5 ? 2 : 3;
 
-		foreach (string value in values)
+		for (int i = 0; i < columns; i++) chips.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+
+		for (int i = 0; i < values.Length; i++)
 		{
-			chips.Children.Add(new ChipButton { Text = value, Margin = new Thickness(4, 0, 4, 8), Command = new Command(() => sheet.Close(value)) });
+			string value = values[i];
+
+			if (i % columns == 0) chips.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+
+			ChipButton chip = new() { Text = value, Command = new Command(() => sheet.Close(value)) };
+			Dense.SetPadding(chip, new Thickness(4, 6));
+			chips.Add(chip, i % columns, i / columns);
 		}
 
 		sheet.Rows.Add(chips);

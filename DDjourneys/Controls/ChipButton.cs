@@ -29,7 +29,7 @@ public sealed partial class ChipButton : Border
 
 	private Icon? _icon;
 
-	private readonly Label _label = new() { LineBreakMode = LineBreakMode.NoWrap, VerticalOptions = LayoutOptions.Center };
+	private readonly Label _label = new() { LineBreakMode = LineBreakMode.NoWrap, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
 
 	public ChipButton()
 	{
@@ -37,6 +37,10 @@ public sealed partial class ChipButton : Border
 		_label.SetDynamicResource(Label.FontFamilyProperty, "FontSemibold");
 		Content = _label;
 		Motion.SetFeedback(this, true);
+#if ANDROID
+		// MAUI's NoWrap only limits the lines: a label a fraction of a pixel too narrow still broke at the space ("30 min" read "30").
+		_label.HandlerChanged += (_, _) => (_label.Handler?.PlatformView as global::Android.Widget.TextView)?.SetHorizontallyScrolling(true);
+#endif
 
 		TapGestureRecognizer tap = new();
 		tap.Tapped += (_, _) => { if (Command?.CanExecute(CommandParameter) == true) Command.Execute(CommandParameter); };
@@ -82,6 +86,9 @@ public sealed partial class ChipButton : Border
 
 		_icon = new() { Glyph = glyph, Size = 16, VerticalOptions = LayoutOptions.Center };
 		_icon.SetDynamicResource(Icon.ColorProperty, IsOn == true ? "OnAccent" : "Accent");
+
+		// The label leaves the border first: taken out afterwards it lost its new parent, and with it every later theme and text size.
+		Content = null;
 		Content = new HorizontalStackLayout { Spacing = 6, Children = { _icon, _label } };
 	}
 }

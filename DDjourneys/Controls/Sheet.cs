@@ -26,6 +26,7 @@ public partial class Sheet : ContentView
 	private readonly Label _title = new() { StyleClass = ["Subtitle"] };
 	private readonly Label _subtitle = new() { StyleClass = ["Caption"], LineBreakMode = LineBreakMode.WordWrap, IsVisible = false };
 	private readonly RowCard _card = new();
+	private readonly Border _layer;
 
 	/// <summary>The sheet radius (4 for controls, 6 for cards, 8 for sheets).</summary>
 	private const double Corner = 8;
@@ -48,7 +49,7 @@ public partial class Sheet : ContentView
 		_card.StrokeShape = new RoundRectangle { CornerRadius = Corner };
 		_card.Rows.Add(header);
 
-		Border layer = new()
+		_layer = new()
 		{
 			Padding = 0,
 			StrokeThickness = 0,
@@ -60,8 +61,15 @@ public partial class Sheet : ContentView
 		};
 
 		BackgroundColor = Colors.Transparent;
-		Content = new Grid { Padding = 16, Children = { layer } };
-		Theme.PaintSheetBase(this, layer);
+		Content = new Grid { Padding = 16, Children = { _layer } };
+		Theme.PaintSheetBase(this, _layer);
+	}
+
+	/// <summary>Gives the sheet a width of its own (its rim of 16 a side included) instead of the width of its content.</summary>
+	protected void Widen(double width)
+	{
+		WidthRequest = width;
+		_layer.HorizontalOptions = LayoutOptions.Fill;
 	}
 
 	public IconGlyph Glyph { get => (IconGlyph)GetValue(GlyphProperty); set => SetValue(GlyphProperty, value); }

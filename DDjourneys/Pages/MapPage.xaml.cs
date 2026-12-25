@@ -784,15 +784,14 @@ public partial class MapPage : PanePage, IQueryAttributable
 		}
 
 		await OfferRentalAsync(
-			$"{station.Operator} · {station.Name}{Environment.NewLine}{string.Join(" · ", parts)}",
-			station.Lat, station.Lon, station.Operator, station.AppUri, station.AppPackage,
+			$"{station.Operator} · {station.Name}", string.Join(" · ", parts), station.Lat, station.Lon, station.Operator, station.AppUri, station.AppPackage,
 			station.WebUri ?? station.Website);
 	}
 
-	private Task OfferSharedAsync(SharedVehicle vehicle) => OfferRentalAsync(SharedText(vehicle), vehicle.Lat,
+	private Task OfferSharedAsync(SharedVehicle vehicle) => OfferRentalAsync(SharedText(vehicle), null, vehicle.Lat,
 		vehicle.Lon, vehicle.Operator, vehicle.AppUri, vehicle.AppPackage, vehicle.WebUri ?? vehicle.Website);
 
-	private async Task OfferRentalAsync(string title, double latitude, double longitude, string operatorName, Uri? link, string? package, Uri? web)
+	private async Task OfferRentalAsync(string title, string? detail, double latitude, double longitude, string operatorName, Uri? link, string? package, Uri? web)
 	{
 		ExtrasStrings strings = Strings;
 		string rent = string.Format(CultureInfo.CurrentCulture, strings.BikesOpenApp, operatorName);
@@ -800,7 +799,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 		if (link is not null || package is not null || web is not null) rows.Add((IconGlyph.External, rent));
 
-		string? choice = await ChoiceSheet.AskAsync(DialogPage, IconGlyph.Bike, title, null, [.. rows]);
+		string? choice = await ChoiceSheet.AskAsync(DialogPage, IconGlyph.Bike, title, detail, [.. rows]);
 
 		if (choice == strings.MapJourneyToHere)
 		{
