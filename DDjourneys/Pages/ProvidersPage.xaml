@@ -138,12 +138,6 @@
 				</BindableLayout.ItemTemplate>
 			</VerticalStackLayout>
 
-			<Label
-				Margin="0,8"
-				HorizontalOptions="Center"
-				StyleClass="Caption"
-				Text="{localization:Tr Provider.Footer}" />
-
 		</VerticalStackLayout>
 	</ScrollView>
 </support:PlainPage>

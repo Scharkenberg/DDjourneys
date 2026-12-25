@@ -5,53 +5,48 @@ using DDjourneys.Support;
 
 namespace DDjourneys.Pages;
 
-/// <summary>Mode, colour set, pure black and font face. Every choice applies immediately.</summary>
+/// <summary>Mode, colours, text, spacing and window material. Every choice applies at once.</summary>
 public sealed partial class AppearanceViewModel : DisposableViewModel
 {
 	private readonly LocalizationService _localization = LocalizationService.Current;
-	private readonly AppSettings _settings;
+	private readonly ChoiceGroup[] _groups;
 
 	public AppearanceViewModel(AppSettings settings)
 	{
-		_settings = settings;
+		Modes = ChoiceGroup.Of(() => Theme.Mode, mode => Apply(() => Theme.SetModeAsync(mode)),
+			(Theme.ModeSystem, () => Strings.ThemeSystem), (Theme.ModeLight, () => Strings.ThemeLight),
+			(Theme.ModeDark, () => Strings.ThemeDark), (Theme.ModeSun, () => Strings.ThemeSun));
 
-		AsyncCommand<string> selectMaterial = new(id => ApplyAsync(() => Theme.SetMaterialAsync(id ?? MaterialProfile.Mica)));
-		AsyncCommand<string> selectMaterialSurfaces = new(id => ApplyAsync(() => Theme.SetMaterialSurfacesAsync(id ?? MaterialProfile.Layered)));
+		TextSizes = ChoiceGroup.Of(() => Theme.TextSize, size => Apply(() => Theme.SetTextSizeAsync(size)),
+			(TextSizeProfile.NormalId, () => Strings.TextSizeNormal), (TextSizeProfile.LargeId, () => Strings.TextSizeLarge),
+			(TextSizeProfile.LargestId, () => Strings.TextSizeLargest));
 
-		AsyncCommand<string> selectMode = new(id => ApplyAsync(() => Theme.SetModeAsync(id ?? Theme.ModeSystem)));
-		AsyncCommand<string> selectColor = new(id => ApplyAsync(() => Theme.SetColorAsync(id ?? ColorCatalog.DefaultId)));
-		AsyncCommand<string> selectFont = new(id => ApplyAsync(() => Theme.SetFontAsync(id ?? FontCatalog.SystemId)));
+		Densities = ChoiceGroup.Of(() => Density.Profile.Id, Density.Set,
+			(DensityProfile.CompactId, () => Strings.DensityCompact), (DensityProfile.NormalId, () => Strings.DensityNormal),
+			(DensityProfile.TouchId, () => Strings.DensityTouch));
 
-		AsyncCommand<string> selectTextSize = new(id => ApplyAsync(() => Theme.SetTextSizeAsync(id ?? Core.Theming.TextSizeProfile.NormalId)));
+		Fonts = ChoiceGroup.Of<string>(() => Theme.Font, font => Apply(() => Theme.SetFontAsync(font)),
+			[.. FontCatalog.Ids.Select(id => (id, (Func<string>)(() => FontTitle(id, Strings))))]);
 
-		AsyncCommand<string> selectLineColours = new(
-			id =>
-			{
-				ModeColorSet.Set(Application.Current ?? throw new InvalidOperationException("No application."), _settings, id ?? Core.Theming.ModeColorSets.StandardId);
+		// The set raises its own event, not the theme's; the group marks the new row itself.
+		LineColours = ChoiceGroup.Of(() => ModeColorSets.IdOf(ModeColorSet.Current),
+			id => ModeColorSet.Set(Application.Current!, settings, id),
+			(ModeColorSets.StandardId, () => Strings.LineColoursStandard),
+			(ModeColorSets.DeuteranopiaId, () => Strings.LineColoursDeuteranopia),
+			(ModeColorSets.ProtanopiaId, () => Strings.LineColoursProtanopia),
+			(ModeColorSets.TritanopiaId, () => Strings.LineColoursTritanopia));
 
-				// The set raises its own event, not the theme's: the selection mark is moved here.
-				Refresh();
+		Materials = ChoiceGroup.Of<string>(() => Material.Id, id => Apply(() => Theme.SetMaterialAsync(id)),
+			[.. MaterialProfile.Materials.Where(Material.IsSupported).Select(id => (id, (Func<string>)(() => MaterialTitle(id, Strings))))]);
 
-				return Task.CompletedTask;
-			});
+		MaterialSurfaces = ChoiceGroup.Of(() => Material.Surfaces, id => Apply(() => Theme.SetMaterialSurfacesAsync(id)),
+			(MaterialProfile.Backdrop, () => Strings.SurfacesBackdrop), (MaterialProfile.Layered, () => Strings.SurfacesLayered),
+			(MaterialProfile.Immersive, () => Strings.SurfacesImmersive));
 
-		AsyncCommand<string> selectDensity = new(
-			id =>
-			{
-				Density.Set(id ?? DensityProfile.NormalId);
-				Refresh();
+		_groups = [Modes, TextSizes, Densities, Fonts, LineColours, Materials, MaterialSurfaces];
 
-				return Task.CompletedTask;
-			});
-
-		Modes = Choices((string[])[Theme.ModeSystem, Theme.ModeLight, Theme.ModeDark, Theme.ModeSun], selectMode);
-		Colors = Choices(ColorCatalog.All.Select(o => o.Id), selectColor);
-		Fonts = Choices(FontCatalog.Ids, selectFont);
-		Densities = Choices(DensityProfile.All.Select(d => d.Id), selectDensity);
-		TextSizes = Choices(Core.Theming.TextSizeProfile.Ids, selectTextSize);
-		LineColours = Choices(Core.Theming.ModeColorSets.Ids, selectLineColours);
-		Materials = Choices(MaterialProfile.Materials.Where(Material.IsSupported), selectMaterial);
-		MaterialSurfaces = Choices(MaterialProfile.Coverages, selectMaterialSurfaces);
+		Command<string> selectColor = new(id => Apply(() => Theme.SetColorAsync(id)));
+		Colors = [.. ColorCatalog.All.Select((set, i) => new ColorChoice(set.Id, i == ColorCatalog.All.Count - 1, selectColor))];
 
 		ListenToLocalization(_localization, Refresh);
 
@@ -66,199 +61,78 @@ public sealed partial class AppearanceViewModel : DisposableViewModel
 				Theme.Changed -= OnThemeChanged;
 				Density.Changed -= OnThemeChanged;
 			});
-
-		Refresh();
 	}
 
-	/// <summary>One card of choices: each row selects through the card's command; the last row draws no divider.</summary>
-	private static List<AppearanceChoice> Choices(IEnumerable<string> ids, AsyncCommand<string> select)
-	{
-		List<AppearanceChoice> choices = [.. ids.Select(id => new AppearanceChoice(id, select))];
+	public ChoiceGroup Modes { get; }
 
-		if (choices.Count > 0)
-		{
-			choices[^1].ShowDivider = false;
-		}
+	/// <summary>The app's own text size, on top of the device's.</summary>
+	public ChoiceGroup TextSizes { get; }
 
-		return choices;
-	}
+	public ChoiceGroup Densities { get; }
 
-	public List<AppearanceChoice> Modes { get; }
+	public ChoiceGroup Fonts { get; }
 
-	public List<AppearanceChoice> Colors { get; }
-
-	public List<AppearanceChoice> Fonts { get; }
-
-	public List<AppearanceChoice> Densities { get; }
-
-	/// <summary>The app-side text size (B11): normal, large, largest.</summary>
-	public List<AppearanceChoice> TextSizes { get; }
-
-	/// <summary>The line-colour set (B11): the standard colours or a colour-vision-safe remap.</summary>
-	public List<AppearanceChoice> LineColours { get; }
+	/// <summary>The standard line colours, or a set that stays distinct for a kind of colour vision.</summary>
+	public ChoiceGroup LineColours { get; }
 
 	/// <summary>Window materials this device can show (Windows 11); none elsewhere.</summary>
-	public List<AppearanceChoice> Materials { get; }
+	public ChoiceGroup Materials { get; }
 
-	public List<AppearanceChoice> MaterialSurfaces { get; }
+	public ChoiceGroup MaterialSurfaces { get; }
 
-	/// <summary>Pure black surfaces in dark mode (two-way bound to a switch).</summary>
+	public List<ColorChoice> Colors { get; }
+
+	/// <summary>Pure black surfaces in dark mode.</summary>
 	public bool PureBlack
 	{
 		get => Theme.PureBlack;
 		set
 		{
-			if (value == Theme.PureBlack) return;
-
-			_ = ApplyAsync(() => Theme.SetPureBlackAsync(value));
+			if (value != Theme.PureBlack) Apply(() => Theme.SetPureBlackAsync(value));
 		}
 	}
 
-	/// <summary>One line for the settings page, for example "System · Default · Open Sans".</summary>
+	private SettingsStrings Strings => _localization.CurrentStrings.Settings;
+
+	/// <summary>The current choice in one line, for the settings page.</summary>
 	public static string Summary(LocalizationService localization)
 	{
 		SettingsStrings s = localization.CurrentStrings.Settings;
-		bool german = IsGerman(localization);
-		ColorOption color = ColorCatalog.Find(Theme.ColorId);
 
-		return string.Join(" · ", ModeTitle(Theme.Mode, s), ColorTitle(color, s, german), FontTitle(Theme.Font, s));
+		string mode =
+			Theme.Mode switch
+			{
+				Theme.ModeLight => s.ThemeLight,
+				Theme.ModeDark => s.ThemeDark,
+				Theme.ModeSun => s.ThemeSun,
+				_ => s.ThemeSystem
+			};
+
+		return string.Join(" · ", mode, ColorTitle(ColorCatalog.Find(Theme.ColorId), localization), FontTitle(Theme.Font, s));
 	}
 
-	/// <summary>Re-resolves texts, swatches and selection marks.</summary>
+	/// <summary>Re-resolves texts, colour pictures and selection marks.</summary>
 	public void Refresh()
 	{
-		SettingsStrings s = _localization.CurrentStrings.Settings;
-		bool german = IsGerman(_localization);
+		foreach (ChoiceGroup group in _groups) group.Refresh();
 
-		foreach (AppearanceChoice mode in Modes)
-		{
-			mode.Title = ModeTitle(mode.Id, s);
-
-			mode.Description = mode.Id switch
-			{
-				Theme.ModeLight => s.ModeLightDescription,
-				Theme.ModeDark => s.ModeDarkDescription,
-				Theme.ModeSun => s.ModeSunDescription,
-				_ => s.ModeSystemDescription
-			};
-
-			mode.IsSelected = mode.Id == Theme.Mode;
-		}
-
-		foreach (AppearanceChoice choice in Colors)
+		foreach (ColorChoice choice in Colors)
 		{
 			ColorOption option = ColorCatalog.Find(choice.Id);
-			choice.Title = ColorTitle(option, s, german);
-			choice.Description = ColorDescription(option, s, german);
+			choice.Title = ColorTitle(option, _localization);
 			choice.IsSelected = option.Id == Theme.ColorId;
 			choice.SetSwatch(ColorCatalog.Resolve(option.Id, Theme.IsDark, Theme.PureBlack));
-		}
-
-		foreach (AppearanceChoice font in Fonts)
-		{
-			font.Title = FontTitle(font.Id, s);
-
-			font.Description = font.Id switch
-			{
-				FontCatalog.InterTightId => s.FontInterTightDescription,
-				FontCatalog.SystemId => s.FontSystemDescription,
-				_ => s.FontOpenSansDescription
-			};
-
-			font.IsSelected = font.Id == Theme.Font;
-		}
-
-		foreach (AppearanceChoice density in Densities)
-		{
-			(density.Title, density.Description) = density.Id switch
-			{
-				DensityProfile.CompactId => (s.DensityCompact, s.DensityCompactDescription),
-				DensityProfile.TouchId => (s.DensityTouch, s.DensityTouchDescription),
-				_ => (s.DensityNormal, s.DensityNormalDescription)
-			};
-
-			density.IsSelected = density.Id == Density.Profile.Id;
-		}
-
-		foreach (AppearanceChoice material in Materials)
-		{
-			(material.Title, material.Description) = material.Id switch
-			{
-				MaterialProfile.Mica => (s.MaterialMica, s.MaterialMicaDescription),
-				MaterialProfile.MicaAlt => (s.MaterialMicaAlt, s.MaterialMicaAltDescription),
-				MaterialProfile.Acrylic => (s.MaterialAcrylic, s.MaterialAcrylicDescription),
-				_ => (s.MaterialNone, s.MaterialNoneDescription)
-			};
-
-			material.IsSelected = material.Id == Material.Id;
-		}
-
-		foreach (AppearanceChoice surfaces in MaterialSurfaces)
-		{
-			(surfaces.Title, surfaces.Description) = surfaces.Id switch
-			{
-				MaterialProfile.Backdrop => (s.SurfacesBackdrop, s.SurfacesBackdropDescription),
-				MaterialProfile.Immersive => (s.SurfacesImmersive, s.SurfacesImmersiveDescription),
-				_ => (s.SurfacesLayered, s.SurfacesLayeredDescription)
-			};
-
-			surfaces.IsSelected = surfaces.Id == Material.Surfaces;
-		}
-
-		foreach (AppearanceChoice size in TextSizes)
-		{
-			(size.Title, size.Description) = size.Id switch
-			{
-				Core.Theming.TextSizeProfile.LargeId => (s.TextSizeLarge, s.TextSizeLargeDescription),
-				Core.Theming.TextSizeProfile.LargestId => (s.TextSizeLargest, s.TextSizeLargestDescription),
-				_ => (s.TextSizeNormal, s.TextSizeNormalDescription)
-			};
-
-			size.IsSelected = size.Id == Theme.TextSize;
-		}
-
-		foreach (AppearanceChoice set in LineColours)
-		{
-			(set.Title, set.Description) = set.Id switch
-			{
-				Core.Theming.ModeColorSets.DeuteranopiaId => (s.LineColoursDeuteranopia, s.LineColoursDescription),
-				Core.Theming.ModeColorSets.ProtanopiaId => (s.LineColoursProtanopia, s.LineColoursDescription),
-				Core.Theming.ModeColorSets.TritanopiaId => (s.LineColoursTritanopia, s.LineColoursDescription),
-				_ => (s.LineColoursStandard, s.LineColoursDescription)
-			};
-
-			set.IsSelected = set.Id == Core.Theming.ModeColorSets.IdOf(ModeColorSet.Current);
 		}
 
 		OnPropertyChanged(nameof(PureBlack));
 	}
 
-	private static bool IsGerman(LocalizationService localization) =>
-		localization.LanguageCode.StartsWith("de", StringComparison.OrdinalIgnoreCase);
-
-	private static string ModeTitle(string id, SettingsStrings s) =>
-		id switch
+	private static string ColorTitle(ColorOption option, LocalizationService localization) =>
+		option.Id switch
 		{
-			Theme.ModeLight => s.ThemeLight,
-			Theme.ModeDark => s.ThemeDark,
-			Theme.ModeSun => s.ThemeSun,
-			_ => s.ThemeSystem
-		};
-
-	private static string ColorTitle(ColorOption o, SettingsStrings s, bool german) =>
-		o.Id switch
-		{
-			ColorCatalog.SystemId => s.ColorSystem,
-			ColorCatalog.SystemSolarizedId => s.ColorSystemSolarized,
-			_ => german ? o.NameDe : o.Name
-		};
-
-	private static string ColorDescription(ColorOption o, SettingsStrings s, bool german) =>
-		o.Id switch
-		{
-			ColorCatalog.SystemId => s.ColorSystemDescription,
-			ColorCatalog.SystemSolarizedId => s.ColorSystemSolarizedDescription,
-			_ => german ? o.DescriptionDe : o.Description
+			ColorCatalog.SystemId => localization.CurrentStrings.Settings.ColorSystem,
+			ColorCatalog.SystemSolarizedId => localization.CurrentStrings.Settings.ColorSystemSolarized,
+			_ => localization.LanguageCode.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? option.NameDe : option.Name
 		};
 
 	private static string FontTitle(string id, SettingsStrings s) =>
@@ -269,18 +143,25 @@ public sealed partial class AppearanceViewModel : DisposableViewModel
 			_ => s.FontOpenSans
 		};
 
+	private static string MaterialTitle(string id, SettingsStrings s) =>
+		id switch
+		{
+			MaterialProfile.Mica => s.MaterialMica,
+			MaterialProfile.MicaAlt => s.MaterialMicaAlt,
+			MaterialProfile.Acrylic => s.MaterialAcrylic,
+			_ => s.MaterialNone
+		};
+
 	private void OnThemeChanged(object? sender, EventArgs e) => OnUi(Refresh);
 
-	private async Task ApplyAsync(Func<Task> change)
+	private async void Apply(Func<Task> change)
 	{
 		try
 		{
 			await change();
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Appearance change failed: {ex}"); }
-		finally
-		{
-			Refresh();
-		}
+
+		Refresh();
 	}
 }

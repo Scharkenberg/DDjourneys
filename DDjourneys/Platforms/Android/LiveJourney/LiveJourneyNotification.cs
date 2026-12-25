@@ -175,7 +175,7 @@ internal static class LiveJourneyNotification
 			if (content.Ongoing)
 			{
 				builder.AddAction(
-					CreateAction(context, Strings.NotifActionPause, ActionPause, content.PlanId, global::Android.Resource.Drawable.IcMediaPause));
+					CreateAction(context, Strings.Pause, ActionPause, content.PlanId, global::Android.Resource.Drawable.IcMediaPause));
 
 				builder.AddAction(
 					CreateAction(context, Strings.NotifActionStop, ActionStop, content.PlanId, global::Android.Resource.Drawable.IcMenuCloseClearCancel));

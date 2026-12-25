@@ -34,7 +34,7 @@
 			Clicked="TrackedClicked"
 			Glyph="Bell"
 			IsVisible="{Binding IsTrackingAvailable}"
-			SemanticProperties.Description="{localization:Tr Tracking.FollowedJourneys}" />
+			SemanticProperties.Description="{localization:Tr Tracking.Title}" />
 
 		<controls:IconButton
 			Clicked="SettingsClicked"
@@ -398,7 +398,7 @@
 					support:Motion.Feedback="True"
 					BackgroundColor="{DynamicResource AccentSoft}"
 					IsVisible="{Binding Off, Source={x:Static support:SimpleMode.Current}, x:DataType=support:SimpleMode}"
-					SemanticProperties.Description="{localization:Tr Settings.RoutingEntry}"
+					SemanticProperties.Description="{localization:Tr Routing.Title}"
 					support:Dense.MinWidth="{StaticResource HitButton}"
 					StrokeShape="RoundRectangle 4"
 					StrokeThickness="0">

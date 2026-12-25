@@ -7,48 +7,32 @@
 	xmlns:support="clr-namespace:DDjourneys.Support"
 	Title="{localization:Tr Extras.ShareStop}">
 
-	<!--  The code (black on white whatever the theme, the quiet zone is part of the picture; hidden when the stop has
-	      no coordinates) and the text that goes out, so the sender knows what they are sharing.  -->
-	<VerticalStackLayout>
+	<!--  Black on white whatever the theme, the quiet zone is part of the picture; hidden when the stop has no coordinates  -->
+	<VerticalStackLayout
+		x:Name="QrBlock"
+		Padding="12,12,12,4"
+		Spacing="{DynamicResource SpaceS}">
 
-		<VerticalStackLayout
-			x:Name="QrBlock"
-			Padding="12,12,12,4"
-			Spacing="{DynamicResource SpaceS}">
+		<Border
+			Padding="0"
+			BackgroundColor="White"
+			HorizontalOptions="Center"
+			StrokeShape="RoundRectangle 4"
+			StrokeThickness="0">
 
-			<Border
-				Padding="0"
-				BackgroundColor="White"
-				HorizontalOptions="Center"
-				StrokeShape="RoundRectangle 4"
-				StrokeThickness="0">
+			<Image
+				x:Name="QrImage"
+				WidthRequest="280"
+				HeightRequest="280"
+				Aspect="AspectFit"
+				SemanticProperties.Description="{localization:Tr Extras.ShareStopQrCaption}" />
+		</Border>
 
-				<Image
-					x:Name="QrImage"
-					WidthRequest="280"
-					HeightRequest="280"
-					Aspect="AspectFit"
-					SemanticProperties.Description="{localization:Tr Extras.ShareStopQrCaption}" />
-			</Border>
-
-			<Label
-				HorizontalTextAlignment="Center"
-				LineBreakMode="WordWrap"
-				StyleClass="Caption"
-				Text="{localization:Tr Extras.ShareStopQrCaption}" />
-		</VerticalStackLayout>
-
-		<VerticalStackLayout
-			Padding="12,8"
-			Spacing="{DynamicResource SpaceS}">
-
-			<Label StyleClass="Caption" Text="{localization:Tr Extras.ShareStopTextCaption}" />
-
-			<Label
-				x:Name="ShareTextLabel"
-				LineBreakMode="WordWrap"
-				StyleClass="Caption" />
-		</VerticalStackLayout>
+		<Label
+			HorizontalTextAlignment="Center"
+			LineBreakMode="WordWrap"
+			StyleClass="Caption"
+			Text="{localization:Tr Extras.ShareStopQrCaption}" />
 	</VerticalStackLayout>
 
 	<!--  Copy link: the board link alone, for pasting somewhere  -->

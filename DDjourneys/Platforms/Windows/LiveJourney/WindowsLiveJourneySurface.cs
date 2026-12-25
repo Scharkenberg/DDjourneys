@@ -290,7 +290,7 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 			bool paused = content.Phase == TrackingPhase.Paused;
 
 			builder.AddButton(
-				new AppNotificationButton(paused ? Strings.Resume : Strings.NotifActionPause)
+				new AppNotificationButton(paused ? Strings.Resume : Strings.Pause)
 					.AddArgument(WindowsNotificationHost.SourceKey, WindowsNotificationHost.SourceLive)
 					.AddArgument(WindowsNotificationHost.ActionKey, paused ? TrackingActions.Resume : TrackingActions.Pause)
 					.AddArgument(TrackingActions.PlanIdKey, content.PlanId));
@@ -336,8 +336,8 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 
 		string countdown =
 			remaining is not { } left ? string.Empty : left <= TimeSpan.Zero
-					? Strings.NotifNow
-					: string.Format(CultureInfo.CurrentCulture, Strings.NotifMinutes, LivePresentationRules.Minutes(left));
+					? Strings.CourseNow
+					: string.Format(CultureInfo.CurrentCulture, Strings.CourseWalkMinutes, LivePresentationRules.Minutes(left));
 
 		// The headline and text above the bar already say it; the bar only adds what is new.
 		string title =

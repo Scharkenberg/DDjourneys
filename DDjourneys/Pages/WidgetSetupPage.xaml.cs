@@ -184,7 +184,7 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 
 		title.SetDynamicResource(Label.FontFamilyProperty, "FontSemibold");
 
-		string kind = route ? Strings.SetupKindRoute : Strings.SetupKindDepartures;
+		string kind = route ? Strings.NameRoute : Strings.NameDepartures;
 
 		text.Add(title);
 		text.Add(
@@ -302,8 +302,8 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 
 	private void ApplyKind(bool first = false)
 	{
-		SegDeparturesLabel.Text = Strings.SetupKindDepartures;
-		SegRouteLabel.Text = Strings.SetupKindRoute;
+		SegDeparturesLabel.Text = Strings.NameDepartures;
+		SegRouteLabel.Text = Strings.NameRoute;
 
 		SetSegment(SegDepartures, SegDeparturesLabel, SegDeparturesIcon, _kind is WidgetKind.Departures);
 		SetSegment(SegRoute, SegRouteLabel, SegRouteIcon, _kind is WidgetKind.Route);
@@ -338,9 +338,9 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 	/// <summary>Each field says what it holds (or that it holds nothing yet); the one being filled wears the accent outline.</summary>
 	private void RefreshFields()
 	{
-		SetField(StopField, StopCaption, StopValue, Strings.SetupStop, _stop, Field.Stop);
-		SetField(FromField, FromCaption, FromValue, Strings.SetupFrom, _from, Field.From);
-		SetField(ToField, ToCaption, ToValue, Strings.SetupTo, _to, Field.To);
+		SetField(StopField, StopCaption, StopValue, Strings.ConfigStop, _stop, Field.Stop);
+		SetField(FromField, FromCaption, FromValue, Strings.ConfigFrom, _from, Field.From);
+		SetField(ToField, ToCaption, ToValue, Strings.ConfigTo, _to, Field.To);
 
 		// What an empty title gives: the place, as the hint of the field.
 		TitleEntry.Placeholder = DefaultTitle();
@@ -581,8 +581,8 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 	/// <summary>The title an empty field gives: the stop, or "from → to".</summary>
 	private string DefaultTitle() =>
 		_kind is WidgetKind.Route
-			? $"{(_from is null ? Strings.SetupFrom : StopLabel.NameFor(_from.Name, _from.Place))} \u2192 {(_to is null ? Strings.SetupTo : StopLabel.NameFor(_to.Name, _to.Place))}"
-			: _stop is null ? Strings.SetupStop : StopLabel.NameFor(_stop.Name, _stop.Place);
+			? $"{(_from is null ? Strings.ConfigFrom : StopLabel.NameFor(_from.Name, _from.Place))} \u2192 {(_to is null ? Strings.ConfigTo : StopLabel.NameFor(_to.Name, _to.Place))}"
+			: _stop is null ? Strings.ConfigStop : StopLabel.NameFor(_stop.Name, _stop.Place);
 
 	// ---------- Saving ----------
 

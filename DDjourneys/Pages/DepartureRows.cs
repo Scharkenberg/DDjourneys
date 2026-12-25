@@ -283,7 +283,7 @@ public sealed partial class LineFilterChip(string name, string key, Action<LineF
 
 	/// <summary>"Line 11": what the chip says to a screen reader.</summary>
 	public string Description => string.Format(CultureInfo.CurrentCulture,
-		LocalizationService.Current.CurrentStrings.Departures.LineChipDescription, name);
+		LocalizationService.Current.CurrentStrings.Extras.LiveLine, name);
 
 	public bool IsSelected { get; set => SetProperty(ref field, value); }
 }

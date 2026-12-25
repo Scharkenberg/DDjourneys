@@ -31,6 +31,6 @@ public sealed partial class ExpertViewModel : ObservableObject, IQueryAttributab
 	{
 		await Clipboard.Default.SetTextAsync(ExpertReport.ToText(Sections));
 
-		await Toast.Make(_localization.CurrentStrings.Expert.Copied).Show();
+		await Toast.Make(_localization.CurrentStrings.Extras.ShareStopCopied).Show();
 	}
 }

@@ -453,7 +453,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 						MessageKind.ServiceUnavailable,
 						detail is null
 							? null
-							: $"{_localization.CurrentStrings.PlaceSearch.CouldNotReachService}\n{detail}");
+							: $"{_localization.CurrentStrings.Common.CouldNotReachService}\n{detail}");
 				}
 			}
 		}
@@ -595,7 +595,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 			MessageKind.Hint => _localization.CurrentStrings.PlaceSearch.Hint,
 			MessageKind.TooShort => _localization.CurrentStrings.PlaceSearch.TypeAtLeastThreeCharacters,
 			MessageKind.NoResults => _localization.CurrentStrings.PlaceSearch.NoPlacesFound,
-			MessageKind.ServiceUnavailable => _localization.CurrentStrings.PlaceSearch.CouldNotReachService,
+			MessageKind.ServiceUnavailable => _localization.CurrentStrings.Common.CouldNotReachService,
 			_ => text ?? string.Empty
 		};
 	}

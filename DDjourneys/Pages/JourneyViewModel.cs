@@ -1078,10 +1078,9 @@ public sealed partial class JourneyViewModel :
 	}
 
 	/// <summary>
-	/// Asks how to share (title, cancel label, options; returns the chosen option or null).
-	/// Set by the page.
+	/// Asks how to share; answers the chosen format's own text, or null. Set by the page.
 	/// </summary>
-	public Func<string, string, string[], Task<string?>>? ChooseShareFormat { get; set; }
+	public Func<JourneyStrings, Task<string?>>? ChooseShareFormat { get; set; }
 
 	/// <summary>Text for messengers, or a rendered picture of the journey.</summary>
 	private async Task ShareAsync()
@@ -1095,11 +1094,7 @@ public sealed partial class JourneyViewModel :
 		{
 			JourneyShareModel model = JourneyShareModel.Create(_journey, strings, _settings.Passenger);
 
-			string? choice =
-				ChooseShareFormat is null
-					? text.ShareAsText
-					: await ChooseShareFormat(text.ShareTitle, strings.Common.Cancel,
-						[text.ShareAsText, text.ShareAsImage, text.ShareAsCalendar]);
+			string? choice = ChooseShareFormat is null ? text.ShareAsText : await ChooseShareFormat(text);
 
 			if (choice == text.ShareAsImage)
 			{

@@ -8,9 +8,8 @@ using Location = DDjourneys.Core.Models.Location;
 namespace DDjourneys.Pages;
 
 /// <summary>
-/// The share of one stop as a popup sheet (the JourneySharePopup pattern): the stop's name, a QR code
-/// that opens it on a map for everyone without the app, the text that goes out, the board link to copy,
-/// and the platform share sheet for the text. The one entry for all three stop surfaces (map, board,
+/// The share of one stop as a popup sheet: the stop's name, a QR code
+/// that opens it on a map for everyone without the app, the board link to copy, and the platform share sheet for the text. The one entry for all three stop surfaces (map, board,
 /// zone plan), so they can never disagree.
 /// </summary>
 public partial class StopSharePopup : Controls.Sheet
@@ -26,7 +25,6 @@ public partial class StopSharePopup : Controls.Sheet
 		InitializeComponent();
 
 		Subtitle = _share.Name;
-		ShareTextLabel.Text = _text;
 
 		if (_share.QrPayload is { } payload)
 		{

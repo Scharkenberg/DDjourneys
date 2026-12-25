@@ -26,7 +26,6 @@ public sealed class CommonStrings
 {
 	public required string Ok { get; init; }
 	public required string Cancel { get; init; }
-	public required string Retry { get; init; }
 	public required string Close { get; init; }
 	public required string Back { get; init; }
 	public required string Loading { get; init; }
@@ -36,7 +35,6 @@ public sealed class CommonStrings
 	public required string SearchAgain { get; init; }
 	public required string TryAgain { get; init; }
 	public required string Share { get; init; }
-	public required string Search { get; init; }
 	public required string Clear { get; init; }
 	public required string CouldNotReachService { get; init; }
 	public required string SomethingWentWrong { get; init; }
@@ -60,8 +58,6 @@ public sealed class PlanStrings
 	public required string Arrival { get; init; }
 	public required string Date { get; init; }
 	public required string Time { get; init; }
-	public required string LeaveNow { get; init; }
-	public required string Favourites { get; init; }
 	public required string Recent { get; init; }
 	public required string ShowAllSearches { get; init; }
 	public required string ShowFewer { get; init; }
@@ -79,7 +75,6 @@ public sealed class PlanStrings
 	public required string UseLocationTo { get; init; }
 	public required string SetHome { get; init; }
 	public required string SaveRoute { get; init; }
-	public required string SavedRoutes { get; init; }
 	public required string ForgetSavedRoute { get; init; }
 	public required string RouteSaved { get; init; }
 	public required string RouteRemoved { get; init; }
@@ -93,12 +88,9 @@ public sealed class DeparturesStrings
 	public required string Title { get; init; }
 	public required string Stop { get; init; }
 	public required string ChooseStop { get; init; }
-	public required string DeparturesTab { get; init; }
 	public required string ArrivalsTab { get; init; }
 	public required string Now { get; init; }
 	public required string NoDepartures { get; init; }
-	public required string Lines { get; init; }
-	public required string ShowLines { get; init; }
 	public required string Nearby { get; init; }
 	public required string UseMyLocation { get; init; }
 	public required string TariffZone { get; init; }
@@ -116,14 +108,12 @@ public sealed class DeparturesStrings
 	public required string ShowCancelled { get; init; }
 	public required string AllLines { get; init; }
 	public required string OnlyThisLine { get; init; }
-	public required string LineChipDescription { get; init; }
 	public required string InMinutesShort { get; init; }
 	public required string NowShort { get; init; }
 	public required string MoreDepartures { get; init; }
 
 	// B7 — offline comfort
 	public required string CachedBoard { get; init; }
-	public required string KeptRun { get; init; }
 	public required string CachedBoardUpdating { get; init; }
 }
 
@@ -133,7 +123,6 @@ public sealed class DisruptionsStrings
 	public required string OnlyShortTerm { get; init; }
 	public required string FilterPlaceholder { get; init; }
 	public required string None { get; init; }
-	public required string KeptList { get; init; }
 	public required string Planned { get; init; }
 	public required string ShortTerm { get; init; }
 	public required string AffectsRouting { get; init; }
@@ -143,7 +132,6 @@ public sealed class DisruptionsStrings
 	public required string Notices { get; init; }
 	public required string ShowAll { get; init; }
 	public required string Selected { get; init; }
-	public required string Refresh { get; init; }
 	public required string Details { get; init; }
 }
 
@@ -155,10 +143,8 @@ public sealed class PlaceSearchStrings
 	public required string Hint { get; init; }
 	public required string TypeAtLeastThreeCharacters { get; init; }
 	public required string NoPlacesFound { get; init; }
-	public required string CouldNotReachService { get; init; }
 
 	// B1 — line-centric departures
-	public required string LinesTitle { get; init; }
 	public required string LineCourse { get; init; }
 	public required string LineSeenAt { get; init; }
 }
@@ -166,16 +152,11 @@ public sealed class PlaceSearchStrings
 public sealed class ResultsStrings
 {
 	public required string Title { get; init; }
-	public required string Loading { get; init; }
 	public required string NoConnections { get; init; }
 	public required string NoConnectionBetween { get; init; }
 	public required string Combined { get; init; }
 	public required string JourneysCouldNotBeDisplayed { get; init; }
-	public required string SearchServiceUnavailable { get; init; }
-	public required string KeptResults { get; init; }
 	public required string PlacesNotUsable { get; init; }
-	public required string Refresh { get; init; }
-	public required string Retry { get; init; }
 	public required string Previous { get; init; }
 	public required string Next { get; init; }
 }
@@ -192,7 +173,6 @@ public sealed class JourneyStrings
 	public required string FollowJourney { get; init; }
 	public required string DeactivateTracking { get; init; }
 	public required string Refresh { get; init; }
-	public required string Notes { get; init; }
 	public required string NotServed { get; init; }
 	public required string InProgress { get; init; }
 	public required string Cancelled { get; init; }
@@ -202,13 +182,8 @@ public sealed class JourneyStrings
 	public required string ShareTitle { get; init; }
 	public required string ShareAsText { get; init; }
 	public required string ShareAsImage { get; init; }
-	public required string ShareSubtitle { get; init; }
-	public required string ShareTextDescription { get; init; }
-	public required string ShareImageDescription { get; init; }
 	public required string ShareAsCalendar { get; init; }
 	public required string CalendarUnavailable { get; init; }
-	public required string ShareCalendarDescription { get; init; }
-	public required string ShareChooseFormat { get; init; }
 	public required string HandOff { get; init; }
 	public required string HandOffFailed { get; init; }
 	public required string Direct { get; init; }
@@ -308,20 +283,14 @@ public sealed class JourneyStrings
 public sealed class SettingsStrings
 {
 	public required string Title { get; init; }
-	public required string Appearance { get; init; }
-	public required string Theme { get; init; }
+	public required string AppSection { get; init; }
 	public required string Language { get; init; }
-	public required string JourneyOptions { get; init; }
-	public required string MapSection { get; init; }
 	public required string MapKeyTitle { get; init; }
-	public required string MapKeyDescription { get; init; }
 	public required string MapKeyPlaceholder { get; init; }
 	public required string MapKeySave { get; init; }
 	public required string MapKeyStatusMissing { get; init; }
 	public required string MapKeyStatusInvalid { get; init; }
 	public required string MapKeyStatusSet { get; init; }
-	public required string MapEngineTitle { get; init; }
-	public required string MapEngineDescription { get; init; }
 	public required string MapEngineCarto { get; init; }
 	public required string MapEngineCartoDescription { get; init; }
 	public required string MapEngineLeaflet { get; init; }
@@ -333,35 +302,22 @@ public sealed class SettingsStrings
 	public required string ThemeSun { get; init; }
 	public required string AppearanceTitle { get; init; }
 	public required string ModeHeader { get; init; }
-	public required string ModeSystemDescription { get; init; }
-	public required string ModeLightDescription { get; init; }
-	public required string ModeDarkDescription { get; init; }
-	public required string ModeSunDescription { get; init; }
 	public required string PureBlack { get; init; }
 	public required string PureBlackDescription { get; init; }
 	public required string ColorsHeader { get; init; }
 	public required string ColorSystem { get; init; }
-	public required string ColorSystemDescription { get; init; }
 	public required string ColorSystemSolarized { get; init; }
-	public required string ColorSystemSolarizedDescription { get; init; }
 	public required string DensityHeader { get; init; }
 	public required string DensityCompact { get; init; }
-	public required string DensityCompactDescription { get; init; }
 	public required string DensityNormal { get; init; }
-	public required string DensityNormalDescription { get; init; }
 	public required string DensityTouch { get; init; }
-	public required string DensityTouchDescription { get; init; }
 
 	// B11 — accessibility & language
 	public required string TextSizeHeader { get; init; }
 	public required string TextSizeNormal { get; init; }
-	public required string TextSizeNormalDescription { get; init; }
 	public required string TextSizeLarge { get; init; }
-	public required string TextSizeLargeDescription { get; init; }
 	public required string TextSizeLargest { get; init; }
-	public required string TextSizeLargestDescription { get; init; }
 	public required string LineColoursHeader { get; init; }
-	public required string LineColoursDescription { get; init; }
 	public required string LineColoursStandard { get; init; }
 	public required string LineColoursDeuteranopia { get; init; }
 	public required string LineColoursProtanopia { get; init; }
@@ -370,32 +326,19 @@ public sealed class SettingsStrings
 	public required string PresetLargeSimpleDescription { get; init; }
 	public required string MaterialHeader { get; init; }
 	public required string MaterialNone { get; init; }
-	public required string MaterialNoneDescription { get; init; }
 	public required string MaterialMica { get; init; }
-	public required string MaterialMicaDescription { get; init; }
 	public required string MaterialMicaAlt { get; init; }
-	public required string MaterialMicaAltDescription { get; init; }
 	public required string MaterialAcrylic { get; init; }
-	public required string MaterialAcrylicDescription { get; init; }
-	public required string MaterialNote { get; init; }
 	public required string SurfacesHeader { get; init; }
 	public required string SurfacesBackdrop { get; init; }
-	public required string SurfacesBackdropDescription { get; init; }
 	public required string SurfacesLayered { get; init; }
-	public required string SurfacesLayeredDescription { get; init; }
 	public required string SurfacesImmersive { get; init; }
-	public required string SurfacesImmersiveDescription { get; init; }
 	public required string FontHeader { get; init; }
 	public required string FontSystem { get; init; }
-	public required string FontSystemDescription { get; init; }
 	public required string FontOpenSans { get; init; }
-	public required string FontOpenSansDescription { get; init; }
 	public required string FontInterTight { get; init; }
-	public required string FontInterTightDescription { get; init; }
 	public required string Animations { get; init; }
-	public required string AnimationsDescription { get; init; }
 	public required string TechnicalDetails { get; init; }
-	public required string TechnicalDetailsDescription { get; init; }
 	public required string Results { get; init; }
 	public required string ResultsDescription { get; init; }
 	public required string RequestTimeout { get; init; }
@@ -403,21 +346,13 @@ public sealed class SettingsStrings
 	public required string LeadMinutesDescription { get; init; }
 	public required string RequestTimeoutDescription { get; init; }
 	public required string ArriveBy { get; init; }
-	public required string ArriveByDescription { get; init; }
 	public required string WalkingLegs { get; init; }
-	public required string WalkingLegsDescription { get; init; }
 	public required string ExpandNotices { get; init; }
-	public required string ExpandNoticesDescription { get; init; }
 	public required string ResetJourneySettings { get; init; }
 	public required string JourneyDisplay { get; init; }
 	public required string Occupancy { get; init; }
-	public required string OccupancyDescription { get; init; }
 	public required string Platforms { get; init; }
-	public required string PlatformsDescription { get; init; }
 	public required string ExpandStops { get; init; }
-	public required string ExpandStopsDescription { get; init; }
-	public required string ExpertView { get; init; }
-	public required string ExpertViewDescription { get; init; }
 	public required string DeveloperOptions { get; init; }
 	public required string DeveloperOptionsDescription { get; init; }
 	public required string LogToFile { get; init; }
@@ -429,29 +364,20 @@ public sealed class SettingsStrings
 	public required string SearchDelayDescription { get; init; }
 	public required string MinQueryLength { get; init; }
 	public required string MinQueryLengthDescription { get; init; }
-	public required string RoutingEntry { get; init; }
 	public required string RoutingEntryDescription { get; init; }
-	public required string StartEntry { get; init; }
-	public required string StartEntryDescription { get; init; }
 	public required string StartTitle { get; init; }
 	public required string StartInputMode { get; init; }
-	public required string StartInputModeDescription { get; init; }
 	public required string StartFromLocation { get; init; }
 	public required string StartFromLocationDescription { get; init; }
 	public required string VersionPrefix { get; init; }
-	public required string AboutEntryDescription { get; init; }
 	public required string InterfaceVersions { get; init; }
-	public required string InterfaceVersionsDescription { get; init; }
 	public required string CopyInterfaces { get; init; }
-	public required string InterfacesCopied { get; init; }
 
 	// B5 — ride companion (the get-off alarm)
 	public required string GetOffAlarmTitle { get; init; }
-	public required string GetOffAlarmDescription { get; init; }
 	public required string GetOffAlarmLead { get; init; }
 	public required string GetOffAlarmOff { get; init; }
 	public required string GetOffAlarmSound { get; init; }
-	public required string GetOffAlarmSoundDescription { get; init; }
 
 	// B7 — offline comfort
 	public required string OfflineSection { get; init; }
@@ -464,13 +390,10 @@ public sealed class SettingsStrings
 	public required string OfflineStopped { get; init; }
 	public required string OfflineSkippedMetered { get; init; }
 	public required string OfflineWifiOnly { get; init; }
-	public required string OfflineWifiOnlyDescription { get; init; }
 	public required string OfflineOnDevice { get; init; }
 	public required string OfflineRemove { get; init; }
 	public required string OfflineNone { get; init; }
 	public required string OfflineSize { get; init; }
-	public required string OfflineBoardsTitle { get; init; }
-	public required string OfflineBoardsDescription { get; init; }
 }
 
 public sealed class TransportStrings
@@ -494,12 +417,10 @@ public sealed class TransportStrings
 public sealed class RoutingStrings
 {
 	public required string Title { get; init; }
-	public required string Hint { get; init; }
 	public required string SectionModes { get; init; }
 	public required string SectionTransfers { get; init; }
 	public required string SectionWalking { get; init; }
 	public required string SectionAccessibility { get; init; }
-	public required string SectionMore { get; init; }
 	public required string Reset { get; init; }
 	public required string Tram { get; init; }
 	public required string CityBus { get; init; }
@@ -521,18 +442,13 @@ public sealed class RoutingStrings
 	public required string Footpath { get; init; }
 	public required string FootpathDescription { get; init; }
 	public required string AlternativeStops { get; init; }
-	public required string AlternativeStopsDescription { get; init; }
 	public required string AccessNone { get; init; }
 	public required string AccessMedium { get; init; }
 	public required string AccessHigh { get; init; }
 	public required string AvoidStairs { get; init; }
-	public required string AvoidStairsDescription { get; init; }
 	public required string AvoidEscalators { get; init; }
-	public required string AvoidEscalatorsDescription { get; init; }
 	public required string FewestTransfers { get; init; }
-	public required string FewestTransfersDescription { get; init; }
 	public required string SectionEntrance { get; init; }
-	public required string SectionTickets { get; init; }
 	public required string EntranceAny { get; init; }
 	public required string EntranceSmallStep { get; init; }
 	public required string EntranceNoStep { get; init; }
@@ -556,31 +472,22 @@ public sealed class ProviderStrings
 	public required string Intro { get; init; }
 	public required string InUse { get; init; }
 	public required string Use { get; init; }
-	public required string CapJourneys { get; init; }
 	public required string CapPlaces { get; init; }
 	public required string CapContinuation { get; init; }
 	public required string CapTracking { get; init; }
-	public required string CapOccupancy { get; init; }
 	public required string CapPlatforms { get; init; }
-	public required string CapRouting { get; init; }
-	public required string CapDepartures { get; init; }
-	public required string CapDisruptions { get; init; }
 	public required string CapNetwork { get; init; }
 	public required string CapExtras { get; init; }
-	public required string Footer { get; init; }
 }
 
 public sealed class ExpertStrings
 {
-	public required string Open { get; init; }
 	public required string Title { get; init; }
 	public required string Copy { get; init; }
-	public required string Copied { get; init; }
 	public required string Journey { get; init; }
 	public required string Leg { get; init; }
 	public required string Stops { get; init; }
 	public required string Transfers { get; init; }
-	public required string Hint { get; init; }
 }
 
 public sealed class TrackingStrings
@@ -634,7 +541,6 @@ public sealed class TrackingStrings
 	public required string PhaseCancelled { get; init; }
 	public required string PhaseArrived { get; init; }
 	public required string PhasePaused { get; init; }
-	public required string FollowedJourneys { get; init; }
 	public required string Following { get; init; }
 	public required string FollowFailed { get; init; }
 	public required string NotificationsDenied { get; init; }
@@ -648,7 +554,6 @@ public sealed class TrackingStrings
 	public required string NotifChangeTitle { get; init; }
 	public required string NotifWalkFromUntil { get; init; }
 	public required string NotifChangeText { get; init; }
-	public required string NotifRiskTitle { get; init; }
 	public required string GuaranteedChange { get; init; }
 	public required string NotifMissedText { get; init; }
 	public required string NotifTightText { get; init; }
@@ -656,15 +561,12 @@ public sealed class TrackingStrings
 	public required string NotifArrivedTitle { get; init; }
 	public required string NotifDelay { get; init; }
 	public required string NotifMonitoring { get; init; }
-	public required string NotifActionPause { get; init; }
 	public required string NotifActionStop { get; init; }
 	public required string Replan { get; init; }
 	public required string NotifStartAlertTitle { get; init; }
 	public required string NotifStartAlertText { get; init; }
 	public required string NotifChangeAlertTitle { get; init; }
 	public required string NotifProblemAlertTitle { get; init; }
-	public required string NotifMinutes { get; init; }
-	public required string NotifNow { get; init; }
 
 	// B5 — ride companion
 	public required string StayInVehicle { get; init; }
@@ -678,9 +580,7 @@ public sealed class ExtrasStrings
 	public required string KindAddress { get; init; }
 	public required string KindPoi { get; init; }
 	public required string SearchAddresses { get; init; }
-	public required string SearchAddressesDescription { get; init; }
 	public required string SearchPois { get; init; }
-	public required string SearchPoisDescription { get; init; }
 	public required string ExactPosition { get; init; }
 	public required string ExactPositionDescription { get; init; }
 	public required string LiveTitle { get; init; }
@@ -710,7 +610,6 @@ public sealed class ExtrasStrings
 	public required string AccessAudio { get; init; }
 	public required string ServiceNone { get; init; }
 	public required string ServiceNeedsPosition { get; init; }
-	public required string CapLive { get; init; }
 	public required string CapOpenData { get; init; }
 	public required string CapFares { get; init; }
 	public required string CapOptimisation { get; init; }
@@ -719,7 +618,6 @@ public sealed class ExtrasStrings
 	public required string OptFewestChanges { get; init; }
 	public required string OptLeastWalking { get; init; }
 	public required string OptLowestFare { get; init; }
-	public required string OptNote { get; init; }
 	public required string FaresTitle { get; init; }
 	public required string FareSingle { get; init; }
 	public required string FareDay { get; init; }
@@ -744,9 +642,7 @@ public sealed class ExtrasStrings
 	public required string YouAreHere { get; init; }
 	public required string ShowMyPosition { get; init; }
 	public required string ShowMyPositionDescription { get; init; }
-	public required string ShowMyPositionHint { get; init; }
 	public required string PdfFailed { get; init; }
-	public required string LineFilterLabel { get; init; }
 	public required string LiveInvalid { get; init; }
 	public required string LiveEmpty { get; init; }
 	public required string LiveCount { get; init; }
@@ -780,7 +676,6 @@ public sealed class ExtrasStrings
 	public required string MapAutoFit { get; init; }
 	public required string MapFitNow { get; init; }
 	public required string MapLayers { get; init; }
-	public required string MapZones { get; init; }
 	public required string MapParking { get; init; }
 	public required string MapBikes { get; init; }
 	public required string MapVehicles { get; init; }
@@ -810,7 +705,6 @@ public sealed class ExtrasStrings
 	public required string MapSharedZoomHint { get; init; }
 	public required string NetworkMap { get; init; }
 	public required string NetworkMapRefresh { get; init; }
-	public required string NetworkMapOpenPdf { get; init; }
 	public required string NetworkMapCredit { get; init; }
 	public required string NetworkMapFailed { get; init; }
 	public required string NetworkMapNotPublished { get; init; }
@@ -853,9 +747,6 @@ public sealed class ExtrasStrings
 	public required string ServiceTitle { get; init; }
 	public required string ServiceHint { get; init; }
 	public required string ServiceCount { get; init; }
-	public required string AccessHint { get; init; }
-	public required string MapSummary { get; init; }
-	public required string LiveSummary { get; init; }
 	public required string HomeTitle { get; init; }
 	public required string HomeNotSet { get; init; }
 
@@ -869,7 +760,6 @@ public sealed class ExtrasStrings
 	public required string ShareStop { get; init; }
 	public required string ShareStopMeetAt { get; init; }
 	public required string ShareStopQrCaption { get; init; }
-	public required string ShareStopTextCaption { get; init; }
 	public required string ShareStopCopyLink { get; init; }
 	public required string ShareStopCopyHint { get; init; }
 	public required string ShareStopCopied { get; init; }
@@ -930,13 +820,6 @@ public sealed class WidgetStrings
 	public required string SetupPick { get; init; }
 	public required string SetupNone { get; init; }
 	public required string SetupKind { get; init; }
-	public required string SetupKindDepartures { get; init; }
-	public required string SetupKindRoute { get; init; }
-	public required string SetupStop { get; init; }
-	public required string SetupFrom { get; init; }
-	public required string SetupTo { get; init; }
-	public required string SetupSearch { get; init; }
-	public required string SetupTitleLabel { get; init; }
 	public required string SetupSaved { get; init; }
 	public required string EditorFor { get; init; }
 	public required string SetupNotChosen { get; init; }
@@ -965,9 +848,6 @@ public sealed class ShellStrings
 	public required string TabMore { get; init; }
 	public required string StartScreenTitle { get; init; }
 	public required string StartScreenPlanner { get; init; }
-	public required string StartScreenPlannerDescription { get; init; }
-	public required string StartScreenMap { get; init; }
-	public required string StartScreenMapDescription { get; init; }
 }
 
 // B3 — ticketing advice
@@ -980,7 +860,6 @@ public sealed class TicketStrings
 	public required string LongDistance { get; init; }
 	public required string Amortize { get; init; }
 	public required string DTicketSetting { get; init; }
-	public required string DTicketSettingDescription { get; init; }
 	public required string OnDemandText { get; init; }
 	public required string OnDemandLink { get; init; }
 }
@@ -997,11 +876,8 @@ public sealed class WatchedLineStrings
 	public required string UnwatchLine { get; init; }
 	public required string BannerAffected { get; init; }
 	public required string BannerDismiss { get; init; }
-	public required string ChannelWatched { get; init; }
-	public required string NotifTitle { get; init; }
 	public required string NotifChangedSingle { get; init; }
 	public required string NotifChangedMany { get; init; }
 	public required string TrackedDisruption { get; init; }
 	public required string StopNotServed { get; init; }
-	public required string SummaryClear { get; init; }
 }

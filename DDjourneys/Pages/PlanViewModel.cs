@@ -547,7 +547,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	public DateTime MaxDate => MinDate.AddYears(1);
 
 	public string WhenText =>
-		IsNow ? _localization.CurrentStrings.Plan.LeaveNow : $"{Format.DayLabel(_when)} \u00B7 " +
+		IsNow ? _localization.CurrentStrings.Departures.Now : $"{Format.DayLabel(_when)} \u00B7 " +
 			  $"{_when.ToString(
 				  "HH:mm",
 				  CultureInfo.CurrentCulture)}";

@@ -66,18 +66,18 @@ public sealed partial class ProvidersViewModel : DisposableViewModel
 {
 	private static readonly (ProviderCapabilities Flag, Func<IUiStrings, string> Label)[] Labels =
 	[
-		(ProviderCapabilities.Journeys, s => s.Provider.CapJourneys),
+		(ProviderCapabilities.Journeys, s => s.Results.Title),
 		(ProviderCapabilities.Places, s => s.Provider.CapPlaces),
 		(ProviderCapabilities.Continuation, s => s.Provider.CapContinuation),
-		(ProviderCapabilities.RoutingPreferences, s => s.Provider.CapRouting),
+		(ProviderCapabilities.RoutingPreferences, s => s.Routing.Title),
 		(ProviderCapabilities.Platforms, s => s.Provider.CapPlatforms),
-		(ProviderCapabilities.Occupancy, s => s.Provider.CapOccupancy),
+		(ProviderCapabilities.Occupancy, s => s.Journey.Occupancy),
 		(ProviderCapabilities.Tracking, s => s.Provider.CapTracking),
-		(ProviderCapabilities.Departures, s => s.Provider.CapDepartures),
-		(ProviderCapabilities.Disruptions, s => s.Provider.CapDisruptions),
+		(ProviderCapabilities.Departures, s => s.Departures.Title),
+		(ProviderCapabilities.Disruptions, s => s.Disruptions.Title),
 		(ProviderCapabilities.NetworkInfo, s => s.Provider.CapNetwork),
 		(ProviderCapabilities.JourneyExtras, s => s.Provider.CapExtras),
-		(ProviderCapabilities.LiveVehicles, s => s.Extras.CapLive),
+		(ProviderCapabilities.LiveVehicles, s => s.Extras.LiveTitle),
 		(ProviderCapabilities.OpenData, s => s.Extras.CapOpenData),
 		(ProviderCapabilities.Fares, s => s.Extras.CapFares),
 		(ProviderCapabilities.RouteOptimisation, s => s.Extras.CapOptimisation)];

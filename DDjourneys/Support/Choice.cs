@@ -74,42 +74,23 @@ public sealed class ChoiceGroup
 	}
 }
 
-/// <summary>A switch row with title and description, bound to a stored value.</summary>
-/// <param name="set">Stores the value and returns whether it was accepted (false reverts the switch).</param>
-public sealed partial class ToggleOption(Func<string> title, Func<string?>? description, Func<bool> get,
-	Func<bool, bool> set) : ObservableObject
+/// <summary>A switch row bound to a stored value.</summary>
+/// <param name="write">Stores the value; a value it refuses snaps the switch back.</param>
+public sealed partial class ToggleOption(Func<string> title, Func<bool> read, Action<bool> write) : ObservableObject
 {
-	private readonly Func<string> _title = title;
-	private readonly Func<string?>? _description = description;
-	private readonly Func<bool> _get = get;
-	private readonly Func<bool, bool> _set = set;
-
-	/// <summary>A switch that always accepts: <paramref name="set"/> only stores the value.</summary>
-	public static ToggleOption Stored(Func<string> title, Func<string?>? description, Func<bool> get, Action<bool> set) =>
-		new(title, description, get, value =>
-		{
-			set(value);
-			return true;
-		});
-
-	public string Title => _title();
-
-	public string? Description => _description?.Invoke();
+	public string Title => title();
 
 	public bool IsOn
 	{
-		get => _get();
+		get => read();
 		set
 		{
-			_set(value);
+			write(value);
 
 			// Always notify: a refused change snaps the switch back.
 			OnPropertyChanged();
 		}
 	}
 
-	public void Refresh()
-	{
-		Notify(nameof(Title), nameof(Description), nameof(IsOn));
-	}
+	public void Refresh() => Notify(nameof(Title), nameof(IsOn));
 }

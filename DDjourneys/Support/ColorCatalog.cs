@@ -7,9 +7,8 @@ namespace DDjourneys.Support;
 /// light and/or dark palette in <see cref="ThemeCatalog"/> use those; a missing variant (and the
 /// two system-accent sets) is derived with <see cref="PaletteBuilder"/>, which guarantees legible contrast.
 /// </summary>
-public sealed record ColorOption(string Id, string Name, string NameDe, string Description,
-	string DescriptionDe, ThemeDef? Light, ThemeDef? Dark, Color Seed, bool Solarized,
-	bool FollowsSystemAccent);
+public sealed record ColorOption(string Id, string Name, string NameDe, ThemeDef? Light, ThemeDef? Dark, Color Seed,
+	bool Solarized, bool FollowsSystemAccent);
 
 public static class ColorCatalog
 {
@@ -27,8 +26,8 @@ public static class ColorCatalog
 		["Default"] = "Standard",
 		["Forest"] = "Wald",
 		["Ember"] = "Glut",
-		["Colour-safe"] = "Farbsicher",
-		["Tritan-safe"] = "Tritan-sicher",
+		["Red-green safe"] = "Rot-Grün-sicher",
+		["Blue-yellow safe"] = "Blau-Gelb-sicher",
 		["High Contrast"] = "Hoher Kontrast",
 		["Mint"] = "Minze",
 		["Lavender"] = "Lavendel",
@@ -106,8 +105,8 @@ public static class ColorCatalog
 	{
 		var list = new List<ColorOption>
 		{
-			new(SystemId, "System accent colour", "Systemakzentfarbe", string.Empty, string.Empty, null, null, DefaultSeed, false, true),
-			new(SystemSolarizedId, "System accent colour, solarized", "Systemakzentfarbe, Solarized", string.Empty, string.Empty, null, null, DefaultSeed, true, true)
+			new(SystemId, "System accent colour", "Systemakzentfarbe", null, null, DefaultSeed, false, true),
+			new(SystemSolarizedId, "System accent colour, solarized", "Systemakzentfarbe, Solarized", null, null, DefaultSeed, true, true)
 		};
 
 		List<string> order = [];
@@ -116,8 +115,6 @@ public static class ColorCatalog
 
 		foreach (ThemeDef t in ThemeCatalog.All)
 		{
-			if (t.Id == ThemeCatalog.AmoledId || t.Id.EndsWith("-amoled", StringComparison.Ordinal)) continue;
-
 			string family = FamilyOf(t.Id);
 
 			if (!order.Contains(family))
@@ -137,15 +134,8 @@ public static class ColorCatalog
 			string name = family == DefaultId ? "Default" : DisplayName(first.Name);
 			bool solarized = family == "solarized" || family.EndsWith("-solarized", StringComparison.Ordinal);
 
-			(string en, string de) = family switch
-			{
-				DefaultId => ("Teal accent", "Petrolfarbener Akzent"),
-				ContrastId => ("Maximum contrast", "Maximaler Kontrast"),
-				_ => (first.Description, first.DescriptionDe)
-			};
-
-			list.Add(new ColorOption(family, name, GermanName(name), en, de, l, d,
-				(l ?? d)!.Accent, solarized, false));
+			list.Add(new ColorOption(family, name, GermanName(name), l, d,
+				Color.FromArgb(first.Colours[6]), solarized, false));
 		}
 
 		return list;
@@ -155,7 +145,7 @@ public static class ColorCatalog
 	private static string FamilyOf(string themeId) =>
 		themeId switch
 		{
-			"light" or "dark" or "amoled" => DefaultId,
+			"light" or "dark" => DefaultId,
 			"solarized-light" => "solarized",
 			_ when themeId.EndsWith("-dark", StringComparison.Ordinal) => themeId[..^"-dark".Length],
 			_ when themeId.EndsWith("-light", StringComparison.Ordinal) => themeId[..^"-light".Length],

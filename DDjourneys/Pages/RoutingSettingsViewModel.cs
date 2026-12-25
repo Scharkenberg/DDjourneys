@@ -6,7 +6,7 @@ using DDjourneys.Support;
 
 namespace DDjourneys.Pages;
 
-/// <summary>Route preferences: what the planner has to respect on the next search.</summary>
+/// <summary>Search options: what the planner has to respect on the next search.</summary>
 public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 {
 	private readonly AppSettings _settings;
@@ -73,20 +73,6 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 			(ExtraChargeFilter.None, () => Strings.ExtraChargeNone),
 			(ExtraChargeFilter.LocalTraffic, () => Strings.ExtraChargeLocal));
 
-		Walking =
-		[
-			ToggleOption.Stored(() => Strings.AlternativeStops, () => Strings.AlternativeStopsDescription,
-				() => _settings.AlternativeStops, value => _settings.AlternativeStops = value)];
-
-		More =
-		[
-			ToggleOption.Stored(() => Strings.AvoidStairs, () => Strings.AvoidStairsDescription,
-				() => _settings.AvoidStairs, value => _settings.AvoidStairs = value),
-			ToggleOption.Stored(() => Strings.AvoidEscalators, () => Strings.AvoidEscalatorsDescription,
-				() => _settings.AvoidEscalators, value => _settings.AvoidEscalators = value),
-			ToggleOption.Stored(() => Strings.FewestTransfers, () => Strings.FewestTransfersDescription,
-				() => _settings.FewestTransfers, value => _settings.FewestTransfers = value)];
-
 		ResetCommand = new Command(Reset);
 	}
 
@@ -110,12 +96,6 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 	/// <summary>Fare supplements to avoid.</summary>
 	public ChoiceGroup ExtraCharge { get; }
 
-	/// <summary>Switches for the walking section (below the pace list).</summary>
-	public List<ToggleOption> Walking { get; }
-
-	/// <summary>Remaining switches: stairs, escalators, fewest transfers.</summary>
-	public List<ToggleOption> More { get; }
-
 	public Command ResetCommand { get; }
 
 	// ----- What the selected provider can do with a preference. A control that would change nothing is not shown. -----
@@ -129,11 +109,14 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 	/// <summary>The tickets section: shown for a provider that quotes fares (the passenger choice only when it quotes by passenger).</summary>
 	public bool ShowTickets => _providers.Supports(ProviderCapabilities.Fares);
 
-	/// <summary>The stored settings: plain switches bind them directly (the Deutschlandticket).</summary>
+	/// <summary>The stored settings: plain switches bind them directly.</summary>
 	public AppSettings Settings => _settings;
 
 	/// <summary>Fastest, fewest changes, least walking, lowest fare.</summary>
 	public bool ShowOptimisation => _providers.Supports(ProviderCapabilities.RouteOptimisation);
+
+	/// <summary>The same wish as a plain switch, where there is no choice of what matters most.</summary>
+	public bool ShowFewestTransfers => !ShowOptimisation;
 
 	/// <summary>Journeys without fare supplements.</summary>
 	public bool ShowExtraCharge => _providers.Supports(ProviderCapabilities.SupplementFilter);
@@ -142,7 +125,7 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 		OnUi(() =>
 		{
 			Notify(nameof(ShowWalkToStops), nameof(ShowPassenger), nameof(ShowTickets),
-				nameof(ShowOptimisation), nameof(ShowExtraCharge));
+				nameof(ShowOptimisation), nameof(ShowFewestTransfers), nameof(ShowExtraCharge));
 			RefreshAll();
 		});
 
@@ -195,16 +178,12 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 	private ToggleOption Mode(ModeFilter mode, Func<RoutingStrings, string> title) =>
 		new(
 			() => title(Strings),
-			null,
 			() => _settings.Modes.HasFlag(mode),
 			value =>
 			{
 				ModeFilter next = value ? _settings.Modes | mode : _settings.Modes & ~mode;
 
-				if (next == ModeFilter.None) return false;
-
-				_settings.Modes = next;
-				return true;
+				if (next != ModeFilter.None) _settings.Modes = next;
 			});
 
 	private void Reset()
@@ -215,7 +194,7 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 
 	private void RefreshAll()
 	{
-		foreach (ToggleOption option in Modes.Concat(Walking).Concat(More))
+		foreach (ToggleOption option in Modes)
 		{
 			option.Refresh();
 		}
@@ -227,6 +206,6 @@ public sealed partial class RoutingSettingsViewModel : DisposableViewModel
 		}
 
 		Notify(nameof(FootpathMinutes), nameof(FootpathText), nameof(BikeFeeder), nameof(BikeRadiusKm),
-			nameof(BikeRadiusText));
+			nameof(BikeRadiusText), nameof(Settings));
 	}
 }

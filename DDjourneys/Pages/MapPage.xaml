@@ -83,7 +83,7 @@
 						x:Name="StopDepartures"
 						Margin="0,4,8,0"
 						Glyph="Clock"
-						Text="{localization:Tr Departures.DeparturesTab}" />
+						Text="{localization:Tr Departures.Title}" />
 					<controls:ChipButton
 						x:Name="StopTo"
 						Margin="0,4,8,0"

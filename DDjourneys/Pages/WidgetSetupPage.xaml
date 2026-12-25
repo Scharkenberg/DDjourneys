@@ -240,13 +240,13 @@
 									VerticalOptions="Center"
 									Color="{DynamicResource Accent}" />
 								<VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
-									<Label StyleClass="Faint" Text="{localization:Tr Widgets.SetupTitleLabel}" />
+									<Label StyleClass="Faint" Text="{localization:Tr Widgets.ConfigLabelTitle}" />
 									<Entry
 										x:Name="TitleEntry"
 										ClearButtonVisibility="WhileEditing"
 										FontFamily="{DynamicResource FontSemibold}"
 										MaxLength="40"
-										SemanticProperties.Hint="{localization:Tr Widgets.SetupTitleLabel}"
+										SemanticProperties.Hint="{localization:Tr Widgets.ConfigLabelTitle}"
 										TextChanged="OnTitleChanged" />
 								</VerticalStackLayout>
 							</Grid>
@@ -269,9 +269,9 @@
 							ClearButtonVisibility="WhileEditing"
 							IsSpellCheckEnabled="False"
 							IsTextPredictionEnabled="False"
-							Placeholder="{localization:Tr Widgets.SetupSearch}"
+							Placeholder="{localization:Tr Widgets.SearchHint}"
 							ReturnType="Search"
-							SemanticProperties.Hint="{localization:Tr Widgets.SetupSearch}"
+							SemanticProperties.Hint="{localization:Tr Widgets.SearchHint}"
 							TextChanged="OnSearchChanged" />
 
 						<ActivityIndicator

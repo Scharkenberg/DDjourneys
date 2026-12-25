@@ -116,7 +116,7 @@
 				<VerticalStackLayout
 					IsVisible="{Binding HasLines}"
 					Spacing="{DynamicResource SpaceS}">
-					<Label StyleClass="Section" Text="{localization:Tr PlaceSearch.LinesTitle}" />
+					<Label StyleClass="Section" Text="{localization:Tr Extras.LinesTitle}" />
 					<Border Padding="0" StyleClass="Card">
 						<VerticalStackLayout Margin="0,0,0,-1" BindableLayout.ItemsSource="{Binding Lines}">
 							<BindableLayout.ItemTemplate>

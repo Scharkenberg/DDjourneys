@@ -265,7 +265,7 @@ internal static class TriasRequests
 				RouteOptimisation.FewestChanges => "minChanges",
 				RouteOptimisation.LeastWalking => "leastWalking",
 				RouteOptimisation.LowestFare => "leastCost",
-				_ => routing.FewestTransfers ? "minChanges" : "fastest"
+				_ => "fastest"
 			};
 
 		parameters.Add(new XElement(T + "AlgorithmType", algorithm));

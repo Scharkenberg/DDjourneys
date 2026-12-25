@@ -32,7 +32,7 @@ internal static class WatchedLineNotification
 
 		manager.CreateNotificationChannel(
 			new NotificationChannel(ChannelId,
-				LocalizationService.Current.CurrentStrings.WatchedLines.ChannelWatched,
+				LocalizationService.Current.CurrentStrings.WatchedLines.YourLinesTitle,
 				NotificationImportance.Default));
 	}
 
@@ -54,7 +54,7 @@ internal static class WatchedLineNotification
 
 			builder
 				.SetSmallIcon(ResourceId(StatusIconName, global::Android.Resource.Drawable.IcMenuDirections))!
-				.SetContentTitle(LocalizationService.Current.CurrentStrings.WatchedLines.NotifTitle)!
+				.SetContentTitle(LocalizationService.Current.CurrentStrings.WatchedLines.YourLinesTitle)!
 				.SetContentText(text)!.SetStyle(new Notification.BigTextStyle().BigText(text))!
 				.SetAutoCancel(true)!.SetShowWhen(true)!
 				.SetWhen(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())!

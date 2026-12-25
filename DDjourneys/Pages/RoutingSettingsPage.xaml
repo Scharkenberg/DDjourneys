@@ -7,42 +7,41 @@
 	Title="{localization:Tr Routing.Title}"
 	x:DataType="local:RoutingSettingsViewModel">
 
-	<support:PlainPage.Resources>
-		<DataTemplate x:Key="ChoiceRow" x:DataType="support:ChoiceOption">
-			<controls:CheckRow Title="{Binding Title}" IsSelected="{Binding IsSelected}" Command="{Binding SelectCommand}" />
-		</DataTemplate>
-		<DataTemplate x:Key="ToggleRow" x:DataType="support:ToggleOption">
-			<controls:SwitchRow Title="{Binding Title}" Description="{Binding Description}" IsToggled="{Binding IsOn}" />
-		</DataTemplate>
-	</support:PlainPage.Resources>
-
 	<ScrollView>
 		<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceS}">
-
-			<Label StyleClass="Caption" Text="{localization:Tr Routing.Hint}" />
 
 			<Label StyleClass="Section" Text="{localization:Tr Routing.SectionModes}" />
 
 			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout
-					BindableLayout.ItemsSource="{Binding Modes}"
-					BindableLayout.ItemTemplate="{StaticResource ToggleRow}" />
+				<VerticalStackLayout BindableLayout.ItemsSource="{Binding Modes}">
+					<BindableLayout.ItemTemplate>
+						<DataTemplate x:DataType="support:ToggleOption">
+							<controls:SwitchRow Title="{Binding Title}" IsToggled="{Binding IsOn}" />
+						</DataTemplate>
+					</BindableLayout.ItemTemplate>
+				</VerticalStackLayout>
 			</Border>
+
+			<controls:ChoiceSection
+				Title="{localization:Tr Extras.OptSection}"
+				Choices="{Binding Optimisation}"
+				IsVisible="{Binding ShowOptimisation}" />
 
 			<Label StyleClass="Section" Text="{localization:Tr Routing.SectionTransfers}" />
 
-			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout
-					BindableLayout.ItemsSource="{Binding Transfers.Options}"
-					BindableLayout.ItemTemplate="{StaticResource ChoiceRow}" />
-			</Border>
+			<controls:RowCard>
+				<controls:ChoiceList Choices="{Binding Transfers}" />
+				<!--  A provider that is told what matters most is told this there  -->
+				<controls:SwitchRow
+					Title="{localization:Tr Routing.FewestTransfers}"
+					IsToggled="{Binding Settings.FewestTransfers}"
+					IsVisible="{Binding ShowFewestTransfers}" />
+			</controls:RowCard>
 
 			<Label StyleClass="Section" Text="{localization:Tr Routing.SectionWalking}" />
 
 			<controls:RowCard>
-				<VerticalStackLayout
-					BindableLayout.ItemsSource="{Binding Pace.Options}"
-					BindableLayout.ItemTemplate="{StaticResource ChoiceRow}" />
+				<controls:ChoiceList Choices="{Binding Pace}" />
 				<controls:SliderRow
 					IsVisible="{Binding ShowWalkToStops}"
 					Title="{localization:Tr Routing.Footpath}"
@@ -50,9 +49,9 @@
 					Maximum="{x:Static local:RoutingSettingsViewModel.MaxFootpath}"
 					Minimum="0"
 					Value="{Binding FootpathMinutes}" />
-				<VerticalStackLayout
-					BindableLayout.ItemsSource="{Binding Walking}"
-					BindableLayout.ItemTemplate="{StaticResource ToggleRow}"
+				<controls:SwitchRow
+					Title="{localization:Tr Routing.AlternativeStops}"
+					IsToggled="{Binding Settings.AlternativeStops}"
 					IsVisible="{Binding ShowWalkToStops}" />
 			</controls:RowCard>
 
@@ -75,66 +74,30 @@
 
 			<Label StyleClass="Section" Text="{localization:Tr Routing.SectionAccessibility}" />
 
-			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout
-					BindableLayout.ItemsSource="{Binding Accessibility.Options}"
-					BindableLayout.ItemTemplate="{StaticResource ChoiceRow}" />
-			</Border>
+			<controls:RowCard>
+				<controls:ChoiceList Choices="{Binding Accessibility}" />
+				<controls:SwitchRow Title="{localization:Tr Routing.AvoidStairs}" IsToggled="{Binding Settings.AvoidStairs}" />
+				<controls:SwitchRow Title="{localization:Tr Routing.AvoidEscalators}" IsToggled="{Binding Settings.AvoidEscalators}" />
+			</controls:RowCard>
 
-			<Label StyleClass="Section" Text="{localization:Tr Routing.SectionEntrance}" />
-
-			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout
-					BindableLayout.ItemsSource="{Binding Entrance.Options}"
-					BindableLayout.ItemTemplate="{StaticResource ChoiceRow}" />
-			</Border>
+			<controls:ChoiceSection Title="{localization:Tr Routing.SectionEntrance}" Choices="{Binding Entrance}" />
 
 			<VerticalStackLayout IsVisible="{Binding ShowTickets}" Spacing="{DynamicResource SpaceS}">
-				<Label StyleClass="Section" Text="{localization:Tr Routing.SectionTickets}" />
+				<Label StyleClass="Section" Text="{localization:Tr Extras.FaresTitle}" />
 
-				<Border Padding="0" IsVisible="{Binding ShowPassenger}" StyleClass="Card">
-					<VerticalStackLayout
-						BindableLayout.ItemsSource="{Binding Passenger.Options}"
-						BindableLayout.ItemTemplate="{StaticResource ChoiceRow}" />
-				</Border>
-
-				<!--  What the passenger already owns: switches the ticket advice of a journey on  -->
-				<Border Padding="0" StyleClass="Card">
+				<controls:RowCard>
+					<controls:ChoiceList Choices="{Binding Passenger}" IsVisible="{Binding ShowPassenger}" />
+					<!--  What the passenger already owns: switches the ticket advice of a journey on  -->
 					<controls:SwitchRow
 						Title="{localization:Tr Ticket.DTicketSetting}"
-						Description="{localization:Tr Ticket.DTicketSettingDescription}"
 						IsToggled="{Binding Settings.HasDeutschlandTicket}" />
-				</Border>
+				</controls:RowCard>
 			</VerticalStackLayout>
 
-			<VerticalStackLayout IsVisible="{Binding ShowOptimisation}" Spacing="{DynamicResource SpaceS}">
-				<Label StyleClass="Section" Text="{localization:Tr Extras.OptSection}" />
-
-				<Border Padding="0" StyleClass="Card">
-					<VerticalStackLayout
-						BindableLayout.ItemsSource="{Binding Optimisation.Options}"
-						BindableLayout.ItemTemplate="{StaticResource ChoiceRow}" />
-				</Border>
-				<Label StyleClass="Caption" Text="{localization:Tr Extras.OptNote}" />
-			</VerticalStackLayout>
-
-			<VerticalStackLayout IsVisible="{Binding ShowExtraCharge}" Spacing="{DynamicResource SpaceS}">
-				<Label StyleClass="Section" Text="{localization:Tr Routing.SectionExtraCharge}" />
-
-				<Border Padding="0" StyleClass="Card">
-					<VerticalStackLayout
-						BindableLayout.ItemsSource="{Binding ExtraCharge.Options}"
-						BindableLayout.ItemTemplate="{StaticResource ChoiceRow}" />
-				</Border>
-			</VerticalStackLayout>
-
-			<Label StyleClass="Section" Text="{localization:Tr Routing.SectionMore}" />
-
-			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout
-					BindableLayout.ItemsSource="{Binding More}"
-					BindableLayout.ItemTemplate="{StaticResource ToggleRow}" />
-			</Border>
+			<controls:ChoiceSection
+				Title="{localization:Tr Routing.SectionExtraCharge}"
+				Choices="{Binding ExtraCharge}"
+				IsVisible="{Binding ShowExtraCharge}" />
 
 			<Button
 				Margin="0,8,0,0"

@@ -625,7 +625,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 		if (zones)
 		{
-			rows.Add(new(ZonesLayer, strings.MapZones, _settings.MapZones));
+			rows.Add(new(ZonesLayer, strings.FareZones, _settings.MapZones));
 		}
 
 		rows.Add(new(ParkingLayer, strings.MapParking, _settings.MapParking));

@@ -108,12 +108,16 @@ def check_strings(keys: dict[str, list[str]]):
 			if g not in keys or k not in keys[g]:
 				errors.append(f"{rel(p)}: unknown string {g}.{k}")
 
-	code = "\n".join(p.read_text(encoding="utf-8-sig") for p in files("*.cs")
-		if p.parent != LOC and "Tests" not in p.parts[-2])
-	names = set(re.findall(r"\.(\w+)\b", code)) | set(re.findall(r"nameof\([\w.]*?(\w+)\)", code))
+	# A key counts as used by ".Key" only in a file that also names its group: other members share many key names.
+	code = [p.read_text(encoding="utf-8-sig") for p in files("*.cs") if p.parent != LOC and "Tests" not in p.parts[-2]]
+	members = [set(re.findall(r"\.(\w+)\b", text)) | set(re.findall(r"\b(\w+Strings)\b", text)) for text in code]
+	for text in code:
+		for g, k in re.findall(r"CurrentStrings\s*\.(\w+)\s*\.(\w+)", text):
+			if g in keys and k not in keys[g]:
+				errors.append(f"unknown string {g}.{k} in code")
 	for group, ks in keys.items():
 		for k in ks:
-			if k not in names and (group, k) not in used_xaml:
+			if (group, k) not in used_xaml and not any(k in m and (group in m or f"{group}Strings" in m) for m in members):
 				warnings.append(f"unused string {group}.{k}")
 
 

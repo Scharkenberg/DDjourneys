@@ -107,16 +107,16 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 	private CancellationTokenSource? _cityTilesCancellation;
 
-	/// <summary>Downloads the city map once: the honest estimate first, progress while it runs, a summary after.</summary>
+	/// <summary>Downloads the city map once: the estimate first, progress while it runs, a summary after.</summary>
 	public AsyncCommand DownloadCityTilesCommand { get; }
 
 	/// <summary>Deletes the downloaded city map from the device.</summary>
 	public AsyncCommand RemoveCityTilesCommand { get; }
 
-	/// <summary>The honest estimate shown BEFORE the download: the tile count times an average tile weight.</summary>
+	/// <summary>Shown BEFORE the download: the tile count times an average tile weight.</summary>
 	public string CityTilesEstimate => string.Format(CultureInfo.CurrentCulture,
 		_localization.CurrentStrings.Settings.OfflineEstimate,
-		Math.Round(CityTiles.EstimateBytes() / (1024.0 * 1024.0), 1), CityTiles.Count());
+		Math.Round(CityTiles.EstimateBytes() / (1024.0 * 1024.0)));
 
 	public bool CityTilesDownloading
 	{
@@ -141,7 +141,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 	public bool HasCityTilesStatus => CityTilesStatus.Length > 0;
 
-	/// <summary>What the offline section says about the downloaded city map (“nothing yet” is honest too).</summary>
+	/// <summary>What the offline section says about the downloaded city map.</summary>
 	public string CityTilesSizeText { get; private set => SetProperty(ref field, value); } = string.Empty;
 
 	private async Task DownloadCityTilesAsync()
@@ -218,7 +218,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 			tiles == 0
 				? _localization.CurrentStrings.Settings.OfflineNone
 				: string.Format(CultureInfo.CurrentCulture, _localization.CurrentStrings.Settings.OfflineSize,
-					Math.Round(bytes / (1024.0 * 1024.0), 1), tiles);
+					Math.Round(bytes / (1024.0 * 1024.0), 1));
 	}
 
 	protected override void OnDisposing()
@@ -273,27 +273,23 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	public bool ShowDisruptions => _providers.Supports(ProviderCapabilities.Disruptions);
 
 	/// <summary>
-	/// The count on the disruptions entry of the More tab: "2 of your lines are affected by disruptions.", or
-	/// the calm "no current disruptions" when nothing is. Fed by <see cref="WatchedLineStatus"/> (the session
+	/// The count on the disruptions entry of the More tab ("Disruptions on 2 of your lines"), nothing without one.
+	/// Fed by <see cref="WatchedLineStatus"/> (the session
 	/// state); refreshed whenever the page shows.
 	/// </summary>
 	public string DisruptionsSummary
 	{
 		get
 		{
-			WatchedLineStrings strings = _localization.CurrentStrings.WatchedLines;
-
 			int affected = WatchedLineStatus.BannerLines(_providers.SelectedId).Count;
 
 			return affected > 0
-					? string.Format(CultureInfo.CurrentCulture, strings.BannerAffected, affected)
-						: strings.SummaryClear;
+				? string.Format(CultureInfo.CurrentCulture, _localization.CurrentStrings.WatchedLines.BannerAffected, affected)
+				: string.Empty;
 		}
 	}
 
 	public void RefreshDisruptions() => OnPropertyChanged(nameof(DisruptionsSummary));
-
-	// ----- Localization -----
 
 	// ----- Journeys -----
 
@@ -472,7 +468,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	{
 		await Clipboard.Default.SetTextAsync(InterfaceReport);
 
-		await Toast.Make(_localization.CurrentStrings.Settings.InterfacesCopied).Show();
+		await Toast.Make(_localization.CurrentStrings.Extras.ShareStopCopied).Show();
 	}
 
 	public string Version

@@ -83,7 +83,7 @@
 					support:Themed.IsOn="{Binding IsDeparture}"
 					support:Themed.OnBackground="Accent"
 					support:Themed.OnText="OnAccent"
-					Text="{localization:Tr Departures.DeparturesTab}" />
+					Text="{localization:Tr Departures.Title}" />
 				<Button
 					Grid.Column="1"
 					Command="{Binding ArriveCommand}"
@@ -352,13 +352,11 @@
 						<controls:SectionRow
 							Command="{Binding OpenMapCommand}"
 							Glyph="Map"
-							Summary="{localization:Tr Extras.MapSummary}"
 							Title="{localization:Tr Extras.MapShow}" />
 
 						<controls:SectionRow
 							x:Name="LiveRow"
 							Glyph="Pulse"
-							Summary="{localization:Tr Extras.LiveSummary}"
 							Title="{localization:Tr Extras.LiveTitle}" />
 
 						<!--  Lines  -->
@@ -419,7 +417,6 @@
 								Glyph="Accessible"
 								IsExpandable="True"
 								IsExpanded="{Binding ShowAccessibility}"
-								Summary="{localization:Tr Extras.AccessHint}"
 								Title="{localization:Tr Extras.AccessTitle}" />
 							<VerticalStackLayout IsVisible="{Binding ShowAccessibility}">
 								<Label

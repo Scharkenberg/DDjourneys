@@ -594,7 +594,7 @@ public sealed partial class ResultsViewModel :
 
 		try
 		{
-			string text = _localization.CurrentStrings.Results.SearchServiceUnavailable;
+			string text = _localization.CurrentStrings.Common.CouldNotReachService;
 
 			if (_settings.ShowTechnicalDetails && ex is SearchFailedException
 				{
@@ -738,7 +738,7 @@ public sealed partial class ResultsViewModel :
 
 		_showingKept = true;
 		HasError = false;
-		WhenText = string.Format(CultureInfo.CurrentCulture, _localization.CurrentStrings.Results.KeptResults,
+		WhenText = string.Format(CultureInfo.CurrentCulture, _localization.CurrentStrings.Departures.CachedBoard,
 			Format.Time(kept.Fetched));
 
 		DiagnosticLog.Write($"[Results] the service did not answer: {ahead.Length} journeys of {kept.Fetched:HH:mm} shown");
@@ -773,7 +773,7 @@ public sealed partial class ResultsViewModel :
 				StatusKind.JourneysCouldNotBeDisplayed =>
 					_localization.CurrentStrings.Results.JourneysCouldNotBeDisplayed,
 				StatusKind.SearchServiceUnavailable =>
-					_localization.CurrentStrings.Results.SearchServiceUnavailable,
+					_localization.CurrentStrings.Common.CouldNotReachService,
 				StatusKind.PlacesNotUsable => _localization.CurrentStrings.Results.PlacesNotUsable,
 				_ => string.Empty
 			};

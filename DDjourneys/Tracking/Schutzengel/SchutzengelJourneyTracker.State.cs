@@ -488,7 +488,7 @@ internal sealed partial class SchutzengelJourneyTracker
 					{
 						effects.Actions.Add(
 							() => _surface.ShowAlert(
-								new JourneyAlert(planId, JourneyAlertKind.Problem, strings.NotifRiskTitle,
+								new JourneyAlert(planId, JourneyAlertKind.Problem, strings.PhaseAtRisk,
 									text)));
 					}
 

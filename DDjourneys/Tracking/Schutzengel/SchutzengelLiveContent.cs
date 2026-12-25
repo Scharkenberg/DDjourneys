@@ -60,7 +60,7 @@ internal static class SchutzengelLiveContent
 				break;
 
 			case TrackingPhase.AtRisk:
-				title = strings.NotifRiskTitle;
+				title = strings.PhaseAtRisk;
 				text =
 					snapshot.Risk is { } risk
 						? string.Format(CultureInfo.CurrentCulture,

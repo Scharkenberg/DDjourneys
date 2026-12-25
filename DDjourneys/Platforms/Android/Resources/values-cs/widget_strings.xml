@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_route_label">DDjourneys · Trasa</string>
+    <string name="widget_route_description">Spojení z jednoho místa do druhého</string>
+    <string name="widget_departures_label">DDjourneys · Odjezdy</string>
+    <string name="widget_departures_description">Nejbližší odjezdy ze zastávky</string>
+    <string name="widget_arrivals_label">DDjourneys · Příjezdy</string>
+    <string name="widget_arrivals_description">Nejbližší příjezdy na zastávku</string>
+    <string name="widget_nearby_label">DDjourneys · Zastávky poblíž</string>
+    <string name="widget_nearby_description">Zastávky kolem tebe a jak jsou daleko</string>
+    <string name="widget_nearby_departures_label">DDjourneys · Odjezdy poblíž</string>
+    <string name="widget_nearby_departures_description">Nejbližší odjezdy kolem tebe</string>
+    <string name="widget_config_label">Nastavení widgetu</string>
+</resources>

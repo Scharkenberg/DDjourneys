@@ -6,7 +6,8 @@ using DDjourneys.Localization;
 namespace DDjourneys.Tracking.Tests;
 
 /// <summary>
-/// Every string key is used somewhere: as <c>{localization:Tr Group.Key}</c> in XAML or as <c>.Key</c> in code.
+/// Every string key is used somewhere: as <c>{localization:Tr Group.Key}</c> in XAML or as <c>.Key</c> in a file that
+/// also names the key's group (other members share many key names).
 /// A dead key is translated three more times for nothing; delete it from all four localization files.
 /// The same scan runs in <c>tools/check.py</c>.
 /// </summary>
@@ -23,21 +24,14 @@ public sealed partial class UnusedStringsTests
 				&& !p.Contains($"{Path.DirectorySeparatorChar}Localization{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
 				&& !p.Contains(".Tests", StringComparison.Ordinal)).Select(File.ReadAllText)];
 
-		HashSet<string> members = [with(StringComparer.Ordinal)];
-		foreach (string text in sources)
-		{
-			foreach (Match m in Member().Matches(text))
-			{
-				members.Add(m.Groups[1].Value);
-			}
-		}
+		List<HashSet<string>> files = [.. sources.Select(text => Name().Matches(text).Select(m => m.Value).ToHashSet(StringComparer.Ordinal))];
 
 		List<string> unused = [];
 		foreach (PropertyInfo group in typeof(IUiStrings).GetProperties())
 		{
 			foreach (PropertyInfo key in group.PropertyType.GetProperties().Where(p => p.PropertyType == typeof(string)))
 			{
-				if (!members.Contains(key.Name))
+				if (!files.Any(names => names.Contains(key.Name) && (names.Contains(group.Name) || names.Contains(group.PropertyType.Name))))
 				{
 					unused.Add($"{group.Name}.{key.Name}");
 				}
@@ -50,7 +44,6 @@ public sealed partial class UnusedStringsTests
 	private static string RepoRoot([CallerFilePath] string path = "") =>
 		Path.GetDirectoryName(Path.GetDirectoryName(path))!;
 
-	// ".Key" in code, "Group.Key" in a Tr markup extension, nameof(X.Key).
-	[GeneratedRegex(@"[.(]([A-Z]\w*)\b")]
-	private static partial Regex Member();
+	[GeneratedRegex(@"\b[A-Z]\w*")]
+	private static partial Regex Name();
 }

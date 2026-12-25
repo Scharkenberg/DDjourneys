@@ -70,7 +70,7 @@
 						IsTextPredictionEnabled="False"
 						Placeholder="{localization:Tr Extras.LineFilterPlaceholder}"
 						ReturnType="Search"
-						SemanticProperties.Hint="{localization:Tr Extras.LineFilterLabel}"
+						SemanticProperties.Hint="{localization:Tr Extras.LinesTitle}"
 						Text="{Binding LineFilter}"
 						VerticalOptions="Center" />
 					<controls:IconButton

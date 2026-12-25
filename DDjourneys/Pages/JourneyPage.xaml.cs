@@ -1,5 +1,3 @@
-using CommunityToolkit.Maui.Core;
-using CommunityToolkit.Maui.Extensions;
 using DDjourneys.Support;
 
 namespace DDjourneys.Pages;
@@ -18,7 +16,8 @@ public partial class JourneyPage : PanePage
 		// The notice badge in the card: bring the notices into view.
 		vm.ScrollToNotices = () => _ = PageScroll.ScrollToAsync(NoticesBlock, ScrollToPosition.Start, true);
 
-		vm.ChooseShareFormat = (title, cancel, options) => ShowSharePopupAsync(DialogPage, options);
+		vm.ChooseShareFormat = text => Controls.ChoiceSheet.AskAsync(DialogPage, IconGlyph.Share, text.ShareTitle, null,
+			(IconGlyph.Document, text.ShareAsText), (IconGlyph.Image, text.ShareAsImage), (IconGlyph.Calendar, text.ShareAsCalendar));
 	}
 
 	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
@@ -101,13 +100,5 @@ public partial class JourneyPage : PanePage
 		{
 			_vm.WalkMapCommand.Execute(walk);
 		}
-	}
-
-	private static async Task<string?> ShowSharePopupAsync(ContentPage page, string[] options)
-	{
-		IPopupResult<string?> result = await page.ShowPopupAsync<string?>(
-			new JourneySharePopup(page, options[0], options[1], options[2]), Controls.Sheet.Options(), CancellationToken.None);
-
-		return result.WasDismissedByTappingOutsideOfPopup ? null : result.Result;
 	}
 }

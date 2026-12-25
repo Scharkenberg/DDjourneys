@@ -429,7 +429,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 				&& Show(kept.Detail, departure))
 			{
 				Message = string.Format(System.Globalization.CultureInfo.CurrentCulture,
-					_localization.CurrentStrings.Departures.KeptRun, Format.Time(kept.At));
+					_localization.CurrentStrings.Departures.CachedBoard, Format.Time(kept.At));
 			}
 			else
 			{

@@ -9,8 +9,6 @@
 	<ScrollView>
 		<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceM}">
 
-			<Label StyleClass="Caption" Text="{localization:Tr Expert.Hint}" />
-
 			<Button
 				Command="{Binding CopyCommand}"
 				StyleClass="Tonal"

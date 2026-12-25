@@ -953,7 +953,7 @@
 				Command="{Binding OpenExpertCommand}"
 				Glyph="Code"
 				IsVisible="{Binding ExpertViewEnabled}"
-				SemanticProperties.Description="{localization:Tr Expert.Open}" />
+				SemanticProperties.Description="{localization:Tr Expert.Title}" />
 			<controls:IconButton
 				Command="{Binding ShareCommand}"
 				Glyph="Share"
@@ -1008,7 +1008,7 @@
 				support:Motion.Feedback="True"
 				BackgroundColor="{DynamicResource AccentSoft}"
 				IsVisible="{Binding IsFollowed}"
-				SemanticProperties.Description="{localization:Tr Tracking.FollowedJourneys}"
+				SemanticProperties.Description="{localization:Tr Tracking.Title}"
 				StrokeShape="RoundRectangle 6"
 				StrokeThickness="0">
 				<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource SpaceS}">

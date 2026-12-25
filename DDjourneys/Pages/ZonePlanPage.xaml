@@ -156,7 +156,7 @@
 					Clicked="OpenPdfClicked"
 					Glyph="Document"
 					IsVisible="False"
-					SemanticProperties.Description="{localization:Tr Extras.NetworkMapOpenPdf}"
+					SemanticProperties.Description="{localization:Tr Journey.OpenPdf}"
 					TargetSize="{StaticResource HitIcon}" />
 			</HorizontalStackLayout>
 		</Grid>

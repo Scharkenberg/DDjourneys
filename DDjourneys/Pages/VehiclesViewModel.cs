@@ -881,7 +881,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 		if (status != PermissionStatus.Granted)
 		{
 			ShowMyPosition = false;
-			Status = _localization.CurrentStrings.Extras.ShowMyPositionHint;
+			Status = _localization.CurrentStrings.Plan.LocationPermissionDenied;
 
 			return;
 		}
