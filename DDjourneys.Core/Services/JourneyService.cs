@@ -265,7 +265,8 @@ public sealed class JourneyService
 			}
 
 			if (native is { Outcome: JourneyOutcome.Found }
-				&& LegAlternatives.Pick(journey, legIndex, previous, native.Journeys) is { } moved)
+				&& LegAlternatives.Pick(journey, legIndex, previous, native.Journeys) is { } moved
+				&& KeepsStopovers(query, moved))
 			{
 				return JourneyResult.Success([moved]);
 			}
@@ -279,9 +280,24 @@ public sealed class JourneyService
 				.ComposeAsync((next, token) => SearchAsync(issuer, next, token), query, journey, legIndex, previous, cancellationToken)
 				.ConfigureAwait(false);
 
-		if (composed is not null) return JourneyResult.Success([composed]);
+		if (composed is not null && KeepsStopovers(query, composed)) return JourneyResult.Success([composed]);
 
 		return native is { Outcome: JourneyOutcome.Failed } ? native : JourneyResult.Success([]);
+	}
+
+	/// <summary>An alternative counts only while it still goes through every stopover that was asked for.</summary>
+	private static bool KeepsStopovers(JourneyQuery query, Journey alternative)
+	{
+		foreach (Stopover stop in ViaRouting.Normalize(query).Stopovers)
+		{
+			if (ViaRouting.Passes(alternative, stop.Place)) continue;
+
+			DiagnosticLog.Write($"[Leg alternative] dropped: it no longer goes through {stop.Place.Name}");
+
+			return false;
+		}
+
+		return true;
 	}
 
 	/// <summary>Downloads the printable version of the journey; null when it is not available.</summary>

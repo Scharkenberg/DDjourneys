@@ -4,8 +4,21 @@ using DDjourneys.Core.Models;
 
 namespace DDjourneys.Core.Storage;
 
-/// <summary>The ends of one followed journey: where it started, where it was going, and its stop-over.</summary>
-public sealed record FollowedEndpoint(string PlanId, Location? From, Location? To, Location? Via = null);
+/// <summary>
+/// The ends of one followed journey: where it started and where it was going. A journey joined at its stopovers is
+/// followed as one plan per part, so each plan also keeps what still lies ahead of it: the stopovers not yet
+/// reached, with their stays (<paramref name="Ahead"/>), and the destination of the whole journey
+/// (<paramref name="Goal"/>). <paramref name="Via"/> is the single stop-over of entries written before that.
+/// </summary>
+public sealed record FollowedEndpoint(string PlanId, Location? From, Location? To, Location? Via = null,
+	IReadOnlyList<Stopover>? Ahead = null, Location? Goal = null)
+{
+	/// <summary>The stopovers a new search from this plan must still go through.</summary>
+	public IReadOnlyList<Stopover> Stopovers => Ahead ?? (Via is { } via ? [new Stopover(via)] : []);
+
+	/// <summary>Where the whole journey was going.</summary>
+	public Location? Destination => Goal ?? To;
+}
 
 /// <summary>
 /// The endpoints of followed journeys as a stored list (versioned envelope, one entry per plan id): what a
@@ -48,6 +61,25 @@ public static class FollowedEndpointList
 			node["Via"] = LocationJson.ToNode(via);
 		}
 
+		if (endpoint.Ahead is { Count: > 0 } ahead)
+		{
+			var stops = new JsonArray();
+
+			foreach (Stopover stop in ahead)
+			{
+				JsonNode place = LocationJson.ToNode(stop.Place)!;
+				place["Minutes"] = stop.Minutes;
+				stops.Add(place);
+			}
+
+			node["Ahead"] = stops;
+		}
+
+		if (endpoint.Goal is { } goal)
+		{
+			node["Goal"] = LocationJson.ToNode(goal);
+		}
+
 		return node;
 	}
 
@@ -63,8 +95,23 @@ public static class FollowedEndpointList
 		Location? to = LocationJson.FromElement(Property(element, "To"));
 		Location? via = LocationJson.FromElement(Property(element, "Via"));
 
+		List<Stopover>? ahead = null;
+
+		if (Property(element, "Ahead") is { ValueKind: JsonValueKind.Array } stops)
+		{
+			foreach (JsonElement stop in stops.EnumerateArray())
+			{
+				if (LocationJson.FromElement(stop) is { } place)
+				{
+					(ahead ??= []).Add(new Stopover(place, Math.Max(1, (int)(StoredJson.Number(stop, "Minutes") ?? 1))));
+				}
+			}
+		}
+
 		// An entry without any end says nothing (the writer never writes one; a foreign or older one is skipped).
-		return from is null && to is null && via is null ? null : new FollowedEndpoint(planId, from, to, via);
+		return from is null && to is null && via is null
+			? null
+			: new FollowedEndpoint(planId, from, to, via, ahead, LocationJson.FromElement(Property(element, "Goal")));
 	}
 
 	private static JsonElement Property(JsonElement element, string name) =>

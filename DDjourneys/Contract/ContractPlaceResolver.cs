@@ -10,7 +10,8 @@ namespace DDjourneys.Contract;
 /// <summary>What the planner should show for a request, with places already resolved.</summary>
 /// <param name="When">Provider-zone wall-clock time; null keeps the planner's time.</param>
 public sealed record ResolvedPlan(Location? From, Location? To, DateTime? When, bool IsNow,
-	JourneySearchMode? Mode, bool Search, Location? Via = null, bool AskMissing = false);
+	JourneySearchMode? Mode, bool Search, Location? Via = null, bool AskMissing = false,
+	IReadOnlyList<Stopover>? Stopovers = null);
 
 /// <summary>
 /// Turns the caller's words into places the selected provider understands:

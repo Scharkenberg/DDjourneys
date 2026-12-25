@@ -697,7 +697,7 @@
 					StrokeThickness="4"
 					WidthRequest="18" />
 
-				<!--  Nobody rides during a change: dots until the next vehicle leaves  -->
+				<!--  A change at one stop keeps a solid rail in the next line's colour; dots are for walking legs  -->
 				<controls:Rail
 					Grid.Column="1"
 					Margin="0,25,0,0"

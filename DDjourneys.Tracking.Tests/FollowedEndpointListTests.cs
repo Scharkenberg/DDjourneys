@@ -20,6 +20,30 @@ public sealed class FollowedEndpointListTests
 	private static readonly Location Work = new() { Id = "33000742", Name = "Löbtau", Kind = PlaceKind.Stop };
 
 	[Fact]
+	public void Stopovers_ahead_and_the_goal_survive_a_round_trip()
+	{
+		var endpoints =
+			new List<FollowedEndpoint> { new("part-1", Home, Work, Ahead: [new Stopover(Work, 30), new Stopover(Home)], Goal: Home) };
+
+		FollowedEndpoint read = Assert.Single(FollowedEndpointList.Parse(FollowedEndpointList.Write(endpoints)));
+
+		Assert.Equal(2, read.Stopovers.Count);
+		Assert.Equal("Löbtau", read.Stopovers[0].Place.Name);
+		Assert.Equal(30, read.Stopovers[0].Minutes);
+		Assert.Equal(1, read.Stopovers[1].Minutes);
+		Assert.Equal("Hauptbahnhof", read.Destination!.Name);
+	}
+
+	[Fact]
+	public void An_older_entry_gives_its_single_stopover_and_its_own_end()
+	{
+		var old = new FollowedEndpoint("plan", Home, Work, Home);
+
+		Assert.Equal("Hauptbahnhof", Assert.Single(old.Stopovers).Place.Name);
+		Assert.Equal("Löbtau", old.Destination!.Name);
+	}
+
+	[Fact]
 	public void Endpoints_survive_a_round_trip()
 	{
 		var endpoints =

@@ -159,6 +159,7 @@ public sealed record JourneyShareModel
 					new ShareStep
 					{
 						Kind = ShareStepKind.Stay,
+						Mode = next.Count > 0 && next[0].Kind == ShareStepKind.Ride ? next[0].Mode : TransitMode.Unknown,
 						Time = arrived.Arrival,
 						From = StopLabel.Compose(stay.Stop.Place),
 						Duration = part.Stretch.Departure - arrived.Arrival,
@@ -256,6 +257,7 @@ public sealed record JourneyShareModel
 						new ShareStep
 						{
 							Kind = ShareStepKind.Change,
+							Mode = i + 1 < items.Count && items[i + 1] is RideItem onward ? onward.Leg.Mode : TransitMode.Unknown,
 							From = StopLabel.Compose(change.At),
 							Duration = change.Wait,
 							IsSpare = change.Spare,

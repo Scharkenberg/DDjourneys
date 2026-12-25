@@ -836,7 +836,9 @@ public static class TimelineRowFactory
 				Travel = travel,
 				NodeColor = goes.NodeColor,
 				RailTop = came.RailTop,
-				RailBottom = WalkColor(),
+
+				// Staying at a stop is no walk: the rail is the next vehicle's, solid.
+				RailBottom = goes.RailBottom,
 				Description = $"{came.Name}, {came.Time}\u2013{goes.Time}" + (length is null ? string.Empty : $", {length}")
 			};
 
@@ -954,7 +956,9 @@ public static class TimelineRowFactory
 								To = to,
 								FromPlatform = PlatformText(walk.Leg.DeparturePlatform, walk.Leg.DeparturePlatformKind),
 								ToPlatform = PlatformText(walk.Leg.ArrivalPlatform, walk.Leg.ArrivalPlatformKind),
-								RailBottom = WalkColor(),
+
+								// Dots are for a walk of its own; between two platforms of one stop the rail goes on.
+								RailBottom = insideStop && RideAfter(items, i) is { } boarded ? ModeColors.For(boarded.Mode) : WalkColor(),
 								Description =
 									$"{strings.Walk} {walkTime} " +
 									(insideStop
@@ -1265,8 +1269,8 @@ public static class TimelineRowFactory
 					NodeColor = ModeColors.For(to.Mode),
 					RailTop = ModeColors.For(from.Mode),
 
-					// On foot or waiting: dotted until the next vehicle leaves.
-					RailBottom = WalkColor(),
+					// A change at one stop (other platform, waiting) is no walking leg: solid, in the next vehicle's colour.
+					RailBottom = ModeColors.For(to.Mode),
 					Description =
 						$"{strings.ChangeAt} {StopLabel.Compose(from.To)}, " +
 						Format.Duration(boundary.Wait) +
@@ -1340,7 +1344,7 @@ public static class TimelineRowFactory
 				});
 		}
 
-		AddNotices(rows, boundary.Notes, between ? WalkColor() : next, options);
+		AddNotices(rows, boundary.Notes, next, options);
 	}
 
 	/// <summary>
@@ -1424,6 +1428,10 @@ public static class TimelineRowFactory
 				case RideItem ride:
 					return ModeColors.For(ride.Leg.Mode);
 
+				// A footpath inside one stop is no leg of its own: the rail is that of the vehicle one boards after it.
+				case WalkItem walk when Station.Same(walk.Leg.From, walk.Leg.To) && RideAfter(items, index) is { } boarded:
+					return ModeColors.For(boarded.Mode);
+
 				case WalkItem:
 					return WalkColor();
 
@@ -1435,6 +1443,18 @@ public static class TimelineRowFactory
 		}
 
 		return Colors.Transparent;
+	}
+
+	/// <summary>The ride that follows item <paramref name="index"/> with nothing but boundaries between; null at the journey's end or before another walk.</summary>
+	private static JourneyLeg? RideAfter(IReadOnlyList<TimelineItem> items, int index)
+	{
+		for (index++; index < items.Count; index++)
+		{
+			if (items[index] is RideItem ride) return ride.Leg;
+			if (items[index] is not BoundaryItem) return null;
+		}
+
+		return null;
 	}
 
 	private static string? JoinText(params string?[] values)

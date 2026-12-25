@@ -21,9 +21,9 @@ public static class AppInterfaces
 	public static InterfaceSchema TrackingEndpoints { get; } =
 			new(
 				"tracking-endpoints", InterfaceKind.Internal, "Stored followed-journey endpoints",
-				"r1",
+				"r2",
 				"tracking.endpoints",
-				"StoredJson envelope, one entry per plan: PlanId, From/To/Via as location objects (absent when unknown).");
+				"StoredJson envelope, one entry per plan: PlanId, From/To as location objects (absent when unknown), Ahead (stopovers still to come, each a location with Minutes) and Goal (the whole journey's destination); Via only in r1 entries.");
 
 	/// <summary>The lines watched for disruptions (key <c>watchedlines.list</c>): provider-scoped, the same-line rule applies.</summary>
 	public static InterfaceSchema WatchedLines { get; } =

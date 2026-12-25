@@ -39,13 +39,13 @@ public sealed class PlannerLauncher(DeviceLocator locator, LocationService locat
 	/// start delivers before the shell exists, so the navigation waits like the tracked-journey navigator. Without
 	/// a start the planner asks for it instead of searching.
 	/// </summary>
-	public static async Task RecoverAsync(Location? from, Location to, Location? via)
+	public static async Task RecoverAsync(Location? from, Location to, IReadOnlyList<Stopover> stopovers)
 	{
 		for (int tries = 0; tries < NavigationAttempts; tries++)
 		{
 			try
 			{
-				if (await MainThread.InvokeOnMainThreadAsync(() => TryRecoverAsync(from, to, via)).ConfigureAwait(false))
+				if (await MainThread.InvokeOnMainThreadAsync(() => TryRecoverAsync(from, to, stopovers)).ConfigureAwait(false))
 				{
 					return;
 				}
@@ -59,7 +59,7 @@ public sealed class PlannerLauncher(DeviceLocator locator, LocationService locat
 		}
 	}
 
-	private static async Task<bool> TryRecoverAsync(Location? from, Location to, Location? via)
+	private static async Task<bool> TryRecoverAsync(Location? from, Location to, IReadOnlyList<Stopover> stopovers)
 	{
 		if (Shell.Current is not { CurrentPage: not null } shell) return false;
 
@@ -69,7 +69,7 @@ public sealed class PlannerLauncher(DeviceLocator locator, LocationService locat
 
 		page.ApplyContract(
 			new ResolvedPlan(from, to, When: null, IsNow: true, Mode: JourneySearchMode.Departure,
-				Search: from is not null, Via: via, AskMissing: from is null));
+				Search: from is not null, AskMissing: from is null, Stopovers: stopovers));
 
 		return true;
 	}

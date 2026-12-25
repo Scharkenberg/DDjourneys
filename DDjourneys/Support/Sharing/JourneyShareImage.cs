@@ -395,8 +395,8 @@ public static class JourneyShareImage
 
 			if (canvas is not null)
 			{
-				// The rail goes on through the change (dotted: no vehicle), like a walk.
-				Dots(rail, y, height);
+				// A change at one stop is no walking leg: the rail goes on solid, in the next line's colour.
+				Solid(step, rail, y, height);
 			}
 
 			return y + height + 16;
@@ -409,7 +409,7 @@ public static class JourneyShareImage
 
 			if (canvas is not null)
 			{
-				Dots(rail, y, height);
+				Solid(step, rail, y, height);
 			}
 
 			return y + height + 16;
@@ -444,7 +444,22 @@ public static class JourneyShareImage
 			canvas.DrawCircle(x, y, 5.5f, hole);
 		}
 
-		/// <summary>A dotted stretch of rail (walking, changing: no vehicle).</summary>
+		/// <summary>The rail through a change or a stay at one stop: solid in the colour of the ride that follows; dots when a walk follows.</summary>
+		private void Solid(ShareStep step, float x, float top, float height)
+		{
+			if (!p.Modes.TryGetValue(step.Mode, out SKColor line) || step.Mode == TransitMode.Unknown)
+			{
+				Dots(x, top, height);
+
+				return;
+			}
+
+			using var paint = new SKPaint { Color = line, IsAntialias = true };
+
+			canvas!.DrawRoundRect(new SKRect(x - (RailWidth / 2), top, x + (RailWidth / 2), top + height), RailWidth / 2, RailWidth / 2, paint);
+		}
+
+		/// <summary>A dotted stretch of rail (a walking leg: no vehicle).</summary>
 		private void Dots(float x, float top, float height)
 		{
 			using var dots = new SKPaint { Color = p.Muted.WithAlpha(150), IsAntialias = true };

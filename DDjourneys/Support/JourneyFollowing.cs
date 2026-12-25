@@ -1,4 +1,5 @@
 using DDjourneys.Core.Models;
+using DDjourneys.Core.Services;
 using DDjourneys.Core.Tracking;
 using Location = DDjourneys.Core.Models.Location;
 
@@ -27,6 +28,9 @@ internal static class JourneyFollowing
 
 		Location?[] places = [query?.From, .. journey.Stays.Select(stay => stay.Stop.Place), query?.To];
 
+		// What a new search still has to go through when a plan breaks: every stopover from the end of its own part on.
+		Stopover[] asked = query is null ? [] : [.. ViaRouting.Normalize(query).Stopovers];
+
 		for (int index = 0; index < pieces.Count; index++)
 		{
 			WatchedJourney? plan = index == 0 ? watched : tracker.Find(pieces[index]);
@@ -37,7 +41,8 @@ internal static class JourneyFollowing
 			FollowedRides.Save(plan.PlanId, pieces[index]);
 
 			// A missed connection is recovered from these ends; the notification's search needs them.
-			FollowedEndpoints.Save(plan.PlanId, places[index], places[index + 1], pieces.Count == 1 ? query?.Via : null);
+			FollowedEndpoints.Save(plan.PlanId, places[index], places[index + 1],
+				pieces.Count == 1 ? asked : [.. journey.Stays.Skip(index).Select(stay => stay.Stop)], query?.To);
 		}
 	}
 

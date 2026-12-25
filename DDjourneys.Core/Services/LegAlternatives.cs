@@ -234,9 +234,11 @@ public static class LegAlternatives
 			: pool.OrderBy(leg => PlannedDeparture(leg)).FirstOrDefault();
 	}
 
-	/// <summary>The query for what is planned again: with its stopover only while the part that is kept does not pass it.</summary>
+	/// <summary>The query for what is planned again: with every stopover that the part that is kept does not pass.</summary>
 	private static JourneyQuery Remaining(JourneyQuery query, Journey kept) =>
-		query.Via is { } via && ViaRouting.Passes(kept, via) ? query with { Stopovers = [] } : query;
+		query.Stopovers.Count == 0
+			? query
+			: query with { Stopovers = [.. query.Stopovers.Where(stop => !ViaRouting.Passes(kept, stop.Place))] };
 
 	/// <summary>
 	/// Plans the rest (departing from <paramref name="at"/>) or the beginning (arriving by it) of the journey again and

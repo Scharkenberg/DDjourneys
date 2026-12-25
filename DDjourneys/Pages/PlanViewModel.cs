@@ -723,7 +723,11 @@ public sealed partial class PlanViewModel : DisposableViewModel
 				}
 
 				// A request that names its destination is a journey of its own: stopovers of an earlier one do not belong to it.
-				if (plan.Via is { } via)
+				if (plan.Stopovers is { Count: > 0 } stops)
+				{
+					SetStopovers(stops.Take(Stopover.Most));
+				}
+				else if (plan.Via is { } via)
 				{
 					SetStopovers((List<Stopover>)[new Stopover(via)]);
 				}

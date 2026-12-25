@@ -1,4 +1,5 @@
 using DDjourneys.Core.Diagnostics;
+using DDjourneys.Core.Models;
 using DDjourneys.Core.Storage;
 using Location = DDjourneys.Core.Models.Location;
 
@@ -13,9 +14,13 @@ public static class FollowedEndpoints
 {
 	private const string Key = "tracking.endpoints";
 
-	public static void Save(string planId, Location? from, Location? to, Location? via)
+	/// <summary>
+	/// Keeps the ends of one plan, with the stopovers a new search from it still has to go through and the
+	/// destination of the whole journey (null: the plan's own end).
+	/// </summary>
+	public static void Save(string planId, Location? from, Location? to, IReadOnlyList<Stopover> ahead, Location? goal)
 	{
-		if (from is null && to is null && via is null) return;
+		if (from is null && to is null) return;
 
 		try
 		{
@@ -24,7 +29,7 @@ public static class FollowedEndpoints
 			Preferences.Default.Set(
 				Key,
 				FollowedEndpointList.Write(
-					(List<FollowedEndpoint>)[.. all, new FollowedEndpoint(planId, from, to, via)]));
+					(List<FollowedEndpoint>)[.. all, new FollowedEndpoint(planId, from, to, Ahead: ahead.Count > 0 ? ahead : null, Goal: goal)]));
 		}
 		catch (Exception ex)
 		{

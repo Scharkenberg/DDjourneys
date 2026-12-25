@@ -560,7 +560,9 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 				await ResolveStopAsync(riskStation).ConfigureAwait(false) ?? endpoints?.From
 				?? await (_planner?.NearMeAsync() ?? Task.FromResult<Location?>(null)).ConfigureAwait(false);
 
-			Location? to = endpoints?.To ?? await ResolveStopAsync(destinationName).ConfigureAwait(false);
+			// The destination of the whole journey, not of the part that broke: a journey joined at its stopovers
+			// is followed as one plan per part.
+			Location? to = endpoints?.Destination ?? await ResolveStopAsync(destinationName).ConfigureAwait(false);
 
 			if (to is null || _planner is null)
 			{
@@ -576,15 +578,23 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 				return;
 			}
 
-			await PlannerLauncher.RecoverAsync(from, to, endpoints?.Via).ConfigureAwait(false);
+			// The stopovers that were asked for and still lie ahead go into the new search, with their stays; one
+			// that is the new start or the destination is none.
+			Stopover[] ahead =
+				[.. (endpoints?.Stopovers ?? []).Where(stop => !SamePlace(stop.Place, from) && !SamePlace(stop.Place, to))];
 
-			DiagnosticLog.Write($"[SCHUTZENGEL] Recovery of plan {planId} started at {from?.Name ?? "?"}");
+			await PlannerLauncher.RecoverAsync(from, to, ahead).ConfigureAwait(false);
+
+			DiagnosticLog.Write($"[SCHUTZENGEL] Recovery of plan {planId} started at {from?.Name ?? "?"} for {to.Name}, {ahead.Length} stopover(s) ahead");
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
 			DiagnosticLog.Write($"[SCHUTZENGEL] Recovery search failed: {ex.Message}");
 		}
 	}
+
+	private static bool SamePlace(Location place, Location? other) =>
+		other is not null && LegAlternatives.SameStop(place.ToStation(), other.ToStation());
 
 	/// <summary>A stop by its name, the exact station first, then any station (the tolerant matching of the contract).</summary>
 	private async Task<Location?> ResolveStopAsync(string? name)
