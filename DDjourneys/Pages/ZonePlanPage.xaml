@@ -15,96 +15,11 @@
 			RowSpacing="4">
 			<ScrollView HorizontalOptions="Start" HorizontalScrollBarVisibility="Never" Orientation="Horizontal">
 				<HorizontalStackLayout Padding="0,0,8,0" Spacing="4">
-					<Border
-						x:Name="SegRegion"
-						support:Motion.Feedback="True"
-						StyleClass="ChipButton"
-						support:Themed.Background="AccentSoft"
-						support:Themed.OnBackground="Accent"
-						SemanticProperties.Description="{localization:Tr Extras.ZonePlanRegion}">
-						<Label
-							x:Name="SegRegionLabel"
-							VerticalOptions="Center"
-							FontFamily="{DynamicResource FontSemibold}"
-							Text="{localization:Tr Extras.ZonePlanRegion}"
-							support:Themed.OnText="OnAccent"
-							support:Themed.Text="Accent" />
-						<Border.GestureRecognizers>
-							<TapGestureRecognizer Tapped="RegionTapped" />
-						</Border.GestureRecognizers>
-					</Border>
-					<Border
-						x:Name="SegDresden"
-						support:Motion.Feedback="True"
-						StyleClass="ChipButton"
-						support:Themed.Background="AccentSoft"
-						support:Themed.OnBackground="Accent"
-						SemanticProperties.Description="{localization:Tr Extras.ZonePlanDresden}">
-						<Label
-							x:Name="SegDresdenLabel"
-							VerticalOptions="Center"
-							FontFamily="{DynamicResource FontSemibold}"
-							Text="{localization:Tr Extras.ZonePlanDresden}"
-							support:Themed.OnText="OnAccent"
-							support:Themed.Text="Accent" />
-						<Border.GestureRecognizers>
-							<TapGestureRecognizer Tapped="DresdenTapped" />
-						</Border.GestureRecognizers>
-					</Border>
-					<Border
-						x:Name="SegNight"
-						support:Motion.Feedback="True"
-						StyleClass="ChipButton"
-						support:Themed.Background="AccentSoft"
-						support:Themed.OnBackground="Accent"
-						SemanticProperties.Description="{localization:Tr Extras.NetworkMapPlanNight}">
-						<Label
-							x:Name="SegNightLabel"
-							VerticalOptions="Center"
-							FontFamily="{DynamicResource FontSemibold}"
-							Text="{localization:Tr Extras.NetworkMapPlanNight}"
-							support:Themed.OnText="OnAccent"
-							support:Themed.Text="Accent" />
-						<Border.GestureRecognizers>
-							<TapGestureRecognizer Tapped="NightTapped" />
-						</Border.GestureRecognizers>
-					</Border>
-					<Border
-						x:Name="SegBarrierFree"
-						support:Motion.Feedback="True"
-						StyleClass="ChipButton"
-						support:Themed.Background="AccentSoft"
-						support:Themed.OnBackground="Accent"
-						SemanticProperties.Description="{localization:Tr Extras.NetworkMapPlanBarrierFree}">
-						<Label
-							x:Name="SegBarrierFreeLabel"
-							VerticalOptions="Center"
-							FontFamily="{DynamicResource FontSemibold}"
-							Text="{localization:Tr Extras.NetworkMapPlanBarrierFree}"
-							support:Themed.OnText="OnAccent"
-							support:Themed.Text="Accent" />
-						<Border.GestureRecognizers>
-							<TapGestureRecognizer Tapped="BarrierFreeTapped" />
-						</Border.GestureRecognizers>
-					</Border>
-					<Border
-						x:Name="SegCity"
-						support:Motion.Feedback="True"
-						StyleClass="ChipButton"
-						support:Themed.Background="AccentSoft"
-						support:Themed.OnBackground="Accent"
-						SemanticProperties.Description="{localization:Tr Extras.NetworkMapPlanCityMap}">
-						<Label
-							x:Name="SegCityLabel"
-							VerticalOptions="Center"
-							FontFamily="{DynamicResource FontSemibold}"
-							Text="{localization:Tr Extras.NetworkMapPlanCityMap}"
-							support:Themed.OnText="OnAccent"
-							support:Themed.Text="Accent" />
-						<Border.GestureRecognizers>
-							<TapGestureRecognizer Tapped="CityTapped" />
-						</Border.GestureRecognizers>
-					</Border>
+					<controls:ChipButton x:Name="SegRegion" Clicked="RegionTapped" Text="{localization:Tr Extras.ZonePlanRegion}" />
+					<controls:ChipButton x:Name="SegDresden" Clicked="DresdenTapped" Text="{localization:Tr Extras.ZonePlanDresden}" />
+					<controls:ChipButton x:Name="SegNight" Clicked="NightTapped" Text="{localization:Tr Extras.NetworkMapPlanNight}" />
+					<controls:ChipButton x:Name="SegBarrierFree" Clicked="BarrierFreeTapped" Text="{localization:Tr Extras.NetworkMapPlanBarrierFree}" />
+					<controls:ChipButton x:Name="SegCity" Clicked="CityTapped" Text="{localization:Tr Extras.NetworkMapPlanCityMap}" />
 				</HorizontalStackLayout>
 			</ScrollView>
 

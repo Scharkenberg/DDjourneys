@@ -21,26 +21,12 @@
 				<!--  The time column carries times only: the delay stands behind its time ("14:30 +1") and falls under it
 				      only when the largest text leaves no room (the box reaches into the gap before the rail: "+12" still
 				      stands beside its time); the occupancy dots stand beside the line.  -->
-				<FlexLayout
+				<controls:TimeNote
 					Grid.Column="0"
 					Margin="0,4,-6,8"
-					AlignContent="Start"
-					AlignItems="Center"
-					JustifyContent="SpaceBetween"
-					VerticalOptions="Start"
-					Wrap="Wrap">
-
-					<Label Margin="0,0,2,0" FontFamily="{DynamicResource FontSemibold}" Text="{Binding Time}" />
-
-					<Label
-						support:Themed.IsOn="{Binding IsEarly}"
-						support:Themed.OnText="OnTime"
-						support:Themed.Text="Delay"
-						FontSize="{DynamicResource FontMicro}"
-						IsVisible="{Binding HasDelay}"
-						StyleClass="Delay"
-						Text="{Binding DelayText}" />
-				</FlexLayout>
+					IsGood="{Binding IsEarly}"
+					Note="{Binding DelayText}"
+					Time="{Binding Time}" />
 
 				<!--  The rails stop at the ring and the ring is hollow: nothing is drawn twice under it (a translucent
 				      card colour laid over itself showed as a dark dot, and the rail ran through the middle). Rails and
@@ -107,26 +93,13 @@
 				Loaded="RowLoaded"
 				SemanticProperties.Description="{Binding Description}">
 
-				<FlexLayout
+				<controls:TimeNote
 					Grid.Column="0"
 					Margin="0,4,-6,0"
-					AlignContent="Start"
-					AlignItems="Center"
-					JustifyContent="SpaceBetween"
-					VerticalOptions="Start"
-					Wrap="Wrap">
-
-					<Label Margin="0,0,2,0" StyleClass="Caption" Text="{Binding Time}" />
-
-					<Label
-						support:Themed.IsOn="{Binding IsEarly}"
-						support:Themed.OnText="OnTime"
-						support:Themed.Text="Delay"
-						FontSize="{DynamicResource FontMicro}"
-						IsVisible="{Binding HasDelay}"
-						StyleClass="Delay"
-						Text="{Binding DelayText}" />
-				</FlexLayout>
+					IsGood="{Binding IsEarly}"
+					IsQuiet="True"
+					Note="{Binding DelayText}"
+					Time="{Binding Time}" />
 
 				<BoxView
 					Grid.Column="1"
@@ -186,27 +159,13 @@
 				SemanticProperties.Description="{Binding Description}">
 
 				<!--  After a change: when this ride leaves, on the line of its chip  -->
-				<FlexLayout
+				<controls:TimeNote
 					Grid.Column="0"
 					Margin="0,6,-6,0"
-					AlignContent="Start"
-					AlignItems="Center"
 					IsVisible="{Binding HasBoardTime}"
-					JustifyContent="SpaceBetween"
-					VerticalOptions="Start"
-					Wrap="Wrap">
-
-					<Label Margin="0,0,2,0" FontFamily="{DynamicResource FontSemibold}" Text="{Binding BoardTime}" />
-
-					<Label
-						support:Themed.IsOn="{Binding BoardIsEarly}"
-						support:Themed.OnText="OnTime"
-						support:Themed.Text="Delay"
-						FontSize="{DynamicResource FontMicro}"
-						IsVisible="{Binding HasBoardDelay}"
-						StyleClass="Delay"
-						Text="{Binding BoardDelay}" />
-				</FlexLayout>
+					IsGood="{Binding BoardIsEarly}"
+					Note="{Binding BoardDelay}"
+					Time="{Binding BoardTime}" />
 
 				<BoxView
 					Grid.Column="1"
@@ -251,20 +210,11 @@
 							VerticalOptions="Center" />
 					</Grid>
 
+					<!--  What else there is to know, a line each: the stopovers it goes through, low floor, the days it runs  -->
 					<Label
-						IsVisible="{Binding HasThrough}"
+						IsVisible="{Binding HasFacts}"
 						StyleClass="Caption"
-						Text="{Binding ThroughText}" />
-
-					<Label
-						IsVisible="{Binding HasFeatures}"
-						StyleClass="Caption"
-						Text="{Binding FeaturesText}" />
-
-					<Label
-						IsVisible="{Binding HasOperating}"
-						StyleClass="Caption"
-						Text="{Binding OperatingText}" />
+						Text="{Binding FactsText}" />
 
 					<Label
 						IsVisible="{Binding IsCancelled}"
@@ -290,32 +240,15 @@
 						JustifyContent="End"
 						Wrap="Wrap">
 
-						<HorizontalStackLayout
+						<controls:LinkButton
 							FlexLayout.Grow="1"
-							support:Dense.MinHeight="{StaticResource HitButton}"
-							support:Motion.Feedback="True"
+							Command="{Binding Owner.ToggleStopsCommand}"
+							CommandParameter="{Binding .}"
+							Glyph="ChevronDown"
 							IsVisible="{Binding HasIntermediates}"
 							SemanticProperties.Description="{localization:Tr Journey.ShowOrHideIntermediateStops}"
-							Spacing="6">
-
-							<Label
-								FontFamily="{DynamicResource FontSemibold}"
-								FontSize="{DynamicResource FontCaption}"
-								Text="{Binding StopsText}"
-								TextColor="{DynamicResource Accent}"
-								VerticalOptions="Center" />
-
-							<controls:Icon
-								support:Motion.Turn="{Binding ChevronRotation}"
-								Glyph="ChevronDown"
-								Size="{StaticResource IconRow}"
-								VerticalOptions="Center"
-								Color="{DynamicResource Accent}" />
-
-							<HorizontalStackLayout.GestureRecognizers>
-								<TapGestureRecognizer Tapped="StopsToggled" />
-							</HorizontalStackLayout.GestureRecognizers>
-						</HorizontalStackLayout>
+							Text="{Binding StopsText}"
+							Turn="{Binding ChevronRotation}" />
 
 						<HorizontalStackLayout IsVisible="{Binding HasActions}">
 
@@ -333,56 +266,26 @@
 							<!--  Earlier/later step aside in simple mode (the live pin stays)  -->
 							<HorizontalStackLayout IsVisible="{Binding Off, Source={x:Static support:SimpleMode.Current}, x:DataType=support:SimpleMode}">
 
-								<HorizontalStackLayout
+								<controls:LinkButton
 									Padding="6,0"
-									support:Dense.MinHeight="{StaticResource HitButton}"
-									support:Motion.Feedback="True"
+									Command="{Binding Owner.LegEarlierCommand}"
+									CommandParameter="{Binding .}"
 									IsVisible="{Binding CanSwapRide}"
+									Lead="ChevronLeft"
 									SemanticProperties.Description="{localization:Tr Journey.LegEarlierHint}"
-									Spacing="2"
-									ToolTipProperties.Text="{localization:Tr Journey.LegEarlierHint}">
-									<controls:Icon
-										Glyph="ChevronLeft"
-										Size="{StaticResource IconInline}"
-										VerticalOptions="Center"
-										Color="{DynamicResource Accent}" />
-									<Label
-										FontFamily="{DynamicResource FontSemibold}"
-										FontSize="{DynamicResource FontCaption}"
-										Text="{localization:Tr Results.Previous}"
-										TextColor="{DynamicResource Accent}"
-										VerticalOptions="Center" />
-
-									<HorizontalStackLayout.GestureRecognizers>
-										<TapGestureRecognizer Command="{Binding Owner.LegEarlierCommand}" CommandParameter="{Binding .}" />
-									</HorizontalStackLayout.GestureRecognizers>
-								</HorizontalStackLayout>
+									Text="{localization:Tr Results.Previous}"
+									ToolTipProperties.Text="{localization:Tr Journey.LegEarlierHint}" />
 
 								<!--  Ends with the card's content, under the ride's minutes  -->
-								<HorizontalStackLayout
+								<controls:LinkButton
 									Padding="6,0,0,0"
-									support:Dense.MinHeight="{StaticResource HitButton}"
-									support:Motion.Feedback="True"
+									Command="{Binding Owner.LegLaterCommand}"
+									CommandParameter="{Binding .}"
+									Glyph="ChevronRight"
 									IsVisible="{Binding CanSwapRide}"
 									SemanticProperties.Description="{localization:Tr Journey.LegLaterHint}"
-									Spacing="2"
-									ToolTipProperties.Text="{localization:Tr Journey.LegLaterHint}">
-									<Label
-										FontFamily="{DynamicResource FontSemibold}"
-										FontSize="{DynamicResource FontCaption}"
-										Text="{localization:Tr Results.Next}"
-										TextColor="{DynamicResource Accent}"
-										VerticalOptions="Center" />
-									<controls:Icon
-										Glyph="ChevronRight"
-										Size="{StaticResource IconInline}"
-										VerticalOptions="Center"
-										Color="{DynamicResource Accent}" />
-
-									<HorizontalStackLayout.GestureRecognizers>
-										<TapGestureRecognizer Command="{Binding Owner.LegLaterCommand}" CommandParameter="{Binding .}" />
-									</HorizontalStackLayout.GestureRecognizers>
-								</HorizontalStackLayout>
+									Text="{localization:Tr Results.Next}"
+									ToolTipProperties.Text="{localization:Tr Journey.LegLaterHint}" />
 							</HorizontalStackLayout>
 						</HorizontalStackLayout>
 					</FlexLayout>
@@ -394,28 +297,12 @@
 
 		<!--  A change that cannot be made: the next ride that can be reached  -->
 		<DataTemplate x:Key="NextRideTemplate" x:DataType="support:WalkPathRow">
-			<HorizontalStackLayout
-				support:Dense.MinHeight="{StaticResource HitButton}"
-				support:Motion.Feedback="True"
+			<controls:LinkButton
+				Command="{Binding Owner.NextRideCommand}"
+				CommandParameter="{Binding .}"
+				Glyph="ChevronRight"
 				HorizontalOptions="Start"
-				SemanticProperties.Description="{Binding NextRideText}"
-				Spacing="2">
-				<Label
-					FontFamily="{DynamicResource FontSemibold}"
-					FontSize="{DynamicResource FontCaption}"
-					Text="{Binding NextRideText}"
-					TextColor="{DynamicResource Accent}"
-					VerticalOptions="Center" />
-				<controls:Icon
-					Glyph="ChevronRight"
-					Size="{StaticResource IconInline}"
-					VerticalOptions="Center"
-					Color="{DynamicResource Accent}" />
-
-				<HorizontalStackLayout.GestureRecognizers>
-					<TapGestureRecognizer Command="{Binding Owner.NextRideCommand}" CommandParameter="{Binding .}" />
-				</HorizontalStackLayout.GestureRecognizers>
-			</HorizontalStackLayout>
+				Text="{Binding NextRideText}" />
 		</DataTemplate>
 
 
@@ -426,36 +313,20 @@
 			<!--  Dashed outline with the walking icon, like the walk heading on the followed-journeys page  -->
 			<FlexLayout AlignContent="Start" AlignItems="Center" Wrap="Wrap">
 
-				<HorizontalStackLayout
-					support:Dense.MinHeight="{StaticResource HitButton}"
-					support:Motion.Feedback="True"
+				<controls:LinkButton
+					Command="{Binding Owner.ToggleDirectionsCommand}"
+					CommandParameter="{Binding .}"
+					Glyph="ChevronDown"
 					IsVisible="{Binding HasDirections}"
 					SemanticProperties.Description="{localization:Tr Journey.DirectionsHint}"
-					Spacing="6">
-
-					<Label
-						FontFamily="{DynamicResource FontSemibold}"
-						FontSize="{DynamicResource FontCaption}"
-						Text="{localization:Tr Journey.Directions}"
-						TextColor="{DynamicResource Accent}"
-						VerticalOptions="Center" />
-
-					<controls:Icon
-						support:Motion.Turn="{Binding ChevronRotation}"
-						Glyph="ChevronDown"
-						Size="{StaticResource IconRow}"
-						VerticalOptions="Center"
-						Color="{DynamicResource Accent}" />
-
-					<HorizontalStackLayout.GestureRecognizers>
-						<TapGestureRecognizer Tapped="DirectionsToggled" />
-					</HorizontalStackLayout.GestureRecognizers>
-				</HorizontalStackLayout>
+					Text="{localization:Tr Journey.Directions}"
+					Turn="{Binding ChevronRotation}" />
 
 				<controls:IconButton
 					Margin="4,0"
-					Clicked="WalkMapClicked"
 					Color="{DynamicResource Accent}"
+					Command="{Binding Owner.WalkMapCommand}"
+					CommandParameter="{Binding .}"
 					Glyph="Map"
 					IsVisible="{Binding HasDirections}"
 					SemanticProperties.Description="{localization:Tr Journey.DirectionsMap}"
@@ -540,37 +411,15 @@
 
 					<controls:LazyView IsShown="{Binding HasWalk}" Template="{StaticResource WalkHeadTemplate}" />
 
-					<HorizontalStackLayout IsVisible="{Binding HasCaption}" Spacing="6">
-						<controls:Icon
-							Glyph="Warning"
-							IsVisible="{Binding IsWarned}"
-							Size="{StaticResource IconInline}"
-							VerticalOptions="Center"
-							Color="{DynamicResource Delay}" />
-						<Label
-							support:Themed.IsOn="{Binding IsTight}"
-							support:Themed.OnText="Delay"
-							support:Themed.Text="InkMuted"
-							FontSize="{DynamicResource FontCaption}"
-							Text="{Binding Caption}"
-							VerticalOptions="Center" />
-					</HorizontalStackLayout>
+					<controls:FactLine
+						IsTight="{Binding IsTight}"
+						IsWarned="{Binding IsWarned}"
+						Text="{Binding Caption}" />
 
-					<Grid
-						ColumnDefinitions="Auto,*"
-						ColumnSpacing="6"
-						IsVisible="{Binding HasRisk}">
-						<controls:Icon
-							Glyph="Warning"
-							Size="{StaticResource IconInline}"
-							VerticalOptions="Start"
-							Color="{DynamicResource Delay}" />
-						<Label
-							Grid.Column="1"
-							LineBreakMode="WordWrap"
-							StyleClass="Delay"
-							Text="{Binding RiskText}" />
-					</Grid>
+					<controls:FactLine
+						IsTight="True"
+						IsWarned="True"
+						Text="{Binding RiskText}" />
 
 					<controls:LazyView IsShown="{Binding HasNextRide}" Template="{StaticResource NextRideTemplate}" />
 
@@ -636,45 +485,17 @@
 					RowDefinitions="Auto,*,Auto"
 					RowSpacing="2">
 
-					<FlexLayout
-						AlignContent="Start"
-						AlignItems="Center"
-						JustifyContent="SpaceBetween"
-						VerticalOptions="Start"
-						Wrap="Wrap">
+					<controls:TimeNote
+						IsGood="{Binding ArrivalIsEarly}"
+						Note="{Binding ArrivalDelay}"
+						Time="{Binding ArrivalTime}" />
 
-						<Label Margin="0,0,2,0" FontFamily="{DynamicResource FontSemibold}" Text="{Binding ArrivalTime}" />
-
-						<Label
-							support:Themed.IsOn="{Binding ArrivalIsEarly}"
-							support:Themed.OnText="OnTime"
-							support:Themed.Text="Delay"
-							FontSize="{DynamicResource FontMicro}"
-							IsVisible="{Binding HasArrivalDelay}"
-							StyleClass="Delay"
-							Text="{Binding ArrivalDelay}" />
-					</FlexLayout>
-
-					<FlexLayout
+					<controls:TimeNote
 						Grid.Row="2"
-						AlignContent="Start"
-						AlignItems="Center"
 						IsVisible="{Binding ShowsDeparture}"
-						JustifyContent="SpaceBetween"
-						VerticalOptions="Start"
-						Wrap="Wrap">
-
-						<Label Margin="0,0,2,0" FontFamily="{DynamicResource FontSemibold}" Text="{Binding DepartureTime}" />
-
-						<Label
-							support:Themed.IsOn="{Binding DepartureIsEarly}"
-							support:Themed.OnText="OnTime"
-							support:Themed.Text="Delay"
-							FontSize="{DynamicResource FontMicro}"
-							IsVisible="{Binding HasDepartureDelay}"
-							StyleClass="Delay"
-							Text="{Binding DepartureDelay}" />
-					</FlexLayout>
+						IsGood="{Binding DepartureIsEarly}"
+						Note="{Binding DepartureDelay}"
+						Time="{Binding DepartureTime}" />
 				</Grid>
 
 				<controls:Rail
@@ -724,23 +545,11 @@
 							LineBreakMode="WordWrap"
 							Text="{Binding ConnectionText}" />
 
-						<HorizontalStackLayout FlexLayout.Basis="{Binding WaitBasis}" IsVisible="{Binding HasWait}" Spacing="6">
-							<controls:Icon
-								Glyph="Warning"
-								IsVisible="{Binding IsWarned}"
-								Size="{StaticResource IconInline}"
-								VerticalOptions="Center"
-								Color="{DynamicResource Delay}" />
-							<Label
-								support:Motion.Pulse="True"
-								support:Themed.IsOn="{Binding IsTight}"
-								support:Themed.OnText="Delay"
-								support:Themed.Text="InkMuted"
-								FontFamily="{DynamicResource FontSemibold}"
-								FontSize="{DynamicResource FontCaption}"
-								Text="{Binding WaitText}"
-								VerticalOptions="Center" />
-						</HorizontalStackLayout>
+						<controls:FactLine
+							FlexLayout.Basis="{Binding WaitBasis}"
+							IsTight="{Binding IsTight}"
+							IsWarned="{Binding IsWarned}"
+							Text="{Binding WaitText}" />
 					</FlexLayout>
 
 					<controls:LazyView IsShown="{Binding HasNextRide}" Template="{StaticResource NextRideTemplate}" />
@@ -750,28 +559,13 @@
 
 					<controls:LazyView IsShown="{Binding IsExpanded}" Template="{StaticResource WalkStepsTemplate}" />
 
-					<Grid
-						ColumnDefinitions="Auto,*"
-						ColumnSpacing="6"
-						IsVisible="{Binding HasRisk}">
-						<controls:Icon
-							Glyph="Warning"
-							Size="{StaticResource IconInline}"
-							VerticalOptions="Start"
-							Color="{DynamicResource Delay}" />
-						<Label
-							Grid.Column="1"
-							LineBreakMode="WordWrap"
-							StyleClass="Delay"
-							Text="{Binding RiskText}" />
-					</Grid>
+					<controls:FactLine
+						IsTight="True"
+						IsWarned="True"
+						Text="{Binding RiskText}" />
 
 					<!--  B5: the walk only works for a faster pace than the user's setting  -->
-					<Label
-						IsVisible="{Binding HasPace}"
-						LineBreakMode="WordWrap"
-						StyleClass="Delay"
-						Text="{Binding PaceText}" />
+					<controls:FactLine IsTight="True" Text="{Binding PaceText}" />
 
 					<Label
 						IsVisible="{Binding HasAssurance}"
@@ -886,31 +680,12 @@
 					Text="{Binding FaresZonesText}" />
 
 				<!--  The zones the ticket counts, seen: the fare zone plan with both ends of the journey marked.  -->
-				<HorizontalStackLayout
-					support:Dense.MinHeight="{StaticResource HitButton}"
-					support:Motion.Feedback="True"
+				<controls:LinkButton
+					Command="{Binding ShowZonePlanCommand}"
+					Glyph="ChevronRight"
 					HorizontalOptions="Start"
-					Spacing="6">
-					<controls:Icon
-						Glyph="Map"
-						Size="{StaticResource IconInline}"
-						VerticalOptions="Center"
-						Color="{DynamicResource Accent}" />
-					<Label
-						FontFamily="{DynamicResource FontSemibold}"
-						FontSize="{DynamicResource FontCaption}"
-						Text="{localization:Tr Extras.ZonePlanShow}"
-						TextColor="{DynamicResource Accent}"
-						VerticalOptions="Center" />
-					<controls:Icon
-						Glyph="ChevronRight"
-						Size="{StaticResource IconInline}"
-						VerticalOptions="Center"
-						Color="{DynamicResource Accent}" />
-					<HorizontalStackLayout.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding ShowZonePlanCommand}" />
-					</HorizontalStackLayout.GestureRecognizers>
-				</HorizontalStackLayout>
+					Lead="Map"
+					Text="{localization:Tr Extras.ZonePlanShow}" />
 
 				<Label
 					IsVisible="{Binding HasFaresNotes}"

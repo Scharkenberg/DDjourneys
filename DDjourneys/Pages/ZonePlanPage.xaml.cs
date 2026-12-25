@@ -147,15 +147,15 @@ public sealed partial class ZonePlanPage : FramedPage, IQueryAttributable
 
 	// ---- plan ----
 
-	private void RegionTapped(object? sender, TappedEventArgs e) => Switch(Choice.Region);
+	private void RegionTapped(object? sender, EventArgs e) => Switch(Choice.Region);
 
-	private void DresdenTapped(object? sender, TappedEventArgs e) => Switch(Choice.Dresden);
+	private void DresdenTapped(object? sender, EventArgs e) => Switch(Choice.Dresden);
 
-	private void NightTapped(object? sender, TappedEventArgs e) => Switch(Choice.Night);
+	private void NightTapped(object? sender, EventArgs e) => Switch(Choice.Night);
 
-	private void BarrierFreeTapped(object? sender, TappedEventArgs e) => Switch(Choice.BarrierFree);
+	private void BarrierFreeTapped(object? sender, EventArgs e) => Switch(Choice.BarrierFree);
 
-	private void CityTapped(object? sender, TappedEventArgs e) => Switch(Choice.City);
+	private void CityTapped(object? sender, EventArgs e) => Switch(Choice.City);
 
 	private void RetryClicked(object? sender, EventArgs e) => Load(refresh: false);
 
@@ -181,23 +181,17 @@ public sealed partial class ZonePlanPage : FramedPage, IQueryAttributable
 
 	private void ShowKind()
 	{
-		Mark(SegRegion, SegRegionLabel, _choice == Choice.Region);
-		Mark(SegDresden, SegDresdenLabel, _choice == Choice.Dresden);
-		Mark(SegNight, SegNightLabel, _choice == Choice.Night);
-		Mark(SegBarrierFree, SegBarrierFreeLabel, _choice == Choice.BarrierFree);
-		Mark(SegCity, SegCityLabel, _choice == Choice.City);
+		SegRegion.IsOn = _choice == Choice.Region;
+		SegDresden.IsOn = _choice == Choice.Dresden;
+		SegNight.IsOn = _choice == Choice.Night;
+		SegBarrierFree.IsOn = _choice == Choice.BarrierFree;
+		SegCity.IsOn = _choice == Choice.City;
 
 		SearchButton.IsVisible = HasStops;
 		LocateButton.IsVisible = HasStops;
 		PdfButton.IsVisible = !HasStops;
 		Credit.Text = _choice == Choice.Region ? Strings.ZonePlanCredit : Strings.NetworkMapCredit;
 		MessageText.Text = HasStops ? Strings.ZonePlanFailed : Strings.NetworkMapFailed;
-	}
-
-	private static void Mark(Border chip, Label text, bool on)
-	{
-		Themed.SetIsOn(chip, on);
-		Themed.SetIsOn(text, on);
 	}
 
 	private async void Load(bool refresh)

@@ -1,7 +1,6 @@
 <support:PanePage
 	x:Class="DDjourneys.Pages.PlanPage"
 	xmlns:controls="clr-namespace:DDjourneys.Controls"
-	xmlns:core="clr-namespace:DDjourneys.Core.Models;assembly=DDjourneys.Core"
 	xmlns:local="clr-namespace:DDjourneys.Pages"
 	xmlns:localization="clr-namespace:DDjourneys.Localization"
 	xmlns:support="clr-namespace:DDjourneys.Support"
@@ -224,30 +223,14 @@
 						IsVisible="{Binding ShowAddVia}"
 						Color="{DynamicResource Outline}" />
 
-					<HorizontalStackLayout
+					<controls:LinkButton
 						Grid.Row="5"
 						Grid.ColumnSpan="2"
 						Padding="0,2"
-						support:Dense.MinHeight="{StaticResource HitButton}"
-						support:Motion.Feedback="True"
+						Command="{Binding AddViaCommand}"
 						IsVisible="{Binding ShowAddVia}"
-						SemanticProperties.Description="{localization:Tr Plan.AddVia}"
-						Spacing="{DynamicResource SpaceS}">
-						<controls:Icon
-							Glyph="Plus"
-							Size="{StaticResource IconRow}"
-							VerticalOptions="Center"
-							Color="{DynamicResource Accent}" />
-						<Label
-							FontFamily="{DynamicResource FontSemibold}"
-							FontSize="{DynamicResource FontCaption}"
-							Text="{localization:Tr Plan.AddVia}"
-							TextColor="{DynamicResource Accent}"
-							VerticalOptions="Center" />
-						<HorizontalStackLayout.GestureRecognizers>
-							<TapGestureRecognizer Command="{Binding AddViaCommand}" />
-						</HorizontalStackLayout.GestureRecognizers>
-					</HorizontalStackLayout>
+						Lead="Plus"
+						Text="{localization:Tr Plan.AddVia}" />
 
 					<!--  How journeys with several stopovers are found: no provider plans them in one piece  -->
 					<Label
@@ -343,7 +326,7 @@
 								LineBreakMode="NoWrap"
 								MinimumWidthRequest="0"
 								StyleClass="Tonal"
-								Text="&#x2212;15 m" />
+								Text="&#x2212;15′" />
 
 							<!--  "Now" resets the time: in the middle of the steps, so the row says everything about the moment  -->
 							<Button
@@ -368,7 +351,7 @@
 								LineBreakMode="NoWrap"
 								MinimumWidthRequest="0"
 								StyleClass="Tonal"
-								Text="+15 m" />
+								Text="+15′" />
 
 							<Button
 								Grid.Column="4"
@@ -392,46 +375,20 @@
 				<Button Command="{Binding SearchCommand}" Pressed="SearchPressed" Text="{localization:Tr Plan.SearchJourneys}" />
 
 				<!--  The route preferences belong to the search: one tap from here instead of the settings  -->
-				<Border
+				<controls:ChipButton
 					Grid.Column="1"
-					support:Dense.MinHeight="{StaticResource HitButton}"
-					support:Motion.Feedback="True"
-					BackgroundColor="{DynamicResource AccentSoft}"
+					Command="{Binding OpenRoutingCommand}"
+					Glyph="Tune"
+					IsOn="False"
 					IsVisible="{Binding Off, Source={x:Static support:SimpleMode.Current}, x:DataType=support:SimpleMode}"
-					SemanticProperties.Description="{localization:Tr Routing.Title}"
-					support:Dense.MinWidth="{StaticResource HitButton}"
-					StrokeShape="RoundRectangle 4"
-					StrokeThickness="0">
-					<controls:Icon
-						Glyph="Tune"
-						HorizontalOptions="Center"
-						Size="{StaticResource IconAction}"
-						VerticalOptions="Center"
-						Color="{DynamicResource Accent}" />
-					<Border.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding OpenRoutingCommand}" />
-					</Border.GestureRecognizers>
-				</Border>
+					SemanticProperties.Description="{localization:Tr Routing.Title}" />
 
-				<Border
+				<controls:ChipButton
 					Grid.Column="2"
-					support:Dense.MinHeight="{StaticResource HitButton}"
-					support:Motion.Feedback="True"
-					BackgroundColor="{DynamicResource AccentSoft}"
-					SemanticProperties.Description="{Binding Bookmark.Description}"
-					support:Dense.MinWidth="{StaticResource HitButton}"
-					StrokeShape="RoundRectangle 4"
-					StrokeThickness="0">
-					<controls:Icon
-						Glyph="{Binding Bookmark.Glyph}"
-						HorizontalOptions="Center"
-						Size="{StaticResource IconAction}"
-						VerticalOptions="Center"
-						Color="{DynamicResource Accent}" />
-					<Border.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding Bookmark.ToggleCommand}" />
-					</Border.GestureRecognizers>
-				</Border>
+					Command="{Binding Bookmark.ToggleCommand}"
+					Glyph="{Binding Bookmark.Glyph}"
+					IsOn="False"
+					SemanticProperties.Description="{Binding Bookmark.Description}" />
 			</Grid>
 
 			<!--  B4: the watched-lines banner, dismissible for this session. Below the search, never above the fields: it arrives late,
@@ -470,29 +427,12 @@
 			<ScrollView HorizontalScrollBarVisibility="Never" Orientation="Horizontal">
 				<HorizontalStackLayout Spacing="0">
 
-					<Border
+					<controls:ChipButton
 						Margin="0,0,6,0"
-						support:Dense.MinHeight="{StaticResource HitButton}"
-						support:Motion.Feedback="True"
+						Command="{Binding HomeCommand}"
+						Glyph="Home"
 						SemanticProperties.Description="{localization:Tr Extras.HomeTitle}"
-						StyleClass="ChipButton">
-						<HorizontalStackLayout Spacing="6" VerticalOptions="Center">
-							<controls:Icon
-								Glyph="Home"
-								Size="{StaticResource IconInline}"
-								VerticalOptions="Center"
-								Color="{DynamicResource Accent}" />
-							<Label
-								FontFamily="{DynamicResource FontSemibold}"
-								FontSize="{DynamicResource FontCaption}"
-								LineBreakMode="NoWrap"
-								Text="{Binding HomeName}"
-								VerticalOptions="Center" />
-						</HorizontalStackLayout>
-						<Border.GestureRecognizers>
-							<TapGestureRecognizer Command="{Binding HomeCommand}" />
-						</Border.GestureRecognizers>
-					</Border>
+						Text="{Binding HomeName}" />
 
 					<controls:IconButton
 						Margin="0,0,6,0"
@@ -505,36 +445,14 @@
 					<HorizontalStackLayout BindableLayout.ItemsSource="{Binding PlaceChips}" Spacing="0">
 						<BindableLayout.ItemTemplate>
 							<DataTemplate x:DataType="local:PlaceChip">
-								<Border
+								<controls:ChipButton
 									Margin="0,0,6,0"
-									support:Dense.MinHeight="{StaticResource HitButton}"
-									support:Motion.Feedback="True"
+									Command="{Binding UseCommand}"
+									CommandParameter="{Binding Place}"
+									Detail="{Binding City}"
+									Glyph="{Binding Glyph}"
 									SemanticProperties.Description="{Binding Description}"
-									StyleClass="ChipButton">
-									<HorizontalStackLayout Spacing="6" VerticalOptions="Center">
-										<controls:Icon
-											Glyph="{Binding Glyph}"
-											Size="{StaticResource IconInline}"
-											VerticalOptions="Center"
-											Color="{DynamicResource InkMuted}" />
-										<Label
-											FontFamily="{DynamicResource FontSemibold}"
-											FontSize="{DynamicResource FontCaption}"
-											LineBreakMode="NoWrap"
-											Text="{Binding Name}"
-											VerticalOptions="Center" />
-										<Label
-											FontSize="{DynamicResource FontCaption}"
-											IsVisible="{Binding HasCity}"
-											LineBreakMode="NoWrap"
-											StyleClass="Faint"
-											Text="{Binding City}"
-											VerticalOptions="Center" />
-									</HorizontalStackLayout>
-									<Border.GestureRecognizers>
-										<TapGestureRecognizer Tapped="PlaceTapped" />
-									</Border.GestureRecognizers>
-								</Border>
+									Text="{Binding Name}" />
 							</DataTemplate>
 						</BindableLayout.ItemTemplate>
 					</HorizontalStackLayout>
@@ -608,14 +526,11 @@
 						Padding="8,2"
 						ColumnDefinitions="*,Auto"
 						IsVisible="{Binding HasRecentRoutes}">
-						<Button
-							Padding="14,0"
-							support:Dense.MinHeight="{StaticResource HitButton}"
+						<controls:LinkButton
+							Padding="4,0"
 							Command="{Binding ToggleRoutesCommand}"
-							FontSize="{DynamicResource FontCaption}"
 							HorizontalOptions="Start"
 							IsVisible="{Binding CanExpandRoutes}"
-							StyleClass="Tonal"
 							Text="{Binding RoutesToggleText}" />
 						<controls:IconButton
 							Grid.Column="1"

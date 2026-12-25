@@ -1,6 +1,7 @@
 using DDjourneys.Core.Diagnostics;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Windows.Input;
 using DDjourneys.Contract;
 using DDjourneys.Controls;
 using DDjourneys.Core.Models;
@@ -21,7 +22,8 @@ public sealed record PlaceChip(Location Place, bool IsFavourite)
 
 	public string City => StopLabel.PlaceFor(Place.Name, Place.Place) ?? string.Empty;
 
-	public bool HasCity => City.Length > 0;
+	/// <summary>Takes the place over; called with <see cref="Place"/>.</summary>
+	public ICommand? UseCommand { get; init; }
 
 	public IconGlyph Glyph => IsFavourite ? IconGlyph.StarFilled : IconGlyph.History;
 
@@ -216,6 +218,8 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		UseLocationToCommand =
 			new AsyncCommand(() => SafeAsync(() => UseLocationAsync(false)), () => !IsLocating);
 
+		UsePlaceCommand = new Command<Location>(UsePlace);
+
 		SetHomeCommand = new AsyncCommand(() => SafeAsync(SetHomeAsync), () => !IsLocating);
 
 		HomeCommand =
@@ -328,6 +332,9 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	public AsyncCommand UseLocationToCommand { get; }
 
 	public AsyncCommand SetHomeCommand { get; }
+
+	/// <summary>A place of the chip strip fills the next free field.</summary>
+	public Command<Location> UsePlaceCommand { get; }
 
 	/// <summary>The home row: goes home when home is set, otherwise sets it to the stop nearest to the passenger.</summary>
 	public AsyncCommand HomeCommand { get; }
@@ -691,7 +698,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			});
 	}
 
-	public void UsePlace(Location place)
+	private void UsePlace(Location place)
 	{
 		if (From is null)
 		{
@@ -989,9 +996,9 @@ public sealed partial class PlanViewModel : DisposableViewModel
 					PlaceChips,
 					(List<PlaceChip>)
 					[
-						.. favourites.Select(place => new PlaceChip(place, true)),
+						.. favourites.Select(place => new PlaceChip(place, true) { UseCommand = UsePlaceCommand }),
 						.. _store.Recents.Where(recent => !favourites.Any(favourite => SamePlace(favourite, recent)))
-							.Select(place => new PlaceChip(place, false))
+							.Select(place => new PlaceChip(place, false) { UseCommand = UsePlaceCommand })
 					],
 					static (chip, next) => chip.IsFavourite == next.IsFavourite && ReferenceEquals(chip.Place, next.Place));
 

@@ -191,14 +191,8 @@ public sealed partial class JourneyCardModel : ObservableObject
 	public string? DepartureDelay { get; }
 	public string? ArrivalDelay { get; }
 
-	public bool HasDepartureDelay => DepartureDelay is not null;
-
-	public bool HasArrivalDelay => ArrivalDelay is not null;
-
 	/// <summary>What stands behind the departure time: the first ride's delay, "(+0)" when it is on time (as in the timeline), nothing without live data.</summary>
 	public string? DepartureMark { get; }
-
-	public bool HasDepartureMark => DepartureMark is not null;
 
 	/// <summary>On time or early: the mark wears the on-time colour.</summary>
 	public bool DepartureIsGood { get; }

@@ -52,66 +52,17 @@
 						<VerticalStackLayout Spacing="6">
 							<Label StyleClass="Caption" Text="{localization:Tr Widgets.SetupKind}" />
 
-							<Border
-								Padding="3"
-								BackgroundColor="{DynamicResource Raised}"
-								StrokeThickness="0"
-								StrokeShape="RoundRectangle 6">
-								<Grid ColumnDefinitions="*,*" ColumnSpacing="3">
-									<Border
-										x:Name="SegDepartures"
-										support:Motion.Feedback="True"
-										Padding="0,9"
-										support:Themed.Background="AccentSoft"
-										support:Themed.OnBackground="Accent"
-										StrokeThickness="0"
-										StrokeShape="RoundRectangle 4">
-										<Border.GestureRecognizers>
-											<TapGestureRecognizer Tapped="OnKindDepartures" />
-										</Border.GestureRecognizers>
-										<HorizontalStackLayout HorizontalOptions="Center" Spacing="{DynamicResource SpaceS}">
-											<controls:Icon
-												x:Name="SegDeparturesIcon"
-												Glyph="Clock"
-												Size="{StaticResource IconRow}"
-												VerticalOptions="Center" />
-											<Label
-												x:Name="SegDeparturesLabel"
-												support:Themed.OnText="OnAccent"
-												support:Themed.Text="Accent"
-												FontFamily="{DynamicResource FontSemibold}"
-												VerticalOptions="Center" />
-										</HorizontalStackLayout>
-									</Border>
-
-									<Border
-										x:Name="SegRoute"
-										support:Motion.Feedback="True"
-										Grid.Column="1"
-										Padding="0,9"
-										support:Themed.Background="AccentSoft"
-										support:Themed.OnBackground="Accent"
-										StrokeThickness="0"
-										StrokeShape="RoundRectangle 4">
-										<Border.GestureRecognizers>
-											<TapGestureRecognizer Tapped="OnKindRoute" />
-										</Border.GestureRecognizers>
-										<HorizontalStackLayout HorizontalOptions="Center" Spacing="{DynamicResource SpaceS}">
-											<controls:Icon
-												x:Name="SegRouteIcon"
-												Glyph="Route"
-												Size="{StaticResource IconRow}"
-												VerticalOptions="Center" />
-											<Label
-												x:Name="SegRouteLabel"
-												support:Themed.OnText="OnAccent"
-												support:Themed.Text="Accent"
-												FontFamily="{DynamicResource FontSemibold}"
-												VerticalOptions="Center" />
-										</HorizontalStackLayout>
-									</Border>
-								</Grid>
-							</Border>
+							<Grid ColumnDefinitions="*,*" ColumnSpacing="{DynamicResource SpaceS}">
+								<controls:ChipButton
+									x:Name="SegDepartures"
+									Clicked="OnKindDepartures"
+									Glyph="Clock" />
+								<controls:ChipButton
+									x:Name="SegRoute"
+									Grid.Column="1"
+									Clicked="OnKindRoute"
+									Glyph="Route" />
+							</Grid>
 						</VerticalStackLayout>
 
 						<!--  The places the widget needs; the one that is being chosen wears the accent outline  -->
@@ -328,33 +279,12 @@
 			<!--  The board's own error says nothing: what Windows has on record for this app, to copy  -->
 			<Border Padding="0" StyleClass="Card">
 				<VerticalStackLayout>
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						support:Dense.Padding="12,8"
-						support:Motion.Feedback="True"
-						ColumnDefinitions="Auto,*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-						<controls:Icon
-							Glyph="Info"
-							Size="{StaticResource IconRow}"
-							VerticalOptions="Center"
-							Color="{DynamicResource InkMuted}" />
-						<Label
-							Grid.Column="1"
-							FontFamily="{DynamicResource FontSemibold}"
-							Text="{localization:Tr Widgets.DiagTitle}"
-							VerticalOptions="Center" />
-						<controls:Icon
-							x:Name="DiagChevron"
-							Grid.Column="2"
-							Glyph="ChevronDown"
-							Size="{StaticResource IconRow}"
-							VerticalOptions="Center"
-							Color="{DynamicResource InkMuted}" />
-						<Grid.GestureRecognizers>
-							<TapGestureRecognizer Tapped="OnDiagToggle" />
-						</Grid.GestureRecognizers>
-					</Grid>
+					<controls:SectionRow
+						x:Name="DiagRow"
+						Glyph="Info"
+						IsExpandable="True"
+						Tapped="OnDiagToggle"
+						Title="{localization:Tr Widgets.DiagTitle}" />
 
 					<VerticalStackLayout
 						x:Name="DiagBody"

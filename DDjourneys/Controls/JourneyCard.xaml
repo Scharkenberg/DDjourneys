@@ -18,12 +18,9 @@
 							FontSize="{DynamicResource FontHeadline}"
 							LineBreakMode="NoWrap"
 							Text="{Binding DepartureTime}" />
-						<Label
-							support:Themed.IsOn="{Binding DepartureIsGood}"
-							support:Themed.OnText="OnTime"
-							support:Themed.Text="Delay"
-							IsVisible="{Binding HasDepartureDelay}"
-							StyleClass="Delay"
+						<controls:DelayNote
+							FontSize="{DynamicResource FontCaption}"
+							IsGood="{Binding DepartureIsGood}"
 							Text="{Binding DepartureDelay}" />
 					</VerticalStackLayout>
 					<VerticalStackLayout
@@ -39,13 +36,10 @@
 								FontFamily="{DynamicResource FontSemibold}"
 								FontSize="{DynamicResource FontSubtitle}"
 								Text="{Binding ArriveText}" />
-							<Label
+							<controls:DelayNote
 								Margin="4,0,0,0"
-								support:Themed.IsOn="{Binding ArrivalIsEarly}"
-								support:Themed.OnText="OnTime"
-								support:Themed.Text="Delay"
-								IsVisible="{Binding HasArrivalDelay}"
-								StyleClass="Delay"
+								FontSize="{DynamicResource FontCaption}"
+								IsGood="{Binding ArrivalIsEarly}"
 								Text="{Binding ArrivalDelay}" />
 						</FlexLayout>
 						<Label
@@ -88,12 +82,9 @@
 					      when large text leaves no room, so cards with and without live times are equally tall.  -->
 					<FlexLayout AlignContent="Start" AlignItems="Center" Wrap="Wrap">
 						<Label Margin="0,0,4,0" StyleClass="Time" Text="{Binding DepartureTime}" />
-						<Label
-							support:Themed.IsOn="{Binding DepartureIsGood}"
-							support:Themed.OnText="OnTime"
-							support:Themed.Text="Delay"
-							IsVisible="{Binding HasDepartureMark}"
-							StyleClass="Delay"
+						<controls:DelayNote
+							FontSize="{DynamicResource FontCaption}"
+							IsGood="{Binding DepartureIsGood}"
 							Text="{Binding DepartureMark}" />
 					</FlexLayout>
 					<controls:StopNameView
@@ -139,13 +130,10 @@
 						JustifyContent="End"
 						Wrap="Wrap">
 						<Label StyleClass="Time" Text="{Binding ArrivalTime}" />
-						<Label
+						<controls:DelayNote
 							Margin="4,0,0,0"
-							support:Themed.IsOn="{Binding ArrivalIsEarly}"
-							support:Themed.OnText="OnTime"
-							support:Themed.Text="Delay"
-							IsVisible="{Binding HasArrivalDelay}"
-							StyleClass="Delay"
+							FontSize="{DynamicResource FontCaption}"
+							IsGood="{Binding ArrivalIsEarly}"
 							Text="{Binding ArrivalDelay}" />
 					</FlexLayout>
 					<controls:StopNameView

@@ -15,6 +15,132 @@
 			SemanticProperties.Description="{localization:Tr Tracking.DeleteAll}" />
 	</support:PanePage.HeaderActions>
 
+	<!--  The course of a journey, drawn like the timeline of the journey page: times, rail, stops in the same columns  -->
+	<support:PanePage.Resources>
+		<DataTemplate x:Key="CourseHeadingTemplate" x:DataType="local:CourseHeading">
+			<Grid
+				ColumnDefinitions="66,18,*"
+				ColumnSpacing="{DynamicResource SpaceM}"
+				Opacity="{Binding Fade}"
+				SemanticProperties.Description="{Binding Description}">
+
+				<ContentView
+					Grid.Column="1"
+					support:Themed.Background="Outline"
+					support:Themed.IsOn="{Binding IsReached}"
+					support:Themed.OnBackground="Accent"
+					HorizontalOptions="Center"
+					WidthRequest="4" />
+
+				<Grid
+					Grid.Column="2"
+					Margin="0,8,0,4"
+					ColumnDefinitions="Auto,*"
+					ColumnSpacing="{DynamicResource SpaceS}">
+					<controls:LineChip
+						IsWalk="{Binding IsWalk}"
+						Look="{Binding Look}"
+						MaximumWidthRequest="204"
+						MinimumWidthRequest="{StaticResource ChipLineMin}"
+						Text="{Binding Text}"
+						VerticalOptions="Center" />
+					<Label
+						Grid.Column="1"
+						FontFamily="{DynamicResource FontSemibold}"
+						LineBreakMode="TailTruncation"
+						Text="{Binding Towards}"
+						VerticalOptions="Center" />
+				</Grid>
+			</Grid>
+		</DataTemplate>
+
+		<DataTemplate x:Key="CourseStopTemplate" x:DataType="local:CourseStopRow">
+			<Grid
+				support:Dense.MinHeight="{StaticResource HitButton}"
+				ColumnDefinitions="66,18,*"
+				ColumnSpacing="{DynamicResource SpaceM}"
+				Opacity="{Binding Fade}">
+
+				<controls:TimeNote
+					Margin="0,0,-6,0"
+					IsGood="{Binding IsGood}"
+					IsQuiet="{Binding IsQuiet}"
+					Note="{Binding Note}"
+					Time="{Binding Time}"
+					VerticalOptions="Center" />
+
+				<ContentView
+					Grid.Column="1"
+					support:Themed.Background="Outline"
+					support:Themed.IsOn="{Binding IsReached}"
+					support:Themed.OnBackground="Accent"
+					HorizontalOptions="Center"
+					WidthRequest="4" />
+
+				<Border
+					Grid.Column="1"
+					support:Themed.IsOn="{Binding IsAccent}"
+					support:Themed.OnStroke="AccentBrush"
+					support:Themed.Stroke="OutlineBrush"
+					BackgroundColor="{DynamicResource Bg}"
+					HeightRequest="{Binding Mark}"
+					HorizontalOptions="Center"
+					StrokeShape="RoundRectangle 9"
+					StrokeThickness="4"
+					VerticalOptions="Center"
+					WidthRequest="{Binding Mark}" />
+
+				<Grid
+					Grid.Column="2"
+					ColumnDefinitions="*,Auto"
+					ColumnSpacing="{DynamicResource SpaceS}"
+					VerticalOptions="Center">
+					<VerticalStackLayout VerticalOptions="Center">
+						<Label
+							support:Themed.Font="FontRegular"
+							support:Themed.IsOn="{Binding IsMarked}"
+							support:Themed.OnFont="FontSemibold"
+							LineBreakMode="TailTruncation"
+							Text="{Binding Name}" />
+						<Label
+							IsVisible="{Binding HasPlatform}"
+							StyleClass="Caption"
+							Text="{Binding Platform}" />
+					</VerticalStackLayout>
+
+					<Label
+						Grid.Column="1"
+						StyleClass="Caption"
+						Text="{Binding Eta}"
+						VerticalOptions="Center" />
+				</Grid>
+			</Grid>
+		</DataTemplate>
+
+		<DataTemplate x:Key="CourseHintTemplate" x:DataType="local:CourseHint">
+			<Grid ColumnDefinitions="66,18,*" ColumnSpacing="{DynamicResource SpaceM}">
+				<ContentView
+					Grid.Column="1"
+					BackgroundColor="{DynamicResource Accent}"
+					HorizontalOptions="Center"
+					WidthRequest="4" />
+				<Label
+					Grid.Column="2"
+					Margin="0,4,0,8"
+					FontFamily="{DynamicResource FontSemibold}"
+					FontSize="{DynamicResource FontCaption}"
+					LineBreakMode="WordWrap"
+					Text="{Binding Text}" />
+			</Grid>
+		</DataTemplate>
+
+		<local:CourseTemplateSelector
+			x:Key="CourseSelector"
+			Heading="{StaticResource CourseHeadingTemplate}"
+			Hint="{StaticResource CourseHintTemplate}"
+			Stop="{StaticResource CourseStopTemplate}" />
+	</support:PanePage.Resources>
+
 	<RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsRefreshing}">
 		<ScrollView x:Name="Scroller">
 			<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceM}">
@@ -196,18 +322,11 @@
 															StrokeShape="RoundRectangle 100"
 															StrokeThickness="0"
 															VerticalOptions="Center">
-															<HorizontalStackLayout Spacing="5">
-																<Ellipse
-																	Fill="{DynamicResource OnAccentBrush}"
-																	HeightRequest="6"
-																	VerticalOptions="Center"
-																	WidthRequest="6" />
-																<Label
-																	FontFamily="{DynamicResource FontSemibold}"
-																	FontSize="{DynamicResource FontCaption}"
-																	Text="{localization:Tr Tracking.LiveBadge}"
-																	TextColor="{DynamicResource OnAccent}" />
-															</HorizontalStackLayout>
+															<Label
+																FontFamily="{DynamicResource FontSemibold}"
+																FontSize="{DynamicResource FontCaption}"
+																Text="{localization:Tr Tracking.LiveBadge}"
+																TextColor="{DynamicResource OnAccent}" />
 														</Border>
 													</Grid>
 
@@ -299,216 +418,23 @@
 													</SwipeView>
 
 													<!--  Extended view: every stop, moving with the clock  -->
-													<Label support:Motion.Feedback="True"
-														FontFamily="{DynamicResource FontSemibold}"
-														FontSize="{DynamicResource FontCaption}"
+													<controls:LinkButton
+														Command="{Binding Owner.ToggleCourseCommand}"
+														CommandParameter="{Binding .}"
+														Glyph="ChevronDown"
+														HorizontalOptions="Start"
 														Text="{Binding CourseToggleText}"
-														TextColor="{DynamicResource Accent}">
-														<Label.GestureRecognizers>
-															<TapGestureRecognizer Command="{Binding Owner.ToggleCourseCommand}" CommandParameter="{Binding .}" />
-														</Label.GestureRecognizers>
-													</Label>
+														Turn="{Binding CourseTurn}" />
 
 													<Label
 														IsVisible="{Binding HasCourseHint}"
 														StyleClass="Caption"
 														Text="{localization:Tr Tracking.CourseNotYet}" />
 
-													<VerticalStackLayout BindableLayout.ItemsSource="{Binding Course}" IsVisible="{Binding HasCourse}">
-														<BindableLayout.ItemTemplate>
-															<DataTemplate x:DataType="local:CourseRow">
-																<Grid
-																	ColumnDefinitions="52,22,*"
-																	support:Dense.MinHeight="{StaticResource HitButton}"
-																	Opacity="{Binding Fade}">
-
-																	<!--  Rail: accent where the journey has been, outline where it still goes  -->
-																	<BoxView
-																		Grid.Column="1"
-																		CornerRadius="1.5"
-																		HorizontalOptions="Center"
-																		IsVisible="{Binding IsRailDone}"
-																		VerticalOptions="Fill"
-																		WidthRequest="3"
-																		Color="{DynamicResource Accent}" />
-																	<BoxView
-																		Grid.Column="1"
-																		CornerRadius="1.5"
-																		HorizontalOptions="Center"
-																		IsVisible="{Binding IsRailAhead}"
-																		VerticalOptions="Fill"
-																		WidthRequest="3"
-																		Color="{DynamicResource Outline}" />
-
-																	<!--  Ride heading: the line chip of the journey card (outlined in the accent while under way) and the direction pill of the journey page  -->
-																	<HorizontalStackLayout
-																		Grid.Column="2"
-																		Margin="0,8,0,4"
-																		IsVisible="{Binding IsRideHeader}"
-																		SemanticProperties.Description="{Binding Description}"
-																		Spacing="{DynamicResource SpaceS}">
-																		<controls:LineChip
-																			Look="{Binding Look}"
-																			MaximumWidthRequest="204"
-																			Text="{Binding Text}"
-																			VerticalOptions="Center" />
-																		<Border
-																			IsVisible="{Binding IsOtherTowards}"
-																			StyleClass="Chip"
-																			VerticalOptions="Center">
-																			<Label
-																				FontFamily="{DynamicResource FontSemibold}"
-																				FontSize="{DynamicResource FontCaption}"
-																				LineBreakMode="TailTruncation"
-																				Text="{Binding Towards}"
-																				VerticalOptions="Center" />
-																		</Border>
-																		<Border
-																			BackgroundColor="{DynamicResource Accent}"
-																			IsVisible="{Binding IsCurrentTowards}"
-																			StyleClass="Chip"
-																			VerticalOptions="Center">
-																			<Label
-																				FontFamily="{DynamicResource FontSemibold}"
-																				FontSize="{DynamicResource FontCaption}"
-																				LineBreakMode="TailTruncation"
-																				Text="{Binding Towards}"
-																				TextColor="{DynamicResource OnAccent}"
-																				VerticalOptions="Center" />
-																		</Border>
-																	</HorizontalStackLayout>
-
-																	<!--  B5: the plan transfers here, but this run also reaches the destination  -->
-										<Border
-											Grid.Column="2"
-											Margin="0,4,0,8"
-											Padding="10,3"
-											BackgroundColor="{DynamicResource AccentSoft}"
-											HorizontalOptions="Start"
-											IsVisible="{Binding IsHint}"
-											StrokeShape="RoundRectangle 100"
-											StrokeThickness="0">
-											<Label
-												FontFamily="{DynamicResource FontSemibold}"
-												FontSize="{DynamicResource FontCaption}"
-												LineBreakMode="WordWrap"
-												Text="{Binding Text}"
-												TextColor="{DynamicResource Accent}" />
-										</Border>
-
-										<!--  Walk heading: the walk chip of the journey card - icon and minutes, the rest for screen readers  -->
-																	<controls:LineChip
-																		Grid.Column="2"
-																		Margin="0,8,0,4"
-																		HorizontalOptions="Start"
-																		IsVisible="{Binding IsWalkHeader}"
-																		SemanticProperties.Description="{Binding Description}"
-																		IsWalk="True"
-																		Look="{x:Static support:ModeChips.Walk}"
-																		Text="{Binding Text}" />
-
-																	<!--  Times  -->
-																	<VerticalStackLayout
-																		IsVisible="{Binding IsStop}"
-																		Spacing="0"
-																		VerticalOptions="Center">
-																		<Label
-																			FontSize="{DynamicResource FontCaption}"
-																			HorizontalTextAlignment="End"
-																			Text="{Binding Time}" />
-																		<Label
-																			FontSize="{DynamicResource FontCaption}"
-																			HorizontalTextAlignment="End"
-																			IsVisible="{Binding IsLate}"
-																			StyleClass="Delay"
-																			Text="{Binding LiveTime}" />
-																		<Label
-																			FontSize="{DynamicResource FontCaption}"
-																			HorizontalTextAlignment="End"
-																			IsVisible="{Binding IsOnTimeLive}"
-																			StyleClass="OnTime"
-																			Text="{Binding LiveTime}" />
-																	</VerticalStackLayout>
-
-																	<!--  Dots: halo + solid where the vehicle is, ring for the next stop, filled behind, hollow ahead  -->
-																	<Ellipse
-																		Grid.Column="1"
-																		Fill="{DynamicResource AccentSoftBrush}"
-																		HeightRequest="22"
-																		HorizontalOptions="Center"
-																		IsVisible="{Binding IsCurrentStop}"
-																		VerticalOptions="Center"
-																		WidthRequest="22" />
-																	<Ellipse
-																		Grid.Column="1"
-																		Fill="{DynamicResource AccentBrush}"
-																		HeightRequest="12"
-																		HorizontalOptions="Center"
-																		IsVisible="{Binding IsCurrentStop}"
-																		VerticalOptions="Center"
-																		WidthRequest="12" />
-																	<Ellipse
-																		Grid.Column="1"
-																		Fill="{DynamicResource SurfaceBrush}"
-																		HeightRequest="14"
-																		HorizontalOptions="Center"
-																		IsVisible="{Binding IsNextStop}"
-																		Stroke="{DynamicResource AccentBrush}"
-																		StrokeThickness="3"
-																		VerticalOptions="Center"
-																		WidthRequest="14" />
-																	<Ellipse
-																		Grid.Column="1"
-																		Fill="{DynamicResource AccentBrush}"
-																		HeightRequest="8"
-																		HorizontalOptions="Center"
-																		IsVisible="{Binding IsPassedStop}"
-																		VerticalOptions="Center"
-																		WidthRequest="8" />
-																	<Ellipse
-																		Grid.Column="1"
-																		Fill="{DynamicResource SurfaceBrush}"
-																		HeightRequest="8"
-																		HorizontalOptions="Center"
-																		IsVisible="{Binding IsUpcomingStop}"
-																		Stroke="{DynamicResource OutlineBrush}"
-																		StrokeThickness="2"
-																		VerticalOptions="Center"
-																		WidthRequest="8" />
-
-																	<!--  Stop name, platform/track, countdown  -->
-																	<Grid
-																		Grid.Column="2"
-																		ColumnDefinitions="*,Auto"
-																		ColumnSpacing="{DynamicResource SpaceS}"
-																		IsVisible="{Binding IsStop}"
-																		VerticalOptions="Center">
-																		<VerticalStackLayout Spacing="0" VerticalOptions="Center">
-																			<Label
-																				support:Themed.Font="FontRegular"
-																				support:Themed.IsOn="{Binding IsEmphasized}"
-																				support:Themed.OnFont="FontSemibold"
-																				LineBreakMode="TailTruncation"
-																				Text="{Binding Text}" />
-																			<Label
-																				IsVisible="{Binding HasDetail}"
-																				StyleClass="Faint"
-																				Text="{Binding Detail}" />
-																		</VerticalStackLayout>
-
-																		<Label
-																			Grid.Column="1"
-																			FontFamily="{DynamicResource FontSemibold}"
-																			FontSize="{DynamicResource FontCaption}"
-																			IsVisible="{Binding HasEta}"
-																			Text="{Binding Eta}"
-																			TextColor="{DynamicResource Accent}"
-																			VerticalOptions="Center" />
-																	</Grid>
-																</Grid>
-															</DataTemplate>
-														</BindableLayout.ItemTemplate>
-													</VerticalStackLayout>
+													<VerticalStackLayout
+														BindableLayout.ItemTemplateSelector="{StaticResource CourseSelector}"
+														BindableLayout.ItemsSource="{Binding Course}"
+														IsVisible="{Binding HasCourse}" />
 
 													<!--  The unfolded part is built the first time the card opens (LazyView)  -->
 													<controls:LazyView IsShown="{Binding IsExpanded}">

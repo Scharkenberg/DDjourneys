@@ -77,28 +77,4 @@ public partial class JourneyPage : PanePage
 			}
 		}
 	}
-
-	private void StopsToggled(object? sender, TappedEventArgs e)
-	{
-		if (sender is BindableObject { BindingContext: LegRow leg })
-		{
-			_vm.ToggleStopsCommand.Execute(leg);
-		}
-	}
-
-	private void DirectionsToggled(object? sender, TappedEventArgs e)
-	{
-		if (sender is BindableObject { BindingContext: WalkPathRow { HasDirections: true } walk })
-		{
-			_vm.ToggleDirectionsCommand.Execute(walk);
-		}
-	}
-
-	private void WalkMapClicked(object? sender, EventArgs e)
-	{
-		if (sender is BindableObject { BindingContext: WalkPathRow walk })
-		{
-			_vm.WalkMapCommand.Execute(walk);
-		}
-	}
 }

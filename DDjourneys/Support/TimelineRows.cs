@@ -178,8 +178,6 @@ public sealed partial class StopRow : TimelineRow
 	/// <summary>The vehicle is ahead of the timetable: the difference is good news, not a delay.</summary>
 	public bool IsEarly { get; init; }
 
-	public bool HasDelay => DelayText is not null;
-
 	public bool HasPlatform => PlatformText is not null;
 
 	public bool HasOccupancy => Occupancy != OccupancyLevel.Unknown;
@@ -208,8 +206,6 @@ public sealed partial class IntermediateRow : TimelineRow
 
 	public OccupancyLevel Occupancy { get; set; } = OccupancyLevel.Unknown;
 
-	public bool HasDelay => DelayText is not null;
-
 	public bool HasOccupancy => Occupancy != OccupancyLevel.Unknown;
 }
 
@@ -237,7 +233,10 @@ public sealed partial class LegRow : TimelineRow
 	/// <summary>"Runs Mon–Fri" (or the provider's wording); null when the service runs every day or the provider does not say.</summary>
 	public string? OperatingText { get; init; }
 
-	public bool HasOperating => OperatingText is not null;
+	/// <summary>The facts under the line, a line each: stopovers it goes through, features, operating days.</summary>
+	public string FactsText => string.Join('\n', new[] { ThroughText, FeaturesText, OperatingText }.Where(fact => fact is not null));
+
+	public bool HasFacts => ThroughText is not null || FeaturesText is not null || OperatingText is not null;
 
 	/// <summary>Occupancy of the vehicle on this ride.</summary>
 	public OccupancyLevel Occupancy { get; init; } = OccupancyLevel.Unknown;
@@ -255,8 +254,6 @@ public sealed partial class LegRow : TimelineRow
 	public bool BoardIsEarly { get; set; }
 
 	public bool HasBoardTime => BoardTime is not null;
-
-	public bool HasBoardDelay => BoardDelay is not null;
 
 	/// <summary>The dots beside the line: the vehicle's own level, else the level where one boards.</summary>
 	public OccupancyLevel Dots { get; set; } = OccupancyLevel.Unknown;
@@ -319,8 +316,6 @@ public sealed partial class LegRow : TimelineRow
 
 	public string LineNumber => LineText.Trim();
 
-	public bool HasFeatures => FeaturesText is not null;
-
 	public bool HasOccupancy => Occupancy != OccupancyLevel.Unknown;
 
 	public bool HasIntermediates => Intermediates.Count > 0;
@@ -349,8 +344,6 @@ public sealed partial class LegRow : TimelineRow
 			? string.Format(System.Globalization.CultureInfo.CurrentCulture, LocalizationService.Current.CurrentStrings.Plan.Via, through)
 			: null;
 
-	public bool HasThrough => ThroughText is not null;
-
 	/// <summary>Filled triangle: pointing down when collapsed, up when expanded.</summary>
 	public double ChevronRotation => IsExpanded ? 180 : 0;
 }
@@ -363,8 +356,6 @@ public sealed partial class WalkRow : WalkPathRow
 
 	/// <summary>"within the stop Pl. 3 → Pl. 1", or the time left after a walk between two rides.</summary>
 	public string? Caption { get; init; }
-
-	public bool HasCaption => Caption is not null;
 
 	public bool IsWarned => IsTight && !HasRisk;
 
@@ -486,7 +477,7 @@ public sealed partial class InterchangeRow : WalkPathRow
 
 	public string? ConnectionText { get; init; }
 
-	public string? WaitText { get; set => SetProperty(ref field, value, [nameof(HasWait), nameof(IsTight), nameof(IsWarned)]); }
+	public string? WaitText { get; set => SetProperty(ref field, value, [nameof(IsTight), nameof(IsWarned)]); }
 
 	/// <summary>
 	/// At a larger text size the wait has a line of its own: "5 min wait" may not fit beside the platforms where
@@ -511,8 +502,6 @@ public sealed partial class InterchangeRow : WalkPathRow
 
 	public bool HasConnection => ConnectionText is not null;
 
-	public bool HasWait => WaitText is not null;
-
 	/// <summary>The warning icon stands once: at the risk line when there is one, else at the tight time.</summary>
 	public bool IsWarned => IsTight && !HasRisk;
 
@@ -520,8 +509,6 @@ public sealed partial class InterchangeRow : WalkPathRow
 
 	/// <summary>B5: "tight at your pace" - the walk of this change only just works for a faster pace than the user's setting.</summary>
 	public string? PaceText { get; init; }
-
-	public bool HasPace => PaceText is not null;
 
 	/// <summary>Why this change cannot be made; null when it can.</summary>
 	public string? BlockText { get; init; }
@@ -533,10 +520,6 @@ public sealed partial class InterchangeRow : WalkPathRow
 	public bool ArrivalIsEarly { get; init; }
 
 	public bool DepartureIsEarly { get; init; }
-
-	public bool HasArrivalDelay => ArrivalDelay is not null;
-
-	public bool HasDepartureDelay => DepartureDelay is not null;
 
 	protected override void OnMeasured(TimeSpan? duration, string length, JourneyStrings strings)
 	{

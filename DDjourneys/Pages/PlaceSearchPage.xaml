@@ -126,7 +126,7 @@
 											support:Dense.Padding="12,8"
 											support:Dense.MinHeight="{StaticResource HitRow}"
 											support:Motion.Feedback="True"
-											ColumnDefinitions="56,*,Auto"
+											ColumnDefinitions="68,*,Auto"
 											ColumnSpacing="{DynamicResource SpaceM}">
 												<controls:LineChip
 													HorizontalOptions="Start"
@@ -165,7 +165,7 @@
 				</Border>
 
 				<VerticalStackLayout IsVisible="{Binding ShowRecents}" Spacing="{DynamicResource SpaceS}">
-					<Label StyleClass="Title" Text="{localization:Tr Plan.Recent}" />
+					<Label StyleClass="Section" Text="{localization:Tr Plan.Recent}" />
 					<Border Padding="0" StyleClass="Card">
 						<VerticalStackLayout Margin="0,0,0,-1" BindableLayout.ItemTemplate="{StaticResource PlaceRow}" BindableLayout.ItemsSource="{Binding Recents}" />
 					</Border>

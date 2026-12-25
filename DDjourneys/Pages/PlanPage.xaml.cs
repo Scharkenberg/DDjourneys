@@ -238,14 +238,6 @@ public partial class PlanPage : PanePage, IQueryAttributable
 		catch (Exception ex) { DiagnosticLog.Write($"Swap animation skipped: {ex.Message}"); }
 	}
 
-	private void PlaceTapped(object? sender, TappedEventArgs e)
-	{
-		if (sender is BindableObject { BindingContext: PlaceChip { Place: var place } })
-		{
-			_vm.UsePlace(place);
-		}
-	}
-
 	private void SearchPressed(object? sender, EventArgs e) => Perf.Tap("Search");
 
 	/// <summary>The name of a stopover scrolls sideways like the others: its tap is forwarded on Android.</summary>

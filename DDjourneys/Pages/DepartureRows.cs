@@ -78,8 +78,6 @@ public sealed record DepartureRow(Departure Departure) : System.ComponentModel.I
 
 	public string? DelayText => Departure.IsCancelled ? null : Format.Delay(Departure.Delay, onTime: true);
 
-	public bool HasDelay => DelayText is not null;
-
 	/// <summary>Early or on time: the note wears the good colour.</summary>
 	public bool IsEarly => Format.IsOnTime(Departure.Delay);
 

@@ -212,7 +212,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	/// <summary>The lines of the stop as filter chips above the board (see <see cref="ShowLineFilter"/>).</summary>
 	public ObservableCollection<LineFilterChip> LineChips { get; } = [];
 
-	public ObservableCollection<Location> QuickPicks { get; } = [];
+	public ObservableCollection<PlaceChip> QuickPicks { get; } = [];
 
 	public Location? Stop
 	{
@@ -833,30 +833,17 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	public void RefreshQuickPicks()
 	{
 		HashSet<string> seen = [with(StringComparer.OrdinalIgnoreCase)];
-		List<Location> picks = [];
-
-		foreach (Location place in _store.Favourites.Concat(_store.Recents))
-		{
-			if (place.IsStation && place.StopKey is { } key && seen.Add(key))
-			{
-				picks.Add(place);
-			}
-
-			if (picks.Count >= 8) break;
-		}
+		List<PlaceChip> picks =
+			[
+				.. _store.Favourites.Select(place => (Place: place, IsFavourite: true))
+					.Concat(_store.Recents.Select(place => (Place: place, IsFavourite: false)))
+					.Where(pick => pick.Place is { IsStation: true, StopKey: { } key } && seen.Add(key))
+					.Take(8)
+					.Select(pick => new PlaceChip(pick.Place, pick.IsFavourite) { UseCommand = SelectStopCommand })
+			];
 
 		// Called on every appearance: the same picks keep their chips.
-		if (picks.Select(place => place.StopKey).SequenceEqual(QuickPicks.Select(place => place.StopKey)))
-		{
-			return;
-		}
-
-		QuickPicks.Clear();
-
-		foreach (Location place in picks)
-		{
-			QuickPicks.Add(place);
-		}
+		CollectionSync.Merge(QuickPicks, picks, static (chip, next) => chip.Place.StopKey == next.Place.StopKey && chip.IsFavourite == next.IsFavourite);
 
 		Notify(nameof(HasQuickPicks), nameof(ShowQuickPicks));
 	}

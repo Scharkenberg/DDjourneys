@@ -13,7 +13,11 @@ public sealed partial class ChipButton : Border
 	public static readonly BindableProperty TextProperty = BindableProperty.Create(nameof(Text), typeof(string),
 		typeof(ChipButton), string.Empty, propertyChanged: (chip, _, value) => ((ChipButton)chip).Say((string?)value));
 
-	/// <summary>An accent icon in front of the text (set once, from XAML).</summary>
+	/// <summary>A quieter second word behind the text (the city of a place); set before the chip is on screen.</summary>
+	public static readonly BindableProperty DetailProperty = BindableProperty.Create(nameof(Detail), typeof(string),
+		typeof(ChipButton), null, propertyChanged: (chip, _, value) => ((ChipButton)chip).Add((string?)value));
+
+	/// <summary>An accent icon in front of the text; the first one is set before the chip is on screen.</summary>
 	public static readonly BindableProperty GlyphProperty = BindableProperty.Create(nameof(Glyph), typeof(IconGlyph),
 		typeof(ChipButton), IconGlyph.None, propertyChanged: (chip, _, value) => ((ChipButton)chip).Lead((IconGlyph)value));
 
@@ -28,6 +32,7 @@ public sealed partial class ChipButton : Border
 		typeof(ChipButton), null, propertyChanged: (chip, _, value) => ((ChipButton)chip).Toggle((bool?)value));
 
 	private Icon? _icon;
+	private Label? _detail;
 
 	private readonly Label _label = new() { LineBreakMode = LineBreakMode.NoWrap, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
 
@@ -35,6 +40,7 @@ public sealed partial class ChipButton : Border
 	{
 		StyleClass = ["ChipButton"];
 		_label.SetDynamicResource(Label.FontFamilyProperty, "FontSemibold");
+		_label.SetDynamicResource(Label.FontSizeProperty, "FontCaption");
 		Content = _label;
 		Motion.SetFeedback(this, true);
 #if ANDROID
@@ -43,11 +49,20 @@ public sealed partial class ChipButton : Border
 #endif
 
 		TapGestureRecognizer tap = new();
-		tap.Tapped += (_, _) => { if (Command?.CanExecute(CommandParameter) == true) Command.Execute(CommandParameter); };
+		tap.Tapped += (_, _) =>
+		{
+			Clicked?.Invoke(this, EventArgs.Empty);
+			if (Command?.CanExecute(CommandParameter) == true) Command.Execute(CommandParameter);
+		};
 		GestureRecognizers.Add(tap);
 	}
 
+	/// <summary>Raised on every tap, for pages that handle it in the code-behind.</summary>
+	public event EventHandler? Clicked;
+
 	public string Text { get => (string)GetValue(TextProperty); set => SetValue(TextProperty, value); }
+
+	public string? Detail { get => (string?)GetValue(DetailProperty); set => SetValue(DetailProperty, value); }
 
 	public IconGlyph Glyph { get => (IconGlyph)GetValue(GlyphProperty); set => SetValue(GlyphProperty, value); }
 
@@ -77,18 +92,45 @@ public sealed partial class ChipButton : Border
 		_icon?.SetDynamicResource(Icon.ColorProperty, value ? "OnAccent" : "Accent");
 	}
 
-	// Built before the handler exists (XAML sets it first): no view with native views changes parent.
 	private void Lead(IconGlyph glyph)
 	{
-		if (glyph == IconGlyph.None || Content != _label) return;
+		if (_icon is not null)
+		{
+			_icon.Glyph = glyph;
+			return;
+		}
 
-		_label.IsVisible = Text.Length > 0;
+		if (glyph == IconGlyph.None) return;
 
 		_icon = new() { Glyph = glyph, Size = 16, VerticalOptions = LayoutOptions.Center };
 		_icon.SetDynamicResource(Icon.ColorProperty, IsOn == true ? "OnAccent" : "Accent");
+		_label.IsVisible = Text.Length > 0;
+		Row().Insert(0, _icon);
+	}
+
+	private void Add(string? detail)
+	{
+		if (_detail is null)
+		{
+			if (string.IsNullOrEmpty(detail)) return;
+
+			_detail = new() { LineBreakMode = LineBreakMode.NoWrap, StyleClass = ["Faint"], VerticalOptions = LayoutOptions.Center };
+			Row().Add(_detail);
+		}
+
+		_detail.Text = detail;
+		_detail.IsVisible = !string.IsNullOrEmpty(detail);
+	}
+
+	// Built before the handler exists (XAML sets icon and detail first): no view with native views changes parent.
+	private HorizontalStackLayout Row()
+	{
+		if (Content is HorizontalStackLayout row) return row;
 
 		// The label leaves the border first: taken out afterwards it lost its new parent, and with it every later theme and text size.
 		Content = null;
-		Content = new HorizontalStackLayout { Spacing = 6, Children = { _icon, _label } };
+		row = new() { Spacing = 6, HorizontalOptions = LayoutOptions.Center, Children = { _label } };
+		Content = row;
+		return row;
 	}
 }

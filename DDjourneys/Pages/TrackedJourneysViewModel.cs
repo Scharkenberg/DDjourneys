@@ -22,61 +22,6 @@ public sealed class LiveOption
 	public required ICommand SelectCommand { get; init; }
 }
 
-/// <summary>One line of the extended course view: a segment heading or a stop.</summary>
-public sealed class CourseRow
-{
-	public required bool IsHeader { get; init; }
-	public required string Text { get; init; }
-	public string Time { get; init; } = string.Empty;
-	public string LiveTime { get; init; } = string.Empty;
-	public bool IsLate { get; init; }
-	public bool IsPassed { get; init; }
-	public bool IsCurrent { get; init; }
-	public bool IsNext { get; init; }
-	public bool IsWalk { get; init; }
-
-	/// <summary>B5: the "stay in the vehicle" hint below the stops of the ride under way.</summary>
-	public bool IsHint { get; init; }
-
-	/// <summary>A ride heading's line chip: the mode's look, outlined in the accent while the ride is under way.</summary>
-	public ChipLook? Look { get; init; }
-
-	/// <summary>A ride heading's direction, "→ Gompitz"; empty when the service names none.</summary>
-	public string Towards { get; init; } = string.Empty;
-
-	/// <summary>What a screen reader says for a heading (the walk chip shows only its minutes).</summary>
-	public string Description { get; init; } = string.Empty;
-
-	public bool HasText => Text.Length > 0;
-	public bool HasTowards => Towards.Length > 0;
-	public bool IsCurrentTowards => HasTowards && IsCurrent;
-	public bool IsOtherTowards => HasTowards && !IsCurrent;
-
-	/// <summary>Platform or track of a boarding/alighting stop; empty elsewhere.</summary>
-	public string Detail { get; init; } = string.Empty;
-
-	/// <summary>Countdown to the next stop ("in 3 min"); empty for every other row.</summary>
-	public string Eta { get; init; } = string.Empty;
-
-	public bool IsStop => !IsHeader;
-	public bool HasDetail => Detail.Length > 0;
-	public bool IsEmphasized => IsStop && (IsNext || IsCurrent);
-	public bool HasEta => Eta.Length > 0;
-	public bool IsRideHeader => IsHeader && !IsWalk;
-	public bool IsWalkHeader => IsHeader && IsWalk;
-	public bool IsCurrentStop => IsStop && IsCurrent;
-	public bool IsNextStop => IsStop && IsNext;
-	public bool IsPassedStop => IsStop && IsPassed && !IsCurrent && !IsNext;
-	public bool IsUpcomingStop => IsStop && !IsPassed && !IsCurrent && !IsNext;
-
-	/// <summary>The rail is drawn in the accent colour where the journey has already been.</summary>
-	public bool IsRailDone => IsPassed || IsCurrent;
-	public bool IsRailAhead => !IsRailDone;
-	public bool HasLiveTime => LiveTime.Length > 0;
-	public bool IsOnTimeLive => HasLiveTime && !IsLate;
-	public double Fade => IsPassed ? 0.55 : 1.0;
-}
-
 /// <summary>One line of the message history of a followed journey: time and text.</summary>
 public sealed record HistoryRow(string Time, string Text, bool IsProblem);
 
@@ -157,6 +102,9 @@ public sealed class TrackedRow
 	public required bool IsFocused { get; init; }
 	public required bool IsCourseVisible { get; init; }
 	public required string CourseToggleText { get; init; }
+
+	public double CourseTurn => IsCourseVisible ? 180 : 0;
+
 	public required IReadOnlyList<CourseRow> Course { get; init; }
 
 	public bool HasLines => LineParts.Count > 0;
@@ -183,7 +131,7 @@ public sealed class TrackedRow
 			NextText, NoticeText, IsExpanded, CanPause, PauseText, StartAlertOn, LeadText, ChangeAlertOn,
 			ProblemAlertOn, AccessibilityText, IsLive, IsFocused, IsCourseVisible, CourseToggleText,
 			string.Join('\u001e', LineParts.Select(part => $"{part.Text}|{part.IsMark}|{part.IsCurrent}|{part.Look?.Fill.ToArgbHex()}")),
-			string.Join('\u001e', Course.Select(row => $"{row.IsHeader}|{row.Text}|{row.Time}|{row.LiveTime}|{row.IsLate}|{row.IsPassed}|{row.IsCurrent}|{row.IsNext}|{row.IsWalk}|{row.IsHint}|{row.Detail}|{row.Eta}|{row.Towards}|{row.Description}|{row.Look?.Fill.ToArgbHex()}")),
+			string.Join('\u001e', Course),
 			string.Join('\u001e', History.Select(entry => $"{entry.Time}|{entry.Text}|{entry.IsProblem}")),
 			string.Join('\u001e', RepeatDays.Select(day => $"{day.Text}|{day.IsOn}")));
 
@@ -1016,16 +964,8 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 				// A change within the same stop and platform needs no walk row.
 				if (segment.IsInPlaceChange) continue;
 
-				rows.Add(
-					new CourseRow
-					{
-						IsHeader = true,
-						IsWalk = true,
-						IsPassed = segment.IsPassed,
-						IsCurrent = segment.IsCurrent,
-						Text = WalkMinutes(segment, strings),
-						Description = WalkText(segment, strings)
-					});
+				rows.Add(new CourseHeading(segment.IsPassed, segment.IsPassed || segment.IsCurrent, true, WalkMinutes(segment, strings), string.Empty,
+					ModeChips.Walk, WalkText(segment, strings)));
 
 				continue;
 			}
@@ -1034,41 +974,18 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			TransitMode mode = modeOf(line);
 			string towards = segment.Direction is { Length: > 0 } direction ? $"\u2192 {direction}" : string.Empty;
 
-			rows.Add(
-				new CourseRow
-				{
-					IsHeader = true,
-					IsPassed = segment.IsPassed,
-					IsCurrent = segment.IsCurrent,
-					Text = line,
-					Towards = towards,
-					Look = segment.IsCurrent ? ModeChips.Marked(mode) : ModeChips.For(mode),
-					Description = towards.Length > 0 ? $"{line} {towards}" : line
-				});
+			rows.Add(new CourseHeading(segment.IsPassed, segment.IsPassed || segment.IsCurrent, false, line, towards,
+				segment.IsCurrent ? ModeChips.Marked(mode) : ModeChips.For(mode), towards.Length > 0 ? $"{line} {towards}" : line));
 
 			for (int i = 0; i < segment.Stops.Count; i++)
 			{
 				TrackedStop stop = segment.Stops[i];
-				TimeSpan delay = stop.Delay ?? TimeSpan.Zero;
 				bool boardsOrAlights = i == 0 || i == segment.Stops.Count - 1;
 
-				rows.Add(
-					new CourseRow
-					{
-						IsHeader = false,
-						Text = stop.Name,
-						Time = Format.TimeOrDash(stop.Scheduled ?? stop.Realtime),
-						LiveTime =
-							stop.Realtime is { } realtime && stop.Scheduled is not null
-								? Format.TimeOrDash(realtime)
-								: string.Empty,
-						IsLate = delay >= TimeSpan.FromMinutes(1),
-						IsPassed = stop.State == TrackedStopState.Passed,
-						IsCurrent = stop.State == TrackedStopState.Current,
-						IsNext = stop.State == TrackedStopState.Next,
-						Detail = boardsOrAlights ? PlatformText(stop, strings) : string.Empty,
-						Eta = stop.State == TrackedStopState.Next ? EtaText(stop, trip.At, strings) : string.Empty
-					});
+				rows.Add(new CourseStopRow(stop.State == TrackedStopState.Passed, stop.State == TrackedStopState.Current,
+					stop.State == TrackedStopState.Next, Format.TimeOrDash(stop.Effective), Format.Delay(stop.Delay), Format.IsOnTime(stop.Delay),
+					stop.Name, boardsOrAlights ? PlatformText(stop, strings) : string.Empty,
+					stop.State == TrackedStopState.Next ? EtaText(stop, trip.At, strings) : string.Empty));
 			}
 
 			// B5: below the stops of the ride under way, the plan's transfer may be unnecessary - the run itself
@@ -1089,18 +1006,9 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 					destinationName: journey.Destination)
 					is { } hint)
 			{
-				rows.Add(
-					new CourseRow
-					{
-						IsHeader = false,
-						IsHint = true,
-						Text =
-							hint.At is { } reaches
-								? string.Format(CultureInfo.CurrentCulture, strings.StayInVehicleAt,
-									journey.Destination, Format.Time(reaches))
-								: string.Format(CultureInfo.CurrentCulture, strings.StayInVehicle,
-									journey.Destination)
-					});
+				rows.Add(new CourseHint(hint.At is { } reaches
+					? string.Format(CultureInfo.CurrentCulture, strings.StayInVehicleAt, journey.Destination, Format.Time(reaches))
+					: string.Format(CultureInfo.CurrentCulture, strings.StayInVehicle, journey.Destination)));
 			}
 		}
 

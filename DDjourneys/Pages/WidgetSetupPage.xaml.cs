@@ -302,11 +302,11 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 
 	private void ApplyKind(bool first = false)
 	{
-		SegDeparturesLabel.Text = Strings.NameDepartures;
-		SegRouteLabel.Text = Strings.NameRoute;
+		SegDepartures.Text = Strings.NameDepartures;
+		SegRoute.Text = Strings.NameRoute;
 
-		SetSegment(SegDepartures, SegDeparturesLabel, SegDeparturesIcon, _kind is WidgetKind.Departures);
-		SetSegment(SegRoute, SegRouteLabel, SegRouteIcon, _kind is WidgetKind.Route);
+		SegDepartures.IsOn = _kind is WidgetKind.Departures;
+		SegRoute.IsOn = _kind is WidgetKind.Route;
 
 		StopField.IsVisible = _kind is WidgetKind.Departures;
 		FromField.IsVisible = _kind is WidgetKind.Route;
@@ -325,14 +325,6 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 		{
 			Changed();
 		}
-	}
-
-	private static void SetSegment(Border segment, Label label, Icon icon, bool on)
-	{
-		Themed.SetIsOn(segment, on);
-		Themed.SetIsOn(label, on);
-
-		icon.SetDynamicResource(Icon.ColorProperty, on ? "OnAccent" : "Accent");
 	}
 
 	/// <summary>Each field says what it holds (or that it holds nothing yet); the one being filled wears the accent outline.</summary>
@@ -662,7 +654,7 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 	private void OnDiagToggle(object? sender, EventArgs e)
 	{
 		DiagBody.IsVisible = !DiagBody.IsVisible;
-		DiagChevron.Glyph = DiagBody.IsVisible ? IconGlyph.ChevronUp : IconGlyph.ChevronDown;
+		DiagRow.IsExpanded = DiagBody.IsVisible;
 	}
 
 	private async void OnDiagnostics(object? sender, EventArgs e)

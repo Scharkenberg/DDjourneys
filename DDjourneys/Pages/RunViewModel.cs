@@ -26,8 +26,6 @@ public sealed record RunRow(RunStop Stop, bool IsPassed = false, bool IsCurrent 
 
 	public string? DelayText => Stop.IsCancelled ? null : Format.Delay(Stop.Delay);
 
-	public bool HasDelay => DelayText is not null;
-
 	public bool IsEarly => Format.IsOnTime(Stop.Delay);
 
 	public double TimesWidth => HasNotes ? Format.TimeWidth : 0;

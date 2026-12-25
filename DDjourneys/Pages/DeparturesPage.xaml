@@ -1,7 +1,6 @@
 <support:PanePage
 	x:Class="DDjourneys.Pages.DeparturesPage"
 	xmlns:controls="clr-namespace:DDjourneys.Controls"
-	xmlns:core="clr-namespace:DDjourneys.Core.Models;assembly=DDjourneys.Core"
 	xmlns:local="clr-namespace:DDjourneys.Pages"
 	xmlns:localization="clr-namespace:DDjourneys.Localization"
 	xmlns:support="clr-namespace:DDjourneys.Support"
@@ -239,15 +238,9 @@
 														FontFamily="{DynamicResource FontSemibold}"
 														Text="{Binding TimeText}"
 														TextDecorations="{Binding TextDecorations}" />
-													<Label
-														support:Themed.IsOn="{Binding IsEarly}"
-														support:Themed.OnText="OnTime"
-														support:Themed.Text="Delay"
-														FontSize="{DynamicResource FontMicro}"
-														IsVisible="{Binding HasDelay}"
-														StyleClass="Delay"
-														Text="{Binding DelayText}"
-														VerticalOptions="Center" />
+													<controls:DelayNote
+														IsGood="{Binding IsEarly}"
+														Text="{Binding DelayText}" />
 												</HorizontalStackLayout>
 												<Label
 													IsVisible="{Binding HasIn}"
@@ -278,7 +271,7 @@
 
 				<!--  Nearby stops  -->
 				<VerticalStackLayout IsVisible="{Binding HasNearby}" Spacing="{DynamicResource SpaceS}">
-					<Label StyleClass="Title" Text="{localization:Tr Departures.Nearby}" />
+					<Label StyleClass="Section" Text="{localization:Tr Departures.Nearby}" />
 					<Border Padding="0" StyleClass="Card">
 						<VerticalStackLayout BindableLayout.ItemsSource="{Binding Nearby}">
 							<BindableLayout.ItemTemplate>
@@ -420,7 +413,7 @@
 								Title="{localization:Tr Extras.AccessTitle}" />
 							<VerticalStackLayout IsVisible="{Binding ShowAccessibility}">
 								<Label
-									Margin="14,0,14,10"
+									Margin="12,0,12,10"
 									IsVisible="{Binding HasAccessibilityMessage}"
 									StyleClass="Caption"
 									Text="{Binding AccessibilityMessage}" />
@@ -454,7 +447,7 @@
 								Title="{localization:Tr Extras.ServiceTitle}" />
 							<VerticalStackLayout IsVisible="{Binding ShowServicePoints}">
 								<Label
-									Margin="14,0,14,10"
+									Margin="12,0,12,10"
 									IsVisible="{Binding HasServicePointsMessage}"
 									StyleClass="Caption"
 									Text="{Binding ServicePointsMessage}" />
@@ -492,18 +485,18 @@
 
 				<!--  Favourites and recent stops, until one is chosen  -->
 				<VerticalStackLayout IsVisible="{Binding ShowQuickPicks}" Spacing="{DynamicResource SpaceS}">
-					<Label StyleClass="Title" Text="{localization:Tr Plan.Recent}" />
+					<Label StyleClass="Section" Text="{localization:Tr Plan.Recent}" />
 					<FlexLayout AlignContent="Start" AlignItems="Start" BindableLayout.ItemsSource="{Binding QuickPicks}" Wrap="Wrap">
 						<BindableLayout.ItemTemplate>
-							<DataTemplate x:DataType="core:Location">
-								<Border Margin="0,0,8,8" StyleClass="ChipButton" support:Motion.Feedback="True">
-									<controls:StopNameView Place="{Binding Place}" Stop="{Binding Name}" />
-									<Border.GestureRecognizers>
-										<TapGestureRecognizer
-											Command="{Binding Source={RelativeSource AncestorType={x:Type local:DeparturesViewModel}}, x:DataType=local:DeparturesViewModel, Path=SelectStopCommand}"
-											CommandParameter="{Binding .}" />
-									</Border.GestureRecognizers>
-								</Border>
+							<DataTemplate x:DataType="local:PlaceChip">
+								<controls:ChipButton
+									Margin="0,0,8,8"
+									Command="{Binding UseCommand}"
+									CommandParameter="{Binding Place}"
+									Detail="{Binding City}"
+									Glyph="{Binding Glyph}"
+									SemanticProperties.Description="{Binding Description}"
+									Text="{Binding Name}" />
 							</DataTemplate>
 						</BindableLayout.ItemTemplate>
 					</FlexLayout>
