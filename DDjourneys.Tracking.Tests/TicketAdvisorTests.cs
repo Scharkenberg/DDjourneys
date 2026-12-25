@@ -7,7 +7,7 @@ namespace DDjourneys.Tracking.Tests;
 
 /// <summary>
 /// The advice behind the ticket card of a journey: the zone count, the single-versus-day break-even,
-/// the Deutschlandticket coverage and its amortization, and the BahnCard 25 estimate - numbers only,
+/// the Deutschlandticket coverage and its amortization - numbers only,
 /// the app words them in one place.
 /// </summary>
 public sealed class TicketAdvisorTests
@@ -139,35 +139,13 @@ public sealed class TicketAdvisorTests
 
 		Assert.Equal(TicketCoverage.LongDistance, advice.Coverage);
 
-		// Its break-even is not said either, and no BahnCard estimate is offered for it.
+		// Its break-even is not said either.
 		Assert.Null(advice.DeutschlandTicketRides);
-		Assert.Null(advice.BahnCard25Estimate);
 	}
 
 	[Fact]
-	public void The_bahncard_estimate_is_three_quarters_of_the_passengers_single_fare()
+	public void The_advice_takes_the_passengers_own_single_fare()
 	{
-		TicketAdvice adult = TicketAdvisor.Advise(JourneyOf(TransitMode.Tram),
-			[Fare(2.70m, zones: "Dresden")], PassengerCategory.Adult);
-
-		Assert.Equal(2.03m, adult.BahnCard25Estimate);
-		Assert.Equal(TicketCoverage.WithinVerbund, adult.Coverage);
-
-		Assert.Equal(
-			2.03m,
-			TicketAdvisor.Advise(JourneyOf(TransitMode.Tram), [Fare(2.70m, zones: "Dresden")],
-				PassengerCategory.Senior).BahnCard25Estimate);
-
-		// No estimate for passengers a BahnCard 25 is not sold to, and none without a single fare.
-		Assert.Null(
-			TicketAdvisor.Advise(JourneyOf(TransitMode.Tram), [Fare(2.70m, zones: "Dresden")],
-				PassengerCategory.Child).BahnCard25Estimate);
-
-		Assert.Null(
-			TicketAdvisor.Advise(JourneyOf(TransitMode.Tram), [Fare(6.80m, FareKind.Day, zones: "Dresden")],
-				PassengerCategory.Adult).BahnCard25Estimate);
-
-		// The passenger's own price is the one the estimate is made from.
 		TicketAdvice child =
 			TicketAdvisor.Advise(
 				JourneyOf(TransitMode.Tram),
@@ -177,7 +155,17 @@ public sealed class TicketAdvisorTests
 				PassengerCategory.Child);
 
 		Assert.Equal(1.70m, child.SinglePrice);
-		Assert.Null(child.BahnCard25Estimate);
+	}
+
+	/// <summary>The VVO's short-distance ticket allows no change, though the planner lists it for every journey.</summary>
+	[Fact]
+	public void A_short_distance_ticket_is_offered_only_without_a_change()
+	{
+		JourneyFare single = Fare(3.40m);
+		JourneyFare hop = new() { Name = "4er-Karte Kurzstrecke", Kind = FareKind.Other, Price = 8.80m };
+
+		Assert.Equal([single, hop], FareChoice.Usable([single, hop], 0));
+		Assert.Equal([single], FareChoice.Usable([single, hop], 1));
 	}
 
 	[Fact]
@@ -189,7 +177,6 @@ public sealed class TicketAdvisorTests
 		Assert.Null(advice.SinglePrice);
 		Assert.Null(advice.DayWinsFromRide);
 		Assert.Null(advice.DeutschlandTicketRides);
-		Assert.Null(advice.BahnCard25Estimate);
 		Assert.Equal(TicketCoverage.Unknown, advice.Coverage);
 	}
 

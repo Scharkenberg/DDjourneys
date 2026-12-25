@@ -27,15 +27,11 @@ public sealed record TicketAdvice
 	/// <summary>The fare zones the journey crosses, when the quoted fares say (their names or their count).</summary>
 	public int? ZoneCount { get; init; }
 
-	/// <summary>The single ticket the passenger would buy, and its currency.</summary>
+	/// <summary>What the single ticket costs that the passenger would buy.</summary>
 	public decimal? SinglePrice { get; init; }
-
-	public string? SingleCurrency { get; init; }
 
 	/// <summary>The day ticket for the same journey, when the provider quotes one.</summary>
 	public decimal? DayPrice { get; init; }
-
-	public string? DayCurrency { get; init; }
 
 	/// <summary>
 	/// The ride from which the day ticket is cheaper than single tickets: a day ticket that costs as much
@@ -51,19 +47,12 @@ public sealed record TicketAdvice
 
 	/// <summary>What the quoted fares say about where the journey goes.</summary>
 	public TicketCoverage Coverage { get; init; }
-
-	/// <summary>
-	/// A BahnCard 25 price computed as three quarters of the single fare - an estimate to be labelled as
-	/// one, never a quoted fare (the provider's answer carries no conditional prices).
-	/// </summary>
-	public decimal? BahnCard25Estimate { get; init; }
 }
 
 /// <summary>
 /// The advice behind the ticket card of a journey. Everything comes from the fares the provider quotes
-/// for the journey (its own, or the ones the <see cref="FareBorrower"/> borrowed for it) except two
-/// numbers that are the app's own: the public monthly price of the Deutschlandticket and the BahnCard 25
-/// estimate, both of which are marked as computed where they are shown.
+/// for the journey (its own, or the ones the <see cref="FareBorrower"/> borrowed for it) except one
+/// number that is the app's own: the public monthly price of the Deutschlandticket.
 /// </summary>
 public static partial class TicketAdvisor
 {
@@ -94,9 +83,6 @@ public static partial class TicketAdvisor
 		return price;
 	}
 
-	/// <summary>The BahnCard 25 estimate is the single fare minus this share (25 per cent off).</summary>
-	private const decimal BahnCard25Share = 0.25m;
-
 	/// <summary>What the quoted fares say about the zones, the tickets and the Deutschlandticket of one journey.</summary>
 	public static TicketAdvice Advise(Journey journey, IReadOnlyList<JourneyFare> fares,
 		PassengerCategory passenger)
@@ -124,9 +110,7 @@ public static partial class TicketAdvisor
 		{
 			ZoneCount = zones,
 			SinglePrice = single?.Price,
-			SingleCurrency = single?.Currency,
 			DayPrice = day?.Price,
-			DayCurrency = day?.Currency,
 			DayWinsFromRide =
 				single?.Price is > 0 and var one && day?.Price is > 0 and var all
 					? (int)Math.Floor(all / one) + 1
@@ -138,13 +122,7 @@ public static partial class TicketAdvisor
 						? (int)Math.Ceiling(ticketPrice / each)
 						: null,
 			DeutschlandTicketPrice = ticketPrice,
-			Coverage = coverage,
-			BahnCard25Estimate =
-				passenger is PassengerCategory.Adult or PassengerCategory.Senior
-				&& coverage != TicketCoverage.LongDistance
-				&& single?.Price is > 0 and var full
-					? Math.Round(full * (1m - BahnCard25Share), 2, MidpointRounding.AwayFromZero)
-					: null
+			Coverage = coverage
 		};
 	}
 

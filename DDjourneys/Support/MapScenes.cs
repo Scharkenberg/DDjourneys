@@ -1,6 +1,7 @@
 using System.Globalization;
 using DDjourneys.Core.Mapping;
 using DDjourneys.Core.Models;
+using DDjourneys.Core.Services;
 using DDjourneys.Localization;
 using Location = DDjourneys.Core.Models.Location;
 
@@ -196,6 +197,22 @@ public static class MapScenes
 		return isStop
 			? Position(legStation) ?? Position(searched) ?? fallback
 			: Position(searched) ?? Position(legStation) ?? fallback;
+	}
+
+	/// <summary>One walk alone: its way from end to end. Without a way the two ends still say where it leads.</summary>
+	public static MapScene FromWalk(WalkPath path, Station from, Station to)
+	{
+		List<MapMarker> markers = [];
+
+		if (Position(from) is { } start) markers.Add(new MapMarker("start", start.Latitude, start.Longitude, string.Empty, MapMarkerKind.Start, null, from.Name, Strings.MapStart));
+		if (Position(to) is { } end) markers.Add(new MapMarker("end", end.Latitude, end.Longitude, string.Empty, MapMarkerKind.End, null, to.Name, Strings.MapEnd));
+
+		return new MapScene
+		{
+			Lines = path.Line.Count >= 2 ? (List<MapLine>)[new MapLine(path.Line, WalkColor, true, 5)] : (List<MapLine>)[],
+			Markers = markers,
+			Fit = true
+		};
 	}
 
 	public static MapScene FromJourney(Journey journey)

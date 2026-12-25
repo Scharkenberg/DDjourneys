@@ -143,10 +143,12 @@ public static class Format
 
 	/// <summary>
 	/// The time at a change: "3 min spare" once the walk is taken off (or there is none), else "9 min wait" - what is left
-	/// of it after the walk nobody knows.
+	/// of it after the walk nobody knows. A walk longer than the time there is reads "1 min too short".
 	/// </summary>
 	public static string Wait(TimeSpan wait, bool spare, JourneyStrings strings) =>
-		wait < TimeSpan.FromMinutes(1)
+		wait < TimeSpan.Zero
+			? $"{Duration(-wait < TimeSpan.FromMinutes(1) ? TimeSpan.FromMinutes(1) : -wait)} {strings.TooShort}"
+			: wait < TimeSpan.FromMinutes(1)
 			? strings.ImmediateChange
 			: $"{Duration(wait)} {(spare ? strings.ToChange : strings.Wait)}";
 

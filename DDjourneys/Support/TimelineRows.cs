@@ -54,9 +54,22 @@ public closed class WalkPathRow : TimelineRow
 	public bool HasStepsStatus => StepsStatus is not null;
 
 	/// <summary>The way as it was found: its steps, and its length (and time) on the walk's chip.</summary>
-	public void Show(WalkPath path, IUiStrings strings)
+	/// <param name="fromHouse">The walk starts at an address: its first step is told from the door.</param>
+	public void Show(WalkPath path, bool fromHouse, IUiStrings strings)
 	{
-		Steps = (List<WalkStepRow>)[.. path.Steps.Select((step, i) => i == 0 ? WalkStepRow.First(path, Travel, From?.Name, strings) : WalkStepRow.Of(step, strings))];
+		if (HasSteps) return;
+
+		List<WalkStepRow> steps =
+			[.. path.Steps.Select((step, i) => i == 0 ? WalkStepRow.First(path, Travel, From?.Name, fromHouse, strings) : WalkStepRow.Of(step, strings))];
+
+		if (steps.Count > 0 && path.Goal is { } side)
+		{
+			string goal = side == WalkStart.Left ? strings.Journey.GoalLeft : strings.Journey.GoalRight;
+
+			steps[^1] = steps[^1] with { Text = $"{steps[^1].Text} \u00b7 {goal}", Description = $"{steps[^1].Description}, {goal}" };
+		}
+
+		Steps = steps;
 		StepsStatus = path.Steps.Count > 0 ? null : strings.Journey.DirectionsNone;
 
 		if (path.Steps.Count > 0)
@@ -305,10 +318,10 @@ public sealed record WalkStepRow(Controls.IconGlyph Glyph, double Rotation, stri
 {
 	/// <summary>
 	/// The first step. "Straight on" means nothing to someone who has just got off or left the house: it is told by the
-	/// vehicle's direction of travel, or by the compass where no vehicle brought one here. A way named like the stop
+	/// vehicle's direction of travel, from the door of a house, or else by the compass. A way named like the stop
 	/// one got off at stays unnamed: it would send people to the street of that name.
 	/// </summary>
-	public static WalkStepRow First(WalkPath path, double? travel, string? stop, IUiStrings strings)
+	public static WalkStepRow First(WalkPath path, double? travel, string? stop, bool fromHouse, IUiStrings strings)
 	{
 		JourneyStrings journey = strings.Journey;
 		WalkStep step = path.Steps[0];
@@ -320,6 +333,8 @@ public sealed record WalkStepRow(Controls.IconGlyph Glyph, double Rotation, stri
 			WalkStart.Back => (Controls.IconGlyph.ArrowRight, 90.0, journey.StartBack),
 			WalkStart.Left => (Controls.IconGlyph.ArrowRight, 180.0, journey.StartLeft),
 			WalkStart.Right => (Controls.IconGlyph.ArrowRight, 0.0, journey.StartRight),
+			_ when fromHouse && path.OutOfHouse is { } side =>
+				side == WalkStart.Left ? (Controls.IconGlyph.ArrowRight, 180.0, journey.HouseLeft) : (Controls.IconGlyph.ArrowRight, 0.0, journey.HouseRight),
 			_ when path.Heading is { } heading => (Controls.IconGlyph.Compass, 0.0, journey.CompassPoints.Split('|')[(int)Math.Round(heading / 45.0) % 8]),
 			_ => (Controls.IconGlyph.ArrowRight, -90.0, string.Empty)
 		};
@@ -351,17 +366,19 @@ public sealed record WalkStepRow(Controls.IconGlyph Glyph, double Rotation, stri
 		string name = NameOf(step, journey);
 		string length = LengthOf(step, strings);
 
-		// A way without a name is its turn, in words.
-		return name.Length == 0
-			? new(Controls.IconGlyph.ArrowRight, rotation, $"{turn} \u00b7 {length}", $"{turn}, {length}")
-			: new(Controls.IconGlyph.ArrowRight, rotation, $"{name} \u00b7 {length}", $"{turn}, {name}, {length}");
+		if (name.Length == 0) name = journey.Footpath;
+
+		return new(Controls.IconGlyph.ArrowRight, rotation, $"{name} \u00b7 {length}", $"{turn}, {name}, {length}");
 	}
 
 	private static string NameOf(WalkStep step, JourneyStrings journey) => step.Way switch
 	{
 		WalkWay.Track => $"{journey.TrackShort} {step.Name}",
 		WalkWay.Platform => journey.AlongPlatform,
+		WalkWay.Crossing when step.Name.Length > 0 => string.Format(System.Globalization.CultureInfo.CurrentCulture, journey.CrossStreet, step.Name),
 		WalkWay.Crossing => journey.CrossAtLights,
+		WalkWay.Passage => journey.Passage,
+		WalkWay.Access => journey.AccessRoad,
 		_ => step.Name
 	};
 
@@ -445,8 +462,10 @@ public sealed partial class InterchangeRow : WalkPathRow
 
 			if (Wait is { } wait)
 			{
-				Spare = HasAssurance ? null : wait - walk;
-				WaitText = Format.Wait(wait - walk, spare: true, strings);
+				TimeSpan left = HasAssurance && walk > wait ? TimeSpan.Zero : wait - walk;
+
+				Spare = HasAssurance ? null : left;
+				WaitText = Format.Wait(left, spare: true, strings);
 			}
 		}
 
@@ -682,6 +701,9 @@ public static class TimelineRowFactory
 
 		TimeSpan? stay = goes.At - came.At;
 		string? length = stay >= TimeSpan.FromMinutes(1) ? $"{Format.Duration(stay.Value)} {(asked ? strings.Stay : strings.Wait)}" : null;
+
+		// What is only waited for shrinks by the walk between the platforms once that is known; a stay is what was asked for.
+		bool waits = !asked && length is not null;
 		(Station? from, Station? to) = PlatformWalk(came.Stop, goes.Stop);
 
 		string? platforms =
@@ -707,7 +729,9 @@ public static class TimelineRowFactory
 				DepartureOccupancy = goes.Occupancy,
 				Name = came.Name,
 				Place = came.Place,
-				ConnectionText = JoinText(length, came.Name == goes.Name ? null : $"{strings.ContinueFrom} {goes.Name}", platforms),
+				WaitText = waits ? length : null,
+				Wait = waits ? stay : null,
+				ConnectionText = JoinText(waits ? null : length, came.Name == goes.Name ? null : $"{strings.ContinueFrom} {goes.Name}", platforms),
 				BlockText = block,
 				From = from,
 				To = to,
@@ -1101,8 +1125,12 @@ public static class TimelineRowFactory
 					ArrivalOccupancy = arrivalOccupancy,
 					DepartureOccupancy = departureOccupancy,
 					ConnectionText = connectionText,
-					WaitText = boundary.ShowWait ? Format.Wait(boundary.Wait, boundary.Spare, strings) : null,
-					Wait = boundary.ShowWait && !boundary.Spare ? boundary.Wait : null,
+
+					// What cannot work is said by the block alone, a walk that takes too long by this line alone.
+					WaitText =
+						boundary.ShowWait && (block is null || boundary.Wait >= TimeSpan.FromMinutes(1))
+							? Format.Wait(boundary.Wait, boundary.Spare, strings) : null,
+					Wait = boundary.ShowWait && !boundary.Spare && block is null ? boundary.Wait : null,
 					Spare = boundary.ShowWait && boundary.Spare && !boundary.Ensured ? boundary.Wait : null,
 					From = walkFrom,
 					Travel = GeoMath.HeadingAtEnd(from.Path),
@@ -1113,11 +1141,12 @@ public static class TimelineRowFactory
 						options.ShowWalking && boundary.WalkTime is { } walk ? Format.Duration(walk) : null,
 
 					// A change that cannot be made says so instead of "may be missed".
-					RiskText = boundary.Endangered && block is null ? strings.ConnectionMayBeMissed : null,
+					RiskText = boundary.Endangered && block is null && boundary.Wait >= TimeSpan.Zero ? strings.ConnectionMayBeMissed : null,
 
 					// B5: the user's own pace makes the difference between a comfortable change and a tight one.
 					PaceText =
 						options.Pace is { } pace
+						&& boundary.Wait >= TimeSpan.Zero
 						&& JourneyFeasibility.IsTightAtPace(boundary.WalkTime, boundary.Wait, pace)
 							? string.Format(
 								System.Globalization.CultureInfo.CurrentCulture,
@@ -1145,11 +1174,12 @@ public static class TimelineRowFactory
 			// What is wrong with the change is said here as it is between two rides at one stop: the block's
 			// own words when the times no longer fit, else the provider's warning. And it is said whether or
 			// not the walk is shown - a change that cannot be made must never pass without a word.
-			string? risk =
-				ChangeBlock(((RideItem)items[i - 1]).Leg, to, strings, boundary.Ensured)
-				?? (boundary.Endangered ? strings.ConnectionMayBeMissed : null);
-
+			string? block = ChangeBlock(((RideItem)items[i - 1]).Leg, to, strings, boundary.Ensured);
 			TimeSpan? stopWalk = ShowsWalk(boundary, options) ? boundary.WalkTime : null;
+
+			// "2 min too short" says it all, in the row's own line under the walk.
+			bool tooShort = block is null && stopWalk is not null && boundary.Wait < TimeSpan.Zero;
+			string? risk = block ?? (boundary.Endangered && !tooShort ? strings.ConnectionMayBeMissed : null);
 
 			if (stopWalk is not null || risk is not null)
 			{
@@ -1159,7 +1189,7 @@ public static class TimelineRowFactory
 				{
 					WalkText = walkText,
 					Travel = TravelBefore(items, i),
-					Caption = boundary.ShowWait && boundary.Wait >= TimeSpan.FromMinutes(1) ? Format.Wait(boundary.Wait, boundary.Spare, strings) : null,
+					Caption = boundary.ShowWait && (tooShort || boundary.Wait >= TimeSpan.FromMinutes(1)) ? Format.Wait(boundary.Wait, boundary.Spare, strings) : null,
 					Spare = boundary.ShowWait && boundary.Spare && !boundary.Ensured ? boundary.Wait : null,
 					RiskText = risk,
 					From = ((RideItem)items[i - 1]).Leg.To,

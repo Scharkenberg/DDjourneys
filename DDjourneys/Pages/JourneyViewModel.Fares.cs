@@ -34,6 +34,8 @@ public sealed partial class JourneyViewModel
 			quoted = tickets.Count == 1 ? tickets[0].Fares : [];
 		}
 
+		quoted = FareChoice.Usable(quoted, journey.TransferCount);
+
 		JourneyFare? preferred = FareChoice.Preferred(quoted, _settings.Passenger);
 
 		// What the quoted fares say about the zones, the day ticket and the Deutschlandticket of this journey.
@@ -51,20 +53,6 @@ public sealed partial class JourneyViewModel
 				.ThenBy(fare => fare.Kind == FareKind.Single ? 0 : fare.Kind == FareKind.Day ? 1 : 2)
 				.ThenBy(fare => fare.Price)
 				.Select(fare => RowOf(fare, NameOf(fare), DetailOf(fare), ReferenceEquals(fare, preferred), covered))];
-
-		// The BahnCard 25 price is the app's own estimate from the single fare - the provider quotes no
-		// conditional prices - so it is labelled as one, never preferred and never offered for buying.
-		if (!covered && advice.BahnCard25Estimate is { } estimate)
-		{
-			fareRows.Add(
-				new FareRow
-				{
-					Owner = this,
-					Name = ticket.BahnCard25,
-					PriceText = "~" + Format.Price(estimate, advice.SingleCurrency ?? "EUR"),
-					Detail = ticket.BahnCardEstimate
-				});
-		}
 
 		ShowFares(fareRows, quoted,
 			covered ? ticket.CoveredShort : preferred is null ? string.Empty : Joined(NameOf(preferred), WhoOf(preferred)) ?? string.Empty,

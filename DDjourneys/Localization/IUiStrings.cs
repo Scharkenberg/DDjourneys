@@ -225,6 +225,7 @@ public sealed class JourneyStrings
 	public required string To { get; init; }
 	public required string ContinueFrom { get; init; }
 	public required string ImmediateChange { get; init; }
+	public required string TooShort { get; init; }
 	public required string ToChange { get; init; }
 	public required string Wait { get; init; }
 	public required string Stay { get; init; }
@@ -242,6 +243,8 @@ public sealed class JourneyStrings
 	public required string Directions { get; init; }
 	public required string DirectionsHint { get; init; }
 	public required string DirectionsNone { get; init; }
+	public required string DirectionsMap { get; init; }
+	public required string Footpath { get; init; }
 	public required string TurnStraight { get; init; }
 	public required string TurnSlightLeft { get; init; }
 	public required string TurnLeft { get; init; }
@@ -251,10 +254,17 @@ public sealed class JourneyStrings
 	public required string TurnSharpRight { get; init; }
 	public required string AlongPlatform { get; init; }
 	public required string CrossAtLights { get; init; }
+	public required string CrossStreet { get; init; }
+	public required string Passage { get; init; }
+	public required string AccessRoad { get; init; }
 	public required string StartAhead { get; init; }
 	public required string StartBack { get; init; }
 	public required string StartLeft { get; init; }
 	public required string StartRight { get; init; }
+	public required string HouseLeft { get; init; }
+	public required string HouseRight { get; init; }
+	public required string GoalLeft { get; init; }
+	public required string GoalRight { get; init; }
 
 	/// <summary>The eight directions from north, clockwise, divided by "|".</summary>
 	public required string CompassPoints { get; init; }
@@ -964,8 +974,6 @@ public sealed class TicketStrings
 	public required string CoveredShort { get; init; }
 	public required string LongDistance { get; init; }
 	public required string Amortize { get; init; }
-	public required string BahnCard25 { get; init; }
-	public required string BahnCardEstimate { get; init; }
 	public required string DTicketSetting { get; init; }
 	public required string DTicketSettingDescription { get; init; }
 	public required string OnDemandText { get; init; }

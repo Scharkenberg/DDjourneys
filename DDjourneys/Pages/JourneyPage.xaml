@@ -403,6 +403,17 @@
 						<TapGestureRecognizer Tapped="DirectionsToggled" />
 					</HorizontalStackLayout.GestureRecognizers>
 				</HorizontalStackLayout>
+
+				<controls:IconButton
+					Margin="4,0,0,0"
+					Clicked="WalkMapClicked"
+					Color="{DynamicResource Accent}"
+					Glyph="Map"
+					IsVisible="{Binding HasDirections}"
+					SemanticProperties.Description="{localization:Tr Journey.DirectionsMap}"
+					Size="{StaticResource IconRow}"
+					TargetSize="{StaticResource HitButton}"
+					ToolTipProperties.Text="{localization:Tr Journey.DirectionsMap}" />
 			</FlexLayout>
 		</DataTemplate>
 

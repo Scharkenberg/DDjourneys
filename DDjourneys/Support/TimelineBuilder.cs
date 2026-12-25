@@ -16,7 +16,7 @@ public sealed record BikeItem(JourneyLeg Leg) : TimelineItem;
 /// <summary>
 /// The boundary between two journey legs, or a terminal walking transfer
 /// at the beginning or end of the journey. <paramref name="Spare"/>: the wait is time to spare - the walk is known and
-/// taken off, or there is none (the same platform).
+/// taken off, or there is none (the same platform). Below zero the walk takes longer than there is time.
 /// </summary>
 public sealed record BoundaryItem(Station At, TimeSpan Wait, IReadOnlyList<string> Notes, bool ShowWait,
 	bool Endangered = false, TimeSpan? WalkTime = null, Station? Origin = null,
@@ -138,12 +138,15 @@ public static class TimelineBuilder
 
 		DateTimeOffset? nextDeparture = nextLeg?.EffectiveDeparture;
 
+		// An ensured connection waits for the arriving vehicle: whatever the clock says, it is not lost.
+		bool ensured = transfers.Any(transfer => transfer.IsEnsured);
+
 		TimeSpan wait = DetermineWait(transfers, previousArrival, nextDeparture, walkTime);
+
+		if (ensured && wait < TimeSpan.Zero) wait = TimeSpan.Zero;
 
 		// With realtime data the connection can already be lost: the next
 		// vehicle leaves before the passenger can get there.
-		// An ensured connection waits for the arriving vehicle: whatever the clock says, it is not lost.
-		bool ensured = transfers.Any(transfer => transfer.IsEnsured);
 
 		bool missed =
 			showWait
@@ -181,7 +184,7 @@ public static class TimelineBuilder
 	/// <summary>
 	/// Time left to change. The live window between the effective arrival
 	/// and departure wins, because the provider's own waiting time is based
-	/// on the timetable and goes stale as soon as a vehicle is late.
+	/// on the timetable and goes stale as soon as a vehicle is late. Only a known walk can take more than there is.
 	/// </summary>
 	private static TimeSpan DetermineWait(IReadOnlyList<JourneyTransfer> transfers,
 		DateTimeOffset? previousArrival, DateTimeOffset? nextDeparture, TimeSpan? walkTime)
@@ -190,7 +193,7 @@ public static class TimelineBuilder
 		{
 			TimeSpan window = departs - arrives - (walkTime ?? TimeSpan.Zero);
 
-			return window > TimeSpan.Zero ? window : TimeSpan.Zero;
+			return window > TimeSpan.Zero || walkTime is not null ? window : TimeSpan.Zero;
 		}
 
 		// No usable times: fall back to what the provider reported.

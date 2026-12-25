@@ -1,4 +1,5 @@
 using DDjourneys.Core.Models;
+using DDjourneys.Support;
 
 namespace DDjourneys.Tracking.Tests;
 
@@ -46,6 +47,36 @@ public sealed class JourneyFeasibilityTests
 
 		Assert.Null(journey.Block);
 		Assert.False(journey.IsImpossible);
+	}
+
+	/// <summary>Altcotta on 25 December 2026: 2:20 min of walk, one minute there. The walk may take more than there is, unless the vehicle waits.</summary>
+	[Theory]
+	[InlineData(false, -80)]
+	[InlineData(true, 0)]
+	public void A_walk_longer_than_the_change_is_too_short_by_the_difference(bool ensured, int seconds)
+	{
+		Journey journey =
+			new()
+			{
+				From = A,
+				To = C,
+				Legs = [Ride(A, B, At(17, 21), At(17, 27)), Ride(B, C, At(17, 28), At(17, 36))],
+				Transfers =
+				[
+					new JourneyTransfer
+					{
+						Location = B,
+						Kind = TransferKind.Walk,
+						Duration = TimeSpan.FromSeconds(140),
+						PreviousLegIndex = 0,
+						NextLegIndex = 1,
+						IsEnsured = ensured
+					}]
+			};
+
+		BoundaryItem change = Assert.Single(TimelineBuilder.Build(journey).OfType<BoundaryItem>());
+
+		Assert.Equal((TimeSpan.FromSeconds(seconds), !ensured), (change.Wait, change.Endangered));
 	}
 
 	[Fact]

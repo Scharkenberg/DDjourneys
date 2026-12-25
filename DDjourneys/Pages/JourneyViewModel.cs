@@ -79,6 +79,7 @@ public sealed partial class JourneyViewModel :
 		ToggleStopsCommand = new Command<LegRow>(ToggleStops);
 
 		ToggleDirectionsCommand = new Command<WalkPathRow>(row => _ = ToggleDirectionsAsync(row));
+		WalkMapCommand = new AsyncCommand<WalkPathRow>(OpenWalkMapAsync);
 
 		ToggleFaresCommand = new Command(() => FaresExpanded = HasFares && !FaresExpanded);
 
@@ -136,6 +137,8 @@ public sealed partial class JourneyViewModel :
 
 	/// <summary>Unfolds the turn-by-turn directions of a walk (loaded the first time).</summary>
 	public Command<WalkPathRow> ToggleDirectionsCommand { get; }
+
+	public AsyncCommand<WalkPathRow> WalkMapCommand { get; }
 
 	public AsyncCommand ShareCommand { get; }
 
@@ -690,7 +693,7 @@ public sealed partial class JourneyViewModel :
 	{
 		row.IsExpanded = !row.IsExpanded;
 
-		if (!row.IsExpanded || row.Steps.Count > 0 || row is not { From: { } from, To: { } to }) return;
+		if (!row.IsExpanded || row.HasSteps) return;
 
 		IUiStrings strings = _localization.CurrentStrings;
 
@@ -698,19 +701,74 @@ public sealed partial class JourneyViewModel :
 
 		try
 		{
-			// The server words nameless ways ("service road") in German or English only.
-			string language = _localization.LanguageCode.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? "de" : "en";
-
-			WalkPath path = await _directions.GetAsync(from.Latitude ?? 0, from.Longitude ?? 0,
-				to.Latitude ?? 0, to.Longitude ?? 0, language);
-
-			row.Show(path, strings);
+			row.Show(await WayOfAsync(row), StartsAtHouse(row), strings);
 		}
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"[Walk] directions failed: {ex.GetType().Name}: {ex.Message}");
 
 			row.StepsStatus = UserError.Text(ex, _settings.ShowTechnicalDetails);
+		}
+	}
+
+	/// <summary>The way of a walk whose ends are on the map (kept for an hour), at the passenger's own pace.</summary>
+	private Task<WalkPath> WayOfAsync(WalkPathRow row)
+	{
+		// The server words nameless ways ("service road") in German or English only.
+		string language = _localization.LanguageCode.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? "de" : "en";
+
+		return _directions.GetAsync(row.From?.Latitude ?? 0, row.From?.Longitude ?? 0, row.To?.Latitude ?? 0,
+			row.To?.Longitude ?? 0, language, _settings.Routing.Pace);
+	}
+
+	private bool StartsAtHouse(WalkPathRow row) =>
+		_query?.From.Kind == PlaceKind.Address && _journey?.Origin is { } origin && row.From is { } from && Station.Same(from, origin);
+
+	/// <summary>
+	/// A change between two platforms whose walk the provider does not quote: the time there says little without it, so it
+	/// is asked for at once. Its chip and the time left change in their own line.
+	/// </summary>
+	private async Task MeasureWalksAsync(IReadOnlyList<TimelineRow> rows, int build)
+	{
+		InterchangeRow[] unknown = [.. rows.OfType<InterchangeRow>().Where(row => row is { WalkText: null, HasDirections: true })];
+
+		if (unknown.Length == 0) return;
+
+		await Task.WhenAll(
+			unknown.Select(async row =>
+			{
+				try
+				{
+					WalkPath path = await WayOfAsync(row);
+
+					if (path.Steps.Count > 0) OnUi(() => row.Show(path, fromHouse: false, _localization.CurrentStrings));
+				}
+				catch (Exception ex) { DiagnosticLog.Write($"[Walk] a change was not measured: {ex.GetType().Name}: {ex.Message}"); }
+			}));
+
+		OnUi(() =>
+		{
+			if (build == _rowsBuild) ShowRisk(rows);
+		});
+	}
+
+	/// <summary>The overview says at once that a change is at risk (its row may be far down the page).</summary>
+	private void ShowRisk(IReadOnlyList<TimelineRow> rows) =>
+		Summary?.HasRisk = rows.Any(row => row is InterchangeRow { HasRisk: true } or WalkRow { HasRisk: true } or WalkPathRow { IsTight: true });
+
+	private async Task OpenWalkMapAsync(WalkPathRow row)
+	{
+		if (row is not { From: { } from, To: { } to }) return;
+
+		try
+		{
+			await MapScenes.OpenAsync(MapScenes.FromWalk(await WayOfAsync(row), from, to), _localization.CurrentStrings.Journey.Footpath, this);
+		}
+		catch (Exception ex)
+		{
+			DiagnosticLog.Write($"[Walk] opening the map failed: {ex.Message}");
+
+			AlternativeStatus = UserError.Text(ex, _settings.ShowTechnicalDetails);
 		}
 	}
 
@@ -889,8 +947,7 @@ public sealed partial class JourneyViewModel :
 		List<TimelineRow> rows =
 			[.. TimelineRowFactory.Build(journey, options, _query is { } asked ? ViaRouting.Normalize(asked).Stopovers : null)];
 
-		// The overview says at once that a change is at risk (its row may be far down the page).
-		Summary?.HasRisk = rows.Exists(row => row is InterchangeRow { HasRisk: true } or WalkRow { HasRisk: true } or WalkPathRow { IsTight: true });
+		ShowRisk(rows);
 
 		Rows.Clear();
 
@@ -912,6 +969,8 @@ public sealed partial class JourneyViewModel :
 		for (int i = 0; i < now; i++) Rows.Add(rows[i]);
 
 		if (now < rows.Count) _ = AddRestAsync(rows, now, build);
+
+		_ = MeasureWalksAsync(rows, build);
 
 		LoadError = null;
 	}

@@ -95,6 +95,14 @@ public partial class JourneyPage : PanePage
 		}
 	}
 
+	private void WalkMapClicked(object? sender, EventArgs e)
+	{
+		if (sender is BindableObject { BindingContext: WalkPathRow walk })
+		{
+			_vm.WalkMapCommand.Execute(walk);
+		}
+	}
+
 	private static async Task<string?> ShowSharePopupAsync(ContentPage page, string[] options)
 	{
 		IPopupResult<string?> result = await page.ShowPopupAsync<string?>(

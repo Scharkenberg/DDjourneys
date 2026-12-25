@@ -150,8 +150,8 @@ public static class GeoMath
 		return (Math.Atan2(east, latitude2 - latitude1) * 180 / Math.PI + 360) % 360;
 	}
 
-	/// <summary>The direction a way ends in (its last 30 metres: a single point may be off); null without a way.</summary>
-	public static double? HeadingAtEnd(IReadOnlyList<(double Latitude, double Longitude)> path)
+	/// <summary>The direction a way ends in (its last <paramref name="meters"/>: a single point may be off); null without a way.</summary>
+	public static double? HeadingAtEnd(IReadOnlyList<(double Latitude, double Longitude)> path, double meters = 30)
 	{
 		if (path.Count < 2) return null;
 
@@ -159,7 +159,7 @@ public static class GeoMath
 
 		for (int i = path.Count - 2; i >= 0; i--)
 		{
-			if (DistanceMeters(path[i].Latitude, path[i].Longitude, latitude, longitude) >= 30)
+			if (DistanceMeters(path[i].Latitude, path[i].Longitude, latitude, longitude) >= meters)
 			{
 				return Bearing(path[i].Latitude, path[i].Longitude, latitude, longitude);
 			}

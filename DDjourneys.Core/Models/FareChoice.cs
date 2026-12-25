@@ -26,6 +26,13 @@ public static class FareChoice
 			.ThenBy(fare => fare.Price).FirstOrDefault();
 	}
 
+	/// <summary>
+	/// The tickets that are good for a journey with so many changes: the VVO's short-distance ticket allows none ("weder
+	/// umsteigen noch die Fahrt unterbrechen", tariff brochure 2026), though its planner lists it all the same.
+	/// </summary>
+	public static IReadOnlyList<JourneyFare> Usable(IReadOnlyList<JourneyFare> fares, int transfers) =>
+		transfers == 0 ? fares : [.. fares.Where(fare => !fare.Name.Contains("Kurzstrecke", StringComparison.OrdinalIgnoreCase))];
+
 	private static JourneyFare[]? Pick(JourneyFare[] fares, Func<JourneyFare, bool> match)
 	{
 		JourneyFare[] matching = [.. fares.Where(match)];

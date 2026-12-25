@@ -65,7 +65,7 @@ public sealed class WalkDirectionsTests
 			[
 				new WalkStep(WalkTurn.Left, "12", 208, WalkWay.Track),
 				new WalkStep(WalkTurn.SlightRight, "Treppe abwärts zur Ebene 0", 11, WalkWay.Stairs),
-				new WalkStep(WalkTurn.Left, "", 31),
+				new WalkStep(WalkTurn.Left, "", 31, WalkWay.Passage),
 				new WalkStep(WalkTurn.Straight, "Treppe aufwärts zur Ebene 1", 17, WalkWay.Stairs),
 				new WalkStep(WalkTurn.Straight, "13", 54, WalkWay.Track)],
 			walk.Steps);
@@ -84,8 +84,9 @@ public sealed class WalkDirectionsTests
 			[
 				new WalkStep(WalkTurn.Straight, "Kirschenstraße", 110), new WalkStep(WalkTurn.Left, "Espenstraße", 210),
 				new WalkStep(WalkTurn.Left, "Altgorbitzer Ring", 18), new WalkStep(WalkTurn.SharpRight, "", 35),
-				new WalkStep(WalkTurn.SlightLeft, "Wirtschaftsweg", 78)],
+				new WalkStep(WalkTurn.SlightLeft, "Wirtschaftsweg", 78, WalkWay.Access)],
 			walk.Steps);
+		Assert.Equal(WalkStart.Left, walk.Goal);
 	}
 
 	/// <summary>
@@ -115,6 +116,95 @@ public sealed class WalkDirectionsTests
 		Assert.InRange(travel!.Value, 344, 350);
 		Assert.Equal(WalkStart.Back, walk.StartFrom(travel));
 		Assert.Null(walk.StartFrom(null));
+	}
+
+	/// <summary>
+	/// Kapellenweg to Altgorbitzer Ring 30 as answered with its path (2026-12-25): the 90 metres named nothing lead 18
+	/// metres back along the platform and then left, which the server does not say. The door is up a ramp on the right.
+	/// </summary>
+	[Fact]
+	public void A_corner_inside_a_piece_is_a_turn()
+	{
+		WalkPath walk = WalkDirections.Parse(
+			"""
+			{"journeys":[{"legs":[{"duration":341,"transportation":{"product":{"class":100}},"coords":[
+			 [51.04007,13.66604],[51.04007,13.66611],[51.04008,13.66611],[51.04008,13.66629],[51.04008,13.66633],[51.04009,13.66637],[51.04012,13.66639],[51.04016,13.66641],[51.04064,13.66641],[51.04074,13.66641],[51.04074,13.66649],[51.04089,13.66649],[51.04095,13.66649],[51.04099,13.66649],[51.04113,13.66645],[51.04126,13.66639],[51.04134,13.66635],[51.04141,13.66629],[51.04204,13.66552],[51.04209,13.66548],[51.0422,13.6654],[51.04231,13.66535],[51.04242,13.66532],[51.04245,13.66555],[51.04256,13.66552],[51.04269,13.66549],[51.04282,13.66546],[51.04282,13.66549],[51.04282,13.66551],[51.04283,13.66558]],"pathDescriptions":[
+			 {"turnDirection":"UNKNOWN","name":"Kapellenweg","distance":0,"fromCoordsIndex":0,"toCoordsIndex":0},
+			 {"turnDirection":"STRAIGHT","name":"Kapellenweg","distance":5,"skyDirection":97,"fromCoordsIndex":0,"toCoordsIndex":1},
+			 {"turnDirection":"LEFT","name":"","distance":1,"skyDirection":0,"fromCoordsIndex":1,"toCoordsIndex":2,"properties":{"OUTDOOR_TYPE":"HIKING_TRAIL"}},
+			 {"turnDirection":"RIGHT","name":"","distance":90,"skyDirection":91,"fromCoordsIndex":2,"toCoordsIndex":9,"properties":{"OUTDOOR_TYPE":"HIKING_TRAIL"}},
+			 {"turnDirection":"RIGHT","name":"","distance":5,"skyDirection":90,"fromCoordsIndex":9,"toCoordsIndex":10,"properties":{"OUTDOOR_TYPE":"HIKING_TRAIL"}},
+			 {"turnDirection":"LEFT","name":"Altgorbitzer Ring","distance":210,"skyDirection":359,"fromCoordsIndex":10,"toCoordsIndex":22},
+			 {"turnDirection":"RIGHT","name":"Wirtschaftsweg","distance":16,"skyDirection":80,"fromCoordsIndex":22,"toCoordsIndex":23},
+			 {"turnDirection":"LEFT","name":"Wirtschaftsweg","distance":41,"skyDirection":350,"fromCoordsIndex":23,"toCoordsIndex":26},
+			 {"turnDirection":"RIGHT","name":"Außenrampe","distance":8,"skyDirection":80,"fromCoordsIndex":26,"toCoordsIndex":29,"properties":{"OUTDOOR_TYPE":"OUTDOOR_RAMP"}}]}]}]}
+			""");
+
+		Assert.Equal(
+			[(WalkTurn.Left, ""), (WalkTurn.Straight, "Altgorbitzer Ring"), (WalkTurn.Right, "Wirtschaftsweg"), (WalkTurn.Left, "Wirtschaftsweg")],
+			walk.Steps.Skip(1).Select(step => (step.Turn, step.Name)));
+		Assert.InRange(walk.Steps[0].Meters, 20, 30);
+		Assert.Equal((376, 30, WalkStart.Right, WalkStart.Back), (walk.Meters, walk.Line.Count, walk.Goal, walk.StartFrom(271.8)));
+	}
+
+	/// <summary>
+	/// Adlergasse 6 to Bahnhof Mitte as answered (2026-12-25): lights are steps of their own and name the street they lead
+	/// across, the passage through the station is told from them, and the house stands north-west of its street.
+	/// </summary>
+	[Fact]
+	public void Crossings_and_passages_are_steps_of_their_own()
+	{
+		WalkPath walk = WalkDirections.Parse(
+			"""
+			{"journeys":[{"legs":[{"duration":374,"transportation":{"product":{"class":100}},"coords":[[51.05609,13.72145],[51.05579,13.72097]],"pathDescriptions":[
+			 {"turnDirection":"STRAIGHT","name":"Adlergasse","distance":47,"skyDirection":225,"fromCoordsIndex":0,"toCoordsIndex":1},
+			 {"turnDirection":"LEFT","name":"Wachsbleichstraße","distance":43,"skyDirection":114},
+			 {"turnDirection":"LEFT","name":"Weißeritzstraße","distance":85,"skyDirection":45},
+			 {"turnDirection":"RIGHT","name":"Fußgängerampel","distance":23,"skyDirection":137,"properties":{"OUTDOOR_TYPE":"TRAFFICLIGHT"}},
+			 {"turnDirection":"STRAIGHT","name":"","distance":1,"skyDirection":137,"properties":{"OUTDOOR_TYPE":"HIKING_TRAIL"}},
+			 {"turnDirection":"LEFT","name":"","distance":7,"skyDirection":47,"properties":{"OUTDOOR_TYPE":"HIKING_TRAIL"}},
+			 {"turnDirection":"RIGHT","name":"","distance":47,"skyDirection":131,"properties":{"OUTDOOR_TYPE":"HIKING_TRAIL"}},
+			 {"turnDirection":"STRAIGHT","name":"","distance":46,"skyDirection":129,"properties":{"INDOOR_TYPE":"BUILDING_WAY"}},
+			 {"turnDirection":"STRAIGHT","name":"","distance":5,"skyDirection":134,"properties":{"OUTDOOR_TYPE":"HIKING_TRAIL"}},
+			 {"turnDirection":"RIGHT","name":"Könneritzstraße/B 173","distance":9,"skyDirection":220},
+			 {"turnDirection":"LEFT","name":"Fußgängerampel","distance":3,"skyDirection":130,"properties":{"OUTDOOR_TYPE":"TRAFFICLIGHT"}},
+			 {"turnDirection":"LEFT","name":"Bahnhof Mitte / Könneritzstraße","distance":8,"skyDirection":48,"properties":{"INDOOR_TYPE":"PLATFORM_WAY"}}]}]}]}
+			""",
+			from: (51.05614, 13.72138));
+
+		Assert.Equal(
+			[
+				new WalkStep(WalkTurn.Straight, "Adlergasse", 47), new WalkStep(WalkTurn.Left, "Wachsbleichstraße", 43),
+				new WalkStep(WalkTurn.Left, "Weißeritzstraße", 85), new WalkStep(WalkTurn.Right, "Weißeritzstraße", 23, WalkWay.Crossing),
+				new WalkStep(WalkTurn.Straight, "", 55), new WalkStep(WalkTurn.Straight, "", 51, WalkWay.Passage),
+				new WalkStep(WalkTurn.Straight, "Könneritzstraße", 20, WalkWay.Crossing)],
+			walk.Steps);
+		Assert.Equal((WalkStart.Right, WalkStart.Left), (walk.OutOfHouse, walk.Goal));
+	}
+
+	/// <summary>S-Bf. Freiberger Straße, platform 3 to 2 as answered: right across the tracks, then left; a footpath's slight bend is none.</summary>
+	[Fact]
+	public void A_short_crossing_keeps_its_turn()
+	{
+		WalkPath walk = WalkDirections.Parse(
+			"""
+			{"journeys":[{"legs":[{"duration":281,"transportation":{"product":{"class":100}},"pathDescriptions":[
+			 {"turnDirection":"STRAIGHT","name":"S-Bahnhof Freiberger Straße","distance":38,"skyDirection":342,"properties":{"OUTDOOR_TYPE":"HIKING_TRAIL"}},
+			 {"turnDirection":"RIGHT","name":"Fußgängerampel","distance":8,"skyDirection":72,"properties":{"OUTDOOR_TYPE":"TRAFFICLIGHT"}},
+			 {"turnDirection":"LEFT","name":"","distance":22,"skyDirection":3,"properties":{"OUTDOOR_TYPE":"HIKING_TRAIL"}},
+			 {"turnDirection":"SLIGHT_LEFT","name":"Fußweg","distance":18,"skyDirection":344},
+			 {"turnDirection":"RIGHT","name":"Fußgängerampel","distance":26,"skyDirection":75,"properties":{"OUTDOOR_TYPE":"TRAFFICLIGHT"}},
+			 {"turnDirection":"SLIGHT_LEFT","name":"Fußweg","distance":7,"skyDirection":359},
+			 {"turnDirection":"SLIGHT_LEFT","name":"Fußgängerampel","distance":17,"skyDirection":342,"properties":{"OUTDOOR_TYPE":"TRAFFICLIGHT"}},
+			 {"turnDirection":"RIGHT","name":"S-Bahnhof Freiberger Straße","distance":19,"skyDirection":72,"properties":{"OUTDOOR_TYPE":"HIKING_TRAIL","INDOOR_TYPE":"PLATFORM_WAY"}}]}]}]}
+			""");
+
+		Assert.Equal(
+			[
+				(WalkTurn.Straight, 38, WalkWay.Street), (WalkTurn.Right, 8, WalkWay.Crossing), (WalkTurn.Left, 40, WalkWay.Street),
+				(WalkTurn.Right, 26, WalkWay.Crossing), (WalkTurn.Left, 24, WalkWay.Crossing), (WalkTurn.Right, 19, WalkWay.Platform)],
+			walk.Steps.Select(step => (step.Turn, step.Meters, step.Way)));
+		Assert.All(walk.Steps.Where(step => step.Way == WalkWay.Crossing), step => Assert.Empty(step.Name));
 	}
 
 	[Theory]
@@ -161,6 +251,14 @@ public sealed class WalkDirectionsTests
 	[InlineData("{\"journeys\":[]}")]
 	[InlineData("{\"journeys\":[{\"legs\":[{\"transportation\":{\"product\":{\"class\":4}}}]}]}")]
 	public void An_answer_without_a_footpath_has_no_steps(string json) => Assert.Empty(WalkDirections.Parse(json).Steps);
+
+	/// <summary>The pace as a share of the normal time, the app's own factor; the normal pace is the server's default.</summary>
+	[Theory]
+	[InlineData(WalkingPace.Slow, "&changeSpeed=125")]
+	[InlineData(WalkingPace.VeryFast, "&changeSpeed=64")]
+	[InlineData(WalkingPace.Normal, "&language=de")]
+	public void The_request_carries_the_pace(WalkingPace pace, string end) =>
+		Assert.EndsWith(end, WalkDirections.Query(51.03, 13.698, 51.04, 13.7, "de", pace), StringComparison.Ordinal);
 
 	[Fact]
 	public void The_request_carries_longitude_first_and_asks_for_the_walk() =>
