@@ -59,7 +59,8 @@
 						</DataTrigger>
 					</Border.Triggers>
 
-					<VerticalStackLayout BindableLayout.ItemsSource="{Binding Rows}">
+					<!--  One dp longer than the card: the last row's hairline lies under the card's border  -->
+					<VerticalStackLayout Margin="0,0,0,-1" BindableLayout.ItemsSource="{Binding Rows}">
 						<BindableLayout.ItemTemplate>
 							<DataTemplate x:DataType="local:RunRow">
 								<Grid RowDefinitions="Auto,Auto" RowSpacing="0">

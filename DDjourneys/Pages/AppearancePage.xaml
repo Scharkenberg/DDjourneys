@@ -102,7 +102,6 @@
 			</Border>
 
 			<Label
-				Margin="{DynamicResource SectionGap}"
 				StyleClass="Section"
 				Text="{localization:Tr Settings.ColorsHeader}" />
 
@@ -111,7 +110,6 @@
 			</Border>
 
 			<Label
-				Margin="{DynamicResource SectionGap}"
 				StyleClass="Section"
 				Text="{localization:Tr Settings.FontHeader}" />
 
@@ -120,7 +118,6 @@
 			</Border>
 
 			<Label
-				Margin="{DynamicResource SectionGap}"
 				StyleClass="Section"
 				Text="{localization:Tr Settings.DensityHeader}" />
 
@@ -129,7 +126,6 @@
 			</Border>
 
 						<Label
-				Margin="{DynamicResource SectionGap}"
 				StyleClass="Section"
 				Text="{localization:Tr Settings.TextSizeHeader}" />
 
@@ -139,7 +135,6 @@
 			</Border>
 
 			<Label
-				Margin="{DynamicResource SectionGap}"
 				StyleClass="Section"
 				Text="{localization:Tr Settings.LineColoursHeader}" />
 
@@ -150,7 +145,6 @@
 
 
 <Label
-				Margin="{DynamicResource SectionGap}"
 				IsVisible="{x:Static support:Material.Available}"
 				StyleClass="Section"
 				Text="{localization:Tr Settings.MaterialHeader}" />
@@ -163,7 +157,6 @@
 			</Border>
 
 			<Label
-				Margin="{DynamicResource SectionGap}"
 				IsVisible="{x:Static support:Material.Available}"
 				StyleClass="Section"
 				Text="{localization:Tr Settings.SurfacesHeader}" />

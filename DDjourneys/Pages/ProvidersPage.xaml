@@ -20,7 +20,6 @@
 						<VerticalStackLayout Spacing="{DynamicResource SpaceS}">
 
 							<Label
-								Margin="0,8,0,0"
 								SemanticProperties.HeadingLevel="Level2"
 								StyleClass="Section"
 								Text="{Binding Region}" />

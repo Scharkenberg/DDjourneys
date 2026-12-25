@@ -39,13 +39,12 @@
 	</support:FramedPage.Resources>
 
 	<!--  Under the app's page header (every page has the same frame): the field lands where the planner's From card is  -->
-	<Grid
-		Padding="{DynamicResource PadPage}"
-		RowDefinitions="Auto,*"
-		RowSpacing="{DynamicResource SpaceM}">
+	<!--  The side padding belongs to the content, not to the scroller: its bar runs at the window's edge, not over the cards  -->
+	<Grid RowDefinitions="Auto,*" RowSpacing="{DynamicResource SpaceM}">
 
 		<!--  The field carries its own frame: the platform underline is gone on purpose  -->
 		<Border
+			Margin="{DynamicResource PadPinned}"
 			Padding="10,0"
 			StyleClass="Card">
 
@@ -79,7 +78,7 @@
 		</Border>
 
 		<ScrollView Grid.Row="1">
-			<VerticalStackLayout Spacing="{DynamicResource SpaceM}">
+			<VerticalStackLayout Margin="0,0,0,12" Padding="{DynamicResource PadPageSides}" Spacing="{DynamicResource SpaceM}">
 
 				<!--  The journey start may be the device position: the planner locates it behind the next step  -->
 				<Border
@@ -119,7 +118,7 @@
 					Spacing="{DynamicResource SpaceS}">
 					<Label StyleClass="Section" Text="{localization:Tr PlaceSearch.LinesTitle}" />
 					<Border Padding="0" StyleClass="Card">
-						<VerticalStackLayout BindableLayout.ItemsSource="{Binding Lines}">
+						<VerticalStackLayout Margin="0,0,0,-1" BindableLayout.ItemsSource="{Binding Lines}">
 							<BindableLayout.ItemTemplate>
 								<DataTemplate x:DataType="local:LineRow">
 									<Grid RowDefinitions="Auto,Auto" RowSpacing="0">
@@ -162,13 +161,13 @@
 					Padding="0"
 					IsVisible="{Binding HasResults}"
 					StyleClass="Card">
-					<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource PlaceRow}" BindableLayout.ItemsSource="{Binding Results}" />
+					<VerticalStackLayout Margin="0,0,0,-1" BindableLayout.ItemTemplate="{StaticResource PlaceRow}" BindableLayout.ItemsSource="{Binding Results}" />
 				</Border>
 
 				<VerticalStackLayout IsVisible="{Binding ShowRecents}" Spacing="{DynamicResource SpaceS}">
 					<Label StyleClass="Title" Text="{localization:Tr Plan.Recent}" />
 					<Border Padding="0" StyleClass="Card">
-						<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource PlaceRow}" BindableLayout.ItemsSource="{Binding Recents}" />
+						<VerticalStackLayout Margin="0,0,0,-1" BindableLayout.ItemTemplate="{StaticResource PlaceRow}" BindableLayout.ItemsSource="{Binding Recents}" />
 					</Border>
 				</VerticalStackLayout>
 
