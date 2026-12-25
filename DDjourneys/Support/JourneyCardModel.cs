@@ -91,7 +91,8 @@ public sealed partial class JourneyCardModel : ObservableObject
 			: $"{DurationText} \u00b7 {TransfersText}";
 
 	/// <summary>The one next step of the journey ("Walk 4 min · to Postplatz", "61 · to Pirnaischer Platz").</summary>
-	public string NextStepText => _nextStepText;
+	// Android broke "Julius-Vahlteich-Straße" inside a word: the zero-width space lets the line end after the hyphen.
+	public string NextStepText => _nextStepText.Replace("-", "-\u200B", StringComparison.Ordinal);
 
 	public bool HasNextStep => _nextStepText.Length > 0;
 

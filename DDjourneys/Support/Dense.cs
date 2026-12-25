@@ -67,6 +67,17 @@ public static class Dense
 		Apply(bindable);
 	}
 
+	/// <summary>How far the glyph of an <see cref="Controls.IconButton"/> (22 in a target of 40) stands inside its target now.</summary>
+	public static double IconInset
+	{
+		get
+		{
+			double scale = Math.Max(1, SystemAccessibility.TextScale) * Theme.TextFactor;
+
+			return (Density.Profile.Hit(40) * scale - 22 * Math.Min(scale, 1.6)) / 2;
+		}
+	}
+
 	private static void Apply(BindableObject bindable)
 	{
 		var profile = Density.Profile;

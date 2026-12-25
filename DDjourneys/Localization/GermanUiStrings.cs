@@ -175,7 +175,7 @@ public sealed class GermanUiStrings : IUiStrings
 		OptLeastWalking = "Wenigster Fußweg",
 		OptLowestFare = "Niedrigster Preis",
 		OptNote = "Gilt ab der nächsten Suche",
-		FaresTitle = "Tickets und Preise",
+		FaresTitle = "Tickets",
 		FareSingle = "Einzelfahrt",
 		FareDay = "Tageskarte",
 		FareSingles = "{0} Einzelfahrten",
@@ -331,7 +331,7 @@ public sealed class GermanUiStrings : IUiStrings
 	public PlaceSearchStrings PlaceSearch { get; } = new()
 	{
 		Title = "Ort wählen",
-		SearchPlaceholder = "Bahnhof, Haltestelle oder Adresse",
+		SearchPlaceholder = "Haltestelle oder Adresse",
 		Hint = "Bahnhof, Haltestelle oder Adresse eingeben.",
 		TypeAtLeastThreeCharacters = "Mindestens 3 Zeichen eingeben.",
 		NoPlacesFound = "Keine Orte gefunden.",

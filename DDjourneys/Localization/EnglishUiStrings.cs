@@ -175,7 +175,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		OptLeastWalking = "Least walking",
 		OptLowestFare = "Lowest fare",
 		OptNote = "Applies to the next search",
-		FaresTitle = "Tickets and prices",
+		FaresTitle = "Tickets",
 		FareSingle = "Single ticket",
 		FareDay = "Day ticket",
 		FareSingles = "{0} single tickets",
@@ -331,7 +331,7 @@ public sealed class EnglishUiStrings : IUiStrings
 	public PlaceSearchStrings PlaceSearch { get; } = new()
 	{
 		Title = "Choose place",
-		SearchPlaceholder = "Station, stop or address",
+		SearchPlaceholder = "Stop or address",
 		Hint = "Type a station, stop or address.",
 		TypeAtLeastThreeCharacters = "Type at least 3 characters.",
 		NoPlacesFound = "No places found.",

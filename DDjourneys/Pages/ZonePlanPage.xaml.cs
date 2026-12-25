@@ -299,6 +299,8 @@ public sealed partial class ZonePlanPage : FramedPage, IQueryAttributable
 				: HasStops ? Strings.ZonePlanFailed : Strings.NetworkMapFailed;
 			Busy.IsRunning = false;
 			Busy.IsVisible = false;
+			// The plan shown before stands behind the message otherwise, and neither can be read.
+			Plan.Opacity = 0;
 			Message.IsVisible = true;
 			_loaded = false;
 		}

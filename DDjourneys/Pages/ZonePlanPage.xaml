@@ -24,6 +24,7 @@
 						SemanticProperties.Description="{localization:Tr Extras.ZonePlanRegion}">
 						<Label
 							x:Name="SegRegionLabel"
+							VerticalOptions="Center"
 							FontFamily="{DynamicResource FontSemibold}"
 							Text="{localization:Tr Extras.ZonePlanRegion}"
 							support:Themed.OnText="OnAccent"
@@ -41,6 +42,7 @@
 						SemanticProperties.Description="{localization:Tr Extras.ZonePlanDresden}">
 						<Label
 							x:Name="SegDresdenLabel"
+							VerticalOptions="Center"
 							FontFamily="{DynamicResource FontSemibold}"
 							Text="{localization:Tr Extras.ZonePlanDresden}"
 							support:Themed.OnText="OnAccent"
@@ -58,6 +60,7 @@
 						SemanticProperties.Description="{localization:Tr Extras.NetworkMapPlanNight}">
 						<Label
 							x:Name="SegNightLabel"
+							VerticalOptions="Center"
 							FontFamily="{DynamicResource FontSemibold}"
 							Text="{localization:Tr Extras.NetworkMapPlanNight}"
 							support:Themed.OnText="OnAccent"
@@ -75,6 +78,7 @@
 						SemanticProperties.Description="{localization:Tr Extras.NetworkMapPlanBarrierFree}">
 						<Label
 							x:Name="SegBarrierFreeLabel"
+							VerticalOptions="Center"
 							FontFamily="{DynamicResource FontSemibold}"
 							Text="{localization:Tr Extras.NetworkMapPlanBarrierFree}"
 							support:Themed.OnText="OnAccent"
@@ -92,6 +96,7 @@
 						SemanticProperties.Description="{localization:Tr Extras.NetworkMapPlanCityMap}">
 						<Label
 							x:Name="SegCityLabel"
+							VerticalOptions="Center"
 							FontFamily="{DynamicResource FontSemibold}"
 							Text="{localization:Tr Extras.NetworkMapPlanCityMap}"
 							support:Themed.OnText="OnAccent"

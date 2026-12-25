@@ -50,9 +50,25 @@ public sealed partial class PageHeader : Grid
 		SemanticProperties.SetHeadingLevel(_title, SemanticHeadingLevel.Level1);
 		_title.SetBinding(Label.TextProperty, static (Page p) => p.Title, source: page);
 
+		// The bar's padding lines the icons up at the normal size; larger targets and glyphs move out by what they stand
+		// further in, so the arrow and the last action stay on the content's edge at every text size and density.
+		Align();
+		_back.SizeChanged += (_, _) => Align();
+		_actions.SizeChanged += (_, _) => Align();
+
 		this.Add(_back, 0);
 		this.Add(_title, 1);
 		this.Add(_actions, 2);
+	}
+
+	private void Align()
+	{
+		double further = Math.Max(0, Dense.IconInset - 9);
+
+		if (_back.Margin.Left == -further) return;
+
+		_back.Margin = new Thickness(-further, 0, 0, 0);
+		_actions.Margin = new Thickness(0, 0, -further, 0);
 	}
 
 	// Without the arrow the title starts at the content's edge (the bar's padding is 8 dp short of it for the icons).

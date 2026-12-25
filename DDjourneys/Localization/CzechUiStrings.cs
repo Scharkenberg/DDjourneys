@@ -175,7 +175,7 @@ public sealed class CzechUiStrings : IUiStrings
 		OptLeastWalking = "Nejméně chůze",
 		OptLowestFare = "Nejlevnější jízdné",
 		OptNote = "Platí od dalšího hledání",
-		FaresTitle = "Jízdenky a ceny",
+		FaresTitle = "Jízdenky",
 		FareSingle = "Jednotlivá jízdenka",
 		FareDay = "Jednodenní jízdenka",
 		FareSingles = "Jednotlivé jízdenky: {0}",
@@ -331,7 +331,7 @@ public sealed class CzechUiStrings : IUiStrings
 	public PlaceSearchStrings PlaceSearch { get; } = new()
 	{
 		Title = "Vybrat místo",
-		SearchPlaceholder = "Nádraží, zastávka nebo adresa",
+		SearchPlaceholder = "Zastávka nebo adresa",
 		Hint = "Zadejte nádraží, zastávku nebo adresu.",
 		TypeAtLeastThreeCharacters = "Zadejte alespoň 3 znaky.",
 		NoPlacesFound = "Nebyla nalezena žádná místa.",
