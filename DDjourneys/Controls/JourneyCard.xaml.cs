@@ -1,6 +1,6 @@
 namespace DDjourneys.Controls;
 
-public partial class JourneyCard : ContentView
+public partial class JourneyCard : Border
 {
 	public JourneyCard()
 	{
@@ -13,6 +13,9 @@ public partial class JourneyCard : ContentView
 
 	// The three action buttons of the journey page (PDF, hand-over, pause), in the order they stand before the bell.
 	private IconButton[]? _actions;
+
+	// Only the journey page's card has a map of its journey.
+	private IconButton? _map;
 
 	private Support.JourneyCardModel? _model;
 
@@ -29,6 +32,8 @@ public partial class JourneyCard : ContentView
 		{
 			EnsureBlocks(_model.Simple);
 		}
+
+		ShowMap(_model?.MapCommand);
 
 		if (BindingContext is not Support.JourneyCardModel { Actions: { } actions }
 			|| (actions.PdfCommand is null && actions.HandOffCommand is null && actions.PauseCommand is null))
@@ -51,8 +56,7 @@ public partial class JourneyCard : ContentView
 		{
 			_actions = [new IconButton(), new IconButton(), new IconButton()];
 
-			// Before the bell and the map button, which close the row.
-			int at = Math.Max(0, ActionRow.Children.Count - 2);
+			int at = ActionRow.Children.IndexOf(Bell);
 
 			foreach (IconButton button in _actions)
 			{
@@ -87,11 +91,35 @@ public partial class JourneyCard : ContentView
 		}
 	}
 
+	private void ShowMap(System.Windows.Input.ICommand? command)
+	{
+		if (_map is null)
+		{
+			if (command is null) return;
+
+			_map = new IconButton { Glyph = IconGlyph.Map };
+			_map.SetDynamicResource(IconButton.TargetSizeProperty, "HitIconTight");
+			_map.SetBinding(SemanticProperties.DescriptionProperty,
+				static (Localization.LocalizationService l) => l.CurrentStrings.Extras.MapShow, source: Localization.LocalizationService.Current);
+			ActionRow.Add(_map);
+		}
+
+		_map.Command = command;
+		_map.IsVisible = command is not null;
+	}
+
+	private bool _hasSimple;
+	private bool _hasDetailed;
+
 	private void EnsureBlocks(bool simple)
 	{
-		ContentView slot = simple ? SimpleSlot : DetailedSlot;
+		if (simple ? _hasSimple : _hasDetailed) return;
 
-		slot.Content ??= (View)((DataTemplate)Resources[simple ? "SimpleBlock" : "DetailedBlock"]).CreateContent();
+		if (simple) _hasSimple = true;
+		else _hasDetailed = true;
+
+		// Its visibility follows the mode, like the other shape's.
+		Body.Insert(0, (View)((DataTemplate)Resources[simple ? "SimpleBlock" : "DetailedBlock"]).CreateContent());
 	}
 
 	/// <summary>A tap on an endpoint name, which scrolls and therefore keeps the tap from the card on Android.</summary>

@@ -7,7 +7,7 @@ namespace DDjourneys.Controls;
 /// A tappable icon with a full-size touch target and a pressed state on touch-down. Used wherever a text
 /// glyph used to stand in for a button, so every control in the app shares one icon family.
 /// </summary>
-public sealed partial class IconButton : ContentView
+public sealed partial class IconButton : Border
 {
 	public static readonly BindableProperty GlyphProperty = BindableProperty.Create(nameof(Glyph),
 		typeof(IconGlyph), typeof(IconButton), IconGlyph.None,
@@ -39,7 +39,6 @@ public sealed partial class IconButton : ContentView
 		propertyChanged: (bindable, _, value) => ((IconButton)bindable).ApplyTarget((double)value!));
 
 	private readonly Icon _icon = new();
-	private readonly Border _surface;
 
 	public IconButton()
 	{
@@ -48,36 +47,29 @@ public sealed partial class IconButton : ContentView
 
 		_icon.SetDynamicResource(Icon.ColorProperty, "Accent");
 
-		_surface =
-			new Border
-			{
-				Content = _icon,
-				Padding = 0,
-				StrokeThickness = 0,
-				BackgroundColor = Colors.Transparent,
-				StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 4 },
-				HorizontalOptions = LayoutOptions.Center,
-				VerticalOptions = LayoutOptions.Center
-			};
+		Content = _icon;
+		Padding = 0;
+		StrokeThickness = 0;
+		BackgroundColor = Colors.Transparent;
+		StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 4 };
+		HorizontalOptions = LayoutOptions.Center;
+		VerticalOptions = LayoutOptions.Center;
 
 		var tap = new TapGestureRecognizer();
 		tap.Tapped += OnTapped;
-		_surface.GestureRecognizers.Add(tap);
+		GestureRecognizers.Add(tap);
 
 		// Mouse hover: a soft accent fill behind the icon (nothing moves).
 		var pointer = new PointerGestureRecognizer();
-		pointer.PointerEntered += (_, _) => _surface.SetDynamicResource(BackgroundColorProperty, "AccentSoft");
+		pointer.PointerEntered += (_, _) => SetDynamicResource(BackgroundColorProperty, "AccentSoft");
 		// Back to the transparent token, not RemoveDynamicResource (MAUI keeps one registration per property).
-		pointer.PointerExited += (_, _) => _surface.SetDynamicResource(BackgroundColorProperty, "Clear");
-		_surface.GestureRecognizers.Add(pointer);
+		pointer.PointerExited += (_, _) => SetDynamicResource(BackgroundColorProperty, "Clear");
+		GestureRecognizers.Add(pointer);
 
 		// The pressed state on touch-down (a ripple on Android, a dip under the mouse elsewhere).
-		PressFeedback.Attach(_surface, round: true);
+		PressFeedback.Attach(this, round: true);
 
-		Dense.SetMinHeight(_surface, 40);
-		Dense.SetMinWidth(_surface, 40);
-
-		Content = _surface;
+		ApplyTarget(40);
 	}
 
 	public double TargetSize
@@ -88,8 +80,8 @@ public sealed partial class IconButton : ContentView
 
 	private void ApplyTarget(double size)
 	{
-		Dense.SetMinHeight(_surface, size);
-		Dense.SetMinWidth(_surface, size);
+		Dense.SetMinHeight(this, size);
+		Dense.SetMinWidth(this, size);
 	}
 
 	/// <summary>Which icon to show.</summary>
@@ -172,8 +164,9 @@ public sealed partial class IconButton : ContentView
 	{
 		bool enabled = IsEnabled && (Command?.CanExecute(CommandParameter) ?? true);
 
-		_surface.Opacity = enabled ? 1 : 0.35;
-		_surface.InputTransparent = !enabled;
+		// On the icon, so a page may still bind the button's own opacity; a tap on a disabled icon goes to what lies under it.
+		_icon.Opacity = enabled ? 1 : 0.35;
+		InputTransparent = !enabled;
 	}
 
 	private void OnTapped(object? sender, TappedEventArgs e)

@@ -100,10 +100,7 @@
 											Margin="12,0,0,0"
 											Spacing="{DynamicResource SpaceS}"
 											VerticalOptions="Center">
-											<controls:OccupancyIndicator
-												IsVisible="{Binding HasOccupancy}"
-												Level="{Binding Occupancy}"
-												VerticalOptions="Center" />
+											<controls:OccupancyIndicator Level="{Binding Occupancy}" />
 											<!--  The times start in one column, the notes behind them in another (no room is kept on a run without any)  -->
 											<HorizontalStackLayout MinimumWidthRequest="{Binding TimesWidth}" Spacing="4">
 												<Label FontFamily="{DynamicResource FontSemibold}" Text="{Binding TimeText}" />

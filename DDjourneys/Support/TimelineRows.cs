@@ -198,8 +198,6 @@ public sealed partial class IntermediateRow : TimelineRow
 	public bool IsNotServed { get; init; }
 
 	public OccupancyLevel Occupancy { get; set; } = OccupancyLevel.Unknown;
-
-	public bool HasOccupancy => Occupancy != OccupancyLevel.Unknown;
 }
 
 /// <summary>Line, direction and duration of a ride, with the expand toggle.</summary>
@@ -232,8 +230,6 @@ public sealed partial class LegRow : TimelineRow
 	/// <summary>Occupancy of the vehicle on this ride.</summary>
 	public OccupancyLevel Occupancy { get; init; } = OccupancyLevel.Unknown;
 
-	public string? OccupancyText { get; init; }
-
 	/// <summary>
 	/// When the ride leaves, after a change: the departure stands beside the ride it belongs to, not at the foot of
 	/// the change's row beside the last walking step (<see cref="TimelineRowFactory"/> moves it here).
@@ -248,8 +244,6 @@ public sealed partial class LegRow : TimelineRow
 
 	/// <summary>The dots beside the line: the vehicle's own level, else the level where one boards.</summary>
 	public OccupancyLevel Dots { get; set; } = OccupancyLevel.Unknown;
-
-	public bool HasDots => Dots != OccupancyLevel.Unknown;
 
 	public bool IsCancelled { get; init; }
 
@@ -306,8 +300,6 @@ public sealed partial class LegRow : TimelineRow
 		System.Globalization.CultureInfo.InvariantCulture, out _);
 
 	public string LineNumber => LineText.Trim();
-
-	public bool HasOccupancy => Occupancy != OccupancyLevel.Unknown;
 
 	public bool HasIntermediates => Intermediates.Count > 0;
 
@@ -988,8 +980,6 @@ public static class TimelineRowFactory
 		OccupancyLevel legOccupancy =
 			options.ShowOccupancy ? leg.Vehicle?.Occupancy ?? OccupancyLevel.Unknown : OccupancyLevel.Unknown;
 
-		string? occupancyText = FormatOccupancy(legOccupancy);
-
 		if (!departureMerged)
 		{
 			rows.Add(RideStop(leg, true, color, RailOf(items, i - 1, options), color, options, strings));
@@ -1010,7 +1000,6 @@ public static class TimelineRowFactory
 				OperatingText = OperatingDaysText.Describe(leg.OperatingDays,
 					LocalizationService.Current.CurrentStrings.Extras),
 				Occupancy = legOccupancy,
-				OccupancyText = occupancyText,
 				IsCancelled = leg.IsCancelled,
 				ActiveFrom = leg.EffectiveDeparture,
 				ActiveUntil = leg.EffectiveArrival,

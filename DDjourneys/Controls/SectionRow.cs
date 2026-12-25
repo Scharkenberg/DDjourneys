@@ -8,7 +8,7 @@ namespace DDjourneys.Controls;
 /// Rows that lead somewhere show a right chevron; rows that unfold in place (<see cref="IsExpandable"/>) show a
 /// chevron that points down when closed and up when open, so it is always clear what a tap does.
 /// </summary>
-public sealed partial class SectionRow : ContentView
+public sealed partial class SectionRow : Grid
 {
 	public static readonly BindableProperty GlyphProperty =
 		BindableProperty.Create(nameof(Glyph), typeof(IconGlyph), typeof(SectionRow), IconGlyph.None,
@@ -20,12 +20,7 @@ public sealed partial class SectionRow : ContentView
 
 	public static readonly BindableProperty SummaryProperty =
 		BindableProperty.Create(nameof(Summary), typeof(string), typeof(SectionRow), string.Empty,
-			propertyChanged: (row, _, value) =>
-			{
-				var self = (SectionRow)row;
-				self._summary.Text = (string?)value;
-				self._summary.IsVisible = !string.IsNullOrEmpty((string?)value);
-			});
+			propertyChanged: (row, _, value) => ((SectionRow)row).Say((string?)value));
 
 	public static readonly BindableProperty IsExpandableProperty =
 		BindableProperty.Create(nameof(IsExpandable), typeof(bool), typeof(SectionRow), false,
@@ -41,7 +36,8 @@ public sealed partial class SectionRow : ContentView
 	private readonly Icon _icon = new() { Size = 22, VerticalOptions = LayoutOptions.Center };
 	private readonly Icon _chevron = new() { Size = 20, VerticalOptions = LayoutOptions.Center };
 	private readonly Label _title = new() { LineBreakMode = LineBreakMode.TailTruncation };
-	private readonly Label _summary = new() { IsVisible = false, StyleClass = ["Caption"] };
+	private readonly VerticalStackLayout _text = new() { Spacing = 1, VerticalOptions = LayoutOptions.Center };
+	private Label? _summary;
 
 	public SectionRow()
 	{
@@ -49,31 +45,16 @@ public sealed partial class SectionRow : ContentView
 		_chevron.SetDynamicResource(Icon.ColorProperty, "InkMuted");
 		_title.SetDynamicResource(Label.FontFamilyProperty, "FontSemibold");
 
-		var text =
-			new VerticalStackLayout
-			{
-				Spacing = 1,
-				VerticalOptions = LayoutOptions.Center,
-				Children = { _title, _summary }
-			};
+		_text.Add(_title);
 
-		var grid =
-			new Grid
-			{
-				ColumnSpacing = 12,
-				ColumnDefinitions =
-				[
-					new ColumnDefinition(GridLength.Auto),
-					new ColumnDefinition(GridLength.Star),
-					new ColumnDefinition(GridLength.Auto)],
-				Children = { _icon, text, _chevron }
-			};
+		ColumnSpacing = 12;
+		ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)];
+		Add(_icon);
+		this.Add(_text, 1);
+		this.Add(_chevron, 2);
 
-		Grid.SetColumn(text, 1);
-		Grid.SetColumn(_chevron, 2);
-
-		Dense.SetPadding(grid, new Thickness(12, 8)); // the rows of every settings card
-		Dense.SetMinHeight(grid, 52);
+		Dense.SetPadding(this, new Thickness(12, 8)); // the rows of every settings card
+		Dense.SetMinHeight(this, 52);
 
 		var tap = new TapGestureRecognizer();
 		tap.Tapped += (_, _) =>
@@ -88,10 +69,8 @@ public sealed partial class SectionRow : ContentView
 			}
 		};
 
-		grid.GestureRecognizers.Add(tap);
-		Motion.SetFeedback(grid, true);
-
-		Content = grid;
+		GestureRecognizers.Add(tap);
+		Motion.SetFeedback(this, true);
 
 		ApplyGlyph();
 		RefreshChevron();
@@ -144,9 +123,21 @@ public sealed partial class SectionRow : ContentView
 		_icon.Glyph = Glyph;
 		_icon.IsVisible = hasGlyph;
 
-		View text = (View)_title.Parent;
-		Grid.SetColumn(text, hasGlyph ? 1 : 0);
-		Grid.SetColumnSpan(text, hasGlyph ? 1 : 2);
+		SetColumn(_text, hasGlyph ? 1 : 0);
+		SetColumnSpan(_text, hasGlyph ? 1 : 2);
+	}
+
+	private void Say(string? summary)
+	{
+		if (_summary is null)
+		{
+			if (string.IsNullOrEmpty(summary)) return;
+
+			_text.Add(_summary = new() { StyleClass = ["Caption"] });
+		}
+
+		_summary.Text = summary;
+		_summary.IsVisible = !string.IsNullOrEmpty(summary);
 	}
 
 	private void RefreshChevron()

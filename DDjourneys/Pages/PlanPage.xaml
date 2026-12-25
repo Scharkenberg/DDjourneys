@@ -85,8 +85,6 @@
 							Grid.Column="1"
 							Command="{Binding ToggleFromFavouriteCommand}"
 							Glyph="{Binding FromStar}"
-							InputTransparent="{Binding NoFrom}"
-							Opacity="{Binding StarOpacityFrom}"
 							SemanticProperties.Description="{localization:Tr Plan.ToggleFavouriteFrom}"
 							TargetSize="{StaticResource HitIconTight}" />
 						
@@ -197,8 +195,6 @@
 							Grid.Column="1"
 							Command="{Binding ToggleToFavouriteCommand}"
 							Glyph="{Binding ToStar}"
-							InputTransparent="{Binding NoTo}"
-							Opacity="{Binding StarOpacityTo}"
 							SemanticProperties.Description="{localization:Tr Plan.ToggleFavouriteTo}"
 							TargetSize="{StaticResource HitIconTight}" />
 

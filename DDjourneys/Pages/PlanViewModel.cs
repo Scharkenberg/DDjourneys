@@ -161,9 +161,9 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 		PickToCommand = new AsyncCommand(() => SafeAsync(() => PickAsync(false)));
 
-		ToggleFromFavouriteCommand = new Command(() => Safe(() => ToggleFavourite(From)));
+		ToggleFromFavouriteCommand = new Command(() => Safe(() => ToggleFavourite(From)), () => From is not null);
 
-		ToggleToFavouriteCommand = new Command(() => Safe(() => ToggleFavourite(To)));
+		ToggleToFavouriteCommand = new Command(() => Safe(() => ToggleFavourite(To)), () => To is not null);
 
 		SwapCommand = new Command(() => Safe(Swap));
 
@@ -361,8 +361,8 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		{
 			if (SetProperty(ref field, value))
 			{
-				Notify(nameof(FromName), nameof(FromPlace), nameof(NoFrom),
-					nameof(StarOpacityFrom), nameof(FromStar));
+				Notify(nameof(FromName), nameof(FromPlace), nameof(NoFrom), nameof(FromStar));
+				ToggleFromFavouriteCommand.ChangeCanExecute();
 
 				OnRouteChanged();
 			}
@@ -462,8 +462,8 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		{
 			if (SetProperty(ref field, value))
 			{
-				Notify(nameof(ToName), nameof(ToPlace), nameof(NoTo), nameof(StarOpacityTo),
-					nameof(ToStar));
+				Notify(nameof(ToName), nameof(ToPlace), nameof(NoTo), nameof(ToStar));
+				ToggleToFavouriteCommand.ChangeCanExecute();
 
 				OnRouteChanged();
 			}
@@ -509,10 +509,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	public bool NoFrom => From is null;
 
 	public bool NoTo => To is null;
-
-	public double StarOpacityFrom => From is null ? 0 : 1;
-
-	public double StarOpacityTo => To is null ? 0 : 1;
 
 	public IconGlyph FromStar => Star(From);
 
@@ -909,11 +905,14 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		}
 	}
 
+	/// <summary>No star without a place; the button keeps its room.</summary>
 	private IconGlyph Star(Location? place)
 	{
+		if (place is null) return IconGlyph.None;
+
 		try
 		{
-			return place is not null && _store.IsFavourite(place) ? IconGlyph.StarFilled : IconGlyph.Star;
+			return _store.IsFavourite(place) ? IconGlyph.StarFilled : IconGlyph.Star;
 		}
 		catch
 		{

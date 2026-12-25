@@ -10,7 +10,7 @@ namespace DDjourneys.Controls;
 /// The second line disappears when there is no city, or when the name already ends with it
 /// ("Hauptbahnhof, Dresden"), so rows never keep an empty gap.
 /// </summary>
-public sealed partial class StopNameView : ContentView
+public sealed partial class StopNameView : VerticalStackLayout
 {
 	public static readonly BindableProperty StopProperty = BindableProperty.Create(nameof(Stop),
 		typeof(string), typeof(StopNameView), string.Empty, propertyChanged: OnContentChanged);
@@ -41,10 +41,10 @@ public sealed partial class StopNameView : ContentView
 
 	private readonly Label _name = new() { LineBreakMode = LineBreakMode.WordWrap };
 
-	private readonly Label _place =
-		new() { LineBreakMode = LineBreakMode.TailTruncation, StyleClass = ["Faint"] };
+	// Made with the first city: many names have none to show.
+	private Label? _place;
 
-	private readonly VerticalStackLayout _lines;
+	private bool _oneLine;
 
 	// Single line: the NAME alone scrolls; the city stays under it in the view's own width (inside the scroller an
 	// end-aligned city stood at the far end of a long name, out of sight).
@@ -60,9 +60,8 @@ public sealed partial class StopNameView : ContentView
 
 	public StopNameView()
 	{
-		_lines = new VerticalStackLayout { Spacing = 1, Children = { _name, _place } };
-
-		Content = _lines;
+		Spacing = 1;
+		Add(_name);
 
 		ApplyLook();
 		Refresh();
@@ -77,8 +76,9 @@ public sealed partial class StopNameView : ContentView
 	/// <summary>One line each without a scroller of its own: for a row that scrolls as a whole (<see cref="SearchHeader"/>).</summary>
 	internal void UseOneLine()
 	{
+		_oneLine = true;
 		_name.LineBreakMode = LineBreakMode.NoWrap;
-		_place.LineBreakMode = LineBreakMode.NoWrap;
+		_place?.LineBreakMode = LineBreakMode.NoWrap;
 	}
 
 	/// <summary>Set from XAML before the control is on screen, so the lines move into the scroller before any native view exists.</summary>
@@ -87,18 +87,17 @@ public sealed partial class StopNameView : ContentView
 		if (SingleLine)
 		{
 			_name.LineBreakMode = LineBreakMode.NoWrap;
-			_place.LineBreakMode = LineBreakMode.TailTruncation;
 
 			if (_scroller is null)
 			{
-				_lines.Remove(_name);
+				Remove(_name);
 				_scroller = new ScrollView
 				{
 					Orientation = ScrollOrientation.Horizontal,
 					HorizontalScrollBarVisibility = ScrollBarVisibility.Never,
 					Content = _name
 				};
-				_lines.Insert(0, _scroller);
+				Insert(0, _scroller);
 				AlignScroller();
 			}
 
@@ -113,14 +112,13 @@ public sealed partial class StopNameView : ContentView
 		else
 		{
 			_name.LineBreakMode = LineBreakMode.WordWrap;
-			_place.LineBreakMode = LineBreakMode.TailTruncation;
 
 			if (_scroller is { } scroller)
 			{
 				_scroller = null;
 				scroller.Content = null;
-				_lines.Remove(scroller);
-				_lines.Insert(0, _name);
+				Remove(scroller);
+				Insert(0, _name);
 			}
 		}
 	}
@@ -206,7 +204,7 @@ public sealed partial class StopNameView : ContentView
 		_text = null;
 
 		_name.HorizontalTextAlignment = Alignment;
-		_place.HorizontalTextAlignment = Alignment;
+		_place?.HorizontalTextAlignment = Alignment;
 		AlignScroller();
 
 		if (Compact)
@@ -250,7 +248,23 @@ public sealed partial class StopNameView : ContentView
 		(string name, string? city) = StopLabel.Split(Stop, Place);
 
 		_name.Text = name;
-		_place.Text = city ?? (ReservePlace ? " " : null);
-		_place.IsVisible = !HidePlace && (city is not null || ReservePlace);
+
+		bool hasLine = !HidePlace && (city is not null || ReservePlace);
+
+		if (_place is null)
+		{
+			if (!hasLine) return;
+
+			_place = new()
+			{
+				HorizontalTextAlignment = Alignment,
+				LineBreakMode = _oneLine ? LineBreakMode.NoWrap : LineBreakMode.TailTruncation,
+				StyleClass = ["Faint"]
+			};
+			Add(_place);
+		}
+
+		_place.Text = city ?? " ";
+		_place.IsVisible = hasLine;
 	}
 }

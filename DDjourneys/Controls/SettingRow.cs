@@ -13,16 +13,11 @@ public abstract partial class SettingRow : ContentView
 		propertyChanged: (row, _, value) => ((SettingRow)row).ShowTitle((string?)value));
 
 	public static readonly BindableProperty DescriptionProperty = BindableProperty.Create(nameof(Description),
-		typeof(string), typeof(SettingRow), null, propertyChanged: (row, _, value) =>
-		{
-			Label description = ((SettingRow)row)._description;
-			description.Text = (string?)value;
-			description.IsVisible = !string.IsNullOrEmpty((string?)value);
-		});
+		typeof(string), typeof(SettingRow), null, propertyChanged: (row, _, value) => ((SettingRow)row).Describe((string?)value));
 
 	private readonly Label _title = new();
-	private readonly Label _description = new() { IsVisible = false, StyleClass = ["Caption"] };
-	private readonly BoxView _line = new() { IsVisible = false, StyleClass = ["Divider"] };
+	private readonly VerticalStackLayout _text = new() { Spacing = 1, VerticalOptions = LayoutOptions.Center };
+	private Label? _description;
 
 	protected SettingRow(View end)
 	{
@@ -30,15 +25,15 @@ public abstract partial class SettingRow : ContentView
 
 		Row = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)] };
 		Row.SetDynamicResource(Grid.ColumnSpacingProperty, "SpaceM");
-		Row.Add(
-			new VerticalStackLayout { Spacing = 1, VerticalOptions = LayoutOptions.Center, Children = { _title, _description } });
+		_text.Add(_title);
+		Row.Add(_text);
 		Row.Add(end, 1);
 
 		// The rows of every settings card.
 		Dense.SetPadding(Row, new Thickness(12, 8));
 		Dense.SetMinHeight(Row, 52);
 
-		Content = new VerticalStackLayout { Spacing = 0, Children = { _line, Row } };
+		Content = Row;
 	}
 
 	/// <summary>
@@ -48,8 +43,27 @@ public abstract partial class SettingRow : ContentView
 	protected override void OnParentSet()
 	{
 		base.OnParentSet();
-		_line.IsVisible = Parent is VerticalStackLayout { Parent: not RowCard } stack && stack.Count > 0 &&
-			!ReferenceEquals(stack[0], this);
+
+		// Before the row has native views: it moves under its hairline.
+		if (Handler is null && ReferenceEquals(Content, Row) && Parent is VerticalStackLayout { Parent: not RowCard, Count: > 0 } stack
+			&& !ReferenceEquals(stack[0], this))
+		{
+			Content = null;
+			Content = new VerticalStackLayout { Children = { new BoxView { StyleClass = ["Divider"] }, Row } };
+		}
+	}
+
+	private void Describe(string? description)
+	{
+		if (_description is null)
+		{
+			if (string.IsNullOrEmpty(description)) return;
+
+			_text.Add(_description = new() { StyleClass = ["Caption"] });
+		}
+
+		_description.Text = description;
+		_description.IsVisible = !string.IsNullOrEmpty(description);
 	}
 
 	public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }

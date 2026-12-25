@@ -10,7 +10,7 @@ namespace DDjourneys.Controls;
 /// its colour is an ordinary bindable value that follows the theme. The icon IS the shape: one
 /// native view (before, a ContentView and a Grid wrapped the path only to scale it).
 /// </summary>
-public sealed partial class Icon : Shapes.Shape
+public partial class Icon : Shapes.Shape
 {
 	private const double GridSize = 24;
 	private const double Thickness = 2;

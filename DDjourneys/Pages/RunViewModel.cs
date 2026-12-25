@@ -37,8 +37,6 @@ public sealed record RunRow(RunStop Stop, bool IsPassed = false, bool IsCurrent 
 
 	public OccupancyLevel Occupancy => Stop.Occupancy;
 
-	public bool HasOccupancy => Occupancy != OccupancyLevel.Unknown;
-
 	public double RowOpacity => IsPassed ? 0.55 : 1;
 
 	public string Description =>

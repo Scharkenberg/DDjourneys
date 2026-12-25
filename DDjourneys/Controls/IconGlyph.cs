@@ -62,7 +62,10 @@ public enum IconGlyph
 	Bus,
 	Edit,
 	Sun,
-	Detour
+	Detour,
+	DotsOne,
+	DotsTwo,
+	DotsThree
 }
 
 /// <summary>One icon: path markup on the 24x24 grid, and whether it is drawn solid.</summary>
@@ -77,9 +80,19 @@ internal static class IconPaths
 {
 	public static IconDef? For(IconGlyph glyph) => Map.TryGetValue(glyph, out IconDef? def) ? def : null;
 
+	private const string Rings =
+		"M3.5 9.5 A2.5 2.5 0 1 0 3.5 14.5 A2.5 2.5 0 1 0 3.5 9.5 Z "
+		+ "M12 9.5 A2.5 2.5 0 1 0 12 14.5 A2.5 2.5 0 1 0 12 9.5 Z "
+		+ "M20.5 9.5 A2.5 2.5 0 1 0 20.5 14.5 A2.5 2.5 0 1 0 20.5 9.5 Z ";
+
 	private static readonly Dictionary<IconGlyph, IconDef> Map =
 		new()
 		{
+			// Occupancy: three rings, one, two or all of them filled.
+			[IconGlyph.DotsOne] = new(Rings + "M3.5 11 A1 1 0 1 0 3.5 13 A1 1 0 1 0 3.5 11 Z"),
+			[IconGlyph.DotsTwo] = new(Rings + "M3.5 11 A1 1 0 1 0 3.5 13 A1 1 0 1 0 3.5 11 Z M12 11 A1 1 0 1 0 12 13 A1 1 0 1 0 12 11 Z"),
+			[IconGlyph.DotsThree] = new(Rings + "M3.5 11 A1 1 0 1 0 3.5 13 A1 1 0 1 0 3.5 11 Z M12 11 A1 1 0 1 0 12 13 A1 1 0 1 0 12 11 Z M20.5 11 A1 1 0 1 0 20.5 13 A1 1 0 1 0 20.5 11 Z"),
+
 			[IconGlyph.Check] = new("M4 12.5 L9.5 18 L20 6.5"),
 
 			[IconGlyph.ChevronRight] = new("M9 5 L16 12 L9 19"),

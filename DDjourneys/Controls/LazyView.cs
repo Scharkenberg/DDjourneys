@@ -8,6 +8,7 @@ namespace DDjourneys.Controls;
 /// is still inflated, styled and bound with its page or card; this one costs nothing until it opens. What opens while
 /// its page is on screen fades in (<see cref="Motion.RevealAsync"/>: the central animation switch decides).
 /// </summary>
+[ContentProperty(nameof(Template))]
 public sealed class LazyView : ContentView
 {
 	public static readonly BindableProperty TemplateProperty = BindableProperty.Create(nameof(Template),

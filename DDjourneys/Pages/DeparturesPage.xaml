@@ -177,74 +177,78 @@
 										support:Dense.Padding="12,8"
 										support:Dense.MinHeight="{StaticResource HitRow}"
 										support:Motion.Feedback="True"
-										ColumnDefinitions="68,*,Auto"
-										ColumnSpacing="{DynamicResource SpaceM}"
+										ColumnDefinitions="80,Auto,*,Auto,Auto"
+										RowDefinitions="*,Auto,Auto,*"
+										RowSpacing="0"
 										SemanticProperties.Description="{Binding Description}">
 
+										<!--  Two lines of text between two equal rests: one grid, no stacks in it  -->
 										<controls:LineChip
+											Grid.RowSpan="4"
 											HorizontalOptions="Start"
 											Look="{Binding Look}"
 											Text="{Binding LineText}"
 											VerticalOptions="Center"
 											WidthRequest="{StaticResource ChipLineWidth}" />
 
-										<VerticalStackLayout
+										<Label
+											Grid.Row="1"
 											Grid.Column="1"
-											Spacing="1"
-											VerticalOptions="Center">
-											<Label
-												LineBreakMode="TailTruncation"
-												Text="{Binding Direction}"
-												TextDecorations="{Binding TextDecorations}" />
-											<HorizontalStackLayout Spacing="{DynamicResource SpaceS}">
-												<Label
-													IsVisible="{Binding HasPlatform}"
-													StyleClass="Caption"
-													Text="{Binding PlatformText}" />
-												<Label
-													IsVisible="{Binding IsCancelled}"
-													StyleClass="Cancelled"
-													Text="{localization:Tr Departures.Cancelled}" />
-												<controls:OccupancyIndicator
-													IsVisible="{Binding HasOccupancy}"
-													Level="{Binding Occupancy}"
-													VerticalOptions="Center" />
-											</HorizontalStackLayout>
-										</VerticalStackLayout>
+											Grid.ColumnSpan="2"
+											LineBreakMode="TailTruncation"
+											Text="{Binding Direction}"
+											TextDecorations="{Binding TextDecorations}" />
 
-										<HorizontalStackLayout
+										<Label
+											Grid.Row="2"
+											Grid.Column="1"
+											support:Themed.Font="FontRegular"
+											support:Themed.IsOn="{Binding IsCancelled}"
+											support:Themed.OnFont="FontSemibold"
+											support:Themed.OnText="Cancelled"
+											support:Themed.Text="InkMuted"
+											StyleClass="Caption"
+											Text="{Binding DetailText}" />
+
+										<controls:OccupancyIndicator
+											Grid.Row="2"
 											Grid.Column="2"
-											Spacing="4"
-											VerticalOptions="Center">
+											Margin="8,-8,0,-8"
+											Level="{Binding Occupancy}" />
 
-											<!--  Route changes: before the time, so the times stay in one column on the right  -->
-											<controls:IconButton
-												Command="{Binding Owner.OpenChangesCommand}"
-												CommandParameter="{Binding .}"
-												Glyph="Warning"
-												IsVisible="{Binding HasChanges}"
-												SemanticProperties.Description="{localization:Tr Departures.RouteChanges}"
-												TargetSize="{StaticResource HitIconTight}"
-												VerticalOptions="Center" />
+										<!--  Route changes: before the time, so the times stay in one column on the right  -->
+										<controls:IconButton
+											Grid.RowSpan="4"
+											Grid.Column="3"
+											Command="{Binding Owner.OpenChangesCommand}"
+											CommandParameter="{Binding .}"
+											Glyph="Warning"
+											IsVisible="{Binding HasChanges}"
+											SemanticProperties.Description="{localization:Tr Departures.RouteChanges}"
+											TargetSize="{StaticResource HitIconTight}" />
 
-											<!--  One width for the times: they start in one column, the note behind them in another, and the
-											      warning icons stand in one, too  -->
-											<VerticalStackLayout MinimumWidthRequest="{Binding TimesWidth}" Spacing="0" VerticalOptions="Center">
-												<HorizontalStackLayout Spacing="4">
-													<Label
-														FontFamily="{DynamicResource FontSemibold}"
-														Text="{Binding TimeText}"
-														TextDecorations="{Binding TextDecorations}" />
-													<controls:DelayNote
-														IsGood="{Binding IsEarly}"
-														Text="{Binding DelayText}" />
-												</HorizontalStackLayout>
-												<Label
-													IsVisible="{Binding HasIn}"
-													StyleClass="Caption"
-													Text="{Binding InText}" />
-											</VerticalStackLayout>
+										<!--  One width for the times: they start in one column, the notes behind them in another  -->
+										<HorizontalStackLayout
+											Grid.Row="1"
+											Grid.Column="4"
+											Margin="8,0,0,0"
+											MinimumWidthRequest="{Binding TimesWidth}"
+											Spacing="4">
+											<Label
+												FontFamily="{DynamicResource FontSemibold}"
+												Text="{Binding TimeText}"
+												TextDecorations="{Binding TextDecorations}" />
+											<controls:DelayNote
+												IsGood="{Binding IsEarly}"
+												Text="{Binding DelayText}" />
 										</HorizontalStackLayout>
+
+										<Label
+											Grid.Row="2"
+											Grid.Column="4"
+											Margin="8,0,0,0"
+											StyleClass="Caption"
+											Text="{Binding InText}" />
 
 										<Grid.GestureRecognizers>
 											<TapGestureRecognizer
@@ -267,72 +271,76 @@
 					Text="{Binding Message}" />
 
 				<!--  Nearby stops  -->
-				<VerticalStackLayout IsVisible="{Binding HasNearby}" Spacing="{DynamicResource SpaceS}">
-					<Label StyleClass="Section" Text="{localization:Tr Departures.Nearby}" />
-					<Border Padding="0" StyleClass="Card">
-						<VerticalStackLayout BindableLayout.ItemsSource="{Binding Nearby}">
-							<BindableLayout.ItemTemplate>
-								<DataTemplate x:DataType="local:NearbyRow">
-									<Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="0">
-										<Grid
-											support:Dense.Padding="12,8"
-											support:Dense.MinHeight="{StaticResource HitRow}"
-											support:Motion.Feedback="True"
-											ColumnDefinitions="*,Auto"
-											ColumnSpacing="{DynamicResource SpaceM}">
-											<controls:StopNameView
-												Place="{Binding Place}"
-												Stop="{Binding Name}"
-												VerticalOptions="Center" />
-											<Label
-												Grid.Column="1"
-												StyleClass="Caption"
-												Text="{Binding DistanceText}"
-												VerticalOptions="Center" />
-											<Grid.GestureRecognizers>
-												<TapGestureRecognizer
-													Command="{Binding Owner.SelectNearbyCommand}"
-													CommandParameter="{Binding .}" />
-											</Grid.GestureRecognizers>
-										</Grid>
-										<!--  Next departures of this stop: one line chip with its minutes; tap the strip for up to three  -->
-										<HorizontalStackLayout
-											Grid.Row="1"
-											Margin="12,0,12,6"
-											BindableLayout.ItemsSource="{Binding ShownPreview}"
-											IsVisible="{Binding HasPreview}"
-											SemanticProperties.Description="{localization:Tr Departures.MoreDepartures}"
-											Spacing="{DynamicResource SpaceS}"
-											support:Motion.Feedback="True">
-												<BindableLayout.ItemTemplate>
-													<DataTemplate x:DataType="local:NearbyPreview">
-														<HorizontalStackLayout Margin="0,0,10,0" Spacing="4">
-															<controls:LineChip
-																HorizontalOptions="Start"
-																Look="{Binding Look}"
-																Text="{Binding LineText}"
-																VerticalOptions="Center"
-																WidthRequest="{StaticResource ChipLineWidth}" />
-															<Label
-																StyleClass="Caption"
-																Text="{Binding TimeText}"
-																VerticalOptions="Center" />
-														</HorizontalStackLayout>
-													</DataTemplate>
-												</BindableLayout.ItemTemplate>
-											<HorizontalStackLayout.GestureRecognizers>
-												<TapGestureRecognizer
-													Command="{Binding Owner.ExpandNearbyCommand}"
-													CommandParameter="{Binding .}" />
-											</HorizontalStackLayout.GestureRecognizers>
-										</HorizontalStackLayout>
-										<BoxView Grid.Row="2" StyleClass="Divider" />
-									</Grid>
-								</DataTemplate>
-							</BindableLayout.ItemTemplate>
+				<controls:LazyView IsShown="{Binding HasNearby}">
+					<DataTemplate x:DataType="local:DeparturesViewModel">
+						<VerticalStackLayout Spacing="{DynamicResource SpaceS}">
+							<Label StyleClass="Section" Text="{localization:Tr Departures.Nearby}" />
+							<Border Padding="0" StyleClass="Card">
+								<VerticalStackLayout BindableLayout.ItemsSource="{Binding Nearby}">
+									<BindableLayout.ItemTemplate>
+										<DataTemplate x:DataType="local:NearbyRow">
+											<Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="0">
+												<Grid
+													support:Dense.Padding="12,8"
+													support:Dense.MinHeight="{StaticResource HitRow}"
+													support:Motion.Feedback="True"
+													ColumnDefinitions="*,Auto"
+													ColumnSpacing="{DynamicResource SpaceM}">
+													<controls:StopNameView
+														Place="{Binding Place}"
+														Stop="{Binding Name}"
+														VerticalOptions="Center" />
+													<Label
+														Grid.Column="1"
+														StyleClass="Caption"
+														Text="{Binding DistanceText}"
+														VerticalOptions="Center" />
+													<Grid.GestureRecognizers>
+														<TapGestureRecognizer
+															Command="{Binding Owner.SelectNearbyCommand}"
+															CommandParameter="{Binding .}" />
+													</Grid.GestureRecognizers>
+												</Grid>
+												<!--  Next departures of this stop: one line chip with its minutes; tap the strip for up to three  -->
+												<HorizontalStackLayout
+													Grid.Row="1"
+													Margin="12,0,12,6"
+													BindableLayout.ItemsSource="{Binding ShownPreview}"
+													IsVisible="{Binding HasPreview}"
+													SemanticProperties.Description="{localization:Tr Departures.MoreDepartures}"
+													Spacing="{DynamicResource SpaceS}"
+													support:Motion.Feedback="True">
+														<BindableLayout.ItemTemplate>
+															<DataTemplate x:DataType="local:NearbyPreview">
+																<HorizontalStackLayout Margin="0,0,10,0" Spacing="4">
+																	<controls:LineChip
+																		HorizontalOptions="Start"
+																		Look="{Binding Look}"
+																		Text="{Binding LineText}"
+																		VerticalOptions="Center"
+																		WidthRequest="{StaticResource ChipLineWidth}" />
+																	<Label
+																		StyleClass="Caption"
+																		Text="{Binding TimeText}"
+																		VerticalOptions="Center" />
+																</HorizontalStackLayout>
+															</DataTemplate>
+														</BindableLayout.ItemTemplate>
+													<HorizontalStackLayout.GestureRecognizers>
+														<TapGestureRecognizer
+															Command="{Binding Owner.ExpandNearbyCommand}"
+															CommandParameter="{Binding .}" />
+													</HorizontalStackLayout.GestureRecognizers>
+												</HorizontalStackLayout>
+												<BoxView Grid.Row="2" StyleClass="Divider" />
+											</Grid>
+										</DataTemplate>
+									</BindableLayout.ItemTemplate>
+								</VerticalStackLayout>
+							</Border>
 						</VerticalStackLayout>
-					</Border>
-				</VerticalStackLayout>
+					</DataTemplate>
+				</controls:LazyView>
 
 				<!--  Around this stop: where to go next, and what can be unfolded. Every row says what it holds.  -->
 				<VerticalStackLayout IsVisible="{Binding HasStop}" Spacing="{DynamicResource SpaceS}">
@@ -408,29 +416,33 @@
 								IsExpandable="True"
 								IsExpanded="{Binding ShowAccessibility}"
 								Title="{localization:Tr Extras.AccessTitle}" />
-							<VerticalStackLayout IsVisible="{Binding ShowAccessibility}">
-								<Label
-									Margin="12,0,12,10"
-									IsVisible="{Binding HasAccessibilityMessage}"
-									StyleClass="Caption"
-									Text="{Binding AccessibilityMessage}" />
-								<VerticalStackLayout BindableLayout.ItemsSource="{Binding Accessibility}">
-									<BindableLayout.ItemTemplate>
-										<DataTemplate x:DataType="local:AccessRow">
-											<Grid RowDefinitions="Auto,Auto" RowSpacing="0">
-												<BoxView StyleClass="Divider" />
-												<VerticalStackLayout
-													Grid.Row="1"
-													support:Dense.Padding="12,8"
-													Spacing="2">
-													<Label FontFamily="{DynamicResource FontSemibold}" Text="{Binding Title}" />
-													<Label StyleClass="Caption" Text="{Binding Details}" />
-												</VerticalStackLayout>
-											</Grid>
-										</DataTemplate>
-									</BindableLayout.ItemTemplate>
-								</VerticalStackLayout>
-							</VerticalStackLayout>
+							<controls:LazyView IsShown="{Binding ShowAccessibility}">
+								<DataTemplate x:DataType="local:DeparturesViewModel">
+									<VerticalStackLayout>
+										<Label
+											Margin="12,0,12,10"
+											IsVisible="{Binding HasAccessibilityMessage}"
+											StyleClass="Caption"
+											Text="{Binding AccessibilityMessage}" />
+										<VerticalStackLayout BindableLayout.ItemsSource="{Binding Accessibility}">
+											<BindableLayout.ItemTemplate>
+												<DataTemplate x:DataType="local:AccessRow">
+													<Grid RowDefinitions="Auto,Auto" RowSpacing="0">
+														<BoxView StyleClass="Divider" />
+														<VerticalStackLayout
+															Grid.Row="1"
+															support:Dense.Padding="12,8"
+															Spacing="2">
+															<Label FontFamily="{DynamicResource FontSemibold}" Text="{Binding Title}" />
+															<Label StyleClass="Caption" Text="{Binding Details}" />
+														</VerticalStackLayout>
+													</Grid>
+												</DataTemplate>
+											</BindableLayout.ItemTemplate>
+										</VerticalStackLayout>
+									</VerticalStackLayout>
+								</DataTemplate>
+							</controls:LazyView>
 						</VerticalStackLayout>
 
 						<!--  DVB service points near the stop or the passenger (open data)  -->
@@ -442,62 +454,70 @@
 								IsExpanded="{Binding ShowServicePoints}"
 								Summary="{Binding ServicePointsSummary}"
 								Title="{localization:Tr Extras.ServiceTitle}" />
-							<VerticalStackLayout IsVisible="{Binding ShowServicePoints}">
-								<Label
-									Margin="12,0,12,10"
-									IsVisible="{Binding HasServicePointsMessage}"
-									StyleClass="Caption"
-									Text="{Binding ServicePointsMessage}" />
-								<VerticalStackLayout BindableLayout.ItemsSource="{Binding ServicePoints}">
-									<BindableLayout.ItemTemplate>
-										<DataTemplate x:DataType="local:ServicePointRow">
-											<Grid RowDefinitions="Auto,Auto" RowSpacing="0">
-												<BoxView StyleClass="Divider" />
-												<Grid
-													Grid.Row="1"
-													support:Dense.Padding="12,8"
-													support:Motion.Feedback="True"
-													ColumnDefinitions="*,Auto"
-													ColumnSpacing="{DynamicResource SpaceM}">
-													<Label FontFamily="{DynamicResource FontSemibold}" Text="{Binding Name}" />
-													<Label
-														Grid.Column="1"
-														StyleClass="Caption"
-														Text="{Binding DistanceText}"
-														VerticalOptions="Start" />
-													<Grid.GestureRecognizers>
-														<TapGestureRecognizer
-															Command="{Binding Owner.OpenServicePointCommand}"
-															CommandParameter="{Binding .}" />
-													</Grid.GestureRecognizers>
-												</Grid>
-											</Grid>
-										</DataTemplate>
-									</BindableLayout.ItemTemplate>
-								</VerticalStackLayout>
-							</VerticalStackLayout>
+							<controls:LazyView IsShown="{Binding ShowServicePoints}">
+								<DataTemplate x:DataType="local:DeparturesViewModel">
+									<VerticalStackLayout>
+										<Label
+											Margin="12,0,12,10"
+											IsVisible="{Binding HasServicePointsMessage}"
+											StyleClass="Caption"
+											Text="{Binding ServicePointsMessage}" />
+										<VerticalStackLayout BindableLayout.ItemsSource="{Binding ServicePoints}">
+											<BindableLayout.ItemTemplate>
+												<DataTemplate x:DataType="local:ServicePointRow">
+													<Grid RowDefinitions="Auto,Auto" RowSpacing="0">
+														<BoxView StyleClass="Divider" />
+														<Grid
+															Grid.Row="1"
+															support:Dense.Padding="12,8"
+															support:Motion.Feedback="True"
+															ColumnDefinitions="*,Auto"
+															ColumnSpacing="{DynamicResource SpaceM}">
+															<Label FontFamily="{DynamicResource FontSemibold}" Text="{Binding Name}" />
+															<Label
+																Grid.Column="1"
+																StyleClass="Caption"
+																Text="{Binding DistanceText}"
+																VerticalOptions="Start" />
+															<Grid.GestureRecognizers>
+																<TapGestureRecognizer
+																	Command="{Binding Owner.OpenServicePointCommand}"
+																	CommandParameter="{Binding .}" />
+															</Grid.GestureRecognizers>
+														</Grid>
+													</Grid>
+												</DataTemplate>
+											</BindableLayout.ItemTemplate>
+										</VerticalStackLayout>
+									</VerticalStackLayout>
+								</DataTemplate>
+							</controls:LazyView>
 						</VerticalStackLayout>
 					</controls:RowCard>
 				</VerticalStackLayout>
 
 				<!--  Favourites and recent stops, until one is chosen  -->
-				<VerticalStackLayout IsVisible="{Binding ShowQuickPicks}" Spacing="{DynamicResource SpaceS}">
-					<Label StyleClass="Section" Text="{localization:Tr Plan.Recent}" />
-					<FlexLayout AlignContent="Start" AlignItems="Start" BindableLayout.ItemsSource="{Binding QuickPicks}" Wrap="Wrap">
-						<BindableLayout.ItemTemplate>
-							<DataTemplate x:DataType="local:PlaceChip">
-								<controls:ChipButton
-									Margin="0,0,8,8"
-									Command="{Binding UseCommand}"
-									CommandParameter="{Binding Place}"
-									Detail="{Binding City}"
-									Glyph="{Binding Glyph}"
-									SemanticProperties.Description="{Binding Description}"
-									Text="{Binding Name}" />
-							</DataTemplate>
-						</BindableLayout.ItemTemplate>
-					</FlexLayout>
-				</VerticalStackLayout>
+				<controls:LazyView IsShown="{Binding ShowQuickPicks}">
+					<DataTemplate x:DataType="local:DeparturesViewModel">
+						<VerticalStackLayout Spacing="{DynamicResource SpaceS}">
+							<Label StyleClass="Section" Text="{localization:Tr Plan.Recent}" />
+							<FlexLayout AlignContent="Start" AlignItems="Start" BindableLayout.ItemsSource="{Binding QuickPicks}" Wrap="Wrap">
+								<BindableLayout.ItemTemplate>
+									<DataTemplate x:DataType="local:PlaceChip">
+										<controls:ChipButton
+											Margin="0,0,8,8"
+											Command="{Binding UseCommand}"
+											CommandParameter="{Binding Place}"
+											Detail="{Binding City}"
+											Glyph="{Binding Glyph}"
+											SemanticProperties.Description="{Binding Description}"
+											Text="{Binding Name}" />
+									</DataTemplate>
+								</BindableLayout.ItemTemplate>
+							</FlexLayout>
+						</VerticalStackLayout>
+					</DataTemplate>
+				</controls:LazyView>
 
 				<Label
 					HorizontalTextAlignment="Center"

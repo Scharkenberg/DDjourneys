@@ -36,16 +36,8 @@ public sealed record DepartureRow(Departure Departure) : System.ComponentModel.I
 
 		if (now == _in) return;
 
-		bool had = _in is not null;
-
 		_in = now;
-
 		PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(InText)));
-
-		if (had != (now is not null))
-		{
-			PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(HasIn)));
-		}
 	}
 
 	/// <summary>True when <paramref name="other"/> would look exactly like this row (the row can stay as it is).</summary>
@@ -99,15 +91,16 @@ public sealed record DepartureRow(Departure Departure) : System.ComponentModel.I
 			: string.Format(CultureInfo.CurrentCulture, strings.CourseIn, (int)Math.Round(minutes));
 	}
 
-	public bool HasIn => _in is not null;
-
 	/// <summary>One width for every row, so the times, their notes and the warning icons each stand in one column.</summary>
 	public double TimesWidth { get; } = Format.TimeWidth;
 
-	public string? PlatformText
+	/// <summary>The second line: the platform, or that the departure is cancelled.</summary>
+	public string? DetailText
 	{
 		get
 		{
+			if (Departure.IsCancelled) return CancelledText;
+
 			if (string.IsNullOrWhiteSpace(Departure.Platform)) return null;
 
 			TrackingStrings strings = LocalizationService.Current.CurrentStrings.Tracking;
@@ -121,8 +114,6 @@ public sealed record DepartureRow(Departure Departure) : System.ComponentModel.I
 		}
 	}
 
-	public bool HasPlatform => PlatformText is not null;
-
 	public bool IsCancelled => Departure.IsCancelled;
 
 	/// <summary>Cancelled rows are struck through when the "show cancelled" toggle lets them through.</summary>
@@ -132,8 +123,6 @@ public sealed record DepartureRow(Departure Departure) : System.ComponentModel.I
 	private static string CancelledText => LocalizationService.Current.CurrentStrings.Departures.Cancelled;
 
 	public OccupancyLevel Occupancy => Departure.Occupancy;
-
-	public bool HasOccupancy => Occupancy != OccupancyLevel.Unknown;
 
 	public bool HasChanges => Departure.HasRouteChanges;
 
