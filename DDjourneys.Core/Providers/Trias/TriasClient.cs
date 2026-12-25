@@ -150,7 +150,7 @@ public sealed class TriasClient
 			return rejected;
 		}
 
-		ExceptionDispatchInfo.Capture(failure ?? new InvalidOperationException("trias_unreadable_response")).Throw();
+		ExceptionDispatchInfo.Capture(failure ?? new TriasUnreadableException()).Throw();
 
 		return null!;
 	}
@@ -219,7 +219,15 @@ public sealed class TriasClient
 		}
 		catch (XmlException ex)
 		{
-			throw new InvalidOperationException("trias_unreadable_response", ex);
+			throw new TriasUnreadableException(ex);
 		}
 	}
 }
+
+/// <summary>
+/// The TRIAS server answered with something that is no TRIAS document (a maintenance page, a cut-off body). It stays an
+/// <see cref="InvalidOperationException"/> (the version step-down and the provider's results catch that type), and has a
+/// type of its own so a page can word it as the unreachable service it is.
+/// </summary>
+public sealed class TriasUnreadableException(Exception? innerException = null)
+	: InvalidOperationException("trias_unreadable_response", innerException);

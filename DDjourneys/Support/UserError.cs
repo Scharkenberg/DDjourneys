@@ -24,6 +24,7 @@ public static class UserError
 		string text =
 			// IOException: a connection that broke while an answer was read (HttpIOException), or a socket.
 			exception is ApiException or HttpRequestException or TimeoutException or IOException
+				or Core.Providers.Trias.TriasUnreadableException
 				or System.Net.WebSockets.WebSocketException
 				? strings.CouldNotReachService
 				: strings.SomethingWentWrong;
