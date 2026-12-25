@@ -41,7 +41,6 @@ public sealed record DepartureRow(Departure Departure) : System.ComponentModel.I
 		_in = now;
 
 		PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(InText)));
-		PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(SubText)));
 
 		if (had != (now is not null))
 		{
@@ -56,7 +55,8 @@ public sealed record DepartureRow(Departure Departure) : System.ComponentModel.I
 		Departure a = Departure;
 		Departure b = other.Departure;
 
-		return ReferenceEquals(a, b)
+		// The width follows the text size: a change of it builds the rows again.
+		return (ReferenceEquals(a, b) && TimesWidth == other.TimesWidth)
 			|| (a.Id == b.Id
 				&& a.StopId == b.StopId
 				&& a.IsArrival == b.IsArrival
@@ -69,7 +69,8 @@ public sealed record DepartureRow(Departure Departure) : System.ComponentModel.I
 				&& a.Line.Name == b.Line.Name
 				&& a.Line.Mode == b.Line.Mode
 				&& a.Line.Destination == b.Line.Destination
-				&& a.RouteChangeIds.SequenceEqual(b.RouteChangeIds));
+				&& a.RouteChangeIds.SequenceEqual(b.RouteChangeIds)
+				&& TimesWidth == other.TimesWidth);
 	}
 
 	public string Direction => Departure.Line.Destination ?? string.Empty;
@@ -102,17 +103,13 @@ public sealed record DepartureRow(Departure Departure) : System.ComponentModel.I
 
 	public bool HasIn => _in is not null;
 
-	/// <summary>
-	/// The delay and the countdown under the time, on ONE line: every row of the board is as tall as the next
-	/// (two lines at a larger text size: one line cut the direction there).
-	/// </summary>
-	public string? SubText =>
-		(DelayText, _in) switch
-		{
-			({ } delay, { } countdown) => delay + (Theme.TextFactor > 1 ? "\n" : " · ") + countdown,
-			({ } delay, null) => delay,
-			(null, var countdown) => countdown
-		};
+	/// <summary>The delay and the countdown stand side by side under the time, one above the other at a larger text size.</summary>
+	public StackOrientation SubTextOrientation { get; } =
+		Theme.TextFactor > 1 ? StackOrientation.Vertical : StackOrientation.Horizontal;
+
+	/// <summary>Room for the longest "+12 in 12 min", so the warning icon stands at the same place in every row.</summary>
+	public double TimesWidth { get; } =
+		(Theme.TextFactor > 1 ? 66 : 90) * Theme.TextFactor * Math.Max(1, SystemAccessibility.TextScale);
 
 	public bool HasSubText => HasDelay || HasIn;
 

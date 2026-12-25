@@ -232,17 +232,33 @@
 												VerticalOptions="Center" />
 
 											<!--  One width for the times, so the warning icons stand in one column  -->
-											<VerticalStackLayout HorizontalOptions="End" MinimumWidthRequest="64" Spacing="0" VerticalOptions="Center">
+											<VerticalStackLayout HorizontalOptions="End" MinimumWidthRequest="{Binding TimesWidth}" Spacing="0" VerticalOptions="Center">
 												<Label
 													FontFamily="{DynamicResource FontSemibold}"
 													HorizontalTextAlignment="End"
 													Text="{Binding TimeText}"
 													TextDecorations="{Binding TextDecorations}" />
-												<Label
-													HorizontalTextAlignment="End"
+												<!--  One line, so every row is equally tall (two at a larger text size, for the direction's sake)  -->
+												<StackLayout
+													HorizontalOptions="End"
 													IsVisible="{Binding HasSubText}"
-													StyleClass="Caption"
-													Text="{Binding SubText}" />
+													Orientation="{Binding SubTextOrientation}"
+													Spacing="0">
+													<Label
+														support:Themed.IsOn="{Binding IsEarly}"
+														support:Themed.OnText="OnTime"
+														support:Themed.Text="Delay"
+														HorizontalTextAlignment="End"
+														IsVisible="{Binding HasDelay}"
+														StyleClass="Delay"
+														Text="{Binding DelayText}" />
+													<Label
+														Margin="4,0,0,0"
+														HorizontalTextAlignment="End"
+														IsVisible="{Binding HasIn}"
+														StyleClass="Caption"
+														Text="{Binding InText}" />
+												</StackLayout>
 											</VerticalStackLayout>
 										</HorizontalStackLayout>
 
