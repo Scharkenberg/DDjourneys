@@ -882,10 +882,16 @@ public sealed partial class JourneyViewModel :
 				Technical = options.Technical
 			};
 
+		// The first display builds only what a screen shows; the rows below it follow once that is drawn (every row
+		// is a rich template, and building all of them stood between the tap and the page). A rebuild shows all at once.
+		bool first = Rows.Count == 0;
+		int build = ++_rowsBuild;
+		List<TimelineRow> rows =
+			[.. TimelineRowFactory.Build(journey, options, _query is { } asked ? ViaRouting.Normalize(asked).Stopovers : null)];
+
 		Rows.Clear();
 
-		foreach (TimelineRow row in
-			TimelineRowFactory.Build(journey, options, _query is { } asked ? ViaRouting.Normalize(asked).Stopovers : null))
+		foreach (TimelineRow row in rows)
 		{
 			if (row is LegRow leg)
 			{
@@ -896,11 +902,32 @@ public sealed partial class JourneyViewModel :
 			{
 				onDemand.Owner = this;
 			}
-
-			Rows.Add(row);
 		}
 
+		int now = first && rows.Count > FirstRows ? FirstRows : rows.Count;
+
+		for (int i = 0; i < now; i++) Rows.Add(rows[i]);
+
+		if (now < rows.Count) _ = AddRestAsync(rows, now, build);
+
 		LoadError = null;
+	}
+
+	/// <summary>The rows a phone screen shows under the overview card.</summary>
+	private const int FirstRows = 6;
+
+	private int _rowsBuild;
+
+	private async Task AddRestAsync(List<TimelineRow> rows, int from, int build)
+	{
+		await Task.Delay(48);
+
+		OnUi(() =>
+		{
+			if (build != _rowsBuild) return;
+
+			for (int i = from; i < rows.Count; i++) Rows.Add(rows[i]);
+		});
 	}
 
 	/// <summary>
