@@ -1,3 +1,4 @@
+using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Mapping;
 using DDjourneys.Support;
 
@@ -33,8 +34,12 @@ public partial class VehiclesPage : PanePage
 	// The map is at the top of the page: bring it into view, then centre the vehicle.
 	private async void OnFocusRequested(object? sender, string key)
 	{
-		await Scroller.ScrollToAsync(0, 0, true);
-		await Map.FocusAsync(key);
+		try
+		{
+			await Scroller.ScrollToAsync(0, 0, true);
+			await Map.FocusAsync(key);
+		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Vehicles] focusing {key} failed: {ex.Message}"); }
 	}
 
 	protected override void OnAppearing()
