@@ -306,24 +306,28 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 
 			if (cts.IsCancellationRequested || IsDisposed) return;
 
-			_changes = report.Changes;
-			_rowOf.Clear();
-			_loaded = true;
+			Kept[KeptKey] = (DateTimeOffset.Now, report);
+			_stamp = null;
 
-			_banners = report.Banners;
-
-			// The answer the page already has feeds the watched lines' session state (banner, settings row).
-			WatchedLineStatus.Adopt(_providerId, report);
-			BuildYourLines();
-
-			_ = RebuildAsync();
+			Apply(report);
 		}
 		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"Disruptions failed: {ex}");
 
-			ShowFailure(UserError.Text(ex));
+			// Offline (or the service down): the list this session last had stands, stamped with its time.
+			if (Kept.TryGetValue(KeptKey, out (DateTimeOffset At, DisruptionReport Report) kept))
+			{
+				_stamp = string.Format(System.Globalization.CultureInfo.CurrentCulture,
+					_localization.CurrentStrings.Disruptions.KeptList, Format.Time(kept.At));
+
+				Apply(kept.Report, fresh: false);
+			}
+			else
+			{
+				ShowFailure(UserError.Text(ex));
+			}
 		}
 		finally
 		{
@@ -332,6 +336,34 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 				IsBusy = false;
 			}
 		}
+	}
+
+	// The last list per provider and short-term mode, for the session: what the page shows when it cannot ask.
+	private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (DateTimeOffset At, DisruptionReport Report)> Kept =
+		new(StringComparer.Ordinal);
+
+	private string? _stamp;
+
+	private string KeptKey => $"{_providerId}|{ShortTermOnly}";
+
+	private void Apply(DisruptionReport report, bool fresh = true)
+	{
+		_changes = report.Changes;
+		_rowOf.Clear();
+		_loaded = true;
+
+		_banners = report.Banners;
+
+		// The answer the page already has feeds the watched lines' session state (banner, settings row); a kept list
+		// does not: it is no news.
+		if (fresh)
+		{
+			WatchedLineStatus.Adopt(_providerId, report);
+		}
+
+		BuildYourLines();
+
+		_ = RebuildAsync();
 	}
 
 	/// <summary>
@@ -432,7 +464,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 			CollectionSync.Merge(Rows, entries, ReferenceEquals);
 
 			Message =
-				entries.Count == 0 && _loaded ? _localization.CurrentStrings.Disruptions.None : string.Empty;
+				entries.Count == 0 && _loaded ? _localization.CurrentStrings.Disruptions.None : _stamp ?? string.Empty;
 		}
 		catch (OperationCanceledException) { }
 	}

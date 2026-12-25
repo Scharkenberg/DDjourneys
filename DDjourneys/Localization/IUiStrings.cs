@@ -123,6 +123,7 @@ public sealed class DeparturesStrings
 
 	// B7 — offline comfort
 	public required string CachedBoard { get; init; }
+	public required string KeptRun { get; init; }
 	public required string CachedBoardUpdating { get; init; }
 }
 
@@ -132,6 +133,7 @@ public sealed class DisruptionsStrings
 	public required string OnlyShortTerm { get; init; }
 	public required string FilterPlaceholder { get; init; }
 	public required string None { get; init; }
+	public required string KeptList { get; init; }
 	public required string Planned { get; init; }
 	public required string ShortTerm { get; init; }
 	public required string AffectsRouting { get; init; }

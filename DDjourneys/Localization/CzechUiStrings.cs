@@ -103,6 +103,7 @@ public sealed class CzechUiStrings : IUiStrings
 
 		// B7 — offline comfort
 		CachedBoard = "Offline · tabule z {0}",
+		KeptRun = "Offline · zastávky z {0}",
 		CachedBoardUpdating = "Aktualizuje se · tabule z {0}"
 	};
 
@@ -112,6 +113,7 @@ public sealed class CzechUiStrings : IUiStrings
 		OnlyShortTerm = "Jen krátkodobé",
 		FilterPlaceholder = "Filtrovat podle linky",
 		None = "Žádné změny tras.",
+		KeptList = "Offline · seznam z {0}",
 		Planned = "Plánované",
 		ShortTerm = "Krátkodobé",
 		AffectsRouting = "Zohledňuje se při plánování spojení",

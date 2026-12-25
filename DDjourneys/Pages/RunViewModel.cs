@@ -406,56 +406,31 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 			RunDetail detail =
 				await _departures.GetRunDetailAsync(departure, _settings.TimeoutSeconds, cts.Token);
 
-			IReadOnlyList<RunStop> stops = detail.Stops;
-
 			if (cts.IsCancellationRequested || IsDisposed) return;
 
-			// One journey, and the vehicle where its times say it is (not at the stop the search started from).
-			IReadOnlyList<RunStop> course = RunCourse.Isolate(stops, departure.Scheduled);
-
-			// An empty answer never wipes what is on screen: stale rows with a note beat a blank page, and the
-			// list, the vehicle marker and the map stay in step with each other.
-			if (course.Count == 0)
+			if (Show(detail, departure))
 			{
-				Message =
-					departure.Effective < DateTimeOffset.UtcNow
-						? _localization.CurrentStrings.Extras.RunDeparted
-						: _localization.CurrentStrings.Departures.NoRun;
-
-				return;
+				Kept[KeyOf(departure)] = (DateTimeOffset.Now, detail);
+				Message = string.Empty;
 			}
-
-			int here = RunCourse.VehicleIndex(course, DateTimeOffset.UtcNow);
-
-			Rows.Clear();
-
-			for (int i = 0; i < course.Count; i++)
-			{
-				bool newPlace = i == 0 || !string.Equals(RunRow.PlaceOf(course[i]), RunRow.PlaceOf(course[i - 1]),
-					StringComparison.Ordinal);
-				Rows.Add(new RunRow(course[i], i < here, i == here, newPlace));
-			}
-
-			Message = string.Empty;
-
-			_vehicle = detail.Vehicle;
-			_window = detail.Stops;
-			_routePath = detail.Path;
-
-			OperatingText =
-				OperatingDaysText.Describe(detail.OperatingDays, _localization.CurrentStrings.Extras);
-
-			UpdateStayHint();
-
-			Notify(nameof(CanShowMap), nameof(CanShowLineMap));
 		}
 		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"Run failed: {ex}");
 
-			// The rows from the last good load stay; only the note changes.
-			ShowFailure(UserError.Text(ex, _settings.ShowTechnicalDetails));
+			// The rows from the last good load stay; only the note changes. A page opened offline shows the course this
+			// session last had for the run, stamped with its time.
+			if (Rows.Count == 0 && Kept.TryGetValue(KeyOf(departure), out (DateTimeOffset At, RunDetail Detail) kept)
+				&& Show(kept.Detail, departure))
+			{
+				Message = string.Format(System.Globalization.CultureInfo.CurrentCulture,
+					_localization.CurrentStrings.Departures.KeptRun, Format.Time(kept.At));
+			}
+			else
+			{
+				ShowFailure(UserError.Text(ex, _settings.ShowTechnicalDetails));
+			}
 		}
 		finally
 		{
@@ -464,6 +439,57 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 				IsBusy = false;
 			}
 		}
+	}
+
+	// The last course per run, for the session: what the page shows when it cannot ask.
+	private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (DateTimeOffset At, RunDetail Detail)> Kept =
+		new(StringComparer.Ordinal);
+
+	private static string KeyOf(Departure departure) => $"{departure.StopId}|{departure.Id}|{departure.Scheduled:O}";
+
+	/// <summary>Shows the run; false (and a note) when the answer holds no course of it.</summary>
+	private bool Show(RunDetail detail, Departure departure)
+	{
+		IReadOnlyList<RunStop> stops = detail.Stops;
+
+		// One journey, and the vehicle where its times say it is (not at the stop the search started from).
+		IReadOnlyList<RunStop> course = RunCourse.Isolate(stops, departure.Scheduled);
+
+		// An empty answer never wipes what is on screen: stale rows with a note beat a blank page, and the
+		// list, the vehicle marker and the map stay in step with each other.
+		if (course.Count == 0)
+		{
+			Message =
+				departure.Effective < DateTimeOffset.UtcNow
+					? _localization.CurrentStrings.Extras.RunDeparted
+					: _localization.CurrentStrings.Departures.NoRun;
+
+			return false;
+		}
+
+		int here = RunCourse.VehicleIndex(course, DateTimeOffset.UtcNow);
+
+		Rows.Clear();
+
+		for (int i = 0; i < course.Count; i++)
+		{
+			bool newPlace = i == 0 || !string.Equals(RunRow.PlaceOf(course[i]), RunRow.PlaceOf(course[i - 1]),
+				StringComparison.Ordinal);
+			Rows.Add(new RunRow(course[i], i < here, i == here, newPlace));
+		}
+
+		_vehicle = detail.Vehicle;
+		_window = detail.Stops;
+		_routePath = detail.Path;
+
+		OperatingText =
+			OperatingDaysText.Describe(detail.OperatingDays, _localization.CurrentStrings.Extras);
+
+		UpdateStayHint();
+
+		Notify(nameof(CanShowMap), nameof(CanShowLineMap));
+
+		return true;
 	}
 
 	protected override void OnDisposing() => _load?.Cancel();

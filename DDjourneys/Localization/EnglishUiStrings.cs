@@ -103,6 +103,7 @@ public sealed class EnglishUiStrings : IUiStrings
 
 		// B7 — offline comfort
 		CachedBoard = "Offline · board as of {0}",
+		KeptRun = "Offline · stops as of {0}",
 		CachedBoardUpdating = "Updating · board as of {0}"
 	};
 
@@ -112,6 +113,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		OnlyShortTerm = "Short-term only",
 		FilterPlaceholder = "Filter by line",
 		None = "No route changes.",
+		KeptList = "Offline · list as of {0}",
 		Planned = "Planned",
 		ShortTerm = "Short-term",
 		AffectsRouting = "Considered in journey planning",

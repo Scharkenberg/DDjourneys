@@ -103,6 +103,7 @@ public sealed class GermanUiStrings : IUiStrings
 
 		// B7 — offline comfort
 		CachedBoard = "Offline · Tafel von {0}",
+		KeptRun = "Offline · Halte von {0}",
 		CachedBoardUpdating = "Aktualisiert · Tafel von {0}"
 	};
 
@@ -112,6 +113,7 @@ public sealed class GermanUiStrings : IUiStrings
 		OnlyShortTerm = "Nur kurzfristige",
 		FilterPlaceholder = "Nach Linie filtern",
 		None = "Keine Änderungen im Fahrplan.",
+		KeptList = "Offline · Liste von {0}",
 		Planned = "Geplant",
 		ShortTerm = "Kurzfristig",
 		AffectsRouting = "In der Verbindungssuche berücksichtigt",
