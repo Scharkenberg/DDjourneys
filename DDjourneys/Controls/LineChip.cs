@@ -32,7 +32,12 @@ public sealed partial class LineChip : Border
 	{
 		StyleClass = ["Chip"];
 		Content = _label;
-		Loaded += (_, _) => Follow(Look, true);
+		Loaded += (_, _) =>
+		{
+			// The theme may have changed while the chip was off screen (a page behind another one).
+			if (Look is { FollowsTheme: true } look) Paint(look);
+			Follow(Look, true);
+		};
 		Unloaded += (_, _) => Follow(Look, false);
 	}
 

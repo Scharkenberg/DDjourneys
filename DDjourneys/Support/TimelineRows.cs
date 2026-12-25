@@ -75,9 +75,12 @@ public closed class WalkPathRow : TimelineRow
 	public bool IsTight => Spare < TimeSpan.FromMinutes(2);
 
 	/// <summary>The walk's chip: its minutes, and its length once the way is known. Where it leads says the next row.</summary>
-	public string? WalkText { get; set => SetProperty(ref field, value, [nameof(HasWalk)]); }
+	public string? WalkText { get; set => SetProperty(ref field, value, [nameof(HasWalk), nameof(HasWalkText)]); }
 
-	/// <summary>The walk is worth a chip: its minutes are known, or its way can be shown.</summary>
+	/// <summary>An empty chip says nothing: without minutes or metres the way's toggle stands alone.</summary>
+	public bool HasWalkText => !string.IsNullOrEmpty(WalkText);
+
+	/// <summary>The walk is worth a line: its minutes are known, or its way can be shown.</summary>
 	public bool HasWalk => WalkText is not null || HasDirections;
 
 	/// <summary>Simple mode keeps to the minutes: in its large text the length would push the toggle off a narrow phone.</summary>
@@ -289,6 +292,8 @@ public sealed partial class WalkRow : WalkPathRow
 
 	public bool HasCaption => Caption is not null;
 
+	public bool IsWarned => IsTight && !HasRisk;
+
 	/// <summary>Why the ride after the walk may be missed; null when nothing speaks for it.</summary>
 	public string? RiskText { get; init; }
 
@@ -387,7 +392,7 @@ public sealed partial class InterchangeRow : WalkPathRow
 
 	public string? ConnectionText { get; init; }
 
-	public string? WaitText { get; set => SetProperty(ref field, value, [nameof(HasWait), nameof(IsTight)]); }
+	public string? WaitText { get; set => SetProperty(ref field, value, [nameof(HasWait), nameof(IsTight), nameof(IsWarned)]); }
 
 	/// <summary>The whole time at the change, as long as nobody knows how much of it is the walk; null otherwise.</summary>
 	public TimeSpan? Wait { get; init; }
@@ -406,6 +411,9 @@ public sealed partial class InterchangeRow : WalkPathRow
 	public bool HasConnection => ConnectionText is not null;
 
 	public bool HasWait => WaitText is not null;
+
+	/// <summary>The warning icon stands once: at the risk line when there is one, else at the tight time.</summary>
+	public bool IsWarned => IsTight && !HasRisk;
 
 	public bool HasRisk => RiskText is not null;
 

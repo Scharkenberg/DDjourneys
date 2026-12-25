@@ -24,6 +24,14 @@ public abstract class FramedPage : ContentPage
 		_root.Add(Header, 0, 0);
 		Content = _root;
 
+#if ANDROID
+		// A page of its own (a lent page's frame hangs in its pane, below the top of the window).
+		_root.HandlerChanged += (_, _) =>
+		{
+			if (_root.Parent == this) Platforms.Android.FirstFrame.KeepOffTheBars(_root);
+		};
+#endif
+
 		Appearing += (_, _) => Header.CanGoBack = HasWayBack;
 	}
 

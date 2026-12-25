@@ -160,10 +160,9 @@ public static class Format
 		};
 
 	/// <summary>
-	/// "+3 min" for late, "−1 min" for early,
-	/// null when on time or unknown.
+	/// "+3" for late, "−1" for early, null when on time or unknown.
+	/// A delay is always minutes, so the unit is not said (owner, 2026-12-25).
 	/// </summary>
-	/// <summary>"+3" or "−1": a delay is always minutes, so the unit is not said (owner, 2026-12-25).</summary>
 	public static string? Delay(TimeSpan? value)
 	{
 		if (value is not { } delay) return null;

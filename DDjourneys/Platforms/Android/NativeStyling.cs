@@ -96,7 +96,7 @@ internal static class NativeStyling
 	{
 		picker.HintEnabled = false;
 		picker.SetMinimumHeight(0);
-		picker.SetEndIconTintList(ColorStateList.ValueOf(new global::Android.Graphics.Color(AccentArgb())));
+		TintIcon(picker);
 
 		if (picker.InputEditText is not { } edit) return;
 
@@ -115,6 +115,18 @@ internal static class NativeStyling
 		edit.Click -= OpenPicker;
 		edit.Click += OpenPicker;
 	}
+
+	private static void TintIcon(MauiMaterialDateTimePickerBase picker)
+	{
+		int argb = AccentArgb();
+
+		if (Icons.TryGetValue(picker, out object? last) && last is int known && known == argb) return;
+
+		Icons.AddOrUpdate(picker, argb);
+		picker.SetEndIconTintList(ColorStateList.ValueOf(new global::Android.Graphics.Color(argb)));
+	}
+
+	private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<global::Android.Views.View, object> Icons = [];
 
 	private static void InlineHint(global::Android.Views.View view, string? placeholder)
 	{
@@ -212,6 +224,9 @@ internal static class NativeStyling
 
 			StripBox(view);
 
+			// Its page may have been behind another one when the theme changed: the window sweep did not meet it.
+			if (view is MauiMaterialDateTimePickerBase picker) TintIcon(picker);
+
 			if ((view as global::Android.Widget.EditText ?? (view as TextInputLayout)?.EditText) is { } edit)
 			{
 				Tint(edit);
@@ -285,7 +300,7 @@ internal static class NativeStyling
 			// The trailing icon follows the accent of the new palette.
 			if (view is MauiMaterialDateTimePickerBase picker)
 			{
-				picker.SetEndIconTintList(ColorStateList.ValueOf(new global::Android.Graphics.Color(AccentArgb())));
+				TintIcon(picker);
 			}
 
 			if (view is global::Android.Views.ViewGroup group)

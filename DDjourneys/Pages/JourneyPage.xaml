@@ -19,16 +19,17 @@
 				SemanticProperties.Description="{Binding Description}">
 
 				<!--  The time column carries times only: the delay stands behind its time ("14:30 +1") and falls under it
-				      only when the largest text leaves no room; the occupancy dots stand beside the line.  -->
+				      only when the largest text leaves no room (the box reaches into the gap before the rail: "+12" still
+				      stands beside its time); the occupancy dots stand beside the line.  -->
 				<FlexLayout
 					Grid.Column="0"
-					Margin="0,4,0,8"
+					Margin="0,4,-10,8"
 					AlignContent="Start"
 					AlignItems="Center"
 					VerticalOptions="Start"
 					Wrap="Wrap">
 
-					<Label Margin="0,0,4,0" FontFamily="{DynamicResource FontSemibold}" Text="{Binding Time}" />
+					<Label Margin="0,0,3,0" FontFamily="{DynamicResource FontSemibold}" Text="{Binding Time}" />
 
 					<Label
 						support:Themed.IsOn="{Binding IsEarly}"
@@ -106,7 +107,7 @@
 
 				<FlexLayout
 					Grid.Column="0"
-					Margin="0,4,0,0"
+					Margin="0,4,-10,0"
 					AlignContent="Start"
 					AlignItems="Center"
 					VerticalOptions="Start"
@@ -330,8 +331,9 @@
 									</HorizontalStackLayout.GestureRecognizers>
 								</HorizontalStackLayout>
 
+								<!--  Ends with the card's content, under the ride's minutes  -->
 								<HorizontalStackLayout
-									Padding="6,0"
+									Padding="6,0,0,0"
 									support:Dense.MinHeight="{StaticResource HitButton}"
 									support:Motion.Feedback="True"
 									IsVisible="{Binding CanSwapRide}"
@@ -371,6 +373,7 @@
 
 				<controls:LineChip
 					Margin="0,0,8,0"
+					IsVisible="{Binding HasWalkText}"
 					IsWalk="True"
 					Look="{x:Static support:ModeChips.Walk}"
 					Text="{Binding WalkText}" />
@@ -472,20 +475,37 @@
 
 					<controls:LazyView IsShown="{Binding HasWalk}" Template="{StaticResource WalkHeadTemplate}" />
 
-					<Label
-						support:Themed.IsOn="{Binding IsTight}"
-						support:Themed.OnText="Delay"
-						support:Themed.Text="InkMuted"
-						FontSize="{DynamicResource FontCaption}"
-						IsVisible="{Binding HasCaption}"
-						LineBreakMode="WordWrap"
-						Text="{Binding Caption}" />
+					<HorizontalStackLayout IsVisible="{Binding HasCaption}" Spacing="6">
+						<controls:Icon
+							Glyph="Warning"
+							IsVisible="{Binding IsWarned}"
+							Size="{StaticResource IconInline}"
+							VerticalOptions="Center"
+							Color="{DynamicResource Delay}" />
+						<Label
+							support:Themed.IsOn="{Binding IsTight}"
+							support:Themed.OnText="Delay"
+							support:Themed.Text="InkMuted"
+							FontSize="{DynamicResource FontCaption}"
+							Text="{Binding Caption}"
+							VerticalOptions="Center" />
+					</HorizontalStackLayout>
 
-					<Label
-						IsVisible="{Binding HasRisk}"
-						LineBreakMode="WordWrap"
-						StyleClass="Delay"
-						Text="{Binding RiskText}" />
+					<Grid
+						ColumnDefinitions="Auto,*"
+						ColumnSpacing="6"
+						IsVisible="{Binding HasRisk}">
+						<controls:Icon
+							Glyph="Warning"
+							Size="{StaticResource IconInline}"
+							VerticalOptions="Start"
+							Color="{DynamicResource Delay}" />
+						<Label
+							Grid.Column="1"
+							LineBreakMode="WordWrap"
+							StyleClass="Delay"
+							Text="{Binding RiskText}" />
+					</Grid>
 
 					<controls:LazyView IsShown="{Binding IsExpanded}" Template="{StaticResource WalkStepsTemplate}" />
 				</VerticalStackLayout>
@@ -531,13 +551,7 @@
 		</DataTemplate>
 
 
-		<!--
-			Change from one ride to the next.
-			Left: arrival time above the node, departure time below it, symmetric.
-			Middle: rail fills the full row height (top = the arrival block / node 18 / rest).
-			Occupancy dots sit outside the times: above the arrival, below the departure.
-			Right: the name sits on the node's line; details follow below.
-		-->
+		<!--  Change from one ride to the next  -->
 		<DataTemplate x:Key="InterchangeTemplate" x:DataType="support:InterchangeRow">
 
 			<!--  Built like a stop row: the ring stands beside the name, the arrival on the name's line, the departure
@@ -550,6 +564,7 @@
 
 				<Grid
 					Grid.Column="0"
+					Margin="0,0,-10,0"
 					Padding="0,4,0,2"
 					RowDefinitions="Auto,*,Auto"
 					RowSpacing="2">
@@ -560,7 +575,7 @@
 						VerticalOptions="Start"
 						Wrap="Wrap">
 
-						<Label Margin="0,0,4,0" FontFamily="{DynamicResource FontSemibold}" Text="{Binding ArrivalTime}" />
+						<Label Margin="0,0,3,0" FontFamily="{DynamicResource FontSemibold}" Text="{Binding ArrivalTime}" />
 
 						<Label
 							support:Themed.IsOn="{Binding ArrivalIsEarly}"
@@ -578,7 +593,7 @@
 						VerticalOptions="Start"
 						Wrap="Wrap">
 
-						<Label Margin="0,0,4,0" FontFamily="{DynamicResource FontSemibold}" Text="{Binding DepartureTime}" />
+						<Label Margin="0,0,3,0" FontFamily="{DynamicResource FontSemibold}" Text="{Binding DepartureTime}" />
 
 						<Label
 							support:Themed.IsOn="{Binding DepartureIsEarly}"
@@ -626,30 +641,40 @@
 
 					<controls:StopNameView Place="{Binding Place}" Stop="{Binding Name}" />
 
-					<!--  Where to change to: a fact, so plain text (a pill looked like a button)  -->
-					<Label
-						FontFamily="{DynamicResource FontSemibold}"
-						FontSize="{DynamicResource FontCaption}"
-						IsVisible="{Binding HasConnection}"
-						LineBreakMode="WordWrap"
-						Text="{Binding ConnectionText}" />
+					<!--  Where to change to and how long one has: facts, so plain text on one line (a long pair wraps). A tight
+					      change turns to the warning colour, legible on the card in every theme, with the warning icon.  -->
+					<FlexLayout AlignContent="Start" AlignItems="Center" Wrap="Wrap">
+						<Label
+							Margin="0,0,12,0"
+							FontFamily="{DynamicResource FontSemibold}"
+							FontSize="{DynamicResource FontCaption}"
+							IsVisible="{Binding HasConnection}"
+							LineBreakMode="WordWrap"
+							Text="{Binding ConnectionText}" />
+
+						<HorizontalStackLayout IsVisible="{Binding HasWait}" Spacing="6">
+							<controls:Icon
+								Glyph="Warning"
+								IsVisible="{Binding IsWarned}"
+								Size="{StaticResource IconInline}"
+								VerticalOptions="Center"
+								Color="{DynamicResource Delay}" />
+							<Label
+								support:Motion.Pulse="True"
+								support:Themed.IsOn="{Binding IsTight}"
+								support:Themed.OnText="Delay"
+								support:Themed.Text="InkMuted"
+								FontFamily="{DynamicResource FontSemibold}"
+								FontSize="{DynamicResource FontCaption}"
+								Text="{Binding WaitText}"
+								VerticalOptions="Center" />
+						</HorizontalStackLayout>
+					</FlexLayout>
 
 					<!--  The walk between the platforms  -->
 					<controls:LazyView IsShown="{Binding HasWalk}" Template="{StaticResource WalkHeadTemplate}" />
 
 					<controls:LazyView IsShown="{Binding IsExpanded}" Template="{StaticResource WalkStepsTemplate}" />
-
-					<!--  Plain text, no pill: a tight change turns to the warning colour, legible on the card in every theme  -->
-					<Label
-						support:Motion.Pulse="True"
-						support:Themed.IsOn="{Binding IsTight}"
-						support:Themed.OnText="Delay"
-						support:Themed.Text="InkMuted"
-						FontFamily="{DynamicResource FontSemibold}"
-						FontSize="{DynamicResource FontCaption}"
-						IsVisible="{Binding HasWait}"
-						LineBreakMode="WordWrap"
-						Text="{Binding WaitText}" />
 
 					<Grid
 						ColumnDefinitions="Auto,*"
