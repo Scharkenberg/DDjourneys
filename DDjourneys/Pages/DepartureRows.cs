@@ -102,11 +102,11 @@ public sealed record DepartureRow(Departure Departure) : System.ComponentModel.I
 
 	public bool HasIn => _in is not null;
 
-	/// <summary>The delay and the countdown under the time, in one caption (one native view instead of two per row).</summary>
+	/// <summary>The delay and the countdown under the time, on ONE line: every row of the board is as tall as the next.</summary>
 	public string? SubText =>
 		(DelayText, _in) switch
 		{
-			({ } delay, { } countdown) => delay + "\n" + countdown,
+			({ } delay, { } countdown) => delay + " · " + countdown,
 			({ } delay, null) => delay,
 			(null, var countdown) => countdown
 		};

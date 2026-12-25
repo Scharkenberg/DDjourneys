@@ -1001,7 +1001,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		UpdateWatchedBanner();
 
 		Notify(nameof(WatchedBannerText), nameof(FromText), nameof(FromName), nameof(ToText), nameof(ToName),
-			nameof(WhenText), nameof(RoutesToggleText));
+			nameof(WhenText), nameof(RoutesToggleText), nameof(HomeName));
 	}
 
 	private static bool SamePlace(Location a, Location b) =>

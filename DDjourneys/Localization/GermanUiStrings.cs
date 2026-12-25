@@ -948,7 +948,7 @@ public sealed class GermanUiStrings : IUiStrings
 	{
 			YourLinesTitle = "Deine Linien",
 			YourLinesNone = "Keine deiner beobachteten Linien hat eine aktuelle Meldung.",
-			WatchHint = "Markiere eine Linie mit dem Stern unter „Um diese Haltestelle“ oder auf einer Fahrt, dann stehen ihre Störungen hier.",
+			WatchHint = "Markiere eine Linie mit dem Stern unter „Rund um die Haltestelle“ oder auf einer Fahrt, dann stehen ihre Störungen hier.",
 			WatchLine = "Linie {0} beobachten",
 			UnwatchLine = "Linie {0} nicht mehr beobachten",
 			BannerAffected = "{0} deiner Linien sind von Störungen betroffen.",
