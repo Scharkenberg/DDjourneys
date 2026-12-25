@@ -67,7 +67,7 @@
 									<Grid
 										support:Dense.Padding="12,8"
 										support:Dense.MinHeight="{StaticResource HitRow}"
-										ColumnDefinitions="Auto,*,Auto"
+										ColumnDefinitions="Auto,*,Auto,Auto"
 										ColumnSpacing="0"
 										Opacity="{Binding RowOpacity}"
 										SemanticProperties.Description="{Binding Description}">
@@ -84,30 +84,29 @@
 											Grid.Column="1"
 											Spacing="1"
 											VerticalOptions="Center">
-											<controls:StopNameView SingleLine="True" Place="{Binding Place}" Stop="{Binding Name}" />
+											<controls:StopNameView Place="{Binding Place}" Stop="{Binding Name}" />
 											<Label
-												IsVisible="{Binding IsCurrent}"
+												support:Themed.Font="FontRegular"
+												support:Themed.IsOn="{Binding IsCancelled}"
+												support:Themed.OnFont="FontSemibold"
+												support:Themed.OnText="Cancelled"
+												support:Themed.Text="InkMuted"
+												IsVisible="{Binding HasStatus}"
 												StyleClass="Caption"
-												Text="{Binding CurrentText}" />
-											<Label
-												IsVisible="{Binding IsCancelled}"
-												StyleClass="Cancelled"
-												Text="{localization:Tr Departures.Cancelled}" />
+												Text="{Binding StatusText}" />
 										</VerticalStackLayout>
 
+										<controls:OccupancyIndicator Grid.Column="2" Margin="12,-8,0,-8" Level="{Binding Occupancy}" />
+
+										<!--  The times start in one column, the notes behind them in another (no room is kept on a run without any)  -->
 										<HorizontalStackLayout
-											Grid.Column="2"
+											Grid.Column="3"
 											Margin="12,0,0,0"
-											Spacing="{DynamicResource SpaceS}"
+											MinimumWidthRequest="{Binding TimesWidth}"
+											Spacing="4"
 											VerticalOptions="Center">
-											<controls:OccupancyIndicator Level="{Binding Occupancy}" />
-											<!--  The times start in one column, the notes behind them in another (no room is kept on a run without any)  -->
-											<HorizontalStackLayout MinimumWidthRequest="{Binding TimesWidth}" Spacing="4">
-												<Label FontFamily="{DynamicResource FontSemibold}" Text="{Binding TimeText}" />
-												<controls:DelayNote
-													IsGood="{Binding IsEarly}"
-													Text="{Binding DelayText}" />
-											</HorizontalStackLayout>
+											<Label FontFamily="{DynamicResource FontSemibold}" Text="{Binding TimeText}" />
+											<controls:DelayNote IsGood="{Binding IsEarly}" Text="{Binding DelayText}" />
 										</HorizontalStackLayout>
 									</Grid>
 

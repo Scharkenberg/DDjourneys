@@ -32,8 +32,12 @@ public sealed record RunRow(RunStop Stop, bool IsPassed = false, bool IsCurrent 
 
 	public bool IsCancelled => Stop.IsCancelled;
 
-	public string? CurrentText =>
-		IsCurrent ? LocalizationService.Current.CurrentStrings.Departures.VehicleHere : null;
+	/// <summary>The line under the name: the stop is left out, or the vehicle is here.</summary>
+	public string? StatusText =>
+		IsCancelled ? LocalizationService.Current.CurrentStrings.Departures.Cancelled
+		: IsCurrent ? LocalizationService.Current.CurrentStrings.Departures.VehicleHere : null;
+
+	public bool HasStatus => IsCancelled || IsCurrent;
 
 	public OccupancyLevel Occupancy => Stop.Occupancy;
 
@@ -41,7 +45,7 @@ public sealed record RunRow(RunStop Stop, bool IsPassed = false, bool IsCurrent 
 
 	public string Description =>
 		$"{Name}, {TimeText}" + (DelayText is { } delay ? $", {delay}" : string.Empty)
-		+ (CurrentText is { } here ? $", {here}" : string.Empty);
+		+ (StatusText is { } status ? $", {status}" : string.Empty);
 }
 
 /// <summary>The stops a departing vehicle serves (dm/trip), with the position of the vehicle.</summary>
