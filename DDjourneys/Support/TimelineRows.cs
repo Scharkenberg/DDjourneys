@@ -202,6 +202,20 @@ public sealed partial class LegRow : TimelineRow
 
 	public string? OccupancyText { get; init; }
 
+	/// <summary>
+	/// When the ride leaves, after a change: the departure stands beside the ride it belongs to, not at the foot of
+	/// the change's row beside the last walking step (<see cref="TimelineRowFactory"/> moves it here).
+	/// </summary>
+	public string? BoardTime { get; set; }
+
+	public string? BoardDelay { get; set; }
+
+	public bool BoardIsEarly { get; set; }
+
+	public bool HasBoardTime => BoardTime is not null;
+
+	public bool HasBoardDelay => BoardDelay is not null;
+
 	/// <summary>The dots beside the line: the vehicle's own level, else the level where one boards.</summary>
 	public OccupancyLevel Dots { get; set; } = OccupancyLevel.Unknown;
 
@@ -399,6 +413,9 @@ public sealed partial class InterchangeRow : WalkPathRow
 	public string? ArrivalDelay { get; init; }
 
 	public required string DepartureTime { get; init; }
+
+	/// <summary>False once the ride after the change shows the departure itself.</summary>
+	public bool ShowsDeparture { get; set; } = true;
 
 	public string? DepartureDelay { get; init; }
 
@@ -605,6 +622,17 @@ public static class TimelineRowFactory
 
 		KeepNewPlaces(rows, PlaceOf(journey.Origin ?? journey.From));
 		KeepNewOccupancy(rows);
+
+		// The departure after a change belongs to the ride that leaves.
+		for (int i = 0; i + 1 < rows.Count; i++)
+		{
+			if (rows[i] is not InterchangeRow change || rows[i + 1] is not LegRow leg) continue;
+
+			leg.BoardTime = change.DepartureTime;
+			leg.BoardDelay = change.DepartureDelay;
+			leg.BoardIsEarly = change.DepartureIsEarly;
+			change.ShowsDeparture = false;
+		}
 
 		for (int i = 0; i < rows.Count; i++)
 		{
@@ -1054,7 +1082,7 @@ public static class TimelineRowFactory
 	{
 		DateTimeOffset? time = departing ? leg.EffectiveDeparture : leg.EffectiveArrival;
 		TimeSpan? delayBy = departing ? leg.DepartureDelay : leg.ArrivalDelay;
-		string? delay = Format.Delay(delayBy);
+		string? delay = Format.Delay(delayBy, onTime: true);
 		Station stop = departing ? leg.From : leg.To;
 		string? platform = departing
 			? PlatformText(leg.DeparturePlatform, leg.DeparturePlatformKind)
@@ -1134,9 +1162,9 @@ public static class TimelineRowFactory
 				new InterchangeRow
 				{
 					ArrivalTime = Format.TimeOrDash(from.EffectiveArrival),
-					ArrivalDelay = Format.Delay(from.ArrivalDelay),
+					ArrivalDelay = Format.Delay(from.ArrivalDelay, onTime: true),
 					DepartureTime = Format.TimeOrDash(to.EffectiveDeparture),
-					DepartureDelay = Format.Delay(to.DepartureDelay),
+					DepartureDelay = Format.Delay(to.DepartureDelay, onTime: true),
 					ArrivalIsEarly = IsEarly(from.ArrivalDelay),
 					DepartureIsEarly = IsEarly(to.DepartureDelay),
 					Name = from.To.Name,
@@ -1375,7 +1403,8 @@ public static class TimelineRowFactory
 		return null;
 	}
 
-	private static bool IsEarly(TimeSpan? delay) => delay is { } value && value < TimeSpan.Zero;
+	// Early or on time: the note wears the good colour ("(+0)" is said only where live data exists).
+	private static bool IsEarly(TimeSpan? delay) => delay is { } value && value < TimeSpan.FromSeconds(30);
 
 	private static OccupancyLevel OccupancyAt(StopTime? stop, TimelineOptions options) =>
 		options.ShowOccupancy && stop is { IsCancelled: false } ? stop.Occupancy : OccupancyLevel.Unknown;

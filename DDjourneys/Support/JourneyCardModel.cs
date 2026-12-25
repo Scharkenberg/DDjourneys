@@ -195,7 +195,7 @@ public sealed partial class JourneyCardModel : ObservableObject
 	public bool HasArrivalDelay => ArrivalDelay is not null;
 
 	/// <summary>What stands behind the departure time: the delay, or "+0" for a journey that runs on time.</summary>
-	public string? DepartureMark => DepartureDelay ?? (IsOnTime ? "+0" : null);
+	public string? DepartureMark => DepartureDelay ?? (IsOnTime ? "(+0)" : null);
 
 	public bool HasDepartureMark => DepartureMark is not null;
 

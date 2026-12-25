@@ -26,6 +26,7 @@
 					Margin="0,4,-10,8"
 					AlignContent="Start"
 					AlignItems="Center"
+					JustifyContent="SpaceBetween"
 					VerticalOptions="Start"
 					Wrap="Wrap">
 
@@ -35,6 +36,7 @@
 						support:Themed.IsOn="{Binding IsEarly}"
 						support:Themed.OnText="OnTime"
 						support:Themed.Text="Delay"
+						FontSize="{DynamicResource FontMicro}"
 						IsVisible="{Binding HasDelay}"
 						StyleClass="Delay"
 						Text="{Binding DelayText}" />
@@ -119,6 +121,7 @@
 						support:Themed.IsOn="{Binding IsEarly}"
 						support:Themed.OnText="OnTime"
 						support:Themed.Text="Delay"
+						FontSize="{DynamicResource FontMicro}"
 						IsVisible="{Binding HasDelay}"
 						StyleClass="Delay"
 						Text="{Binding DelayText}" />
@@ -180,6 +183,29 @@
 				ColumnSpacing="{DynamicResource SpaceM}"
 				Loaded="RowLoaded"
 				SemanticProperties.Description="{Binding Description}">
+
+				<!--  After a change: when this ride leaves, on the line of its chip  -->
+				<FlexLayout
+					Grid.Column="0"
+					Margin="0,6,-10,0"
+					AlignContent="Start"
+					AlignItems="Center"
+					IsVisible="{Binding HasBoardTime}"
+					JustifyContent="SpaceBetween"
+					VerticalOptions="Start"
+					Wrap="Wrap">
+
+					<Label Margin="0,0,3,0" FontFamily="{DynamicResource FontSemibold}" Text="{Binding BoardTime}" />
+
+					<Label
+						support:Themed.IsOn="{Binding BoardIsEarly}"
+						support:Themed.OnText="OnTime"
+						support:Themed.Text="Delay"
+						FontSize="{DynamicResource FontMicro}"
+						IsVisible="{Binding HasBoardDelay}"
+						StyleClass="Delay"
+						Text="{Binding BoardDelay}" />
+				</FlexLayout>
 
 				<BoxView
 					Grid.Column="1"
@@ -419,7 +445,8 @@
 
 
 		<DataTemplate x:Key="StepListTemplate" x:DataType="support:WalkPathRow">
-			<VerticalStackLayout BindableLayout.ItemsSource="{Binding Steps}" Spacing="6">
+			<!--  The steps of a way read like the stops of a ride: the same quiet text at the same pitch  -->
+			<VerticalStackLayout BindableLayout.ItemsSource="{Binding Steps}" Spacing="8">
 				<BindableLayout.ItemTemplate>
 					<DataTemplate x:DataType="support:WalkStepRow">
 						<Grid
@@ -440,8 +467,7 @@
 								Grid.Column="1"
 								LineBreakMode="WordWrap"
 								StyleClass="Caption"
-								Text="{Binding Text}"
-								TextColor="{DynamicResource Ink}" />
+								Text="{Binding Text}" />
 						</Grid>
 					</DataTemplate>
 				</BindableLayout.ItemTemplate>
@@ -583,6 +609,7 @@
 					<FlexLayout
 						AlignContent="Start"
 						AlignItems="Center"
+						JustifyContent="SpaceBetween"
 						VerticalOptions="Start"
 						Wrap="Wrap">
 
@@ -592,6 +619,7 @@
 							support:Themed.IsOn="{Binding ArrivalIsEarly}"
 							support:Themed.OnText="OnTime"
 							support:Themed.Text="Delay"
+							FontSize="{DynamicResource FontMicro}"
 							IsVisible="{Binding HasArrivalDelay}"
 							StyleClass="Delay"
 							Text="{Binding ArrivalDelay}" />
@@ -601,6 +629,8 @@
 						Grid.Row="2"
 						AlignContent="Start"
 						AlignItems="Center"
+						IsVisible="{Binding ShowsDeparture}"
+						JustifyContent="SpaceBetween"
 						VerticalOptions="Start"
 						Wrap="Wrap">
 
@@ -610,6 +640,7 @@
 							support:Themed.IsOn="{Binding DepartureIsEarly}"
 							support:Themed.OnText="OnTime"
 							support:Themed.Text="Delay"
+							FontSize="{DynamicResource FontMicro}"
 							IsVisible="{Binding HasDepartureDelay}"
 							StyleClass="Delay"
 							Text="{Binding DepartureDelay}" />

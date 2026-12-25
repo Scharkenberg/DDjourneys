@@ -140,7 +140,7 @@ public static class JourneyShareText
 	/// <summary>" (08:14, +2 min)" when the real-time value differs; empty otherwise.</summary>
 	private static string Live(DateTimeOffset? planned, DateTimeOffset? live) =>
 		live is { } actual
-			? $" ({Format.TimeOrDash(actual)}{(Format.Delay(actual - planned) is { } late ? $", {late} min" : string.Empty)})"
+			? $" ({Format.TimeOrDash(actual)}{(Format.DelayAlone(actual - planned) is { } late ? $", {late} min" : string.Empty)})"
 			: string.Empty;
 
 	private static string Duration(TimeSpan? value) =>

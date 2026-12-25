@@ -930,7 +930,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		ExtrasStrings strings = Strings;
 
 		string delay =
-			vehicle.Delay is null ? strings.LiveOnTime : Format.Delay(vehicle.Delay) ?? strings.LiveOnTime;
+			vehicle.Delay is null ? strings.LiveOnTime : Format.DelayAlone(vehicle.Delay) ?? strings.LiveOnTime;
 
 		string title =
 			$"{string.Format(CultureInfo.CurrentCulture, strings.LiveLine, vehicle.Line)} · "

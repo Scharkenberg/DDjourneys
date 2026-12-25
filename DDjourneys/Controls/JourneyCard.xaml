@@ -84,7 +84,7 @@
 			<Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="{DynamicResource SpaceM}">
 
 				<VerticalStackLayout Grid.Column="0" Spacing="2">
-					<!--  The delay stands behind its time, as in the timeline; "+0" is on time. It wraps under the time only
+					<!--  The delay stands behind its time, as in the timeline; "(+0)" is on time. It wraps under the time only
 					      when large text leaves no room, so cards with and without live times are equally tall.  -->
 					<FlexLayout AlignContent="Start" AlignItems="Center" Wrap="Wrap">
 						<Label Margin="0,0,4,0" StyleClass="Time" Text="{Binding DepartureTime}" />

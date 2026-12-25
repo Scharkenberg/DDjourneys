@@ -410,7 +410,7 @@ public static class MapScenes
 					passed ? DullColor : color,
 					stop.Station.Name,
 					stop.Effective is { } time
-						? $"{Format.Time(time)}{(Format.Delay(stop.Delay) is { } delay ? $" · {delay}" : string.Empty)}"
+						? $"{Format.Time(time)}{(Format.Delay(stop.Delay) is { } delay ? $" {delay}" : string.Empty)}"
 						: null));
 		}
 
@@ -582,7 +582,7 @@ public static class MapScenes
 							string delay =
 								vehicle.Delay is null
 									? string.Empty
-									: Format.Delay(vehicle.Delay) ?? strings.LiveOnTime;
+									: Format.DelayAlone(vehicle.Delay) ?? strings.LiveOnTime;
 
 							return new MapMarker(
 								idPrefix is null ? vehicle.Key : $"{idPrefix}{vehicle.Key}",
@@ -678,7 +678,7 @@ public static class MapScenes
 		if (vehicle is not null)
 		{
 			string delay =
-				vehicle.Delay is null ? string.Empty : Format.Delay(vehicle.Delay) ?? strings.LiveOnTime;
+				vehicle.Delay is null ? string.Empty : Format.DelayAlone(vehicle.Delay) ?? strings.LiveOnTime;
 
 			markers.Add(
 				new MapMarker(

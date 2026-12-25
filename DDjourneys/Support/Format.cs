@@ -165,7 +165,7 @@ public static class Format
 	/// "+3" for late, "−1" for early, null when on time or unknown.
 	/// A delay is always minutes, so the unit is not said (owner, 2026-12-25).
 	/// </summary>
-	public static string? Delay(TimeSpan? value)
+	public static string? DelayAlone(TimeSpan? value, bool onTime = false)
 	{
 		if (value is not { } delay) return null;
 
@@ -173,11 +173,20 @@ public static class Format
 
 		return minutes switch
 		{
-			0 => null,
+			0 => onTime ? "+0" : null,
 			> 0 => $"+{minutes}",
 			_ => $"\u2212{-minutes}"
 		};
 	}
+
+	/// <summary>
+	/// The note behind a time: "19:01 (+2)". The time shown is always the one that is expected NOW, the note says
+	/// how far that is from the timetable - in parentheses, so nobody adds it to the time (owner, 2026-12-25:
+	/// "does 18:57 +3 mean it leaves at 19:00?"). <paramref name="onTime"/>: live data without a delay reads "(+0)",
+	/// so "on time" and "no live data" (nothing) can be told apart.
+	/// </summary>
+	public static string? Delay(TimeSpan? value, bool onTime = false) =>
+		DelayAlone(value, onTime) is { } delay ? $"({delay})" : null;
 
 	private static TimeZoneInfo ResolveZone()
 	{

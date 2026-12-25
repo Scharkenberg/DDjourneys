@@ -41,7 +41,7 @@ public sealed partial class VehicleRow : ObservableObject
 		{
 			if (Vehicle.Delay is not { } delay) return string.Empty;
 
-			return Format.Delay(delay) ?? LocalizationService.Current.CurrentStrings.Extras.LiveOnTime;
+			return Format.DelayAlone(delay) ?? LocalizationService.Current.CurrentStrings.Extras.LiveOnTime;
 		}
 	}
 
