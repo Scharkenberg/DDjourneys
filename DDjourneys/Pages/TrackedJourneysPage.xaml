@@ -77,7 +77,7 @@
 												<VerticalStackLayout Spacing="{DynamicResource SpaceM}">
 
 													<!--  Header: the route, and the card's actions (live badge, map, expand) in one row of equal icon targets  -->
-													<Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+													<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceM}">
 
 														<!--  Times with their ends right under them, the day between (as on the journey card)  -->
 														<Grid
@@ -192,6 +192,7 @@
 																		<controls:LineChip
 																			IsVisible="{Binding IsLine}"
 																			Look="{Binding Look}"
+																			MinimumWidthRequest="{StaticResource ChipLineMin}"
 																			Text="{Binding Text}"
 																			VerticalOptions="Center" />
 																		<Label
@@ -591,7 +592,8 @@
 																		</BindableLayout.ItemTemplate>
 																	</FlexLayout>
 
-																	<Grid ColumnDefinitions="*,*" ColumnSpacing="{DynamicResource SpaceS}">
+																	<!--  "Stop following" takes the width its text needs, pause the rest  -->
+																	<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
 
 																		<Button
 																			Command="{Binding Owner.PauseResumeCommand}"
