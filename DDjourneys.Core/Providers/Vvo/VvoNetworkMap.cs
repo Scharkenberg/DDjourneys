@@ -15,7 +15,11 @@ public enum VvoNetworkMapKind
 	BarrierFree,
 
 	/// <summary>The MOBI city map for passengers with reduced mobility.</summary>
-	CityMap
+	CityMap,
+
+	/// <summary>The VVO's fare zone plan with the line network: one document at a fixed address, not on the DVB page.
+	/// It stands in while the VVO's tile server does not serve the interactive plan.</summary>
+	Zones
 }
 
 /// <summary>One plan of the catalog: the links the page names for it. Either may be missing; the barrier-free
@@ -35,6 +39,7 @@ public sealed record VvoNetworkMapCatalog(VvoNetworkMapPlan? Standard, VvoNetwor
 						VvoNetworkMapKind.Night => Night,
 						VvoNetworkMapKind.BarrierFree => BarrierFree,
 						VvoNetworkMapKind.CityMap => CityMap,
+						VvoNetworkMapKind.Zones => VvoNetworkMap.ZonesPlan,
 						_ => null
 				};
 }
@@ -59,6 +64,10 @@ public static partial class VvoNetworkMap
 	public const string PageUrl = "https://www.dvb.de/de-de/liniennetz/liniennetzplaene/";
 
 	private const string BaseUrl = "https://www.dvb.de";
+
+	/// <summary>The VVO's fare zone plan as a document (both answered 200 on 2026-12-25; the PDF 1.2 MB, the JPG 4.2 MB).</summary>
+	public static VvoNetworkMapPlan ZonesPlan { get; } = new(new Uri("https://www.vvo-online.de/img/Tarifzonenplan-mit-Liniennetz.jpg"),
+		new Uri("https://www.vvo-online.de/doc/Tarifzonenplan-mit-Liniennetz.pdf"));
 
 	[GeneratedRegex("href=[\"']([^\"']*dvb_lnp_\\d+_st_\\d+_jpg\\.jpg)[\"']", RegexOptions.IgnoreCase)]
 	private static partial Regex StandardJpg();
@@ -103,6 +112,7 @@ public static partial class VvoNetworkMap
 					VvoNetworkMapKind.Night => "networkmap-night",
 					VvoNetworkMapKind.BarrierFree => "networkmap-barrierfree",
 					VvoNetworkMapKind.CityMap => "networkmap-city",
+					VvoNetworkMapKind.Zones => "networkmap-zones",
 					_ => throw new ArgumentOutOfRangeException(nameof(kind))
 			};
 
@@ -116,6 +126,7 @@ public static partial class VvoNetworkMap
 					VvoNetworkMapKind.Night => "gnl",
 					VvoNetworkMapKind.BarrierFree => "rolli",
 					VvoNetworkMapKind.CityMap => "mobi",
+					VvoNetworkMapKind.Zones => "zones",
 					_ => throw new ArgumentOutOfRangeException(nameof(kind))
 			};
 

@@ -82,13 +82,21 @@ public sealed partial class ZonePlanPage : FramedPage, IQueryAttributable
 
 	private static ExtrasStrings Strings => LocalizationService.Current.CurrentStrings.Extras;
 
-	private bool HasStops => _choice <= Choice.Dresden;
+	private bool HasStops => _choice <= Choice.Dresden && !_notServed;
+
+	/// <summary>
+	/// The VVO's tile server answered 404 for an interactive plan in this run: both then show as documents (the zone
+	/// plan from the VVO's PDF, Dresden from the DVB's line network plan), without stops. The next start asks again.
+	/// </summary>
+	private static bool _notServed;
 
 	private VvoZonePlanKind ZoneKind => _choice == Choice.Region ? VvoZonePlanKind.Region : VvoZonePlanKind.Dresden;
 
 	private VvoNetworkMapKind DocumentKind =>
 		_choice switch
 		{
+			Choice.Region => VvoNetworkMapKind.Zones,
+			Choice.Dresden => VvoNetworkMapKind.Standard,
 			Choice.Night => VvoNetworkMapKind.Night,
 			Choice.BarrierFree => VvoNetworkMapKind.BarrierFree,
 			_ => VvoNetworkMapKind.CityMap
@@ -182,7 +190,7 @@ public sealed partial class ZonePlanPage : FramedPage, IQueryAttributable
 		SearchButton.IsVisible = HasStops;
 		LocateButton.IsVisible = HasStops;
 		PdfButton.IsVisible = !HasStops;
-		Credit.Text = HasStops ? Strings.ZonePlanCredit : Strings.NetworkMapCredit;
+		Credit.Text = _choice == Choice.Region ? Strings.ZonePlanCredit : Strings.NetworkMapCredit;
 		MessageText.Text = HasStops ? Strings.ZonePlanFailed : Strings.NetworkMapFailed;
 	}
 
@@ -217,10 +225,24 @@ public sealed partial class ZonePlanPage : FramedPage, IQueryAttributable
 
 		try
 		{
+			ZonePlan? opened = null;
+
 			if (HasStops)
 			{
-				ZonePlan plan = await _store.OpenAsync(ZoneKind, cancel.Token);
+				try
+				{
+					opened = await _store.OpenAsync(ZoneKind, cancel.Token);
+				}
+				catch (ZonePlanNotServedException)
+				{
+					DiagnosticLog.Write($"[Zone plan] {choice}: not served, shown as a document");
+					_notServed = true;
+					ShowKind();
+				}
+			}
 
+			if (opened is { } plan)
+			{
 				if (cancel.IsCancellationRequested)
 				{
 					plan.Tiles.Dispose();
@@ -314,6 +336,8 @@ public sealed partial class ZonePlanPage : FramedPage, IQueryAttributable
 	private string DocumentTitle =>
 		_choice switch
 		{
+			Choice.Region => Strings.ZonePlanRegion,
+			Choice.Dresden => Strings.ZonePlanDresden,
 			Choice.Night => Strings.NetworkMapPlanNight,
 			Choice.BarrierFree => Strings.NetworkMapPlanBarrierFree,
 			_ => Strings.NetworkMapPlanCityMap
@@ -465,7 +489,7 @@ public sealed partial class ZonePlanPage : FramedPage, IQueryAttributable
 
 		if (Motion.Enabled)
 		{
-			await Plan.FadeToAsync(1, 220, Easing.CubicOut);
+			await Plan.FadeToAsync(1, 120, Easing.CubicOut);
 		}
 		else
 		{

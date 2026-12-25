@@ -59,8 +59,9 @@ public sealed class NetworkMapStore(ApiClient api)
 
 			try
 			{
-				VvoNetworkMapCatalog catalog = known ?? await FindCatalogAsync(cancellationToken).ConfigureAwait(false);
-				VvoNetworkMapPlan? plan = catalog.Of(kind);
+				// The zone plan has a fixed address: no page is read for it.
+				VvoNetworkMapPlan? plan = kind == VvoNetworkMapKind.Zones ? VvoNetworkMap.ZonesPlan
+					: (known ?? await FindCatalogAsync(cancellationToken).ConfigureAwait(false)).Of(kind);
 
 				Uri? link = (pdf ? plan?.Pdf : plan?.Jpg)
 						?? throw new NetworkMapNotPublishedException(name);

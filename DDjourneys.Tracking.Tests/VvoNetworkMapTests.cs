@@ -177,6 +177,8 @@ public sealed class VvoNetworkMapTests
 		Assert.Equal("gnl", VvoNetworkMap.PlanName(VvoNetworkMapKind.Night));
 		Assert.Equal("rolli", VvoNetworkMap.PlanName(VvoNetworkMapKind.BarrierFree));
 		Assert.Equal("mobi", VvoNetworkMap.PlanName(VvoNetworkMapKind.CityMap));
+		Assert.Equal("zones", VvoNetworkMap.PlanName(VvoNetworkMapKind.Zones));
+		Assert.Equal("networkmap-zones", VvoNetworkMap.FileName(VvoNetworkMapKind.Zones));
 
 		// No tile name starts another, so one plan's tidy step never drops another plan's tiles.
 		string[] names = [.. Enum.GetValues<VvoNetworkMapKind>().Select(VvoNetworkMap.PlanName)];

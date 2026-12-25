@@ -40,8 +40,8 @@ public sealed class ZonePlanStore(ApiClient api)
 		{
 			edition = await FetchAsync(kind, name, pointer, cancellationToken).ConfigureAwait(false);
 		}
-		catch (Exception ex) when (ex is ApiException or HttpRequestException or IOException or InvalidDataException
-			|| (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
+		catch (Exception ex) when (ex is not ZonePlanNotServedException && (ex is ApiException or HttpRequestException or IOException
+			or InvalidDataException || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested)))
 		{
 			DiagnosticLog.Write($"[Zone plan] {name}: current edition not loaded, opening the saved one: {ex.Message}");
 
@@ -96,7 +96,8 @@ public sealed class ZonePlanStore(ApiClient api)
 				// Not our request either: the website asks the same addresses.
 				DiagnosticLog.Write($"[Zone plan] {name}: the VVO tile server has no tile {level}/{x}/{y} (404): the plan is not served right now");
 
-				throw;
+				// A saved edition holds only the tiles once looked at: the caller shows the plan as a document instead.
+				throw new ZonePlanNotServedException(name);
 			}
 
 			hash.AppendData(png);
@@ -172,3 +173,6 @@ public sealed class ZonePlanStore(ApiClient api)
 		}
 	}
 }
+
+/// <summary>The VVO's tile server answers 404 for the plan (since December 2026 for both; the website asks the same addresses).</summary>
+public sealed class ZonePlanNotServedException(string plan) : IOException($"The VVO does not serve the {plan} plan.");
