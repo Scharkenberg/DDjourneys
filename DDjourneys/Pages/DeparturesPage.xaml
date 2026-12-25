@@ -385,7 +385,7 @@
 													Glyph="Route"
 													SemanticProperties.Description="{localization:Tr Extras.RunWholeLine}"
 													VerticalOptions="Center" />
-												<!--  B4: the star watches this line for disruptions  -->
+												<!--  The star watches this line for disruptions  -->
 												<controls:IconButton
 													Grid.Column="3"
 													Command="{Binding Owner.ToggleWatchCommand}"

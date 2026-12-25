@@ -7,7 +7,7 @@ namespace DDjourneys.Core.Models;
 public readonly record struct CourseStop(string? Id, string Name, DateTimeOffset? At);
 
 /// <summary>
-/// The "stay in the vehicle" verdict of roadmap #6: a journey plans a transfer at stop X, but the run the
+/// The "stay in the vehicle" verdict: a journey plans a transfer at stop X, but the run the
 /// passenger is riding also serves the journey's destination later in its stop list. Pure containment - the
 /// destination must come AFTER the transfer stop in the run's own order, and it is matched by stop id, or,
 /// when either side has no id, by normalized name (the <see cref="Services.LineCourseService"/> rule for

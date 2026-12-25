@@ -24,7 +24,7 @@
 						Text="{Binding Direction}"
 						VerticalOptions="Center" />
 
-					<!--  B4: the star watches the run's line for disruptions  -->
+					<!--  The star watches the run's line for disruptions  -->
 					<controls:IconButton
 						Grid.Column="2"
 						Command="{Binding ToggleWatchCommand}"
@@ -128,7 +128,7 @@
 					StyleClass="Caption"
 					Text="{Binding OperatingText}" />
 
-				<!--  B5: the plan says transfer, but this run also reaches the destination  -->
+				<!--  The plan says transfer, but this run also reaches the destination  -->
 				<Label
 					HorizontalTextAlignment="Center"
 					IsVisible="{Binding HasStayText}"

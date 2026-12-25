@@ -1,4 +1,5 @@
-﻿using DDjourneys.Core.Models;
+﻿using System.Collections.Concurrent;
+using DDjourneys.Core.Models;
 
 namespace DDjourneys.Support;
 
@@ -116,11 +117,19 @@ public static class ModeChips
 	private static readonly ChipLook BikeLook =
 		new(Colors.Transparent, Colors.Gray, Colors.Gray, 1.5, Pill, false, "InkMuted");
 
+	// One look per mode and colour, shared by every chip of it: lists make hundreds of chips, and rows that show the
+	// same look compare as equal.
+	private static readonly ConcurrentDictionary<(TransitMode Mode, uint Fill, bool Marked), ChipLook> Looks = new();
+
 	public static ChipLook For(TransitMode mode)
 	{
-		Color fill = ModeColors.For(mode);
+		Color color = ModeColors.For(mode);
 
-		return mode switch
+		return Looks.GetOrAdd((mode, color.ToUint(), false), static (key, fill) => Create(key.Mode, fill), color);
+	}
+
+	private static ChipLook Create(TransitMode mode, Color fill) =>
+		mode switch
 		{
 			TransitMode.Tram => Solid(fill, Pill),
 			TransitMode.Bus => Solid(fill, Square),
@@ -133,15 +142,15 @@ public static class ModeChips
 			// Trains and everything else
 			_ => Solid(fill, Block)
 		};
-	}
 
 	/// <summary>The same chip with the accent as its outline (following the theme): the ride that is under way.</summary>
 	public static ChipLook Marked(TransitMode mode)
 	{
-		ChipLook look = For(mode);
+		ChipLook plain = For(mode);
 
-		return new ChipLook(look.Fill, look.Text, Colors.White, Math.Max(2.5, look.StrokeThickness),
-			look.Corners, false, themeKey: look.ThemeKey, strokeKey: "Accent");
+		return Looks.GetOrAdd((mode, plain.Fill.ToUint(), true),
+			static (_, look) => new ChipLook(look.Fill, look.Text, Colors.White, Math.Max(2.5, look.StrokeThickness),
+				look.Corners, false, themeKey: look.ThemeKey, strokeKey: "Accent"), plain);
 	}
 
 	private static ChipLook Solid(Color fill, CornerRadius corners, double rim = 1) =>

@@ -9,7 +9,7 @@ using DDjourneys.Core.Services;
 namespace DDjourneys.Tracking.Tests;
 
 /// <summary>
-/// The park &amp; ride layer of Tier 2: reading the VVO open-data file (one observed sample, every field
+/// The park &amp; ride layer: reading the VVO open-data file (one observed sample, every field
 /// optional) and caching it for the map. The sample below deliberately carries unknown keys and a sensor
 /// block, so both passes of the reader are covered.
 /// </summary>

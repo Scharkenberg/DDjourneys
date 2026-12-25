@@ -38,7 +38,7 @@ public partial class PlanPage : PanePage, IQueryAttributable
 		vm.ShowError = message => DisplayAlertAsync(_localization.CurrentStrings.Common.SomethingWentWrong,
 			message, _localization.CurrentStrings.Common.Ok);
 
-		// B4: the watched-lines banner leads to the disruptions page (beside this page in a wide window).
+		// The watched-lines banner leads to the disruptions page (beside this page in a wide window).
 		vm.OpenWatchedDisruptions = () => NavigateAsync(Routes.Disruptions, []);
 	}
 

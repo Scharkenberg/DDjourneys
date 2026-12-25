@@ -6,7 +6,7 @@ using DDjourneys.Support.Widgets;
 namespace DDjourneys.Tracking.Tests;
 
 /// <summary>
-/// The Windows widget work of Tier 2: the card builder (a snapshot as an Adaptive Card, the host's
+/// The Windows widget work: the card builder (a snapshot as an Adaptive Card, the host's
 /// semantic colours for the statuses, the row cap) and the widget store over an in-memory key-value
 /// store - the StorageMigrator seam, as on Windows where the preferences write to the same place.
 /// </summary>

@@ -6,7 +6,7 @@ using DDjourneys.Core.Providers.Vvo.Serialization;
 namespace DDjourneys.Tracking.Tests;
 
 /// <summary>
-/// The shared-bikes layer of Tier 2: reading GBFS 2.x (discovery in both language shapes, the two feeds,
+/// The shared-bikes layer: reading GBFS 2.x (discovery in both language shapes, the two feeds,
 /// the join). Everything goes through GbfsClient's stateless helpers; the samples are trimmed literals
 /// shaped like the live MOBIbike feeds.
 /// </summary>

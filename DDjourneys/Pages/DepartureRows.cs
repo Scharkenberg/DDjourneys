@@ -206,7 +206,7 @@ public sealed partial class NearbyRow(NearbyStop nearby) : ObservableObject
 }
 
 /// <summary>
-/// A line that serves the chosen stop. Carries the watch state of B4: the star beside the row watches the line
+/// A line that serves the chosen stop. Carries the watch state: the star beside the row watches the line
 /// for disruptions (<see cref="Support.WatchedLines"/>, provider-scoped).
 /// </summary>
 public sealed partial class StopLineRow(StopLine line) : ObservableObject

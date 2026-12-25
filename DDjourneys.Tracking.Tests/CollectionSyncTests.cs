@@ -32,6 +32,27 @@ public class CollectionSyncTests
 		Assert.Equal(built, count);
 	}
 
+	/// <summary>A refreshed page keeps the views of every row that has a successor: replaced, never taken out and put in.</summary>
+	[Theory]
+	[InlineData("ABC", "XYZ", 3, 0, 0)]
+	[InlineData("ABC", "XYZQ", 3, 1, 0)]
+	[InlineData("ABC", "X", 1, 0, 2)]
+	[InlineData("", "AB", 0, 2, 0)]
+	public void ARefreshReplacesInPlace(string shown, string wanted, int replaced, int added, int removed)
+	{
+		ObservableCollection<char> rows = [.. shown];
+		List<NotifyCollectionChangedAction> actions = [];
+
+		rows.CollectionChanged += (_, e) => actions.Add(e.Action);
+
+		CollectionSync.Show(rows, [.. wanted]);
+
+		Assert.Equal(wanted, new string([.. rows]));
+		Assert.Equal(replaced, actions.Count(action => action is NotifyCollectionChangedAction.Replace));
+		Assert.Equal(added, actions.Count(action => action is NotifyCollectionChangedAction.Add));
+		Assert.Equal(removed, actions.Count(action => action is NotifyCollectionChangedAction.Remove));
+	}
+
 	[Fact]
 	public void AnyListReachesAnyOther()
 	{

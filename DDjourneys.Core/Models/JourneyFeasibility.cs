@@ -109,7 +109,7 @@ public static class JourneyFeasibility
 	/// <summary>The time left at a change in whole minutes, rounded down; below zero is what is missing.</summary>
 	public static TimeSpan MinutesLeft(TimeSpan left) => TimeSpan.FromMinutes(Math.Floor(left.TotalMinutes));
 
-	// ----- Walk pace (roadmap #6, B5: "tight at your pace") -----
+	// ----- Walk pace ("tight at your pace") -----
 
 	/// <summary>
 	/// How much longer (or shorter) a walk takes at this pace than at <see cref="WalkingPace.Normal"/> - the

@@ -6,7 +6,7 @@ using DDjourneys.Core.Services;
 namespace DDjourneys.Tracking.Tests;
 
 /// <summary>
-/// The one shared stream of Tier 2: every consumer gets its own channel from the single session, the
+/// The one shared stream: every consumer gets its own channel from the single session, the
 /// reconnect ladder lives in the hub, and the last consumer leaving closes the socket after a linger.
 /// A fake provider stands in for TLMS (the tracking tests fake providers the same way).
 /// </summary>

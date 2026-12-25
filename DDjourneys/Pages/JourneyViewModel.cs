@@ -866,7 +866,7 @@ public sealed partial class JourneyViewModel :
 			_settings.ShowPlatforms,
 			_settings.ExpandStops,
 
-			// B5: the walk pace the routing preferences carry, so a change can say "tight at your pace".
+			// The walk pace the routing preferences carry, so a change can say "tight at your pace".
 			_settings.Routing.Pace);
 
 	/// <summary>Rebuilds the timeline if a display setting changed since it was built.</summary>

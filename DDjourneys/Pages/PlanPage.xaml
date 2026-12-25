@@ -384,7 +384,7 @@
 					SemanticProperties.Description="{Binding Bookmark.Description}" />
 			</Grid>
 
-			<!--  B4: the watched-lines banner, dismissible for this session. Below the search, never above the fields: it arrives late,
+			<!--  The watched-lines banner, dismissible for this session. Below the search, never above the fields: it arrives late,
 			      and nothing that arrives late may push the planner's fields down  -->
 			<Border
 				Padding="12,8"

@@ -30,7 +30,7 @@
 				TextColor="{DynamicResource InkMuted}" />
 		</Border>
 
-		<!--  B4: the diversions note of a line course (the active route changes of its line). It sits above the
+		<!--  The diversions note of a line course (the active route changes of its line). It sits above the
 			map's bottom controls (Auto-fit 10 + 36 dp, credits 44 dp) and the free strip (MapView.StripHeight 32).  -->
 		<Border
 			x:Name="Notice"

@@ -1,6 +1,6 @@
 namespace DDjourneys.Core.Tracking.Live;
 
-/// <summary>The get-off alarm of a followed ride (roadmap #9): how long before the alighting stop it rings.</summary>
+/// <summary>The get-off alarm of a followed ride: how long before the alighting stop it rings.</summary>
 public static class GetOffAlarm
 {
 	/// <summary>The lead times the app offers, minutes; 0 means the alarm is off.</summary>

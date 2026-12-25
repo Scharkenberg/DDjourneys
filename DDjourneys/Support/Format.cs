@@ -163,7 +163,7 @@ public static class Format
 
 	/// <summary>
 	/// "+3" for late, "−1" for early, null when on time or unknown.
-	/// A delay is always minutes, so the unit is not said (owner, 2026-12-25).
+	/// A delay is always minutes, so the unit is not said.
 	/// </summary>
 	public static string? DelayAlone(TimeSpan? value, bool onTime = false)
 	{
@@ -181,7 +181,7 @@ public static class Format
 
 	/// <summary>
 	/// The note behind a time: "19:01 (+2)". The time shown is always the one that is expected NOW, the note says
-	/// how far that is from the timetable - in parentheses, so nobody adds it to the time (owner, 2026-12-25:
+	/// how far that is from the timetable - in parentheses, so nobody adds it to the time:
 	/// "does 18:57 +3 mean it leaves at 19:00?"). <paramref name="onTime"/>: live data without a delay reads "(+0)",
 	/// so "on time" and "no live data" (nothing) can be told apart.
 	/// </summary>

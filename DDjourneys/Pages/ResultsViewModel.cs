@@ -64,7 +64,7 @@ public sealed partial class ResultsViewModel :
 
 		ListenToLocalization(_localization, RefreshLanguage);
 
-		// B11: the line colours are baked into the chips, so a new colour set rebuilds them.
+		// The line colours are baked into the chips, so a new colour set rebuilds them.
 		Subscribe(() => ModeColorSet.Changed += OnModeColorSetChanged,
 			() => ModeColorSet.Changed -= OnModeColorSetChanged);
 

@@ -5,7 +5,7 @@ using DDjourneys.Core.Storage;
 namespace DDjourneys.Tracking.Tests;
 
 /// <summary>
-/// The watched lines of B4: the stored lists (round-trip, provider scoping), the disruption state of a line
+/// The watched lines: the stored lists (round-trip, provider scoping), the disruption state of a line
 /// (fingerprint, change detection), the watch set of a check (stored + ephemeral union) and the skipped-stop
 /// logic of the line-course diversions.
 /// </summary>

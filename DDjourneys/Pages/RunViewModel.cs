@@ -100,7 +100,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 	/// <summary>Shows the course of the whole line (the window already loaded, no extra request).</summary>
 	public AsyncCommand OpenLineMapCommand { get; }
 
-	/// <summary>Watches or forgets the run's line for disruptions (the star of B4, filled when watched).</summary>
+	/// <summary>Watches or forgets the run's line for disruptions (the star, filled when watched).</summary>
 	public Command ToggleWatchCommand { get; }
 
 	/// <summary>At least two stops of the run have a position.</summary>
@@ -171,7 +171,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 	public bool HasOperatingText => !string.IsNullOrWhiteSpace(OperatingText);
 
 	/// <summary>
-	/// B5: "Stay in the vehicle - this line also reaches the destination". Shown when the passenger is riding
+	/// "Stay in the vehicle - this line also reaches the destination". Shown when the passenger is riding
 	/// this very run as part of a followed journey, the plan says to transfer at the end of this ride, and the
 	/// run's own stop list serves the journey's destination after that.
 	/// </summary>
@@ -313,7 +313,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 	}
 
 	/// <summary>
-	/// B5: looks for the followed journey whose current ride is this run (same line, and the run serves the
+	/// Looks for the followed journey whose current ride is this run (same line, and the run serves the
 	/// boarding stop at the ride's own time) and asks <see cref="StayInVehicle"/> whether the run also serves
 	/// the journey's destination after the stop the plan transfers at. Nothing is guessed: no match, no hint.
 	/// </summary>

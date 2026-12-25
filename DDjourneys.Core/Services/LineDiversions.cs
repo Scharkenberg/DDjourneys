@@ -3,7 +3,7 @@ using DDjourneys.Core.Models;
 namespace DDjourneys.Core.Services;
 
 /// <summary>
-/// Diversions on the line-course maps (roadmap #17), pure: what the data says about a line whose route is
+/// Diversions on the line-course maps, pure: what the data says about a line whose route is
 /// changed, and how a line course shows it.
 ///
 /// Honest scope, from what the data carries: a route change (VVO <c>rc</c>) has a title, a free-text

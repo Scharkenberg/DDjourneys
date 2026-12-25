@@ -24,8 +24,8 @@ public static class WatchedLines
 
 	/// <summary>
 	/// Raised after the list changed (every successful toggle). The platform layer re-reads <see cref="Load"/>
-	/// then and keeps its periodic background work in step (the W1-B4b hook: schedule while the list is
-	/// non-empty, cancel when it is empty); nothing platform-specific lives here.
+	/// then and keeps its periodic background work in step (scheduled while the list has
+	/// lines, cancelled when it is empty); nothing platform-specific lives here.
 	/// </summary>
 	public static event EventHandler? Changed;
 
@@ -52,9 +52,7 @@ public static class WatchedLines
 
 	/// <summary>
 	/// Watches or forgets the line of one provider (the same-line rule applies). The periodic background check
-	/// (the Android WorkManager round of W1-B4b) is scheduled exactly while at least one line is watched; its
-	/// wiring re-reads <see cref="Load"/> after every change here (<see cref="Changed"/>, the seam list is in
-	/// CLAUDE.md).
+	/// (Android) follows through <see cref="Changed"/>.
 	/// </summary>
 	/// <returns>Whether the line is watched now.</returns>
 	public static bool Toggle(string providerId, string lineName)

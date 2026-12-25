@@ -1,7 +1,7 @@
 namespace DDjourneys.Core.Tracking.Live;
 
 /// <summary>
-/// Snapping the device's position onto the stop path of the run being followed (roadmap #19): the point is
+/// Snapping the device's position onto the stop path of the run being followed: the point is
 /// projected onto the nearest of the straight segments between consecutive stops. Pure geometry - no map, no
 /// permission, no timing; the freshness decision lives here too so both platforms ask the same question.
 /// </summary>

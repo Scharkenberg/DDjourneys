@@ -614,7 +614,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		From is { } from && To is { } to && (!SamePlace(from, to) || Stopovers.Any(row => !SamePlace(row.Place, from)));
 
 	/// <summary>
-	/// The watched-lines banner of B4: "N of your lines are affected by disruptions", dismissible for this
+	/// The watched-lines banner: "N of your lines are affected by disruptions", dismissible for this
 	/// session (a new disruption brings it back). Fed by <see cref="WatchedLineStatus"/>: a fresh check when the
 	/// last answer is older than its quiet period, then whatever the session already knows.
 	/// </summary>

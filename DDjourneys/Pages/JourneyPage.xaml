@@ -559,7 +559,7 @@
 						IsWarned="True"
 						Text="{Binding RiskText}" />
 
-					<!--  B5: the walk only works for a faster pace than the user's setting  -->
+					<!--  The walk only works for a faster pace than the user's setting  -->
 					<controls:FactLine IsTight="True" Text="{Binding PaceText}" />
 
 					<Label

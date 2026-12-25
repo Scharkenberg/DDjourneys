@@ -10,7 +10,7 @@
 	x:DataType="local:DisruptionsViewModel">
 
 <support:PlainPage.Resources>
-	<!--  B4: the row card is shared by the list and the pinned "Your lines" section  -->
+	<!--  The row card is shared by the list and the pinned "Your lines" section  -->
 	<DataTemplate x:Key="DisruptionCard" x:DataType="local:DisruptionRow">
 		<Border
 			support:Motion.Feedback="True"
@@ -153,7 +153,7 @@
 				<CollectionView.Header>
 					<VerticalStackLayout>
 
-						<!--  B4: the watched lines' own disruptions, pinned above the list  -->
+						<!--  The watched lines' own disruptions, pinned above the list  -->
 						<Label
 								Margin="4,0,0,4"
 								StyleClass="Section"

@@ -16,10 +16,17 @@ namespace DDjourneys.Pages;
 /// <summary>One choice for the live notification: automatic, or one followed journey.</summary>
 public sealed class LiveOption
 {
+	/// <summary>The journey, null for "automatic".</summary>
+	public string? PlanId { get; init; }
+
 	public required string Title { get; init; }
 	public required string Subtitle { get; init; }
 	public required bool IsSelected { get; init; }
 	public required ICommand SelectCommand { get; init; }
+
+	/// <summary>Whether both lines read the same.</summary>
+	public bool Shows(LiveOption other) =>
+		PlanId == other.PlanId && Title == other.Title && Subtitle == other.Subtitle && IsSelected == other.IsSelected;
 }
 
 /// <summary>One line of the message history of a followed journey: time and text.</summary>
@@ -37,14 +44,14 @@ public sealed class TrackedSection(string title)
 	public ObservableCollection<TrackedRow> Items { get; } = [];
 }
 
-/// <summary>Display model of one followed journey. Immutable; the list is rebuilt on every change.</summary>
 /// <summary>One chip of the lines of a followed journey.</summary>
 public sealed record LinePart(string Text, bool IsMark, bool IsCurrent, ChipLook? Look = null)
 {
 	public bool IsLine => !IsMark;
 }
 
-public sealed class TrackedRow
+/// <summary>One followed journey as its card shows it. Fixed but for the progress and the course, which move on by themselves.</summary>
+public sealed partial class TrackedRow : ObservableObject
 {
 	public required string PlanId { get; init; }
 	public required string Title { get; init; }
@@ -81,7 +88,7 @@ public sealed class TrackedRow
 	public required bool ShowReplan { get; init; }
 	public required bool IsCancelled { get; init; }
 	public required bool IsNormalStatus { get; init; }
-	public required double Progress { get; init; }
+	public double Progress { get; set => SetProperty(ref field, value); }
 	public required bool HasProgress { get; init; }
 	public required string NextText { get; init; }
 	public required string NoticeText { get; init; }
@@ -105,7 +112,8 @@ public sealed class TrackedRow
 
 	public double CourseTurn => IsCourseVisible ? 180 : 0;
 
-	public required IReadOnlyList<CourseRow> Course { get; init; }
+	/// <summary>The course; the same list for as long as it is unfolded, so a tick of the clock only changes the lines that differ.</summary>
+	public required ObservableCollection<CourseRow> Course { get; init; }
 
 	public bool HasLines => LineParts.Count > 0;
 	public bool HasStatus => StatusText.Length > 0;
@@ -114,24 +122,21 @@ public sealed class TrackedRow
 	public bool HasNotice => NoticeText.Length > 0;
 	public bool NoticeIsAlert => HasNotice && (IsProblem || IsCancelled);
 	public bool NoticeIsInfo => HasNotice && !IsProblem && !IsCancelled;
-	public bool HasCourse => Course.Count > 0;
-	public bool HasCourseHint => IsCourseVisible && Course.Count == 0;
+	public required bool HasCourse { get; init; }
+	public bool HasCourseHint => IsCourseVisible && !HasCourse;
 
 	/// <summary>
-	/// Everything the card shows, as one text: two rows with the same signature look the same, and the one
-	/// on screen stays. The page is rebuilt every ten seconds and on every tap that opens or closes a card;
-	/// without this every card, course row and history row of every journey was built again each time.
+	/// Everything the card shows, as one text (without the progress and the course, see there): two rows with the same
+	/// signature look the same, and the one on screen stays when the page is brought up to date every ten seconds.
 	/// </summary>
 	public string Signature =>
 		field ??= string.Join(
 			'\u001f',
 			PlanId, Title, Subtitle, DepartureTime, ArrivalTime, DayText, FromName, FromPlace, ToName, ToPlace,
 			HasMap, StatusText, IsProblem, ShowReplan, IsCancelled, IsNormalStatus,
-			Math.Round(Progress, 2).ToString(System.Globalization.CultureInfo.InvariantCulture), HasProgress,
-			NextText, NoticeText, IsExpanded, CanPause, PauseText, StartAlertOn, LeadText, ChangeAlertOn,
-			ProblemAlertOn, AccessibilityText, IsLive, IsFocused, IsCourseVisible, CourseToggleText,
+			HasProgress, NextText, NoticeText, IsExpanded, CanPause, PauseText, StartAlertOn, LeadText, ChangeAlertOn,
+			ProblemAlertOn, AccessibilityText, IsLive, IsFocused, IsCourseVisible, HasCourse,
 			string.Join('\u001e', LineParts.Select(part => $"{part.Text}|{part.IsMark}|{part.IsCurrent}|{part.Look?.Fill.ToArgbHex()}")),
-			string.Join('\u001e', Course),
 			string.Join('\u001e', History.Select(entry => $"{entry.Time}|{entry.Text}|{entry.IsProblem}")),
 			string.Join('\u001e', RepeatDays.Select(day => $"{day.Text}|{day.IsOn}")));
 
@@ -162,7 +167,9 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 	private readonly TrackingCallbackBridge _bridge;
 	private readonly LocalizationService _localization;
 	private readonly HashSet<string> _expanded = new(StringComparer.Ordinal);
-	private readonly HashSet<string> _courses = new(StringComparer.Ordinal);
+
+	/// <summary>The unfolded courses, by plan.</summary>
+	private readonly Dictionary<string, ObservableCollection<CourseRow>> _courses = new(StringComparer.Ordinal);
 
 	private string? _focused;
 
@@ -195,8 +202,8 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			row => _bridge.HandleActionAsync(TrackingActions.Replan, row.PlanId), null, ShowError);
 		DismissNoticeCommand =
 			new AsyncCommand<TrackedRow>(row => _tracker.DismissNoticeAsync(row.PlanId), null, ShowError);
-		ToggleCourseCommand = new Command<TrackedRow>(row => Toggle(_courses, row.PlanId));
-		ToggleExpandedCommand = new Command<TrackedRow>(row => Toggle(_expanded, row.PlanId));
+		ToggleCourseCommand = new Command<TrackedRow>(row => ToggleCourse(row.PlanId));
+		ToggleExpandedCommand = new Command<TrackedRow>(row => ToggleExpanded(row.PlanId));
 		PauseResumeCommand = new AsyncCommand<TrackedRow>(row => PauseResumeAsync(row.Journey), null, ShowError);
 		StopCommand = new AsyncCommand<TrackedRow>(row => StopAsync(row.Journey), null, ShowError);
 		ToggleStartAlertCommand = OptionCommand(o => o with { StartAlert = !o.StartAlert });
@@ -288,7 +295,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 		_focused = planId;
 		_expanded.Add(planId);
-		_courses.Add(planId);
+		_courses.TryAdd(planId, []);
 
 		Rebuild();
 
@@ -615,10 +622,16 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 					new AsyncCommand(() => ToggleRepeatAsync(journey, day), null, ShowError)))];
 	}
 
-	/// <summary>Opens or closes a card or its course.</summary>
-	private void Toggle(HashSet<string> open, string planId)
+	private void ToggleExpanded(string planId)
 	{
-		if (!open.Remove(planId)) open.Add(planId);
+		if (!_expanded.Remove(planId)) _expanded.Add(planId);
+
+		Rebuild();
+	}
+
+	private void ToggleCourse(string planId)
+	{
+		if (!_courses.Remove(planId)) _courses.Add(planId, []);
 
 		Rebuild();
 	}
@@ -694,6 +707,11 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			{
 				CollectionSync.Merge(Sections[i].Items, sections[i].Rows,
 					static (shown, next) => shown.Signature == next.Signature);
+
+				for (int row = 0; row < sections[i].Rows.Count; row++)
+				{
+					Sections[i].Items[row].Progress = sections[i].Rows[row].Progress;
+				}
 			}
 
 			HasItems = sections.Count > 0;
@@ -702,7 +720,13 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 			try
 			{
-				LiveOptions = CreateLiveOptions(journeys, strings);
+				List<LiveOption> options = CreateLiveOptions(journeys, strings);
+
+				// A new list builds all its rows again: only when one reads differently.
+				if (options.Count != LiveOptions.Count || options.Zip(LiveOptions).Any(pair => !pair.First.Shows(pair.Second)))
+				{
+					LiveOptions = options;
+				}
 			}
 			catch (Exception ex) { DiagnosticLog.Write($"Live options not built: {ex.Message}"); }
 		}
@@ -787,12 +811,15 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 	/// <summary>The row of a journey: the one of the last pass while nothing it shows can have changed.</summary>
 	private TrackedRow RowOf(WatchedJourney journey, TrackingStrings strings)
 	{
-		// An open course follows the clock and the trip data, so it is always built again.
-		if (_courses.Contains(journey.PlanId)) return CreateRow(journey, strings);
+		// An open course follows the clock and the trip data.
+		if (_courses.TryGetValue(journey.PlanId, out ObservableCollection<CourseRow>? course))
+		{
+			CollectionSync.Merge(course, CreateCourse(journey, strings), static (shown, next) => shown == next);
+		}
 
-		// What a row shows besides the journey itself: folded or not, focus, the live choice, and the day (its label).
+		// What a row shows besides the journey itself: what is unfolded, focus, the live choice, and the day (its label).
 		string state =
-			$"{_expanded.Contains(journey.PlanId)}|{_focused == journey.PlanId}|{_tracker.LivePlanId == journey.PlanId}|{Format.NowLocal().Date.Ticks}";
+			$"{_expanded.Contains(journey.PlanId)}|{course?.Count}|{_focused == journey.PlanId}|{_tracker.LivePlanId == journey.PlanId}|{Format.NowLocal().Date.Ticks}";
 
 		if (_rows.TryGetValue(journey.PlanId, out (WatchedJourney Journey, string State, TrackedRow Row) kept)
 			&& ReferenceEquals(kept.Journey, journey)
@@ -843,8 +870,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		string route = $"{journey.Origin} → {journey.Destination}";
 
 		bool live = _tracker.LivePlanId == journey.PlanId;
-		bool course = _courses.Contains(journey.PlanId);
-		IReadOnlyList<CourseRow> rows = course ? CreateCourse(journey, strings) : [];
+		bool isCourseVisible = _courses.TryGetValue(journey.PlanId, out ObservableCollection<CourseRow>? course);
 
 		// The service names a stop "Kapellenweg, Dresden"; the place stored with the followed ends takes the city off.
 		FollowedEndpoint? ends = FollowedEndpoints.Find(journey.PlanId);
@@ -885,9 +911,10 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			AccessibilityText = live ? $"{route}, {subtitle}, {status}, {strings.LiveBadge}" : $"{route}, {subtitle}, {status}",
 			IsLive = live,
 			IsFocused = _focused == journey.PlanId,
-			IsCourseVisible = course,
-			CourseToggleText = course ? strings.CourseHide : strings.CourseShow,
-			Course = rows,
+			IsCourseVisible = isCourseVisible,
+			CourseToggleText = isCourseVisible ? strings.CourseHide : strings.CourseShow,
+			Course = course ?? [],
+			HasCourse = course?.Count > 0,
 			// The history shows only in an expanded card: a folded one builds no rows for it.
 			History =
 				expanded
@@ -935,6 +962,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			options.Add(
 				new LiveOption
 				{
+					PlanId = planId,
 					Title = $"{journey.Origin} → {journey.Destination}",
 					Subtitle =
 						journey.Departure is { } departure
@@ -988,11 +1016,8 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 					stop.State == TrackedStopState.Next ? EtaText(stop, trip.At, strings) : string.Empty));
 			}
 
-			// B5: below the stops of the ride under way, the plan's transfer may be unnecessary - the run itself
-			// also serves the journey's destination (the tracked stop list ends at the plan's alighting stop, so
-			// the hint only ever fires when the service reports the run's stops beyond it).
-			// The transfer is where the plan leaves this run: the start of the next segment (the run's own list may
-			// reach beyond it, which is exactly when the hint can fire); the last ride has no transfer to skip.
+			// The ride under way may reach the destination itself, which makes the change unnecessary. Only when the
+			// service lists stops behind the one the plan changes at (the start of the next segment).
 			if (segment.IsCurrent
 				&& !segment.IsWalk
 				&& segment.Stops.Count > 0

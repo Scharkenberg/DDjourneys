@@ -10,11 +10,7 @@ public abstract record CourseRow(bool IsPassed, bool IsReached)
 
 /// <summary>A ride (line chip, where it goes) or a walk (its minutes); <paramref name="Description"/> is what a screen reader says.</summary>
 public sealed record CourseHeading(bool IsPassed, bool IsReached, bool IsWalk, string Text, string Towards, ChipLook Look, string Description)
-	: CourseRow(IsPassed, IsReached)
-{
-	// The look is an object without a text of its own: its colour tells two of them apart.
-	public override string ToString() => $"{IsPassed}|{IsReached}|{IsWalk}|{Text}|{Towards}|{Look.Fill.ToArgbHex()}|{Description}";
-}
+	: CourseRow(IsPassed, IsReached);
 
 /// <summary>
 /// A stop of the ride. The mark says where the vehicle is: a big ring at the stop it stands at, a small one at the next,

@@ -4,7 +4,7 @@ using DDjourneys.Core.Services;
 namespace DDjourneys.Support;
 
 /// <summary>
-/// The diversions of a line-course map (roadmap #17): the active route changes of one line, fetched once per
+/// The diversions of a line-course map: the active route changes of one line, fetched once per
 /// map opening, as the note the map page shows beside the course. The pure half of the logic is
 /// <see cref="LineDiversions"/> (Core): what is active for the line, which stops are not served and how the
 /// note reads. Honest scope: a route change (VVO <c>rc</c>) names no stops and carries no path geometry, so

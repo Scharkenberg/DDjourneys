@@ -2,7 +2,7 @@ using DDjourneys.Core.Services;
 
 namespace DDjourneys.Tracking.Tests;
 
-/// <summary>The small time-limited cache: the first tests for it (nothing used it before Tier 2).</summary>
+/// <summary>The small time-limited cache: the first tests for it.</summary>
 public class TtlCacheTests
 {
 	[Fact]

@@ -491,7 +491,7 @@ public sealed partial class InterchangeRow : WalkPathRow
 
 	public bool HasRisk => RiskText is not null;
 
-	/// <summary>B5: "tight at your pace" - the walk of this change only just works for a faster pace than the user's setting.</summary>
+	/// <summary>"tight at your pace" - the walk of this change only just works for a faster pace than the user's setting.</summary>
 	public string? PaceText { get; init; }
 
 	/// <summary>Why this change cannot be made; null when it can.</summary>
@@ -608,7 +608,7 @@ public sealed record TimelineOptions(
 	bool ShowPlatforms = true,
 	bool ExpandStops = false,
 
-	// B5: the user's walk pace (routing preferences); null keeps the old wording everywhere.
+	// The user's walk pace (routing preferences); null keeps the old wording everywhere.
 	WalkingPace? Pace = null);
 
 /// <summary>
@@ -1201,7 +1201,7 @@ public static class TimelineRowFactory
 					// A change that cannot be made says so instead of "may be missed".
 					RiskText = boundary.Endangered && block is null && boundary.Wait >= TimeSpan.Zero ? strings.ConnectionMayBeMissed : null,
 
-					// B5: the user's own pace makes the difference between a comfortable change and a tight one.
+					// The user's own pace makes the difference between a comfortable change and a tight one.
 					PaceText =
 						options.Pace is { } pace
 						&& boundary.Wait >= TimeSpan.Zero
