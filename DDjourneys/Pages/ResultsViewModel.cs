@@ -315,12 +315,7 @@ public sealed partial class ResultsViewModel :
 				ToPlace ??= StopLabel.PlaceFor(ToName, result.Journeys[0].Destination?.Place);
 			}
 
-			if (_showingKept)
-			{
-				_showingKept = false;
-				WhenText = DescribeWhen(query);
-			}
-
+			LeaveKept(query);
 			CollectionSync.Show(Items, CardsOf(result.Journeys));
 
 			if (Items.Count == 0)
@@ -372,6 +367,15 @@ public sealed partial class ResultsViewModel :
 
 			cts.Dispose();
 		}
+	}
+
+	/// <summary>A fresh answer takes the place of kept journeys: the header says the asked time again.</summary>
+	private void LeaveKept(JourneyQuery query)
+	{
+		if (!_showingKept) return;
+
+		_showingKept = false;
+		WhenText = DescribeWhen(query);
 	}
 
 	/// <summary>A search repeated in vain leaves its cards where they are and only says so.</summary>
@@ -476,6 +480,7 @@ public sealed partial class ResultsViewModel :
 			// Nothing new in that direction: keep what is on screen instead of replacing the list with an empty one.
 			if (result.Journeys.Count == 0) return;
 
+			LeaveKept(query);
 			Items.Clear();
 
 			foreach (JourneyCardModel card in CardsOf(result.Journeys)) Items.Add(card);
