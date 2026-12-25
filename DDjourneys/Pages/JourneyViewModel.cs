@@ -762,7 +762,8 @@ public sealed partial class JourneyViewModel :
 
 		try
 		{
-			await MapScenes.OpenAsync(MapScenes.FromWalk(await WayOfAsync(row), from, to), _localization.CurrentStrings.Journey.Footpath, this);
+			await MapScenes.OpenAsync(MapScenes.FromWalk(await WayOfAsync(row), from, to, row.FromPlatform, row.ToPlatform),
+				_localization.CurrentStrings.Journey.Footpath, this);
 		}
 		catch (Exception ex)
 		{

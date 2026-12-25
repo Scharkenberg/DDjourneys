@@ -365,18 +365,12 @@
 		</DataTemplate>
 
 
-		<!--  A walk's chip and the toggle of its way (a walk's row and a change's)  -->
+		<!--  The toggle of a walk's way, its map and its chip (a walk's row and a change's). The chip stands last: the time of a
+		      walk nobody quoted arrives after the page, and what one taps must not move for it.  -->
 		<DataTemplate x:Key="WalkHeadTemplate" x:DataType="support:WalkPathRow">
 
 			<!--  Dashed outline with the walking icon, like the walk heading on the followed-journeys page  -->
 			<FlexLayout AlignContent="Start" AlignItems="Center" Wrap="Wrap">
-
-				<controls:LineChip
-					Margin="0,0,8,0"
-					IsVisible="{Binding HasWalkText}"
-					IsWalk="True"
-					Look="{x:Static support:ModeChips.Walk}"
-					Text="{Binding WalkText}" />
 
 				<HorizontalStackLayout
 					support:Dense.MinHeight="{StaticResource HitButton}"
@@ -405,7 +399,7 @@
 				</HorizontalStackLayout>
 
 				<controls:IconButton
-					Margin="4,0,0,0"
+					Margin="4,0"
 					Clicked="WalkMapClicked"
 					Color="{DynamicResource Accent}"
 					Glyph="Map"
@@ -414,6 +408,12 @@
 					Size="{StaticResource IconRow}"
 					TargetSize="{StaticResource HitButton}"
 					ToolTipProperties.Text="{localization:Tr Journey.DirectionsMap}" />
+
+				<controls:LineChip
+					IsVisible="{Binding HasWalkText}"
+					IsWalk="True"
+					Look="{x:Static support:ModeChips.Walk}"
+					Text="{Binding WalkText}" />
 			</FlexLayout>
 		</DataTemplate>
 
@@ -663,7 +663,7 @@
 							LineBreakMode="WordWrap"
 							Text="{Binding ConnectionText}" />
 
-						<HorizontalStackLayout IsVisible="{Binding HasWait}" Spacing="6">
+						<HorizontalStackLayout FlexLayout.Basis="{Binding WaitBasis}" IsVisible="{Binding HasWait}" Spacing="6">
 							<controls:Icon
 								Glyph="Warning"
 								IsVisible="{Binding IsWarned}"

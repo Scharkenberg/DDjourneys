@@ -203,12 +203,12 @@ public static class MapScenes
 	/// One walk alone: its way from end to end, in the accent (the walks' grey was lost among the rails of the map).
 	/// Without a way the two ends still say where it leads.
 	/// </summary>
-	public static MapScene FromWalk(WalkPath path, Station from, Station to)
+	public static MapScene FromWalk(WalkPath path, Station from, Station to, string? fromPlatform, string? toPlatform)
 	{
 		List<MapMarker> markers = [];
 
-		if (Position(from) is { } start) markers.Add(new MapMarker("start", start.Latitude, start.Longitude, string.Empty, MapMarkerKind.Start, null, from.Name, Strings.MapStart));
-		if (Position(to) is { } end) markers.Add(new MapMarker("end", end.Latitude, end.Longitude, string.Empty, MapMarkerKind.End, null, to.Name, Strings.MapEnd));
+		if (Position(from) is { } start) markers.Add(new MapMarker("start", start.Latitude, start.Longitude, string.Empty, MapMarkerKind.Start, null, Named(from, fromPlatform), Strings.MapStart));
+		if (Position(to) is { } end) markers.Add(new MapMarker("end", end.Latitude, end.Longitude, string.Empty, MapMarkerKind.End, null, Named(to, toPlatform), Strings.MapEnd));
 
 		return new MapScene
 		{
@@ -217,6 +217,8 @@ public static class MapScenes
 			Fit = true
 		};
 	}
+
+	private static string Named(Station stop, string? platform) => platform is null ? stop.Name : $"{stop.Name}, {platform}";
 
 	public static MapScene FromJourney(Journey journey)
 	{

@@ -37,6 +37,11 @@ public closed class WalkPathRow : TimelineRow
 	/// <summary>The compass direction of the vehicle one gets off here: what the walk's first step is told by. Null without one.</summary>
 	public double? Travel { get; init; }
 
+	/// <summary>The platforms at both ends ("Pl. 3"), where they are known: the walk's map tells one stop's platforms apart.</summary>
+	public string? FromPlatform { get; init; }
+
+	public string? ToPlatform { get; init; }
+
 	/// <summary>Both ends are on the map, so the way between them can be described.</summary>
 	public bool HasDirections => From is { Latitude: not null, Longitude: not null } && To is { Latitude: not null, Longitude: not null };
 
@@ -96,9 +101,9 @@ public closed class WalkPathRow : TimelineRow
 	/// <summary>The walk is worth a line: its minutes are known, or its way can be shown.</summary>
 	public bool HasWalk => WalkText is not null || HasDirections;
 
-	/// <summary>Simple mode keeps to the minutes: in its large text the length would push the toggle off a narrow phone.</summary>
+	/// <summary>Larger text (simple mode has it too) keeps to the minutes: the chip fits beside the map icon and the row keeps its height.</summary>
 	protected virtual void OnMeasured(TimeSpan? duration, string length, JourneyStrings strings) =>
-		WalkText = string.IsNullOrEmpty(WalkText) ? length : SimpleMode.Current.IsOn ? WalkText : $"{WalkText} \u00b7 {length}";
+		WalkText = string.IsNullOrEmpty(WalkText) ? length : Theme.TextFactor > 1 ? WalkText : $"{WalkText} \u00b7 {length}";
 }
 
 /// <summary>A stop where a leg starts or ends (or the journey's walking start/end).</summary>
@@ -410,6 +415,13 @@ public sealed partial class InterchangeRow : WalkPathRow
 	public string? ConnectionText { get; init; }
 
 	public string? WaitText { get; set => SetProperty(ref field, value, [nameof(HasWait), nameof(IsTight), nameof(IsWarned)]); }
+
+	/// <summary>
+	/// At a larger text size the wait has a line of its own: "5 min wait" may not fit beside the platforms where
+	/// "2 min spare", known a moment later, does, and the row would shrink under the finger.
+	/// </summary>
+	public Microsoft.Maui.Layouts.FlexBasis WaitBasis { get; } =
+		Theme.TextFactor > 1 ? new(1, true) : Microsoft.Maui.Layouts.FlexBasis.Auto;
 
 	/// <summary>The whole time at the change, as long as nobody knows how much of it is the walk; null otherwise.</summary>
 	public TimeSpan? Wait { get; init; }
@@ -738,6 +750,8 @@ public static class TimelineRowFactory
 				BlockText = block,
 				From = from,
 				To = to,
+				FromPlatform = came.PlatformText,
+				ToPlatform = goes.PlatformText,
 				Travel = travel,
 				NodeColor = goes.NodeColor,
 				RailTop = came.RailTop,
@@ -857,6 +871,8 @@ public static class TimelineRowFactory
 								Caption = insideStop ? $"{strings.WithinStop} {platforms}".TrimEnd() : null,
 								From = from,
 								To = to,
+								FromPlatform = PlatformText(walk.Leg.DeparturePlatform, walk.Leg.DeparturePlatformKind),
+								ToPlatform = PlatformText(walk.Leg.ArrivalPlatform, walk.Leg.ArrivalPlatformKind),
 								RailBottom = WalkColor(),
 								Description =
 									$"{strings.Walk} {walkTime} " +
@@ -1136,6 +1152,8 @@ public static class TimelineRowFactory
 					Wait = boundary.ShowWait && !boundary.Spare && block is null ? boundary.Wait : null,
 					Spare = boundary.ShowWait && boundary.Spare && !boundary.Ensured ? boundary.Wait : null,
 					From = walkFrom,
+					FromPlatform = PlatformText(from.ArrivalPlatform, from.ArrivalPlatformKind),
+					ToPlatform = PlatformText(to.DeparturePlatform, to.DeparturePlatformKind),
 					Travel = GeoMath.HeadingAtEnd(from.Path),
 					To = walkTo,
 
@@ -1197,6 +1215,8 @@ public static class TimelineRowFactory
 					RiskText = risk,
 					From = ((RideItem)items[i - 1]).Leg.To,
 					To = to.From,
+					FromPlatform = PlatformText(((RideItem)items[i - 1]).Leg.ArrivalPlatform, ((RideItem)items[i - 1]).Leg.ArrivalPlatformKind),
+					ToPlatform = PlatformText(to.DeparturePlatform, to.DeparturePlatformKind),
 					RailTop = WalkColor(),
 					RailBottom = WalkColor(),
 					Description =
