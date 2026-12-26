@@ -42,10 +42,12 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 	public override Size GetDesiredSize(double widthConstraint, double heightConstraint)
 	{
 		// As MAUI's shape handler: a box without a size request asks for nothing.
+		// (IView's Width is the request, NaN without one; BoxView's own Width is the size it got and never NaN.)
 		var size = base.GetDesiredSize(widthConstraint, heightConstraint);
+		IView view = VirtualView;
 
-		if (double.IsNaN(VirtualView.Width)) size.Width = 0;
-		if (double.IsNaN(VirtualView.Height)) size.Height = 0;
+		if (double.IsNaN(view.Width)) size.Width = 0;
+		if (double.IsNaN(view.Height)) size.Height = 0;
 
 		return size;
 	}
