@@ -110,6 +110,9 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 
 	private const int MostSteps = 8;
 
+	/// <summary>The widest street a few metres off it and back onto it can only mean crossing (metres).</summary>
+	private const int StreetWidth = 30;
+
 	/// <summary>How far a house or a goal must lie beside the way before its side is said (metres): closer, the map's own error decides.</summary>
 	private const double Beside = 5;
 
@@ -197,6 +200,14 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 			if (kind == WalkWay.Crossing)
 			{
 				name = Math.Abs(turn) == 90 ? street : string.Empty;
+			}
+
+			// Off a street onto that very street again, at a right angle and for a few metres: that leads across it
+			// (Adlergasse 6 > Weißeritzstraße: 186 m along Friedrichstraße, then "left, Friedrichstraße, 15 m").
+			if (kind == WalkWay.Street && name.Length > 0 && meters <= StreetWidth && Math.Abs(turn) == 90
+				&& pieces is [.., { Kind: WalkWay.Street } before] && before.Name == name)
+			{
+				kind = WalkWay.Crossing;
 			}
 
 			// A footpath may be named after a stop: only a real street is one to cross.

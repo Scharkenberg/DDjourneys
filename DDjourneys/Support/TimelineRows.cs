@@ -230,18 +230,6 @@ public sealed partial class LegRow : TimelineRow
 	/// <summary>Occupancy of the vehicle on this ride.</summary>
 	public OccupancyLevel Occupancy { get; init; } = OccupancyLevel.Unknown;
 
-	/// <summary>
-	/// When the ride leaves, after a change: the departure stands beside the ride it belongs to, not at the foot of
-	/// the change's row beside the last walking step (<see cref="TimelineRowFactory"/> moves it here).
-	/// </summary>
-	public string? BoardTime { get; set; }
-
-	public string? BoardDelay { get; set; }
-
-	public bool BoardIsEarly { get; set; }
-
-	public bool HasBoardTime => BoardTime is not null;
-
 	/// <summary>The dots beside the line: the vehicle's own level, else the level where one boards.</summary>
 	public OccupancyLevel Dots { get; set; } = OccupancyLevel.Unknown;
 
@@ -443,8 +431,8 @@ public sealed partial class InterchangeRow : WalkPathRow
 
 	public required string DepartureTime { get; init; }
 
-	/// <summary>False once the ride after the change shows the departure itself.</summary>
-	public bool ShowsDeparture { get; set; } = true;
+	/// <summary>The departure stands right below the ring, the arrival right above it; a change without one shows only the arrival.</summary>
+	public bool ShowsDeparture => DepartureTime.Length > 0;
 
 	public string? DepartureDelay { get; init; }
 
@@ -640,17 +628,6 @@ public static class TimelineRowFactory
 
 		KeepNewPlaces(rows, PlaceOf(journey.Origin ?? journey.From));
 		KeepNewOccupancy(rows);
-
-		// The departure after a change belongs to the ride that leaves.
-		for (int i = 0; i + 1 < rows.Count; i++)
-		{
-			if (rows[i] is not InterchangeRow change || rows[i + 1] is not LegRow leg) continue;
-
-			leg.BoardTime = change.DepartureTime;
-			leg.BoardDelay = change.DepartureDelay;
-			leg.BoardIsEarly = change.DepartureIsEarly;
-			change.ShowsDeparture = false;
-		}
 
 		return rows;
 	}
@@ -1266,6 +1243,8 @@ public static class TimelineRowFactory
 					Caption = insideStop ? strings.WithinStop : null,
 					From = insideStop ? null : i == 0 ? boundary.Origin : (items[i - 1] as RideItem)?.Leg.To,
 					To = insideStop ? null : boundary.At,
+					FromPlatform = (i > 0 ? items[i - 1] as RideItem : null)?.Leg is { } came ? PlatformText(came.ArrivalPlatform, came.ArrivalPlatformKind) : null,
+					ToPlatform = (i + 1 < items.Count ? items[i + 1] as RideItem : null)?.Leg is { } goes ? PlatformText(goes.DeparturePlatform, goes.DeparturePlatformKind) : null,
 
 					// Without a starting/ending point to connect to, an in-stop walk draws no rail.
 					RailTop = RailOf(items, i - 1, options),

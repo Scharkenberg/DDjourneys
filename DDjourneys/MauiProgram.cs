@@ -59,6 +59,8 @@ public static class MauiProgram
 		InstallLabelContainerDiagnostics();
 #endif
 
+		Support.Digits.Install();
+
 #if ANDROID
 		Platforms.Android.NativeStyling.Install();
 #endif

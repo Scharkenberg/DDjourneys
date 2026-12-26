@@ -238,6 +238,26 @@ public sealed class WalkDirectionsTests
 		Assert.Null(GeoMath.HeadingAtEnd([(51.0, 13.7), (51.0001, 13.7)]));
 	}
 
+	/// <summary>
+	/// Adlergasse 6 > Weißeritzstraße (live, 2026-12-26): along Friedrichstraße, then "left, Friedrichstraße, 15 m" to the
+	/// platform on the far side. Turning onto the street one walks along is crossing it, not a second Friedrichstraße.
+	/// </summary>
+	[Fact]
+	public void Turning_onto_the_same_street_for_a_few_metres_crosses_it()
+	{
+		const string Answer = """
+			{"journeys":[{"legs":[{"duration":261,"transportation":{"product":{"class":100}},"coords":[[51.056099,13.721452],[51.056093,13.721443],[51.056342,13.721829],[51.056472,13.722026],[51.056652,13.722323],[51.056658,13.722305],[51.056715,13.72235],[51.056816,13.72244],[51.056861,13.722485],[51.057008,13.72261],[51.057183,13.722754],[51.05733,13.722862],[51.057353,13.722871],[51.057663,13.722997],[51.057782,13.723104],[51.058098,13.723365],[51.058166,13.723446],[51.058183,13.723455],[51.058183,13.723446],[51.058239,13.723284],[51.058245,13.723284],[51.058245,13.723293]],"pathDescriptions":[{"turnDirection":"UNKNOWN","name":"Adlergasse","distance":0,"fromCoordsIndex":0,"toCoordsIndex":1},{"turnDirection":"STRAIGHT","name":"Adlergasse","skyDirection":45,"distance":86,"fromCoordsIndex":1,"toCoordsIndex":4,"properties":{"TRACK_ILLUMINATED":"true"}},{"turnDirection":"LEFT","name":"Seminarstraße","skyDirection":296,"distance":1,"fromCoordsIndex":4,"toCoordsIndex":5,"properties":{"TRACK_ILLUMINATED":"true"}},{"turnDirection":"STRAIGHT","name":"Friedrichstraße","skyDirection":26,"distance":186,"fromCoordsIndex":5,"toCoordsIndex":16,"properties":{"OUTDOOR_TYPE":"HIKING_TRAIL","TRACK_ILLUMINATED":"true"}},{"turnDirection":"LEFT","name":"Friedrichstraße","skyDirection":307,"distance":15,"fromCoordsIndex":16,"toCoordsIndex":19,"properties":{"TRACK_ILLUMINATED":"true"}},{"turnDirection":"RIGHT","name":"Wirtschaftsweg","skyDirection":33,"distance":1,"fromCoordsIndex":19,"toCoordsIndex":21}]}]}]}
+			""";
+
+		WalkPath path = WalkDirections.Parse(Answer, (51.05614, 13.72138), (51.05825, 13.72328));
+
+		Assert.Equal(
+			[(WalkTurn.Straight, WalkWay.Street, "Adlergasse"), (WalkTurn.Left, WalkWay.Street, "Friedrichstraße"), (WalkTurn.Left, WalkWay.Crossing, "Friedrichstraße")],
+			path.Steps.Select(step => (step.Turn, step.Way, step.Name)));
+		Assert.Equal(289, path.Steps.Sum(step => step.Meters));
+		Assert.Equal(WalkStart.Right, path.Goal);
+	}
+
 	private static WalkPath Walk(params (string Turn, string Name, int Meters)[] parts)
 	{
 		string steps = string.Join(",", parts.Select(part =>

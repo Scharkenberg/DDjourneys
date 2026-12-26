@@ -63,6 +63,7 @@ public sealed partial class TimeNote : FlexLayout
 		Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap;
 		VerticalOptions = LayoutOptions.Start;
 		Dress(false);
+		Digits.SetTabular(_time, true);
 		Add(_time);
 	}
 

@@ -138,8 +138,8 @@
 						<controls:DelayNote
 							Margin="4,0,0,0"
 							FontSize="{DynamicResource FontCaption}"
-							IsGood="{Binding ArrivalIsEarly}"
-							Text="{Binding ArrivalDelay}" />
+							IsGood="{Binding ArrivalIsGood}"
+							Text="{Binding ArrivalMark}" />
 					</FlexLayout>
 					<controls:StopNameView
 						Tapped="OnEndpointTapped"

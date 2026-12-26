@@ -13,16 +13,15 @@
 		<DataTemplate x:Key="StopTemplate" x:DataType="support:StopRow">
 
 			<Grid
-				ColumnDefinitions="66,18,*"
+				ColumnDefinitions="70,18,*"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				SemanticProperties.Description="{Binding Description}">
 
-				<!--  The time column carries times only: the delay stands behind its time ("14:30 +1") and falls under it
-				      only when the largest text leaves no room (the box reaches into the gap before the rail: "+12" still
-				      stands beside its time); the occupancy dots stand beside the line.  -->
+				<!--  The time column carries times only: the delay stands behind its time ("14:30 (+1)") and falls under it
+				      only when the largest text leaves no room, a gap before the ring; the occupancy dots stand beside the line.  -->
 				<controls:TimeNote
 					Grid.Column="0"
-					Margin="0,4,-6,8"
+					Margin="0,4,0,8"
 					IsGood="{Binding IsEarly}"
 					Note="{Binding DelayText}"
 					Time="{Binding Time}" />
@@ -87,14 +86,14 @@
 		<DataTemplate x:Key="IntermediateTemplate" x:DataType="support:IntermediateRow">
 
 			<Grid
-				ColumnDefinitions="66,18,*"
+				ColumnDefinitions="70,18,*"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				Loaded="RowLoaded"
 				SemanticProperties.Description="{Binding Description}">
 
 				<controls:TimeNote
 					Grid.Column="0"
-					Margin="0,4,-6,0"
+					Margin="0,4,0,0"
 					IsGood="{Binding IsEarly}"
 					IsQuiet="True"
 					Note="{Binding DelayText}"
@@ -152,18 +151,9 @@
 		<DataTemplate x:Key="LegTemplate" x:DataType="support:LegRow">
 
 			<Grid
-				ColumnDefinitions="66,18,*"
+				ColumnDefinitions="70,18,*"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				SemanticProperties.Description="{Binding Description}">
-
-				<!--  After a change: when this ride leaves, on the line of its chip  -->
-				<controls:TimeNote
-					Grid.Column="0"
-					Margin="0,6,-6,0"
-					IsVisible="{Binding HasBoardTime}"
-					IsGood="{Binding BoardIsEarly}"
-					Note="{Binding BoardDelay}"
-					Time="{Binding BoardTime}" />
 
 				<BoxView
 					Grid.Column="1"
@@ -387,7 +377,7 @@
 		<DataTemplate x:Key="WalkTemplate" x:DataType="support:WalkRow">
 
 			<Grid
-				ColumnDefinitions="66,18,*"
+				ColumnDefinitions="70,18,*"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				SemanticProperties.Description="{Binding Description}">
 
@@ -427,7 +417,7 @@
 		<DataTemplate x:Key="OnDemandTemplate" x:DataType="support:OnDemandRow">
 
 			<Grid
-				ColumnDefinitions="66,18,*"
+				ColumnDefinitions="70,18,*"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				SemanticProperties.Description="{Binding Description}">
 
@@ -463,44 +453,40 @@
 		<!--  Change from one ride to the next  -->
 		<DataTemplate x:Key="InterchangeTemplate" x:DataType="support:InterchangeRow">
 
-			<!--  Built like a stop row: the ring stands beside the name, the arrival on the name's line, the departure
-			      at the foot of the row, where the next ride's rail begins. Times only in the time column.  -->
+			<!--  The times stand symmetric about the ring: the arrival right above it, the departure right below it
+			      (row 0 is as tall as the arrival, row 1 the ring, row 2 the rest); the name stands beside the ring.  -->
 			<Grid
-				ColumnDefinitions="66,18,*"
+				ColumnDefinitions="70,18,*"
 				ColumnSpacing="{DynamicResource SpaceM}"
+				RowDefinitions="Auto,18,*"
 				SemanticProperties.Description="{Binding Description}">
 
-				<Grid
-					Grid.Column="0"
-					Margin="0,0,-6,0"
-					Padding="0,4,0,2"
-					RowDefinitions="Auto,*,Auto"
-					RowSpacing="2">
+				<controls:TimeNote
+					Margin="0,4,0,2"
+					VerticalOptions="End"
+					IsGood="{Binding ArrivalIsEarly}"
+					Note="{Binding ArrivalDelay}"
+					Time="{Binding ArrivalTime}" />
 
-					<controls:TimeNote
-						IsGood="{Binding ArrivalIsEarly}"
-						Note="{Binding ArrivalDelay}"
-						Time="{Binding ArrivalTime}" />
+				<controls:TimeNote
+					Grid.Row="2"
+					Margin="0,2,0,0"
+					IsVisible="{Binding ShowsDeparture}"
+					IsGood="{Binding DepartureIsEarly}"
+					Note="{Binding DepartureDelay}"
+					Time="{Binding DepartureTime}" />
 
-					<controls:TimeNote
-						Grid.Row="2"
-						IsVisible="{Binding ShowsDeparture}"
-						IsGood="{Binding DepartureIsEarly}"
-						Note="{Binding DepartureDelay}"
-						Time="{Binding DepartureTime}" />
-				</Grid>
-
-				<controls:Rail
+				<!--  The rail above the ring fills the row the arrival makes: an empty ContentView asks for no height
+				      (a BoxView asks for 40 dp on Windows); it comes from a ride, so it is never dotted.  -->
+				<ContentView
 					Grid.Column="1"
-					HeightRequest="7"
 					HorizontalOptions="Center"
-					VerticalOptions="Start"
-					WidthRequest="4"
-					Color="{Binding RailTop}" />
+					BackgroundColor="{Binding RailTop}"
+					WidthRequest="4" />
 
 				<Border
+					Grid.Row="1"
 					Grid.Column="1"
-					Margin="0,7,0,0"
 					HorizontalOptions="Center"
 					VerticalOptions="Start"
 					BackgroundColor="Transparent"
@@ -512,16 +498,19 @@
 
 				<!--  A change at one stop keeps a solid rail in the next line's colour; dots are for walking legs  -->
 				<controls:Rail
+					Grid.Row="2"
 					Grid.Column="1"
-					Margin="0,25,0,0"
 					HorizontalOptions="Center"
 					IsDotted="{Binding BottomOnFoot}"
 					WidthRequest="4"
 					Color="{Binding RailBottom}" />
 
 				<VerticalStackLayout
+					Grid.Row="1"
+					Grid.RowSpan="2"
 					Grid.Column="2"
-					Padding="0,4,0,8"
+					Margin="0,-2,0,0"
+					Padding="0,0,0,8"
 					Spacing="6">
 
 					<controls:StopNameView Place="{Binding Place}" Stop="{Binding Name}" />
@@ -531,10 +520,9 @@
 					<FlexLayout AlignContent="Start" AlignItems="Center" Wrap="Wrap">
 						<Label
 							Margin="0,0,12,0"
-							FontFamily="{DynamicResource FontSemibold}"
-							FontSize="{DynamicResource FontCaption}"
 							IsVisible="{Binding HasConnection}"
 							LineBreakMode="WordWrap"
+							StyleClass="Caption"
 							Text="{Binding ConnectionText}" />
 
 						<controls:FactLine
@@ -581,7 +569,7 @@
 		<DataTemplate x:Key="NoticeTemplate" x:DataType="support:NoticeRow">
 
 			<Grid
-				ColumnDefinitions="66,18,*"
+				ColumnDefinitions="70,18,*"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				SemanticProperties.Description="{Binding Description}">
 

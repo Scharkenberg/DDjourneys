@@ -123,10 +123,14 @@ public sealed partial class JourneyCardModel : ObservableObject
 		ArrivalTime = Format.TimeOrDash(journey.Arrival);
 		DurationText = Format.Duration(journey.Duration);
 
-		// Delays come from the rides: walking legs carry no realtime data.
-		DepartureDelay = Format.Delay(firstRide?.DepartureDelay);
-		ArrivalDelay = Format.Delay(lastRide?.ArrivalDelay);
-		ArrivalIsEarly = lastRide?.ArrivalDelay < TimeSpan.Zero;
+		// A note only where the time is a vehicle's own: a journey that starts or ends on foot has no note at that end
+		// (the timeline gives none to its walks either); both ends follow the same rule.
+		TimeSpan? leaves = journey.AccessDuration > TimeSpan.Zero ? null : firstRide?.DepartureDelay;
+		TimeSpan? arrives = journey.EgressDuration > TimeSpan.Zero ? null : lastRide?.ArrivalDelay;
+
+		DepartureDelay = Format.Delay(leaves);
+		ArrivalDelay = Format.Delay(arrives);
+		ArrivalIsEarly = arrives < TimeSpan.Zero;
 
 		// "Cancelled" on the card means "cannot take place": also a skipped boarding/alighting stop
 		// or a connection the real-time data makes unreachable (see JourneyFeasibility).
@@ -136,8 +140,10 @@ public sealed partial class JourneyCardModel : ObservableObject
 			!IsCancelled
 			&& !journey.HasDelay
 			&& journey.Legs.Any(l => l.RealtimeDeparture.HasValue || l.RealtimeArrival.HasValue);
-		DepartureMark = Format.Delay(firstRide?.DepartureDelay, onTime: true);
-		DepartureIsGood = Format.IsOnTime(firstRide?.DepartureDelay);
+		DepartureMark = Format.Delay(leaves, onTime: true);
+		DepartureIsGood = Format.IsOnTime(leaves);
+		ArrivalMark = Format.Delay(arrives, onTime: true);
+		ArrivalIsGood = Format.IsOnTime(arrives);
 
 		NoticeCount =
 			journey.Notices.Count + journey.Legs.Sum(l => l.Notices.Count)
@@ -195,6 +201,11 @@ public sealed partial class JourneyCardModel : ObservableObject
 	public bool DepartureIsGood { get; }
 
 	public bool ArrivalIsEarly { get; }
+
+	/// <summary>The arrival's note by the departure's rule: "(+0)" on time, nothing without live data or after a walk.</summary>
+	public string? ArrivalMark { get; }
+
+	public bool ArrivalIsGood { get; }
 
 	/// <summary>The chips the legs row builds: none on a simple card, which hides that row's chips anyway.</summary>
 	public IReadOnlyList<LegChip> ShownChips => Detailed ? _chips : [];

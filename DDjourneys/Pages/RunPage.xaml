@@ -105,7 +105,7 @@
 											MinimumWidthRequest="{Binding TimesWidth}"
 											Spacing="4"
 											VerticalOptions="Center">
-											<Label FontFamily="{DynamicResource FontSemibold}" Text="{Binding TimeText}" />
+											<Label support:Digits.Tabular="True" FontFamily="{DynamicResource FontSemibold}" Text="{Binding TimeText}" />
 											<controls:DelayNote IsGood="{Binding IsEarly}" Text="{Binding DelayText}" />
 										</HorizontalStackLayout>
 									</Grid>

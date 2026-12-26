@@ -235,6 +235,7 @@
 											MinimumWidthRequest="{Binding TimesWidth}"
 											Spacing="4">
 											<Label
+												support:Digits.Tabular="True"
 												FontFamily="{DynamicResource FontSemibold}"
 												Text="{Binding TimeText}"
 												TextDecorations="{Binding TextDecorations}" />

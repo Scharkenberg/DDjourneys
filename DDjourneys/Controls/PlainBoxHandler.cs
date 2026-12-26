@@ -25,7 +25,11 @@ namespace DDjourneys.Controls;
 /// </summary>
 public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformView>(Mapper)
 {
-	/// <summary>Distance between two dots of a dotted rail; the dots are spread evenly over the height.</summary>
+	/// <summary>
+	/// Distance between two dots of a dotted rail. The dots of every piece stand on ONE grid, counted from the top of the
+	/// scrolled content (or the page), so they go on in step across rows and next to the rings; a piece's own height
+	/// never stretches them.
+	/// </summary>
 	private const double DotStep = 9;
 
 	// BoxView announces Color, Fill, Background, BackgroundColor and CornerRadius as a change of its Shape.
@@ -63,7 +67,69 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 	}
 
 #if ANDROID
+	private PlatformView? _content;
+	private bool _placed;
+
 	protected override PlatformView CreatePlatformView() => new(Context);
+
+	protected override void DisconnectHandler(PlatformView platformView)
+	{
+		Place(platformView, false);
+		base.DisconnectHandler(platformView);
+	}
+
+	/// <summary>Only a dotted rail listens to layout (every other box costs nothing per pass).</summary>
+	private void Place(PlatformView view, bool dotted)
+	{
+		if (dotted == _placed) return;
+
+		_placed = dotted;
+
+		if (dotted)
+		{
+			view.LayoutChange += OnLayoutChange;
+		}
+		else
+		{
+			view.LayoutChange -= OnLayoutChange;
+			Follow(null);
+		}
+	}
+
+	// Only a dotted rail cares where it stands: its own layout, and the content it scrolls in (rows above it grow).
+	private void OnLayoutChange(object? sender, PlatformView.LayoutChangeEventArgs e)
+	{
+		if (PlatformView?.Background is not Dots dots) return;
+
+		int offset = 0;
+		PlatformView view = PlatformView;
+
+		while (view.Parent is PlatformView parent && !ReferenceEquals(view, _content))
+		{
+			offset += view.Top;
+
+			if (parent is AndroidX.Core.Widget.NestedScrollView or Android.Widget.ScrollView)
+			{
+				Follow(view);
+				break;
+			}
+
+			view = parent;
+		}
+
+		dots.SetOffset(offset);
+	}
+
+	private void Follow(PlatformView? content)
+	{
+		if (ReferenceEquals(content, _content)) return;
+
+		if (_content is not null) _content.LayoutChange -= OnLayoutChange;
+
+		_content = content;
+
+		if (_content is not null) _content.LayoutChange += OnLayoutChange;
+	}
 
 	private void Apply()
 	{
@@ -86,6 +152,8 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 
 		AColor native = color.ToPlatform();
 
+		Place(view, box is Rail { IsDotted: true });
+
 		if (box is Rail { IsDotted: true })
 		{
 			if (view.Background is Dots dots)
@@ -95,6 +163,7 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 			else
 			{
 				view.Background = new Dots(native, (float)Context.ToPixels(DotStep));
+				OnLayoutChange(null, null!);
 			}
 
 			return;
@@ -119,11 +188,15 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 		if (!ReferenceEquals(view.Background, fill)) view.Background = fill;
 	}
 
-	/// <summary>The dots of a walking rail: circles as wide as the view, spread evenly over its height.</summary>
+	/// <summary>
+	/// The dots of a walking rail: circles as wide as the view on a grid that starts above the view (<see cref="SetOffset"/>).
+	/// A dot that straddles the view's edge is drawn by both pieces, each its half.
+	/// </summary>
 	private sealed class Dots : Drawable
 	{
 		private readonly APaint _paint = new(Android.Graphics.PaintFlags.AntiAlias);
 		private readonly float _step;
+		private int _offset = -1;
 
 		public Dots(AColor color, float step)
 		{
@@ -137,6 +210,15 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 			InvalidateSelf();
 		}
 
+		/// <summary>How far below the top of the content the view starts (pixels).</summary>
+		public void SetOffset(int offset)
+		{
+			if (offset == _offset) return;
+
+			_offset = offset;
+			InvalidateSelf();
+		}
+
 		public override void Draw(Android.Graphics.Canvas canvas)
 		{
 			var bounds = Bounds;
@@ -144,12 +226,16 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 
 			if (width <= 0 || height <= 0) return;
 
-			int count = Math.Max(1, (int)Math.Round(height / _step));
-			float step = height / count, x = bounds.ExactCenterX(), radius = width / 2;
+			float x = bounds.ExactCenterX(), radius = width / 2;
 
-			for (int i = 0; i < count; i++)
+			// The first centre at or above the top on the shared grid (centres at half a step, one step, ...).
+			float first = ((_step / 2) - (Math.Max(0, _offset) % _step)) % _step;
+
+			if (first > radius) first -= _step;
+
+			for (float y = first; y <= height + radius; y += _step)
 			{
-				canvas.DrawCircle(x, bounds.Top + ((i + 0.5f) * step), radius, _paint);
+				canvas.DrawCircle(x, bounds.Top + y, radius, _paint);
 			}
 		}
 
