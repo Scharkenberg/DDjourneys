@@ -32,6 +32,12 @@ public static class MauiProgram
 			.ConfigureMauiHandlers(handlers =>
 			{
 				handlers.AddHandler<DDjourneys.Controls.Icon, Microsoft.Maui.Handlers.ShapeViewHandler>();
+#if ANDROID
+				// Boxes and rails as plain native views, not drawn shapes (see PlainBoxHandler). Windows (PlainBoxHandler,
+				// IconHandler) is written and compiles but is registered only once it has been seen on screen.
+				handlers.AddHandler<BoxView, DDjourneys.Controls.PlainBoxHandler>();
+				handlers.AddHandler<DDjourneys.Controls.Rail, DDjourneys.Controls.PlainBoxHandler>();
+#endif
 #if WINDOWS
 				handlers.AddHandler<ShellSection, Platforms.Windows.QuietShellSectionHandler>();
 #endif
