@@ -169,9 +169,9 @@ public abstract partial class PanePage : FramedPage
 	/// <summary>The page is gone for good: by default its view model is disposed.</summary>
 	protected virtual void OnLeftForGood()
 	{
-		if (BindingContext is IDisposable disposable)
+		if (BindingContext is DisposableViewModel viewModel)
 		{
-			disposable.Dispose();
+			viewModel.Dispose();
 		}
 	}
 

@@ -81,23 +81,17 @@ public partial class PlanPage : PanePage, IQueryAttributable
 		_clock?.Stop();
 	}
 
-	private IDispatcherTimer? _clock;
+	private PageTimer? _clock;
 
 	/// <summary>The planner's time follows the clock once the clock overtakes it (<see cref="PlanViewModel.FollowClock"/>).</summary>
-	private IDispatcherTimer CreateClock()
-	{
-		IDispatcherTimer timer = Dispatcher.CreateTimer();
-		timer.Interval = TimeSpan.FromSeconds(10);
-		timer.Tick += (_, _) =>
+	private PageTimer CreateClock() =>
+		new(Dispatcher, TimeSpan.FromSeconds(10), () =>
 		{
 			if (AppVisibility.IsShown)
 			{
 				_vm.FollowClock();
 			}
-		};
-
-		return timer;
-	}
+		});
 
 	/// <summary>Once per start of the app, not each time the planner shows again.</summary>
 	private static bool _startHandled;

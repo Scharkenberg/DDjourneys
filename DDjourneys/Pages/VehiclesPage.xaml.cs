@@ -7,7 +7,7 @@ namespace DDjourneys.Pages;
 public partial class VehiclesPage : PanePage
 {
 	private readonly VehiclesViewModel _vm;
-	private IDispatcherTimer? _timer;
+	private PageTimer? _timer;
 
 	// Shell hands the navigation query to the BindingContext (IQueryAttributable).
 	public VehiclesPage(VehiclesViewModel vm)
@@ -53,15 +53,13 @@ public partial class VehiclesPage : PanePage
 
 		if (_timer is null)
 		{
-			_timer = Dispatcher.CreateTimer();
-			_timer.Interval = TimeSpan.FromSeconds(2);
-			_timer.Tick += (_, _) =>
+			_timer = new PageTimer(Dispatcher, TimeSpan.FromSeconds(2), () =>
 			{
 				if (AppVisibility.IsShown)
 				{
 					_vm.Tick();
 				}
-			};
+			});
 		}
 
 		AppVisibility.Changed += OnWindowVisibility;

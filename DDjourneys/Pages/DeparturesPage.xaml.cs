@@ -8,7 +8,7 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 	private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(30);
 
 	private readonly DeparturesViewModel _vm;
-	private IDispatcherTimer? _timer;
+	private PageTimer? _timer;
 
 	public DeparturesPage(DeparturesViewModel vm)
 	{
@@ -151,18 +151,12 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 		LeaveIfGone(args);
 	}
 
-	private IDispatcherTimer CreateTimer()
-	{
-		IDispatcherTimer timer = Dispatcher.CreateTimer();
-		timer.Interval = RefreshInterval;
-		timer.Tick += (_, _) =>
+	private PageTimer CreateTimer() =>
+		new(Dispatcher, RefreshInterval, () =>
 		{
 			if (_vm.HasStop && AppVisibility.IsShown)
 			{
 				_ = _vm.RefreshAsync(silent: true);
 			}
-		};
-
-		return timer;
-	}
+		});
 }

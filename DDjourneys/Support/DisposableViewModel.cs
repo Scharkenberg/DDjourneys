@@ -10,8 +10,12 @@ namespace DDjourneys.Support;
 /// of the helpers, and released by <see cref="Dispose"/>, which the page calls when it is
 /// torn down (see <see cref="PageTeardown"/>). Work posted to the UI thread should check
 /// <see cref="IsDisposed"/> first.
+/// <para>Deliberately NOT <see cref="IDisposable"/>: view models are transient services, and the container keeps every
+/// disposable transient it hands out until its scope ends - MAUI's scope lives as long as the window, so every view
+/// model ever made (and through the page's callbacks every page) stayed in memory (heap dump: service scope &gt;
+/// List&lt;object&gt; &gt; JourneyViewModel &gt; Action &gt; JourneyPage). The page disposes its view model itself.</para>
 /// </summary>
-public abstract class DisposableViewModel : ObservableObject, IDisposable
+public abstract class DisposableViewModel : ObservableObject
 {
 	private readonly List<Action> _releases = [];
 	private bool _disposed;
@@ -59,8 +63,6 @@ public abstract class DisposableViewModel : ObservableObject, IDisposable
 	/// <summary>Releases subscriptions first, then lets the view model stop its own work. Idempotent.</summary>
 	public void Dispose()
 	{
-		GC.SuppressFinalize(this);
-
 		if (_disposed) return;
 
 		_disposed = true;

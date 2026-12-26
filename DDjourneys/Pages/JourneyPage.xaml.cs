@@ -6,7 +6,7 @@ namespace DDjourneys.Pages;
 public partial class JourneyPage : PanePage
 {
 	private readonly JourneyViewModel _vm;
-	private IDispatcherTimer? _clock;
+	private PageTimer? _clock;
 
 	public JourneyPage(JourneyViewModel vm)
 	{
@@ -38,15 +38,13 @@ public partial class JourneyPage : PanePage
 		// "In progress" ends with the ride: the rows are asked again every few seconds while the page shows.
 		if (_clock is null)
 		{
-			_clock = Dispatcher.CreateTimer();
-			_clock.Interval = TimeSpan.FromSeconds(15);
-			_clock.Tick += (_, _) =>
+			_clock = new PageTimer(Dispatcher, TimeSpan.FromSeconds(15), () =>
 			{
 				if (AppVisibility.IsShown)
 				{
 					_vm.TickClock();
 				}
-			};
+			});
 		}
 
 		_clock.Start();

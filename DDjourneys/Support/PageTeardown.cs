@@ -27,9 +27,9 @@ public static class PageTeardown
 	/// <summary>Disposes the page's view model when the page has been left for good.</summary>
 	public static void DisposeIfLeft(NavigatedFromEventArgs args, Page page)
 	{
-		if (IsLeavingForGood(args, page) && page.BindingContext is IDisposable disposable)
+		if (IsLeavingForGood(args, page) && page.BindingContext is DisposableViewModel viewModel)
 		{
-			disposable.Dispose();
+			viewModel.Dispose();
 		}
 	}
 

@@ -67,7 +67,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	private bool _appeared;
 
 	private readonly LiveVehicleLayer _vehicleLayer;
-	private IDispatcherTimer? _vehicleTimer;
+	private PageTimer? _vehicleTimer;
 
 	private readonly Dictionary<string, Location> _stops = [];
 
@@ -250,9 +250,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		// The timer and its handler are made once; appearing again must not stack a second handler.
 		if (_vehicleTimer is null)
 		{
-			_vehicleTimer = Dispatcher.CreateTimer();
-			_vehicleTimer.Interval = TimeSpan.FromSeconds(2);
-			_vehicleTimer.Tick += OnVehicleTick;
+			_vehicleTimer = new PageTimer(Dispatcher, TimeSpan.FromSeconds(2), OnVehicleTick);
 		}
 
 		UpdateVehicleStream();
@@ -1038,7 +1036,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	}
 
 	/// <summary>The live vehicles layer's tick: publish when something new arrived and the map is looked at.</summary>
-	private void OnVehicleTick(object? sender, EventArgs e)
+	private void OnVehicleTick()
 	{
 		if (!AppVisibility.IsShown || !IsOwnVisible) return;
 
