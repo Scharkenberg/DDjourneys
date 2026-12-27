@@ -536,6 +536,8 @@ public sealed partial class ResultsViewModel :
 
 	private void ReportOpenFailure(Exception ex)
 	{
+		DiagnosticLog.Write($"[Results] opening a journey failed: {ex}");
+
 		try
 		{
 			ShowError?.Invoke(_localization.CurrentStrings.Common.CouldNotOpenJourney);

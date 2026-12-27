@@ -285,6 +285,9 @@ public sealed partial class MapView : ContentView
 	{
 		_layerRows = (title, rows);
 
+		// Sent once the page is ready (the ready step sends the last rows).
+		if (!_ready) return Task.CompletedTask;
+
 		// A node tree, not a reflected dictionary: the app serialises by source-generated metadata only.
 		var state = new JsonObject();
 

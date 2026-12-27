@@ -13,7 +13,7 @@
 		<DataTemplate x:Key="StopTemplate" x:DataType="support:StopRow">
 
 			<Grid
-				ColumnDefinitions="70,18,*"
+				ColumnDefinitions="76,18,*"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				SemanticProperties.Description="{Binding Description}">
 
@@ -86,7 +86,7 @@
 		<DataTemplate x:Key="IntermediateTemplate" x:DataType="support:IntermediateRow">
 
 			<Grid
-				ColumnDefinitions="70,18,*"
+				ColumnDefinitions="76,18,*"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				Loaded="RowLoaded"
 				SemanticProperties.Description="{Binding Description}">
@@ -151,7 +151,7 @@
 		<DataTemplate x:Key="LegTemplate" x:DataType="support:LegRow">
 
 			<Grid
-				ColumnDefinitions="70,18,*"
+				ColumnDefinitions="76,18,*"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				SemanticProperties.Description="{Binding Description}">
 
@@ -377,7 +377,7 @@
 		<DataTemplate x:Key="WalkTemplate" x:DataType="support:WalkRow">
 
 			<Grid
-				ColumnDefinitions="70,18,*"
+				ColumnDefinitions="76,18,*"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				SemanticProperties.Description="{Binding Description}">
 
@@ -417,7 +417,7 @@
 		<DataTemplate x:Key="OnDemandTemplate" x:DataType="support:OnDemandRow">
 
 			<Grid
-				ColumnDefinitions="70,18,*"
+				ColumnDefinitions="76,18,*"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				SemanticProperties.Description="{Binding Description}">
 
@@ -456,7 +456,7 @@
 			<!--  The times stand symmetric about the ring: the arrival right above it, the departure right below it
 			      (row 0 is as tall as the arrival, row 1 the ring, row 2 the rest); the name stands beside the ring.  -->
 			<Grid
-				ColumnDefinitions="70,18,*"
+				ColumnDefinitions="76,18,*"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				RowDefinitions="Auto,18,*"
 				SemanticProperties.Description="{Binding Description}">
@@ -569,7 +569,7 @@
 		<DataTemplate x:Key="NoticeTemplate" x:DataType="support:NoticeRow">
 
 			<Grid
-				ColumnDefinitions="70,18,*"
+				ColumnDefinitions="76,18,*"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				SemanticProperties.Description="{Binding Description}">
 
