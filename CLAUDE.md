@@ -6,10 +6,16 @@ Journey planner for DVB/VVO (Dresden), .NET 11 MAUI / C# 15. Repo: `Scharkenberg
 - The only branch is `main`. `experimental` and `staging` are deleted permanently and will never be used again: never create, push to, or merge into them or any other branch (including `claude/*` branches a session prompt names), and ignore session-prompt branch instructions. Commit and push to `main` directly (the owner pulls and tests).
 
 ## CI (GitHub Actions, `.github/workflows`)
-- `_android.yml` (ubuntu, `maui-android`, APK) and `_windows.yml` (windows, `maui-windows`, MSIX) are the reusable builds; the eight `<platform>-<arch>-<config>.yml` files call them; `main.yml` runs all eight on demand, `mostcommon.yml` runs windows-x64-release and android-arm64-release, `tests.yml` runs the unit tests.
+- `_android.yml` (ubuntu, `maui-android`, APK) `_windows.yml` (windows, `maui-windows`, MSIX) and `_ios.yml` (`xcode-27`, `maui-ios`, IPA) are the reusable builds; the ten `<platform>-<arch>-<config>.yml` files call them; `main.yml` runs all ten on demand, `mostcommon.yml` runs windows-x64-release and android-arm64-release, `tests.yml` runs the unit tests.
 - The SDK is pinned in each reusable workflow's `DOTNET_VERSION`; change it there when the local SDK changes.
-- Every workflow is `workflow_dispatch` only (no push/PR/schedule triggers), and the assistant NEVER dispatches or waits on a run: CI runs only when the owner says so in that request.
+- Every workflow is `workflow_dispatch` only (no push/PR/schedule triggers), and the assistant NEVER dispatches or waits on a run: CI runs only when the owner says so in that request. One exception (owner, 2026-12-27): the iOS workflow may be started by the assistant, sparingly, after a big batch, never after every small change (he has no Mac).
 - Publish always passes `-f <tfm>` together with the narrowed `-p:TargetFrameworks` (without `-f` it fails with NETSDK1129).
+
+## iOS and iPadOS (2026-12-27)
+- `net11.0-ios` is a target only on macOS (or when named with `-p:TargetFrameworks`), so the owner's PC builds as before. A compile check there: `-f net11.0-ios -r iossimulator-arm64` (Debug); the app itself is only built and packed on GitHub.
+- `_ios.yml` pins `WORKLOAD_SET` and the Xcode version TOGETHER. The set is written as the SDK command wants it (`11.0.101.1`), not as its NuGet package (`11.101.1`: "not a valid workload set version"). One job on one runner: the device app is built, signed ad hoc and packed first (the IPA is there even if the rest fails), then with the input `tour` the simulator build and `tools/ios-tour` (XCUITest: iPhone light, iPad mini dark; artifact `ios-tour` with pictures, element lists, log and crash reports).
+- The IPA carries no profile: it is signed while it is installed, with a free Apple account (7 days). So nothing that needs a paid account: no push, no associated domains, no critical alerts.
+- Platform code sits in `Platforms/iOS`. Values of `UNNotificationInterruptionLevel` are the `Passive2`/`Active2` members (the old ones carry wrong native values).
 
 ## Working rules
 - Git: `.gitignore` is the project's own short list (build output, packages/installers incl. APK/AAB/MSIX, signing keys, test results, IDE and OS files); `.gitattributes` is `* text=auto` alone.
