@@ -25,9 +25,9 @@ env:
   # The same SDK as in _android.yml, _windows.yml and tests.yml.
   DOTNET_VERSION: 11.0.101
   # The workload set and the Xcode belong together: each .NET for iOS release builds with exactly one Xcode (major.minor).
-  # 11.101.1 = iOS SDK 27.2; it runs on every iOS from 17 on, 27.3 included. Move both together, to an Xcode whose simulator
+  # 11.0.101.1 = iOS SDK 27.2; it runs on every iOS from 17 on, 27.3 included. Move both together, to an Xcode whose simulator
   # runtime is on the runner image (github.com/actions/runner-images, macOS 27): the asset compiler needs it.
-  WORKLOAD_SET: 11.101.1
+  WORKLOAD_SET: 11.0.101.1
   XCODE: "27.2"
   APP_PROJECT: DDjourneys/DDjourneys.csproj
   TFM: net11.0-ios
@@ -41,7 +41,7 @@ jobs:
     name: ios arm64 ${{ inputs.configuration }}
     # Free for public repositories, like the other runners.
     runs-on: xcode-27
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -85,39 +85,23 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  tour:
-    name: simulator tour
-    if: inputs.tour
-    runs-on: xcode-27
-    timeout-minutes: 90
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 1
-
-      - name: Setup .NET ${{ env.DOTNET_VERSION }}
-        uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
-
-      - name: Select Xcode ${{ env.XCODE }}, install workload maui-ios
-        run: |
-          sudo xcode-select -s "/Applications/Xcode_$XCODE.app"
-          dotnet workload install maui-ios --version "$WORKLOAD_SET"
-          command -v xcodegen || brew install xcodegen
+      # ----- the tour, on the same runner: macOS runners are few, a second one may never come -----
 
       - name: Build the app for the simulator
+        if: inputs.tour
         run: |
           dotnet build "$APP_PROJECT" -f "$TFM" -c ${{ inputs.configuration }} -r iossimulator-arm64 -p:TargetFrameworks="$TFM"
 
       - name: Tour
+        if: inputs.tour
+        shell: bash
         run: |
           APP="$PWD/DDjourneys/bin/${{ inputs.configuration }}/$TFM/iossimulator-arm64/DDjourneys.app"
           ID=dev.Scharkenberg.DDjourneys
           OUT="$PWD/tour"
           mkdir -p "$OUT"
           xcrun simctl list devices available
+          command -v xcodegen || brew install xcodegen
           (cd tools/ios-tour && xcodegen generate)
 
           # The first device of that name that is there, whatever its iOS 27.
@@ -144,7 +128,7 @@ jobs:
           cp ~/Library/Logs/DiagnosticReports/DDjourneys* "$OUT/" 2>/dev/null || true
 
       - name: Upload the pictures
-        if: always()
+        if: always() && inputs.tour
         uses: actions/upload-artifact@v7
         with:
           name: ios-tour

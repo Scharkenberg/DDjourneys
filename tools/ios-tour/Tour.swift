@@ -41,24 +41,33 @@ final class Tour: XCTestCase {
 			picture("12-more", after: 4)
 			app.tabBars.buttons.element(boundBy: 0).tap()
 			picture("13-planner-again", after: 3)
-			app.tabBars.buttons.element(boundBy: 3).tap()
 		}
 
-		let plan = app.staticTexts["Liniennetzplan"].firstMatch
+		// The network map stands in the layers panel of the map, which is a web page.
+		open("ddjourneys://map", "14-map-again", after: 10)
 
-		if plan.waitForExistence(timeout: 5) {
-			plan.tap()
-			picture("14-network-map", after: 25)
-			app.pinch(withScale: 3, velocity: 2)
-			picture("15-network-map-zoomed", after: 6)
+		let layers = app.webViews.buttons["Ebenen"].firstMatch
+
+		if layers.waitForExistence(timeout: 5) {
+			layers.tap()
+			picture("15-map-layers", after: 2)
+
+			let plan = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == 'Liniennetzplan'")).firstMatch
+
+			if plan.waitForExistence(timeout: 3) {
+				plan.tap()
+				picture("16-network-map", after: 25)
+				app.pinch(withScale: 3, velocity: 2)
+				picture("17-network-map-zoomed", after: 6)
+			}
 		}
 
 		XCUIDevice.shared.orientation = .landscapeLeft
-		open("ddjourneys://plan?from=Hauptbahnhof&to=Hellerau&search=1", "16-results-landscape", after: 15)
+		open("ddjourneys://plan?from=Hauptbahnhof&to=Hellerau&search=1", "18-results-landscape", after: 15)
 		press(0.2, 0.5)
-		picture("17-journey-landscape", after: 8)
+		picture("19-journey-landscape", after: 8)
 		XCUIDevice.shared.orientation = .portrait
-		picture("18-portrait-again", after: 4)
+		picture("20-portrait-again", after: 4)
 
 		// What VoiceOver would read, and where everything stands.
 		let tree = XCTAttachment(string: app.debugDescription)
