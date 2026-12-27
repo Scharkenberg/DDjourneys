@@ -70,7 +70,7 @@ public static class WidgetCard
 
 		if (shown.Count == 0)
 		{
-			body.Add(Text(snapshot.Message, isSubtle: snapshot.Message.Length > 0, spacing: "none"));
+			body.Add((JsonNode)Text(snapshot.Message, isSubtle: snapshot.Message.Length > 0, spacing: "none"));
 		}
 		else
 		{
@@ -80,14 +80,14 @@ public static class WidgetCard
 			{
 				body.Add(
 					row.Kind == WidgetRowKind.Header
-						? Header(row, first)
+						? (JsonNode)Header(row, first)
 						: Row(row, chips?.Invoke(row), first, at, strings));
 
 				first = false;
 			}
 		}
 
-		body.Add(Footer(Stamp(snapshot, strings), strings, snapshot.IsStale));
+		body.Add((JsonNode)Footer(Stamp(snapshot, strings), strings, snapshot.IsStale));
 
 		return Payload(body, title, Execute(strings.Refresh, "refresh"));
 	}
@@ -99,7 +99,7 @@ public static class WidgetCard
 
 		if (strings.SetUpHint.Length > 0)
 		{
-			body.Add(Text(strings.SetUpHint, isSubtle: true, spacing: "small"));
+			body.Add((JsonNode)Text(strings.SetUpHint, isSubtle: true, spacing: "small"));
 		}
 
 		return Payload(body, string.Empty, Execute(strings.SetUp, "setup"));
@@ -197,19 +197,19 @@ public static class WidgetCard
 
 			if (facts.Length > 0)
 			{
-				main.Add(Text(facts, size: "small", isSubtle: true, wrap: false, spacing: "none"));
+				main.Add((JsonNode)Text(facts, size: "small", isSubtle: true, wrap: false, spacing: "none"));
 			}
 
 			tail = Wire.Array();
 
 			if (countdown is not null)
 			{
-				tail.Add(Text(countdown, weight: "bolder", wrap: false, spacing: "none", align: "right"));
+				tail.Add((JsonNode)Text(countdown, weight: "bolder", wrap: false, spacing: "none", align: "right"));
 			}
 
 			if (row.DelayLevel == WidgetDelay.Cancelled && row.Delay.Length > 0)
 			{
-				tail.Add(Text(row.Delay, size: "small", weight: "bolder", color: Level(row), wrap: false, spacing: "none", align: "right"));
+				tail.Add((JsonNode)Text(row.Delay, size: "small", weight: "bolder", color: Level(row), wrap: false, spacing: "none", align: "right"));
 			}
 		}
 		else
@@ -218,18 +218,18 @@ public static class WidgetCard
 
 			if (row.Sub.Length > 0)
 			{
-				main.Add(Text(row.Sub, size: "small", isSubtle: true, wrap: false, spacing: "none"));
+				main.Add((JsonNode)Text(row.Sub, size: "small", isSubtle: true, wrap: false, spacing: "none"));
 			}
 
 			tail = Wire.Array(TimeOf(row, string.Empty, "right"));
 
 			if (row.DelayLevel == WidgetDelay.Cancelled && row.Delay.Length > 0)
 			{
-				tail.Add(Text(row.Delay, size: "small", weight: "bolder", color: Level(row), wrap: false, spacing: "none", align: "right"));
+				tail.Add((JsonNode)Text(row.Delay, size: "small", weight: "bolder", color: Level(row), wrap: false, spacing: "none", align: "right"));
 			}
 			else if (countdown is not null)
 			{
-				tail.Add(Text(countdown, size: "small", isSubtle: true, wrap: false, spacing: "none", align: "right"));
+				tail.Add((JsonNode)Text(countdown, size: "small", isSubtle: true, wrap: false, spacing: "none", align: "right"));
 			}
 		}
 
@@ -253,7 +253,7 @@ public static class WidgetCard
 		if (tail.Count > 0)
 		{
 			columns.Add(
-				new JsonObject
+				(JsonNode)new JsonObject
 				{
 					["type"] = "Column",
 					["width"] = "auto",

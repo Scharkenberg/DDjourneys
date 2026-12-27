@@ -38,12 +38,21 @@ internal static class WatchedLinesTask
 
 			var request = new BGAppRefreshTaskRequest(Identifier) { EarliestBeginDate = NSDate.FromTimeIntervalSinceNow(15 * 60) };
 
-			if (!BGTaskScheduler.Shared.Submit(request, out NSError? error))
+			if (OperatingSystem.IsIOSVersionAtLeast(27))
 			{
-				DiagnosticLog.Write($"[Watched lines] no background check: {error?.LocalizedDescription}");
+				BGTaskScheduler.Shared.Submit(request, LogRefusal);
+			}
+			else if (!BGTaskScheduler.Shared.Submit(request, out NSError? error))
+			{
+				LogRefusal(error);
 			}
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"[Watched lines] scheduling failed: {ex.Message}"); }
+	}
+
+	private static void LogRefusal(NSError? error)
+	{
+		if (error is not null) DiagnosticLog.Write($"[Watched lines] no background check: {error.LocalizedDescription}");
 	}
 
 	private static async void Run(BGTask task)

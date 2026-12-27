@@ -49,7 +49,7 @@ public static class Digits
 		var digits = new UIFontAttributes(new UIFontFeature(CTFontFeatureNumberSpacing.Selector.MonospacedNumbers));
 
 		// Size 0 keeps the size of the descriptor.
-		handler.PlatformView.Font = UIFont.FromDescriptor(font.FontDescriptor.CreateWithAttributes(digits), 0);
+		handler.PlatformView.Font = UIFont.FromDescriptor(font.FontDescriptor.CreateWithAttributes(digits), 0) ?? font;
 #endif
 	}
 }

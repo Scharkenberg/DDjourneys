@@ -45,7 +45,7 @@ internal static class NotificationHost
 				Title = title,
 				Body = body,
 				ThreadIdentifier = planId ?? id,
-				InterruptionLevel = quiet ? UNNotificationInterruptionLevel.Passive : UNNotificationInterruptionLevel.Active,
+				InterruptionLevel = quiet ? UNNotificationInterruptionLevel.Passive2 : UNNotificationInterruptionLevel.Active2,
 				Sound = quiet ? null : UNNotificationSound.Default
 			};
 
@@ -100,7 +100,7 @@ internal static class NotificationHost
 			Action<UNNotificationPresentationOptions> completionHandler) =>
 			// The app is in front: what is quiet goes to the list, an alert shows as it would outside.
 			completionHandler(
-				notification.Request.Content.InterruptionLevel == UNNotificationInterruptionLevel.Passive
+				notification.Request.Content.InterruptionLevel == UNNotificationInterruptionLevel.Passive2
 					? UNNotificationPresentationOptions.List
 					: UNNotificationPresentationOptions.List | UNNotificationPresentationOptions.Banner | UNNotificationPresentationOptions.Sound);
 
