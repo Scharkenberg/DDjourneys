@@ -265,9 +265,27 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 		});
 	}
 
+	/// <summary>The rows shown belong to the text in the field (while a search is on its way the old ones stay).</summary>
+	private bool _answered;
+
+	/// <summary>Enter was pressed before the answer was in: the answer's first place is taken.</summary>
+	private bool _takeFirst;
+
+	/// <summary>Enter: the first place found for the text in the field, never a row left over from the text before it.</summary>
+	public void TakeFirst()
+	{
+		_takeFirst = !_answered && _known.Count == 0;
+
+		if (!_takeFirst && Results.Count > 0) SelectPlaceCommand.Execute(Results[0].Place);
+	}
+
 	private void OnQueryChanged()
 	{
 		CancelCurrent();
+
+		_answered = false;
+		_takeFirst = false;
+		_known = [];
 
 		string text = Query.Trim();
 
@@ -405,8 +423,11 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 			// Typing on mostly returns the same places: the rows that stay are kept instead of every row being
 			// taken down and built again on each answer. The known places stay on top.
 			Show([.. _known, .. found]);
+			_answered = true;
 
 			SetMessage(Results.Count == 0 ? MessageKind.NoResults : MessageKind.None);
+
+			if (_takeFirst) TakeFirst();
 		}
 		catch (OperationCanceledException)
 			when (token.IsCancellationRequested)
