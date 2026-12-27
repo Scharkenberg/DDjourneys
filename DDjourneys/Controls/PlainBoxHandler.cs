@@ -249,12 +249,14 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 	private Microsoft.UI.Xaml.UIElement? _content;
 	private double _offset = double.NaN;
 	private bool _placed;
+	private bool _overlaps;
 
 	protected override PlatformView CreatePlatformView() => new();
 
 	protected override void DisconnectHandler(PlatformView platformView)
 	{
 		Place(platformView, false);
+		Overlap(platformView, false);
 		base.DisconnectHandler(platformView);
 	}
 
@@ -315,6 +317,7 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 
 		if (box is Rail { IsDotted: true })
 		{
+			Overlap(border, false);
 			border.Background = null;
 			border.CornerRadius = default;
 
@@ -332,6 +335,42 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 
 		CornerRadius corners = box.CornerRadius;
 		border.CornerRadius = new Microsoft.UI.Xaml.CornerRadius(corners.TopLeft, corners.TopRight, corners.BottomRight, corners.BottomLeft);
+
+		Overlap(border, box is Rail);
+	}
+
+	/// <summary>
+	/// A solid rail is drawn half a pixel longer at both ends: two pieces meeting at a fractional position (150 % scale)
+	/// each covered half of the seam pixel, and a dark line crossed the rail at every row.
+	/// </summary>
+	private void Overlap(PlatformView border, bool rail)
+	{
+		if (rail == _overlaps) return;
+
+		_overlaps = rail;
+
+		if (rail)
+		{
+			border.SizeChanged += OnRailSized;
+			Stretch(border);
+		}
+		else
+		{
+			border.SizeChanged -= OnRailSized;
+			border.RenderTransform = null;
+		}
+	}
+
+	private void OnRailSized(object sender, Microsoft.UI.Xaml.SizeChangedEventArgs e)
+	{
+		if (sender is PlatformView border) Stretch(border);
+	}
+
+	private static void Stretch(PlatformView border)
+	{
+		double height = border.ActualHeight;
+
+		border.RenderTransform = height > 0 ? new ScaleTransform { ScaleY = (height + 1) / height, CenterY = height / 2 } : null;
 	}
 
 	/// <summary>

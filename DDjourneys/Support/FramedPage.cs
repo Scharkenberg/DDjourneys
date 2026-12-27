@@ -15,6 +15,10 @@ public abstract class FramedPage : ContentPage
 	protected FramedPage()
 	{
 		Shell.SetNavBarIsVisible(this, false);
+#if WINDOWS
+		// The title bar's back arrow stood beside the header's own: one back arrow, the header's.
+		Shell.SetBackButtonBehavior(this, new BackButtonBehavior { IsVisible = false });
+#endif
 
 		// Out of the system bars AND above the keyboard: the window itself does not move for it (MainActivity), so the
 		// layout that should avoid the keyboard says so itself. The header stays where it is, the body gets shorter.

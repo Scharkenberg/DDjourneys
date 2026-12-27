@@ -56,6 +56,7 @@ namespace DDjourneys.WinUI
 							WindowsBackground.Attach(window);
 							WindowsVisibility.Attach(window);
 							WindowsMaterial.Attach(window);
+							WindowsBackKeys.Attach(window);
 						}
 					});
 
