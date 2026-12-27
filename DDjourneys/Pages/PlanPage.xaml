@@ -30,21 +30,24 @@
 				Glyph="Warning"
 				SemanticProperties.Description="{Binding DisruptionsDescription}" />
 			<Border
-				Margin="0,4,0,0"
-				Padding="4,0"
-				BackgroundColor="{DynamicResource Delay}"
+				Margin="0,2,-4,0"
+				Padding="3,0"
+				BackgroundColor="{DynamicResource Accent}"
 				HorizontalOptions="End"
 				InputTransparent="True"
 				IsVisible="{Binding HasDisruptionBadge}"
 				MinimumWidthRequest="16"
-				StrokeShape="RoundRectangle 8"
+				StrokeShape="RoundRectangle 100"
 				StrokeThickness="0"
 				VerticalOptions="Start">
+				<!--  OnAccent, not Bg: a window material makes Bg translucent. The icon says the count to a screen reader  -->
 				<Label
+					AutomationProperties.IsInAccessibleTree="False"
+					FontFamily="{DynamicResource FontSemibold}"
 					FontSize="{DynamicResource FontMicro}"
 					HorizontalTextAlignment="Center"
 					Text="{Binding DisruptionBadge}"
-					TextColor="{DynamicResource Bg}" />
+					TextColor="{DynamicResource OnAccent}" />
 			</Border>
 		</Grid>
 

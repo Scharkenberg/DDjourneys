@@ -40,7 +40,7 @@ Open departures from the planner or from its tab on a phone and choose a stop. Y
 
 ## Disruptions
 
-The disruptions page lists what the VVO reports: construction work, diversions, cancelled services. Tap an entry to read it. Entries that the journey planner takes into account are marked. You can watch the lines you ride often: tap the star beside a line under "Around this stop" or at the top of a run, and its disruptions come first on the page. On Android the app also checks while it is closed and notifies you when something changes on one of your lines; on Windows it checks while it is open. The planner tells you when one of your lines is affected. You can send that note away; it comes back when there is something new. The map of a line marks the stops a run skips and shows the disruption of the line. The data has no diversion routes, so none are drawn.
+The disruptions page lists what the VVO reports: construction work, diversions, cancelled services. Tap an entry to read it. Entries that the journey planner takes into account are marked. You can watch the lines you ride often: tap the star beside a line under "Around this stop" or at the top of a run, and its disruptions come first on the page. On Android the app also checks while it is closed and notifies you when something changes on one of your lines; on Windows it checks while it is open. The warning symbol in the header of the planner opens the page, and a number on it says how many of your lines are affected. The map of a line marks the stops a run skips and shows the disruption of the line. The data has no diversion routes, so none are drawn.
 
 ## Following a journey
 

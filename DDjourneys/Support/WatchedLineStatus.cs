@@ -6,14 +6,11 @@ using DDjourneys.Core.Services;
 namespace DDjourneys.Support;
 
 /// <summary>
-/// The session's view of the watched lines: what the planner banner and the settings row show. Fed by every
+/// The session's view of the watched lines: what the badge on the planner's disruptions icon counts. Fed by every
 /// answer the app already has (the disruptions page, a line-course map) and by every check
 /// (<see cref="WatchedLines.CheckAsync"/> — the tracker loop while a journey is under way, the Android
 /// background worker); a page that wants fresh data asks <see cref="RefreshAsync"/>, which stays quiet for
 /// <see cref="Quiet"/> after any answer, so nothing fetches on every appearing page.
-///
-/// The banner's dismissal is per session and per disruption: dismissing remembers the ids it hid, and the
-/// banner returns when a disruption appears that was not dismissed. A restarted app shows it again.
 /// </summary>
 public static class WatchedLineStatus
 {
