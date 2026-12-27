@@ -266,30 +266,8 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 	public void RefreshProvider()
 	{
-		Notify(nameof(ProviderText), nameof(ShowDisruptions), nameof(DisruptionsSummary));
+		Notify(nameof(ProviderText));
 	}
-
-	/// <summary>Whether the selected provider names route changes (the disruptions entry of the More tab, B4).</summary>
-	public bool ShowDisruptions => _providers.Supports(ProviderCapabilities.Disruptions);
-
-	/// <summary>
-	/// The count on the disruptions entry of the More tab ("Disruptions on 2 of your lines"), nothing without one.
-	/// Fed by <see cref="WatchedLineStatus"/> (the session
-	/// state); refreshed whenever the page shows.
-	/// </summary>
-	public string DisruptionsSummary
-	{
-		get
-		{
-			int affected = WatchedLineStatus.BannerLines(_providers.SelectedId).Count;
-
-			return affected > 0
-				? string.Format(CultureInfo.CurrentCulture, _localization.CurrentStrings.WatchedLines.BannerAffected, affected)
-				: string.Empty;
-		}
-	}
-
-	public void RefreshDisruptions() => OnPropertyChanged(nameof(DisruptionsSummary));
 
 	// ----- Journeys -----
 
@@ -510,7 +488,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	{
 		RefreshAppearance();
 		Notify(nameof(MaxResultsText), nameof(TimeoutText),
-			nameof(SearchDelayText), nameof(MinQueryLengthText), nameof(Version), nameof(DisruptionsSummary));
+			nameof(SearchDelayText), nameof(MinQueryLengthText), nameof(Version));
 	}
 
 	private void Reset()

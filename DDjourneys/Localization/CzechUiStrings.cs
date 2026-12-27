@@ -843,7 +843,6 @@ public sealed class CzechUiStrings : IUiStrings
 			WatchLine = "Sledovat linku {0}",
 			UnwatchLine = "Přestat sledovat linku {0}",
 			BannerAffected = "Výluky na tvých linkách: {0}",
-			BannerDismiss = "Skrýt",
 			NotifChangedSingle = "Novinky k výlukám linky {0}",
 			NotifChangedMany = "Novinky k výlukám na linkách ({0}): {1}",
 			TrackedDisruption = "Nová výluka na lince {0}",

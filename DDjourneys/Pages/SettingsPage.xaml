@@ -13,12 +13,6 @@
 			<!--  Pages that are not settings  -->
 			<controls:RowCard>
 				<controls:SectionRow
-					Title="{localization:Tr Disruptions.Title}"
-					Summary="{Binding DisruptionsSummary}"
-					Route="{x:Static support:Routes.Disruptions}"
-					IsVisible="{Binding ShowDisruptions}" />
-
-				<controls:SectionRow
 					Title="{localization:Tr Extras.MapTitle}"
 					IsVisible="{x:Static support:TabRoots.Absent}"
 					Summary="{localization:Tr Extras.MapOpenSummary}"

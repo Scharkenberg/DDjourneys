@@ -106,23 +106,20 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		_providers.Supports(ProviderCapabilities.Tracking)
 		&& (!_tracker.IsValueCreated || _tracker.Value.IsAvailable);
 
-	/// <summary>Whether the watched-lines banner has anything to say for the selected provider (B4).</summary>
-	public bool HasWatchedBanner
+	/// <summary>How many watched lines are affected: the badge on the disruptions icon, empty without any (B4).</summary>
+	public string DisruptionBadge
 	{
 		get;
-		private set => SetProperty(ref field, value, [nameof(WatchedBannerText)]);
-	}
+		private set => SetProperty(ref field, value, [nameof(HasDisruptionBadge), nameof(DisruptionsDescription)]);
+	} = string.Empty;
 
-	/// <summary>"2 of your lines are affected by disruptions." — what the banner says (also its description).</summary>
-	public string WatchedBannerText => string.Format(CultureInfo.CurrentCulture,
-		_localization.CurrentStrings.WatchedLines.BannerAffected,
-		WatchedLineStatus.BannerLines(_providers.SelectedId).Count);
+	public bool HasDisruptionBadge => DisruptionBadge.Length > 0;
 
-	/// <summary>Sends the banner away for this session (it returns when a disruption appears that was not dismissed).</summary>
-	public Command DismissWatchedBannerCommand { get; }
-
-	/// <summary>Opens the disruptions page (the banner and the settings row lead there).</summary>
-	public Command OpenWatchedDisruptionsCommand { get; }
+	/// <summary>What a screen reader says for the icon: the page's name, or the count of affected lines.</summary>
+	public string DisruptionsDescription => HasDisruptionBadge
+		? string.Format(CultureInfo.CurrentCulture,
+			_localization.CurrentStrings.WatchedLines.BannerAffected, DisruptionBadge)
+		: _localization.CurrentStrings.Disruptions.Title;
 
 	public PlanViewModel(PlaceStore store, AppSettings settings, Lazy<IJourneyTracker> tracker,
 		ProviderRegistry providers, LocationService locations, DeviceLocator locator, NetworkService network)
@@ -146,16 +143,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			() => SimpleMode.Changed -= OnSimpleModeChanged);
 
 		ListenToLocalization(_localization, RefreshLocalizedProperties);
-
-		DismissWatchedBannerCommand =
-			new Command(
-					() =>
-					{
-						WatchedLineStatus.DismissBanner();
-						UpdateWatchedBanner();
-					});
-
-		OpenWatchedDisruptionsCommand = new Command(() => _ = OpenWatchedDisruptionsAsync());
 
 		PickFromCommand = new AsyncCommand(() => SafeAsync(() => PickAsync(true)));
 
@@ -284,9 +271,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 	/// <summary>Opens the place search for the home place; the answer comes back through <see cref="SetHome"/>.</summary>
 	public Func<Task>? OpenHomeSearch { get; set; }
-
-	/// <summary>Opens the disruptions page (the watched-lines banner leads there).</summary>
-	public Func<Task>? OpenWatchedDisruptions { get; set; }
 
 	public AsyncCommand PickFromCommand { get; }
 
@@ -610,9 +594,8 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		From is { } from && To is { } to && (!SamePlace(from, to) || Stopovers.Any(row => !SamePlace(row.Place, from)));
 
 	/// <summary>
-	/// The watched-lines banner: "N of your lines are affected by disruptions", dismissible for this
-	/// session (a new disruption brings it back). Fed by <see cref="WatchedLineStatus"/>: a fresh check when the
-	/// last answer is older than its quiet period, then whatever the session already knows.
+	/// The badge on the disruptions icon: how many watched lines are affected. Fed by
+	/// <see cref="WatchedLineStatus"/>: a fresh check when the last answer is older than its quiet period, then whatever the session already knows.
 	/// </summary>
 	private async Task RefreshWatchedBannerAsync()
 	{
@@ -625,27 +608,14 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		UpdateWatchedBanner();
 	}
 
-	/// <summary>Recomputes the banner from what the session knows (no fetch; called after every check).</summary>
+	/// <summary>Recomputes the badge from what the session knows (no fetch; called after every check).</summary>
 	private void UpdateWatchedBanner()
 	{
-		HasWatchedBanner =
-			_providers.Supports(ProviderCapabilities.Disruptions)
-			&& WatchedLineStatus.HasBanner(_providers.SelectedId);
+		int affected = _providers.Supports(ProviderCapabilities.Disruptions)
+			? WatchedLineStatus.AffectedOf(_providers.SelectedId).Count
+			: 0;
 
-		// The count can change while the banner stays: the text is told every time.
-		OnPropertyChanged(nameof(WatchedBannerText));
-	}
-
-	private async Task OpenWatchedDisruptionsAsync()
-	{
-		if (OpenWatchedDisruptions is { } open)
-		{
-			await open();
-		}
-		else
-		{
-			await Shell.Current.GoToAsync(Routes.Disruptions);
-		}
+		DisruptionBadge = affected > 0 ? affected.ToString(CultureInfo.CurrentCulture) : string.Empty;
 	}
 
 	public void Refresh()
@@ -665,7 +635,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 					Notify(nameof(IsTrackingAvailable), nameof(HasDepartures), nameof(HasDisruptions));
 				}
 
-				// The watched-lines banner follows the provider switch (B4).
+				// The disruptions badge follows the provider switch (B4).
 				_ = RefreshWatchedBannerAsync();
 
 				// A chosen time in the past is a deliberate choice and stays; only a date the
@@ -993,7 +963,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	{
 		UpdateWatchedBanner();
 
-		Notify(nameof(WatchedBannerText), nameof(FromName), nameof(ToName),
+		Notify(nameof(DisruptionsDescription), nameof(FromName), nameof(ToName),
 			nameof(WhenText), nameof(RoutesToggleText), nameof(HomeName));
 	}
 

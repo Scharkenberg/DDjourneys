@@ -17,7 +17,6 @@ public partial class SettingsPage : PlainPage
 		_vm.RefreshAppearance();
 		_vm.RefreshProvider();
 		_vm.RefreshLog();
-		_vm.RefreshDisruptions();
 		_ = _vm.RefreshCityTilesAsync();
 		base.OnAppearing();
 	}

@@ -844,7 +844,6 @@ public sealed class EnglishUiStrings : IUiStrings
 			WatchLine = "Watch line {0}",
 			UnwatchLine = "Stop watching line {0}",
 			BannerAffected = "Disruptions on {0} of your lines",
-			BannerDismiss = "Hide",
 			NotifChangedSingle = "News on the disruptions of line {0}",
 			NotifChangedMany = "News on the disruptions of {0} lines: {1}",
 			TrackedDisruption = "New disruption on line {0}",

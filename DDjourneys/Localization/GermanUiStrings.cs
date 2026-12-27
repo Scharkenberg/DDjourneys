@@ -844,7 +844,6 @@ public sealed class GermanUiStrings : IUiStrings
 			WatchLine = "Linie {0} beobachten",
 			UnwatchLine = "Linie {0} nicht mehr beobachten",
 			BannerAffected = "Störung auf {0} deiner Linien",
-			BannerDismiss = "Ausblenden",
 			NotifChangedSingle = "Neues zu den Störungen der Linie {0}",
 			NotifChangedMany = "Neues zu den Störungen auf {0} Linien: {1}",
 			TrackedDisruption = "Neue Störung auf Linie {0}",

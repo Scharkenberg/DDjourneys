@@ -875,7 +875,6 @@ public sealed class WatchedLineStrings
 	public required string WatchLine { get; init; }
 	public required string UnwatchLine { get; init; }
 	public required string BannerAffected { get; init; }
-	public required string BannerDismiss { get; init; }
 	public required string NotifChangedSingle { get; init; }
 	public required string NotifChangedMany { get; init; }
 	public required string TrackedDisruption { get; init; }

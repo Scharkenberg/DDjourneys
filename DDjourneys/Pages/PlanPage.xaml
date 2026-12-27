@@ -23,11 +23,30 @@
 			IsVisible="{Binding HasDepartures}"
 			SemanticProperties.Description="{localization:Tr Departures.Title}" />
 
-		<controls:IconButton
-			Clicked="DisruptionsClicked"
-			Glyph="Warning"
-			IsVisible="{Binding HasDisruptions}"
-			SemanticProperties.Description="{localization:Tr Disruptions.Title}" />
+		<!--  Disruptions: the badge counts the watched lines that are affected (it arrives late and moves nothing)  -->
+		<Grid IsVisible="{Binding HasDisruptions}">
+			<controls:IconButton
+				Clicked="DisruptionsClicked"
+				Glyph="Warning"
+				SemanticProperties.Description="{Binding DisruptionsDescription}" />
+			<Border
+				Margin="0,4,0,0"
+				Padding="4,0"
+				BackgroundColor="{DynamicResource Delay}"
+				HorizontalOptions="End"
+				InputTransparent="True"
+				IsVisible="{Binding HasDisruptionBadge}"
+				MinimumWidthRequest="16"
+				StrokeShape="RoundRectangle 8"
+				StrokeThickness="0"
+				VerticalOptions="Start">
+				<Label
+					FontSize="{DynamicResource FontMicro}"
+					HorizontalTextAlignment="Center"
+					Text="{Binding DisruptionBadge}"
+					TextColor="{DynamicResource Bg}" />
+			</Border>
+		</Grid>
 
 		<controls:IconButton
 			Clicked="TrackedClicked"
@@ -379,37 +398,6 @@
 					IsOn="False"
 					SemanticProperties.Description="{Binding Bookmark.Description}" />
 			</Grid>
-
-			<!--  The watched-lines banner, dismissible for this session. Below the search, never above the fields: it arrives late,
-			      and nothing that arrives late may push the planner's fields down  -->
-			<Border
-				Padding="12,8"
-				IsVisible="{Binding HasWatchedBanner}"
-				SemanticProperties.Description="{Binding WatchedBannerText}"
-				StyleClass="Card"
-				support:Motion.Feedback="True">
-				<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
-					<HorizontalStackLayout Spacing="{DynamicResource SpaceS}">
-						<controls:Icon
-							Glyph="Warning"
-							Size="{StaticResource IconRow}"
-							VerticalOptions="Center"
-							Color="{DynamicResource Delay}" />
-						<Label
-							StyleClass="Caption"
-							Text="{Binding WatchedBannerText}"
-							VerticalOptions="Center" />
-					</HorizontalStackLayout>
-					<Button
-						Grid.Column="1"
-						Command="{Binding DismissWatchedBannerCommand}"
-						StyleClass="Tonal"
-						Text="{localization:Tr WatchedLines.BannerDismiss}" />
-				</Grid>
-				<Border.GestureRecognizers>
-					<TapGestureRecognizer Command="{Binding OpenWatchedDisruptionsCommand}" />
-				</Border.GestureRecognizers>
-			</Border>
 
 			<!--  Places: home, favourites and recent places in one swipeable strip of chips (one tap fills the next free field)  -->
 			<ScrollView HorizontalScrollBarVisibility="Never" Orientation="Horizontal">

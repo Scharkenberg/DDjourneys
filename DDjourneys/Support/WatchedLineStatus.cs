@@ -17,7 +17,7 @@ namespace DDjourneys.Support;
 /// </summary>
 public static class WatchedLineStatus
 {
-	/// <summary>How long an answer stays fresh for the banner and the settings row.</summary>
+	/// <summary>How long an answer stays fresh for the planner's badge.</summary>
 	private static readonly TimeSpan Quiet = TimeSpan.FromMinutes(10);
 
 	private static readonly Lock Gate = new();
@@ -25,9 +25,6 @@ public static class WatchedLineStatus
 	private static string _providerId = string.Empty;
 	private static IReadOnlyList<LineDisruptionReport> _affected = [];
 	private static DateTimeOffset _answered = DateTimeOffset.MinValue;
-
-	// Disruption ids the passenger sent away this session (the banner stays gone until a new one appears).
-	private static readonly HashSet<string> Dismissed = new(StringComparer.Ordinal);
 
 	/// <summary>The provider of the current answer (an answer of a provider that is no longer selected is not shown).</summary>
 	public static string ProviderId
@@ -53,39 +50,12 @@ public static class WatchedLineStatus
 		}
 	}
 
-	/// <summary>Whether the planner banner has anything to say for this provider.</summary>
-	public static bool HasBanner(string providerId)
+	/// <summary>The affected watched lines of this provider (the count on the planner's disruptions icon).</summary>
+	public static IReadOnlyList<LineDisruptionReport> AffectedOf(string providerId)
 	{
 		lock (Gate)
 		{
-			return string.Equals(_providerId, providerId, StringComparison.OrdinalIgnoreCase)
-				&& VisibleAffected().Count > 0;
-		}
-	}
-
-	/// <summary>The lines the banner names for this provider (affected, not dismissed).</summary>
-	public static IReadOnlyList<LineDisruptionReport> BannerLines(string providerId)
-	{
-		lock (Gate)
-		{
-			return string.Equals(_providerId, providerId, StringComparison.OrdinalIgnoreCase)
-				? VisibleAffected()
-				: [];
-		}
-	}
-
-	/// <summary>Sends the banner away for this session: every currently affected disruption is dismissed.</summary>
-	public static void DismissBanner()
-	{
-		lock (Gate)
-		{
-			foreach (LineDisruptionReport line in _affected)
-			{
-				foreach (Disruption change in line.Active)
-				{
-					Dismissed.Add(change.Id);
-				}
-			}
+			return string.Equals(_providerId, providerId, StringComparison.OrdinalIgnoreCase) ? _affected : [];
 		}
 	}
 
@@ -173,7 +143,4 @@ public static class WatchedLineStatus
 				DiagnosticLog.Write($"Following a change of the watched lines failed: {ex.Message}");
 			}
 		};
-
-	private static List<LineDisruptionReport> VisibleAffected() =>
-		[.. _affected.Where(line => line.Active.Any(change => !Dismissed.Contains(change.Id)))];
 }
