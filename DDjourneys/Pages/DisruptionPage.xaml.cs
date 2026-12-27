@@ -34,6 +34,12 @@ public partial class DisruptionPage : FramedPage, IQueryAttributable
 		Motion.EnterPage(this);
 	}
 
+	protected internal override void OnLeftUnseen()
+	{
+		_link?.Cancel();
+		base.OnLeftUnseen();
+	}
+
 	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
 	{
 		base.OnNavigatedFrom(args);

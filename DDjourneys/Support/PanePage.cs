@@ -166,6 +166,11 @@ public abstract partial class PanePage : FramedPage
 		}
 	}
 
+	protected internal override void OnLeftUnseen()
+	{
+		if (_host is null && !Panes.IsRearranging) LeaveForGood();
+	}
+
 	/// <summary>The page is gone for good: by default its view model is disposed.</summary>
 	protected virtual void OnLeftForGood()
 	{

@@ -37,6 +37,18 @@ public abstract class FramedPage : ContentPage
 #endif
 
 		Appearing += (_, _) => Header.CanGoBack = HasWayBack;
+
+		PageTeardown.Track(this);
+	}
+
+	/// <summary>
+	/// The page has left the shell without being told: it stood under the page on top when the stack was unwound at once
+	/// (back to the start, a link that opens a page anew), and only the page on top hears <c>OnNavigatedFrom</c>. By
+	/// default its view model is disposed (see <see cref="PageTeardown.Sweep"/>).
+	/// </summary>
+	protected internal virtual void OnLeftUnseen()
+	{
+		if (BindingContext is DisposableViewModel viewModel) viewModel.Dispose();
 	}
 
 	/// <summary>What the page shows under its header. Set once, by the XAML, before there are native views.</summary>

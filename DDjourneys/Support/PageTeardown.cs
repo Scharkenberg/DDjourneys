@@ -33,6 +33,56 @@ public static class PageTeardown
 		}
 	}
 
+	private sealed class Entry(FramedPage page)
+	{
+		public WeakReference<FramedPage> Page { get; } = new(page);
+
+		/// <summary>The page has stood in the shell once (a page that is still being built is not left yet).</summary>
+		public bool Seen { get; set; }
+	}
+
+	private static readonly List<Entry> Pages = [];
+
+	/// <summary>Every page, so that one left without being told is found (<see cref="Sweep"/>).</summary>
+	public static void Track(FramedPage page) => Pages.Add(new Entry(page));
+
+	/// <summary>
+	/// After every navigation: a page that stood in the shell and no longer does, and is not lent to a pane, is gone -
+	/// also when it was not the page on top (back to the start unwinds the whole stack, and only the top page hears
+	/// OnNavigatedFrom). Its view model was never disposed, its subscriptions to app-wide events held it, and with it
+	/// the page (a results and a departures page per round in the leak count).
+	/// </summary>
+	public static void Sweep()
+	{
+		if (Panes.IsRearranging) return;
+
+		for (int i = Pages.Count - 1; i >= 0; i--)
+		{
+			Entry entry = Pages[i];
+
+			if (!entry.Page.TryGetTarget(out FramedPage? page))
+			{
+				Pages.RemoveAt(i);
+				continue;
+			}
+
+			if (page is PanePage { IsLent: true }) continue;
+
+			if (StillInShell(page))
+			{
+				entry.Seen = true;
+				continue;
+			}
+
+			if (!entry.Seen) continue;
+
+			Pages.RemoveAt(i);
+
+			try { page.OnLeftUnseen(); }
+			catch (Exception ex) { DDjourneys.Core.Diagnostics.DiagnosticLog.Write($"[Page] letting {page.GetType().Name} go failed: {ex.Message}"); }
+		}
+	}
+
 	/// <summary>Whether a tab of the shell still holds the page: as a tab's own page, or on a tab's stack.</summary>
 	private static bool StillInShell(Page page)
 	{

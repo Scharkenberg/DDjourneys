@@ -55,7 +55,11 @@ public partial class AppShell : Shell
 		Navigating += OnNavigating;
 
 		// Whether Back closes a pane depends on the page in front (Android's back callback follows it).
-		Navigated += (_, _) => Panes.NotifyBackChanged();
+		Navigated += (_, _) =>
+		{
+			Panes.NotifyBackChanged();
+			PageTeardown.Sweep();
+		};
 	}
 
 	/// <summary>

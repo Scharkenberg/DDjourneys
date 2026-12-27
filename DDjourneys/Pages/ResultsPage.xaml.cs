@@ -38,6 +38,12 @@ public partial class ResultsPage : PanePage
 		Motion.EnterPage(this);
 	}
 
+	protected internal override void OnLeftUnseen()
+	{
+		_vm.Cancel();
+		base.OnLeftUnseen();
+	}
+
 	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
 	{
 		base.OnNavigatedFrom(args);
