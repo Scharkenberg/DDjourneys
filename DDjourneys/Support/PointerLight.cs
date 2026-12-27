@@ -81,7 +81,7 @@ public static class PointerLight
 	/// </summary>
 	public static bool Press(View view, bool pressed)
 	{
-		if (!States.TryGetValue(view, out LightState? state) || state.Overlay is not { } overlay) return false;
+		if (!States.TryGetValue(view, out LightState? state) || OverlayOf(state) is not { } overlay) return false;
 
 		state.Pressed = pressed;
 
@@ -104,26 +104,19 @@ public static class PointerLight
 		Install(view, state);
 	}
 
+	/// <summary>
+	/// Before the native view exists: a border's content goes into a host grid now (moving live content later broke
+	/// cards on Windows); the overlay itself is made on the first pointer entry (<see cref="OverlayOf"/>), so cards the
+	/// mouse never touches carry no extra view.
+	/// </summary>
 	private static void Install(View view, LightState state)
 	{
-		if (state.Overlay is not null || state.Blocked) return;
-
-		var overlay =
-			new BoxView
-			{
-				InputTransparent = true,
-				IsVisible = false,
-				Color = Colors.Transparent,
-				HorizontalOptions = LayoutOptions.Fill,
-				VerticalOptions = LayoutOptions.Fill
-			};
+		if (state.Host is not null || state.Blocked) return;
 
 		switch (view)
 		{
 			case Grid grid:
-				Grid.SetRowSpan(overlay, Math.Max(1, grid.RowDefinitions.Count));
-				Grid.SetColumnSpan(overlay, Math.Max(1, grid.ColumnDefinitions.Count));
-				grid.Children.Add(overlay);
+				state.Host = grid;
 				break;
 
 			case Border border:
@@ -138,14 +131,35 @@ public static class PointerLight
 						host.Children.Add(content);
 					}
 
-					host.Children.Add(overlay);
 					border.Content = host;
+					state.Host = host;
 				}
 
 				break;
 		}
+	}
 
-		state.Overlay = overlay;
+	/// <summary>The overlay, added to the host on first use: one more child of a grid that is already laid out moves nothing.</summary>
+	private static BoxView? OverlayOf(LightState state)
+	{
+		if (state.Overlay is { } existing) return existing;
+		if (state.Host is not { } host) return null;
+
+		var overlay =
+			new BoxView
+			{
+				InputTransparent = true,
+				IsVisible = false,
+				Color = Colors.Transparent,
+				HorizontalOptions = LayoutOptions.Fill,
+				VerticalOptions = LayoutOptions.Fill
+			};
+
+		Grid.SetRowSpan(overlay, Math.Max(1, host.RowDefinitions.Count));
+		Grid.SetColumnSpan(overlay, Math.Max(1, host.ColumnDefinitions.Count));
+		host.Children.Add(overlay);
+
+		return state.Overlay = overlay;
 	}
 
 	private static void Shine(View view, LightState state, PointerEventArgs args)
@@ -166,7 +180,7 @@ public static class PointerLight
 		{
 			state.LastTicks = now;
 
-			if (state.Overlay is not { } overlay) return;
+			if (OverlayOf(state) is not { } overlay) return;
 
 			state.At = new Point(Math.Clamp(position.X / view.Width, 0, 1), Math.Clamp(position.Y / view.Height, 0, 1));
 			Paint(state, overlay);
@@ -206,6 +220,9 @@ public static class PointerLight
 		public double Glow { get; } = glow;
 
 		public BoxView? Overlay { get; set; }
+
+		/// <summary>The grid the overlay goes into: the element itself, or the host grid inside a border.</summary>
+		public Grid? Host { get; set; }
 
 		/// <summary>Enabled after the element was on screen: it gets no overlay.</summary>
 		public bool Blocked { get; set; }
