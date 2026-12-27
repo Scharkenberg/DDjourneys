@@ -437,7 +437,7 @@ public sealed partial class MapView : ContentView
 			// view ever be attached again it gets a new handler and the page boots from the start.
 			if (_web.Handler is not null)
 			{
-				_web.Handler.DisconnectHandler();
+				WebBridge.Release(_web);
 				_pageReady = false;
 				_ready = false;
 				_bootReceived = false;
@@ -785,7 +785,7 @@ public sealed partial class MapView : ContentView
 			MapSupport.Finish();
 
 			// A removed web view keeps its native peer until collection: let it go here.
-			_web.Handler?.DisconnectHandler();
+			WebBridge.Release(_web);
 
 			_web = CreateWeb();
 			_pageReady = false;

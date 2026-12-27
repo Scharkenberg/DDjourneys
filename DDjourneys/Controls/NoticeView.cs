@@ -70,7 +70,7 @@ public sealed partial class NoticeView : ContentView
 			// view ever be attached again it gets a new handler and the page loads from the start.
 			if (_web.Handler is not null)
 			{
-				_web.Handler.DisconnectHandler();
+				WebBridge.Release(_web);
 				_ready = false;
 			}
 		}

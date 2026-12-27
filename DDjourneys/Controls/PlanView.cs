@@ -192,10 +192,17 @@ public sealed partial class PlanView : ContentView
 	}
 
 	private int _answered;
+	private int _inFlight;
 
-	/// <summary>Passes the answer on; the first ones, and every one that came back empty or failed, go to the log.</summary>
+	/// <summary>
+	/// Passes the answer on; the first ones, and every one that came back empty or failed, go to the log. Never throws:
+	/// MAUI awaits the answer in an async void, so a failed or cancelled tile (leaving the page) ended the app; it is an
+	/// empty answer instead.
+	/// </summary>
 	private async Task<Stream?> Logged(Task<Stream?> answer, string path)
 	{
+		Interlocked.Increment(ref _inFlight);
+
 		try
 		{
 			Stream? stream = await answer.ConfigureAwait(false);
@@ -207,11 +214,16 @@ public sealed partial class PlanView : ContentView
 
 			return stream;
 		}
-		catch (Exception ex) when (ex is not OperationCanceledException)
+		catch (OperationCanceledException) { return null; }
+		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"[Plan] {path} failed: {ex.Message}");
 
-			throw;
+			return null;
+		}
+		finally
+		{
+			Interlocked.Decrement(ref _inFlight);
 		}
 	}
 
@@ -222,7 +234,7 @@ public sealed partial class PlanView : ContentView
 			// The page is gone: release the web view and the renderers at once instead of waiting for finalisers.
 			if (_web.Handler is not null)
 			{
-				_web.Handler.DisconnectHandler();
+				WebBridge.Release(_web, () => Volatile.Read(ref _inFlight) > 0);
 				_ready = false;
 			}
 

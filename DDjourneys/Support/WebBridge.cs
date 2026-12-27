@@ -113,4 +113,36 @@ public static class WebBridge
 					Theme.Font,
 					SystemAccessibility.TextScale * Theme.TextFactor);
 	}
+
+	/// <summary>
+	/// Lets the native web view of a page that is gone go. Windows: only once its requests are answered and a moment later,
+	/// because MAUI's request handler (an async void) touches the web view after the answer and threw on a closed one,
+	/// which ended the app (leaving the network map while its tiles were still being drawn). A view that is attached
+	/// again meanwhile is kept.
+	/// </summary>
+	public static void Release(HybridWebView web, Func<bool>? busy = null)
+	{
+#if WINDOWS
+		_ = ReleaseLaterAsync(web, busy);
+#else
+		web.Handler?.DisconnectHandler();
+#endif
+	}
+
+#if WINDOWS
+	private static async Task ReleaseLaterAsync(HybridWebView web, Func<bool>? busy)
+	{
+		try
+		{
+			for (int i = 0; i < 200 && busy?.Invoke() == true; i++) await Task.Delay(50);
+
+			await Task.Delay(1000);
+
+			if (web.Parent is VisualElement { Handler: not null }) return;
+
+			web.Handler?.DisconnectHandler();
+		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Web] releasing a web view failed: {ex.Message}"); }
+	}
+#endif
 }
