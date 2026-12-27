@@ -31,12 +31,13 @@ public static class MauiProgram
 			// Icon is a Shape of its own: MAUI registers handlers per shape type (Path, Rectangle ...), not for Shape.
 			.ConfigureMauiHandlers(handlers =>
 			{
-				handlers.AddHandler<DDjourneys.Controls.Icon, Microsoft.Maui.Handlers.ShapeViewHandler>();
-#if ANDROID
-				// Boxes and rails as plain native views, not drawn shapes (see PlainBoxHandler). Windows (PlainBoxHandler,
-				// IconHandler) is written and compiles but is registered only once it has been seen on screen.
+				// Boxes and rails as plain native views, not drawn shapes (see PlainBoxHandler); on Windows icons too (IconHandler).
 				handlers.AddHandler<BoxView, DDjourneys.Controls.PlainBoxHandler>();
 				handlers.AddHandler<DDjourneys.Controls.Rail, DDjourneys.Controls.PlainBoxHandler>();
+#if WINDOWS
+				handlers.AddHandler<DDjourneys.Controls.Icon, DDjourneys.Controls.IconHandler>();
+#else
+				handlers.AddHandler<DDjourneys.Controls.Icon, Microsoft.Maui.Handlers.ShapeViewHandler>();
 #endif
 #if WINDOWS
 				handlers.AddHandler<ShellSection, Platforms.Windows.QuietShellSectionHandler>();

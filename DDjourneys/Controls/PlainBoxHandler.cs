@@ -9,7 +9,7 @@ using PlatformView = Android.Views.View;
 #else
 using Microsoft.UI.Xaml.Media;
 using WBrush = Microsoft.UI.Xaml.Media.Brush;
-using WLine = Microsoft.UI.Xaml.Shapes.Line;
+using WPath = Microsoft.UI.Xaml.Shapes.Path;
 using PlatformView = Microsoft.UI.Xaml.Controls.Border;
 #endif
 
@@ -21,7 +21,7 @@ namespace DDjourneys.Controls;
 /// a UserControl with its own Win2D canvas; Android: a view whose drawing runs through managed code), so one board
 /// made dozens of canvases. Here Android has a <see cref="GradientDrawable"/> (colour and corners, drawn natively) and
 /// Windows a <c>Border</c>; only a dotted <see cref="Rail"/> draws its dots (Android: one small drawable, Windows: one
-/// dashed line with round caps).
+/// path of circles).
 /// </summary>
 public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformView>(Mapper)
 {
@@ -246,23 +246,63 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 		public override int Opacity => (int)Android.Graphics.Format.Translucent;
 	}
 #else
-	protected override PlatformView CreatePlatformView() => new();
+	private Microsoft.UI.Xaml.UIElement? _content;
+	private double _offset = double.NaN;
+	private bool _placed;
 
-	protected override void ConnectHandler(PlatformView platformView)
-	{
-		base.ConnectHandler(platformView);
-		platformView.SizeChanged += OnSizeChanged;
-	}
+	protected override PlatformView CreatePlatformView() => new();
 
 	protected override void DisconnectHandler(PlatformView platformView)
 	{
-		platformView.SizeChanged -= OnSizeChanged;
+		Place(platformView, false);
 		base.DisconnectHandler(platformView);
 	}
 
-	private void OnSizeChanged(object sender, Microsoft.UI.Xaml.SizeChangedEventArgs e)
+	/// <summary>Only a dotted rail listens to layout (every other box costs nothing per pass).</summary>
+	private void Place(PlatformView border, bool dotted)
 	{
-		if (PlatformView?.Child is WLine line) PlaceDots(line);
+		if (dotted == _placed) return;
+
+		_placed = dotted;
+		_content = null;
+		_offset = double.NaN;
+
+		if (dotted)
+		{
+			border.LayoutUpdated += OnLayoutUpdated;
+		}
+		else
+		{
+			border.LayoutUpdated -= OnLayoutUpdated;
+			border.Clip = null;
+		}
+	}
+
+	// Any layout pass may move the rail (rows above it grow): place the dots again when its size or offset changed.
+	private void OnLayoutUpdated(object? sender, object e)
+	{
+		if (PlatformView is { Child: WPath path } border) PlaceDots(border, path);
+	}
+
+	/// <summary>The top of the scrolled content (or the window's root) the rail stands in.</summary>
+	private Microsoft.UI.Xaml.UIElement? ContentOf(PlatformView border)
+	{
+		if (_content is not null) return _content;
+
+		Microsoft.UI.Xaml.DependencyObject? node = border, top = border;
+
+		while ((node = VisualTreeHelper.GetParent(node)) is not null)
+		{
+			if (node is Microsoft.UI.Xaml.Controls.ScrollViewer { Content: Microsoft.UI.Xaml.UIElement content })
+			{
+				return _content = content;
+			}
+
+			top = node;
+		}
+
+		// Not in the tree yet: ask again on the next pass.
+		return ReferenceEquals(top, border) ? null : top as Microsoft.UI.Xaml.UIElement;
 	}
 
 	private void Apply()
@@ -271,22 +311,19 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 
 		WBrush? brush = PaintOf(box)?.ToPlatform();
 
+		Place(border, box is Rail { IsDotted: true });
+
 		if (box is Rail { IsDotted: true })
 		{
 			border.Background = null;
 			border.CornerRadius = default;
 
-			var line = border.Child as WLine ?? new WLine
-			{
-				StrokeStartLineCap = PenLineCap.Round,
-				StrokeEndLineCap = PenLineCap.Round,
-				StrokeDashCap = PenLineCap.Round,
-				IsHitTestVisible = false,
-			};
+			var path = border.Child as WPath ?? new WPath { IsHitTestVisible = false };
 
-			line.Stroke = brush;
-			border.Child = line;
-			PlaceDots(line);
+			path.Fill = brush;
+			border.Child = path;
+			_offset = double.NaN;
+			PlaceDots(border, path);
 			return;
 		}
 
@@ -297,25 +334,44 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 		border.CornerRadius = new Microsoft.UI.Xaml.CornerRadius(corners.TopLeft, corners.TopRight, corners.BottomRight, corners.BottomLeft);
 	}
 
-	/// <summary>One line down the middle whose zero-length dashes with round caps are the dots.</summary>
-	private void PlaceDots(WLine line)
+	/// <summary>
+	/// Circles as wide as the rail on the shared grid (centres at half a step, one step and a half ... below the top of the
+	/// content); the rail clips them, so a dot on the seam between two pieces is drawn half by each.
+	/// </summary>
+	private void PlaceDots(PlatformView border, WPath path)
 	{
-		if (PlatformView is not { } border) return;
-
 		double width = border.ActualWidth, height = border.ActualHeight;
 
 		if (width <= 0 || height <= 0) return;
 
-		int count = Math.Max(1, (int)Math.Round(height / DotStep));
-		double step = height / count;
+		double offset = 0;
 
-		line.StrokeThickness = width;
-		line.X1 = line.X2 = width / 2;
-		line.Y1 = step / 2;
-		line.Y2 = height - (step / 2) + 0.01;
+		if (ContentOf(border) is { } content)
+		{
+			try { offset = border.TransformToVisual(content).TransformPoint(default).Y; }
+			catch (ArgumentException) { offset = 0; }
+		}
 
-		// Dash lengths are in multiples of the thickness: a dot, then the gap to the next one's centre.
-		line.StrokeDashArray = [0, step / width];
+		offset = Math.Round(offset, 1);
+
+		if (offset == _offset && border.Clip is { } clip && clip.Rect.Width == width && clip.Rect.Height == height) return;
+
+		_offset = offset;
+		border.Clip = new RectangleGeometry { Rect = new global::Windows.Foundation.Rect(0, 0, width, height) };
+
+		double radius = width / 2;
+		double first = ((DotStep / 2) - (Math.Max(0, offset) % DotStep)) % DotStep;
+
+		if (first > radius) first -= DotStep;
+
+		var dots = new GeometryGroup();
+
+		for (double y = first; y <= height + radius; y += DotStep)
+		{
+			dots.Children.Add(new EllipseGeometry { Center = new global::Windows.Foundation.Point(radius, y), RadiusX = radius, RadiusY = radius });
+		}
+
+		path.Data = dots;
 	}
 #endif
 }
