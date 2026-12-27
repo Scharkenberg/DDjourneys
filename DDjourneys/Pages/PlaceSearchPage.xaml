@@ -62,6 +62,7 @@
 					IsTextPredictionEnabled="False"
 					Grid.Column="1"
 					ClearButtonVisibility="WhileEditing"
+					Completed="QueryCompleted"
 					Placeholder="{localization:Tr PlaceSearch.SearchPlaceholder}"
 					ReturnType="Search"
 					SemanticProperties.Hint="{localization:Tr PlaceSearch.SearchForPlace}"

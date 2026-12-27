@@ -108,6 +108,15 @@ public partial class PlaceSearchPage : FramedPage
 		}
 	}
 
+	/// <summary>Enter (the keyboard's search key) takes the first place found.</summary>
+	private void QueryCompleted(object? sender, EventArgs e)
+	{
+		if (_vm.Results.Count == 0) return;
+
+		HideKeyboard();
+		_vm.SelectPlaceCommand.Execute(_vm.Results[0].Place);
+	}
+
 	/// <summary>"My location" as the journey start.</summary>
 	private void LocationTapped(object? sender, TappedEventArgs e)
 	{
