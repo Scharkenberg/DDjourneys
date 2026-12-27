@@ -37,7 +37,9 @@
 
 			<RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsRefreshing}">
 
-				<CollectionView ItemsSource="{Binding Items}" SelectionMode="None">
+				<!--  The scroll offset stays when cards come or change: keeping the first card in view scrolled the
+				     "Earlier" button half under the header after the list was topped up (Windows)  -->
+				<CollectionView ItemsSource="{Binding Items}" ItemsUpdatingScrollMode="KeepScrollOffset" SelectionMode="None">
 
 					<!--  Earlier / later connections (VVO prevnext). "Earlier" is always there (its command disables it
 					      while it cannot page): a button that appeared after the first answer pushed every card down.  -->
