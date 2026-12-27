@@ -1,5 +1,5 @@
-using System.Reflection;
 using DDjourneys.Localization;
+using System.Reflection;
 
 namespace DDjourneys.Tracking.Tests;
 

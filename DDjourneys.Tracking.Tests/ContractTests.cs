@@ -1,6 +1,6 @@
-using System.Text.Json;
 using DDjourneys.Core.Contract;
 using DDjourneys.Core.Models;
+using System.Text.Json;
 
 namespace DDjourneys.Tracking.Tests;
 
