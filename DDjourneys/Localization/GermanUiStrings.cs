@@ -251,8 +251,6 @@ public sealed class GermanUiStrings : IUiStrings
 		NetworkMapNotPublished = "Die DVB bietet diesen Plan gerade nicht an",
 		NetworkMapZoomIn = "Vergrößern",
 		NetworkMapZoomOut = "Verkleinern",
-		MapOpenSummary = "Haltestellen, P+R, Räder, Fahrzeuge",
-		NetworkMapSummary = "Tag, Nacht, barrierefrei, Tarifzonen",
 		NetworkMapPlanNight = "Nacht",
 		NetworkMapPlanBarrierFree = "Barrierefrei",
 		NetworkMapPlanCityMap = "Stadtplan",
@@ -818,7 +816,6 @@ public sealed class GermanUiStrings : IUiStrings
 	public ShellStrings Shell { get; } = new()
 	{
 		TabPlan = "Planen",
-		TabMore = "Mehr",
 		StartScreenTitle = "Startbildschirm",
 		StartScreenPlanner = "Planer",
 	};

@@ -251,8 +251,6 @@ public sealed class CzechUiStrings : IUiStrings
 		NetworkMapNotPublished = "DVB tento plán teď nenabízí",
 		NetworkMapZoomIn = "Přiblížit",
 		NetworkMapZoomOut = "Oddálit",
-		MapOpenSummary = "Zastávky, P+R, kola, vozidla",
-		NetworkMapSummary = "Den, noc, bezbariérově, tarifní zóny",
 		NetworkMapPlanNight = "Noční",
 		NetworkMapPlanBarrierFree = "Bezbariérová",
 		NetworkMapPlanCityMap = "Mapa města",
@@ -817,7 +815,6 @@ public sealed class CzechUiStrings : IUiStrings
 	public ShellStrings Shell { get; } = new()
 	{
 		TabPlan = "Plán",
-		TabMore = "Více",
 		StartScreenTitle = "Úvodní obrazovka",
 		StartScreenPlanner = "Plánovač",
 	};

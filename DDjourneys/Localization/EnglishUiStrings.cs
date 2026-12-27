@@ -251,8 +251,6 @@ public sealed class EnglishUiStrings : IUiStrings
 		NetworkMapNotPublished = "The DVB doesn't offer this plan right now",
 		NetworkMapZoomIn = "Zoom in",
 		NetworkMapZoomOut = "Zoom out",
-		MapOpenSummary = "Stops, P+R, bikes, vehicles",
-		NetworkMapSummary = "Day, night, barrier-free, fare zones",
 		NetworkMapPlanNight = "Night",
 		NetworkMapPlanBarrierFree = "Barrier-free",
 		NetworkMapPlanCityMap = "City map",
@@ -818,7 +816,6 @@ public sealed class EnglishUiStrings : IUiStrings
 	public ShellStrings Shell { get; } = new()
 	{
 		TabPlan = "Plan",
-		TabMore = "More",
 		StartScreenTitle = "Start screen",
 		StartScreenPlanner = "Planner",
 	};

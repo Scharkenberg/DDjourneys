@@ -10,26 +10,6 @@
 	<ScrollView>
 		<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceS}">
 
-			<!--  Pages that are not settings  -->
-			<controls:RowCard>
-				<controls:SectionRow
-					Title="{localization:Tr Extras.MapTitle}"
-					IsVisible="{x:Static support:TabRoots.Absent}"
-					Summary="{localization:Tr Extras.MapOpenSummary}"
-					Route="{x:Static support:Routes.Map}" />
-
-				<controls:SectionRow
-					Title="{localization:Tr Extras.NetworkMap}"
-					Summary="{localization:Tr Extras.NetworkMapSummary}"
-					Route="{x:Static support:Routes.NetworkMap}" />
-
-				<!--  Windows only: the widgets of the Widgets Board  -->
-				<controls:SectionRow
-					Title="{localization:Tr Widgets.SetupTitle}"
-					Route="{x:Static support:Routes.WidgetSetup}"
-					IsVisible="{Binding ShowWindowsWidgets}" />
-			</controls:RowCard>
-
 			<Label StyleClass="Section" Text="{localization:Tr Settings.AppSection}" />
 
 			<controls:RowCard>
@@ -48,6 +28,12 @@
 					Route="{x:Static support:Routes.StartSettings}" />
 
 				<controls:SwitchRow Title="{localization:Tr Settings.Animations}" IsToggled="{Binding Settings.Animations}" />
+
+				<!--  Windows only: the widgets of the Widgets Board  -->
+				<controls:SectionRow
+					Title="{localization:Tr Widgets.SetupTitle}"
+					Route="{x:Static support:Routes.WidgetSetup}"
+					IsVisible="{Binding ShowWindowsWidgets}" />
 			</controls:RowCard>
 
 			<controls:ChoiceSection Title="{localization:Tr Settings.Language}" Choices="{Binding Languages}" />

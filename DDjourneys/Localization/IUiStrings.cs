@@ -710,8 +710,6 @@ public sealed class ExtrasStrings
 	public required string NetworkMapNotPublished { get; init; }
 	public required string NetworkMapZoomIn { get; init; }
 	public required string NetworkMapZoomOut { get; init; }
-	public required string MapOpenSummary { get; init; }
-	public required string NetworkMapSummary { get; init; }
 	// B6 — night and barrier-free plans
 	public required string NetworkMapPlanNight { get; init; }
 	public required string NetworkMapPlanBarrierFree { get; init; }
@@ -845,7 +843,6 @@ public sealed class WidgetStrings
 public sealed class ShellStrings
 {
 	public required string TabPlan { get; init; }
-	public required string TabMore { get; init; }
 	public required string StartScreenTitle { get; init; }
 	public required string StartScreenPlanner { get; init; }
 }
