@@ -4,7 +4,7 @@ using DDjourneys.Core.Theming;
 namespace DDjourneys.Support;
 
 /// <summary>
-/// Simple mode: ONE switch (Appearance and the More tab) for larger text, roomier controls and fewer details.
+/// Simple mode: ONE switch (the top of Settings) for larger text, roomier controls and fewer details.
 /// Switching it on applies the largest text and the touch density and turns the journey cards into the simple
 /// card (when to leave, the first step, when you arrive); the advanced controls bind <see cref="Off"/> and step
 /// aside live (adding a stopover, time steps, route preferences, earlier/later on a ride, ticket advice, the board's line

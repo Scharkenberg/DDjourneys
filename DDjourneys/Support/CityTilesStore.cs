@@ -59,7 +59,7 @@ public sealed class CityTilesStore(ApiClient api)
 	public Task<(long Bytes, int Tiles)> MeasureAsync(CancellationToken cancellationToken = default) =>
 		Task.Run(() => Measure(cancellationToken), cancellationToken);
 
-	// Hundreds of files: never on the UI thread (the More tab asks on every appearance).
+	// Hundreds of files: never on the UI thread (Settings asks on every appearance).
 	private (long Bytes, int Tiles) Measure(CancellationToken cancellationToken)
 	{
 		long bytes = 0;
