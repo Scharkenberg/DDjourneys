@@ -236,6 +236,8 @@ public sealed partial class MapView : ContentView
 					DDjourneys.Platforms.Android.WebViewDiagnostics.Attach(platformView, "map", () => _pageReady);
 				}
 			};
+#elif IOS
+		web.HandlerChanged += (_, _) => WebBridge.PaintBackground(web);
 #endif
 
 		return web;
@@ -374,6 +376,8 @@ public sealed partial class MapView : ContentView
 		}
 #elif WINDOWS
 		AttachChin(_chin.Handler?.PlatformView as Microsoft.UI.Xaml.UIElement);
+#elif IOS
+		AttachChin(_chin.Handler?.PlatformView as UIKit.UIView);
 #endif
 	}
 
@@ -991,6 +995,47 @@ public sealed partial class MapView : ContentView
 
 		return WebBridge.CallAsync(_web, "ddMapCall", command, argument, json, "Map");
 	}
+
+#if IOS
+	private double _pressY;
+
+	// A press recognizer without a waiting time takes the finger at once, before the scroll view around the page can pan.
+	// Positions count in the window: the chin moves with the drag.
+	private void AttachChin(UIKit.UIView? view)
+	{
+		if (view is null || view.GestureRecognizers?.Length > 0) return;
+
+		var self = new WeakReference<MapView>(this);
+
+		view.AddGestureRecognizer(
+			new UIKit.UILongPressGestureRecognizer((UIKit.UILongPressGestureRecognizer press) =>
+			{
+				if (!self.TryGetTarget(out MapView? map)) return;
+
+				double y = press.LocationInView(null).Y;
+
+				switch (press.State)
+				{
+					case UIKit.UIGestureRecognizerState.Began:
+						map._pressY = y;
+						map.BeginHeightDrag();
+						break;
+
+					case UIKit.UIGestureRecognizerState.Changed:
+						map.MoveHeightDrag(y - map._pressY);
+						break;
+
+					default:
+						map.EndHeightDrag();
+						break;
+				}
+			})
+			{
+				MinimumPressDuration = 0,
+				ShouldBegin = _ => self.TryGetTarget(out MapView? map) && map._resizableByGrip
+			});
+	}
+#endif
 
 #if WINDOWS
 	private Microsoft.UI.Xaml.UIElement? _chinView;

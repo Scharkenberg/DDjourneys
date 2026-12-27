@@ -1,4 +1,4 @@
-name: main (all eight targets)
+name: main (all ten targets)
 
 # On demand only. For everyday builds use mostcommon.yml.
 on:
@@ -33,4 +33,13 @@ jobs:
     uses: ./.github/workflows/_windows.yml
     with:
       architecture: ${{ matrix.architecture }}
+      configuration: ${{ matrix.configuration }}
+
+  ios:
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: [Debug, Release]
+    uses: ./.github/workflows/_ios.yml
+    with:
       configuration: ${{ matrix.configuration }}

@@ -245,7 +245,8 @@ html.dark .leaflet-tile-pane, html.dark .leaflet-paper-pane, html.dark .leaflet-
 		clear();
 
 		var levels = plan.scales.length - 1;
-		var base = '/_plan/' + encodeURIComponent(plan.key) + '/';
+		// iOS (the page's origin is app:) answers plan addresses under a scheme of their own.
+		var base = (location.protocol === 'app:' ? 'ddplan://plan' : '') + '/_plan/' + encodeURIComponent(plan.key) + '/';
 		var r = ratio();
 
 		bounds = L.latLngBounds([0, 0], [plan.height, plan.width]);

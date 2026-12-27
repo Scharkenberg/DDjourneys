@@ -153,7 +153,7 @@ public sealed partial class MarkdownView : ContentView
 	}
 
 	private static string MonospaceFont =>
-		DeviceInfo.Platform == DevicePlatform.Android ? "monospace" : "Consolas";
+		DeviceInfo.Platform == DevicePlatform.Android ? "monospace" : DeviceInfo.Platform == DevicePlatform.iOS ? "Menlo" : "Consolas";
 
 	private static Border Code(MarkdownCode code)
 	{

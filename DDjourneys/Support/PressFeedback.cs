@@ -12,7 +12,7 @@ namespace DDjourneys.Support;
 /// The pressed state of everything tappable, shown on touch-DOWN (a tap is raised only when the finger lifts).
 /// Android: a native ripple in the view's foreground, driven from the platform view's touch events, so it is drawn by
 /// the render thread even while the UI thread builds the next page, and a scroll that takes the gesture cancels it.
-/// Elsewhere: the pointer light gets stronger under the press (<see cref="PointerLight.Press"/>), or the element dims
+/// iOS: the element dims under the finger (<c>PressRecognizer</c>). Windows: the pointer light gets stronger under the press (<see cref="PointerLight.Press"/>), or the element dims
 /// for as long as it is held. Nothing is animated by managed code.
 /// </summary>
 public static class PressFeedback
@@ -23,6 +23,9 @@ public static class PressFeedback
 #if ANDROID
 		view.HandlerChanged += (_, _) => Install(view, round);
 		Install(view, round);
+#elif IOS
+		view.HandlerChanged += (_, _) => Platforms.iOS.PressRecognizer.Install(view);
+		Platforms.iOS.PressRecognizer.Install(view);
 #else
 		var pointer = new PointerGestureRecognizer();
 

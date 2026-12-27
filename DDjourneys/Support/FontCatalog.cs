@@ -26,6 +26,8 @@ public static class FontCatalog
 				("sans-serif", "sans-serif-medium"),
 #elif WINDOWS
 				("Segoe UI", "Segoe UI Semibold"),
+#elif IOS
+				(".SFUI-Regular", ".SFUI-Semibold"),
 #else
 				(string.Empty, string.Empty),
 #endif

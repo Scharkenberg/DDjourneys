@@ -73,6 +73,15 @@ public sealed partial class WhenPicker : ContentView
 		};
 #endif
 
+#if IOS
+		// Text fields without their frame: the fill and the height of a button say that they can be tapped.
+		foreach (View field in (View[])[date, time])
+		{
+			field.SetDynamicResource(BackgroundColorProperty, "Raised");
+			field.SetDynamicResource(Dense.MinHeightProperty, "HitButton");
+		}
+#endif
+
 		_strip = new HorizontalStackLayout { Spacing = 6 };
 
 		var strip =

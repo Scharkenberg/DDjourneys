@@ -18,7 +18,7 @@ public static class SystemAccessibility
 	/// <summary>A high-contrast theme is active.</summary>
 	public static bool HighContrast { get; private set; }
 
-	/// <summary>A screen reader (TalkBack, Narrator) is running.</summary>
+	/// <summary>A screen reader (TalkBack, Narrator, VoiceOver) is running.</summary>
 	public static bool ScreenReader { get; private set; }
 
 	/// <summary>Raised after <see cref="Refresh"/> found a changed value.</summary>
@@ -55,6 +55,11 @@ public static class SystemAccessibility
 			var access = new global::Windows.UI.ViewManagement.AccessibilitySettings();
 
 			contrast = access.HighContrast;
+#elif IOS
+			scale = UIKit.UIFontMetrics.DefaultMetrics.GetScaledValue(100) / 100;
+			motion = UIKit.UIAccessibility.IsReduceMotionEnabled;
+			contrast = UIKit.UIAccessibility.DarkerSystemColorsEnabled;
+			reader = UIKit.UIAccessibility.IsVoiceOverRunning;
 #endif
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Accessibility settings unreadable: {ex.Message}"); }

@@ -47,6 +47,9 @@ public static class MauiProgram
 				handlers.AddHandler<Shell, Platforms.Android.PaletteShellHandler>();
 				handlers.AddHandler<ShellItem, Platforms.Android.QuietShellItemHandler>();
 #endif
+#if IOS
+				handlers.AddHandler<Shell, Platforms.iOS.QuietShellRenderer>();
+#endif
 			}).ConfigureFonts(fonts =>
 			{
 				fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -68,6 +71,10 @@ public static class MauiProgram
 
 #if WINDOWS
 		Platforms.Windows.NativeStyling.Install();
+#endif
+
+#if IOS
+		Platforms.iOS.NativeStyling.Install();
 #endif
 
 		// Versioned on-device storage: bring it up to date before anything reads it.
@@ -197,6 +204,10 @@ public static class MauiProgram
 		builder.Services.AddSingleton<ILiveJourneySurface, Platforms.Windows.LiveJourney.WindowsLiveJourneySurface>();
 		builder.Services.AddSingleton<ITrackingRuntime, InProcessTrackingRuntime>();
 		builder.Services.AddSingleton<INotificationAccess, Platforms.Windows.LiveJourney.WindowsNotificationAccess>();
+#elif IOS
+		builder.Services.AddSingleton<ILiveJourneySurface, Platforms.iOS.LiveJourney.IosLiveJourneySurface>();
+		builder.Services.AddSingleton<ITrackingRuntime, Platforms.iOS.LiveJourney.IosTrackingRuntime>();
+		builder.Services.AddSingleton<INotificationAccess, Platforms.iOS.LiveJourney.IosNotificationAccess>();
 #else
 		builder.Services.AddSingleton<ILiveJourneySurface, NoLiveJourneySurface>();
 		builder.Services.AddSingleton<ITrackingRuntime, InProcessTrackingRuntime>();
@@ -241,6 +252,8 @@ public static class MauiProgram
 					// the App constructor: Application.Resources failed there with E_UNEXPECTED (seen in the debugger).
 					.OnLaunching((_, _) => Platforms.Windows.WindowsMaterial.Prepare())
 					.OnAppInstanceActivated(Platforms.Windows.WindowsContractActivation.Handle)));
+#elif IOS
+		builder.ConfigureLifecycleEvents(Platforms.iOS.IosLifecycle.Configure);
 #endif
 
 		builder.Services.AddSingleton(

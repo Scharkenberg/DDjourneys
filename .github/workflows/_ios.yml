@@ -1,0 +1,152 @@
+# Reusable iOS and iPadOS build (IPA) for devices, and on request a tour through the app in two simulators.
+# Called by ios-arm64-*.yml, main.yml.
+#
+# The IPA is NOT signed for a device: whoever installs it signs it with their own Apple account (Sideloadly, AltStore or
+# SideStore do that on the way to the device; a free account is enough, the app then runs for seven days at a time).
+name: _ios (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      configuration:
+        description: Debug or Release
+        required: true
+        type: string
+      tour:
+        description: Also run the app in an iPhone and an iPad simulator and keep the pictures
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+env:
+  # The same SDK as in _android.yml, _windows.yml and tests.yml.
+  DOTNET_VERSION: 11.0.101
+  # The workload set and the Xcode belong together: each .NET for iOS release builds with exactly one Xcode (major.minor).
+  # 11.101.1 = iOS SDK 27.2; it runs on every iOS from 17 on, 27.3 included. Move both together, to an Xcode whose simulator
+  # runtime is on the runner image (github.com/actions/runner-images, macOS 27): the asset compiler needs it.
+  WORKLOAD_SET: 11.101.1
+  XCODE: "27.2"
+  APP_PROJECT: DDjourneys/DDjourneys.csproj
+  TFM: net11.0-ios
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  MSBUILDDISABLENODEREUSE: "1"
+
+jobs:
+  build:
+    name: ios arm64 ${{ inputs.configuration }}
+    # Free for public repositories, like the other runners.
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Setup .NET ${{ env.DOTNET_VERSION }}
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Select Xcode ${{ env.XCODE }}, install workload maui-ios
+        run: |
+          sudo xcode-select -s "/Applications/Xcode_$XCODE.app"
+          xcodebuild -version
+          dotnet workload install maui-ios --version "$WORKLOAD_SET"
+          dotnet workload list
+
+      # -p:TargetFrameworks narrows RESTORE to this one platform, as in _android.yml.
+      - name: Build the app
+        run: |
+          dotnet build "$APP_PROJECT" -f "$TFM" -c ${{ inputs.configuration }} -r ios-arm64 \
+            -p:TargetFrameworks="$TFM" -p:EnableCodeSigning=false
+
+      # An IPA is a zip with the app in a folder "Payload". The signature without an identity ("-") only seals the files;
+      # the installer puts the real one over it.
+      - name: Pack the IPA
+        run: |
+          APP="DDjourneys/bin/${{ inputs.configuration }}/$TFM/ios-arm64/DDjourneys.app"
+          codesign --force --deep --sign - "$APP"
+          mkdir -p Payload artifacts
+          cp -R "$APP" Payload/
+          zip -qry artifacts/DDjourneys-ios-${{ inputs.configuration }}.ipa Payload
+          ls -la artifacts
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: DDjourneys-ios-arm64-${{ inputs.configuration }}
+          path: artifacts/*.ipa
+          if-no-files-found: error
+          retention-days: 14
+
+  tour:
+    name: simulator tour
+    if: inputs.tour
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Setup .NET ${{ env.DOTNET_VERSION }}
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Select Xcode ${{ env.XCODE }}, install workload maui-ios
+        run: |
+          sudo xcode-select -s "/Applications/Xcode_$XCODE.app"
+          dotnet workload install maui-ios --version "$WORKLOAD_SET"
+          command -v xcodegen || brew install xcodegen
+
+      - name: Build the app for the simulator
+        run: |
+          dotnet build "$APP_PROJECT" -f "$TFM" -c ${{ inputs.configuration }} -r iossimulator-arm64 -p:TargetFrameworks="$TFM"
+
+      - name: Tour
+        run: |
+          APP="$PWD/DDjourneys/bin/${{ inputs.configuration }}/$TFM/iossimulator-arm64/DDjourneys.app"
+          ID=dev.Scharkenberg.DDjourneys
+          OUT="$PWD/tour"
+          mkdir -p "$OUT"
+          xcrun simctl list devices available
+          (cd tools/ios-tour && xcodegen generate)
+
+          # The first device of that name that is there, whatever its iOS 27.
+          find_device() { xcrun simctl list devices available | grep -F "$1 (" | head -1 | grep -oE '[0-9A-F-]{36}'; }
+
+          tour() {
+            local name="$1" device="$2" look="$3"
+            xcrun simctl boot "$device"
+            xcrun simctl bootstatus "$device" -b
+            xcrun simctl ui "$device" appearance "$look"
+            xcrun simctl install "$device" "$APP"
+            xcrun simctl privacy "$device" grant location "$ID"
+            xcrun simctl location "$device" set 51.0504,13.7373
+            xcodebuild test -project tools/ios-tour/Tour.xcodeproj -scheme Tour -destination "id=$device" \
+              -resultBundlePath "$RUNNER_TEMP/$name.xcresult" | tail -60 || echo "::warning::$name: the tour did not finish"
+            mkdir -p "$OUT/$name"
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/$name.xcresult" --output-path "$OUT/$name" || true
+            find "$(xcrun simctl get_app_container "$device" "$ID" data)" -name diagnostics.log -exec cp {} "$OUT/$name/" \; || true
+            xcrun simctl shutdown "$device"
+          }
+
+          tour iphone "$(find_device 'iPhone 17e')" light
+          tour ipad "$(find_device 'iPad mini (A17 Pro)')" dark
+          cp ~/Library/Logs/DiagnosticReports/DDjourneys* "$OUT/" 2>/dev/null || true
+
+      - name: Upload the pictures
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-tour
+          path: tour
+          retention-days: 14

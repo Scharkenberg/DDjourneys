@@ -81,6 +81,20 @@ public static class WebBridge
 			{
 				native.DefaultBackgroundColor = background.ToWindowsColor();
 			}
+#elif IOS
+			if (web.Handler?.PlatformView is WebKit.WKWebView native)
+			{
+				UIKit.UIColor color = background.ToPlatform();
+
+				native.Opaque = false;
+				native.BackgroundColor = color;
+				native.UnderPageBackgroundColor = color;
+				native.ScrollView.BackgroundColor = color;
+
+				// The page fills the view and scrolls nothing of its own: no rubber band, no inset for the system bars.
+				native.ScrollView.Bounces = false;
+				native.ScrollView.ContentInsetAdjustmentBehavior = UIKit.UIScrollViewContentInsetAdjustmentBehavior.Never;
+			}
 #endif
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"[Web] background not painted: {ex.Message}"); }

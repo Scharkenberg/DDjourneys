@@ -2,6 +2,9 @@
 
 	<PropertyGroup>
 	  <TargetFrameworks>net11.0-android;net11.0-windows10.0.26100.0</TargetFrameworks>
+	  <!-- iOS and iPadOS are built on a Mac only (.github/workflows/_ios.yml names the framework itself), so no other machine
+	       needs the iOS workload. -->
+	  <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('OSX'))">$(TargetFrameworks);net11.0-ios</TargetFrameworks>
 
 		<OutputType>Exe</OutputType>
 		<RootNamespace>DDjourneys</RootNamespace>
@@ -40,6 +43,7 @@
 
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">17.0</SupportedOSPlatformVersion>
 		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
 		<AssemblyTitle>DDjourneys</AssemblyTitle>
 	</PropertyGroup>
@@ -94,6 +98,11 @@
 	<!-- The widget picker art of the Widgets Board registration (Package.appxmanifest, Assets\Widgets): placeholder
 	     pictures until the owner screenshots real widgets on device. -->
 	<Content Include="Platforms\Windows\Assets\Widgets\*.png" TargetPath="Assets\Widgets\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)'=='net11.0-ios'">
+	<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appicon_foreground.svg" Color="#121016" />
+	<PackageReference Include="SkiaSharp.Views" Version="4.159.0" />
   </ItemGroup>
 
   <ItemGroup>

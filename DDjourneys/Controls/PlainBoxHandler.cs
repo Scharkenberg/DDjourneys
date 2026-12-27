@@ -1,4 +1,4 @@
-#if ANDROID || WINDOWS
+#if ANDROID || WINDOWS || IOS
 using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Platform;
 #if ANDROID
@@ -6,6 +6,12 @@ using Android.Graphics.Drawables;
 using AColor = Android.Graphics.Color;
 using APaint = Android.Graphics.Paint;
 using PlatformView = Android.Views.View;
+#elif IOS
+using CoreAnimation;
+using CoreGraphics;
+using Foundation;
+using UIKit;
+using PlatformView = DDjourneys.Controls.PlainBox;
 #else
 using Microsoft.UI.Xaml.Media;
 using WBrush = Microsoft.UI.Xaml.Media.Brush;
@@ -20,8 +26,8 @@ namespace DDjourneys.Controls;
 /// with a coloured background instead of MAUI's drawn shape. MAUI's own handler makes a graphics view per box (Windows:
 /// a UserControl with its own Win2D canvas; Android: a view whose drawing runs through managed code), so one board
 /// made dozens of canvases. Here Android has a <see cref="GradientDrawable"/> (colour and corners, drawn natively) and
-/// Windows a <c>Border</c>; only a dotted <see cref="Rail"/> draws its dots (Android: one small drawable, Windows: one
-/// path of circles).
+/// Windows a <c>Border</c>, iOS a view with a background colour; only a dotted <see cref="Rail"/> draws its dots (Android:
+/// one small drawable, Windows: one path of circles, iOS: the view itself).
 /// </summary>
 public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformView>(Mapper)
 {
@@ -245,6 +251,37 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 
 		public override int Opacity => (int)Android.Graphics.Format.Translucent;
 	}
+#elif IOS
+	protected override PlatformView CreatePlatformView() => new() { UserInteractionEnabled = false };
+
+	private void Apply()
+	{
+		if (PlatformView is not { } view || VirtualView is not { } box) return;
+
+		UIColor? color = (PaintOf(box) as SolidPaint)?.Color?.ToPlatform();
+
+		if (box is Rail { IsDotted: true })
+		{
+			view.BackgroundColor = UIColor.Clear;
+			view.Dot(color, DotStep);
+
+			return;
+		}
+
+		view.Dot(null, DotStep);
+		view.BackgroundColor = color ?? UIColor.Clear;
+
+		CornerRadius corners = box.CornerRadius;
+		CACornerMask round = 0;
+
+		if (corners.TopLeft > 0) round |= CACornerMask.MinXMinYCorner;
+		if (corners.TopRight > 0) round |= CACornerMask.MaxXMinYCorner;
+		if (corners.BottomLeft > 0) round |= CACornerMask.MinXMaxYCorner;
+		if (corners.BottomRight > 0) round |= CACornerMask.MaxXMaxYCorner;
+
+		view.Layer.CornerRadius = (nfloat)Math.Max(Math.Max(corners.TopLeft, corners.TopRight), Math.Max(corners.BottomLeft, corners.BottomRight));
+		view.Layer.MaskedCorners = round;
+	}
 #else
 	private Microsoft.UI.Xaml.UIElement? _content;
 	private double _offset = double.NaN;
@@ -414,4 +451,101 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 	}
 #endif
 }
+
+#if IOS
+/// <summary>The native view of a box on iOS. A dotted one draws its dots on the shared grid and follows the content it scrolls in.</summary>
+[Register("DDPlainBox")]
+public sealed class PlainBox : UIView
+{
+	private UIColor? _dots;
+	private double _step = 1;
+	private double _offset = double.NaN;
+	private UIScrollView? _scroll;
+	private IDisposable? _following;
+
+	/// <summary>Dots of this colour, or none (null).</summary>
+	public void Dot(UIColor? color, double step)
+	{
+		if (color is null && _dots is null) return;
+
+		_dots = color;
+		_step = Math.Max(1, step);
+		Opaque = false;
+		ContentMode = UIViewContentMode.Redraw;
+		Follow();
+		SetNeedsDisplay();
+	}
+
+	public override void MovedToWindow()
+	{
+		base.MovedToWindow();
+		Follow();
+	}
+
+	public override void LayoutSubviews()
+	{
+		base.LayoutSubviews();
+		Place();
+	}
+
+	/// <summary>Rows above it may grow without this view hearing of it: the size of the scrolled content tells.</summary>
+	private void Follow()
+	{
+		UIScrollView? scroll = null;
+
+		if (_dots is not null && Window is not null)
+		{
+			UIView? view = Superview;
+
+			while (view is not null and not UIScrollView) view = view.Superview;
+
+			scroll = view as UIScrollView;
+		}
+
+		if (!ReferenceEquals(scroll, _scroll))
+		{
+			_following?.Dispose();
+			_scroll = scroll;
+
+			var self = new WeakReference<PlainBox>(this);
+			_following = scroll?.AddObserver("contentSize", NSKeyValueObservingOptions.New,
+				_ => { if (self.TryGetTarget(out PlainBox? box)) box.Place(); });
+		}
+
+		Place();
+	}
+
+	private void Place()
+	{
+		if (_dots is null || Window is null) return;
+
+		// A scroll view's own coordinates are those of its content.
+		double offset = Math.Round((double)ConvertPointToView(CGPoint.Empty, _scroll).Y, 1);
+
+		if (offset == _offset) return;
+
+		_offset = offset;
+		SetNeedsDisplay();
+	}
+
+	public override void Draw(CGRect rect)
+	{
+		if (_dots is null || UIGraphics.GetCurrentContext() is not { } context) return;
+
+		double width = Bounds.Width, height = Bounds.Height, radius = width / 2;
+
+		// The first centre at or above the top on the shared grid (centres at half a step, one step and a half, ...).
+		double first = ((_step / 2) - (Math.Max(0, double.IsNaN(_offset) ? 0 : _offset) % _step)) % _step;
+
+		if (first > radius) first -= _step;
+
+		context.SetFillColor(_dots.CGColor);
+
+		for (double y = first; y <= height + radius; y += _step)
+		{
+			context.FillEllipseInRect(new CGRect(0, y - radius, width, width));
+		}
+	}
+}
+#endif
 #endif

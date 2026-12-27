@@ -42,16 +42,11 @@ public enum PlanFit
 /// Shows a plan of any size (a network map, a fare zone plan) in a <see cref="HybridWebView"/> with Leaflet
 /// (Resources/Raw/wwwroot/plan.html): pinch, pan with inertia, double tap, wheel and keys, clamped to the sheet.
 /// The page asks for <c>/_plan/...</c> on its own origin; those requests are answered here from the
-/// <see cref="IPlanTiles"/> (<see cref="HybridWebView.WebResourceRequested"/>), so tiles come from the device,
+/// <see cref="IPlanTiles"/> (<see cref="HybridWebView.WebResourceRequested"/>; on iOS under a scheme of their own, <c>PlanScheme</c>), so tiles come from the device,
 /// whatever made them. The view owns the tiles it is given and disposes them when replaced or gone.
 /// </summary>
 public sealed partial class PlanView : ContentView
 {
-	// Never kept by the web view: the status is sent before the tile is drawn, so a tile that failed is an empty 200,
-	// and a cached empty answer would stay a hole. The tiles live in the app's own disk cache instead.
-	private static readonly IReadOnlyDictionary<string, string> Caching =
-		new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["Cache-Control"] = "no-store" };
-
 	private readonly HybridWebView _web;
 	private IPlanTiles? _tiles;
 	private CancellationTokenSource _life = new();
@@ -73,7 +68,12 @@ public sealed partial class PlanView : ContentView
 			};
 
 		_web.RawMessageReceived += OnRawMessage;
+#if IOS
+		_web.WebViewInitializing += (_, e) =>
+			e.PlatformArgs?.Configuration.SetUrlSchemeHandler(new Platforms.iOS.PlanScheme(OpenAddress), Platforms.iOS.PlanScheme.Name);
+#else
 		_web.WebResourceRequested += OnWebResourceRequested;
+#endif
 		_web.HandlerChanged +=
 			(_, _) =>
 			{
@@ -155,41 +155,50 @@ public sealed partial class PlanView : ContentView
 	public Task ZoomAsync(int steps) =>
 		_ready ? CallAsync("zoom", WebBridge.Json(writer => writer.WriteNumber("by", steps))) : Task.CompletedTask;
 
+	/// <summary>What stands behind an address of the page: the tile or the whole picture; null for one that is nobody's.</summary>
+	private (string ContentType, Task<Stream?> Answer)? OpenAddress(Uri uri)
+	{
+		IPlanTiles? tiles = Volatile.Read(ref _tiles);
+
+		if (tiles is null || !PlanAddress.TryRead(uri, tiles.Spec.Key, out PlanTile tile, out bool image))
+		{
+			// A plan address that is nobody's (no plan, or another plan's key) becomes a 404 in the page: said once per kind.
+			if (uri.AbsolutePath.StartsWith(PlanAddress.Prefix, StringComparison.Ordinal))
+			{
+				DiagnosticLog.Write($"[Plan] request not answered ({(tiles is null ? "no plan" : "other key than " + tiles.Spec.Key)}): {uri.AbsolutePath}");
+			}
+
+			return null;
+		}
+
+		CancellationToken cancellationToken = _life.Token;
+
+		return (tiles.ContentType,
+			Logged(image ? tiles.OpenImageAsync(cancellationToken) : tiles.OpenTileAsync(tile, cancellationToken), uri.AbsolutePath));
+	}
+
+#if !IOS
 	/// <summary>
 	/// Answers the page's tile requests. Runs on a web view thread (Android: off the UI thread), so it only reads
 	/// fields and starts the work; the response streams in when the task completes.
 	/// </summary>
 	private void OnWebResourceRequested(object? sender, WebViewWebResourceRequestedEventArgs e)
 	{
-		IPlanTiles? tiles = Volatile.Read(ref _tiles);
-
-		if (tiles is null || !PlanAddress.TryRead(e.Uri, tiles.Spec.Key, out PlanTile tile, out bool image))
-		{
-			// A plan address that is nobody's (no plan, or another plan's key) becomes a 404 in the page: said once per kind.
-			if (e.Uri.AbsolutePath.StartsWith(PlanAddress.Prefix, StringComparison.Ordinal))
-			{
-				DiagnosticLog.Write($"[Plan] request not answered ({(tiles is null ? "no plan" : "other key than " + tiles.Spec.Key)}): {e.Uri.AbsolutePath}");
-			}
-
-			return;
-		}
-
-		CancellationToken cancellationToken = _life.Token;
+		if (OpenAddress(e.Uri) is not { } answer) return;
 
 		e.Handled = true;
-
-		var headers =
-			new Dictionary<string, string>(Caching, StringComparer.OrdinalIgnoreCase)
+		e.SetResponse(200, "OK",
+			new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
 			{
-				["Content-Type"] = tiles.ContentType
-			};
+				["Content-Type"] = answer.ContentType,
 
-		e.SetResponse(
-			200,
-			"OK",
-			headers,
-			Logged(image ? tiles.OpenImageAsync(cancellationToken) : tiles.OpenTileAsync(tile, cancellationToken), e.Uri.AbsolutePath));
+				// Never kept by the web view: the status is sent before the tile is drawn, so a tile that failed is an empty 200,
+				// and a cached empty answer would stay a hole. The tiles live in the app's own disk cache instead.
+				["Cache-Control"] = "no-store"
+			},
+			answer.Answer);
 	}
+#endif
 
 	private int _answered;
 	private int _inFlight;
