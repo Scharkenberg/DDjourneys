@@ -707,7 +707,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		NotifTightText = "Tight change at {0}",
 		NotifCancelledTitle = "Ride cancelled",
 		NotifArrivedTitle = "You're there",
-		NotifDelay = "+{0} min",
+		NotifArrive = "Arrive {0}",
 		NotifMonitoring = "Keeping an eye on your journeys",
 		NotifActionStop = "Stop",
 		Replan = "Find another journey",

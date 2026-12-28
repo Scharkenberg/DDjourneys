@@ -69,6 +69,14 @@ public sealed partial class DisruptionRow : ObservableObject
 
 	public bool HasLines => Lines.Count > 0;
 
+	private const int MostLines = 5;
+
+	/// <summary>The lines on the card: one row, the page of the entry has them all.</summary>
+	public IReadOnlyList<DisruptionLineRow> FirstLines => Lines.Count <= MostLines + 1 ? Lines : (List<DisruptionLineRow>)[.. Lines.Take(MostLines)];
+
+	/// <summary>"+12": the lines the card leaves out.</summary>
+	public string MoreLines => FirstLines.Count < Lines.Count ? $"+{Lines.Count - FirstLines.Count}" : string.Empty;
+
 	public bool AffectsRouting => _change?.AffectsRouting == true;
 
 	public string KindText
@@ -133,8 +141,16 @@ public sealed partial class DisruptionRow : ObservableObject
 				.Select(line => $"<p>{System.Net.WebUtility.HtmlEncode(line)}</p>"));
 	}
 
-	private static string? Stamp(DateTimeOffset? value) =>
-		value is { } moment ? Format.ToWall(moment).ToString("g", CultureInfo.CurrentCulture) : null;
+	/// <summary>"Thu, Dec 31, 22:30", with the year when it is far away.</summary>
+	private static string? Stamp(DateTimeOffset? value)
+	{
+		if (value is not { } moment) return null;
+
+		DateTime wall = Format.ToWall(moment);
+		string year = Math.Abs((wall - Format.NowLocal()).TotalDays) > 180 ? $" {wall.Year}" : string.Empty;
+
+		return $"{Format.DayLabel(wall)}{year}, {Format.Time(moment)}";
+	}
 }
 
 /// <summary>

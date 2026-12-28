@@ -19,6 +19,8 @@ internal sealed class AndroidLiveJourneySurface : ILiveJourneySurface
 		LiveJourneyNotification.ShowAlert(alert.PlanId, alert.Kind, alert.Title, alert.Text, alert.Gentle);
 	}
 
+	public void ClearAlert(string planId, JourneyAlertKind kind) => LiveJourneyNotification.ClearAlerts(planId, kind);
+
 	public void ClearAlerts(string planId) => LiveJourneyNotification.ClearAlerts(planId);
 }
 

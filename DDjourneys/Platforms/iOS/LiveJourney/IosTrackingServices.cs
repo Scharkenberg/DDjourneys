@@ -183,10 +183,20 @@ internal sealed class IosLiveJourneySurface : ILiveJourneySurface
 		catch (Exception ex) { DiagnosticLog.Write($"[NOTIFY] alert failed: {ex.Message}"); }
 	}
 
+	public void ClearAlert(string planId, JourneyAlertKind kind)
+	{
+		try
+		{
+			string id = IdOf(planId, kind);
+
+			NotificationHost.RemoveDelivered(shown => shown == id || shown.StartsWith($"{PlannedPrefix}{id}.", StringComparison.Ordinal));
+		}
+		catch (Exception ex) { DiagnosticLog.Write($"[NOTIFY] removal failed: {ex.Message}"); }
+	}
+
 	public void ClearAlerts(string planId)
 	{
-		try { NotificationHost.Remove([.. Enum.GetValues<JourneyAlertKind>().Select(kind => IdOf(planId, kind))]); }
-		catch (Exception ex) { DiagnosticLog.Write($"[NOTIFY] removal failed: {ex.Message}"); }
+		foreach (JourneyAlertKind kind in Enum.GetValues<JourneyAlertKind>()) ClearAlert(planId, kind);
 	}
 
 	private static string IdOf(string planId, JourneyAlertKind kind) => $"alert.{kind}.{planId}";

@@ -707,7 +707,7 @@ public sealed class GermanUiStrings : IUiStrings
 		NotifTightText = "Knapper Umstieg in {0}",
 		NotifCancelledTitle = "Fahrt f\u00e4llt aus",
 		NotifArrivedTitle = "Angekommen",
-		NotifDelay = "+{0} min",
+		NotifArrive = "Ankunft {0}",
 		NotifMonitoring = "Deine Verbindungen im Blick",
 		NotifActionStop = "Beenden",
 		Replan = "Andere Verbindung suchen",

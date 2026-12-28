@@ -20,18 +20,26 @@
 			<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
 				<VerticalStackLayout Spacing="6">
 
-					<FlexLayout AlignContent="Start" AlignItems="Start" BindableLayout.ItemsSource="{Binding Lines}" IsVisible="{Binding HasLines}" Wrap="Wrap">
-						<BindableLayout.ItemTemplate>
-							<DataTemplate x:DataType="local:DisruptionLineRow">
-								<controls:LineChip
-									Look="{Binding Look}"
-									Margin="0,0,6,6"
-									Text="{Binding Name}" />
-							</DataTemplate>
-						</BindableLayout.ItemTemplate>
-					</FlexLayout>
-
 					<Label FontFamily="{DynamicResource FontSemibold}" Text="{Binding Title}" />
+
+					<!--  What it is about first, then the first lines in one row  -->
+					<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceS}" IsVisible="{Binding HasLines}">
+						<FlexLayout AlignContent="Start" AlignItems="Start" BindableLayout.ItemsSource="{Binding FirstLines}" Wrap="Wrap">
+							<BindableLayout.ItemTemplate>
+								<DataTemplate x:DataType="local:DisruptionLineRow">
+									<controls:LineChip
+										Look="{Binding Look}"
+										Margin="0,0,6,0"
+										Text="{Binding Name}" />
+								</DataTemplate>
+							</BindableLayout.ItemTemplate>
+						</FlexLayout>
+						<Label
+							Grid.Column="1"
+							StyleClass="Caption"
+							Text="{Binding MoreLines}"
+							VerticalOptions="Center" />
+					</Grid>
 
 					<Label
 						IsVisible="{Binding HasExcerpt}"

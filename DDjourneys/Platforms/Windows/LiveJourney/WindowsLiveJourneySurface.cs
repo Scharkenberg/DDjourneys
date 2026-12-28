@@ -208,11 +208,14 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 		}
 	}
 
+	public void ClearAlert(string planId, JourneyAlertKind kind) =>
+		_ = RemoveAsync(WindowsNotificationHost.AlertGroup, AlertTag(planId, kind));
+
 	public void ClearAlerts(string planId)
 	{
 		foreach (JourneyAlertKind kind in Enum.GetValues<JourneyAlertKind>())
 		{
-			_ = RemoveAsync(WindowsNotificationHost.AlertGroup, AlertTag(planId, kind));
+			ClearAlert(planId, kind);
 		}
 	}
 

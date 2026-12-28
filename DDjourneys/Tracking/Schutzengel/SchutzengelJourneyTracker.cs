@@ -792,6 +792,9 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		/// <summary>Followed when its start alert was already due: a surface that plans alerts reminds shortly before the start.</summary>
 		public bool JoinedLate { get; set; }
 
+		/// <summary>The start alert was taken away because the journey is under way.</summary>
+		public bool StartAlertCleared { get; set; }
+
 		/// <summary>When this trip's start alert is due or was given, null while none is planned (see StartAlertAt).</summary>
 		public DateTimeOffset? StartAlertAt { get; set; }
 

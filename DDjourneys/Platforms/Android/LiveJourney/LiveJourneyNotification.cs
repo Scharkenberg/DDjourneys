@@ -396,7 +396,8 @@ internal static class LiveJourneyNotification
 		catch (Java.Lang.SecurityException) { }
 	}
 
-	public static void ClearAlerts(string planId)
+	/// <summary>Removes the alerts of a plan, or only those of one kind.</summary>
+	public static void ClearAlerts(string planId, JourneyAlertKind? only = null)
 	{
 		NotificationManager? manager = Manager;
 
@@ -404,7 +405,7 @@ internal static class LiveJourneyNotification
 
 		foreach (JourneyAlertKind kind in Enum.GetValues<JourneyAlertKind>())
 		{
-			manager.Cancel(AlertId(planId, kind));
+			if (only is null || only == kind) manager.Cancel(AlertId(planId, kind));
 		}
 
 		RefreshSummary();

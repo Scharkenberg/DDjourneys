@@ -35,6 +35,9 @@ public interface ILiveJourneySurface
 	/// <summary>Raises one alert; a later alert of the same kind for the same plan replaces it.</summary>
 	void ShowAlert(JourneyAlert alert);
 
+	/// <summary>Removes the alerts of one kind that have nothing more to say (the start once one is on the way).</summary>
+	void ClearAlert(string planId, JourneyAlertKind kind) { }
+
 	/// <summary>Removes every alert of one plan (it was deleted).</summary>
 	void ClearAlerts(string planId);
 }

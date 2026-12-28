@@ -559,7 +559,7 @@ public sealed class TrackingStrings
 	public required string NotifTightText { get; init; }
 	public required string NotifCancelledTitle { get; init; }
 	public required string NotifArrivedTitle { get; init; }
-	public required string NotifDelay { get; init; }
+	public required string NotifArrive { get; init; }
 	public required string NotifMonitoring { get; init; }
 	public required string NotifActionStop { get; init; }
 	public required string Replan { get; init; }

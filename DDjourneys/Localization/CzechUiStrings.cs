@@ -706,7 +706,7 @@ public sealed class CzechUiStrings : IUiStrings
 		NotifTightText = "Těsný přestup v {0}",
 		NotifCancelledTitle = "Jízda zrušena",
 		NotifArrivedTitle = "Jsi v cíli",
-		NotifDelay = "+{0} min",
+		NotifArrive = "Příjezd {0}",
 		NotifMonitoring = "Hlídám tvá spojení",
 		NotifActionStop = "Zastavit",
 		Replan = "Najít jiné spojení",

@@ -31,10 +31,10 @@ internal static class SchutzengelLiveContent
 		string destination = snapshot.Destination ?? string.Empty;
 		string route = string.Format(CultureInfo.CurrentCulture, strings.NotifRoute, origin, destination);
 
+		// How late the journey ends, said with its time: a bare "+1 min" read as the delay of the next vehicle.
 		string? delay =
-			snapshot.Delay >= TimeSpan.FromMinutes(1)
-				? string.Format(CultureInfo.CurrentCulture, strings.NotifDelay,
-					(int)Math.Round(snapshot.Delay.TotalMinutes))
+			snapshot.Delay >= TimeSpan.FromMinutes(1) && snapshot.Arrival is { } arrival
+				? string.Format(CultureInfo.CurrentCulture, strings.NotifArrive, $"{Format.Time(arrival)} {Format.Delay(snapshot.Delay)}")
 				: null;
 
 		string title;
@@ -131,7 +131,7 @@ internal static class SchutzengelLiveContent
 					snapshot.EpisodeEnd is { Name.Length: > 0 } end
 						? string.Format(CultureInfo.CurrentCulture, strings.NotifGetOff,
 							WithPlatform(end.Name, end.Platform, end.PlatformIsTrack, strings),
-							Format.TimeOrDash(end.Effective))
+							TimeOf(end))
 						: route;
 				when = snapshot.EpisodeEnd?.Effective;
 				position = snapshot.EpisodeStartPosition;
@@ -238,8 +238,14 @@ internal static class SchutzengelLiveContent
 
 		return string.Format(CultureInfo.CurrentCulture, strings.NotifBoard,
 			WithPlatform(line, ride.From.Platform, ride.From.PlatformIsTrack, strings),
-			Format.TimeOrDash(ride.From.Effective));
+			TimeOf(ride.From));
 	}
+
+	/// <summary>"15:13 (+1)": the note is the vehicle's own delay at this stop, and stands there only when it is late.</summary>
+	private static string TimeOf(TripStop stop) =>
+		stop.Realtime - stop.Scheduled is { } late && late >= TimeSpan.FromMinutes(1)
+			? $"{Format.TimeOrDash(stop.Effective)} {Format.Delay(late)}"
+			: Format.TimeOrDash(stop.Effective);
 
 	private static string WithPlatform(string text, string? platform, bool isTrack, TrackingStrings strings) =>
 		string.IsNullOrWhiteSpace(platform)

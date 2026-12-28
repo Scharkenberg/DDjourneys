@@ -91,7 +91,10 @@ public static class NativeTheme
 		{
 			case Switch toggle:
 				toggle.OnColor = C("Accent");
-				toggle.ThumbColor = toggle.IsToggled ? C("OnAccent") : C("InkMuted");
+				// iOS has a white knob in both states (a dark one read as switched on); only on a very light accent it needs ink.
+				toggle.ThumbColor = OperatingSystem.IsIOS()
+					? toggle.IsToggled && C("Accent").GetLuminosity() > 0.75f ? C("OnAccent") : Colors.White
+					: toggle.IsToggled ? C("OnAccent") : C("InkMuted");
 
 				// Without a colour of its own the track that is off keeps Material's tint of the moment it was built.
 				if (OperatingSystem.IsAndroid()) toggle.OffColor = C("Raised");

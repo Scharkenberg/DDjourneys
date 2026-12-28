@@ -76,6 +76,16 @@ internal static class NotificationHost
 		Center.RemoveDeliveredNotifications(ids);
 	}
 
+	/// <summary>Takes what has been delivered off the lock screen and out of the notification centre.</summary>
+	public static void RemoveDelivered(Func<string, bool> which) =>
+		Center.GetDeliveredNotifications(
+			shown =>
+			{
+				string[] ids = [.. shown.Select(item => item.Request.Identifier).Where(which)];
+
+				if (ids.Length > 0) Center.RemoveDeliveredNotifications(ids);
+			});
+
 	/// <summary>Takes back what is still to come; what has been delivered stays.</summary>
 	public static void CallOff(params string[] ids) => Center.RemovePendingNotificationRequests(ids);
 

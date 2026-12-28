@@ -389,6 +389,19 @@ internal sealed partial class SchutzengelJourneyTracker
 		LiveJourneyState State(string? message) => new(planId, phase, snapshot.LegIndex, snapshot.LegCount,
 			snapshot.PlannedArrival, snapshot.Arrival, message, now);
 
+		// On the way: "time to go" is over, and in the next ride so is getting off the one before.
+		if (status == WatchStatus.Active && snapshot.Stage != TripStage.NotStarted && !entry.StartAlertCleared)
+		{
+			entry.StartAlertCleared = true;
+			effects.Actions.Add(() => _surface.ClearAlert(planId, JourneyAlertKind.Start));
+		}
+
+		if (snapshot.Stage == TripStage.Riding && entry.GetOffAlertedEpisode is >= 0 and int rung && rung < snapshot.EpisodeIndex)
+		{
+			entry.GetOffAlertedEpisode = -1;
+			effects.Actions.Add(() => _surface.ClearAlert(planId, JourneyAlertKind.GetOff));
+		}
+
 		// New notices since the last look. The first load only seeds the counter.
 		if (entry.NoticesLoaded)
 		{
