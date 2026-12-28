@@ -8,7 +8,7 @@ Journey planner for DVB/VVO (Dresden), .NET 11 MAUI / C# 15. Repo: `Scharkenberg
 ## CI (GitHub Actions, `.github/workflows`)
 - `_android.yml` (ubuntu, `maui-android`, APK) `_windows.yml` (windows, `maui-windows`, MSIX) and `_ios.yml` (`xcode-27`, `maui-ios`, IPA) are the reusable builds; the ten `<platform>-<arch>-<config>.yml` files call them; `main.yml` runs all ten on demand, `mostcommon.yml` runs windows-x64-release and android-arm64-release, `tests.yml` runs the unit tests.
 - The SDK is pinned in each reusable workflow's `DOTNET_VERSION`; change it there when the local SDK changes.
-- Every workflow is `workflow_dispatch` only (no push/PR/schedule triggers), and the assistant NEVER dispatches or waits on a run: CI runs only when the owner says so in that request. One exception (owner, 2026-12-27): the iOS workflow may be started by the assistant, sparingly, after a big batch, never after every small change (he has no Mac).
+- Every workflow is `workflow_dispatch` only (no push/PR/schedule triggers), and the assistant NEVER dispatches or waits on a run: CI runs only when the owner says so in that request. One exception (owner, 2026-12-27): the iOS workflow may be started by the assistant, sparingly, after a big batch, never after every small change (he has no Mac). Before starting it, list the workflow's newest runs: the owner starts builds himself, and one that is queued or running is never joined by another (2026-12-28: a second start cancelled his build that already had a Mac; the iOS files therefore say `cancel-in-progress: false`).
 - Publish always passes `-f <tfm>` together with the narrowed `-p:TargetFrameworks` (without `-f` it fails with NETSDK1129).
 
 ## iOS and iPadOS (2026-12-27)
