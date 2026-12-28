@@ -166,7 +166,7 @@ enum BoardTimeline {
 	]
 
 	static func sampleNearby(_ isOneStop: Bool) -> BoardEntry {
-		var sample = sample(false)
+		var sample = BoardTimeline.sample(false)
 		let all = sample.rows
 
 		sample.rows = around.prefix(isOneStop ? 1 : 3).enumerated().flatMap { index, stop -> [BoardRow] in

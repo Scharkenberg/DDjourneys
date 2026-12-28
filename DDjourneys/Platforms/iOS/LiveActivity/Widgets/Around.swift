@@ -187,7 +187,7 @@ extension BoardService {
 
 	/// The next departures of the nearest stops, stop by stop. <c>onlyNearest</c>: of the first one that has any.
 	static func departures(around fix: Fix, radius: Int, count: Int, onlyNearest: Bool, lines: Set<String>) async throws -> [BoardRow] {
-		let stops = try await stops(around: fix, radius: radius)
+		let stops = try await BoardService.stops(around: fix, radius: radius)
 
 		@Sendable func board(_ stop: NearStop) async throws -> [BoardRow] {
 			try await departures(stop: stop.id, arrivals: false, lines: lines, limit: lines.isEmpty ? 20 : 60).prefix(12).map { row in

@@ -31,7 +31,7 @@ struct JourneyLiveActivity: Widget {
 				}
 				DynamicIslandExpandedRegion(.bottom) {
 					VStack(alignment: .leading, spacing: 6) {
-						Words(state: context.state)
+						NextStep(state: context.state)
 						JourneyBar(state: context.state)
 					}
 				}
@@ -65,7 +65,7 @@ private struct LockScreenView: View {
 				Countdown(state: state).font(.title3.weight(.semibold)).frame(maxWidth: 84, alignment: .trailing)
 			}
 
-			Words(state: state).opacity(isStale ? 0.6 : 1)
+			NextStep(state: state).opacity(isStale ? 0.6 : 1)
 			JourneyBar(state: state)
 
 			// The app sleeps (location off): the times are no longer kept up to date.
@@ -78,7 +78,7 @@ private struct LockScreenView: View {
 }
 
 /// What to do next, and the delay.
-private struct Words: View {
+private struct NextStep: View {
 	let state: DDJourneyAttributes.ContentState
 
 	var body: some View {
