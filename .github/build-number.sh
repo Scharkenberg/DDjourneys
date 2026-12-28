@@ -8,8 +8,9 @@ set -euo pipefail
 APP_VERSION=$(sed -n 's:.*<ApplicationDisplayVersion>\(.*\)</.*:\1:p' "$APP_PROJECT")
 [[ $APP_VERSION =~ ^[0-9]+\.[0-9]{1,2}\.[0-9]{1,2}$ ]] || { echo "::error::'$APP_VERSION' is no version like 0.9.1"; exit 1; }
 
-# -S: the last commit that changed how often this very version stands in the file, so the one that wrote it.
-START=$(git log -1 --format=%H -S"<ApplicationDisplayVersion>$APP_VERSION<" -- "$APP_PROJECT")
+# -S: the commits that wrote this very version into the file or took it out; the first one counts, so a version that
+# was changed and changed back goes on where it was.
+START=$(git log --format=%H -S"<ApplicationDisplayVersion>$APP_VERSION<" -- "$APP_PROJECT" | tail -1)
 [[ -n $START ]] || { echo "::error::No commit sets version $APP_VERSION"; exit 1; }
 BUILD_NUMBER=$(( $(git rev-list --count "$START..HEAD") + 1 ))
 

@@ -68,6 +68,7 @@ jobs:
       - name: Version code
         run: |
           MANIFEST=DDjourneys/Platforms/Android/AndroidManifest.xml
+          grep -q "android:versionName=\"$APP_VERSION\"" "$MANIFEST" || { echo "::error::versionName in $MANIFEST is not $APP_VERSION"; exit 1; }
           IFS=. read -r MAJOR MINOR PATCH <<< "$APP_VERSION"
           CODE=$(( ((10#$MAJOR * 100 + 10#$MINOR) * 100 + 10#$PATCH) * 10000 + BUILD_NUMBER ))
           sed -i "s/android:versionCode=\"[0-9]*\"/android:versionCode=\"$CODE\"/" "$MANIFEST"
