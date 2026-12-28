@@ -1,0 +1,318 @@
+import Foundation
+
+/// One line of a widget: a departure (arrival) of a stop, or a journey.
+struct BoardRow: Codable {
+	var line: String
+	var mode: Mode
+	/// Where the vehicle goes; empty for a journey.
+	var direction = ""
+	var platform = ""
+	/// The expected time: when it leaves the stop, or when one has to set out.
+	var time: Date
+	/// Minutes late (early: below zero); nil without live data.
+	var delay: Int?
+	var isCancelled = false
+	/// Journeys: the arrival, the walk to the first stop in minutes, the lines after the first.
+	var arrival: Date?
+	var walk = 0
+	var changes: [String] = []
+
+	enum Mode: String, Codable { case tram, bus, suburban, train, ferry, cableCar, onDemand, walk, other }
+}
+
+/// What the service answered, kept on the device for the time it cannot be reached.
+struct Board: Codable {
+	var rows: [BoardRow]
+	var asOf: Date
+	var isStale = false
+
+	/// The rows still worth showing: what left more than a minute ago is gone (WidgetSnapshot.Upcoming).
+	func upcoming(at date: Date) -> [BoardRow] { rows.filter { $0.time > date.addingTimeInterval(-60) } }
+
+	static func load(_ key: String) -> Board? {
+		UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode(Board.self, from: $0) }
+	}
+
+	func save(_ key: String) {
+		if let data = try? JSONEncoder().encode(self) { UserDefaults.standard.set(data, forKey: key) }
+	}
+}
+
+/// The little of the VVO WebAPI the widgets need, read like the app reads it (DDjourneys.Core/Providers/Vvo). The extension
+/// asks for itself: it runs while the app does not, and shares no storage with it (an app group is nothing a free Apple
+/// account is sure to get). A change of the interface is made there and here.
+enum BoardService {
+	private static let base = "https://webapi.vvo-online.de"
+
+	private static let session: URLSession = {
+		let configuration = URLSessionConfiguration.ephemeral
+		configuration.timeoutIntervalForRequest = 12
+		return URLSession(configuration: configuration)
+	}()
+
+	struct Failure: Error {}
+
+	// MARK: Places
+
+	struct Place {
+		var id: String
+		var name: String
+		var city: String
+	}
+
+	static func places(matching text: String, stopsOnly: Bool) async throws -> [Place] {
+		var parts = URLComponents(string: "\(base)/tr/pointfinder")!
+		parts.queryItems = [
+			URLQueryItem(name: "query", value: text),
+			URLQueryItem(name: "limit", value: "20"),
+			URLQueryItem(name: "stopsOnly", value: stopsOnly ? "true" : "false"),
+			URLQueryItem(name: "format", value: "json")
+		]
+
+		struct Answer: Decodable { var Points: [String?]? }
+
+		let answer: Answer = try await send(URLRequest(url: parts.url!))
+
+		return (answer.Points ?? []).compactMap { raw in
+			// "33000037||Dresden|Postplatz|5657516|4621304|0||"; no city means Dresden.
+			let fields = (raw ?? "").split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+
+			guard fields.count > 3, !fields[0].isEmpty, !fields[3].isEmpty else { return nil }
+			if stopsOnly && Int(fields[0]) == nil { return nil }
+
+			return Place(id: fields[0], name: fields[3], city: fields[2].isEmpty ? "Dresden" : fields[2])
+		}
+	}
+
+	// MARK: Departures
+
+	static func departures(stop: String, arrivals: Bool, lines: Set<String>) async throws -> [BoardRow] {
+		struct Answer: Decodable { var Departures: [Item]? }
+		struct Item: Decodable {
+			var LineName: String?
+			var Direction: String?
+			var Platform: PlatformName?
+			var Mot: String?
+			var RealTime: String?
+			var ScheduledTime: String?
+			var State: String?
+		}
+
+		let answer: Answer = try await post("dm", [
+			"stopid": stop, "limit": 60, "isarrival": arrivals, "shorttermchanges": true, "format": "json"
+		])
+
+		return (answer.Departures ?? []).compactMap { item -> BoardRow? in
+			let live = date(item.RealTime)
+
+			guard let time = live ?? date(item.ScheduledTime) else { return nil }
+
+			let line = item.LineName ?? ""
+
+			if !lines.isEmpty && !lines.contains(key(line)) { return nil }
+
+			return BoardRow(
+				line: line, mode: mode(item.Mot, nil), direction: (item.Direction ?? "").trimmingCharacters(in: .whitespaces),
+				platform: item.Platform?.short ?? "", time: time, delay: delay(live, date(item.ScheduledTime)),
+				isCancelled: item.State?.lowercased() == "cancelled")
+		}
+		.sorted { $0.time < $1.time }
+	}
+
+	/// "3, S 1" as the names to compare: spaces and case do not count (BoardFilter.LineKey).
+	static func lineKeys(_ text: String?) -> Set<String> {
+		Set((text ?? "").split(whereSeparator: { ",;".contains($0) }).map { key(String($0)) }.filter { !$0.isEmpty })
+	}
+
+	private static func key(_ line: String) -> String { line.filter { !$0.isWhitespace }.uppercased() }
+
+	// MARK: Journeys
+
+	/// The next journeys, at least <c>wanted</c> where there are that many: the service answers with a few at a time.
+	static func journeys(from: String, to: String, wanted: Int) async throws -> [BoardRow] {
+		var rows = try await journeys(from: from, to: to, at: .now)
+
+		for _ in 0..<2 {
+			guard rows.count < wanted, let last = rows.last else { break }
+
+			// What is there is worth showing when the second question fails.
+			guard let more = try? await journeys(from: from, to: to, at: last.time.addingTimeInterval(TimeInterval(last.walk * 60 + 60))) else { break }
+
+			let new = more.filter { $0.time > last.time }
+
+			if new.isEmpty { break }
+
+			rows += new
+		}
+
+		return rows
+	}
+
+	private static func journeys(from: String, to: String, at time: Date) async throws -> [BoardRow] {
+		struct Answer: Decodable { var Routes: [Route]? }
+
+		let answer: Answer = try await post("tr/trips", [
+			"origin": from, "destination": to, "time": "/Date(\(Int(time.timeIntervalSince1970 * 1000))+0000)/",
+			"isarrivaltime": false, "shorttermchanges": true,
+			"standardSettings": [
+				"maxChanges": "Unlimited", "walkingSpeed": "Normal", "footpathToStop": 5, "includeAlternativeStops": true, "extraCharge": "",
+				"mot": ["Tram", "CityBus", "IntercityBus", "SuburbanRailway", "Train", "Cableway", "Ferry", "HailedSharedTaxi"]
+			] as [String: Any],
+			"mobilitySettings": [
+				"mobilityRestriction": "None", "solidStairs": true, "escalators": true, "leastChange": false, "entrance": "Any"
+			] as [String: Any]
+		])
+
+		return (answer.Routes ?? []).compactMap(row).sorted { $0.time < $1.time }
+	}
+
+	private struct Route: Decodable {
+		var RouteCancelled: Bool?
+		var PartialRoutes: [Part]?
+	}
+
+	private struct Part: Decodable {
+		var Duration: Int?
+		var TripCancelled: Bool?
+		var Mot: Vehicle?
+		var RegularStops: [Stop]?
+
+		/// Walks, waits and lifts are no rides (VvoTransferMapper.IsTransfer).
+		var isRide: Bool {
+			let type = Mot?.kind?.lowercased() ?? ""
+			return type != "footpath" && type != "stayforconnection" && !type.hasPrefix("mobility") && RegularStops?.isEmpty == false
+		}
+	}
+
+	private struct Vehicle: Decodable {
+		var name: String?
+		var kind: String?
+
+		enum CodingKeys: String, CodingKey {
+			case name = "Name"
+			case kind = "Type"
+		}
+	}
+
+	private struct Stop: Decodable {
+		var Platform: PlatformName?
+		var ArrivalTime: String?
+		var ArrivalRealTime: String?
+		var DepartureTime: String?
+		var DepartureRealTime: String?
+	}
+
+	private static func row(_ route: Route) -> BoardRow? {
+		let parts = route.PartialRoutes ?? []
+
+		guard let first = parts.firstIndex(where: \.isRide), let last = parts.lastIndex(where: \.isRide),
+			let board = parts[first].RegularStops?.first, let alight = parts[last].RegularStops?.last else { return nil }
+
+		let live = date(board.DepartureRealTime)
+
+		guard let leaves = live ?? date(board.DepartureTime),
+			let arrives = date(alight.ArrivalRealTime) ?? date(alight.ArrivalTime) else { return nil }
+
+		let walk = parts[..<first].reduce(0) { $0 + max(0, $1.Duration ?? 0) }
+		let walkAfter = parts[(last + 1)...].reduce(0) { $0 + max(0, $1.Duration ?? 0) }
+		let rides = parts.filter(\.isRide)
+
+		return BoardRow(
+			line: parts[first].Mot?.name ?? "", mode: mode(parts[first].Mot?.kind, parts[first].Mot?.name),
+			platform: board.Platform?.short ?? "", time: leaves.addingTimeInterval(TimeInterval(-walk * 60)),
+			delay: delay(live, date(board.DepartureTime)),
+			isCancelled: route.RouteCancelled == true || rides.contains { $0.TripCancelled == true },
+			arrival: arrives.addingTimeInterval(TimeInterval(walkAfter * 60)), walk: walk,
+			changes: rides.dropFirst().map { $0.Mot?.name ?? "" }.filter { !$0.isEmpty })
+	}
+
+	// MARK: Reading
+
+	private struct PlatformName: Decodable {
+		var name: String?
+		var kind: String?
+
+		enum CodingKeys: String, CodingKey {
+			case name = "Name"
+			case kind = "Type"
+		}
+
+		/// "Pl. 4", "Tr. 2": the short form every widget uses.
+		var short: String {
+			guard let name = name?.trimmingCharacters(in: .whitespaces), !name.isEmpty else { return "" }
+			return "\(Words.text(kind?.lowercased() == "railtrack" ? "Tr." : "Pl.")) \(name)"
+		}
+	}
+
+	private static func post<T: Decodable>(_ path: String, _ body: [String: Any]) async throws -> T {
+		var request = URLRequest(url: URL(string: "\(base)/\(path)")!)
+		request.httpMethod = "POST"
+		request.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type")
+		request.httpBody = try JSONSerialization.data(withJSONObject: body)
+		return try await send(request)
+	}
+
+	private struct Envelope: Decodable {
+		struct State: Decodable { var Code: String? }
+		var Status: State?
+	}
+
+	private static func send<T: Decodable>(_ request: URLRequest) async throws -> T {
+		let (data, response) = try await session.data(for: request)
+
+		guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw Failure() }
+
+		// An error comes as an ordinary answer without rows; it must not pass for "no departures".
+		if let code = try JSONDecoder().decode(Envelope.self, from: data).Status?.Code, code.lowercased() != "ok" { throw Failure() }
+
+		return try JSONDecoder().decode(T.self, from: data)
+	}
+
+	/// "/Date(1512770460000+0100)/": the milliseconds are UTC, the offset only says where.
+	private static func date(_ text: String?) -> Date? {
+		guard let text, text.hasPrefix("/Date("), let value = Double(text.dropFirst(6).prefix(while: \.isNumber)) else { return nil }
+		return Date(timeIntervalSince1970: value / 1000)
+	}
+
+	private static func delay(_ live: Date?, _ planned: Date?) -> Int? {
+		guard let live, let planned else { return nil }
+		return Int((live.timeIntervalSince(planned) / 60).rounded())
+	}
+
+	/// VvoModeMapper.MapMode.
+	private static func mode(_ type: String?, _ name: String?) -> BoardRow.Mode {
+		let kind = type?.lowercased() ?? ""
+		let words = "\(kind) \(name?.lowercased() ?? "")"
+
+		if kind == "footpath" { return .walk }
+		if kind == "alita" || kind == "hailedsharedtaxi" { return .onDemand }
+		if words.contains("tram") { return .tram }
+		if words.contains("bus") { return .bus }
+		if words.contains("s-bahn") || words.contains("suburban") || kind == "rapidtransit" { return .suburban }
+		if kind == "train" { return .train }
+		if words.contains("ferry") { return .ferry }
+		if words.contains("cableway") || words.contains("cablecar") || words.contains("cable car") { return .cableCar }
+		return .other
+	}
+}
+
+/// The words of the widgets (Strings/*.strings; the English text is the key) and their clock.
+enum Words {
+	static func text(_ key: String) -> String { Bundle.main.localizedString(forKey: key, value: key, table: nil) }
+
+	static func text(_ key: String, _ value: String) -> String { String(format: text(key), value) }
+
+	private static let clock: DateFormatter = {
+		let formatter = DateFormatter()
+		formatter.locale = Locale(identifier: "en_US_POSIX")
+		formatter.timeZone = TimeZone(identifier: "Europe/Berlin")
+		formatter.dateFormat = "HH:mm"
+		return formatter
+	}()
+
+	static func time(_ date: Date) -> String { clock.string(from: date) }
+
+	static func duration(_ minutes: Int) -> String {
+		minutes >= 60 ? String(format: "%d h %02d min", minutes / 60, minutes % 60) : "\(max(0, minutes)) min"
+	}
+}

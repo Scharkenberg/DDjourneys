@@ -61,8 +61,8 @@ jobs:
           dotnet workload install maui-ios --version "$WORKLOAD_SET"
           dotnet workload list
 
-      # The Swift part (Live Activity). Before the app: it takes seconds, and a mistake in it shows at once.
-      - name: Compile the Live Activity
+      # The Swift part (Live Activity and widgets). Before the app: it takes seconds, and a mistake in it shows at once.
+      - name: Compile the Live Activity and the widgets
         run: DDjourneys/Platforms/iOS/LiveActivity/build.sh compile "$RUNNER_TEMP/live"
 
       # -p:TargetFrameworks narrows RESTORE to this one platform, as in _android.yml.

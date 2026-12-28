@@ -5,6 +5,8 @@ import WidgetKit
 @main
 struct DDLiveBundle: WidgetBundle {
 	var body: some Widget {
+		DeparturesWidget()
+		RouteWidget()
 		JourneyLiveActivity()
 	}
 }

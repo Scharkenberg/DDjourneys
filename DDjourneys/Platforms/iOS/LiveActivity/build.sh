@@ -1,6 +1,6 @@
 #!/bin/bash
-# Compiles the Live Activity (macOS with Xcode only; _ios.yml calls it): the Swift bridge as a framework and the widget
-# extension that draws it. Usage:
+# Compiles the Swift part (macOS with Xcode only; _ios.yml calls it): the bridge to the Live Activity as a framework, and the
+# extension that draws it and the Home and Lock Screen widgets. Usage:
 #   build.sh compile <out>         both into <out>
 #   build.sh embed <out> <app>     both into the built app, before it is signed
 set -euo pipefail
@@ -31,12 +31,42 @@ compile)
 	plist "$FRAMEWORK/Info.plist" "Set :CFBundlePackageType FMWK"
 	plist "$FRAMEWORK/Info.plist" "Delete :NSExtension"
 
+	SOURCES=("$SRC/JourneyAttributes.swift" "$SRC/JourneyWidget.swift" "$SRC"/Widgets/*.swift)
+	echo '["AppIntent", "EntityQuery", "AppEntity", "TransientEntity", "AppEnum", "AppShortcutProviding", "AppShortcutsProvider", "AnyResolverProviding", "AppIntentsPackage", "DynamicOptionsProvider", "_IntentValueRepresentable", "_AssistantIntentsProvider", "_GenerativeFunctionExtractable", "IntentValueQuery", "Resolver", "AppExtension", "ExtensionPointDefining"]' > "$OUT/protocols.json"
+
 	# An extension starts in the system's own entry point, not in main.
 	swift_ios -module-name DDLiveWidget -emit-executable -application-extension \
 		-Xlinker -e -Xlinker _NSExtensionMain \
-		"$SRC/JourneyAttributes.swift" "$SRC/JourneyWidget.swift" -o "$APPEX/DDLiveWidget"
+		-wmo -Xfrontend -const-gather-protocols-file -Xfrontend "$OUT/protocols.json" \
+		-Xfrontend -emit-const-values-path -Xfrontend "$OUT/DDLiveWidget.swiftconstvalues" \
+		"${SOURCES[@]}" -o "$APPEX/DDLiveWidget"
 
 	cp "$SRC/Extension.plist" "$APPEX/Info.plist"
+
+	for WORDS in "$SRC"/Widgets/Strings/*.strings; do
+		plutil -lint "$WORDS"
+		mkdir -p "$APPEX/$(basename "$WORDS" .strings).lproj"
+		cp "$WORDS" "$APPEX/$(basename "$WORDS" .strings).lproj/Localizable.strings"
+	done
+
+	# What Xcode does for App Intents: without this description iOS does not know the widgets' settings, and they stay empty.
+	printf '%s\n' "${SOURCES[@]}" > "$OUT/sources.txt"
+	echo "$OUT/DDLiveWidget.swiftconstvalues" > "$OUT/constvalues.txt"
+
+	xcrun appintentsmetadataprocessor \
+		--toolchain-dir "$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain" \
+		--sdk-root "$(xcrun -sdk iphoneos --show-sdk-path)" \
+		--xcode-version "$(xcodebuild -version | awk '/Build version/ { print $3 }')" \
+		--platform-family iOS --deployment-target "$MIN" --target-triple "arm64-apple-ios$MIN" \
+		--module-name DDLiveWidget --bundle-identifier dev.Scharkenberg.DDjourneys.live \
+		--binary-file "$APPEX/DDLiveWidget" --output "$APPEX" \
+		--source-file-list "$OUT/sources.txt" --swift-const-vals-list "$OUT/constvalues.txt" \
+		--compile-time-extraction
+
+	# It ends well without having found anything, too.
+	for INTENT in DeparturesSettings RouteSettings RefreshIntent; do
+		grep -q "$INTENT" "$APPEX/Metadata.appintents/extract.actionsdata" || { echo "error: no App Intents metadata for $INTENT" >&2; exit 1; }
+	done
 	;;
 
 embed)
