@@ -39,11 +39,11 @@ jobs:
           fetch-depth: 0
           filter: blob:none
 
-      # The build number: the commits on main so far. It only grows, needs no counter to keep, is the same on every
-      # platform and names the commit. Set for this build only: the project's own version numbers stay as they are.
+      # APP_VERSION and BUILD_NUMBER, for this build only: the project's own version numbers stay as they are.
       - name: Build number
         shell: bash
-        run: echo "BUILD=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
+        # Git on this runner writes text files with Windows line ends, which bash cannot read.
+        run: tr -d '\r' < .github/build-number.sh | bash
 
       - name: Setup .NET ${{ env.DOTNET_VERSION }}
         uses: actions/setup-dotnet@v6
@@ -70,7 +70,7 @@ jobs:
           -p:TargetFrameworks=${{ env.TFM }}
           -p:GenerateAppxPackageOnBuild=true
           -p:AppxPackageSigningEnabled=false
-          -p:ApplicationVersion=${{ env.BUILD }}
+          -p:ApplicationVersion=${{ env.BUILD_NUMBER }}
 
       # The MSIX bundle is written to <project>\AppPackages (seen in the log), not to the publish folder.
       - name: Collect package
@@ -84,7 +84,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: DDjourneys-windows-${{ inputs.architecture }}-${{ inputs.configuration }}-${{ env.BUILD }}
+          name: DDjourneys-windows-${{ inputs.architecture }}-${{ inputs.configuration }}-${{ env.APP_VERSION }}-${{ env.BUILD_NUMBER }}
           path: artifacts
           if-no-files-found: error
           retention-days: 14

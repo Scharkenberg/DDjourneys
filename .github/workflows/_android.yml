@@ -59,20 +59,20 @@ jobs:
           fetch-depth: 0
           filter: blob:none
 
-      # The build number: the commits on main so far. It only grows, needs no counter to keep, is the same on every
-      # platform and names the commit. Set for this build only: the project's own version numbers stay as they are.
-      # Android wants ONE number that grows across versions too: the manifest's version (00090101 = 0.9.1, build 01)
-      # without its last two digits, times 10000, plus the build number.
+      # APP_VERSION and BUILD_NUMBER, for this build only: the project's own version numbers stay as they are.
       - name: Build number
+        run: .github/build-number.sh
+
+      # Android wants ONE number that grows across versions too, at most 2100000000: two digits each for minor and patch,
+      # four for the build (0.9.1, build 420 = 9010420).
+      - name: Version code
         run: |
-          BUILD=$(git rev-list --count HEAD)
           MANIFEST=DDjourneys/Platforms/Android/AndroidManifest.xml
-          CODE=$(sed -n 's/.*android:versionCode="\([0-9]*\)".*/\1/p' "$MANIFEST")
-          CODE=$(( 10#$CODE / 100 * 10000 + BUILD ))
+          IFS=. read -r MAJOR MINOR PATCH <<< "$APP_VERSION"
+          CODE=$(( ((10#$MAJOR * 100 + 10#$MINOR) * 100 + 10#$PATCH) * 10000 + BUILD_NUMBER ))
           sed -i "s/android:versionCode=\"[0-9]*\"/android:versionCode=\"$CODE\"/" "$MANIFEST"
           grep -q "android:versionCode=\"$CODE\"" "$MANIFEST"
-          echo "Build $BUILD, versionCode $CODE"
-          echo "BUILD=$BUILD" >> "$GITHUB_ENV"
+          echo "versionCode $CODE"
 
       - name: Setup .NET ${{ env.DOTNET_VERSION }}
         uses: actions/setup-dotnet@v6
@@ -135,7 +135,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: DDjourneys-android-${{ inputs.architecture }}-${{ inputs.configuration }}-${{ env.BUILD }}
+          name: DDjourneys-android-${{ inputs.architecture }}-${{ inputs.configuration }}-${{ env.APP_VERSION }}-${{ env.BUILD_NUMBER }}
           path: artifacts/*.apk
           if-no-files-found: error
           retention-days: 14
