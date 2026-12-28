@@ -17,7 +17,7 @@
 			Padding="0"
 			BackgroundColor="White"
 			HorizontalOptions="Center"
-			StrokeShape="RoundRectangle 4"
+			StrokeShape="{x:Static support:Corners.ControlShape}"
 			StrokeThickness="0">
 
 			<Image

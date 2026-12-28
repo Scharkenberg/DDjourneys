@@ -401,7 +401,7 @@
 														<Border
 															support:Dense.Padding="12,8"
 															BackgroundColor="{DynamicResource Raised}"
-															StrokeShape="RoundRectangle 6"
+															StrokeShape="{x:Static support:Corners.CardShape}"
 															StrokeThickness="0">
 															<!--  The box is as tall as its text: the close button is a small target here, not a 40 dp row  -->
 															<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource SpaceS}" VerticalOptions="Center">

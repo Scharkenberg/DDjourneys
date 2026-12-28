@@ -1,6 +1,5 @@
 using CommunityToolkit.Maui;
 using DDjourneys.Support;
-using Microsoft.Maui.Controls.Shapes;
 
 namespace DDjourneys.Controls;
 
@@ -28,14 +27,11 @@ public partial class Sheet : ContentView
 	private readonly RowCard _card = new();
 	private readonly Border _layer;
 
-	/// <summary>The sheet radius (4 for controls, 6 for cards, 8 for sheets).</summary>
-	private const double Corner = 8;
-
 	public Sheet()
 	{
 		_icon.SetDynamicResource(Icon.ColorProperty, "Accent");
 
-		Border tile = new() { StrokeThickness = 0, VerticalOptions = LayoutOptions.Center, StrokeShape = new RoundRectangle { CornerRadius = 4 }, Content = _icon };
+		Border tile = new() { StrokeThickness = 0, VerticalOptions = LayoutOptions.Center, StrokeShape = Corners.ControlShape, Content = _icon };
 		tile.SetDynamicResource(BackgroundColorProperty, "AccentSoft");
 		Dense.SetMinHeight(tile, 40);
 		Dense.SetMinWidth(tile, 40);
@@ -46,7 +42,7 @@ public partial class Sheet : ContentView
 		header.SetDynamicResource(Grid.ColumnSpacingProperty, "SpaceM");
 		Dense.SetPadding(header, new Thickness(12));
 
-		_card.StrokeShape = new RoundRectangle { CornerRadius = Corner };
+		_card.StrokeShape = Corners.SheetShape;
 		_card.Rows.Add(header);
 
 		_layer = new()
@@ -56,13 +52,20 @@ public partial class Sheet : ContentView
 			MaximumWidthRequest = 480,
 			HorizontalOptions = LayoutOptions.Center,
 			VerticalOptions = LayoutOptions.Center,
-			StrokeShape = new RoundRectangle { CornerRadius = Corner },
+			StrokeShape = Corners.SheetShape,
 			Content = _card
 		};
 
 		BackgroundColor = Colors.Transparent;
 		Content = new Grid { Padding = 16, Children = { _layer } };
+#if IOS
+		// The sheet is one piece of glass; its card is only the rows on it.
+		Glass.SetKind(_layer, GlassKind.Sheet);
+		_card.SetDynamicResource(BackgroundColorProperty, "Clear");
+		_card.StrokeThickness = 0;
+#else
 		Theme.PaintSheetBase(this, _layer);
+#endif
 	}
 
 	/// <summary>Gives the sheet a width of its own (its rim of 16 a side included) instead of the width of its content.</summary>
@@ -92,7 +95,12 @@ public partial class Sheet : ContentView
 	public static PopupOptions Options() => new()
 	{
 		CanBeDismissedByTappingOutsideOfPopup = true,
+#if IOS
+		// Glass shows what lies behind it: a dark page would make a dark sheet.
+		PageOverlayColor = Colors.Black.WithAlpha(0.2f),
+#else
 		PageOverlayColor = Colors.Black.WithAlpha(0.45f),
+#endif
 		Shape = null,
 		Shadow = null
 	};

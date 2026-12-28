@@ -1,6 +1,5 @@
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Support;
-using Microsoft.Maui.Controls.Shapes;
 
 namespace DDjourneys.Controls;
 
@@ -89,7 +88,7 @@ public sealed partial class Skeleton : ContentView
 		{
 			Content = body,
 			StrokeThickness = 0,
-			StrokeShape = new RoundRectangle { CornerRadius = 6 }
+			StrokeShape = Corners.CardShape
 		};
 
 		card.SetDynamicResource(VisualElement.BackgroundColorProperty, "Surface");

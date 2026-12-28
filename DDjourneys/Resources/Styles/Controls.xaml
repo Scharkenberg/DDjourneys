@@ -72,7 +72,7 @@
 		<Setter Property="BackgroundColor" Value="{DynamicResource Surface}" />
 		<Setter Property="Stroke" Value="{DynamicResource HairlineBrush}" />
 		<Setter Property="StrokeThickness" Value="1" />
-		<Setter Property="StrokeShape" Value="RoundRectangle 6" />
+		<Setter Property="StrokeShape" Value="{x:Static support:Corners.CardShape}" />
 		<Setter Property="Padding" Value="{DynamicResource PadCard}" />
 		<Setter Property="support:Motion.OnShow" Value="True" />
 		<Setter Property="support:PointerLight.Enabled" Value="True" />
@@ -113,7 +113,7 @@
 		<Setter Property="support:Themed.DisabledText" Value="InkMuted" />
 		<Setter Property="FontFamily" Value="{DynamicResource FontSemibold}" />
 		<Setter Property="FontSize" Value="{DynamicResource FontBody}" />
-		<Setter Property="CornerRadius" Value="4" />
+		<Setter Property="CornerRadius" Value="{x:Static support:Corners.Button}" />
 		<Setter Property="BorderWidth" Value="0" />
 		<Setter Property="BorderColor" Value="Transparent" />
 		<Setter Property="support:Dense.MinHeight" Value="{StaticResource HitButton}" />
@@ -152,7 +152,7 @@
 		TargetType="Border">
 		<Setter Property="BackgroundColor" Value="{DynamicResource Raised}" />
 		<Setter Property="StrokeThickness" Value="0" />
-		<Setter Property="StrokeShape" Value="RoundRectangle 4" />
+		<Setter Property="StrokeShape" Value="{x:Static support:Corners.ControlShape}" />
 		<Setter Property="support:Dense.Padding" Value="12,6" />
 		<!--  Every tappable chip is one height: the button token (36), like the day chips of the time picker  -->
 		<Setter Property="support:Dense.MinHeight" Value="{StaticResource HitButton}" />

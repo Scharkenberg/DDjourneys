@@ -13,6 +13,7 @@ public sealed partial class PageHeader : Grid
 {
 	private readonly IconButton _back;
 	private readonly Label _title;
+	private readonly View _bar;
 	private readonly HorizontalStackLayout _actions = new() { Spacing = 0, VerticalOptions = LayoutOptions.Center };
 
 	public PageHeader(Page page)
@@ -34,6 +35,18 @@ public sealed partial class PageHeader : Grid
 			}
 			catch (Exception ex) { DiagnosticLog.Write($"[Page] back failed: {ex.Message}"); }
 		};
+
+#if IOS
+		// Glass, as the system's own bar buttons: the arrow a round one, the page's actions one with round ends.
+		_back.StrokeShape = Corners.RoundShape;
+		Glass.SetKind(_back, GlassKind.Control);
+
+		Border bar = new() { Padding = 0, StrokeShape = Corners.RoundShape, VerticalOptions = LayoutOptions.Center, Content = _actions };
+		Glass.SetKind(bar, GlassKind.Control);
+		_bar = bar;
+#else
+		_bar = _actions;
+#endif
 
 		// Title size (not Headline): a 28 dp headline crowded the bar. The text is centred in the full bar height
 		// (VerticalTextAlignment), not the label in it, so the font's own ascent and descent cannot tip it up or down.
@@ -58,7 +71,7 @@ public sealed partial class PageHeader : Grid
 
 		this.Add(_back, 0);
 		this.Add(_title, 1);
-		this.Add(_actions, 2);
+		this.Add(_bar, 2);
 	}
 
 	private void Align()
@@ -68,12 +81,16 @@ public sealed partial class PageHeader : Grid
 		if (_back.Margin.Left == -further) return;
 
 		_back.Margin = new Thickness(-further, 0, 0, 0);
-		_actions.Margin = new Thickness(0, 0, -further, 0);
+		_bar.Margin = new Thickness(0, 0, -further, 0);
 	}
 
 	// Without the arrow the title starts at the content's edge (the bar's padding is 8 dp short of it for the icons).
 	private static readonly Thickness TitleAlone = new(8, 0, 4, 0);
+#if IOS
+	private static readonly Thickness TitleAfterBack = new(10, 0, 8, 0);
+#else
 	private static readonly Thickness TitleAfterBack = new(4, 0, 4, 0);
+#endif
 
 	/// <summary>Whether the back arrow shows.</summary>
 	public bool CanGoBack

@@ -60,7 +60,7 @@
 										BackgroundColor="{Binding Bg}"
 										HeightRequest="32"
 										Stroke="{Binding Outline}"
-										StrokeShape="RoundRectangle 4"
+										StrokeShape="{x:Static support:Corners.ControlShape}"
 										StrokeThickness="1"
 										VerticalOptions="Center"
 										WidthRequest="48">

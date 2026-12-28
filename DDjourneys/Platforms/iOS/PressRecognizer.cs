@@ -52,24 +52,27 @@ internal sealed class PressRecognizer : UILongPressGestureRecognizer
 
 	private void OnState()
 	{
-		if (View is not { } native || !_view.TryGetTarget(out View? view)) return;
+		if (View is not { } pressed || !_view.TryGetTarget(out View? view)) return;
+
+		UIView native = GlassView.Dimmable(pressed);
+		double full = ReferenceEquals(native, pressed) ? view.Opacity : 1;
 
 		switch (State)
 		{
 			case UIGestureRecognizerState.Began:
 				Perf.Tap(view.GetType().Name);
 				_start = LocationInView(null);
-				native.Alpha = (nfloat)(view.Opacity * Dimmed);
+				native.Alpha = (nfloat)(full * Dimmed);
 				break;
 
 			case UIGestureRecognizerState.Changed:
 				CoreGraphics.CGPoint now = LocationInView(null);
 
-				if (Math.Abs(now.X - _start.X) > Slack || Math.Abs(now.Y - _start.Y) > Slack) native.Alpha = (nfloat)view.Opacity;
+				if (Math.Abs(now.X - _start.X) > Slack || Math.Abs(now.Y - _start.Y) > Slack) native.Alpha = (nfloat)full;
 				break;
 
 			default:
-				native.Alpha = (nfloat)view.Opacity;
+				native.Alpha = (nfloat)full;
 				break;
 		}
 	}

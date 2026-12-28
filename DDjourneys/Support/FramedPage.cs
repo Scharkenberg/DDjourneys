@@ -26,6 +26,7 @@ public abstract class FramedPage : ContentPage
 		// The tab bar floats over the page: the frame keeps the bottom free only for the keyboard, and what scrolls goes on
 		// under the bar with the bar's height as its own end (UIKit). Bodies that do not scroll keep off the bar themselves.
 		_root.SafeAreaEdges = new SafeAreaEdges(SafeAreaRegions.All, SafeAreaRegions.All, SafeAreaRegions.All, SafeAreaRegions.SoftInput);
+		_root.SetDynamicResource(BackgroundProperty, Theme.Backdrop);
 #else
 		_root.SafeAreaEdges = SafeAreaEdges.All;
 #endif

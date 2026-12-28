@@ -12,6 +12,7 @@
 			own control columns free (zoom and fit at the top right: 10 + 40 dp + a gap; centred, so both sides).  -->
 		<Border
 			x:Name="Hint"
+			support:Glass.Kind="Control"
 			Margin="58,10"
 			Padding="12,6"
 			BackgroundColor="{DynamicResource Surface}"
@@ -34,12 +35,13 @@
 			map's bottom controls (Auto-fit 10 + 36 dp, credits 44 dp) and the free strip (MapView.StripHeight 32).  -->
 		<Border
 			x:Name="Notice"
+			support:Glass.Kind="Panel"
 			Margin="12,12,12,86"
 			Padding="0"
 			BackgroundColor="{DynamicResource Surface}"
 			IsVisible="False"
 			Stroke="{DynamicResource Outline}"
-			StrokeShape="RoundRectangle 6"
+			StrokeShape="{x:Static support:Corners.CardShape}"
 			StrokeThickness="1"
 			VerticalOptions="End">
 			<!--  The app's one notice card: all changes of the line in one card that folds as a whole  -->
@@ -49,13 +51,14 @@
 		<!--  The chosen stop: what can be done there, while the map shows its platforms instead of the other stops  -->
 		<Border
 			x:Name="StopCard"
+			support:Glass.Kind="Panel"
 			Margin="12,12,12,86"
 			Padding="12,4,4,10"
 			BackgroundColor="{DynamicResource Surface}"
 			IsVisible="False"
 			MaximumWidthRequest="480"
 			Stroke="{DynamicResource Outline}"
-			StrokeShape="RoundRectangle 6"
+			StrokeShape="{x:Static support:Corners.CardShape}"
 			StrokeThickness="1"
 			VerticalOptions="End">
 			<Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto">

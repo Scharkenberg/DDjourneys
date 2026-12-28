@@ -1,0 +1,32 @@
+using Microsoft.Maui.Controls.Shapes;
+
+namespace DDjourneys.Support;
+
+/// <summary>
+/// The app's corner radii. iOS wears the system's round shapes (cards, controls, sheets, buttons with round ends) at the
+/// same sizes; the other platforms keep the small corners. A shape is made anew for every element that asks.
+/// </summary>
+public static class Corners
+{
+#if IOS
+	public const double Control = 12;
+	public const double Card = 16;
+	public const double Sheet = 28;
+
+	/// <summary>Half of a button's height (<c>HitButton</c>): round ends.</summary>
+	public const int Button = 18;
+#else
+	public const double Control = 4;
+	public const double Card = 6;
+	public const double Sheet = 8;
+	public const int Button = 4;
+#endif
+
+	public static RoundRectangle ControlShape => new() { CornerRadius = Control };
+
+	public static RoundRectangle CardShape => new() { CornerRadius = Card };
+
+	public static RoundRectangle SheetShape => new() { CornerRadius = Sheet };
+
+	public static RoundRectangle RoundShape => new() { CornerRadius = 100 };
+}

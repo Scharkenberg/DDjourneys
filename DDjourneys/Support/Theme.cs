@@ -22,6 +22,9 @@ public static class Theme
 	public const string ModeDark = "dark";
 	public const string ModeSun = "sun";
 
+	/// <summary>iOS: the page's ground, the accent's hue at the top running out into the background colour.</summary>
+	public const string Backdrop = "Backdrop";
+
 	private static readonly string[] BrushKeys = ["Outline", "Hairline", "Accent", "Surface", "Ink", "AccentSoft", "OnAccent"];
 
 	// Everything currently written to Application.Resources by the theme (colours, brushes, fonts).
@@ -59,7 +62,12 @@ public static class Theme
 
 		Color surface = palette["Surface"];
 		Color ink = palette["Ink"];
+#if IOS
+		// The ground and the surface tell cards apart; the contour is only felt.
+		const float share = 0.07f;
+#else
 		const float share = 0.22f;
+#endif
 
 		yield return new(
 			"Hairline",
@@ -102,6 +110,46 @@ public static class Theme
 		popup.Loaded += (_, _) => Follow(changed, ref following, true);
 		popup.Unloaded += (_, _) => Follow(changed, ref following, false);
 	}
+
+#if IOS
+	private static (Color Top, Color Bottom) _backdrop;
+
+	/// <summary>
+	/// The accent's hue at about the background's own lightness (<see cref="Core.Theming.MaterialProfile.Tint"/>), so text on
+	/// it stays as readable as on the plain background; pure black stays black.
+	/// </summary>
+	private static bool SetBackdrop(ResourceDictionary resources, bool dark, bool plain)
+	{
+		Color bottom = Solid["Bg"];
+		Core.Theming.Rgb ground = ToRgb(bottom), accent = ToRgb(Solid["Accent"]);
+		Core.Theming.Rgb glow = Core.Theming.MaterialProfile.Tint(ground, accent, dark ? 0.5 : 0.26);
+
+		// A dark ground needs a little light, too: hue alone is not seen there.
+		if (dark && ground != Core.Theming.Rgb.Black) glow = glow.Mix(accent, 0.08);
+
+		Color top = plain ? bottom : ToColor(glow);
+
+		if (_backdrop == (top, bottom)) return false;
+
+		_backdrop = (top, bottom);
+		LinearGradientBrush brush =
+			new([new GradientStop(top, 0), new GradientStop(bottom, 0.6f)], new Point(0.5, 0), new Point(0.5, 1));
+		Current[Backdrop] = brush;
+		ChangedKeys.Add(Backdrop);
+		resources[Backdrop] = brush;
+
+		return true;
+	}
+
+	private static Core.Theming.Rgb ToRgb(Color color)
+	{
+		color.ToRgb(out byte r, out byte g, out byte b);
+
+		return new(r, g, b);
+	}
+
+	private static Color ToColor(Core.Theming.Rgb color) => Color.FromRgb(color.R, color.G, color.B);
+#endif
 
 	/// <summary>The page background of the palette in effect; the system bars wear it.</summary>
 	public static Color BarColor =>
@@ -657,6 +705,10 @@ public static class Theme
 					resources[key + "Brush"] = brush;
 				}
 			}
+
+#if IOS
+			changed |= SetBackdrop(resources, dark, colorId == ColorCatalog.ContrastId);
+#endif
 
 			(string regular, string semibold) = FontCatalog.Families(Font);
 

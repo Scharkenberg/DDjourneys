@@ -169,6 +169,7 @@
 }());
 </script>
 <script src="_framework/hybridwebview.js"></script>
+<script>if (window.webkit && window.webkit.messageHandlers) { document.documentElement.classList.add('ios'); }</script>
 <script>window.ddLog && window.ddLog("hybridwebview.js: " + typeof window.HybridWebView);</script>
 <script>
 // The page waits for the app: it says "boot" once the bridge exists, the app answers ddBoot('start', {engine, force}),
@@ -261,6 +262,8 @@
 	--ink: #0f1a1f; --ink-muted: #4a5960; --accent: #0b6e8a; --accent-soft: #d3e9f0;
 	--radius: 4px; --radius-card: 6px;
 }
+/* iOS (the only WebKit web view): the controls are frosted like the app's own glass, with round corners. */
+:root.ios { --radius: 14px; --radius-card: 16px; --frost: color-mix(in srgb, var(--surface) 62%, transparent); }
 html { font-size: calc(15px * var(--fs)); }
 html, body, #map { height: 100%; margin: 0; padding: 0; background: var(--bg); }
 body { font: 1rem/1.4 var(--font); color: var(--ink); overflow: hidden; -webkit-text-size-adjust: 100%; }
@@ -350,6 +353,12 @@ body.dark .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1
 /* The honest note while the Leaflet engine serves the offline city tiles (its network tiles failed). */
 .dd-tiles-note { position: absolute; top: 8px; left: 8px; z-index: 9500; max-width: 60%; padding: 4px 10px; border: 1px solid var(--outline); border-radius: var(--radius);
 	background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--ink-muted); font-size: .85rem; line-height: 1.3; display: none; pointer-events: none; }
+.ios .maplibregl-ctrl-group, .ios .leaflet-container .leaflet-bar, .ios .dd-fit button, .ios .dd-attr > button, .ios .dd-attr > div, .ios .dd-layers > div {
+	background: var(--frost); border-color: color-mix(in srgb, #fff 28%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.8); backdrop-filter: blur(16px) saturate(1.8); box-shadow: 0 1px 8px rgba(0,0,0,.16); }
+.ios .leaflet-container .leaflet-bar a, .ios .leaflet-container .leaflet-bar a.leaflet-disabled, .ios .dd-layers > button, .ios .dd-fitnow button { background: none; }
+.ios .dd-fit button.on { background: color-mix(in srgb, var(--accent-soft) 78%, transparent); }
+.ios .dd-layers > div { overflow-y: auto; background: color-mix(in srgb, var(--surface) 82%, transparent); }
+@media (prefers-contrast: more) { :root.ios { --frost: var(--surface); } }
 .maplibregl-popup-content { background: var(--surface); color: var(--ink); border: 1px solid var(--outline); border-radius: var(--radius-card); box-shadow: 0 2px 10px rgba(0,0,0,.25); padding: 8px 12px; font: inherit; }
 .maplibregl-popup-anchor-top .maplibregl-popup-tip { border-bottom-color: var(--surface); }
 .maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: var(--surface); }

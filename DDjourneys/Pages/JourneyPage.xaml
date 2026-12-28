@@ -764,7 +764,7 @@
 				BackgroundColor="{DynamicResource AccentSoft}"
 				IsVisible="{Binding IsFollowed}"
 				SemanticProperties.Description="{localization:Tr Tracking.Title}"
-				StrokeShape="RoundRectangle 6"
+				StrokeShape="{x:Static support:Corners.CardShape}"
 				StrokeThickness="0">
 				<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
 					<controls:Icon

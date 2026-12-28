@@ -1,7 +1,6 @@
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Localization;
 using DDjourneys.Support;
-using Microsoft.Maui.Controls.Shapes;
 
 namespace DDjourneys.Controls;
 
@@ -201,7 +200,7 @@ public sealed partial class NoticeCard : ContentView
 			new Border
 			{
 				StrokeThickness = 0,
-				StrokeShape = new RoundRectangle { CornerRadius = new CornerRadius(4) },
+				StrokeShape = Corners.ControlShape,
 				Padding = 0,
 				Content = content
 			};

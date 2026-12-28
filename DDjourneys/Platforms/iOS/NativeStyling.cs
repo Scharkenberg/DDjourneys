@@ -18,6 +18,8 @@ internal static class NativeStyling
 
 	public static void Install()
 	{
+		GlassView.Install();
+
 		EntryHandler.Mapper.AppendToMapping(Key, (handler, view) =>
 		{
 			handler.PlatformView.BorderStyle = UITextBorderStyle.None;
@@ -108,7 +110,7 @@ internal static class NativeStyling
 	private static void Field(UITextField field)
 	{
 		field.BorderStyle = UITextBorderStyle.None;
-		field.Layer.CornerRadius = 4;
+		field.Layer.CornerRadius = (nfloat)Support.Corners.Control;
 		field.LeftView = new UIView(new CoreGraphics.CGRect(0, 0, 10, 1));
 		field.LeftViewMode = UITextFieldViewMode.Always;
 		field.RightView = new UIView(new CoreGraphics.CGRect(0, 0, 10, 1));

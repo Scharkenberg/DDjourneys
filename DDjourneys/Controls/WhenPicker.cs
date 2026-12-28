@@ -240,7 +240,7 @@ public sealed partial class WhenPicker : ContentView
 				{
 					Content = label,
 					StrokeThickness = 0,
-					StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 4 },
+					StrokeShape = Corners.ControlShape,
 					Padding = new Thickness(12, 0)
 				};
 			chip.SetDynamicResource(Dense.MinHeightProperty, "HitButton");

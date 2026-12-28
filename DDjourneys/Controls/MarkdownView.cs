@@ -172,7 +172,7 @@ public sealed partial class MarkdownView : ContentView
 				Content = scroll,
 				Padding = new Thickness(12, 8),
 				StrokeThickness = 0,
-				StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 6 }
+				StrokeShape = Corners.CardShape
 			};
 
 		border.SetDynamicResource(Border.BackgroundColorProperty, "Raised");
