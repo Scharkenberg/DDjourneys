@@ -8,7 +8,7 @@ namespace DDjourneys.Support;
 /// Switching it on applies the largest text and the touch density and turns the journey cards into the simple
 /// card (when to leave, the first step, when you arrive); the advanced controls bind <see cref="Off"/> and step
 /// aside live (adding a stopover, time steps, route preferences, earlier/later on a ride, ticket advice, the board's line
-/// filter). Off returns text and density to normal. Text size and density stay adjustable on their own.
+/// filter). Off brings back the text size and density from before, except where another was chosen meanwhile: that one stays.
 /// </summary>
 public sealed class SimpleMode : ObservableObject
 {
@@ -47,11 +47,28 @@ public sealed class SimpleMode : ObservableObject
 	{
 		try
 		{
-			// One change under one fade: the density goes with the text size, not after it as a second relayout.
-			string density = on ? DensityProfile.TouchId : DensityProfile.NormalId;
+			// Kept once: a quick off and on again must not take the mode's own look for the user's.
+			if (on && Settings.DensityBeforeSimple.Length == 0)
+			{
+				Settings.TextSizeBeforeSimple = Theme.TextSize;
+				Settings.DensityBeforeSimple = Density.Profile.Id;
+			}
 
-			await Theme.SetTextSizeAsync(on ? TextSizeProfile.LargestId : TextSizeProfile.NormalId,
-				alongside: () => Density.Set(density));
+			string textSize = on ? TextSizeProfile.LargestId
+				: Theme.TextSize == TextSizeProfile.LargestId ? Settings.TextSizeBeforeSimple : Theme.TextSize;
+			string density = on ? DensityProfile.TouchId
+				: Density.Profile.Id == DensityProfile.TouchId ? Settings.DensityBeforeSimple : Density.Profile.Id;
+
+			// One change under one fade: the density goes with the text size, not after it as a second relayout.
+			await Theme.SetTextSizeAsync(textSize, alongside: () =>
+			{
+				Density.Set(density);
+
+				if (Current.IsOn) return;
+
+				Settings.TextSizeBeforeSimple = "";
+				Settings.DensityBeforeSimple = "";
+			});
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"[Simple] applying the look failed: {ex.Message}"); }
 	}

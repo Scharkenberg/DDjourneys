@@ -103,11 +103,14 @@ public static class ColorCatalog
 
 	private static List<ColorOption> Build()
 	{
-		var list = new List<ColorOption>
+		List<ColorOption> list = [];
+
+		// Without a readable accent both would only be the default set under another name.
+		if (SystemAccent.IsAvailable)
 		{
-			new(SystemId, "System accent colour", "Systemakzentfarbe", null, null, DefaultSeed, false, true),
-			new(SystemSolarizedId, "System accent colour, solarized", "Systemakzentfarbe, Solarized", null, null, DefaultSeed, true, true)
-		};
+			list.Add(new(SystemId, "System accent colour", "Systemakzentfarbe", null, null, DefaultSeed, false, true));
+			list.Add(new(SystemSolarizedId, "System accent colour, solarized", "Systemakzentfarbe, Solarized", null, null, DefaultSeed, true, true));
+		}
 
 		List<string> order = [];
 		Dictionary<string, ThemeDef> light = [];

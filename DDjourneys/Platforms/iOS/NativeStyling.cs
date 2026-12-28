@@ -18,14 +18,29 @@ internal static class NativeStyling
 
 	public static void Install()
 	{
-		EntryHandler.Mapper.AppendToMapping(Key, (handler, _) => handler.PlatformView.BorderStyle = UITextBorderStyle.None);
+		EntryHandler.Mapper.AppendToMapping(Key, (handler, view) =>
+		{
+			handler.PlatformView.BorderStyle = UITextBorderStyle.None;
+
+			// MAUI floats a round X over the page, and a tap on it counts as Enter: in the place search it chose the first
+			// place. Every keyboard of the app has its own Enter key, and scrolling puts it away.
+			handler.PlatformView.InputAccessoryView = null;
+
+			// The native frame gave the field its height; without it the field is as low as its text. 48 as on Android.
+			if (view is Entry { MinimumHeightRequest: < 0 } entry) entry.MinimumHeightRequest = 48;
+		});
 		DatePickerHandler.Mapper.AppendToMapping(Key, (handler, _) => Field(handler.PlatformView));
 		TimePickerHandler.Mapper.AppendToMapping(Key, (handler, _) => Field(handler.PlatformView));
 
 		// A row that goes on sideways fades out at that end, as on Android: a cut stop name or chip looked like a mistake.
-		ScrollViewHandler.Mapper.AppendToMapping(Key, (_, view) =>
+		ScrollViewHandler.Mapper.AppendToMapping(Key, (handler, view) =>
 		{
-			if (view is not ScrollView { Orientation: ScrollOrientation.Horizontal } strip) return;
+			if (view is not ScrollView { Orientation: ScrollOrientation.Horizontal } strip)
+			{
+				if (handler.PlatformView is UIScrollView page) page.KeyboardDismissMode = UIScrollViewKeyboardDismissMode.OnDrag;
+
+				return;
+			}
 
 			strip.PropertyChanged -= OnStripChanged;
 			strip.PropertyChanged += OnStripChanged;
@@ -43,6 +58,7 @@ internal static class NativeStyling
 			UICollectionView? list = handler.PlatformView as UICollectionView
 				?? handler.PlatformView.Subviews.OfType<UICollectionView>().FirstOrDefault();
 			list?.ContentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentBehavior.Automatic;
+			list?.KeyboardDismissMode = UIScrollViewKeyboardDismissMode.OnDrag;
 		});
 	}
 

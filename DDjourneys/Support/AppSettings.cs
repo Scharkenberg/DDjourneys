@@ -76,6 +76,12 @@ public sealed class AppSettings
 	/// <summary>Journey cards reduced to the time and the next step, in huge type (B11).</summary>
 	public bool SimpleCards { get => Read("simpleCards", false); set => Write("simpleCards", value); }
 
+	/// <summary>The text size from before simple mode was switched on; empty while it is off.</summary>
+	public string TextSizeBeforeSimple { get => Read("simpleBeforeTextSize", ""); set => Write("simpleBeforeTextSize", value); }
+
+	/// <summary>The density from before simple mode was switched on; empty while it is off.</summary>
+	public string DensityBeforeSimple { get => Read("simpleBeforeDensity", ""); set => Write("simpleBeforeDensity", value); }
+
 	/// <summary>Windows window material: "none", "mica", "micaalt" or "acrylic" (see MaterialProfile; ignored elsewhere).</summary>
 	public string WindowMaterial
 	{
