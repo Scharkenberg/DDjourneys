@@ -1,6 +1,7 @@
 using DDjourneys.Core.Diagnostics;
 using Android.App;
 using Android.Graphics.Drawables;
+using Android.Views;
 using AndroidX.Core.View;
 using CommunityToolkit.Maui.Core;
 using CommunityToolkit.Maui.Core.Platform;
@@ -71,6 +72,16 @@ internal static class SystemBars
 			{
 				controller.AppearanceLightStatusBars = !isDark;
 				controller.AppearanceLightNavigationBars = !isDark;
+			}
+
+			// The bar of a desktop window (Android 15): the page's colour goes on behind it, its buttons stay legible.
+			if (OperatingSystem.IsAndroidVersionAtLeast(35))
+			{
+				const WindowInsetsControllerAppearance Caption =
+					WindowInsetsControllerAppearance.TransparentCaptionBarBackground | WindowInsetsControllerAppearance.LightCaptionBars;
+
+				window.InsetsController?.SetSystemBarsAppearance(
+					(int)(isDark ? WindowInsetsControllerAppearance.TransparentCaptionBarBackground : Caption), (int)Caption);
 			}
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"System bars styling failed: {ex.Message}"); }

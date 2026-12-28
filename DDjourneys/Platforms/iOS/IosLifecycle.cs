@@ -28,7 +28,13 @@ internal static class IosLifecycle
 					return true;
 				})
 				// A cold start by a link; a cold start by a quick action comes as PerformActionForShortcutItem.
-				.SceneWillConnect((_, _, options) => Open(options.UrlContexts))
+				.SceneWillConnect((scene, _, options) =>
+				{
+					// A window on the iPad: never narrower than a phone.
+					if (scene is UIWindowScene { SizeRestrictions: { } limits }) limits.MinimumSize = new CoreGraphics.CGSize(360, 480);
+
+					Open(options.UrlContexts);
+				})
 				.SceneOpenUrl((_, contexts) => Open(contexts))
 				.PerformActionForShortcutItem((_, item, done) =>
 				{
@@ -115,6 +121,7 @@ internal static class IosLifecycle
 		if (!_themed)
 		{
 			_themed = true;
+			if (scene is UIWindowScene { Windows: [var window, ..] }) Folds.Watch(window);
 			Theme.Changed += (_, _) => Tint();
 		}
 

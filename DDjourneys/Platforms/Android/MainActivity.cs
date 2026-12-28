@@ -26,7 +26,11 @@ namespace DDjourneys.Platforms.Android;
 	[Intent.ActionView],
 	Categories = [Intent.CategoryDefault, Intent.CategoryBrowsable],
 	DataScheme = "geo")]
-[Activity(Theme = "@style/DD.SplashTheme", MainLauncher = true, Exported = true, LaunchMode = LaunchMode.SingleTop, ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density)]
+// A keyboard, a mouse, a dock or another display must not build the app anew: the journey on screen would be gone.
+[Activity(Theme = "@style/DD.SplashTheme", MainLauncher = true, Exported = true, LaunchMode = LaunchMode.SingleTop, ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density
+	| ConfigChanges.Keyboard | ConfigChanges.KeyboardHidden | ConfigChanges.Navigation | ConfigChanges.Touchscreen | ConfigChanges.ColorMode)]
+// Desktop windowing and split screen: the first size of a window and how small it may become.
+[LayoutAttribute(DefaultWidth = "500dp", DefaultHeight = "800dp", MinWidth = "320dp", MinHeight = "320dp")]
 public class MainActivity : MauiAppCompatActivity
 {
 	protected override void OnCreate(global::Android.OS.Bundle? savedInstanceState)
@@ -114,16 +118,21 @@ public class MainActivity : MauiAppCompatActivity
 		ContractEntry.Deliver();
 	}
 
+	private FoldWatcher? _folds;
+
 	// The app's window is on screen between start and stop: looping animations and the periodic work of pages
 	// ask AppVisibility, so nothing of it runs behind another app or with the screen off.
 	protected override void OnStart()
 	{
 		base.OnStart();
 		Support.AppVisibility.Set(true);
+
+		if (FoldWatcher.CanFold) (_folds ??= new FoldWatcher(this)).Start(this);
 	}
 
 	protected override void OnStop()
 	{
+		_folds?.Stop();
 		Support.AppVisibility.Set(false);
 		base.OnStop();
 	}

@@ -16,7 +16,6 @@ using DDjourneys.Core.Tracking.Live;
 using DDjourneys.Localization;
 using DDjourneys.Pages;
 using DDjourneys.Support;
-using Microsoft.Maui.Foldable;
 using Microsoft.Maui.LifecycleEvents;
 
 namespace DDjourneys;
@@ -29,7 +28,7 @@ public static class MauiProgram
 
 		var builder = MauiApp.CreateBuilder();
 
-		builder.UseMauiApp<App>().UseMauiCommunityToolkit().UseFoldable()
+		builder.UseMauiApp<App>().UseMauiCommunityToolkit()
 			// Icon is a Shape of its own: MAUI registers handlers per shape type (Path, Rectangle ...), not for Shape.
 			.ConfigureMauiHandlers(handlers =>
 			{

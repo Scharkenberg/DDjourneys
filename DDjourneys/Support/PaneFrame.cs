@@ -1,14 +1,4 @@
-using Microsoft.Maui.Controls.Foldable;
-
 namespace DDjourneys.Support;
-
-/// <summary>Where a fold or hinge divides the frame: its offset from the frame's left (vertical) or top (horizontal) edge and its width.</summary>
-internal readonly record struct FoldLayout(bool Vertical, double Offset, double Gap)
-{
-	public static FoldLayout None { get; } = new(false, -1, 0);
-
-	public bool Exists => Offset >= 0;
-}
 
 /// <summary>
 /// The pane frame of a <see cref="PanePage"/>: any number of panes (up to <see cref="PaneRules.MaxPanes"/>) side by side.
@@ -18,22 +8,17 @@ internal readonly record struct FoldLayout(bool Vertical, double Offset, double 
 /// desktop, a phone turned sideways - gets its columns without fold machinery.
 /// </para>
 /// <para>
-/// Fold awareness comes from MAUI's <see cref="TwoPaneView"/> (Microsoft.Maui.Controls.Foldable, Jetpack WindowManager on
-/// Android), and only on a device that can fold (<see cref="CanFold"/>): there an empty TwoPaneView spans the frame as a
-/// probe, configured to split only across a fold, and lays out its own three rows and columns around the fold; the frame
-/// reads them after each measure (<see cref="Fold"/>). Everywhere else no TwoPaneView exists, which saves its layers
-/// and its window listener on every page.
+/// The fold comes from <see cref="Folds"/>, asked again after every change of size or posture.
 /// </para>
 /// <para>
 /// No fold: equal columns. A vertical fold: the panes are split between the two sides, each side as many as fit (at least
-/// one), the deepest on the right side; the fold itself stays empty. On a tri-fold MAUI reports one of the two folds, and
+/// one), the deepest on the right side; the fold itself stays empty. On a tri-fold one of the two folds counts, and
 /// the side holding two sections gets two equal columns, whose border falls on the other fold. A horizontal fold
 /// (tabletop): the deepest pane above it, the others in columns below it, where the hands are.
 /// </para>
 /// </summary>
 internal sealed partial class PaneFrame : Grid
 {
-	private readonly TwoPaneView? _probe;
 	private readonly List<BoxView> _lines = [];
 	private IReadOnlyList<View> _visible = [];
 	private string? _shape;
@@ -56,48 +41,27 @@ internal sealed partial class PaneFrame : Grid
 		SafeAreaEdges = SafeAreaEdges.Container;
 #endif
 
-		if (CanFold)
-		{
-			_probe =
-				new TwoPaneView
-				{
-					// Split only across a fold; one screen is never split by TwoPaneView itself.
-					MinWideModeWidth = double.MaxValue,
-					MinTallModeHeight = double.MaxValue,
-					WideModeConfiguration = TwoPaneViewWideModeConfiguration.LeftRight,
-					TallModeConfiguration = TwoPaneViewTallModeConfiguration.TopBottom,
-					InputTransparent = true,
-					CascadeInputTransparent = true,
-					SafeAreaEdges = SafeAreaEdges.None,
-					ZIndex = -1
-				};
-
-			Children.Add(_probe);
-		}
-
 		// Absolute columns on a fold follow the width.
-		SizeChanged += (_, _) => Relayout();
-	}
+		SizeChanged += (_, _) =>
+		{
+			Relayout();
+			LookForFold();
+		};
 
-	/// <summary>
-	/// Whether the device can fold, so the frame needs the fold probe: Android's hinge-angle sensor feature (every
-	/// foldable with a hinge declares it). Windows has no folds in MAUI's foldable support.
-	/// </summary>
-	public static bool CanFold { get; } = DetectFold();
-
-	private static bool DetectFold()
-	{
-#if ANDROID
-		return Android.App.Application.Context.PackageManager?.HasSystemFeature("android.hardware.sensor.hinge_angle") == true;
-#else
-		return false;
-#endif
+		// Only while the frame is on a page that stands in a window: the event is static.
+		Loaded += (_, _) =>
+		{
+			Folds.Changed -= OnFoldsChanged;
+			Folds.Changed += OnFoldsChanged;
+			LookForFold();
+		};
+		Unloaded += (_, _) => Folds.Changed -= OnFoldsChanged;
 	}
 
 	/// <summary>The one parent of every pane of the page: the frame itself.</summary>
 	public Grid Strip => this;
 
-	/// <summary>The fold as the TwoPaneView probe placed it in this frame, or <see cref="FoldLayout.None"/>.</summary>
+	/// <summary>The fold in this frame, or <see cref="FoldLayout.None"/>.</summary>
 	public FoldLayout Fold { get; private set; } = FoldLayout.None;
 
 	/// <summary>A fold appeared, moved or went (raised after the layout pass).</summary>
@@ -146,51 +110,24 @@ internal sealed partial class PaneFrame : Grid
 		return _leftsRelative ? _lefts[index] * width : _lefts[index];
 	}
 
-	protected override Size MeasureOverride(double widthConstraint, double heightConstraint)
+	private void OnFoldsChanged(object? sender, EventArgs e) => Dispatcher.Dispatch(ReadFold);
+
+	/// <summary>After the layout pass: only then the frame stands where the fold is measured from.</summary>
+	private void LookForFold()
 	{
-		Size size = base.MeasureOverride(widthConstraint, heightConstraint);
-
-		if (_probe is null) return size;
-
-		FoldLayout fold = ReadFold(_probe);
-
-		if (fold != Fold)
-		{
-			Fold = fold;
-
-			// Not inside the layout pass.
-			Dispatcher.Dispatch(
-				() =>
-				{
-					_shape = null;
-					Relayout();
-					FoldChanged?.Invoke(this, EventArgs.Empty);
-				});
-		}
-
-		return size;
+		if (Folds.Possible || Fold.Exists) Dispatcher.Dispatch(ReadFold);
 	}
 
-	/// <summary>TwoPaneView only leaves single-pane mode across a fold, and then sizes its rows or columns around it.</summary>
-	private static FoldLayout ReadFold(TwoPaneView probe)
+	private void ReadFold()
 	{
-		if (probe.Mode == TwoPaneViewMode.Wide
-			&& probe.ColumnDefinitions.Count == 3
-			&& probe.ColumnDefinitions[0].Width.IsAbsolute
-			&& probe.ColumnDefinitions[1].Width.IsAbsolute)
-		{
-			return new FoldLayout(true, probe.ColumnDefinitions[0].Width.Value, probe.ColumnDefinitions[1].Width.Value);
-		}
+		FoldLayout fold = Folds.Across(this);
 
-		if (probe.Mode == TwoPaneViewMode.Tall
-			&& probe.RowDefinitions.Count == 3
-			&& probe.RowDefinitions[0].Height.IsAbsolute
-			&& probe.RowDefinitions[1].Height.IsAbsolute)
-		{
-			return new FoldLayout(false, probe.RowDefinitions[0].Height.Value, probe.RowDefinitions[1].Height.Value);
-		}
+		if (fold == Fold) return;
 
-		return FoldLayout.None;
+		Fold = fold;
+		_shape = null;
+		Relayout();
+		FoldChanged?.Invoke(this, EventArgs.Empty);
 	}
 
 	/// <summary>Rows, columns, cells and hairlines for the visible panes; definitions are replaced only when the shape changes.</summary>
@@ -330,12 +267,6 @@ internal sealed partial class PaneFrame : Grid
 		ColumnDefinitions = columns;
 		RowDefinitions = rows;
 
-		if (_probe is not null)
-		{
-			// The probe spans the whole frame, whatever the shape, so its fold is the frame's fold.
-			Grid.SetRowSpan(_probe, rows.Count);
-			Grid.SetColumnSpan(_probe, columns.Count);
-		}
 		_cells = cells;
 		_lefts = lefts;
 
