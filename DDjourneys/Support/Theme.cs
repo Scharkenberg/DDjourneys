@@ -63,8 +63,8 @@ public static class Theme
 		Color surface = palette["Surface"];
 		Color ink = palette["Ink"];
 #if IOS
-		// The ground and the surface tell cards apart; the contour is only felt.
-		const float share = 0.07f;
+		// The ground and the surface tell cards apart; the contour is only felt. In pure black both are the same: it has to do.
+		float share = surface.Equals(palette["Bg"]) ? 0.22f : 0.07f;
 #else
 		const float share = 0.22f;
 #endif

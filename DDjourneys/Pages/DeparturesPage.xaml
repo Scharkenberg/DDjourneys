@@ -8,7 +8,7 @@
 	x:DataType="local:DeparturesViewModel">
 
 	<!--  The stop and the choice between departures and arrivals stay where they are; only the list below them scrolls  -->
-	<Grid RowDefinitions="Auto,*" RowSpacing="0">
+	<Grid RowDefinitions="Auto,*" RowSpacing="0" SafeAreaEdges="None,Container,None,None">
 
 		<VerticalStackLayout Padding="{DynamicResource PadPinned}" Spacing="6">
 

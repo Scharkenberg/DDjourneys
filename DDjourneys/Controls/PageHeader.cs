@@ -38,6 +38,11 @@ public sealed partial class PageHeader : Grid
 
 #if IOS
 		// Glass, as the system's own bar buttons: the arrow a round one, the page's actions one with round ends.
+		// A layout keeps off the safe area by itself, and on iOS the header's own height counts as that (HeaderInset): a layout
+		// among the actions grew with the header and the header with it, until it filled the page.
+		_actions.SafeAreaEdges = SafeAreaEdges.None;
+		_actions.ChildAdded += (_, e) => (e.Element as Layout)?.SafeAreaEdges = SafeAreaEdges.None;
+
 		_back.StrokeShape = Corners.RoundShape;
 		Glass.SetKind(_back, GlassKind.Control);
 
