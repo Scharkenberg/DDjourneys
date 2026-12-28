@@ -22,6 +22,26 @@ struct RouteWidget: Widget {
 	}
 }
 
+struct NearbyWidget: Widget {
+	var body: some WidgetConfiguration {
+		AppIntentConfiguration(kind: "nearby", intent: NearbySettings.self, provider: NearbyProvider()) { BoardView(entry: $0) }
+			.configurationDisplayName("Departures nearby")
+			.description("The next departures of the stops around you.")
+			.supportedFamilies(BoardView.families)
+			.contentMarginsDisabled()
+	}
+}
+
+struct NearbyStopsWidget: Widget {
+	var body: some WidgetConfiguration {
+		AppIntentConfiguration(kind: "nearbystops", intent: NearbyStopsSettings.self, provider: NearbyStopsProvider()) { BoardView(entry: $0) }
+			.configurationDisplayName("Stops nearby")
+			.description("The stops around you and how far they are.")
+			.supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+			.contentMarginsDisabled()
+	}
+}
+
 // MARK: Timeline
 
 struct BoardEntry: TimelineEntry {
@@ -35,6 +55,11 @@ struct BoardEntry: TimelineEntry {
 	/// Instead of rows: what to do, or that there is nothing.
 	var note: String?
 	var link: URL?
+	var isNearby = false
+	/// Room for one stop only: its name is the title.
+	var isOneStop = false
+	/// Set when the position is an old one: from when it is.
+	var located: Date?
 }
 
 /// Loads a board and spreads it over time: a widget is a row of pictures made in advance, so it goes on by itself, without the
@@ -61,13 +86,22 @@ enum BoardTimeline {
 		func picture(_ date: Date, counts: Bool) -> BoardEntry {
 			var picture = entry
 			picture.date = date
-			picture.rows = Array(board.upcoming(at: date).prefix(most))
+			picture.rows = cut(board.upcoming(at: date))
 			picture.asOf = board.asOf
 			picture.isStale = board.isStale
 			picture.counts = counts
 			picture.note = picture.rows.isEmpty ? Words.text(board.isStale ? "Not updated" : none) : nil
+
+			if entry.isOneStop, let stop = picture.rows.first?.near {
+				picture.title = stop.name
+				picture.link = Links.board(stop.place)
+			}
+
 			return picture
 		}
+
+		// Stops do not move: one picture will do.
+		if board.rows.first?.isStop == true { return Timeline(entries: [picture(now, counts: true)], policy: .after(now.addingTimeInterval(interval))) }
 
 		let minute = Date(timeIntervalSince1970: (now.timeIntervalSince1970 / 60).rounded(.down) * 60)
 		let counted = minute.addingTimeInterval(TimeInterval(minutes * 60))
@@ -79,7 +113,17 @@ enum BoardTimeline {
 		let gone = Set(board.rows.map { $0.time.addingTimeInterval(60) }.filter { $0 > counted })
 		entries += ([counted] + gone.sorted()).map { picture($0, counts: false) }
 
-		return Timeline(entries: entries, policy: .after(reload(board, now)))
+		return Timeline(entries: entries, policy: .after(entry.isNearby ? now.addingTimeInterval(interval) : reload(board, now)))
+	}
+
+	/// The rows a picture carries: the first ones, or the first ones of every stop.
+	private static func cut(_ rows: [BoardRow]) -> [BoardRow] {
+		var kept: [String: Int] = [:]
+
+		return rows.filter { row in
+			kept[row.near?.id ?? "", default: 0] += 1
+			return kept[row.near?.id ?? "", default: 0] <= most
+		}
 	}
 
 	private static func reload(_ board: Board, _ now: Date) -> Date {
@@ -113,6 +157,50 @@ enum BoardTimeline {
 			]
 
 		return BoardEntry(date: now, title: route ? "Hauptbahnhof → Albertplatz" : "Hauptbahnhof", rows: rows, asOf: now)
+	}
+
+	private static let around = [
+		NearStop(id: "33000037", name: "Postplatz", city: "Dresden", meters: 120),
+		NearStop(id: "33000005", name: "Altmarkt", city: "Dresden", meters: 340),
+		NearStop(id: "33000007", name: "Prager Straße", city: "Dresden", meters: 480)
+	]
+
+	static func sampleNearby(_ isOneStop: Bool) -> BoardEntry {
+		var sample = sample(false)
+		let all = sample.rows
+
+		sample.rows = around.prefix(isOneStop ? 1 : 3).enumerated().flatMap { index, stop -> [BoardRow] in
+			all.dropFirst(isOneStop ? 0 : index * 2).prefix(isOneStop ? 6 : 2).map { row in
+				var row = row
+				row.near = stop
+				return row
+			}
+		}
+		sample.title = isOneStop ? around[0].name : Words.text("Departures nearby")
+		sample.isNearby = true
+		sample.isOneStop = isOneStop
+		return sample
+	}
+
+	static func sampleStops() -> BoardEntry {
+		BoardEntry(date: .now, title: Words.text("Stops nearby"), rows: around.map(BoardRow.stop), asOf: .now, isNearby: true)
+	}
+
+	/// A timeline around the device, or why there is none.
+	static func nearby(_ key: String, title: String, isOneStop: Bool = false, none: String, load: (Fix) async throws -> [BoardRow]) async -> Timeline<BoardEntry> {
+		var entry = BoardEntry(date: .now, title: title, link: Links.make("departures", []), isNearby: true, isOneStop: isOneStop)
+
+		switch await Locator.find() {
+		case .found(let fix):
+			if fix.at.timeIntervalSinceNow < -15 * 60 { entry.located = fix.at }
+			return await make(key, entry, none: none) { try await load(fix) }
+		case .off:
+			entry.note = Words.text("Location is off. The Departures widget works without it.")
+		case .unknown:
+			entry.note = Words.text("Location not available right now")
+		}
+
+		return Timeline(entries: [entry], policy: .after(.now.addingTimeInterval(interval)))
 	}
 }
 
@@ -167,6 +255,47 @@ struct RouteProvider: AppIntentTimelineProvider {
 	}
 }
 
+struct NearbyProvider: AppIntentTimelineProvider {
+	func placeholder(in context: Context) -> BoardEntry { BoardTimeline.sampleNearby(isOneStop(context)) }
+
+	func snapshot(for settings: NearbySettings, in context: Context) async -> BoardEntry {
+		if context.isPreview { return BoardTimeline.sampleNearby(isOneStop(context)) }
+		return await timeline(for: settings, in: context).entries[0]
+	}
+
+	func timeline(for settings: NearbySettings, in context: Context) async -> Timeline<BoardEntry> {
+		let lines = BoardService.lineKeys(settings.lines)
+		let onlyNearest = isOneStop(context)
+		let (stops, radius) = (settings.stops, settings.radius)
+		let key = "nearby.\(onlyNearest ? 1 : stops).\(radius).\(lines.sorted().joined(separator: ","))"
+
+		return await BoardTimeline.nearby(
+			key, title: Words.text("Departures nearby"), isOneStop: onlyNearest, none: Words.text("No departures within %@ m", "\(radius)")
+		) { fix in
+			try await BoardService.departures(around: fix, radius: radius, count: stops, onlyNearest: onlyNearest, lines: lines)
+		}
+	}
+
+	private func isOneStop(_ context: Context) -> Bool { context.family != .systemMedium && context.family != .systemLarge }
+}
+
+struct NearbyStopsProvider: AppIntentTimelineProvider {
+	func placeholder(in context: Context) -> BoardEntry { BoardTimeline.sampleStops() }
+
+	func snapshot(for settings: NearbyStopsSettings, in context: Context) async -> BoardEntry {
+		if context.isPreview { return BoardTimeline.sampleStops() }
+		return await timeline(for: settings, in: context).entries[0]
+	}
+
+	func timeline(for settings: NearbyStopsSettings, in context: Context) async -> Timeline<BoardEntry> {
+		let radius = settings.radius
+
+		return await BoardTimeline.nearby("nearbystops.\(radius)", title: Words.text("Stops nearby"), none: Words.text("No stop within %@ m", "\(radius)")) { fix in
+			try await BoardService.stops(around: fix, radius: radius).prefix(BoardTimeline.most).map(BoardRow.stop)
+		}
+	}
+}
+
 /// Links of the app's external contract (docs/EXTERNAL_CONTRACT.md).
 private enum Links {
 	static func make(_ command: String, _ items: [URLQueryItem]) -> URL? {
@@ -177,9 +306,11 @@ private enum Links {
 		return parts.url
 	}
 
+	static func board(_ stop: BoardService.Place) -> URL? { make("departures", place("at", stop)) }
+
 	/// The name stands beside the stop: with another provider chosen in the app the name is looked up.
 	static func place(_ key: String, _ place: BoardService.Place) -> [URLQueryItem] {
-		if Int(place.id) == nil { return [URLQueryItem(name: key, value: "\(place.city) \(place.name)")] }
+		if !BoardService.isStop(place.id) { return [URLQueryItem(name: key, value: "\(place.city) \(place.name)")] }
 
 		return [URLQueryItem(name: key, value: place.name), URLQueryItem(name: "\(key).stop", value: "vvo:\(place.id)")]
 	}
@@ -232,10 +363,10 @@ private struct HomeBoard: View {
 				Spacer(minLength: 0)
 
 				if let asOf = entry.asOf {
-					if !isSmall || entry.isStale {
-						Text(entry.isStale ? Words.text("As of %@", Words.time(asOf)) : Words.time(asOf))
+					if !isSmall || entry.isOld {
+						Text(entry.isStale ? Words.text("As of %@", Words.time(asOf)) : entry.located.map { Words.text("Location %@", Words.time($0)) } ?? Words.time(asOf))
 							.font(.caption2)
-							.foregroundStyle(entry.isStale ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
+							.foregroundStyle(entry.isOld ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
 							.lineLimit(1)
 							.layoutPriority(1)
 							.accessibilityLabel(Words.text("Updated %@", Words.time(asOf)))
@@ -253,6 +384,8 @@ private struct HomeBoard: View {
 
 			if let note = entry.note {
 				Text(note).font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
+			} else if entry.rows.first?.isStop == true || entry.isNearby && !isSmall {
+				NearbyRows(entry: entry, line: line)
 			} else {
 				rows
 			}
@@ -287,6 +420,97 @@ private struct HomeBoard: View {
 			.frame(maxHeight: .infinity, alignment: .top)
 		}
 		.invalidatableContent()
+	}
+}
+
+/// Stops with their departures under them, or the stops alone. Every line leads to its stop (a small widget has one link only).
+private struct NearbyRows: View {
+	let entry: BoardEntry
+	let line: CGFloat
+
+	private struct StopGroup {
+		var stop: NearStop
+		var rows: [BoardRow]
+	}
+
+	private struct Line: Identifiable {
+		var id: Int
+		var stop: NearStop
+		var row: BoardRow?
+	}
+
+	var body: some View {
+		GeometryReader { space in
+			let fitting = max(1, Int(space.size.height / line))
+			let shown = lines(fitting)
+			let height = min(space.size.height / CGFloat(max(1, shown.count)), line * 1.4)
+
+			VStack(spacing: 0) {
+				ForEach(shown) { item in
+					Link(destination: Links.board(item.stop.place) ?? URL(string: "ddjourneys://departures")!) {
+						if let row = item.row {
+							DepartureRow(row: row, now: entry.counts ? entry.date : nil)
+						} else {
+							StopLine(stop: item.stop, isHeading: entry.rows.first?.isStop != true)
+						}
+					}
+					.frame(height: height)
+					.accessibilityElement(children: .combine)
+				}
+			}
+			.frame(maxHeight: .infinity, alignment: .top)
+		}
+		.invalidatableContent()
+	}
+
+	/// As many stops as have room for a departure each; what room is left goes round, nearest stop first.
+	private func lines(_ fitting: Int) -> [Line] {
+		var groups: [StopGroup] = []
+
+		for row in entry.rows {
+			guard let stop = row.near else { continue }
+
+			if groups.last?.stop.id != stop.id { groups.append(StopGroup(stop: stop, rows: [])) }
+			if !row.isStop { groups[groups.count - 1].rows.append(row) }
+		}
+
+		var lines: [Line] = []
+
+		if groups.first?.rows.isEmpty == true {
+			for group in groups.prefix(fitting) { lines.append(Line(id: lines.count, stop: group.stop)) }
+			return lines
+		}
+
+		groups = Array(groups.prefix(max(1, fitting / 2)))
+
+		var counts = groups.map { _ in 1 }
+		var left = fitting - 2 * groups.count
+
+		while left > 0, let next = groups.indices.filter({ counts[$0] < groups[$0].rows.count }).min(by: { counts[$0] < counts[$1] }) {
+			counts[next] += 1
+			left -= 1
+		}
+
+		for (group, count) in zip(groups, counts) {
+			lines.append(Line(id: lines.count, stop: group.stop))
+			for row in group.rows.prefix(count) { lines.append(Line(id: lines.count, stop: group.stop, row: row)) }
+		}
+
+		return lines
+	}
+}
+
+private struct StopLine: View {
+	let stop: NearStop
+	let isHeading: Bool
+
+	var body: some View {
+		HStack(spacing: 6) {
+			Text(stop.name).font(isHeading ? .caption.weight(.semibold) : .subheadline).lineLimit(1)
+			Spacer(minLength: 0)
+			Text("\(stop.meters) m").font(.caption2).monospacedDigit().foregroundStyle(.secondary).fixedSize()
+		}
+		.contentShape(Rectangle())
 	}
 }
 
@@ -505,6 +729,9 @@ private struct CircularBoard: View {
 }
 
 private extension BoardEntry {
+	/// The times or the position are not of now.
+	var isOld: Bool { isStale || located != nil }
+
 	/// The next one that really leaves: there is room for one only.
 	var running: BoardRow? { rows.first { !$0.isCancelled } }
 }

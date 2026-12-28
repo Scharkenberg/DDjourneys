@@ -27,3 +27,14 @@
 "changes:" = "Umstiege:";
 "Pl." = "Stg.";
 "Tr." = "Gl.";
+"Departures nearby" = "Abfahrten in der Nähe";
+"Stops nearby" = "Haltestellen in der Nähe";
+"The next departures of the stops around you." = "Die nächsten Abfahrten der Haltestellen um dich herum.";
+"The stops around you and how far they are." = "Die Haltestellen um dich herum und wie weit sie sind.";
+"Stops" = "Haltestellen";
+"Radius in metres" = "Umkreis in Metern";
+"No departures within %@ m" = "Keine Abfahrten im Umkreis von %@ m";
+"No stop within %@ m" = "Keine Haltestelle im Umkreis von %@ m";
+"Location is off. The Departures widget works without it." = "Standort ist aus. Das Widget „Abfahrten“ geht auch ohne.";
+"Location not available right now" = "Standort gerade nicht verfügbar";
+"Location %@" = "Standort %@";

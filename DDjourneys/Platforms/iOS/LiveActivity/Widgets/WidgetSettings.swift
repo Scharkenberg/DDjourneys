@@ -88,6 +88,27 @@ struct RouteSettings: WidgetConfigurationIntent {
 	var to: PlaceEntity?
 }
 
+/// Departures around the device. The size decides how many of each stop are shown.
+struct NearbySettings: WidgetConfigurationIntent {
+	static let title: LocalizedStringResource = "Departures nearby"
+
+	@Parameter(title: "Stops", default: 3, controlStyle: .stepper, inclusiveRange: (1, 5))
+	var stops: Int
+
+	@Parameter(title: "Radius in metres", default: 500, inclusiveRange: (100, 2000))
+	var radius: Int
+
+	@Parameter(title: "Only these lines (3, 11)")
+	var lines: String?
+}
+
+struct NearbyStopsSettings: WidgetConfigurationIntent {
+	static let title: LocalizedStringResource = "Stops nearby"
+
+	@Parameter(title: "Radius in metres", default: 500, inclusiveRange: (100, 2000))
+	var radius: Int
+}
+
 /// The refresh button: iOS asks for a new timeline after every intent of a widget, so there is nothing else to do.
 struct RefreshIntent: AppIntent {
 	static let title: LocalizedStringResource = "Refresh"

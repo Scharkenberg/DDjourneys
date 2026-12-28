@@ -30,6 +30,7 @@ compile)
 	plist "$FRAMEWORK/Info.plist" "Set :CFBundleIdentifier dev.Scharkenberg.DDjourneys.bridge"
 	plist "$FRAMEWORK/Info.plist" "Set :CFBundlePackageType FMWK"
 	plist "$FRAMEWORK/Info.plist" "Delete :NSExtension"
+	plist "$FRAMEWORK/Info.plist" "Delete :NSWidgetWantsLocation"
 
 	SOURCES=("$SRC/JourneyAttributes.swift" "$SRC/JourneyWidget.swift" "$SRC"/Widgets/*.swift)
 	echo '["AppIntent", "EntityQuery", "AppEntity", "TransientEntity", "AppEnum", "AppShortcutProviding", "AppShortcutsProvider", "AnyResolverProviding", "AppIntentsPackage", "DynamicOptionsProvider", "_IntentValueRepresentable", "_AssistantIntentsProvider", "_GenerativeFunctionExtractable", "IntentValueQuery", "Resolver", "AppExtension", "ExtensionPointDefining"]' > "$OUT/protocols.json"
@@ -64,7 +65,7 @@ compile)
 		--compile-time-extraction
 
 	# It ends well without having found anything, too.
-	for INTENT in DeparturesSettings RouteSettings RefreshIntent; do
+	for INTENT in DeparturesSettings RouteSettings NearbySettings NearbyStopsSettings RefreshIntent; do
 		grep -q "$INTENT" "$APPEX/Metadata.appintents/extract.actionsdata" || { echo "error: no App Intents metadata for $INTENT" >&2; exit 1; }
 	done
 	;;

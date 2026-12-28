@@ -27,3 +27,14 @@
 "changes:" = "changes:";
 "Pl." = "Pl.";
 "Tr." = "Tr.";
+"Departures nearby" = "Departures nearby";
+"Stops nearby" = "Stops nearby";
+"The next departures of the stops around you." = "The next departures of the stops around you.";
+"The stops around you and how far they are." = "The stops around you and how far they are.";
+"Stops" = "Stops";
+"Radius in metres" = "Radius in metres";
+"No departures within %@ m" = "No departures within %@ m";
+"No stop within %@ m" = "No stop within %@ m";
+"Location is off. The Departures widget works without it." = "Location is off. The Departures widget works without it.";
+"Location not available right now" = "Location not available right now";
+"Location %@" = "Location %@";

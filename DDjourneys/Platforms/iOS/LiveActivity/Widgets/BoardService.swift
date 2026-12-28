@@ -16,6 +16,13 @@ struct BoardRow: Codable {
 	var arrival: Date?
 	var walk = 0
 	var changes: [String] = []
+	/// The nearby widgets: the stop the row belongs to.
+	var near: NearStop?
+
+	/// A stop itself, without a departure: it never leaves.
+	static func stop(_ stop: NearStop) -> BoardRow { BoardRow(line: "", mode: .other, time: .distantFuture, near: stop) }
+
+	var isStop: Bool { time == .distantFuture }
 
 	enum Mode: String, Codable { case tram, bus, suburban, train, ferry, cableCar, onDemand, walk, other }
 }
@@ -86,7 +93,7 @@ enum BoardService {
 
 	// MARK: Departures
 
-	static func departures(stop: String, arrivals: Bool, lines: Set<String>) async throws -> [BoardRow] {
+	static func departures(stop: String, arrivals: Bool, lines: Set<String>, limit: Int = 60) async throws -> [BoardRow] {
 		struct Answer: Decodable { var Departures: [Item]? }
 		struct Item: Decodable {
 			var LineName: String?
@@ -99,7 +106,7 @@ enum BoardService {
 		}
 
 		let answer: Answer = try await post("dm", [
-			"stopid": stop, "limit": 60, "isarrival": arrivals, "shorttermchanges": true, "format": "json"
+			"stopid": stop, "limit": limit, "isarrival": arrivals, "shorttermchanges": true, "format": "json"
 		])
 
 		return (answer.Departures ?? []).compactMap { item -> BoardRow? in
@@ -118,6 +125,9 @@ enum BoardService {
 		}
 		.sorted { $0.time < $1.time }
 	}
+
+	/// A stop has a number, or on the map its DHID ("de:14612:243"); addresses and sights have other keys.
+	static func isStop(_ id: String) -> Bool { Int(id) != nil || id.hasPrefix("de:") }
 
 	/// "3, S 1" as the names to compare: spaces and case do not count (BoardFilter.LineKey).
 	static func lineKeys(_ text: String?) -> Set<String> {
@@ -244,7 +254,7 @@ enum BoardService {
 		}
 	}
 
-	private static func post<T: Decodable>(_ path: String, _ body: [String: Any]) async throws -> T {
+	static func post<T: Decodable>(_ path: String, _ body: [String: Any]) async throws -> T {
 		var request = URLRequest(url: URL(string: "\(base)/\(path)")!)
 		request.httpMethod = "POST"
 		request.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type")

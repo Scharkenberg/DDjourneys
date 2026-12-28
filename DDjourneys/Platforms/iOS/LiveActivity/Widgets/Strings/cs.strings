@@ -27,3 +27,14 @@
 "changes:" = "přestupy:";
 "Pl." = "Nást.";
 "Tr." = "Kol.";
+"Departures nearby" = "Odjezdy poblíž";
+"Stops nearby" = "Zastávky poblíž";
+"The next departures of the stops around you." = "Nejbližší odjezdy ze zastávek kolem tebe.";
+"The stops around you and how far they are." = "Zastávky kolem tebe a jak jsou daleko.";
+"Stops" = "Zastávky";
+"Radius in metres" = "Okruh v metrech";
+"No departures within %@ m" = "Žádné odjezdy do %@ m";
+"No stop within %@ m" = "Žádná zastávka do %@ m";
+"Location is off. The Departures widget works without it." = "Poloha je vypnutá. Widget „Odjezdy“ funguje i bez ní.";
+"Location not available right now" = "Poloha teď není k dispozici";
+"Location %@" = "Poloha %@";

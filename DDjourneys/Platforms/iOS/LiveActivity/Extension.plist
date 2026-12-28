@@ -28,6 +28,9 @@
 		<integer>1</integer>
 		<integer>2</integer>
 	</array>
+	<!-- The nearby widgets (Widgets/Around.swift). iOS asks once whether widgets may use the app's location; the words are the app's. -->
+	<key>NSWidgetWantsLocation</key>
+	<true/>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionPointIdentifier</key>

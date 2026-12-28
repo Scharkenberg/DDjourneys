@@ -7,6 +7,8 @@ struct DDLiveBundle: WidgetBundle {
 	var body: some Widget {
 		DeparturesWidget()
 		RouteWidget()
+		NearbyWidget()
+		NearbyStopsWidget()
 		JourneyLiveActivity()
 	}
 }
