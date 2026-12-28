@@ -51,7 +51,7 @@ public sealed partial class IconButton : Border
 		Padding = 0;
 		StrokeThickness = 0;
 		BackgroundColor = Colors.Transparent;
-		StrokeShape = Corners.ControlShape;
+		StrokeShape = Corners.ChipShape;
 		HorizontalOptions = LayoutOptions.Center;
 		VerticalOptions = LayoutOptions.Center;
 

@@ -37,6 +37,9 @@ public sealed record CourseStopRow(bool IsPassed, bool IsCurrent, bool IsNext, s
 
 	public double Mark => IsCurrent ? 18 : IsNext ? 14 : 8;
 
+	/// <summary>A dot is filled: its rim meets in the middle.</summary>
+	public double Rim => IsMarked ? 4 : 5;
+
 	public bool HasPlatform => Platform.Length > 0;
 }
 

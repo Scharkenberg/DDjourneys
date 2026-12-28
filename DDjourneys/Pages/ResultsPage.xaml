@@ -95,30 +95,30 @@
 
 		<!--  Loading and status stand under the searched connection and "Earlier" (the code-behind knows their height)  -->
 		<Grid CascadeInputTransparent="False" InputTransparent="True" SafeAreaEdges="None,Container,None,None">
-		<VerticalStackLayout
-			x:Name="StatusStack"
-			Padding="{DynamicResource PadPageSides}"
-			SafeAreaEdges="None"
-			IsVisible="{Binding ShowStatus}"
-			Spacing="{DynamicResource SpaceM}"
-			VerticalOptions="Start">
+			<VerticalStackLayout
+				x:Name="StatusStack"
+				Padding="{DynamicResource PadPageSides}"
+				SafeAreaEdges="None"
+				IsVisible="{Binding ShowStatus}"
+				Spacing="{DynamicResource SpaceM}"
+				VerticalOptions="Start">
 
-			<ActivityIndicator
-				HeightRequest="28"
-				HorizontalOptions="Center"
-				IsRunning="{Binding IsLoading}"
-				IsVisible="{Binding IsLoading}"
-				WidthRequest="28"
-				Color="{DynamicResource Accent}" />
+				<ActivityIndicator
+					HeightRequest="28"
+					HorizontalOptions="Center"
+					IsRunning="{Binding IsLoading}"
+					IsVisible="{Binding IsLoading}"
+					WidthRequest="28"
+					Color="{DynamicResource Accent}" />
 
-			<controls:Skeleton IsVisible="{Binding IsLoading}" />
+				<controls:Skeleton IsVisible="{Binding IsLoading}" />
 
-			<controls:StatusBlock
-				IsError="{Binding HasError}"
-				RetryCommand="{Binding ReloadCommand}"
-				Text="{Binding StatusText}" />
+				<controls:StatusBlock
+					IsError="{Binding HasError}"
+					RetryCommand="{Binding ReloadCommand}"
+					Text="{Binding StatusText}" />
 
-		</VerticalStackLayout>
+			</VerticalStackLayout>
 		</Grid>
 
 	</Grid>

@@ -10,6 +10,7 @@ public static class Corners
 {
 #if IOS
 	public const double Control = 12;
+	public const double Chip = 100;
 	public const double Card = 16;
 	public const double Sheet = 28;
 
@@ -17,12 +18,16 @@ public static class Corners
 	public const int Button = 18;
 #else
 	public const double Control = 4;
+	public const double Chip = Control;
 	public const double Card = 6;
 	public const double Sheet = 8;
 	public const int Button = 4;
 #endif
 
 	public static RoundRectangle ControlShape => new() { CornerRadius = Control };
+
+	/// <summary>Tappable chips and icon buttons: on iOS round ends, like the buttons they stand beside.</summary>
+	public static RoundRectangle ChipShape => new() { CornerRadius = Chip };
 
 	public static RoundRectangle CardShape => new() { CornerRadius = Card };
 

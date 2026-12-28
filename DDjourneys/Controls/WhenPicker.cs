@@ -89,7 +89,7 @@ public sealed partial class WhenPicker : ContentView
 			{
 				Orientation = ScrollOrientation.Horizontal,
 				HorizontalScrollBarVisibility = ScrollBarVisibility.Never,
-				Padding = new Thickness(12, 8, 12, 2),
+				Padding = new Thickness(10, 8, 10, 2),
 				Content = _strip
 			};
 
@@ -101,8 +101,8 @@ public sealed partial class WhenPicker : ContentView
 			new Grid
 			{
 				ColumnDefinitions = { new ColumnDefinition(new GridLength(3, GridUnitType.Star)), new ColumnDefinition(new GridLength(2, GridUnitType.Star)) },
-				ColumnSpacing = 8,
-				Padding = new Thickness(12, 2, 8, 4)
+				ColumnSpacing = 4,
+				Padding = new Thickness(10, 2, 6, 4)
 			};
 		pickers.Add(Labelled(date), 0, 0);
 		pickers.Add(Labelled(time), 1, 0);
@@ -114,7 +114,7 @@ public sealed partial class WhenPicker : ContentView
 				JustifyContent = Microsoft.Maui.Layouts.FlexJustify.SpaceBetween,
 				AlignItems = Microsoft.Maui.Layouts.FlexAlignItems.Center,
 				AlignContent = Microsoft.Maui.Layouts.FlexAlignContent.Start,
-				Padding = new Thickness(12, 2, 8, 4),
+				Padding = new Thickness(10, 2, 6, 4),
 				Children =
 				{
 					Labelled(date),
@@ -240,7 +240,7 @@ public sealed partial class WhenPicker : ContentView
 				{
 					Content = label,
 					StrokeThickness = 0,
-					StrokeShape = Corners.ControlShape,
+					StrokeShape = Corners.ChipShape,
 					Padding = new Thickness(12, 0)
 				};
 			chip.SetDynamicResource(Dense.MinHeightProperty, "HitButton");

@@ -152,7 +152,7 @@
 		TargetType="Border">
 		<Setter Property="BackgroundColor" Value="{DynamicResource Raised}" />
 		<Setter Property="StrokeThickness" Value="0" />
-		<Setter Property="StrokeShape" Value="{x:Static support:Corners.ControlShape}" />
+		<Setter Property="StrokeShape" Value="{x:Static support:Corners.ChipShape}" />
 		<Setter Property="support:Dense.Padding" Value="12,6" />
 		<!--  Every tappable chip is one height: the button token (36), like the day chips of the time picker  -->
 		<Setter Property="support:Dense.MinHeight" Value="{StaticResource HitButton}" />

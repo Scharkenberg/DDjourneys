@@ -7,14 +7,6 @@
 	Title="{localization:Tr Tracking.Title}"
 	x:DataType="local:TrackedJourneysViewModel">
 
-	<!--  In the page header (no Shell title bar, so no toolbar): asks before it deletes  -->
-	<support:PanePage.HeaderActions>
-		<controls:IconButton
-			Command="{Binding DeleteAllCommand}"
-			Glyph="Trash"
-			SemanticProperties.Description="{localization:Tr Tracking.DeleteAll}" />
-	</support:PanePage.HeaderActions>
-
 	<!--  The course of a journey, drawn like the timeline of the journey page: times, rail, stops in the same columns  -->
 	<support:PanePage.Resources>
 		<DataTemplate x:Key="CourseHeadingTemplate" x:DataType="local:CourseHeading">
@@ -103,7 +95,7 @@
 					HeightRequest="{Binding Mark}"
 					HorizontalOptions="Center"
 					StrokeShape="RoundRectangle 9"
-					StrokeThickness="4"
+					StrokeThickness="{Binding Rim}"
 					VerticalOptions="Center"
 					WidthRequest="{Binding Mark}" />
 
@@ -355,7 +347,7 @@
 														FontSize="{DynamicResource FontCaption}"
 														IsVisible="{Binding ShowNormalStatus}"
 														Text="{Binding StatusText}"
-														TextColor="{DynamicResource Accent}" />
+														TextColor="{DynamicResource InkMuted}" />
 
 													<Label
 														IsVisible="{Binding IsProblem}"
@@ -438,7 +430,9 @@
 													</SwipeView>
 
 													<!--  Extended view: every stop, moving with the clock  -->
+													<!--  As tall as every button, but the room around it counts as its own (negative margin)  -->
 													<controls:LinkButton
+														Margin="0,-8"
 														Command="{Binding Owner.ToggleCourseCommand}"
 														CommandParameter="{Binding .}"
 														Glyph="ChevronDown"
@@ -612,6 +606,14 @@
 						</VerticalStackLayout>
 					</Border>
 				</VerticalStackLayout>
+
+				<!--  In the page, not in its header: a pane shows no header of its own. Asks before it deletes  -->
+				<controls:LinkButton
+					Command="{Binding DeleteAllCommand}"
+					HorizontalOptions="Center"
+					IsVisible="{Binding HasItems}"
+					Lead="Trash"
+					Text="{localization:Tr Tracking.DeleteAll}" />
 
 			</VerticalStackLayout>
 		</ScrollView>

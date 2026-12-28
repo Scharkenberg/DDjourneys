@@ -31,8 +31,15 @@ public sealed partial class SearchHeader : ContentView
 
 	private readonly StopNameView _from = new();
 	private readonly StopNameView _to = new();
+#if IOS
+	// A line of text is lower here than on the other platforms: the arrow's middle is the names' middle.
+	private const double ArrowTop = 1;
+#else
+	private const double ArrowTop = 4;
+#endif
+
 	private readonly Icon _arrow =
-		new() { Glyph = IconGlyph.ArrowRight, Size = 18, Margin = new(8, 4, 8, 0), VerticalOptions = LayoutOptions.Start };
+		new() { Glyph = IconGlyph.ArrowRight, Size = 18, Margin = new(8, ArrowTop, 8, 0), VerticalOptions = LayoutOptions.Start };
 	private readonly ScrollView _route;
 	private readonly Label _via = new() { StyleClass = ["Caption"], LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 2 };
 	private readonly Label _subtitle = new() { StyleClass = ["Caption"] };
