@@ -92,8 +92,10 @@ jobs:
         run: |
           dotnet build "$APP_PROJECT" -f "$TFM" -c ${{ inputs.configuration }} -r iossimulator-arm64 -p:TargetFrameworks="$TFM"
 
+      # At most 12 minutes per device: a tour that hung kept the runner for an hour, and its log was lost with it.
       - name: Tour
         if: inputs.tour
+        timeout-minutes: 40
         shell: bash
         run: |
           APP="$PWD/DDjourneys/bin/${{ inputs.configuration }}/$TFM/iossimulator-arm64/DDjourneys.app"
@@ -116,10 +118,19 @@ jobs:
             xcrun simctl privacy "$device" grant location "$ID"
             xcrun simctl location "$device" set 51.0504,13.7373
             xcodebuild test -project tools/ios-tour/Tour.xcodeproj -scheme Tour -destination "id=$device" \
-              -resultBundlePath "$RUNNER_TEMP/$name.xcresult" | tail -60 || echo "::warning::$name: the tour did not finish"
+              -resultBundlePath "$RUNNER_TEMP/$name.xcresult" > "$OUT/$name-xcodebuild.log" 2>&1 &
+            local test=$!
+            ( sleep 720; kill -INT "$test" 2>/dev/null; sleep 30; kill -KILL "$test" 2>/dev/null ) &
+            local limit=$!
+            wait "$test" || echo "::warning::$name: the tour did not finish"
+            kill "$limit" 2>/dev/null || true
+            tail -120 "$OUT/$name-xcodebuild.log"
             mkdir -p "$OUT/$name"
             xcrun xcresulttool export attachments --path "$RUNNER_TEMP/$name.xcresult" --output-path "$OUT/$name" || true
             find "$(xcrun simctl get_app_container "$device" "$ID" data)" -name diagnostics.log -exec cp {} "$OUT/$name/" \; || true
+            # The log of the run says it too: the app's own log and, after a whole tour, where everything stands.
+            tail -150 "$OUT/$name/diagnostics.log" || true
+            find "$OUT/$name" -name '*.txt' -exec head -300 {} \; || true
             xcrun simctl shutdown "$device"
           }
 
