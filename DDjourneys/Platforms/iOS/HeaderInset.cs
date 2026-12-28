@@ -22,6 +22,20 @@ internal static class HeaderInset
 		return UIEdgeInsets.Zero;
 	}
 
+	/// <summary>
+	/// What the window buttons of iPadOS 26 take of the header's leading end: they lie over the app's own top corner. The
+	/// same question also answers with the round corner of the display (some 20 points), which the header needs no room for.
+	/// </summary>
+	public static double OfWindowButtons(VisualElement view)
+	{
+		if (!OperatingSystem.IsIOSVersionAtLeast(26) || view.Handler?.PlatformView is not UIView { Window: not null } native) return 0;
+		if (native.TraitCollection.UserInterfaceIdiom != UIUserInterfaceIdiom.Pad) return 0;
+
+		double taken = native.GetEdgeInsets(UIViewLayoutRegion.CreateSafeAreaLayoutRegion(UIViewLayoutRegionAdaptivityAxis.Horizontal)).Left - native.SafeAreaInsets.Left;
+
+		return taken > 32 ? taken : 0;
+	}
+
 	public static void Set(Page page, double height)
 	{
 		if ((page.Handler as IPlatformViewHandler)?.ViewController is not { } controller) return;

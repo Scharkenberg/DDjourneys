@@ -140,7 +140,9 @@ public abstract class FramedPage : ContentPage
 		double status = window.Top;
 		double height = Header.Height > 0 ? Header.Height : Math.Max(0, Header.MinimumHeightRequest);
 
-		if (Header.Margin.Top != status) Header.Margin = new Thickness(0, status, 0, 0);
+		var place = new Thickness(Platforms.iOS.HeaderInset.OfWindowButtons(_root), status, 0, 0);
+
+		if (Header.Margin != place) Header.Margin = place;
 		if (_bar.HeightRequest != status + height) _bar.HeightRequest = status + height;
 
 		// Sideways the frame keeps off the notch; the bar runs from edge to edge all the same.
