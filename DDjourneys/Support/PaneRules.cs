@@ -8,8 +8,8 @@ namespace DDjourneys.Support;
 /// </summary>
 public static class PaneRules
 {
-	/// <summary>Width (dp) one pane needs: 720 dp give two panes (a phone in landscape included), 1080 three, and so on.</summary>
-	public const double MinPaneWidth = 360;
+	/// <summary>Width (dp) one pane needs at the density in effect: at 360, 720 dp give two panes (a phone in landscape included), 1080 three, and so on.</summary>
+	public static double MinPaneWidth => Density.Profile.PaneWidth;
 
 	/// <summary>A pane count is kept until the width is this much below its limit, so a width near a limit does not flip back and forth.</summary>
 	public const double Hysteresis = 40;

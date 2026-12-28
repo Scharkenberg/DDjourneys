@@ -63,6 +63,7 @@ public enum IconGlyph
 	Edit,
 	Sun,
 	Detour,
+	Stairs,
 	DotsOne,
 	DotsTwo,
 	DotsThree
@@ -270,6 +271,8 @@ internal static class IconPaths
 
 			// A way around: the straight path dips aside and continues - alternatives for a broken connection.
 			[IconGlyph.Detour] =
-				new("M3.5 12 V12.1 M3.5 12 H8.5 C12 12 10.5 18.6 14.5 18.6 H20.5 M16 15.6 L20.5 18.6 L16 21.6")
+				new("M3.5 12 V12.1 M3.5 12 H8.5 C12 12 10.5 18.6 14.5 18.6 H20.5 M16 15.6 L20.5 18.6 L16 21.6"),
+
+			[IconGlyph.Stairs] = new("M3.5 19.5 H8 V15 H12.5 V10.5 H17 V6 H20.5")
 		};
 }

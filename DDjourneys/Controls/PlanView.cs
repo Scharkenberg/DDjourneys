@@ -255,7 +255,7 @@ public sealed partial class PlanView : ContentView
 			_marks = null;
 		}
 
-		Theme.Follow(OnThemeChanged, ref _subscribed, Handler is not null);
+		WebBridge.Follow(OnThemeChanged, ref _subscribed, Handler is not null);
 	}
 
 	private async void OnThemeChanged(object? sender, EventArgs e)

@@ -391,7 +391,10 @@ public sealed record WalkStepRow(Controls.IconGlyph Glyph, double Rotation, stri
 		string name = NameOf(step, journey);
 		string text = step is { Way: WalkWay.Crossing, Name.Length: 0 } ? $"{turn} {name}" : name.Length == 0 || (again && step.Way != WalkWay.Street) ? turn : name;
 
-		WalkStepRow row = Row(Controls.IconGlyph.ArrowRight, rotation, text, step, strings);
+		// Stairs straight ahead show stairs: an arrow up would contradict "downward".
+		WalkStepRow row = step is { Way: WalkWay.Stairs, Turn: WalkTurn.Straight }
+			? Row(Controls.IconGlyph.Stairs, 0, text, step, strings)
+			: Row(Controls.IconGlyph.ArrowRight, rotation, text, step, strings);
 
 		// The arrow is only seen: spoken, every step begins with its turn.
 		return text.StartsWith(turn, StringComparison.Ordinal) ? row : row with { Description = $"{turn}, {row.Description}" };

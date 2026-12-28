@@ -316,7 +316,7 @@ final class MapControls {
 			panelScroll.setPivotX(panelScroll.getWidth());
 			panelScroll.setPivotY(0);
 			panelScroll.setVisibility(View.VISIBLE);
-			panelScroll.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0).setDuration(160).start();
+			panelScroll.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0).setDuration(paint.motion ? 160 : 0).start();
 		} else {
 			panelScroll.animate().cancel();
 			panelScroll.setVisibility(View.GONE);

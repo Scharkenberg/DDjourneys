@@ -80,7 +80,7 @@ public sealed partial class NoticeView : ContentView
 			}
 		}
 
-		Theme.Follow(OnThemeChanged, ref _subscribed, Handler is not null);
+		WebBridge.Follow(OnThemeChanged, ref _subscribed, Handler is not null);
 	}
 
 	private async void OnThemeChanged(object? sender, EventArgs e)

@@ -119,6 +119,9 @@ public static class MauiProgram
 
 		builder.Services.AddSingleton(settings);
 
+		// In place of MAUI's own: the Animations switch stops every MAUI animation at its clock.
+		builder.Services.AddScoped<Microsoft.Maui.Animations.ITicker, MotionTicker>();
+
 		// Core services.
 		builder.Services.AddSingleton<ApiClient>();
 		builder.Services.AddSingleton<VvoApiClient>();

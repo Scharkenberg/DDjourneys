@@ -53,6 +53,7 @@ public sealed partial class MapView : ContentView
 	private System.Diagnostics.Stopwatch _created = System.Diagnostics.Stopwatch.StartNew();
 	private bool _pageReady;
 	private bool _subscribed;
+	private bool _followsTheme;
 	private string _sentKey = string.Empty;
 	private readonly Border _notice;
 	private readonly Grid _grid;
@@ -435,6 +436,8 @@ public sealed partial class MapView : ContentView
 
 	private void OnHandlerChanged(object? sender, EventArgs e)
 	{
+		WebBridge.Follow(OnThemeChanged, ref _followsTheme, Handler is not null);
+
 		if (Handler is null)
 		{
 			// The page is gone: release the native web view at once instead of waiting for its finaliser. Should the
@@ -462,8 +465,6 @@ public sealed partial class MapView : ContentView
 				MapSupport.Finish();
 
 				MapAvailability.Changed -= OnAvailabilityChanged;
-				Theme.Changed -= OnThemeChanged;
-				SystemAccessibility.Changed -= OnThemeChanged;
 				_subscribed = false;
 			}
 
@@ -473,8 +474,6 @@ public sealed partial class MapView : ContentView
 		if (!_subscribed)
 		{
 			MapAvailability.Changed += OnAvailabilityChanged;
-			Theme.Changed += OnThemeChanged;
-			SystemAccessibility.Changed += OnThemeChanged;
 			_subscribed = true;
 		}
 	}

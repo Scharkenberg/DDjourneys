@@ -1,4 +1,3 @@
-using DDjourneys.Core.Diagnostics;
 using DDjourneys.Support;
 
 namespace DDjourneys.Controls;
@@ -13,13 +12,10 @@ public sealed partial class Skeleton : ContentView
 	public static readonly BindableProperty CountProperty = BindableProperty.Create(nameof(Count),
 		typeof(int), typeof(Skeleton), 3, propertyChanged: (bindable, _, _) => ((Skeleton)bindable).Build());
 
-	private bool _running;
-
 	public Skeleton()
 	{
 		Build();
-
-		Loaded += OnLoaded;
+		Motion.SetBreathe(this, true);
 	}
 
 	/// <summary>Number of placeholder cards.</summary>
@@ -115,45 +111,5 @@ public sealed partial class Skeleton : ContentView
 		bar.SetDynamicResource(BoxView.ColorProperty, "Raised");
 
 		return bar;
-	}
-
-	private void OnLoaded(object? sender, EventArgs e)
-	{
-		if (_running) return;
-
-		_running = true;
-		_ = BreatheAsync();
-	}
-
-	private async Task BreatheAsync()
-	{
-		try
-		{
-			while (Handler is not null)
-			{
-				if (!Motion.Enabled || !Motion.IsShowing(this))
-				{
-					Opacity = 1;
-					await Motion.WaitUntilWorthAnimatingAsync(this);
-					continue;
-				}
-
-				long started = Environment.TickCount64;
-
-				await this.FadeToAsync(0.45, 850, Curves.Emphasized);
-				await this.FadeToAsync(1, 850, Curves.Emphasized);
-
-				if (Environment.TickCount64 - started < 1200)
-				{
-					await Task.Delay(2000); // system animations are off: do not spin
-				}
-			}
-		}
-		catch (Exception ex) { DiagnosticLog.Write($"Skeleton stopped: {ex.Message}"); }
-		finally
-		{
-			Opacity = 1;
-			_running = false;
-		}
 	}
 }

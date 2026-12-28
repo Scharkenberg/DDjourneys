@@ -4,8 +4,10 @@ using System.Runtime.CompilerServices;
 namespace DDjourneys.Support;
 
 /// <summary>
-/// Central switch and helpers for animations. Every animation in the app goes through here,
-/// so the "Animations" setting, cancellation and failures are handled in exactly one place.
+/// Central switch and helpers for animations. <see cref="Enabled"/> is the one decision; what plays an animation asks it:
+/// MAUI's ticker (<see cref="MotionTicker"/>: every FadeTo, RotateTo and Animation jumps to its end while it is off), UIKit
+/// (iOS) and the maps and plans (<c>MapTheme.Motion</c>). So an animation needs no check of its own; only what loops for
+/// ever, scrolls or prepares a hidden start asks <see cref="Enabled"/>. The pressed state and what a finger moves always show.
 /// Rules: never block interaction, never leave a view invisible, never throw.
 /// <para>
 /// Budget (owner, latency round 2026-12-19): nothing delays content and no animation runs longer than 120 ms. A page
@@ -39,16 +41,16 @@ public static class Motion
 
 			field = value;
 			DiagnosticLog.Write($"[Motion] animations {(value ? "on" : "off")} (setting {_settingOn}, system remove-animations {SystemAccessibility.ReduceMotion})");
-
-			// Whoever waits for animations to come back is woken now instead of polling.
-			Interlocked.Exchange(ref _enabledSignal, NewSignal()).TrySetResult();
+#if IOS
+			// What iOS animates by itself: the blend between tabs, sheets, switches.
+			UIKit.UIView.AnimationsEnabled = value;
+#endif
+			Changed?.Invoke(null, EventArgs.Empty);
 		}
 	} = true;
 
-	private static TaskCompletionSource _enabledSignal = NewSignal();
-
-	private static TaskCompletionSource NewSignal() =>
-		new(TaskCreationOptions.RunContinuationsAsynchronously);
+	/// <summary><see cref="Enabled"/> has changed.</summary>
+	public static event EventHandler? Changed;
 
 	/// <summary>
 	/// Waits until a looping animation may have a reason to run again: animations were switched on, the view was
@@ -80,10 +82,11 @@ public static class Motion
 		view.Unloaded += Woke;
 		shell?.Navigated += Woke;
 		AppVisibility.Changed += Woke;
+		Motion.Changed += Woke;
 
 		try
 		{
-			await Task.WhenAny(wake.Task, _enabledSignal.Task, Task.Delay(TimeSpan.FromSeconds(30)));
+			await Task.WhenAny(wake.Task, Task.Delay(TimeSpan.FromSeconds(30)));
 		}
 		finally
 		{
@@ -91,6 +94,7 @@ public static class Motion
 			view.Unloaded -= Woke;
 			shell?.Navigated -= Woke;
 			AppVisibility.Changed -= Woke;
+			Motion.Changed -= Woke;
 		}
 
 		// Whatever woke it: the caller's loop always gives the UI thread back before it looks again.
@@ -204,7 +208,6 @@ public static class Motion
 		{
 			if (e.PropertyName != VisualElement.IsVisibleProperty.PropertyName
 				|| !view.IsVisible
-				|| !Enabled
 				|| !view.IsLoaded
 				|| Environment.TickCount64 < quiet.Until)
 			{
@@ -231,8 +234,7 @@ public static class Motion
 
 			quiet.Text = label.Text;
 
-			if (!Enabled
-				|| !label.IsLoaded
+			if (!label.IsLoaded
 				|| string.IsNullOrEmpty(previous)
 				|| previous == label.Text
 				|| Environment.TickCount64 < quiet.Until)
@@ -270,7 +272,7 @@ public static class Motion
 
 		double to = (double)newValue;
 
-		if (!Enabled || !view.IsLoaded || view.Handler is null)
+		if (!view.IsLoaded || view.Handler is null)
 		{
 			view.Rotation = to;
 			return;
@@ -310,7 +312,7 @@ public static class Motion
 	/// </summary>
 	private static async Task PlayAsync(VisualElement view)
 	{
-		if (!Enabled || !Playing.TryAdd(view, Marker)) return;
+		if (!Playing.TryAdd(view, Marker)) return;
 
 		double rest = view.Opacity > 0 ? view.Opacity : 1;
 
@@ -343,7 +345,7 @@ public static class Motion
 	/// <summary>A value that changed: the old one dips out, the new one rises in.</summary>
 	private static async Task TickAsync(VisualElement view)
 	{
-		if (!Enabled || !Playing.TryAdd(view, Marker)) return;
+		if (!Playing.TryAdd(view, Marker)) return;
 
 		double rest = view.Opacity > 0 ? view.Opacity : 1;
 
@@ -409,8 +411,6 @@ public static class Motion
 	/// <summary>One full turn (a refresh icon after it was pressed).</summary>
 	public static async Task SpinAsync(VisualElement view)
 	{
-		if (!Enabled) return;
-
 		try
 		{
 			view.Rotation = 0;

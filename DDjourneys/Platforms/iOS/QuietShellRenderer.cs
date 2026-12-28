@@ -139,11 +139,23 @@ public sealed class QuietShellRenderer : ShellRenderer
 		public override void PushViewController(UIViewController viewController, bool animated) =>
 			base.PushViewController(viewController, false);
 
-		public override UIViewController PopViewController(bool animated) => base.PopViewController(animated && IsSwiping)!;
+		/// <summary>
+		/// UIKit pops through the same method when the finger starts the back swipe. That one stays animated, whatever the
+		/// Animations switch says (<see cref="Motion.Enabled"/>): the finger moves the page.
+		/// </summary>
+		public override UIViewController PopViewController(bool animated)
+		{
+			if (!IsSwiping) return base.PopViewController(false)!;
+
+			UIView.AnimationsEnabled = true;
+			UIViewController left = base.PopViewController(animated)!;
+			this.GetTransitionCoordinator()?.AnimateAlongsideTransition(static _ => { }, static _ => UIView.AnimationsEnabled = Motion.Enabled);
+
+			return left;
+		}
 
 		public override UIViewController[] PopToRootViewController(bool animated) => base.PopToRootViewController(false)!;
 
-		/// <summary>UIKit pops through the same method when the finger starts the back swipe; that one must stay animated.</summary>
 		private bool IsSwiping =>
 			IsLed(InteractivePopGestureRecognizer)
 				|| (OperatingSystem.IsIOSVersionAtLeast(26) && IsLed(InteractiveContentPopGestureRecognizer));

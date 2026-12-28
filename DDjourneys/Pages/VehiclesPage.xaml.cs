@@ -36,7 +36,7 @@ public partial class VehiclesPage : PanePage
 	{
 		try
 		{
-			await Scroller.ScrollToAsync(0, 0, true);
+			await Scroller.ScrollToAsync(0, 0, Motion.Enabled);
 			await Map.FocusAsync(key);
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"[Vehicles] focusing {key} failed: {ex.Message}"); }

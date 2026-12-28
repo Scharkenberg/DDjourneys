@@ -15,7 +15,7 @@ public partial class JourneyPage : PanePage
 		BindingContext = _vm = vm;
 
 		// The notice badge in the card: bring the notices into view.
-		vm.ScrollToNotices = () => _ = PageScroll.ScrollToAsync(NoticesBlock, ScrollToPosition.Start, true);
+		vm.ScrollToNotices = () => _ = PageScroll.ScrollToAsync(NoticesBlock, ScrollToPosition.Start, Motion.Enabled);
 
 		vm.ChooseShareFormat = text => Controls.ChoiceSheet.AskAsync(DialogPage, IconGlyph.Share, text.ShareTitle, null,
 			(IconGlyph.Document, text.ShareAsText), (IconGlyph.Image, text.ShareAsImage), (IconGlyph.Calendar, text.ShareAsCalendar));
@@ -66,7 +66,7 @@ public partial class JourneyPage : PanePage
 	/// </summary>
 	private void RowLoaded(object? sender, EventArgs e)
 	{
-		if (!Motion.Enabled || sender is not Grid grid || grid.BindingContext is not IntermediateRow) return;
+		if (sender is not Grid grid || grid.BindingContext is not IntermediateRow) return;
 
 		foreach (IView child in grid.Children.ToArray())
 		{

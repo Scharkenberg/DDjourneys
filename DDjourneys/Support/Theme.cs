@@ -594,14 +594,12 @@ public static class Theme
 		_materialDirty |= notify;
 
 		VisualElement? page = null;
-		// The Animations setting and the system's reduce-motion both decide (Motion.Enabled).
-		bool animate = Motion.Enabled;
 
 		try
 		{
 			page = Shell.Current?.CurrentPage;
 
-			if (animate && page is not null)
+			if (page is not null)
 			{
 				await page.FadeToAsync(0.0, 90, Easing.CubicIn);
 			}
@@ -617,7 +615,7 @@ public static class Theme
 		{
 			try
 			{
-				if (animate && page is not null)
+				if (page is not null)
 				{
 					page.Opacity = 0;
 					await page.FadeToAsync(1.0, 180, Easing.CubicOut);

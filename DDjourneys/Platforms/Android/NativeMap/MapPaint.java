@@ -31,6 +31,8 @@ final class MapPaint {
 	final int ok;
 	final String font;
 	final float fontScale;
+	/** Whether the map may animate (the app's switch and the system's). */
+	final boolean motion;
 
 	private final float density;
 	private final int densityDpi;
@@ -52,6 +54,7 @@ final class MapPaint {
 		ok = color(t.optString("ok"), 0xFF2E7D32);
 		font = t.optString("font", "opensans");
 		fontScale = (float) Math.max(0.5, Math.min(3, t.optDouble("fontScale", 1)));
+		motion = t.optBoolean("motion", true);
 
 		DisplayMetrics metrics = context.getResources().getDisplayMetrics();
 

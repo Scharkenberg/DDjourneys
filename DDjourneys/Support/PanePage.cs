@@ -450,7 +450,7 @@ public abstract partial class PanePage : FramedPage
 	{
 		slot.Page.SetShownAsPane(false);
 
-		if (Motion.Enabled && PaneWidth(_capacity) > 0)
+		if (PaneWidth(_capacity) > 0)
 		{
 			try
 			{
@@ -541,7 +541,7 @@ public abstract partial class PanePage : FramedPage
 	/// </summary>
 	private void Animate(List<View> visible, Dictionary<View, double> before, bool animate)
 	{
-		if (!animate || !Motion.Enabled || before.Count == 0)
+		if (!animate || before.Count == 0)
 		{
 			FinishMotion();
 			return;

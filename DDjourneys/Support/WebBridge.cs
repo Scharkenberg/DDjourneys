@@ -100,7 +100,26 @@ public static class WebBridge
 		catch (Exception ex) { DiagnosticLog.Write($"[Web] background not painted: {ex.Message}"); }
 	}
 
-	/// <summary>The colours of the active app theme, in the form the pages take.</summary>
+	/// <summary>Follows everything <see cref="CurrentTheme"/> tells the pages while <paramref name="on"/> (see <see cref="Theme.Follow"/>).</summary>
+	public static void Follow(EventHandler handler, ref bool following, bool on)
+	{
+		if (following == on) return;
+
+		if (on)
+		{
+			SystemAccessibility.Changed += handler;
+			Motion.Changed += handler;
+		}
+		else
+		{
+			SystemAccessibility.Changed -= handler;
+			Motion.Changed -= handler;
+		}
+
+		Theme.Follow(handler, ref following, on);
+	}
+
+	/// <summary>What the pages take over from the app: the colours of the active theme, font and text size, and whether to animate.</summary>
 	public static MapTheme CurrentTheme()
 	{
 		static string Hex(string key, string fallback)
@@ -118,14 +137,16 @@ public static class WebBridge
 					Hex("Ink", "#E9EFF1"), Hex("InkMuted", "#A2B3BC"), Hex("Accent", "#5CC0DA"), Hex("AccentSoft", "#1B3E4A"),
 					Hex("OnTime", "#4ADE80"),
 					Theme.Font,
-					SystemAccessibility.TextScale * Theme.TextFactor)
+					SystemAccessibility.TextScale * Theme.TextFactor,
+					Motion.Enabled)
 				: new MapTheme(
 					false,
 					Hex("Bg", "#F2F4F5"), Hex("Surface", "#FFFFFF"), Hex("Raised", "#DFE6E9"), Hex("Outline", "#B4C1C7"),
 					Hex("Ink", "#0F1A1F"), Hex("InkMuted", "#4A5960"), Hex("Accent", "#0B6E8A"), Hex("AccentSoft", "#D3E9F0"),
 					Hex("OnTime", "#15803D"),
 					Theme.Font,
-					SystemAccessibility.TextScale * Theme.TextFactor);
+					SystemAccessibility.TextScale * Theme.TextFactor,
+					Motion.Enabled);
 	}
 
 	/// <summary>

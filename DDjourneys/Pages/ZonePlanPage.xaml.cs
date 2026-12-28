@@ -483,14 +483,7 @@ public sealed partial class ZonePlanPage : FramedPage, IQueryAttributable
 
 		_plan?.Tiles.Prefetch();
 
-		if (Motion.Enabled)
-		{
-			await Plan.FadeToAsync(1, 120, Easing.CubicOut);
-		}
-		else
-		{
-			Plan.Opacity = 1;
-		}
+		await Plan.FadeToAsync(1, 120, Easing.CubicOut);
 	}
 
 	private void PlanZoomChanged(object? sender, PlanZoom zoom)

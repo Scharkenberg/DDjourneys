@@ -221,7 +221,7 @@ public partial class PlanPage : PanePage, IQueryAttributable
 	{
 		try
 		{
-			if (sender is VisualElement swap && Motion.Enabled)
+			if (sender is VisualElement swap)
 			{
 				await swap.RotateToAsync(swap.Rotation + 180, 220, Easing.CubicOut);
 			}

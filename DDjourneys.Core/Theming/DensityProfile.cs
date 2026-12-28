@@ -34,7 +34,8 @@ public sealed record DensityProfile
 		PagePaddingVertical = 6,
 		FieldPaddingHorizontal = 10,
 		FieldPaddingVertical = 5,
-		SectionGap = 3
+		SectionGap = 3,
+		PaneWidth = 320
 	};
 
 	public static readonly DensityProfile Normal = new()
@@ -106,6 +107,9 @@ public sealed record DensityProfile
 	public required double FieldPaddingVertical { get; init; }
 
 	public required double SectionGap { get; init; }
+
+	/// <summary>Width one of several pages side by side needs (dp): two fit a phone turned sideways from 720 on, a small one (667) only in Compact.</summary>
+	public double PaneWidth { get; init; } = 360;
 
 	public static DensityProfile Find(string? id) =>
 		All.FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase)) ?? Normal;

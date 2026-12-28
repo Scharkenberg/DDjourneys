@@ -35,6 +35,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import org.maplibre.android.camera.CameraPosition;
+import org.maplibre.android.camera.CameraUpdate;
 import org.maplibre.android.camera.CameraUpdateFactory;
 import org.maplibre.android.geometry.LatLng;
 import org.maplibre.android.geometry.LatLngBounds;
@@ -530,7 +531,7 @@ public final class DdNativeMap extends FrameLayout {
 				}
 
 				if (map != null) {
-					map.easeCamera(in ? CameraUpdateFactory.zoomIn() : CameraUpdateFactory.zoomOut(), 250);
+					move(in ? CameraUpdateFactory.zoomIn() : CameraUpdateFactory.zoomOut(), 250);
 				}
 			}
 
@@ -1682,11 +1683,20 @@ public final class DdNativeMap extends FrameLayout {
 
 		LatLng at = new LatLng(m.optDouble("lat"), m.optDouble("lon"));
 
-		map.easeCamera(CameraUpdateFactory.newLatLngZoom(at, Math.max(map.getCameraPosition().zoom, 16)), 350);
+		move(CameraUpdateFactory.newLatLngZoom(at, Math.max(map.getCameraPosition().zoom, 16)), 350);
 
 		// A layer's marker is chosen, not described: the app shows what can be done with it.
 		if (inScene) {
 			showPopup(markerId, m);
+		}
+	}
+
+	/** A move of the app's own: it glides, or is made at once while animations are off. */
+	private void move(CameraUpdate update, int milliseconds) {
+		if (paint.motion) {
+			map.easeCamera(update, milliseconds);
+		} else {
+			map.moveCamera(update);
 		}
 	}
 
