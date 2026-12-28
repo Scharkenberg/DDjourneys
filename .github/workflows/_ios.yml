@@ -41,7 +41,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          fetch-depth: 1
+          # The whole history without the files' contents: the build number counts the commits.
+          fetch-depth: 0
+          filter: blob:none
+
+      # The build number: the commits on main so far. It only grows, needs no counter to keep, is the same on every
+      # platform and names the commit. Set for this build only: the project's own version numbers stay as they are.
+      - name: Build number
+        run: |
+          echo "BUILD=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
+          echo "VERSION=$(sed -n 's:.*<ApplicationDisplayVersion>\(.*\)</.*:\1:p' "$APP_PROJECT")" >> "$GITHUB_ENV"
 
       - name: Setup .NET ${{ env.DOTNET_VERSION }}
         uses: actions/setup-dotnet@v6
@@ -63,7 +72,7 @@ jobs:
       - name: Build the app
         run: |
           dotnet build "$APP_PROJECT" -f "$TFM" -c ${{ inputs.configuration }} -r ios-arm64 \
-            -p:TargetFrameworks="$TFM" -p:EnableCodeSigning=false
+            -p:TargetFrameworks="$TFM" -p:EnableCodeSigning=false -p:ApplicationVersion="$BUILD"
 
       # An IPA is a zip with the app in a folder "Payload". The signature without an identity ("-") only seals the files;
       # the installer puts the real one over it.
@@ -74,13 +83,14 @@ jobs:
           codesign --force --deep --sign - "$APP"
           mkdir -p Payload artifacts
           cp -R "$APP" Payload/
-          zip -qry artifacts/DDjourneys-ios-${{ inputs.configuration }}.ipa Payload
+          zip -qry "artifacts/DDjourneys-$VERSION-$BUILD-${{ inputs.configuration }}.ipa" Payload
           ls -la artifacts
 
+      # The IPA itself, not a zip around it: it goes into Sideloadly as it was downloaded, under its own file name.
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: DDjourneys-ios-arm64-${{ inputs.configuration }}
+          archive: false
           path: artifacts/*.ipa
           if-no-files-found: error
           retention-days: 14
