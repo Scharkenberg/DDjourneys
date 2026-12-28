@@ -32,9 +32,11 @@ internal static class NotificationHost
 		Center.RemoveDeliveredNotifications([Live]);
 	}
 
-	/// <summary>Posts or replaces (same <paramref name="id"/>) a notification. Quiet: no banner, no sound, only in the list.</summary>
+	/// <summary>Posts or replaces (same <paramref name="id"/>) a notification, now or <paramref name="at"/> a later time.</summary>
+	/// <param name="quiet">No banner, no sound, only in the list.</param>
+	/// <param name="silent">A banner without a sound.</param>
 	public static void Post(string id, string title, string body, string? category = null, string? planId = null, string? link = null,
-		bool quiet = false)
+		bool quiet = false, bool silent = false, DateTimeOffset? at = null)
 	{
 		// The buttons follow the language of the app.
 		SetCategories();
@@ -46,7 +48,7 @@ internal static class NotificationHost
 				Body = body,
 				ThreadIdentifier = planId ?? id,
 				InterruptionLevel = quiet ? UNNotificationInterruptionLevel.Passive2 : UNNotificationInterruptionLevel.Active2,
-				Sound = quiet ? null : UNNotificationSound.Default
+				Sound = quiet || silent ? null : UNNotificationSound.Default
 			};
 
 		if (category is not null) content.CategoryIdentifier = category;
@@ -58,7 +60,13 @@ internal static class NotificationHost
 
 		content.UserInfo = info;
 
-		Center.AddNotificationRequest(UNNotificationRequest.FromIdentifier(id, content, null),
+		// The system keeps the appointment itself, also while the app is suspended or has ended.
+		UNNotificationTrigger? trigger =
+			at is { } moment
+				? UNTimeIntervalNotificationTrigger.CreateTrigger(Math.Max(1, (moment - DateTimeOffset.UtcNow).TotalSeconds), false)
+				: null;
+
+		Center.AddNotificationRequest(UNNotificationRequest.FromIdentifier(id, content, trigger),
 			static error => { if (error is not null) DiagnosticLog.Write($"[NOTIFY] {error.LocalizedDescription}"); });
 	}
 
@@ -67,6 +75,21 @@ internal static class NotificationHost
 		Center.RemovePendingNotificationRequests(ids);
 		Center.RemoveDeliveredNotifications(ids);
 	}
+
+	/// <summary>Takes back what is still to come; what has been delivered stays.</summary>
+	public static void CallOff(params string[] ids) => Center.RemovePendingNotificationRequests(ids);
+
+	/// <summary>Takes back every request to come whose id starts with <paramref name="prefix"/> and is not in <paramref name="keep"/>.</summary>
+	public static void CallOffOthers(string prefix, IReadOnlySet<string> keep) =>
+		Center.GetPendingNotificationRequests(
+			requests =>
+			{
+				string[] others =
+					[.. requests.Select(request => request.Identifier)
+						.Where(id => id.StartsWith(prefix, StringComparison.Ordinal) && !keep.Contains(id))];
+
+				if (others.Length > 0) CallOff(others);
+			});
 
 	private static string _categories = string.Empty;
 

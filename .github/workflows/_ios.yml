@@ -55,6 +55,10 @@ jobs:
           dotnet workload install maui-ios --version "$WORKLOAD_SET"
           dotnet workload list
 
+      # The Swift part (Live Activity). Before the app: it takes seconds, and a mistake in it shows at once.
+      - name: Compile the Live Activity
+        run: DDjourneys/Platforms/iOS/LiveActivity/build.sh compile "$RUNNER_TEMP/live"
+
       # -p:TargetFrameworks narrows RESTORE to this one platform, as in _android.yml.
       - name: Build the app
         run: |
@@ -66,6 +70,7 @@ jobs:
       - name: Pack the IPA
         run: |
           APP="DDjourneys/bin/${{ inputs.configuration }}/$TFM/ios-arm64/DDjourneys.app"
+          DDjourneys/Platforms/iOS/LiveActivity/build.sh embed "$RUNNER_TEMP/live" "$APP"
           codesign --force --deep --sign - "$APP"
           mkdir -p Payload artifacts
           cp -R "$APP" Payload/

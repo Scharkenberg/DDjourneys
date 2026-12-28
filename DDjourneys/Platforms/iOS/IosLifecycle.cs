@@ -55,6 +55,19 @@ internal static class IosLifecycle
 		{
 			if (context.Url?.AbsoluteString is not { Length: > 0 } link) continue;
 
+			// A tap on the Live Activity (LiveActivity/JourneyWidget.swift).
+			if (context.Url.Host == "followed")
+			{
+				if (Service<TrackedJourneyNavigator>() is { } navigator)
+				{
+					navigator.Request(NSUrlComponents.FromUrl(context.Url, false)?.QueryItems?.FirstOrDefault()?.Value);
+					_ = navigator.DeliverAsync();
+				}
+
+				any = true;
+				continue;
+			}
+
 			ContractEntry.SubmitUri(link);
 			any = true;
 		}
@@ -134,6 +147,8 @@ internal static class IosLifecycle
 			_ = Service<IJourneyTracker>();
 
 			if (Service<TrackingCallbackBridge>() is { } bridge) await bridge.ResumeAsync().ConfigureAwait(false);
+
+			(Service<ILiveJourneySurface>() as IosLiveJourneySurface)?.OnForeground();
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Journey tracking resume failed: {ex.Message}"); }
 	}

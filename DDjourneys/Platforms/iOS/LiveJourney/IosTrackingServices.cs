@@ -7,61 +7,174 @@ using UserNotifications;
 namespace DDjourneys.Platforms.iOS.LiveJourney;
 
 /// <summary>
-/// The followed journey as one quiet local notification that is replaced whenever there is something new to do, and
-/// alerts beside it. (A Live Activity needs a Swift extension of its own.)
+/// The followed journey as a Live Activity (<see cref="LiveActivityBridge"/>); where none can be shown, as one quiet local
+/// notification that is replaced whenever there is something new to do. Alerts come beside it, the ones whose moment is
+/// known (start, get off) through the system's own clock, so they come while the app is suspended, too.
 /// </summary>
 internal sealed class IosLiveJourneySurface : ILiveJourneySurface
 {
+	private const string PlannedPrefix = "planned.";
+
+	/// <summary>iOS keeps the 64 soonest requests of an app; the rest is planned as those pass.</summary>
+	private const int MostPlanned = 40;
+
 	private readonly Lock _gate = new();
+	private readonly Dictionary<string, PlannedAlert> _planned = new(StringComparer.Ordinal);
+
+	/// <summary>Per plan and kind: when the system last raised a planned alert.</summary>
+	private readonly Dictionary<(string PlanId, JourneyAlertKind Kind), DateTimeOffset> _raised = new();
+
 	private string _shown = string.Empty;
+	private LiveJourneyContent? _content;
+	private bool _isActivity;
+	private bool _plannedBefore;
 
 	public bool IsSupported => true;
 
 	public bool ShowsPaused => true;
 
+	public bool PlansAlerts => true;
+
 	public void Show(LiveJourneyContent content)
 	{
 		try
 		{
-			string key = LivePresentationRules.LayoutKey(content);
-
 			lock (_gate)
 			{
-				// What moves with the clock alone is not worth a new notification.
-				if (_shown == key) return;
-
-				_shown = key;
+				_content = content;
+				Present(content);
 			}
-
-			string body = string.IsNullOrEmpty(content.SubText) ? content.Text : $"{content.Text}\n{content.SubText}";
-			string? category =
-				content.PlanId.Length == 0 ? null
-					: content.Phase == TrackingPhase.Paused ? NotificationHost.Paused
-					: content.Ongoing ? NotificationHost.Running : null;
-
-			NotificationHost.Post(NotificationHost.Live, content.Title, body, category, content.PlanId, quiet: true);
 		}
-		catch (Exception ex) { DiagnosticLog.Write($"[NOTIFY] live notification failed: {ex.Message}"); }
+		catch (Exception ex) { DiagnosticLog.Write($"[NOTIFY] live presentation failed: {ex.Message}"); }
+	}
+
+	/// <summary>The app is in front, where alone a Live Activity can be started: one that could not start before does now.</summary>
+	public void OnForeground()
+	{
+		try
+		{
+			lock (_gate)
+			{
+				if (_content is null) LiveActivityBridge.Sweep();
+				else if (!_isActivity) Present(_content);
+			}
+		}
+		catch (Exception ex) { DiagnosticLog.Write($"[NOTIFY] live presentation failed: {ex.Message}"); }
+	}
+
+	private void Present(LiveJourneyContent content)
+	{
+		// Nothing moves in a paused journey: a notification with its button to resume is enough.
+		if (content.PlanId.Length > 0 && content.Phase != TrackingPhase.Paused)
+		{
+			if (LiveActivityBridge.Show(content) != LiveActivityState.Unavailable)
+			{
+				_isActivity = true;
+
+				if (_shown.Length > 0) NotificationHost.Remove(NotificationHost.Live);
+
+				_shown = string.Empty;
+
+				return;
+			}
+		}
+		else if (_isActivity)
+		{
+			LiveActivityBridge.End();
+		}
+
+		_isActivity = false;
+
+		// What moves with the clock alone is not worth a new notification.
+		string key = LivePresentationRules.LayoutKey(content);
+
+		if (_shown == key) return;
+
+		_shown = key;
+
+		string body = string.IsNullOrEmpty(content.SubText) ? content.Text : $"{content.Text}\n{content.SubText}";
+		string? category =
+			content.PlanId.Length == 0 ? null
+				: content.Phase == TrackingPhase.Paused ? NotificationHost.Paused
+				: content.Ongoing ? NotificationHost.Running : null;
+
+		NotificationHost.Post(NotificationHost.Live, content.Title, body, category, content.PlanId, quiet: true);
 	}
 
 	public void Dismiss()
 	{
-		lock (_gate)
+		try
 		{
-			_shown = string.Empty;
+			lock (_gate)
+			{
+				_shown = string.Empty;
+				_content = null;
+				_isActivity = false;
+				LiveActivityBridge.End();
+				NotificationHost.Remove(NotificationHost.Live);
+			}
 		}
-
-		try { NotificationHost.Remove(NotificationHost.Live); }
 		catch (Exception ex) { DiagnosticLog.Write($"[NOTIFY] removal failed: {ex.Message}"); }
+	}
+
+	public void Plan(IReadOnlyList<PlannedAlert> alerts)
+	{
+		try
+		{
+			lock (_gate)
+			{
+				DateTimeOffset now = DateTimeOffset.UtcNow;
+				Dictionary<string, PlannedAlert> next =
+					alerts.OrderBy(item => item.At).Take(MostPlanned)
+						.ToDictionary(item => $"{PlannedPrefix}{IdOf(item.Alert.PlanId, item.Alert.Kind)}.{item.Part}", StringComparer.Ordinal);
+
+				foreach ((string id, PlannedAlert old) in _planned)
+				{
+					if (next.ContainsKey(id)) continue;
+
+					if (old.At <= now) _raised[(old.Alert.PlanId, old.Alert.Kind)] = old.At;
+					else NotificationHost.CallOff(id);
+				}
+
+				foreach ((string id, PlannedAlert item) in next)
+				{
+					if (_planned.TryGetValue(id, out PlannedAlert? same) && same == item) continue;
+
+					NotificationHost.Post(id, item.Alert.Title, item.Alert.Text, null, item.Alert.PlanId, silent: item.Alert.Gentle, at: item.At);
+				}
+
+				// What an earlier run of the app planned for journeys that are no longer followed.
+				if (!_plannedBefore) NotificationHost.CallOffOthers(PlannedPrefix, next.Keys.ToHashSet(StringComparer.Ordinal));
+
+				_plannedBefore = true;
+				_planned.Clear();
+
+				foreach ((string id, PlannedAlert item) in next) _planned[id] = item;
+			}
+
+			DiagnosticLog.Write($"[NOTIFY] {alerts.Count} alert(s) planned");
+		}
+		catch (Exception ex) { DiagnosticLog.Write($"[NOTIFY] planning failed: {ex.Message}"); }
 	}
 
 	public void ShowAlert(JourneyAlert alert)
 	{
 		try
 		{
+			lock (_gate)
+			{
+				// The system's clock has just raised it.
+				if (_raised.TryGetValue((alert.PlanId, alert.Kind), out DateTimeOffset at)
+					&& (DateTimeOffset.UtcNow - at).Duration() < TimeSpan.FromMinutes(2))
+				{
+					return;
+				}
+			}
+
+			// Gentle is a banner without a sound: a quiet notification is not seen at all on the iPhone.
 			NotificationHost.Post(IdOf(alert.PlanId, alert.Kind), alert.Title, alert.Text,
 				alert.Kind == JourneyAlertKind.Problem ? NotificationHost.Problem : null, alert.PlanId,
-				quiet: alert.Gentle || alert.Kind == JourneyAlertKind.Arrived);
+				silent: alert.Gentle || alert.Kind == JourneyAlertKind.Arrived);
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"[NOTIFY] alert failed: {ex.Message}"); }
 	}
@@ -77,12 +190,14 @@ internal sealed class IosLiveJourneySurface : ILiveJourneySurface
 
 /// <summary>
 /// iOS suspends an app a few seconds after it leaves the screen; one that receives its location goes on. While a journey
-/// is followed the app therefore asks for the coarsest position there is (cell towers, no GPS) and ignores it: what
-/// counts is that the journey keeps updating. Without the permission it updates while the app is open.
+/// is followed the app therefore asks for its position and ignores it: what counts is that the journey keeps updating.
+/// Since iOS 16.4 that takes an accuracy of 100 m or better without a distance filter, or the location indicator; a
+/// coarser request is suspended all the same. Without the permission the journey updates while the app is open.
 /// </summary>
 internal sealed class IosTrackingRuntime : CLLocationManagerDelegate, ITrackingRuntime
 {
 	private CLLocationManager? _manager;
+	private CLBackgroundActivitySession? _session;
 	private bool _wanted;
 
 	public bool TryKeepAlive()
@@ -94,7 +209,14 @@ internal sealed class IosTrackingRuntime : CLLocationManagerDelegate, ITrackingR
 			// Setting the delegate reports the present permission at once (DidChangeAuthorization), and every change later.
 			if (_manager is null)
 			{
-				_manager = new CLLocationManager { DesiredAccuracy = CLLocation.AccuracyThreeKilometers, PausesLocationUpdatesAutomatically = false };
+				_manager =
+					new CLLocationManager
+					{
+						DesiredAccuracy = CLLocation.AccuracyHundredMeters,
+						DistanceFilter = CLLocationDistance.FilterNone,
+						PausesLocationUpdatesAutomatically = false,
+						ShowsBackgroundLocationIndicator = true
+					};
 				_manager.Delegate = this;
 			}
 			else
@@ -111,11 +233,16 @@ internal sealed class IosTrackingRuntime : CLLocationManagerDelegate, ITrackingR
 		{
 			_wanted = false;
 			_manager?.StopUpdatingLocation();
+			_session?.Invalidate();
+			_session = null;
+			DiagnosticLog.Write("[Tracking] keep-alive ended");
 		});
 
 	public override void DidChangeAuthorization(CLLocationManager manager)
 	{
 		if (!_wanted) return;
+
+		DiagnosticLog.Write($"[Tracking] keep-alive, location permission: {manager.AuthorizationStatus}");
 
 		switch (manager.AuthorizationStatus)
 		{
@@ -125,6 +252,7 @@ internal sealed class IosTrackingRuntime : CLLocationManagerDelegate, ITrackingR
 
 			case CLAuthorizationStatus.AuthorizedWhenInUse or CLAuthorizationStatus.AuthorizedAlways:
 				manager.AllowsBackgroundLocationUpdates = true;
+				_session ??= CLBackgroundActivitySession.Create();
 				manager.StartUpdatingLocation();
 				break;
 		}

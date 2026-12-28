@@ -112,6 +112,8 @@ internal sealed partial class SchutzengelJourneyTracker
 
 		views.Sort(CompareViews);
 
+		PlanAlerts(views, now, strings, effects);
+
 		_timelines =
 			_entries.Where(item => item.Value.Timeline is not null)
 				.ToDictionary(item => item.Key, item => item.Value.Timeline!, StringComparer.Ordinal);
@@ -519,6 +521,65 @@ internal sealed partial class SchutzengelJourneyTracker
 				effects.Events.Add(new JourneyTrackingEvent(JourneyTrackingEventKind.RiskChanged, State(null)));
 				break;
 		}
+	}
+
+	private string _plannedKey = string.Empty;
+
+	/// <summary>
+	/// The start and get-off alerts still to come, for a surface that hands them to the system: the same rules as in
+	/// <see cref="RaiseTransitions"/>, ahead of time.
+	/// </summary>
+	private void PlanAlerts(List<WatchedJourney> views, DateTimeOffset now, TrackingStrings strings, PendingEffects effects)
+	{
+		// Before the first list nothing is known, and "none" would call off what an earlier run planned.
+		if (!_surface.PlansAlerts || _planListSyncedAt == DateTimeOffset.MinValue) return;
+
+		int lead = GetOffAlarm.Lead(_getOffLeadMinutes?.Invoke() ?? GetOffAlarm.DefaultLead);
+		bool gentle = _getOffAlarmSound is { } sound && !sound();
+		List<PlannedAlert> planned = [];
+
+		void Add(JourneyAlert alert, int part, DateTimeOffset at)
+		{
+			if (at > now) planned.Add(new PlannedAlert(alert, part, at - _serverOffset));
+		}
+
+		foreach (WatchedJourney view in views)
+		{
+			if (view.Status is not (WatchStatus.Planned or WatchStatus.Active)
+				|| view.Phase == TrackingPhase.Cancelled
+				|| !_entries.TryGetValue(view.PlanId, out WatchEntry? entry))
+			{
+				continue;
+			}
+
+			if (entry.Info.Options.StartActive && view.Departure is { } departure)
+			{
+				Add(new JourneyAlert(view.PlanId, JourneyAlertKind.Start, strings.NotifStartAlertTitle,
+						string.Format(CultureInfo.CurrentCulture, strings.NotifStartAlertText, view.Origin, view.Destination,
+							Format.TimeOrDash(departure))),
+					0, departure - entry.Info.Options.StartLead);
+			}
+
+			if (lead <= 0 || entry.Timeline is not { } timeline) continue;
+
+			for (int i = 0; i < timeline.Episodes.Count; i++)
+			{
+				if (timeline.Episodes[i] is not { IsIndividual: false, To: { Name.Length: > 0, Effective: { } arrival } end }) continue;
+
+				Add(new JourneyAlert(view.PlanId, JourneyAlertKind.GetOff, strings.NotifGetOffAlertTitle,
+						string.Format(CultureInfo.CurrentCulture, strings.NotifGetOff, end.Name, Format.TimeOrDash(arrival)), gentle),
+					i, arrival - TimeSpan.FromMinutes(lead));
+			}
+		}
+
+		string key = string.Join('\n', planned.Select(item => $"{item.Alert}|{item.Part}|{item.At.ToUnixTimeSeconds() / 5}"));
+
+		if (key == _plannedKey) return;
+
+		_plannedKey = key;
+
+		// First of all: what is due now must no longer be on the system's list when it is raised.
+		effects.Actions.Insert(0, () => _surface.Plan(planned));
 	}
 
 	/// <summary>Decides what the single live presentation shows (or that it should go away).</summary>

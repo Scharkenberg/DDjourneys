@@ -37,3 +37,8 @@ public enum JourneyAlertKind
 /// <param name="Gentle">Present the alert gently - the quiet channel instead of the alarm channel with its sound.</param>
 public sealed record JourneyAlert(string PlanId, JourneyAlertKind Kind, string Title, string Text,
 	bool Gentle = false);
+
+/// <summary>An alert whose moment is known ahead (the start, the end of a ride).</summary>
+/// <param name="Part">Tells the alerts of one kind and plan apart (the ride).</param>
+/// <param name="At">When it is due, on the device's clock.</param>
+public sealed record PlannedAlert(JourneyAlert Alert, int Part, DateTimeOffset At);

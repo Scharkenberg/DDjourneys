@@ -17,6 +17,15 @@ public interface ILiveJourneySurface
 	/// </summary>
 	bool ShowsPaused => false;
 
+	/// <summary>
+	/// True when the system can suspend the app while a journey is followed: the surface then hands the alerts whose
+	/// moment is known to the system ahead of time (<see cref="Plan"/>) and <see cref="ShowAlert"/> does not repeat them.
+	/// </summary>
+	bool PlansAlerts => false;
+
+	/// <summary>All alerts still to come; replaces what was planned before.</summary>
+	void Plan(IReadOnlyList<PlannedAlert> alerts) { }
+
 	/// <summary>Shows or replaces the single live presentation.</summary>
 	void Show(LiveJourneyContent content);
 
