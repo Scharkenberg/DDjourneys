@@ -22,6 +22,10 @@ public abstract class FramedPage : ContentPage
 	protected FramedPage()
 	{
 		Shell.SetNavBarIsVisible(this, false);
+#if IOS
+		// Shell hides its title bar on a tab's first opening, by default with an animation: the page slid up under it.
+		Shell.SetNavBarVisibilityAnimationEnabled(this, false);
+#endif
 #if WINDOWS
 		// The title bar's back arrow stood beside the header's own: one back arrow, the header's.
 		Shell.SetBackButtonBehavior(this, new BackButtonBehavior { IsVisible = false });
@@ -48,7 +52,13 @@ public abstract class FramedPage : ContentPage
 		_root.Add(Header);
 
 		// From the first layout on, and again when the header's height or the status bar changes (text size, rotation).
-		_root.HandlerChanged += (_, _) => LayOutHeader();
+		_root.HandlerChanged += (_, _) =>
+		{
+			// A pushed page has its arrow on the first frame: Appearing comes later and would push the title aside.
+			if (Shell.Current?.Navigation.NavigationStack.Contains(this) == true) Header.CanGoBack = true;
+
+			LayOutHeader();
+		};
 		_root.Loaded += (_, _) => LayOutHeader();
 		_root.SizeChanged += (_, _) =>
 		{

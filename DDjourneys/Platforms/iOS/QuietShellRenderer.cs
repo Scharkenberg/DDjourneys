@@ -90,19 +90,18 @@ public sealed class QuietShellRenderer : ShellRenderer
 	}
 
 	/// <summary>
-	/// A tab's root page is built before it hangs in this controller, so its header's inset was set on the page's own one,
-	/// where Shell clears it at the first layout: taken over here, the first frame of a tab stands where it stays.
+	/// A tab's root page is built before it hangs in this controller, so its header's inset went to the page's own one, where
+	/// Shell has cleared it by now: set again here, on this one, the first frame of a tab stands where it stays.
 	/// </summary>
 	private sealed class RootRenderer(ShellSection section, IShellContext context) : ShellSectionRootRenderer(section, context)
 	{
+		private readonly ShellSection _section = section;
+
 		public override void ViewDidLoad()
 		{
 			base.ViewDidLoad();
 
-			if (ChildViewControllers is not [var page, ..]) return;
-
-			AdditionalSafeAreaInsets = page.AdditionalSafeAreaInsets;
-			page.AdditionalSafeAreaInsets = UIEdgeInsets.Zero;
+			((_section.CurrentItem as IShellContentController)?.Page as FramedPage)?.LayOutHeader();
 		}
 	}
 
@@ -121,6 +120,9 @@ public sealed class QuietShellRenderer : ShellRenderer
 		public override void ViewDidLoad()
 		{
 			base.ViewDidLoad();
+
+			// No page wears Shell's title bar: it is gone before a tab's first page is laid out, not after (FramedPage).
+			SetNavigationBarHidden(true, false);
 
 			// The host of open panes has no page below it, so the system offers no swipe: the edge closes the deepest pane.
 			View!.AddGestureRecognizer(
