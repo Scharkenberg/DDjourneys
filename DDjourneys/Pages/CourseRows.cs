@@ -5,11 +5,15 @@ namespace DDjourneys.Pages;
 /// <summary>One line of a followed journey's course; <paramref name="IsReached"/> colours the rail as far as the journey has come.</summary>
 public abstract record CourseRow(bool IsPassed, bool IsReached)
 {
+	/// <summary>Of the texts alone: the rail keeps one colour beside passed and coming stops.</summary>
 	public double Fade => IsPassed ? 0.55 : 1.0;
 }
 
-/// <summary>A ride (line chip, where it goes) or a walk (its minutes); <paramref name="Description"/> is what a screen reader says.</summary>
-public sealed record CourseHeading(bool IsPassed, bool IsReached, bool IsWalk, string Text, string Towards, ChipLook Look, string Description)
+/// <summary>
+/// A ride (line chip, where it goes) or a walk (its minutes); <paramref name="Description"/> is what a screen reader says.
+/// Above the first stop there is no way yet (<paramref name="HasRail"/>).
+/// </summary>
+public sealed record CourseHeading(bool IsPassed, bool IsReached, bool IsWalk, string Text, string Towards, ChipLook Look, string Description, bool HasRail = true)
 	: CourseRow(IsPassed, IsReached);
 
 /// <summary>
@@ -19,6 +23,12 @@ public sealed record CourseHeading(bool IsPassed, bool IsReached, bool IsWalk, s
 public sealed record CourseStopRow(bool IsPassed, bool IsCurrent, bool IsNext, string Time, string? Note, bool IsGood, string Name, string Platform, string Eta)
 	: CourseRow(IsPassed, IsPassed || IsCurrent)
 {
+	/// <summary>The journey starts here: no rail above the mark.</summary>
+	public bool HasRailAbove { get; init; } = true;
+
+	/// <summary>The journey ends here: no rail below the mark.</summary>
+	public bool HasRailBelow { get; init; } = true;
+
 	public bool IsMarked => IsCurrent || IsNext;
 
 	public bool IsQuiet => !IsMarked;

@@ -232,6 +232,15 @@ internal sealed class IosTrackingRuntime : CLLocationManagerDelegate, ITrackingR
 		return true;
 	}
 
+	/// <summary>
+	/// The app is in front, where alone iOS shows its question for the location: one asked for in the background is lost.
+	/// </summary>
+	public void OnForeground() =>
+		MainThread.BeginInvokeOnMainThread(() =>
+		{
+			if (_manager is { } manager) DidChangeAuthorization(manager);
+		});
+
 	public void Release() =>
 		MainThread.BeginInvokeOnMainThread(() =>
 		{

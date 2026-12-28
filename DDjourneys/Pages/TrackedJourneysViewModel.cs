@@ -853,6 +853,8 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 				// The departure time is in the subtitle already: nothing new to say about a journey that has not started.
 				WatchStatus.Planned when journey.Phase == TrackingPhase.Planned && journey.Departure is not null =>
 					string.Empty,
+				// The section says it.
+				WatchStatus.Active when journey.Phase == TrackingPhase.InProgress => string.Empty,
 				WatchStatus.Recent when journey.Phase == TrackingPhase.Arrived =>
 					string.Format(culture, strings.ArrivedAt, to),
 				_ => PhaseText(journey.Phase, strings)
@@ -867,7 +869,8 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		bool problem = journey.Phase == TrackingPhase.AtRisk;
 		bool cancelled = journey.Phase == TrackingPhase.Cancelled;
 
-		string route = $"{journey.Origin} → {journey.Destination}";
+		(string origin, string destination) = EndsOf(journey);
+		string route = $"{origin} → {destination}";
 
 		bool live = _tracker.LivePlanId == journey.PlanId;
 		bool isCourseVisible = _courses.TryGetValue(journey.PlanId, out ObservableCollection<CourseRow>? course);
@@ -883,10 +886,10 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			DepartureTime = from,
 			ArrivalTime = to,
 			DayText = day + periodic,
-			FromName = StopLabel.NameFor(journey.Origin, ends?.From?.Place),
-			FromPlace = StopLabel.PlaceFor(journey.Origin, ends?.From?.Place),
-			ToName = StopLabel.NameFor(journey.Destination, ends?.To?.Place),
-			ToPlace = StopLabel.PlaceFor(journey.Destination, ends?.To?.Place),
+			FromName = StopLabel.NameFor(origin, ends?.From?.Place),
+			FromPlace = StopLabel.PlaceFor(origin, ends?.From?.Place),
+			ToName = StopLabel.NameFor(destination, ends?.To?.Place),
+			ToPlace = StopLabel.PlaceFor(destination, ends?.To?.Place),
 			LineParts = LinePartsOf(journey, strings),
 			HasMap = FollowedRides.Has(journey.PlanId),
 			StatusText = status,
@@ -927,6 +930,17 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		};
 	}
 
+	/// <summary>
+	/// Where the journey starts and ends, walks included, as its times do: the service follows vehicles and names their stops.
+	/// </summary>
+	private static (string Origin, string Destination) EndsOf(WatchedJourney journey)
+	{
+		FollowedWalk? walks = FollowedWalks.Load(journey.PlanId);
+
+		return (walks is { LeadSeconds: > 0, From: { Length: > 0 } from } ? from : journey.Origin,
+			walks is { TrailSeconds: > 0, To: { Length: > 0 } to } ? to : journey.Destination);
+	}
+
 	/// <summary>"Automatic" plus every journey that can still be live (not completed, not paused).</summary>
 	private List<LiveOption> CreateLiveOptions(IReadOnlyList<WatchedJourney> journeys,
 		TrackingStrings strings)
@@ -958,12 +972,13 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		foreach (WatchedJourney journey in candidates)
 		{
 			string planId = journey.PlanId;
+			(string origin, string destination) = EndsOf(journey);
 
 			options.Add(
 				new LiveOption
 				{
 					PlanId = planId,
-					Title = $"{journey.Origin} → {journey.Destination}",
+					Title = $"{origin} → {destination}",
 					Subtitle =
 						journey.Departure is { } departure
 							? $"{Format.DayLabel(Format.ToWall(departure).Date)}, {Format.TimeOrDash(departure)}"
@@ -992,8 +1007,21 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 				// A change within the same stop and platform needs no walk row.
 				if (segment.IsInPlaceChange) continue;
 
-				rows.Add(new CourseHeading(segment.IsPassed, segment.IsPassed || segment.IsCurrent, true, WalkMinutes(segment, strings), string.Empty,
-					ModeChips.Walk, WalkText(segment, strings)));
+				// The walks at both ends have a row for the place they start from or lead to; between rides the stops stand there.
+				if (rows.Count == 0 && segment.From is { } start) rows.Add(StopRow(start, string.Empty, trip.At, strings));
+
+				string minutes = WalkMinutes(segment, strings);
+
+				// A walk nobody knows the length of: the time at the change says how much there is, as on the journey page.
+				string wait = minutes.Length == 0 && segment is { From.Effective: { } off, To.Effective: { } on }
+					? Format.Wait(on - off, spare: false, _localization.CurrentStrings.Journey)
+					: string.Empty;
+				string walk = WalkText(segment, strings);
+
+				rows.Add(new CourseHeading(segment.IsPassed, segment.IsPassed || segment.IsCurrent, true, minutes, wait,
+					ModeChips.Walk, wait.Length > 0 ? $"{walk} \u00b7 {wait}" : walk));
+
+				if (ReferenceEquals(segment, trip.Segments[^1]) && segment.To is { } goal) rows.Add(StopRow(goal, string.Empty, trip.At, strings));
 
 				continue;
 			}
@@ -1003,17 +1031,14 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			string towards = segment.Direction is { Length: > 0 } direction ? $"\u2192 {direction}" : string.Empty;
 
 			rows.Add(new CourseHeading(segment.IsPassed, segment.IsPassed || segment.IsCurrent, false, line, towards,
-				segment.IsCurrent ? ModeChips.Marked(mode) : ModeChips.For(mode), towards.Length > 0 ? $"{line} {towards}" : line));
+				segment.IsCurrent ? ModeChips.Marked(mode) : ModeChips.For(mode), towards.Length > 0 ? $"{line} {towards}" : line, HasRail: rows.Count > 0));
 
 			for (int i = 0; i < segment.Stops.Count; i++)
 			{
 				TrackedStop stop = segment.Stops[i];
 				bool boardsOrAlights = i == 0 || i == segment.Stops.Count - 1;
 
-				rows.Add(new CourseStopRow(stop.State == TrackedStopState.Passed, stop.State == TrackedStopState.Current,
-					stop.State == TrackedStopState.Next, Format.TimeOrDash(stop.Effective), Format.Delay(stop.Delay), Format.IsOnTime(stop.Delay),
-					stop.Name, boardsOrAlights ? PlatformText(stop, strings) : string.Empty,
-					stop.State == TrackedStopState.Next ? EtaText(stop, trip.At, strings) : string.Empty));
+				rows.Add(StopRow(stop, boardsOrAlights ? PlatformText(stop, strings) : string.Empty, trip.At, strings));
 			}
 
 			// The ride under way may reach the destination itself, which makes the change unnecessary. Only when the
@@ -1037,8 +1062,17 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			}
 		}
 
+		if (rows.FindIndex(row => row is CourseStopRow) is >= 0 and int first) rows[first] = (CourseStopRow)rows[first] with { HasRailAbove = false };
+
+		if (rows.Count > 0 && rows[^1] is CourseStopRow last) rows[^1] = last with { HasRailBelow = false };
+
 		return rows;
 	}
+
+	private static CourseStopRow StopRow(TrackedStop stop, string platform, DateTimeOffset now, TrackingStrings strings) =>
+		new(stop.State == TrackedStopState.Passed, stop.State == TrackedStopState.Current, stop.State == TrackedStopState.Next,
+			Format.TimeOrDash(stop.Effective), Format.Delay(stop.Delay), Format.IsOnTime(stop.Delay), stop.Name, platform,
+			stop.State == TrackedStopState.Next ? EtaText(stop, now, strings) : string.Empty);
 
 	private static string PlatformText(TrackedStop stop, TrackingStrings strings) =>
 		string.IsNullOrWhiteSpace(stop.Platform) ? string.Empty : string.Format(CultureInfo.CurrentCulture,

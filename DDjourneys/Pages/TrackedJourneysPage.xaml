@@ -21,7 +21,6 @@
 			<Grid
 				ColumnDefinitions="66,18,*"
 				ColumnSpacing="{DynamicResource SpaceM}"
-				Opacity="{Binding Fade}"
 				SemanticProperties.Description="{Binding Description}">
 
 				<ContentView
@@ -30,13 +29,15 @@
 					support:Themed.IsOn="{Binding IsReached}"
 					support:Themed.OnBackground="Accent"
 					HorizontalOptions="Center"
+					IsVisible="{Binding HasRail}"
 					WidthRequest="4" />
 
 				<Grid
 					Grid.Column="2"
 					Margin="0,8,0,4"
 					ColumnDefinitions="Auto,*"
-					ColumnSpacing="{DynamicResource SpaceS}">
+					ColumnSpacing="{DynamicResource SpaceS}"
+					Opacity="{Binding Fade}">
 					<controls:LineChip
 						IsWalk="{Binding IsWalk}"
 						Look="{Binding Look}"
@@ -59,25 +60,41 @@
 				support:Dense.MinHeight="{StaticResource HitButton}"
 				ColumnDefinitions="66,18,*"
 				ColumnSpacing="{DynamicResource SpaceM}"
-				Opacity="{Binding Fade}">
+				RowDefinitions="*,*">
 
 				<controls:TimeNote
+					Grid.RowSpan="2"
 					Margin="0,0,-6,0"
+					Opacity="{Binding Fade}"
 					IsGood="{Binding IsGood}"
 					IsQuiet="{Binding IsQuiet}"
 					Note="{Binding Note}"
 					Time="{Binding Time}"
 					VerticalOptions="Center" />
 
+				<!--  In two halves: nothing above the start, nothing below the destination  -->
 				<ContentView
+					Grid.Row="0"
 					Grid.Column="1"
 					support:Themed.Background="Outline"
 					support:Themed.IsOn="{Binding IsReached}"
 					support:Themed.OnBackground="Accent"
 					HorizontalOptions="Center"
+					IsVisible="{Binding HasRailAbove}"
+					WidthRequest="4" />
+
+				<ContentView
+					Grid.Row="1"
+					Grid.Column="1"
+					support:Themed.Background="Outline"
+					support:Themed.IsOn="{Binding IsReached}"
+					support:Themed.OnBackground="Accent"
+					HorizontalOptions="Center"
+					IsVisible="{Binding HasRailBelow}"
 					WidthRequest="4" />
 
 				<Border
+					Grid.RowSpan="2"
 					Grid.Column="1"
 					support:Themed.IsOn="{Binding IsAccent}"
 					support:Themed.OnStroke="AccentBrush"
@@ -91,9 +108,12 @@
 					WidthRequest="{Binding Mark}" />
 
 				<Grid
+					Grid.RowSpan="2"
 					Grid.Column="2"
+					Margin="0,4"
 					ColumnDefinitions="*,Auto"
 					ColumnSpacing="{DynamicResource SpaceS}"
+					Opacity="{Binding Fade}"
 					VerticalOptions="Center">
 					<VerticalStackLayout VerticalOptions="Center">
 						<Label
@@ -445,7 +465,7 @@
 																	<BoxView StyleClass="Divider" />
 
 																	<VerticalStackLayout IsVisible="{Binding HasHistory}" Spacing="4">
-																		<Label StyleClass="Section" Text="{localization:Tr Tracking.NoticeHistory}" />
+																		<Label Margin="0,8,0,0" StyleClass="Section" Text="{localization:Tr Tracking.NoticeHistory}" />
 																		<VerticalStackLayout BindableLayout.ItemsSource="{Binding History}" Spacing="6">
 																			<BindableLayout.ItemTemplate>
 																				<DataTemplate x:DataType="local:HistoryRow">
@@ -466,7 +486,7 @@
 																		<BoxView StyleClass="Divider" />
 																	</VerticalStackLayout>
 
-																	<Label StyleClass="Section" Text="{localization:Tr Tracking.Alerts}" />
+																	<Label Margin="0,8,0,0" StyleClass="Section" Text="{localization:Tr Tracking.Alerts}" />
 
 																	<FlexLayout AlignContent="Start" AlignItems="Start" Wrap="Wrap">
 
@@ -479,6 +499,7 @@
 
 																		<controls:ChipButton
 																			Margin="0,0,8,8"
+																			Glyph="Clock"
 																			Text="{Binding LeadText}"
 																			Command="{Binding Owner.CycleLeadCommand}"
 																			CommandParameter="{Binding .}" />
@@ -499,6 +520,7 @@
 																	</FlexLayout>
 
 																	<Label
+																		Margin="0,8,0,0"
 																		IsVisible="{Binding HasRepeatDays}"
 																		StyleClass="Section"
 																		Text="{localization:Tr Tracking.Repeat}" />

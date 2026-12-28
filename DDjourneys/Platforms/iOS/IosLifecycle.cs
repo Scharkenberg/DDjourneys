@@ -149,6 +149,7 @@ internal static class IosLifecycle
 			if (Service<TrackingCallbackBridge>() is { } bridge) await bridge.ResumeAsync().ConfigureAwait(false);
 
 			(Service<ILiveJourneySurface>() as IosLiveJourneySurface)?.OnForeground();
+			(Service<ITrackingRuntime>() as IosTrackingRuntime)?.OnForeground();
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Journey tracking resume failed: {ex.Message}"); }
 	}

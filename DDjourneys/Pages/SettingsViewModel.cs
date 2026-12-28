@@ -370,7 +370,8 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 	private static string DescribeLog()
 	{
-		string path = DiagnosticLog.FilePath ?? "-";
+		// Only on the PC can one go to the file; a phone shares it.
+		string path = DiagnosticLog.FilePath is not { } full ? "-" : OperatingSystem.IsWindows() ? full : Path.GetFileName(full);
 
 		string size =
 			DiagnosticLog.Exists && DiagnosticLog.FilePath is { } file
