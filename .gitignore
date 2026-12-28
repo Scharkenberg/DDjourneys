@@ -1,4 +1,4 @@
-# DDjourneys: .NET 11 MAUI (Windows, Android). Only sources are tracked.
+# DDjourneys: .NET 11 MAUI (Windows, Android, iOS). Only sources are tracked.
 
 # Build output
 [Bb]in/
@@ -15,6 +15,7 @@ Generated\ Files/
 # Packages and installers (APKs go to OneDrive, CI uploads its own)
 *.apk
 *.aab
+*.ipa
 *.appx
 *.appxbundle
 *.appxupload
@@ -30,6 +31,7 @@ Generated\ Files/
 *.pfx
 *.p12
 *.snk
+*.mobileprovision
 .env
 .env.*
 
