@@ -53,7 +53,8 @@ public partial class Sheet : ContentView
 			HorizontalOptions = LayoutOptions.Center,
 			VerticalOptions = LayoutOptions.Center,
 			StrokeShape = Corners.SheetShape,
-			Content = _card
+			// A window lower than the sheet (split screen, a phone on its side): its rows scroll.
+			Content = new ScrollView { SafeAreaEdges = SafeAreaEdges.None, Content = _card }
 		};
 
 		BackgroundColor = Colors.Transparent;

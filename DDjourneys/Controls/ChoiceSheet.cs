@@ -24,7 +24,13 @@ public sealed partial class ChoiceSheet : Sheet
 
 		// One width for every question, all a phone has beside the popup's own rim (margin 30 and padding 15 a side):
 		// a sheet that hugs its title measured it a fraction too narrow, and an empty second line stood under it.
-		if (host.Width > 0) Widen(Math.Min(host.Width - 90, 360));
+		Follow(this, EventArgs.Empty);
+	}
+
+	/// <summary>The width again when the window is resized or turned while the question stands.</summary>
+	private void Follow(object? sender, EventArgs e)
+	{
+		if (_host.Width > 0) Widen(Math.Min(_host.Width - 90, 360));
 	}
 
 	/// <summary>Asks with one row per action; answers the chosen text, or null.</summary>
@@ -71,9 +77,18 @@ public sealed partial class ChoiceSheet : Sheet
 
 	private async Task<string?> ShowAsync()
 	{
-		IPopupResult<string?> result = await _host.ShowPopupAsync<string?>(this, Options(), CancellationToken.None);
+		_host.SizeChanged += Follow;
 
-		return result.WasDismissedByTappingOutsideOfPopup ? null : result.Result;
+		try
+		{
+			IPopupResult<string?> result = await _host.ShowPopupAsync<string?>(this, Options(), CancellationToken.None);
+
+			return result.WasDismissedByTappingOutsideOfPopup ? null : result.Result;
+		}
+		finally
+		{
+			_host.SizeChanged -= Follow;
+		}
 	}
 
 	/// <summary>Closes once: a second tap while the sheet goes away would close a popup that is gone.</summary>

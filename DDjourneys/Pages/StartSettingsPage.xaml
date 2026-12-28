@@ -8,7 +8,7 @@
 	x:DataType="local:StartSettingsViewModel">
 
 	<ScrollView>
-		<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceS}">
+		<VerticalStackLayout StyleClass="PageBody" Spacing="{DynamicResource SpaceS}">
 
 			<!--  The start screen: the tab the app opens on  -->
 			<Label StyleClass="Section" Text="{localization:Tr Shell.StartScreenTitle}" />

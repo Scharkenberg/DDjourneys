@@ -11,6 +11,7 @@ public partial class ResultsPage : PanePage
 	public ResultsPage(ResultsViewModel vm)
 	{
 		InitializeComponent();
+		PageSides.Widen(Area);
 		Motion.Prepare(this);
 
 		_localization = LocalizationService.Current;

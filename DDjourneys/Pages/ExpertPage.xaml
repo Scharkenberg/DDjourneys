@@ -7,7 +7,7 @@
 	x:DataType="local:ExpertViewModel">
 
 	<ScrollView>
-		<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceM}">
+		<VerticalStackLayout StyleClass="PageBody" Spacing="{DynamicResource SpaceM}">
 
 			<Button
 				Command="{Binding CopyCommand}"

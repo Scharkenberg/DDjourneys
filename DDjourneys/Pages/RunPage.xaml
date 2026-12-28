@@ -9,7 +9,7 @@
 
 	<RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsBusy, Mode=OneWay}">
 		<ScrollView>
-			<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceM}">
+			<VerticalStackLayout StyleClass="PageBody" Spacing="{DynamicResource SpaceM}">
 
 				<Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="{DynamicResource SpaceM}">
 					<controls:LineChip

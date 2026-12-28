@@ -8,7 +8,7 @@
 	x:DataType="local:VehiclesViewModel">
 
 	<ScrollView x:Name="Scroller">
-		<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceM}">
+		<VerticalStackLayout StyleClass="PageBody" Spacing="{DynamicResource SpaceM}">
 
 			<!--  The map: always first, so nothing that appears or goes ever moves it  -->
 			<Border Padding="0" StyleClass="Card">

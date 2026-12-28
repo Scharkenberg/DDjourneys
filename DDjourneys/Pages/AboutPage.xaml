@@ -6,7 +6,7 @@
 	Title="{localization:Tr Settings.About}">
 
 	<ScrollView>
-		<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceM}">
+		<VerticalStackLayout StyleClass="PageBody" Spacing="{DynamicResource SpaceM}">
 
 			<controls:MarkdownView x:Name="Document" />
 

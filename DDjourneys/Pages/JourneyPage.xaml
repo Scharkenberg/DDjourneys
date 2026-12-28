@@ -693,7 +693,7 @@
 	<!--  The side padding belongs to the content, not to the scroller: its bar runs at the window's edge, not over the cards  -->
 	<RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsRefreshing, Mode=OneWay}">
 		<ScrollView x:Name="PageScroll">
-			<VerticalStackLayout Margin="0,0,0,12" Padding="{DynamicResource PadPinned}" Spacing="{DynamicResource SpaceM}">
+			<VerticalStackLayout Margin="0,0,0,12" MaximumWidthRequest="{x:Static support:PageSides.PageWidth}" Padding="{DynamicResource PadPinned}" Spacing="{DynamicResource SpaceM}">
 
 		<!--  As on the results page: the searched connection stands first and scrolls with the rest  -->
 		<controls:SearchHeader

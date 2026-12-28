@@ -8,7 +8,7 @@
 	x:DataType="local:ProvidersViewModel">
 
 	<ScrollView>
-		<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceS}">
+		<VerticalStackLayout StyleClass="PageBody" Spacing="{DynamicResource SpaceS}">
 
 			<Label StyleClass="Caption" Text="{localization:Tr Provider.Intro}" />
 

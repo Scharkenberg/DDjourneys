@@ -8,7 +8,7 @@
 	x:DataType="local:RoutingSettingsViewModel">
 
 	<ScrollView>
-		<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceS}">
+		<VerticalStackLayout StyleClass="PageBody" Spacing="{DynamicResource SpaceS}">
 
 			<Label StyleClass="Section" Text="{localization:Tr Routing.SectionModes}" />
 

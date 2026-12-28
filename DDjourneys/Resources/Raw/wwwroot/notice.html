@@ -16,7 +16,7 @@
 /* Nothing is shown before the app has sent its theme: no flash of the wrong colours. */
 html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
 html:not(.themed) body { visibility: hidden; }
-body { font: calc(16px * var(--fs, 1))/1.5 "Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 4px 16px 32px; overflow-wrap: anywhere; -webkit-text-size-adjust: 100%; }
+body { font: calc(16px * var(--fs, 1))/1.5 "Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 4px max(16px, calc(50% - 320px)) 32px; overflow-wrap: anywhere; -webkit-text-size-adjust: 100%; }
 /* iOS: the text runs on under the floating tab bar and ends above it. */
 .ios body { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
 #content > :first-child { margin-top: 8px; }

@@ -104,9 +104,9 @@
 
 	<!--  The search and filters stay where they are; only the list below them scrolls  -->
 	<!--  No safe area of its own: the page frame keeps off the bars, on iOS the list runs on under the tab bar  -->
-	<Grid RowDefinitions="Auto,*" RowSpacing="0" SafeAreaEdges="None,Container,None,None">
+	<Grid x:Name="Area" RowDefinitions="Auto,*" RowSpacing="0" SafeAreaEdges="None,Container,None,None">
 
-		<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceS}">
+		<VerticalStackLayout StyleClass="PageBody" Spacing="{DynamicResource SpaceS}">
 
 			<Border Padding="12,0" StyleClass="Card">
 				<Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceS}">

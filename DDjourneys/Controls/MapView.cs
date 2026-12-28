@@ -356,7 +356,13 @@ public sealed partial class MapView : ContentView
 
 			if (value)
 			{
-				HeightRequest = Math.Max(MinHeight, Preferences.Default.Get(HeightKey, DefaultHeight));
+				FitHeight();
+				Loaded += (_, _) =>
+				{
+					FollowWindow(Window);
+					FitHeight();
+				};
+				Unloaded += (_, _) => FollowWindow(null);
 
 				// The handle is a thumb target, not a hairline: the strip is taller where it can be dragged.
 				_chin.HeightRequest = GripHeight;
@@ -421,17 +427,28 @@ public sealed partial class MapView : ContentView
 	}
 
 	/// <summary>The largest height the chin may drag the map to: most of the window, so part of the page stays in reach.</summary>
-	private double HeightCeiling()
-	{
-		for (Element? element = Parent; element is not null; element = element.Parent)
-		{
-			if (element is Page page && page.Window?.Height is { } height && height > 0)
-			{
-				return Math.Max(MinHeight, height * WindowShare);
-			}
-		}
+	private double HeightCeiling() =>
+		Math.Max(MinHeight, WindowShare * (Window is { Height: > 0 } window ? window.Height : DefaultHeight));
 
-		return Math.Max(MinHeight, DefaultHeight * WindowShare);
+	private Window? _window;
+
+	private void FollowWindow(Window? window)
+	{
+		_window?.SizeChanged -= OnWindowSizeChanged;
+		_window = window;
+		_window?.SizeChanged += OnWindowSizeChanged;
+	}
+
+	private void OnWindowSizeChanged(object? sender, EventArgs e) => FitHeight();
+
+	/// <summary>The height the user chose, as far as the window has room for it: what is stored stays as chosen.</summary>
+	private void FitHeight()
+	{
+		if (_draggingHeight) return;
+
+		double wanted = Preferences.Default.Get(HeightKey, DefaultHeight);
+
+		HeightRequest = Window is null ? Math.Max(MinHeight, wanted) : Math.Clamp(wanted, MinHeight, HeightCeiling());
 	}
 
 	private void OnHandlerChanged(object? sender, EventArgs e)

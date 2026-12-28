@@ -10,7 +10,7 @@
 	<!--  Everything scrolls: nothing here is needed while one reads the board, and the header takes over the stop's name  -->
 	<RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsBusy}">
 		<ScrollView x:Name="PageScroll" Scrolled="PageScrolled">
-			<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceM}">
+			<VerticalStackLayout StyleClass="PageBody" Spacing="{DynamicResource SpaceM}">
 
 			<VerticalStackLayout x:Name="StopBlock" Spacing="6">
 

@@ -10,6 +10,7 @@ public partial class DisruptionsPage : PlainPage
 	public DisruptionsPage(DisruptionsViewModel vm)
 	{
 		InitializeComponent();
+		PageSides.Widen(Area);
 		Bind(_vm = vm);
 	}
 

@@ -28,7 +28,7 @@
 	</support:PanePage.Resources>
 
 	<ScrollView>
-		<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceS}">
+		<VerticalStackLayout StyleClass="PageBody" Spacing="{DynamicResource SpaceS}">
 
 			<!--  The widgets of this app that are on the board: one tap opens the editor under the list  -->
 			<Label StyleClass="Section" Text="{localization:Tr Widgets.SetupPick}" />

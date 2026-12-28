@@ -155,7 +155,7 @@
 
 	<RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsRefreshing}">
 		<ScrollView x:Name="Scroller">
-			<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceM}">
+			<VerticalStackLayout StyleClass="PageBody" Spacing="{DynamicResource SpaceM}">
 
 				<VerticalStackLayout
 					Padding="0,32"

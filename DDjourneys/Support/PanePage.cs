@@ -12,9 +12,8 @@ namespace DDjourneys.Support;
 /// chain one column to the left. Back (Android back and gesture, the header's back arrow, the close button of the last
 /// pane) closes the deepest pane first. The host owns the chain. When the window width crosses the limit the pages move
 /// between Shell stack and panes as new page instances on the same view models: native views are never moved from one page
-/// to another. The frame (<see cref="PaneFrame"/>) is one grid; on a device that can fold it reads the fold from MAUI's
-/// <see cref="Microsoft.Maui.Controls.Foldable.TwoPaneView"/>: the panes sit on either side of the fold, and a vertical fold
-/// always shows at least two panes.
+/// to another. The frame (<see cref="PaneFrame"/>) is one grid; across a fold (<see cref="Folds"/>) the panes sit
+/// on either side of it, and a vertical fold always shows at least two panes.
 /// </summary>
 public abstract partial class PanePage : FramedPage
 {

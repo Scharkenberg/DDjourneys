@@ -64,6 +64,12 @@
 		<Setter Property="TextColor" Value="{DynamicResource Cancelled}" />
 	</Style>
 
+	<!--  What a page scrolls: its padding and its width in a wide window  -->
+	<Style Class="PageBody" TargetType="VerticalStackLayout">
+		<Setter Property="Padding" Value="{DynamicResource PadPage}" />
+		<Setter Property="MaximumWidthRequest" Value="{x:Static support:PageSides.PageWidth}" />
+	</Style>
+
 	<!--  Surfaces. Classes: Card (16), Chip (pill). Tone and outline, no shadows.  -->
 	<Style
 		ApplyToDerivedTypes="True"
