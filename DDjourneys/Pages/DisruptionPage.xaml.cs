@@ -24,6 +24,7 @@ public partial class DisruptionPage : FramedPage, IQueryAttributable
 	{
 		if (query.TryGetValue(Routes.DisruptionData, out object? value) && value is DisruptionRow row)
 		{
+			Notice.Head = HeadOf(row);
 			BindingContext = row;
 		}
 	}
@@ -34,13 +35,35 @@ public partial class DisruptionPage : FramedPage, IQueryAttributable
 		Motion.EnterPage(this);
 	}
 
-	protected override void OnDisappearing()
-	{
-		base.OnDisappearing();
+	/// <summary>What stands above the text: title, lines in their looks, kind and period.</summary>
+	private static string HeadOf(DisruptionRow row) =>
+		WebBridge.Json(writer =>
+		{
+			writer.WriteString("title", row.Title);
+			writer.WriteStartArray("facts");
+			writer.WriteStringValue(row.KindText);
+			if (row.PeriodText is { } period) writer.WriteStringValue(period);
+			if (row.AffectsRouting) writer.WriteStringValue(LocalizationService.Current.CurrentStrings.Disruptions.AffectsRouting);
+			writer.WriteEndArray();
+			writer.WriteString("allLines", LocalizationService.Current.CurrentStrings.Departures.AllLines);
+			writer.WriteStartArray("lines");
 
-		// The list shows the same row.
-		if (BindingContext is DisruptionRow row) row.IsUnfolded = false;
-	}
+			foreach (DisruptionLineRow line in row.Lines)
+			{
+				ChipLook look = line.Look;
+				CornerRadius c = look.Corners;
+
+				writer.WriteStartObject();
+				writer.WriteString("name", line.Name);
+				writer.WriteString("fill", look.Fill.ToRgbaHex());
+				writer.WriteString("text", look.Text.ToRgbaHex());
+				writer.WriteString("rim", look.Stroke.ToRgbaHex());
+				writer.WriteString("corners", FormattableString.Invariant($"{c.TopLeft}px {c.TopRight}px {c.BottomRight}px {c.BottomLeft}px"));
+				writer.WriteEndObject();
+			}
+
+			writer.WriteEndArray();
+		});
 
 	protected internal override void OnLeftUnseen()
 	{

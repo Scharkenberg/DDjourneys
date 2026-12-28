@@ -153,6 +153,8 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 
 	public Func<Task>? OpenPlaceSearch { get; set; }
 
+	public Action? ScrollToTop { get; set; }
+
 	public Func<Departure, Task>? OpenRun { get; set; }
 
 	/// <summary>Opens the disruptions of the departure's line.</summary>
@@ -431,6 +433,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		catch (Exception ex) { DiagnosticLog.Write($"Remembering the place failed: {ex.Message}"); }
 
 		ChangeStop(stop);
+		ScrollToTop?.Invoke();
 
 		_ = RefreshAsync();
 		_ = LoadStopInfoAsync(stop);

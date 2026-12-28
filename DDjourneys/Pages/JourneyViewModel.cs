@@ -937,7 +937,7 @@ public sealed partial class JourneyViewModel :
 
 		DayText =
 			journey.Departure is { } departure
-				? Format.LongDay(departure)
+				? Format.DayLabel(Format.ToWall(departure))
 				: string.Empty;
 
 		ViaText = StopoverText.Header(_query, journey.Parts is not null);

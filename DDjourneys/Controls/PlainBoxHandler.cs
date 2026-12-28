@@ -281,6 +281,8 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 
 		view.Layer.CornerRadius = (nfloat)Math.Max(Math.Max(corners.TopLeft, corners.TopRight), Math.Max(corners.BottomLeft, corners.BottomRight));
 		view.Layer.MaskedCorners = round;
+		// A view that draws itself (the dots) has its background painted into its picture: only a clip rounds that.
+		view.Layer.MasksToBounds = round != 0;
 	}
 #else
 	private Microsoft.UI.Xaml.UIElement? _content;

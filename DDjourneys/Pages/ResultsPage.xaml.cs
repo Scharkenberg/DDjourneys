@@ -16,6 +16,8 @@ public partial class ResultsPage : PanePage
 		_localization = LocalizationService.Current;
 		BindingContext = _vm = vm;
 
+		Search.SizeChanged += (_, _) => StatusStack.Margin = new Thickness(0, Search.Margin.Top + Search.Height + 60, 0, 0);
+
 		vm.OpenJourney = journey =>
 		{
 			var parameters = new ShellNavigationQueryParameters { [Routes.JourneyData] = journey };

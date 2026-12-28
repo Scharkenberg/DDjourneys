@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>DDjourneys notice</title>
 <link rel="icon" href="data:,">
@@ -16,8 +16,17 @@
 /* Nothing is shown before the app has sent its theme: no flash of the wrong colours. */
 html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
 html:not(.themed) body { visibility: hidden; }
-body { font: 16px/1.5 "Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 4px 16px 32px; overflow-wrap: anywhere; -webkit-text-size-adjust: 100%; }
+body { font: calc(16px * var(--fs, 1))/1.5 "Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 4px 16px 32px; overflow-wrap: anywhere; -webkit-text-size-adjust: 100%; }
+/* iOS: the text runs on under the floating tab bar and ends above it. */
+.ios body { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
 #content > :first-child { margin-top: 8px; }
+#head:empty { display: none; }
+#head { margin: 8px -16px 4px; padding: 0 16px 10px; border-bottom: 1px solid var(--outline); }
+#head h1 { font-size: 1.12em; margin: 0 0 8px; }
+.lines { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
+.line { font-size: .84em; line-height: 1.3; font-weight: 600; padding: 3px 11px; border: 1px solid; }
+.more { font: inherit; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 6px 10px; margin: -6px 0; cursor: pointer; }
+.facts { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: .84em; color: var(--ink-muted); }
 p, ul, ol, table, blockquote, pre { margin: 0 0 12px; }
 ul, ol { padding-left: 22px; }
 li { margin: 2px 0; }
@@ -48,6 +57,8 @@ a > img { cursor: pointer; }
 </style>
 </head>
 <body>
+<script>if (window.webkit && window.webkit.messageHandlers) { document.documentElement.classList.add('ios'); }</script>
+<div id="head"></div>
 <div id="content"></div>
 <div id="lb" role="dialog" aria-modal="true">
 	<div id="lbScroll"><img id="lbImg" alt=""></div>
@@ -76,6 +87,7 @@ a > img { cursor: pointer; }
 		css.setProperty('--accent', t.accent);
 		css.setProperty('--accent-soft', t.accentSoft);
 		document.documentElement.style.colorScheme = t.dark ? 'dark' : 'light';
+		css.setProperty('--fs', String(t.fontScale || 1));
 		document.documentElement.classList.add('themed');
 	}
 
@@ -164,6 +176,51 @@ a > img { cursor: pointer; }
 		while (out.firstChild) { host.appendChild(out.firstChild); }
 	}
 
+	// ---- title, lines and period above the text (plain text and colours from the app) ----
+	var FIRST = 6;
+
+	function head(h) {
+		var host = document.getElementById('head');
+		host.textContent = '';
+		if (!h) { return; }
+
+		function add(parent, tag, cls, text) {
+			var el = document.createElement(tag);
+			if (cls) { el.className = cls; }
+			if (text) { el.textContent = text; }
+			parent.appendChild(el);
+			return el;
+		}
+
+		add(host, 'h1', '', h.title);
+
+		if (h.lines.length) {
+			var row = add(host, 'div', 'lines');
+			var show = function (lines) {
+				lines.forEach(function (l) {
+					var chip = add(row, 'span', 'line', l.name);
+					chip.style.background = l.fill;
+					chip.style.color = l.text;
+					chip.style.borderColor = l.rim;
+					chip.style.borderRadius = l.corners;
+				});
+			};
+
+			if (h.lines.length <= FIRST + 1) {
+				show(h.lines);
+			} else {
+				show(h.lines.slice(0, FIRST));
+				var more = add(row, 'button', 'more', '+' + (h.lines.length - FIRST));
+				more.type = 'button';
+				more.setAttribute('aria-label', h.allLines);
+				more.addEventListener('click', function () { more.remove(); show(h.lines.slice(FIRST)); });
+			}
+		}
+
+		var facts = add(host, 'div', 'facts');
+		h.facts.forEach(function (f) { add(facts, 'span', '', f); });
+	}
+
 	// ---- links and pictures ----
 	document.addEventListener('click', function (e) {
 		var t = e.target;
@@ -208,10 +265,11 @@ a > img { cursor: pointer; }
 			case 'init':
 				if (arg.labels) { labels = arg.labels; document.getElementById('lbClose').setAttribute('aria-label', labels.close || 'Close'); }
 				applyTheme(arg.theme);
+				head(arg.head);
 				render(arg.html);
 				break;
 			case 'theme': applyTheme(arg); break;
-			case 'html': render(arg.html); break;
+			case 'html': head(arg.head); render(arg.html); break;
 			case 'image': openImage(arg.url); break;
 		}
 	};

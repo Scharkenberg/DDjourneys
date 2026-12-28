@@ -22,6 +22,9 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 		// The stop name scrolls sideways; on Android the scroller keeps the tap from the row, so it is forwarded.
 		StopLine.Tapped += (_, _) => vm.PickStopCommand.Execute(null);
 
+		// Another stop was chosen further down (nearby, recent): its board starts at the top.
+		vm.ScrollToTop = () => _ = PageScroll.ScrollToAsync(0, 0, false);
+
 		vm.OpenPlaceSearch = () => NavigateAsync(Routes.PlaceSearch, Routes.Pick(Routes.TargetDepartures));
 
 		vm.OpenRun = departure => NavigateAsync(Routes.Run,
@@ -37,6 +40,10 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 					}
 					: new ShellNavigationQueryParameters { [Routes.LineName] = departure.Line.Name });
 	}
+
+	/// <summary>Once the stop has gone up out of sight the header says which one it is.</summary>
+	private void PageScrolled(object? sender, ScrolledEventArgs e) =>
+		Header.Say(_vm.HasStop && e.ScrollY > StopBlock.Height / 2 ? _vm.StopName : null);
 
 	/// <summary>The map in pick mode: a tapped stop becomes the stop of the board.</summary>
 	private void MapClicked(object? sender, EventArgs e) =>

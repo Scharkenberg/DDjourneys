@@ -121,6 +121,26 @@ public sealed partial class PageHeader : Grid
 		_title.SetBinding(Label.TextProperty, static (Page p) => p.Title, source: page);
 	}
 
+	private string? _said;
+
+	/// <summary>Words in place of the title (what has scrolled out of sight), or the title again (null).</summary>
+	internal void Say(string? text)
+	{
+		if (_said == text) return;
+
+		_said = text;
+
+		if (text is not null)
+		{
+			_title.Text = text;
+		}
+		else if (_named is { } page)
+		{
+			_named = null;
+			Name(page);
+		}
+	}
+
 	/// <summary>Whether the back arrow shows.</summary>
 	public bool CanGoBack
 	{

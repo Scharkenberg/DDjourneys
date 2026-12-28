@@ -39,6 +39,8 @@ public sealed partial class NoticeView : ContentView
 #if ANDROID
 				if (_web.Handler?.PlatformView is Android.Webkit.WebView platformView)
 				{
+					// The page takes the text size with the theme, the app's own included.
+					platformView.Settings.TextZoom = 100;
 					DDjourneys.Platforms.Android.WebViewDiagnostics.Attach(platformView, "notice", () => _ready);
 				}
 #endif
@@ -52,6 +54,9 @@ public sealed partial class NoticeView : ContentView
 
 	/// <summary>The notice as HTML (or plain text wrapped in paragraphs).</summary>
 	public string Html { get => (string)GetValue(HtmlProperty); set => SetValue(HtmlProperty, value); }
+
+	/// <summary>What stands above the text and scrolls with it, as JSON (title, facts, lines); set before <see cref="Html"/>.</summary>
+	public string? Head { get; set; }
 
 	/// <summary>A link of the notice was tapped (absolute address; http, https, mailto or tel).</summary>
 	public event EventHandler<Uri>? LinkTapped;
@@ -124,7 +129,7 @@ public sealed partial class NoticeView : ContentView
 				{
 					writer.WritePropertyName("theme");
 					writer.WriteRawValue(WebBridge.CurrentTheme().ToJson());
-					writer.WriteString("html", Html);
+					WriteText(writer);
 					writer.WritePropertyName("labels");
 					writer.WriteStartObject();
 					writer.WriteString("close", strings.NoticeClose);
@@ -136,9 +141,19 @@ public sealed partial class NoticeView : ContentView
 		return CallAsync("init", json);
 	}
 
+	private void WriteText(System.Text.Json.Utf8JsonWriter writer)
+	{
+		writer.WriteString("html", Html);
+
+		if (Head is null) return;
+
+		writer.WritePropertyName("head");
+		writer.WriteRawValue(Head);
+	}
+
 	private Task PushHtmlAsync() =>
 		_ready
-			? CallAsync("html", WebBridge.Json(writer => writer.WriteString("html", Html)))
+			? CallAsync("html", WebBridge.Json(WriteText))
 			: Task.CompletedTask;
 
 	private Task CallAsync(string command, string json) =>

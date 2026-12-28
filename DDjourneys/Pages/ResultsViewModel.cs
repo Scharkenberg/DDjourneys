@@ -753,11 +753,6 @@ public sealed partial class ResultsViewModel :
 
 		string day = Format.DayLabel(wall);
 
-		return
-			$"{mode} " +
-			$"{wall.ToString(
-				"HH:mm",
-				CultureInfo.CurrentCulture)}, " +
-			day;
+		return $"{day}, {mode} {wall.ToString("HH:mm", CultureInfo.CurrentCulture)}";
 	}
 }

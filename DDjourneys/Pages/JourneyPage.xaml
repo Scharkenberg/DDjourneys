@@ -690,14 +690,13 @@
 	</support:PanePage.Resources>
 
 
-	<!--  As on the results page: the searched connection stays up there, what scrolls (and refreshes) is below it  -->
 	<!--  The side padding belongs to the content, not to the scroller: its bar runs at the window's edge, not over the cards  -->
-	<!--  No safe area of its own: the page frame keeps off the bars, on iOS the list runs on under the tab bar  -->
-	<Grid RowDefinitions="Auto,*" RowSpacing="{DynamicResource SpaceM}" SafeAreaEdges="None,Container,None,None">
+	<RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsRefreshing, Mode=OneWay}">
+		<ScrollView x:Name="PageScroll">
+			<VerticalStackLayout Margin="0,0,0,12" Padding="{DynamicResource PadPinned}" Spacing="{DynamicResource SpaceM}">
 
+		<!--  As on the results page: the searched connection stands first and scrolls with the rest  -->
 		<controls:SearchHeader
-			Grid.Row="0"
-			Margin="{DynamicResource PadPinned}"
 			From="{Binding FromName}"
 			FromPlace="{Binding FromPlace}"
 			Subtitle="{Binding DayText}"
@@ -718,13 +717,6 @@
 				Glyph="Refresh"
 				SemanticProperties.Description="{localization:Tr Journey.Refresh}" />
 		</controls:SearchHeader>
-
-		<RefreshView
-			Grid.Row="1"
-			Command="{Binding RefreshCommand}"
-			IsRefreshing="{Binding IsRefreshing, Mode=OneWay}">
-			<ScrollView x:Name="PageScroll">
-				<VerticalStackLayout Margin="0,0,0,12" Padding="{DynamicResource PadPageSides}" Spacing="{DynamicResource SpaceM}">
 
 					<VerticalStackLayout x:Name="HeaderBlock" Spacing="{DynamicResource SpaceM}">
 
@@ -877,8 +869,7 @@
 			</Border>
 
 		</VerticalStackLayout>
-			</ScrollView>
-		</RefreshView>
-	</Grid>
+		</ScrollView>
+	</RefreshView>
 
 </support:PanePage>

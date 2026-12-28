@@ -7,72 +7,14 @@
 	Title="{localization:Tr Disruptions.Details}"
 	x:DataType="local:DisruptionRow">
 
-	<!--  The facts stay above; the text (HTML, links, pictures, PDFs) scrolls inside its own view  -->
+	<!--  Title, lines and period are the start of the web page and scroll with the text (links, pictures, PDFs)  -->
 	<Grid RowDefinitions="Auto,*" RowSpacing="0" SafeAreaEdges="None,Container,None,None">
 
-		<VerticalStackLayout Padding="16,12,16,4" Spacing="6">
-
-			<Label StyleClass="Subtitle" Text="{Binding Title}" />
-
-			<!--  One row of lines, as on the card of the list: "+30" unfolds the others  -->
-			<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceS}" IsVisible="{Binding HasLines}">
-				<FlexLayout
-					Margin="0,0,0,-6"
-					AlignContent="Start"
-					AlignItems="Start"
-					BindableLayout.ItemsSource="{Binding FirstLines}"
-					Wrap="Wrap">
-					<BindableLayout.ItemTemplate>
-						<DataTemplate x:DataType="local:DisruptionLineRow">
-							<controls:LineChip
-								Look="{Binding Look}"
-								Margin="0,0,6,6"
-								Text="{Binding Name}" />
-						</DataTemplate>
-					</BindableLayout.ItemTemplate>
-				</FlexLayout>
-				<controls:LinkButton
-					Grid.Column="1"
-					Margin="0,-4"
-					Command="{Binding UnfoldCommand}"
-					Glyph="ChevronDown"
-					IsVisible="{Binding HasMoreLines}"
-					SemanticProperties.Description="{localization:Tr Departures.AllLines}"
-					Text="{Binding MoreLines}"
-					Turn="{Binding Turn}"
-					VerticalOptions="Start" />
-			</Grid>
-
-			<FlexLayout AlignContent="Start" AlignItems="Center" Wrap="Wrap">
-				<Label
-					Margin="0,0,12,0"
-					StyleClass="Caption"
-					Text="{Binding KindText}" />
-				<Label
-					Margin="0,0,12,0"
-					IsVisible="{Binding HasPeriod}"
-					StyleClass="Caption"
-					Text="{Binding PeriodText}" />
-				<HorizontalStackLayout IsVisible="{Binding AffectsRouting}" Spacing="4">
-					<controls:Icon
-						Glyph="Warning"
-						Size="{StaticResource IconInline}"
-						VerticalOptions="Center"
-						Color="{DynamicResource Delay}" />
-					<Label
-						StyleClass="Caption"
-						Text="{localization:Tr Disruptions.AffectsRouting}"
-						VerticalOptions="Center" />
-				</HorizontalStackLayout>
-			</FlexLayout>
-
-			<Label
-				x:Name="Status"
-				IsVisible="False"
-				StyleClass="Delay" />
-
-			<BoxView Margin="-16,4,-16,0" StyleClass="Divider" />
-		</VerticalStackLayout>
+		<Label
+			x:Name="Status"
+			Margin="16,8"
+			IsVisible="False"
+			StyleClass="Delay" />
 
 		<controls:NoticeView
 			x:Name="Notice"

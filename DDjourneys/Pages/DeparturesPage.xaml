@@ -7,12 +7,14 @@
 	Title="{localization:Tr Departures.Title}"
 	x:DataType="local:DeparturesViewModel">
 
-	<!--  The stop and the choice between departures and arrivals stay where they are; only the list below them scrolls  -->
-	<Grid RowDefinitions="Auto,*" RowSpacing="0" SafeAreaEdges="None,Container,None,None">
+	<!--  Everything scrolls: nothing here is needed while one reads the board, and the header takes over the stop's name  -->
+	<RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsBusy}">
+		<ScrollView x:Name="PageScroll" Scrolled="PageScrolled">
+			<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceM}">
 
-		<VerticalStackLayout Padding="{DynamicResource PadPinned}" Spacing="6">
+			<VerticalStackLayout x:Name="StopBlock" Spacing="6">
 
-			<!--  Stop: one slim line, pinned  -->
+			<!--  Stop: one slim line  -->
 			<Border
 				Padding="0"
 				support:Motion.OnShow="False"
@@ -70,7 +72,7 @@
 				</Grid>
 			</Border>
 
-			<!--  Departures / arrivals / now: one slim row, always there (the pinned header never changes its height)  -->
+			<!--  Departures / arrivals / now: one slim row, always there (nothing above the board changes its height)  -->
 			<Grid
 				ColumnDefinitions="*,*,Auto"
 				ColumnSpacing="{DynamicResource SpaceS}"
@@ -99,15 +101,7 @@
 					Text="{localization:Tr Departures.Now}" />
 			</Grid>
 
-			<BoxView Margin="-16,2,-16,0" StyleClass="Divider" />
-		</VerticalStackLayout>
-
-		<RefreshView
-			Grid.Row="1"
-			Command="{Binding RefreshCommand}"
-			IsRefreshing="{Binding IsBusy}">
-			<ScrollView>
-				<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceM}">
+			</VerticalStackLayout>
 
 					<!--  The moment (always shown: nothing above the board appears late)  -->
 					<Border Padding="0" StyleClass="Card">
@@ -542,6 +536,5 @@
 
 			</VerticalStackLayout>
 		</ScrollView>
-		</RefreshView>
-	</Grid>
+	</RefreshView>
 </support:PanePage>
