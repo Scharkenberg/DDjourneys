@@ -35,12 +35,31 @@ compile)
 	SOURCES=("$SRC/JourneyAttributes.swift" "$SRC/JourneyWidget.swift" "$SRC"/Widgets/*.swift)
 	echo '["AppIntent", "EntityQuery", "AppEntity", "TransientEntity", "AppEnum", "AppShortcutProviding", "AppShortcutsProvider", "AnyResolverProviding", "AppIntentsPackage", "DynamicOptionsProvider", "_IntentValueRepresentable", "_AssistantIntentsProvider", "_GenerativeFunctionExtractable", "IntentValueQuery", "Resolver", "AppExtension", "ExtensionPointDefining"]' > "$OUT/protocols.json"
 
+	VALUES="$OUT/DDLiveWidget.swiftconstvalues"
+	echo "{\"\": {\"const-values\": \"$VALUES\"}}" > "$OUT/outputs.json"
+
 	# An extension starts in the system's own entry point, not in main.
-	swift_ios -module-name DDLiveWidget -emit-executable -application-extension \
-		-Xlinker -e -Xlinker _NSExtensionMain \
-		-wmo -Xfrontend -const-gather-protocols-file -Xfrontend "$OUT/protocols.json" \
-		-Xfrontend -emit-const-values-path -Xfrontend "$OUT/DDLiveWidget.swiftconstvalues" \
-		"${SOURCES[@]}" -o "$APPEX/DDLiveWidget"
+	extension() {
+		swift_ios -module-name DDLiveWidget -emit-executable -application-extension \
+			-Xlinker -e -Xlinker _NSExtensionMain \
+			-wmo -Xfrontend -const-gather-protocols-file -Xfrontend "$OUT/protocols.json" \
+			"$@" "${SOURCES[@]}" -o "$APPEX/DDLiveWidget"
+	}
+
+	# The driver has to know of the values: handed to the compiler alone (-Xfrontend) the path gave no file, and no error.
+	extension -emit-const-values-path "$VALUES"
+
+	if [ ! -s "$VALUES" ]; then
+		echo "no constant values with a path, once more with an output file map"
+		extension -emit-const-values -output-file-map "$OUT/outputs.json"
+	fi
+
+	if [ ! -s "$VALUES" ]; then
+		extension -emit-const-values-path "$VALUES" -driver-print-jobs
+		ls -la "$OUT"
+		echo "error: the compiler wrote no constant values" >&2
+		exit 1
+	fi
 
 	cp "$SRC/Extension.plist" "$APPEX/Info.plist"
 
@@ -52,7 +71,7 @@ compile)
 
 	# What Xcode does for App Intents: without this description iOS does not know the widgets' settings, and they stay empty.
 	printf '%s\n' "${SOURCES[@]}" > "$OUT/sources.txt"
-	echo "$OUT/DDLiveWidget.swiftconstvalues" > "$OUT/constvalues.txt"
+	echo "$VALUES" > "$OUT/constvalues.txt"
 
 	xcrun appintentsmetadataprocessor \
 		--toolchain-dir "$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain" \
