@@ -83,7 +83,9 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 
 		PickStopCommand = new AsyncCommand(() => OpenPlaceSearch is { } open ? open() : Task.CompletedTask);
 
-		RefreshCommand = new AsyncCommand(() => RefreshAsync());
+		// The refresh control runs its command also when the page's own load switches it on: that load is no pull
+		// (every opened stop, run and disruption list was asked for twice).
+		RefreshCommand = new AsyncCommand(() => _loading ? Task.CompletedTask : RefreshAsync());
 
 		LocateCommand = new AsyncCommand(LocateAsync, () => !IsLocating);
 
@@ -468,6 +470,9 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		Notify(nameof(HasLines), nameof(LinesSummary), nameof(ServicePointsSummary), nameof(HasLineSelection), nameof(ShowLineFilter));
 	}
 
+	/// <summary>A load that shows itself is under way (set before <see cref="IsBusy"/>).</summary>
+	private bool _loading;
+
 	/// <summary>When the board was last asked for.</summary>
 	private long _refreshAt;
 
@@ -499,6 +504,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 
 		if (!silent)
 		{
+			_loading = true;
 			IsBusy = true;
 		}
 
@@ -600,6 +606,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		{
 			if (ReferenceEquals(_refresh, cts))
 			{
+				_loading = false;
 				IsBusy = false;
 			}
 		}

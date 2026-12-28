@@ -149,10 +149,10 @@ public sealed partial class TrackedRow : ObservableObject
 /// <summary>The overview of all journeys the user follows.</summary>
 public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQueryAttributable
 {
-	// How often fresh data is fetched depends on what is going on: a journey under way every 20 seconds, one about
+	// How often fresh data is fetched depends on what is going on: a journey under way every 30 seconds, one about
 	// to start every 45, otherwise every 3 minutes; after a failure sooner. Between fetches the page follows the
 	// clock every 10 seconds (progress, "in progress", "arrived").
-	private static readonly TimeSpan LiveRefresh = TimeSpan.FromSeconds(20);
+	private static readonly TimeSpan LiveRefresh = TimeSpan.FromSeconds(30);
 	private static readonly TimeSpan SoonRefresh = TimeSpan.FromSeconds(45);
 	private static readonly TimeSpan IdleRefresh = TimeSpan.FromMinutes(3);
 	private static readonly TimeSpan RetryRefresh = TimeSpan.FromSeconds(15);
@@ -268,6 +268,9 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 	public bool NotificationsBlocked { get; private set => SetProperty(ref field, value); }
 
+	/// <summary>The app cannot go on updating out of sight (iPhone with its location off).</summary>
+	public bool SleepsHidden { get; private set => SetProperty(ref field, value); }
+
 	/// <summary>Choices for the live notification; empty where the platform has none.</summary>
 	public IReadOnlyList<LiveOption> LiveOptions
 	{
@@ -327,6 +330,9 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			{
 				if (!await Quietly.DelayAsync(CourseTick, cancellationToken)) return;
 
+				// The tracker's own pass has just redrawn the page: one redraw per tick is enough.
+				if (Environment.TickCount64 - _rebuiltAt < CourseTick.TotalMilliseconds * 0.8) continue;
+
 				if (AppVisibility.IsShown && !IsDisposed && (_courses.Count > 0 || NeedsClock()))
 				{
 					Rebuild(keepRows: true);
@@ -365,6 +371,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 				first = false;
 
 				NotificationsBlocked = !await _tracker.CanNotifyAsync(cancellationToken);
+				SleepsHidden = !_tracker.RunsHidden && NeedsClock();
 
 				if (!await Quietly.DelayAsync(NextRefreshDelay(), cancellationToken)) return;
 			}
@@ -646,8 +653,12 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 	private void OnModeColorSetChanged(object? sender, EventArgs e) => OnUi(() => Rebuild());
 
+	private long _rebuiltAt;
+
 	private void Rebuild(bool keepRows = false)
 	{
+		_rebuiltAt = Environment.TickCount64;
+
 		try
 		{
 			if (!keepRows)

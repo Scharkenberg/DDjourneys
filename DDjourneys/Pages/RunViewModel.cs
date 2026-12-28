@@ -81,7 +81,13 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 
 		// A plain command, not an AsyncCommand: the RefreshView must stay usable the whole time (an AsyncCommand
 		// reports "cannot execute" while it runs and the control disables itself with it).
-		RefreshCommand = new Command(() => _ = LoadAsync());
+		// The refresh control runs its command also when the page's own load switches it on: that load is no pull
+		// (every opened stop, run and disruption list was asked for twice).
+		RefreshCommand =
+			new Command(() =>
+			{
+				if (!_loading) _ = LoadAsync();
+			});
 
 		OpenMapCommand = new AsyncCommand(OpenMapAsync);
 
@@ -395,6 +401,9 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 			StringComparison.OrdinalIgnoreCase);
 	}
 
+	/// <summary>A load is under way (set before <see cref="IsBusy"/>).</summary>
+	private bool _loading;
+
 	private async Task LoadAsync()
 	{
 		if (_departure is not { } departure || IsDisposed) return;
@@ -403,6 +412,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 
 		var cts = new CancellationTokenSource();
 		_load = cts;
+		_loading = true;
 		IsBusy = true;
 
 		try
@@ -440,6 +450,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 		{
 			if (ReferenceEquals(_load, cts))
 			{
+				_loading = false;
 				IsBusy = false;
 			}
 		}

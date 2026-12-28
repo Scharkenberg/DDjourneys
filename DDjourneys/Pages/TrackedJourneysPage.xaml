@@ -583,6 +583,11 @@
 					<Label StyleClass="Caption" Text="{localization:Tr Tracking.NotificationsDenied}" />
 				</Border>
 
+				<Label
+					IsVisible="{Binding SleepsHidden}"
+					StyleClass="Caption"
+					Text="{localization:Tr Tracking.LocationOff}" />
+
 				<controls:StatusBlock
 					IsError="{Binding HasError}"
 					RetryCommand="{Binding RefreshCommand}"

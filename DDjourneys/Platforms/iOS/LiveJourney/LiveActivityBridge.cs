@@ -1,8 +1,10 @@
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text.Json.Nodes;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Tracking;
 using DDjourneys.Core.Tracking.Live;
+using DDjourneys.Localization;
 using Foundation;
 using ObjCRuntime;
 
@@ -64,6 +66,8 @@ internal static partial class LiveActivityBridge
 						TrackingPhase.InProgress => "ride",
 						_ => "wait"
 					},
+				["asOf"] =
+					string.Format(CultureInfo.CurrentCulture, LocalizationService.Current.CurrentStrings.Tracking.AsOf, Support.Format.Time(Support.Format.Now())),
 				["next"] = content.When?.ToUnixTimeSeconds(),
 				["start"] = start?.ToUnixTimeSeconds(),
 				["end"] = end?.ToUnixTimeSeconds()

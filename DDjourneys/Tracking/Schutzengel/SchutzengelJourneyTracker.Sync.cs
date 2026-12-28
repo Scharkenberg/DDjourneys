@@ -358,6 +358,7 @@ internal sealed partial class SchutzengelJourneyTracker
 					&& TripTimeline.TryParse(realtime.Root, entry.Timeline, out TripTimeline timeline))
 				{
 					timeline.SetEnsured(entry.Summary?.EnsuredChanges);
+					timeline.GoOnFrom(entry.Timeline);
 					entry.Timeline = timeline;
 				}
 			}

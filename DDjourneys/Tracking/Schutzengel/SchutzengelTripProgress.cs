@@ -169,6 +169,30 @@ internal sealed class TripTimeline
 
 	public int? DataVersion { get; }
 
+	private static readonly TimeSpan Wavering = TimeSpan.FromMinutes(1);
+
+	/// <summary>The ride last found under way.</summary>
+	private int _ridden = -1;
+
+	/// <summary>A new answer about the same trip goes on where the one before stood.</summary>
+	public void GoOnFrom(TripTimeline? before) => _ridden = before?._ridden ?? -1;
+
+	/// <summary>
+	/// The last episode that has started, -1 before the first. A ride that has begun is not taken back for a delay that
+	/// moves its departure less than a minute ahead: the lock screen changed from the ride to the change and back.
+	/// </summary>
+	private int CurrentAt(DateTimeOffset now)
+	{
+		int current = -1;
+
+		for (int i = 0; i < Episodes.Count; i++)
+		{
+			if (Episodes[i].From.Effective is { } start && start < (i == _ridden ? now + Wavering : now)) current = i;
+		}
+
+		return current;
+	}
+
 	/// <summary>Per change between consecutive rides: the provider ensures it (the next vehicle waits).</summary>
 	private IReadOnlyList<bool> _ensured = [];
 
@@ -306,15 +330,7 @@ internal sealed class TripTimeline
 				last.HasCoordinates ? new TripPoint(last.Latitude!.Value, last.Longitude!.Value) : null);
 		}
 
-		int current = -1;
-
-		for (int i = 0; i < Episodes.Count; i++)
-		{
-			if (Episodes[i].From.Effective is { } episodeStart && episodeStart < now)
-			{
-				current = i;
-			}
-		}
+		int current = CurrentAt(now);
 
 		if (current < 0)
 		{
@@ -328,6 +344,8 @@ internal sealed class TripTimeline
 		}
 
 		TripEpisode episode = Episodes[current];
+
+		if (!episode.IsIndividual) _ridden = current;
 
 		int position = 0;
 
@@ -402,15 +420,7 @@ internal sealed class TripTimeline
 	public TrackedTrip Describe(string planId, DateTimeOffset now)
 	{
 		bool arrived = End is { } end && end < now;
-		int current = -1;
-
-		for (int i = 0; i < Episodes.Count; i++)
-		{
-			if (Episodes[i].From.Effective is { } episodeStart && episodeStart < now)
-			{
-				current = i;
-			}
-		}
+		int current = CurrentAt(now);
 
 		List<TrackedSegment> segments = [with(capacity: Episodes.Count)];
 

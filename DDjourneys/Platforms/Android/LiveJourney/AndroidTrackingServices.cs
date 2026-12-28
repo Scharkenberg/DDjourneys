@@ -30,6 +30,9 @@ internal sealed class AndroidTrackingRuntime : ITrackingRuntime
 	public bool TryKeepAlive() => JourneyTrackingForegroundService.TryStart();
 
 	public void Release() => JourneyTrackingForegroundService.Stop();
+
+	public bool SavesPower =>
+		(global::Android.App.Application.Context.GetSystemService(Context.PowerService) as global::Android.OS.PowerManager)?.IsPowerSaveMode == true;
 }
 
 /// <summary>POST_NOTIFICATIONS (Android 13+) and the user's per-app notification switch.</summary>

@@ -207,14 +207,22 @@ internal sealed class IosLiveJourneySurface : ILiveJourneySurface
 /// is followed the app therefore asks for its position and ignores it: what counts is that the journey keeps updating.
 /// Since iOS 16.4 that takes an accuracy of 100 m or better without a distance filter, or the location indicator (Apple,
 /// developer.apple.com/forums/thread/726945). The indicator is on, so the coarsest accuracy is asked for: it needs no
-/// satellites and hardly any power. Should the app be suspended all the same, the rest of this run asks for 100 m.
-/// Without the permission the journey updates while the app is open.
+/// satellites and hardly any power. Should the app be suspended all the same during a journey, the rest of this run asks
+/// for 100 m, not in Low Power Mode. While the app is in front nothing is asked for: it runs anyway.
+/// Location off is an ordinary way to use the iPhone: the journey then updates while the app is open, and the alerts
+/// planned with the system come all the same.
 /// </summary>
 internal sealed class IosTrackingRuntime : CLLocationManagerDelegate, ITrackingRuntime
 {
 	private CLLocationManager? _manager;
 	private CLBackgroundActivitySession? _session;
 	private bool _wanted;
+	private bool _inFront = true;
+	private volatile bool _denied;
+
+	public bool RunsHidden => !_denied;
+
+	public bool SavesPower => Foundation.NSProcessInfo.ProcessInfo.LowPowerModeEnabled;
 
 	public bool TryKeepAlive()
 	{
@@ -225,6 +233,7 @@ internal sealed class IosTrackingRuntime : CLLocationManagerDelegate, ITrackingR
 			// Setting the delegate reports the present permission at once (DidChangeAuthorization), and every change later.
 			if (_manager is null)
 			{
+				_inFront = UIKit.UIApplication.SharedApplication.ApplicationState != UIKit.UIApplicationState.Background;
 				_manager =
 					new CLLocationManager
 					{
@@ -250,14 +259,25 @@ internal sealed class IosTrackingRuntime : CLLocationManagerDelegate, ITrackingR
 	public void OnForeground() =>
 		MainThread.BeginInvokeOnMainThread(() =>
 		{
+			_inFront = true;
+
 			if (_manager is { } manager) DidChangeAuthorization(manager);
 		});
+
+	/// <summary>The app is about to leave the screen: the last moment at which iOS lets it start.</summary>
+	public void OnLeaving()
+	{
+		_inFront = false;
+
+		if (_session is not null) _manager?.StartUpdatingLocation();
+	}
 
 	public void Release() =>
 		MainThread.BeginInvokeOnMainThread(() =>
 		{
 			_wanted = false;
 			_manager?.StopUpdatingLocation();
+			_manager?.DesiredAccuracy = CLLocation.AccuracyThreeKilometers;
 			_session?.Invalidate();
 			_session = null;
 			DiagnosticLog.Write("[Tracking] keep-alive ended");
@@ -267,7 +287,7 @@ internal sealed class IosTrackingRuntime : CLLocationManagerDelegate, ITrackingR
 		MainThread.BeginInvokeOnMainThread(() =>
 		{
 			// Without a session the location is not allowed (yet), and the accuracy was not the reason.
-			if (_session is null || _manager is not { } manager || manager.DesiredAccuracy <= CLLocation.AccuracyHundredMeters) return;
+			if (SavesPower || _session is null || _manager is not { } manager || manager.DesiredAccuracy <= CLLocation.AccuracyHundredMeters) return;
 
 			manager.DesiredAccuracy = CLLocation.AccuracyHundredMeters;
 			DiagnosticLog.Write("[Tracking] keep-alive: suspended with coarse location, 100 m from now on");
@@ -275,6 +295,8 @@ internal sealed class IosTrackingRuntime : CLLocationManagerDelegate, ITrackingR
 
 	public override void DidChangeAuthorization(CLLocationManager manager)
 	{
+		_denied = manager.AuthorizationStatus is CLAuthorizationStatus.Denied or CLAuthorizationStatus.Restricted;
+
 		if (!_wanted) return;
 
 		DiagnosticLog.Write($"[Tracking] keep-alive, location permission: {manager.AuthorizationStatus}");
@@ -288,7 +310,10 @@ internal sealed class IosTrackingRuntime : CLLocationManagerDelegate, ITrackingR
 			case CLAuthorizationStatus.AuthorizedWhenInUse or CLAuthorizationStatus.AuthorizedAlways:
 				manager.AllowsBackgroundLocationUpdates = true;
 				_session ??= CLBackgroundActivitySession.Create();
-				manager.StartUpdatingLocation();
+
+				if (_inFront) manager.StopUpdatingLocation();
+				else manager.StartUpdatingLocation();
+
 				break;
 		}
 	}

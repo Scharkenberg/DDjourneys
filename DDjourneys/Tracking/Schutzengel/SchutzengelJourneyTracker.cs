@@ -53,6 +53,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	/// ride, change, get-off alarm, arrival), and mid-ride or long before a start the service is asked this seldom.
 	/// </summary>
 	private static readonly TimeSpan HiddenSyncInterval = TimeSpan.FromMinutes(3);
+	private static readonly TimeSpan SavingSyncInterval = TimeSpan.FromMinutes(5);
 
 	/// <summary>A surface that plans its alerts with the system needs no look every ten seconds.</summary>
 	private static readonly TimeSpan HiddenLookInterval = TimeSpan.FromSeconds(30);
@@ -61,6 +62,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	private DateTimeOffset _lastMoment = DateTimeOffset.MinValue;
 	private DateTimeOffset _nextMoment = DateTimeOffset.MaxValue;
 	private bool _atRisk;
+	private bool _underWay;
 	private static readonly TimeSpan PlanListInterval = TimeSpan.FromMinutes(5);
 	private static readonly TimeSpan ClockInterval = TimeSpan.FromMinutes(10);
 
@@ -245,6 +247,8 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 			return false;
 		}
 	}
+
+	public bool RunsHidden => _runtime.RunsHidden;
 
 	public TrackedTrip? GetTrip(string planId)
 	{

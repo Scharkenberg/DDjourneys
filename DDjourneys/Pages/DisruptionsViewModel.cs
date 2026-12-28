@@ -183,8 +183,12 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 		Subscribe(() => providers.SelectionChanged += OnProviderChanged,
 			() => providers.SelectionChanged -= OnProviderChanged);
 
+		// The refresh control runs its command also when the page's own load switches it on: that load is no pull
+		// (every opened stop, run and disruption list was asked for twice).
 		RefreshCommand = new AsyncCommand(() =>
 		{
+			if (_loading) return Task.CompletedTask;
+
 			_network.ForgetDisruptions();
 
 			return LoadAsync();
@@ -306,6 +310,9 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 			}
 		});
 
+	/// <summary>A load is under way (set before <see cref="IsBusy"/>).</summary>
+	private bool _loading;
+
 	private async Task LoadAsync()
 	{
 		if (IsDisposed) return;
@@ -314,6 +321,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 
 		var cts = new CancellationTokenSource();
 		_load = cts;
+		_loading = true;
 		IsBusy = true;
 
 		try
@@ -349,6 +357,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 		{
 			if (ReferenceEquals(_load, cts))
 			{
+				_loading = false;
 				IsBusy = false;
 			}
 		}

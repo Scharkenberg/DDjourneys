@@ -9,7 +9,7 @@
 
 	<!--  The side padding belongs to the cards, not to the list: its bar runs at the window's edge, not over the cards  -->
 	<!--  No safe area of its own: the page frame keeps off the bars, on iOS the list runs on under the tab bar  -->
-	<Grid RowDefinitions="Auto,*" RowSpacing="{DynamicResource SpaceM}" SafeAreaEdges="None">
+	<Grid RowDefinitions="Auto,*" RowSpacing="{DynamicResource SpaceM}" SafeAreaEdges="None,Container,None,None">
 
 		<!--  Result header  -->
 		<controls:SearchHeader

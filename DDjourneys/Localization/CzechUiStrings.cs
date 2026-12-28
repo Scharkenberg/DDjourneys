@@ -691,6 +691,8 @@ public sealed class CzechUiStrings : IUiStrings
 		Following = "Sledováno",
 		FollowFailed = "Sledování se nepovedlo: {0}",
 		NotificationsDenied = "Upozornění jsou vypnutá",
+		LocationOff = "Poloha je vypnutá: zpoždění se obnovují jen v otevřené aplikaci",
+		AsOf = "Stav {0}",
 		ChannelLive = "Probíhající spojení",
 		ChannelAlerts = "Upozornění ke spojení",
 		NotifStartsAt = "Začíná v {0}",

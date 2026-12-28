@@ -37,6 +37,7 @@ internal static class IosLifecycle
 					AppShortcuts.Submit(shortcut);
 					done(shortcut is not null);
 				})
+				.SceneOnResignActivation(_ => (Service<ITrackingRuntime>() as IosTrackingRuntime)?.OnLeaving())
 				.SceneWillEnterForeground(_ => AppVisibility.Set(true))
 				.SceneDidEnterBackground(_ =>
 				{

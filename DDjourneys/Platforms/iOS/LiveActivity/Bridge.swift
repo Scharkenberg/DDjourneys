@@ -32,7 +32,7 @@ public final class DDLiveBridge: NSObject {
 
 		guard ActivityAuthorizationInfo().areActivitiesEnabled else { return 0 }
 
-		// Past its next event without an update it is out of date, and says so by fading.
+		// Past its next event without an update it is out of date, and says so ("as of").
 		let content = ActivityContent(state: state, staleDate: state.next.map { $0.addingTimeInterval(180) } ?? state.end)
 
 		if let current = Journey.activities.first(where: isLive) {

@@ -185,6 +185,14 @@ internal static class SchutzengelLiveContent
 			: Boarding(ride, strings);
 	}
 
+	/// <summary>Where to get off, and the ride to change to: with the app asleep this alert is all that guides through a change.</summary>
+	public static string GetOffText(IReadOnlyList<TripEpisode> episodes, int index, TripStop end, TrackingStrings strings)
+	{
+		string text = string.Format(CultureInfo.CurrentCulture, strings.NotifGetOff, end.Name, Format.TimeOrDash(end.Effective));
+
+		return episodes.Skip(index + 1).FirstOrDefault(item => !item.IsIndividual) is { } ride ? $"{text}\n{Boarding(ride, strings)}" : text;
+	}
+
 	/// <summary>Content for the service notification while journeys wait for their start.</summary>
 	public static LiveJourneyContent Waiting(WatchedJourney journey, TrackingStrings strings)
 	{

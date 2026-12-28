@@ -692,6 +692,8 @@ public sealed class GermanUiStrings : IUiStrings
 		Following = "Verfolgt",
 		FollowFailed = "Verfolgen hat nicht geklappt: {0}",
 		NotificationsDenied = "Benachrichtigungen sind aus",
+		LocationOff = "Standort ist aus: Verspätungen kommen nur, solange die App offen ist",
+		AsOf = "Stand {0}",
 		ChannelLive = "Laufende Verbindung",
 		ChannelAlerts = "Hinweise zur Verbindung",
 		NotifStartsAt = "Los geht’s um {0}",

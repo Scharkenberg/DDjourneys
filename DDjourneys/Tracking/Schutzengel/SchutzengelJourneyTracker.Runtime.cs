@@ -77,7 +77,9 @@ internal sealed partial class SchutzengelJourneyTracker
 					if (local - last > TimeSpan.FromSeconds(90))
 					{
 						DiagnosticLog.Write($"[Tracking] stood still for {(local - last).TotalSeconds:F0} s");
-						Guarded(_runtime.StoodStill);
+
+						// Before the start the planned alert comes all the same: only a journey under way is worth more power.
+						if (_underWay) Guarded(_runtime.StoodStill);
 					}
 
 					last = local;
@@ -149,12 +151,14 @@ internal sealed partial class SchutzengelJourneyTracker
 
 		if (_calmUntil > now) return CalmSyncInterval;
 
+		TimeSpan seldom = _runtime.SavesPower ? SavingSyncInterval : HiddenSyncInterval;
+
 		bool quiet =
 			!AppVisibility.IsShown && !_atRisk
-			&& _nextMoment - now > HiddenSyncInterval
+			&& _nextMoment - now > seldom
 			&& now - _lastMoment > TimeSpan.FromMinutes(1);
 
-		return quiet ? HiddenSyncInterval : SyncInterval;
+		return quiet ? seldom : SyncInterval;
 	}
 
 	private TimeSpan LookAgainIn() =>

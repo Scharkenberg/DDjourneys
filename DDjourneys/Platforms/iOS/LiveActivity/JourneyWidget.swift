@@ -12,8 +12,7 @@ struct DDLiveBundle: WidgetBundle {
 struct JourneyLiveActivity: Widget {
 	var body: some WidgetConfiguration {
 		ActivityConfiguration(for: DDJourneyAttributes.self) { context in
-			LockScreenView(state: context.state)
-				.opacity(context.isStale ? 0.5 : 1)
+			LockScreenView(state: context.state, isStale: context.isStale)
 				.widgetURL(context.state.link)
 		} dynamicIsland: { context in
 			DynamicIsland {
@@ -51,6 +50,7 @@ struct JourneyLiveActivity: Widget {
 
 private struct LockScreenView: View {
 	let state: DDJourneyAttributes.ContentState
+	let isStale: Bool
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: 6) {
@@ -61,8 +61,13 @@ private struct LockScreenView: View {
 				Countdown(state: state).font(.title3.weight(.semibold)).frame(maxWidth: 84, alignment: .trailing)
 			}
 
-			Words(state: state)
+			Words(state: state).opacity(isStale ? 0.6 : 1)
 			JourneyBar(state: state)
+
+			// The app sleeps (location off): the times are no longer kept up to date.
+			if isStale, let asOf = state.asOf {
+				Text(asOf).font(.footnote).foregroundStyle(.secondary)
+			}
 		}
 		.padding(14)
 	}

@@ -544,6 +544,8 @@ public sealed class TrackingStrings
 	public required string Following { get; init; }
 	public required string FollowFailed { get; init; }
 	public required string NotificationsDenied { get; init; }
+	public required string LocationOff { get; init; }
+	public required string AsOf { get; init; }
 	public required string ChannelLive { get; init; }
 	public required string ChannelAlerts { get; init; }
 	public required string NotifStartsAt { get; init; }

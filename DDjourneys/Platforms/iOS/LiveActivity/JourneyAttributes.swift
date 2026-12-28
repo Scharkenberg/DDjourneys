@@ -10,6 +10,8 @@ struct DDJourneyAttributes: ActivityAttributes {
 		var title: String
 		var text: String
 		var detail: String?
+		/// When the app last said something ("As of 14:54"), shown once it is out of date.
+		var asOf: String?
 		/// The platform to go to, or "!" for a risk.
 		var short: String?
 		/// "risk", "cancelled", "walk", "ride" or "wait".

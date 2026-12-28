@@ -15,6 +15,12 @@ public interface ITrackingRuntime
 
 	/// <summary>The app was suspended although it asked to be kept alive.</summary>
 	void StoodStill() { }
+
+	/// <summary>False while the user's settings do not let the app go on out of sight.</summary>
+	bool RunsHidden => true;
+
+	/// <summary>The device's power saving mode is on: the service is asked less often.</summary>
+	bool SavesPower => false;
 }
 
 /// <summary>Polling lives as long as the app; nothing to start or stop.</summary>

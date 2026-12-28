@@ -87,6 +87,7 @@ internal sealed partial class SchutzengelJourneyTracker
 				? next - CalmMargin
 				: DateTimeOffset.MinValue;
 
+		_underWay = underway.Count > 0;
 		_atRisk = underway.Any(item => item.View.Phase == TrackingPhase.AtRisk);
 		FindMoments(underway.Select(item => item.Entry).Concat(upcoming.Select(view => _entries[view.PlanId])), now);
 
@@ -518,8 +519,7 @@ internal sealed partial class SchutzengelJourneyTracker
 		{
 			entry.GetOffAlertedEpisode = snapshot.EpisodeIndex;
 
-			string alighting = string.Format(CultureInfo.CurrentCulture, strings.NotifGetOff, end.Name,
-				DDjourneys.Support.Format.TimeOrDash(end.Effective));
+			string alighting = SchutzengelLiveContent.GetOffText(entry.Timeline?.Episodes ?? [], snapshot.EpisodeIndex, end, strings);
 
 			bool gentle = _getOffAlarmSound is { } sound ? !sound() : false;
 
@@ -680,7 +680,7 @@ internal sealed partial class SchutzengelJourneyTracker
 				if (timeline.Episodes[i] is not { IsIndividual: false, To: { Name.Length: > 0, Effective: { } arrival } end }) continue;
 
 				Add(new JourneyAlert(view.PlanId, JourneyAlertKind.GetOff, strings.NotifGetOffAlertTitle,
-						string.Format(CultureInfo.CurrentCulture, strings.NotifGetOff, end.Name, Format.TimeOrDash(arrival)), gentle),
+						SchutzengelLiveContent.GetOffText(timeline.Episodes, i, end, strings), gentle),
 					i, arrival - TimeSpan.FromMinutes(lead));
 			}
 		}

@@ -15,6 +15,7 @@ namespace DDjourneys.Platforms.iOS;
 internal sealed class GlassView : UIVisualEffectView
 {
 	private readonly GlassKind _kind;
+	private readonly UIView? _line;
 	private bool _following;
 
 	private GlassView(GlassKind kind)
@@ -23,6 +24,20 @@ internal sealed class GlassView : UIVisualEffectView
 		_kind = kind;
 		UserInteractionEnabled = false;
 		AutoresizingMask = UIViewAutoresizing.FlexibleWidth | UIViewAutoresizing.FlexibleHeight;
+
+		if (kind == GlassKind.Bar)
+		{
+			// A frosted layer from edge to edge, not glass: the glass buttons lie on it. The line ends it.
+			_line =
+				new UIView(new CoreGraphics.CGRect(0, -0.5, 0, 0.5))
+				{
+					AutoresizingMask = UIViewAutoresizing.FlexibleWidth | UIViewAutoresizing.FlexibleTopMargin
+				};
+			ContentView.AddSubview(_line);
+			Paint();
+
+			return;
+		}
 
 		double radius = kind switch { GlassKind.Sheet => Corners.Sheet, GlassKind.Panel => Corners.Card, _ => 20 };
 
@@ -76,15 +91,26 @@ internal sealed class GlassView : UIVisualEffectView
 
 	private void Paint()
 	{
+		_line?.BackgroundColor = Theme.ColorOf("Outline", Colors.Gray).WithAlpha(0.6f).ToPlatform();
+
 		if (Theme.ColorId == ColorCatalog.ContrastId)
 		{
 			Effect = null;
-			BackgroundColor = _kind == GlassKind.Control ? UIColor.Clear : Theme.ColorOf("Surface", Colors.White).ToPlatform();
+			BackgroundColor = _kind == GlassKind.Control ? UIColor.Clear : Theme.ColorOf(_kind == GlassKind.Bar ? "Bg" : "Surface", Colors.White).ToPlatform();
+			ContentView.BackgroundColor = null;
 
 			return;
 		}
 
 		BackgroundColor = null;
+
+		if (_kind == GlassKind.Bar)
+		{
+			Effect = UIBlurEffect.FromStyle(UIBlurEffectStyle.SystemThinMaterial);
+			ContentView.BackgroundColor = Theme.ColorOf("Bg", Colors.White).WithAlpha(0.35f).ToPlatform();
+
+			return;
+		}
 
 		if (!OperatingSystem.IsIOSVersionAtLeast(26))
 		{

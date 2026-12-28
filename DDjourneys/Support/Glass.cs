@@ -7,6 +7,9 @@ public enum GlassKind
 	/// <summary>Clear glass with round ends: the header's buttons.</summary>
 	Control,
 
+	/// <summary>The layer of the page header, under which the content scrolls.</summary>
+	Bar,
+
 	/// <summary>A card that floats over the map.</summary>
 	Panel,
 

@@ -692,6 +692,8 @@ public sealed class EnglishUiStrings : IUiStrings
 		Following = "Following",
 		FollowFailed = "Following didn't work: {0}",
 		NotificationsDenied = "Notifications are off",
+		LocationOff = "Location is off: delays update only while the app is open",
+		AsOf = "As of {0}",
 		ChannelLive = "Journey under way",
 		ChannelAlerts = "Journey alerts",
 		NotifStartsAt = "Starts at {0}",

@@ -23,6 +23,9 @@ public interface IJourneyTracker
 	/// <summary>False if the user (or the system) blocks the notifications that carry live updates.</summary>
 	Task<bool> CanNotifyAsync(CancellationToken cancellationToken = default);
 
+	/// <summary>False where the system lets the app update only while it is open; planned alerts come all the same.</summary>
+	bool RunsHidden => true;
+
 	/// <summary>Finds the followed entry that belongs to <paramref name="journey"/>, if any.</summary>
 	WatchedJourney? Find(Journey journey);
 

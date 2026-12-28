@@ -21,7 +21,12 @@ internal sealed partial class PaneSlot : Grid
 
 		// The content no longer inherits the view model from its page.
 		BindingContext = page.BindingContext;
+#if IOS
+		// A pane has a header of its own, which stands below the page's.
+		SafeAreaEdges = new SafeAreaEdges(SafeAreaRegions.None, SafeAreaRegions.Container, SafeAreaRegions.None, SafeAreaRegions.None);
+#else
 		SafeAreaEdges = SafeAreaEdges.None;
+#endif
 		RowSpacing = 0;
 		RowDefinitions.Add(new RowDefinition(GridLength.Auto));
 		RowDefinitions.Add(new RowDefinition(GridLength.Auto));

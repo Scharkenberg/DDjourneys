@@ -10,7 +10,13 @@ namespace DDjourneys.Support;
 [ContentProperty(nameof(Body))]
 public abstract class FramedPage : ContentPage
 {
+#if IOS
+	// One cell: the body fills the page and scrolls on under the header, which lies over it on a layer of its own.
+	private readonly Grid _root = new();
+	private readonly Border _bar = new() { VerticalOptions = LayoutOptions.Start };
+#else
 	private readonly Grid _root = new() { RowSpacing = 0, RowDefinitions = [new(GridLength.Auto), new(GridLength.Star)] };
+#endif
 
 	protected FramedPage()
 	{
@@ -25,14 +31,29 @@ public abstract class FramedPage : ContentPage
 #if IOS
 		// The tab bar floats over the page: the frame keeps the bottom free only for the keyboard, and what scrolls goes on
 		// under the bar with the bar's height as its own end (UIKit). Bodies that do not scroll keep off the bar themselves.
-		_root.SafeAreaEdges = new SafeAreaEdges(SafeAreaRegions.All, SafeAreaRegions.All, SafeAreaRegions.All, SafeAreaRegions.SoftInput);
+		// The top works the same way: the header counts as safe area (HeaderInset).
+		_root.SafeAreaEdges = new SafeAreaEdges(SafeAreaRegions.All, SafeAreaRegions.None, SafeAreaRegions.All, SafeAreaRegions.SoftInput);
 		_root.SetDynamicResource(BackgroundProperty, Theme.Backdrop);
 #else
 		_root.SafeAreaEdges = SafeAreaEdges.All;
 #endif
 
 		Header = new PageHeader(this);
+#if IOS
+		Glass.SetKind(_bar, GlassKind.Bar);
+		Header.SafeAreaEdges = SafeAreaEdges.None;
+		Header.VerticalOptions = LayoutOptions.Start;
+		_root.Add(_bar);
+		_root.Add(Header);
+
+		// From the first layout on, and again when the header's height or the status bar changes (text size, rotation).
+		_root.HandlerChanged += (_, _) => LayOutHeader();
+		_root.Loaded += (_, _) => LayOutHeader();
+		_root.SizeChanged += (_, _) => LayOutHeader();
+		Header.SizeChanged += (_, _) => LayOutHeader();
+#else
 		_root.Add(Header, 0, 0);
+#endif
 		Content = _root;
 
 #if ANDROID
@@ -74,6 +95,32 @@ public abstract class FramedPage : ContentPage
 	/// <summary>Whether the header shows its back arrow.</summary>
 	protected virtual bool HasWayBack => Shell.Current?.Navigation.NavigationStack.Count > 1;
 
-	/// <summary>Puts a view into the row under the header.</summary>
-	protected virtual void Place(View body) => _root.Add(body, 0, 1);
+	/// <summary>The view under the header: the body, or the frame that holds it (what a page change fades in).</summary>
+	internal View? Stage { get; private set; }
+
+	/// <summary>Puts a view under the header.</summary>
+	protected virtual void Place(View body)
+	{
+		Stage = body;
+#if IOS
+		_root.Insert(0, body);
+#else
+		_root.Add(body, 0, 1);
+#endif
+	}
+
+#if IOS
+	private void LayOutHeader()
+	{
+		if (_root.Handler is null) return;
+
+		double status = Platforms.iOS.HeaderInset.StatusBar();
+		double height = Header.Height > 0 ? Header.Height : Math.Max(0, Header.MinimumHeightRequest);
+
+		if (Header.Margin.Top != status) Header.Margin = new Thickness(0, status, 0, 0);
+		if (_bar.HeightRequest != status + height) _bar.HeightRequest = status + height;
+
+		Platforms.iOS.HeaderInset.Set(this, height);
+	}
+#endif
 }

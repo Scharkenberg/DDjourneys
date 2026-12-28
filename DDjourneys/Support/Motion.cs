@@ -533,6 +533,5 @@ public static class Motion
 
 	/// <summary>The content under the app's page header (<see cref="Controls.PageHeader"/>), or the page's whole content.</summary>
 	internal static VisualElement? Body(ContentPage page) =>
-		page.Content is Grid { Count: 2 } root && root[0] is Controls.PageHeader ? root[1] as VisualElement
-			: page.Content;
+		page is FramedPage { Stage: { } stage } ? stage : page.Content;
 }
