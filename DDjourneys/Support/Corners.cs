@@ -14,7 +14,7 @@ public static class Corners
 	public const double Card = 16;
 	public const double Sheet = 28;
 
-	/// <summary>Half of a button's height (<c>HitButton</c>): round ends.</summary>
+	/// <summary>Half of a button's normal height (<c>HitButton</c>): round ends; <see cref="Dense"/> follows text size and density.</summary>
 	public const int Button = 18;
 #else
 	public const double Control = 4;

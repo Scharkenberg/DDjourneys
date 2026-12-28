@@ -102,6 +102,10 @@ public static class Dense
 				element.MinimumHeightRequest = element is Controls.PageHeader
 					? Math.Max(profile.Hit(height), profile.Hit(40) * textScale)
 					: profile.Hit(height) * textScale;
+#if IOS
+				// Round ends at every text size and density, like the chips: half of the height the button has now.
+				if (element is Button round) round.CornerRadius = (int)(round.MinimumHeightRequest / 2);
+#endif
 			}
 
 			double width = GetMinWidth(bindable);
