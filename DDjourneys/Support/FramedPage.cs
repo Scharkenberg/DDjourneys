@@ -22,7 +22,13 @@ public abstract class FramedPage : ContentPage
 
 		// Out of the system bars AND above the keyboard: the window itself does not move for it (MainActivity), so the
 		// layout that should avoid the keyboard says so itself. The header stays where it is, the body gets shorter.
+#if IOS
+		// The tab bar floats over the page: the frame keeps the bottom free only for the keyboard, and what scrolls goes on
+		// under the bar with the bar's height as its own end (UIKit). Bodies that do not scroll keep off the bar themselves.
+		_root.SafeAreaEdges = new SafeAreaEdges(SafeAreaRegions.All, SafeAreaRegions.All, SafeAreaRegions.All, SafeAreaRegions.SoftInput);
+#else
 		_root.SafeAreaEdges = SafeAreaEdges.All;
+#endif
 
 		Header = new PageHeader(this);
 		_root.Add(Header, 0, 0);

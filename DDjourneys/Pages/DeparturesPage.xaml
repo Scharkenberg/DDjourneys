@@ -195,7 +195,8 @@
 											Grid.Row="1"
 											Grid.Column="1"
 											Grid.ColumnSpan="2"
-											LineBreakMode="TailTruncation"
+											LineBreakMode="{Binding DirectionBreak}"
+											MaxLines="{Binding DirectionLines}"
 											Text="{Binding Direction}"
 											TextDecorations="{Binding TextDecorations}" />
 

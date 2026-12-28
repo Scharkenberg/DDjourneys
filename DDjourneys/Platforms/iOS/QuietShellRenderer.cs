@@ -1,6 +1,7 @@
 using DDjourneys.Support;
 using Microsoft.Maui.Controls.Handlers.Compatibility;
 using Microsoft.Maui.Controls.Platform.Compatibility;
+using Microsoft.Maui.Platform;
 using UIKit;
 
 namespace DDjourneys.Platforms.iOS;
@@ -12,6 +13,43 @@ namespace DDjourneys.Platforms.iOS;
 public sealed class QuietShellRenderer : ShellRenderer
 {
 	protected override IShellSectionRenderer CreateShellSectionRenderer(ShellSection shellSection) => new QuietSectionRenderer(this);
+
+	protected override IShellTabBarAppearanceTracker CreateTabBarAppearanceTracker() => new FloatingTabBar();
+
+	/// <summary>
+	/// From iOS 26 on the tab bar is glass that floats over the page: MAUI's opaque fill behind it would hide what scrolls
+	/// under it. The chosen tab wears the accent on its word too (MAUI gives the word the page title's colour).
+	/// </summary>
+	private sealed class FloatingTabBar : SafeShellTabBarAppearanceTracker
+	{
+		public override void SetAppearance(UITabBarController controller, ShellAppearance appearance)
+		{
+			base.SetAppearance(controller, appearance);
+
+			UITabBar bar = controller.TabBar;
+			UITabBarAppearance look = new(bar.StandardAppearance);
+
+			if (OperatingSystem.IsIOSVersionAtLeast(26))
+			{
+				look.ConfigureWithDefaultBackground();
+				bar.BackgroundColor = null;
+			}
+
+			UIColor accent = Theme.ColorOf("Accent", Colors.Black).ToPlatform();
+			UIStringAttributes chosen = new() { ForegroundColor = accent };
+
+			foreach (UITabBarItemAppearance item in
+				(UITabBarItemAppearance[])[look.StackedLayoutAppearance, look.InlineLayoutAppearance, look.CompactInlineLayoutAppearance])
+			{
+				item.Selected.IconColor = accent;
+				item.Selected.TitleTextAttributes = chosen;
+			}
+
+			bar.TintColor = accent;
+			bar.StandardAppearance = look;
+			bar.ScrollEdgeAppearance = look;
+		}
+	}
 
 	private sealed class QuietSectionRenderer(IShellContext context) : ShellSectionRenderer(context)
 	{

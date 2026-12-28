@@ -66,6 +66,13 @@ public sealed record DepartureRow(Departure Departure) : System.ComponentModel.I
 
 	public string Direction => Departure.Line.Destination ?? string.Empty;
 
+	/// <summary>One line, cut at its end; larger text takes a second line, because beside the times only half a name fits.</summary>
+	public LineBreakMode DirectionBreak => IsLargeText ? LineBreakMode.WordWrap : LineBreakMode.TailTruncation;
+
+	public int DirectionLines => IsLargeText ? 2 : 1;
+
+	private static bool IsLargeText => Theme.TextFactor * SystemAccessibility.TextScale > 1.1;
+
 	public string TimeText => Format.Time(Departure.Effective);
 
 	public string? DelayText => Departure.IsCancelled ? null : Format.Delay(Departure.Delay, onTime: true);

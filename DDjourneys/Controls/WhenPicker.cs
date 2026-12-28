@@ -8,8 +8,8 @@ namespace DDjourneys.Controls;
 /// Date and time. A strip of day chips (today, tomorrow and the five days after; swipe for more) picks the usual
 /// days with one tap; below it the native date picker (any day) and the native time picker, each with its icon.
 /// The two pickers share a row while they fit and wrap otherwise (FlexLayout measures; no code reacts to sizes,
-/// so nothing is rebuilt while the card is laid out and nothing can end up outside the card). On Android they are two
-/// fixed columns (Material 3 fields take every width offered).
+/// so nothing is rebuilt while the card is laid out and nothing can end up outside the card). On Android and iOS they
+/// are two fixed columns.
 /// </summary>
 public sealed partial class WhenPicker : ContentView
 {
@@ -93,9 +93,10 @@ public sealed partial class WhenPicker : ContentView
 				Content = _strip
 			};
 
-#if ANDROID
+#if ANDROID || IOS
 		// A Material 3 field fills the width it is offered (its edit text is match_parent), so in a FlexLayout each
 		// took a whole row of its own: two fixed columns keep date and time side by side, the date with the room.
+		// On iOS the native field measures its text without the room at its sides, and "01:21" stood there as "01:…".
 		var pickers =
 			new Grid
 			{

@@ -49,7 +49,12 @@ internal sealed partial class PaneFrame : Grid
 
 		// The frame is the page's direct content: it keeps everything out of the status and navigation bars itself,
 		// from the first layout on (nested layouts only picked the insets up after a later re-layout).
+#if IOS
+		// The bottom belongs to the pages: they scroll on under the floating tab bar (FramedPage).
+		SafeAreaEdges = new SafeAreaEdges(SafeAreaRegions.Container, SafeAreaRegions.Container, SafeAreaRegions.Container, SafeAreaRegions.None);
+#else
 		SafeAreaEdges = SafeAreaEdges.Container;
+#endif
 
 		if (CanFold)
 		{

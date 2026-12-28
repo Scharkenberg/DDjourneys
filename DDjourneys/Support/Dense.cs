@@ -74,9 +74,15 @@ public static class Dense
 		{
 			double scale = Math.Max(1, SystemAccessibility.TextScale) * Theme.TextFactor;
 
-			return (Density.Profile.Hit(40) * scale - 22 * Math.Min(scale, 1.6)) / 2;
+			return (IconWidth(Density.Profile.Hit(40), scale) - 22 * Math.Min(scale, 1.6)) / 2;
 		}
 	}
+
+	/// <summary>
+	/// The width of an icon button's target grows with the text only as far as its glyph needs it: four icons beside a
+	/// stop name took most of the row at the largest text and cut the name.
+	/// </summary>
+	private static double IconWidth(double hit, double textScale) => Math.Max(hit, 22 * Math.Min(textScale, 1.6) + 8);
 
 	private static void Apply(BindableObject bindable)
 	{
@@ -92,14 +98,19 @@ public static class Dense
 
 			if (!double.IsNaN(height))
 			{
-				element.MinimumHeightRequest = profile.Hit(height) * textScale;
+				// The page header is as tall as its icons need, not a whole row of the largest text with a hole under the title.
+				element.MinimumHeightRequest = element is Controls.PageHeader
+					? Math.Max(profile.Hit(height), profile.Hit(40) * textScale)
+					: profile.Hit(height) * textScale;
 			}
 
 			double width = GetMinWidth(bindable);
 
 			if (!double.IsNaN(width))
 			{
-				element.MinimumWidthRequest = profile.Hit(width) * textScale;
+				element.MinimumWidthRequest = element is Controls.IconButton
+					? IconWidth(profile.Hit(width), textScale)
+					: profile.Hit(width) * textScale;
 			}
 		}
 

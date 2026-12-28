@@ -1,3 +1,8 @@
+using System.ComponentModel;
+using CoreAnimation;
+using CoreGraphics;
+using Foundation;
+using Microsoft.Maui.Controls.Handlers.Items2;
 using Microsoft.Maui.Handlers;
 using UIKit;
 
@@ -16,6 +21,72 @@ internal static class NativeStyling
 		EntryHandler.Mapper.AppendToMapping(Key, (handler, _) => handler.PlatformView.BorderStyle = UITextBorderStyle.None);
 		DatePickerHandler.Mapper.AppendToMapping(Key, (handler, _) => Field(handler.PlatformView));
 		TimePickerHandler.Mapper.AppendToMapping(Key, (handler, _) => Field(handler.PlatformView));
+
+		// A row that goes on sideways fades out at that end, as on Android: a cut stop name or chip looked like a mistake.
+		ScrollViewHandler.Mapper.AppendToMapping(Key, (_, view) =>
+		{
+			if (view is not ScrollView { Orientation: ScrollOrientation.Horizontal } strip) return;
+
+			strip.PropertyChanged -= OnStripChanged;
+			strip.PropertyChanged += OnStripChanged;
+			Fade(strip);
+		});
+
+		// MAUI switches the system's insets off for lists: one that fills the page runs under the tab bar and must end above it.
+		CollectionViewHandler2.Mapper.AppendToMapping(Key, (handler, view) =>
+		{
+			for (Element? above = view.Parent; above is not null; above = above.Parent)
+			{
+				if (above is ScrollView) return;
+			}
+
+			UICollectionView? list = handler.PlatformView as UICollectionView
+				?? handler.PlatformView.Subviews.OfType<UICollectionView>().FirstOrDefault();
+			list?.ContentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentBehavior.Automatic;
+		});
+	}
+
+	private const double FadeWidth = 20;
+
+	private static void OnStripChanged(object? sender, PropertyChangedEventArgs e)
+	{
+		if (e.PropertyName is nameof(ScrollView.ScrollX) or nameof(ScrollView.ContentSize) or nameof(ScrollView.Width) or nameof(ScrollView.Height))
+		{
+			Fade((ScrollView)sender!);
+		}
+	}
+
+	private static void Fade(ScrollView strip)
+	{
+		if (strip.Handler?.PlatformView is not UIScrollView native || strip.Width <= 0 || strip.Height <= 0) return;
+
+		double x = native.ContentOffset.X;
+		bool before = x > 1;
+		bool after = strip.ContentSize.Width - x - strip.Width > 1;
+
+		if (!before && !after)
+		{
+			native.Layer.Mask = null;
+
+			return;
+		}
+
+		// The mask lies in the scrolled content's coordinates, so it moves along with every scroll step, without animation.
+		CATransaction.Begin();
+		CATransaction.DisableActions = true;
+
+		if (native.Layer.Mask is not CAGradientLayer mask)
+		{
+			mask = new CAGradientLayer { StartPoint = new CGPoint(0, 0.5), EndPoint = new CGPoint(1, 0.5) };
+			native.Layer.Mask = mask;
+		}
+
+		double share = Math.Min(0.5, FadeWidth / strip.Width);
+		CGColor solid = UIColor.Black.CGColor, clear = UIColor.Clear.CGColor;
+		mask.Colors = [before ? clear : solid, solid, solid, after ? clear : solid];
+		mask.Locations = [0, new NSNumber(share), new NSNumber(1 - share), 1];
+		mask.Frame = new CGRect(x, 0, strip.Width, strip.Height);
+		CATransaction.Commit();
 	}
 
 	private static void Field(UITextField field)

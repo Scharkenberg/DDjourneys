@@ -254,7 +254,7 @@ internal static class IconPaths
 			// A person with open arms: accessibility.
 			// A route with two endpoints: the course of a whole line.
 			[IconGlyph.Route] =
-				new("M5.5 18.6 C6.5 13.5 11 14.6 11 10 C11 6.4 14 5.4 18.6 5.4 M5.5 18.6 V18.7 M18.6 5.4 V5.5"),
+				new("M5.5 16 A2.5 2.5 0 1 0 5.5 21 A2.5 2.5 0 1 0 5.5 16 Z M18.5 3 A2.5 2.5 0 1 0 18.5 8 A2.5 2.5 0 1 0 18.5 3 Z M8 18.5 H14.5 A3.25 3.25 0 0 0 14.5 12 H9.5 A3.25 3.25 0 0 1 9.5 5.5 H16"),
 
 			[IconGlyph.Bus] =
 				new("M5.5 3.5 H18.5 V17 H5.5 Z M5.5 11 H18.5 M8 17 V20.5 M16 17 V20.5 M8.6 14 V14.1 M15.4 14 V14.1"),
