@@ -27,6 +27,9 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 	private static readonly TimeSpan LocateWait = TimeSpan.FromSeconds(6);
 
+	/// <summary>Metres from the provider's city from which on the device's position says nothing about its stops.</summary>
+	private const double FarOff = 100_000;
+
 	private readonly StopAreaService _areas;
 	private readonly DeviceLocator _locator;
 	private readonly LocationService _locations;
@@ -303,7 +306,8 @@ public partial class MapPage : PanePage, IQueryAttributable
 		{
 			using var cancel = new CancellationTokenSource(LocateWait);
 
-			if (await _locator.LocateAsync(cancel.Token) is { } here)
+			// Far from the provider's region there is no stop to show: the map opens as if there were no position.
+			if (await _locator.LocateAsync(cancel.Token) is { } here && !IsFarOff(here.Latitude, here.Longitude))
 			{
 				return (here.Latitude, here.Longitude, 16, true);
 			}
@@ -322,6 +326,10 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 		return (51.0504, 13.7373, 12, false);
 	}
+
+	private bool IsFarOff(double latitude, double longitude) =>
+		_providers.Selected?.Center is { } city
+			&& GeoMath.DistanceMeters(latitude, longitude, city.Latitude, city.Longitude) > FarOff;
 
 	private async void OnViewportChanged(object? sender, MapViewport viewport)
 	{

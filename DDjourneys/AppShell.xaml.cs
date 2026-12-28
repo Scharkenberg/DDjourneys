@@ -72,6 +72,9 @@ public partial class AppShell : Shell
 		// Pages moving between the Shell stack and panes (the window width changed) are no navigation the user made.
 		if (Panes.IsRearranging || e.Cancelled) return;
 
+		// The tab bar is the system's own view and tells of no touch: the time counts from here.
+		if (e.Source == ShellNavigationSource.ShellSectionChanged) Perf.Tap("tab");
+
 		Perf.Mark($"shell navigating ({e.Source})");
 		Motion.NavigationStarting(e.Source);
 	}

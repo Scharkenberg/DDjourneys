@@ -47,9 +47,17 @@ internal static class IosLifecycle
 				.WindowSceneDidUpdateCoordinateSpace((scene, _, _, _) => LogSize(scene))
 				.SceneOnActivated(OnActivated));
 
+	private static CoreGraphics.CGSize _size;
+
 	/// <summary>The screen turned or the window was resized: what the scene says and what the window and the page made of it.</summary>
 	private static void LogSize(UIWindowScene scene)
 	{
+		// iOS also reports it several times for its pictures of an app that goes to the background: only a new size counts.
+		CoreGraphics.CGSize size = scene.CoordinateSpace.Bounds.Size;
+
+		if (size == _size) return;
+
+		_size = size;
 		LogNow("resized");
 		Application.Current?.Dispatcher.DispatchDelayed(TimeSpan.FromSeconds(1), () => LogNow("1 s later"));
 

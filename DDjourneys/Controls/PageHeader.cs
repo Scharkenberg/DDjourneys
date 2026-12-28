@@ -66,6 +66,11 @@ public sealed partial class PageHeader : Grid
 				StyleClass = ["Title"]
 			};
 		SemanticProperties.SetHeadingLevel(_title, SemanticHeadingLevel.Level1);
+#if IOS
+		// The header lies at the top of its page (FramedPage), it does not fill a cell: a grid like that leaves its row as low
+		// as the content (GridLayoutManager.PrepareForArrange), and the title stood at the bar's top. It holds the row open.
+		_title.SetBinding(MinimumHeightRequestProperty, static (PageHeader h) => h.MinimumHeightRequest, source: this);
+#endif
 		_title.SetBinding(Label.TextProperty, static (Page p) => p.Title, source: page);
 
 		// The bar's padding lines the icons up at the normal size; larger targets and glyphs move out by what they stand

@@ -493,7 +493,8 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		// A quiet pass while the board is being fetched anyway would only cancel that fetch and ask again (opening
 		// a stop did exactly that: the page's appearance followed the stop's own load, and the kept-board preview
 		// of the first request was dropped with it).
-		if (silent && (IsBusy || Environment.TickCount64 - _refreshAt < 3000)) return;
+		// A tab one comes back to after a few seconds shows what it has; the page's timer asks every 30 s anyway.
+		if (silent && (IsBusy || Environment.TickCount64 - _refreshAt < 15_000)) return;
 
 		_refreshAt = Environment.TickCount64;
 
