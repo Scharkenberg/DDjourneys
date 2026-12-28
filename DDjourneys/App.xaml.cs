@@ -147,7 +147,9 @@ public partial class App : Application
 		window.Resumed += (_, _) => RefreshSystemSettings();
 		window.Activated += (_, _) => RefreshSystemSettings();
 
-		WindowPlacement.Attach(window);
+#if WINDOWS
+		Platforms.Windows.WindowPlacement.Prepare(window);
+#endif
 		Perf.Start("window");
 
 		return window;

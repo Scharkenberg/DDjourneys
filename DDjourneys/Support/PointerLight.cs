@@ -38,7 +38,7 @@ public static class PointerLight
 	// Asked once: every card and pressable element asks, and on Android each answer reads the configuration.
 	private static bool? _hasPointer;
 
-	private static bool HasPointer => _hasPointer ??= DeviceInfo.Idiom == DeviceIdiom.Desktop;
+	private static bool HasPointer => _hasPointer ??= OperatingSystem.IsWindows() || DeviceInfo.Idiom == DeviceIdiom.Desktop;
 
 	private static void OnEnabledChanged(BindableObject bindable, object oldValue, object newValue)
 	{

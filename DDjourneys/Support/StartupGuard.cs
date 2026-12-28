@@ -32,10 +32,9 @@ public static class StartupGuard
 			Preferences.Default.Set(FailedKey, FailedStarts);
 			Preferences.Default.Set(PendingKey, true);
 
-			if (IsSafeStart)
-			{
-				WindowPlacement.Forget();
-			}
+#if WINDOWS
+			if (IsSafeStart) Platforms.Windows.WindowPlacement.Forget();
+#endif
 		}
 		catch (Exception ex)
 		{
