@@ -16,6 +16,12 @@ public static class RunCourse
 	/// <summary>A wait this long ends the search for the stop the row names: what comes later is another journey.</summary>
 	private static readonly TimeSpan Layover = TimeSpan.FromMinutes(15);
 
+	/// <summary>Less than this between two entries of one stop is a change of platform on the way, not a turn.</summary>
+	private static readonly TimeSpan Platforms = TimeSpan.FromMinutes(2);
+
+	/// <summary>How many stops on either side of a stop served twice are compared to tell a turn from the way through.</summary>
+	private const int Looking = 15;
+
 	/// <summary>A loop at a terminus has at most this many stops of its own.</summary>
 	private const int MostLoop = 3;
 
@@ -81,7 +87,18 @@ public static class RunCourse
 
 		TimeSpan? Gap(int i) => (stops[i + 1].Scheduled ?? stops[i + 1].Realtime) - (stops[i].Scheduled ?? stops[i].Realtime);
 
-		bool Seam(int i) => Id(i) == Id(i + 1) || Gap(i) is { } gap && (gap < TimeSpan.FromMinutes(-2) || gap > rest);
+		// The same stop twice in a row is a seam where the vehicle waits or comes back past stops it served before (12 at
+		// Striesen), else two platforms of one stop on the way through (11 at Lennéplatz).
+		bool Seam(int i) =>
+			Id(i) == Id(i + 1) && (Gap(i) is not { } wait || wait >= Platforms || ComesBack(i))
+			|| Gap(i) is { } gap && (gap < TimeSpan.FromMinutes(-2) || gap > rest);
+
+		bool ComesBack(int i)
+		{
+			HashSet<string> before = [.. Enumerable.Range(Math.Max(0, i - Looking), Math.Min(i, Looking)).Select(Id)];
+
+			return Enumerable.Range(i + 2, Math.Clamp(stops.Count - i - 2, 0, Looking)).Any(after => before.Contains(Id(after)));
+		}
 
 		// The way driven back, straight away (A, T, A) or after a loop (B, A, T, U, A, B): the loop belongs to both journeys.
 		bool TurnsBefore(int i) =>

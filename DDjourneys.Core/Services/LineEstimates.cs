@@ -50,6 +50,9 @@ public sealed class LineEstimates(DepartureService departures, NetworkService ne
 
 		public Dictionary<string, Pattern> Patterns { get; } = new(StringComparer.Ordinal);
 		public List<Known> Runs { get; } = [];
+
+		/// <summary>Rows whose run the service told no way of (it answers some with a single stop): another of the pattern is asked.</summary>
+		public HashSet<(string Key, DateTimeOffset At)> Mute { get; } = [];
 		public LineCourse? Course { get; set; }
 		public int Pass { get; set; }
 
@@ -271,7 +274,8 @@ public sealed class LineEstimates(DepartureService departures, NetworkService ne
 	/// </summary>
 	private async Task LearnAsync(Followed line, Arrival[] arrivals, DateTimeOffset now, CancellationToken cancellationToken)
 	{
-		Arrival[] samples = [.. arrivals.Where(arrival => !arrival.Row.IsCancelled && !line.Patterns.ContainsKey(arrival.Key))
+		Arrival[] samples = [.. arrivals.Where(arrival => !arrival.Row.IsCancelled && !line.Patterns.ContainsKey(arrival.Key)
+				&& !line.Mute.Contains((arrival.Key, arrival.Row.Scheduled)))
 			.GroupBy(arrival => arrival.Key)
 			.Where(pattern => pattern.Any(arrival => arrival.Row.Effective < now + Ahead))
 			.Select(pattern => pattern.MinBy(arrival => (arrival.Row.Scheduled - now - 0.75 * Ahead).Duration())!)];
@@ -289,7 +293,12 @@ public sealed class LineEstimates(DepartureService departures, NetworkService ne
 			RunDetail detail = await departures.GetRunDetailAsync(arrival.Row, Timeout, cancellationToken).ConfigureAwait(false);
 			IReadOnlyList<RunStop> run = RunCourse.Isolate(detail.Stops, arrival.Row);
 
-			if (RunTrack.Plan(CoursePoint.Of(UpTo(arrival.End, arrival.Row, run)), detail.Path) is not { } plan) return;
+			if (RunTrack.Plan(CoursePoint.Of(UpTo(arrival.End, arrival.Row, run)), detail.Path) is not { } plan)
+			{
+				lock (line) line.Mute.Add((arrival.Key, arrival.Row.Scheduled));
+
+				return;
+			}
 
 			lock (line)
 			{
