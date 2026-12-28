@@ -4,6 +4,7 @@ using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Mapping;
 using DDjourneys.Core.Models;
 using DDjourneys.Core.Providers;
+using DDjourneys.Core.Providers.Vvo;
 using DDjourneys.Core.Services;
 using DDjourneys.Localization;
 using DDjourneys.Support;
@@ -105,7 +106,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	public MapPage(StopAreaService areas, DeviceLocator locator, LocationService locations,
 		ProviderRegistry providers, PlaceStore store, PlannerLauncher planner, NetworkService network,
 		ParkingService parking, SharedMobilityService bikes, VehicleStreamHub vehicleHub,
-		AppSettings settings, StopPlatforms platforms)
+		AppSettings settings, StopPlatforms platforms, AreaEstimates estimates)
 	{
 		InitializeComponent();
 		Motion.Prepare(this);
@@ -119,7 +120,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		_network = network;
 		_parking = parking;
 		_bikes = bikes;
-		_vehicleLayer = new LiveVehicleLayer(vehicleHub);
+		_vehicleLayer = new LiveVehicleLayer(vehicleHub, estimates);
 		_settings = settings;
 		_platforms = platforms;
 
@@ -525,6 +526,8 @@ public partial class MapPage : PanePage, IQueryAttributable
 				_stops.Clear();
 				_stopsCover = null;
 				EndChoice();
+				_vehicleLayer.Reset();
+				_ = Map.SetLayerAsync(VehiclesLayer, MapScene.Empty);
 				_ = Map.SetLayerAsync(ZonesLayer, MapScene.Empty);
 				_ = ShowStopsAsync(MapScene.Empty);
 				_ = PrepareLayersAsync();
@@ -1040,36 +1043,43 @@ public partial class MapPage : PanePage, IQueryAttributable
 	{
 		if (!AppVisibility.IsShown || !IsOwnVisible) return;
 
+		// TRIAS knows a run only by a reference of its day: too many requests for a whole view.
+		if (_providers.SelectedId == VvoProviderInfo.Id) _vehicleLayer.Estimate(_viewport, _stops.Values);
+
 		if (_vehicleLayer.Publish(_viewport, Theme.IsDark) is { } scene)
 		{
 			_ = Map.SetLayerAsync(VehiclesLayer, scene);
 		}
 	}
 
-	/// <summary>The one thing to do at a vehicle: open the live page for its line (per-vehicle course matching without a departure context is unreliable).</summary>
+	/// <summary>What to do at a vehicle: its line on the live page, and its ride where that is known (a reported position does not say which one it is).</summary>
 	private async Task OfferVehicleAsync(LiveVehicle vehicle)
 	{
 		ExtrasStrings strings = Strings;
 
-		string delay =
-			vehicle.Delay is null ? strings.LiveOnTime : Format.DelayAlone(vehicle.Delay) ?? strings.LiveOnTime;
+		string source = !vehicle.IsEstimated ? string.Format(CultureInfo.CurrentCulture, strings.VehicleSeen, AgeText(vehicle.Time))
+			: vehicle.NextStop is { Length: > 0 } stop ? $"{strings.LiveSourceEstimated} · {string.Format(CultureInfo.CurrentCulture, LocalizationService.Current.CurrentStrings.Tracking.NextStop, stop)}"
+			: strings.LiveSourceEstimated;
 
-		string title =
-			$"{string.Format(CultureInfo.CurrentCulture, strings.LiveLine, vehicle.Line)} · "
-			+ string.Format(CultureInfo.CurrentCulture, strings.LiveRun, vehicle.Run);
+		string detail = string.Join(" · ", new[] { MapScenes.DelayText(vehicle.Delay), source }.Where(text => text.Length > 0));
 
-		string detail = $"{delay} · {string.Format(CultureInfo.CurrentCulture, strings.VehicleSeen, AgeText(vehicle.Time))}";
+		List<(IconGlyph Glyph, string Text)> choices = [(IconGlyph.Pulse, strings.VehicleFollowLine)];
 
-		string? choice = await ChoiceSheet.AskAsync(DialogPage, IconGlyph.Bus, title, detail,
-			(IconGlyph.Pulse, strings.VehicleFollowLine));
+		if (vehicle.Departure is not null) choices.Insert(0, (IconGlyph.Bus, strings.VehicleShowRide));
 
-		if (choice == strings.VehicleFollowLine)
+		string? choice = await ChoiceSheet.AskAsync(DialogPage, IconGlyph.Bus, MapScenes.VehicleTitle(vehicle), detail, [.. choices]);
+
+		if (choice == strings.VehicleShowRide && vehicle.Departure is { } departure)
+		{
+			await Panes.GoToAsync(Routes.Run, new ShellNavigationQueryParameters { [Routes.DepartureData] = departure }, this);
+		}
+		else if (choice == strings.VehicleFollowLine)
 		{
 			await Panes.GoToAsync(
 				Routes.Vehicles,
 				new ShellNavigationQueryParameters
 				{
-					[Routes.Line] = vehicle.Line.ToString(CultureInfo.InvariantCulture)
+					[Routes.Line] = vehicle.Name
 				},
 				this);
 		}

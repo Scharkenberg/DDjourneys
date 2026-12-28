@@ -1,17 +1,19 @@
 using System.Collections.Concurrent;
+using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Mapping;
 using DDjourneys.Core.Models;
 using DDjourneys.Core.Services;
+using Location = DDjourneys.Core.Models.Location;
 
 namespace DDjourneys.Support;
 
 /// <summary>
 /// The vehicles layer of the explore map: it rides the one shared stream (the hub) and publishes, on the
 /// page's tick, only the "vehicles" layer - the per-layer bridge leaves every other layer alone, which is
-/// the point of it. While the switch is on it stays subscribed even below the publishing zoom; the last
-/// positions age out quietly when the stream dies (the Vehicles page stays the place for connection detail).
+/// the point of it. While the switch is on it stays subscribed even below the publishing zoom. When the stream
+/// says nothing, the vehicles around are shown by their times (<see cref="AreaEstimates"/>).
 /// </summary>
-public sealed partial class LiveVehicleLayer(VehicleStreamHub hub) : IDisposable
+public sealed partial class LiveVehicleLayer(VehicleStreamHub hub, AreaEstimates area) : IDisposable
 {
 	private const string IdPrefix = "v:";
 
@@ -21,9 +23,24 @@ public sealed partial class LiveVehicleLayer(VehicleStreamHub hub) : IDisposable
 	/// <summary>Below this zoom a full-vehicle map is noise; the subscription stays, the publish waits.</summary>
 	public const double MinZoom = 13;
 
+	/// <summary>From here on a view has few enough lines to ask for their times.</summary>
+	private const double EstimateZoom = 14;
+
+	/// <summary>How long a stream that opens may take to its first position before the times stand in.</summary>
+	private static readonly TimeSpan Patience = TimeSpan.FromSeconds(8);
+
+	/// <summary>A map that is being moved is asked for at most so often.</summary>
+	private static readonly TimeSpan Settled = TimeSpan.FromSeconds(5);
+
 	private readonly VehicleStreamHub _hub = hub;
 	private readonly ConcurrentDictionary<string, LiveVehicle> _latest = new(StringComparer.Ordinal);
 	private VehicleStreamSubscription? _subscription;
+	private Dictionary<string, LiveVehicle> _estimated = [];
+	private CancellationTokenSource? _asking;
+	private MapViewport? _asked;
+	private DateTimeOffset _askedAt;
+	private DateTimeOffset _startedAt;
+	private long _heard;
 	private int? _lastSent;
 	private volatile bool _dirty;
 	private bool _disposed;
@@ -36,6 +53,7 @@ public sealed partial class LiveVehicleLayer(VehicleStreamHub hub) : IDisposable
 	{
 		if (_disposed || _subscription is not null) return;
 
+		_startedAt = DateTimeOffset.UtcNow;
 		_subscription = _hub.Subscribe();
 		_ = PumpAsync(_subscription);
 	}
@@ -45,11 +63,16 @@ public sealed partial class LiveVehicleLayer(VehicleStreamHub hub) : IDisposable
 	{
 		_subscription?.Dispose();
 		_subscription = null;
+		_asking?.Cancel();
 	}
 
-	/// <summary>The switch was turned off: forget everything, including what was sent.</summary>
+	/// <summary>The switch was turned off, or the provider changed: forget everything, including what was sent.</summary>
 	public void Reset()
 	{
+		_asking?.Cancel();
+		_asked = null;
+		_askedAt = default;
+		_estimated = [];
 		_latest.Clear();
 		_lastSent = null;
 		_dirty = false;
@@ -61,8 +84,8 @@ public sealed partial class LiveVehicleLayer(VehicleStreamHub hub) : IDisposable
 	/// <summary>The vehicle behind a marker id ("v:&lt;Key&gt;"), when it is still around.</summary>
 	public bool TryGet(string markerId, out LiveVehicle vehicle)
 	{
-		if (markerId.StartsWith(IdPrefix, StringComparison.Ordinal)
-				&& _latest.TryGetValue(markerId[IdPrefix.Length..], out LiveVehicle? found))
+		if (markerId.StartsWith(IdPrefix, StringComparison.Ordinal) && markerId[IdPrefix.Length..] is var key
+			&& (_latest.TryGetValue(key, out LiveVehicle? found) || _estimated.TryGetValue(key, out found)))
 		{
 			vehicle = found;
 
@@ -72,6 +95,48 @@ public sealed partial class LiveVehicleLayer(VehicleStreamHub hub) : IDisposable
 		vehicle = null!;
 
 		return false;
+	}
+
+	/// <summary>Whether no vehicle has said anything for a while: the stream is down, or not up yet.</summary>
+	private bool IsSilent(DateTimeOffset now) =>
+		now.UtcTicks - Interlocked.Read(ref _heard) > MaxAge.Ticks && (_hub.State == VehicleStreamState.Degraded || now - _startedAt > Patience);
+
+	/// <summary>
+	/// The page's tick, for a provider whose times can be asked for: while the stream is silent, the vehicles of the view
+	/// once a minute, or when the view has left the area they were asked for.
+	/// </summary>
+	public void Estimate(MapViewport? viewport, IReadOnlyCollection<Location> stops)
+	{
+		DateTimeOffset now = DateTimeOffset.UtcNow;
+
+		if (_subscription is null || _asking is not null || viewport is not { Zoom: >= EstimateZoom } view || stops.Count == 0 || !IsSilent(now)) return;
+
+		bool left = _asked is not { } asked || view.South < asked.South || view.North > asked.North || view.West < asked.West || view.East > asked.East;
+
+		if (now - _askedAt < (left ? Settled : AreaEstimates.Every)) return;
+
+		_askedAt = now;
+		_ = AskAsync(view.Widened(1.25), [.. stops]);
+	}
+
+	private async Task AskAsync(MapViewport view, Location[] stops)
+	{
+		using var asking = new CancellationTokenSource();
+
+		_asking = asking;
+
+		try
+		{
+			await area.UpdateAsync(view, stops, asking.Token);
+
+			if (!asking.IsCancellationRequested) _asked = view;
+		}
+		catch (Exception ex) when (!asking.IsCancellationRequested) { DiagnosticLog.Write($"[Estimate] the view failed: {ex.Message}"); }
+		catch (OperationCanceledException) { }
+		finally
+		{
+			_asking = null;
+		}
 	}
 
 	/// <summary>
@@ -93,11 +158,15 @@ public sealed partial class LiveVehicleLayer(VehicleStreamHub hub) : IDisposable
 			}
 		}
 
-		if (!_dirty) return null;
+		// Estimates move with the clock, not with what arrives.
+		bool silent = _asked is not null && viewport.Zoom >= EstimateZoom && IsSilent(now);
+
+		if (!_dirty && !silent && _estimated.Count == 0) return null;
 
 		_dirty = false;
+		_estimated = silent ? area.Runs.Select(run => run.At(now)).OfType<LiveVehicle>().ToDictionary(vehicle => vehicle.Key) : [];
 
-		IReadOnlyList<LiveVehicle> inView = VehicleLayering.Within(viewport, _latest.Values, maxAge: MaxAge, now: now);
+		IReadOnlyList<LiveVehicle> inView = VehicleLayering.Within(viewport, silent ? _estimated.Values : _latest.Values, maxAge: MaxAge, now: now);
 
 		if (inView.Count == 0)
 		{
@@ -117,11 +186,10 @@ public sealed partial class LiveVehicleLayer(VehicleStreamHub hub) : IDisposable
 
 		foreach (LiveVehicle vehicle in inView)
 		{
-			key.Add(vehicle.Region);
-			key.Add(vehicle.Line);
-			key.Add(vehicle.Run);
-			key.Add(vehicle.Latitude);
-			key.Add(vehicle.Longitude);
+			// Four decimals are about ten metres: less is no movement anyone sees.
+			key.Add(vehicle.Key);
+			key.Add(Math.Round(vehicle.Latitude, 4));
+			key.Add(Math.Round(vehicle.Longitude, 4));
 			key.Add(vehicle.Delay);
 		}
 
@@ -138,8 +206,7 @@ public sealed partial class LiveVehicleLayer(VehicleStreamHub hub) : IDisposable
 	public void Dispose()
 	{
 		_disposed = true;
-		_subscription?.Dispose();
-		_subscription = null;
+		Pause();
 	}
 
 	private async Task PumpAsync(VehicleStreamSubscription subscription)
@@ -150,6 +217,7 @@ public sealed partial class LiveVehicleLayer(VehicleStreamHub hub) : IDisposable
 			if (_disposed) return;
 
 			_latest[vehicle.Key] = vehicle;
+			Interlocked.Exchange(ref _heard, DateTimeOffset.UtcNow.UtcTicks);
 			_dirty = true;
 		}
 	}

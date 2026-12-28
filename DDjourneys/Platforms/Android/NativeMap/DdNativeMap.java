@@ -1357,6 +1357,7 @@ public final class DdNativeMap extends FrameLayout {
 	private static int rankOf(String kind) {
 		switch (kind) {
 			case "vehicle":
+			case "estimate":
 				return 3;
 			case "knot":
 				return 0;
@@ -1369,7 +1370,7 @@ public final class DdNativeMap extends FrameLayout {
 	}
 
 	private String iconKey(String kind, String color, String label) {
-		boolean labelled = "vehicle".equals(kind) || "platform".equals(kind) || "bike".equals(kind) || "dock".equals(kind) || "shared".equals(kind);
+		boolean labelled = "vehicle".equals(kind) || "estimate".equals(kind) || "platform".equals(kind) || "bike".equals(kind) || "dock".equals(kind) || "shared".equals(kind);
 
 		return "dd-i|" + kind + "|" + color + "|" + (labelled ? label : "");
 	}
@@ -1547,18 +1548,32 @@ public final class DdNativeMap extends FrameLayout {
 			return;
 		}
 
+		// No lines said: only the markers moved, the way under them stays drawn (and in view).
+		boolean sameWay = !arg.has("lines");
+
+		if (sameWay && scene.has("lines")) {
+			try {
+				arg.put("lines", scene.opt("lines"));
+			} catch (JSONException e) {
+				// A name that is not null always goes in.
+			}
+		}
+
 		scene = arg;
 
 		Store store = sceneStore();
 
 		store.markers = arg.optJSONArray("markers") == null ? new JSONArray() : arg.optJSONArray("markers");
 
-		// A scene that asks for it (first showing) is fitted; with Auto-fit on, every update is.
-		boolean doFit = arg.optBoolean("fit", false) || autoFit;
+		// A scene that asks for it (first showing) is fitted; with Auto-fit on, every update of the way is.
+		boolean doFit = arg.optBoolean("fit", false) || (autoFit && !sameWay);
 
 		if (styleReady) {
 			syncStore(store);
-			drawLines();
+
+			if (!sameWay) {
+				drawLines();
+			}
 
 			if (doFit) {
 				fit();

@@ -2,14 +2,22 @@ namespace DDjourneys.Core.Models;
 
 /// <summary>One point of a course: where a vehicle should be, and when.</summary>
 public sealed record CoursePoint(double Latitude, double Longitude, DateTimeOffset? Time, string? Name = null,
-	string? Id = null);
+	string? Id = null, DateTimeOffset? Scheduled = null)
+{
+	/// <summary>The stops of a run as points: positioned, in travel order, with their real-time times.</summary>
+	public static IReadOnlyList<CoursePoint> Of(IEnumerable<RunStop> stops) =>
+		[.. stops
+			.Where(stop => stop.Station is { Latitude: { } lat, Longitude: { } lon } && !(lat == 0 && lon == 0))
+			.Select(stop => new CoursePoint(stop.Station.Latitude!.Value, stop.Station.Longitude!.Value, stop.Effective,
+				stop.Station.Name, stop.Station.Id, stop.Scheduled))];
+}
 
 /// <summary>
 /// The one run a passenger wants to follow: the line, the direction and the stops with their (real-time) times,
 /// taken from the journey leg or the departure that was tapped. <see cref="RunMatcher"/> uses it to pick that
 /// run out of all vehicles of the line.
 /// </summary>
-public sealed class TrackTarget
+public sealed record TrackTarget
 {
 	/// <summary>The line as shown to the passenger ("7").</summary>
 	public required string Line { get; init; }
@@ -43,6 +51,9 @@ public sealed class TrackTarget
 	/// </summary>
 	public IReadOnlyList<(double Latitude, double Longitude)>? Path { get; init; }
 
+	/// <summary>How to ask for this run again while it is under way; null when nobody can say.</summary>
+	public Departure? Run { get; init; }
+
 	/// <summary>The line number the live positions use, when the line is a plain number.</summary>
 	public int? LineNumber => int.TryParse(Line.Trim(), System.Globalization.NumberStyles.None,
 		System.Globalization.CultureInfo.InvariantCulture, out int number) ? number : null;
@@ -52,5 +63,5 @@ public sealed class TrackTarget
 	/// Times are only needed to pick the one vehicle out of the line's (<see cref="RunMatcher"/> skips untimed
 	/// segments), so a course without them is still shown, just not auto-matched.
 	/// </summary>
-	public bool IsUsable => LineNumber is not null && Course.Count >= 2;
+	public bool IsUsable => Course.Count >= 2;
 }

@@ -283,9 +283,8 @@ public sealed partial class LegRow : TimelineRow
 	/// <summary>The row under the line: its stops on the left, what one can do with the ride on the right.</summary>
 	public bool HasTools => HasIntermediates || HasActions;
 
-	/// <summary>The line is a plain number, so its vehicles can be looked up on the live page.</summary>
-	public bool CanShowLive => int.TryParse(LineText.Trim(), System.Globalization.NumberStyles.None,
-		System.Globalization.CultureInfo.InvariantCulture, out _);
+	/// <summary>The ride has a line, so its vehicle can be followed (by its own position, else by its times).</summary>
+	public bool CanShowLive => LineNumber.Length > 0 && Source is { } leg && leg.Mode.IsRide();
 
 	public string LineNumber => LineText.Trim();
 

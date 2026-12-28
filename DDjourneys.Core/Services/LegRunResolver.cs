@@ -29,24 +29,14 @@ public sealed class LegRunResolver(DepartureService departures)
 			return null;
 		}
 
-		var stop =
-			new Location
-			{
-				Id = leg.From.Id,
-				ProviderId = leg.From.ProviderId,
-				Name = leg.From.Name,
-				Place = leg.From.Place,
-				Latitude = leg.From.Latitude,
-				Longitude = leg.From.Longitude,
-				Kind = PlaceKind.Stop
-			};
+		if (planned < DateTimeOffset.UtcNow && await ResolveByArrivalAsync(leg, line, timeoutSeconds, cancellationToken).ConfigureAwait(false) is { } riding) return riding;
 
 		DepartureBoard board =
 			await departures
 				.GetDeparturesAsync(
 					new DepartureQuery
 					{
-						Stop = stop,
+						Stop = leg.From.ToLocation(),
 						Time = planned - TimeSpan.FromMinutes(2),
 						Limit = 30,
 						TimeoutSeconds = timeoutSeconds
@@ -60,6 +50,40 @@ public sealed class LegRunResolver(DepartureService departures)
 				.ConfigureAwait(false);
 
 		return FromRun(detail.Stops, departure, leg, line, detail.Path);
+	}
+
+	/// <summary>
+	/// The run of a ride that has begun: the boarding stop's board has dropped it, the one where the ride ends still expects
+	/// it, live. Two vehicles of a line may arrive there in the same minute, so the run counts only when it served the
+	/// boarding stop before.
+	/// </summary>
+	private async Task<TrackTarget?> ResolveByArrivalAsync(JourneyLeg leg, string line, int timeoutSeconds, CancellationToken cancellationToken)
+	{
+		if (leg.ScheduledArrival is not { } planned || string.IsNullOrWhiteSpace(leg.To.Id)) return null;
+
+		DateTimeOffset from = planned - TimeSpan.FromMinutes(2);
+
+		// No time asks for now: a late vehicle is still to come although its planned time has gone.
+		DepartureBoard board = await departures.GetDeparturesAsync(
+			new DepartureQuery { Stop = leg.To.ToLocation(), Time = from > DateTimeOffset.UtcNow ? from : null, IsArrival = true, Limit = 40, TimeoutSeconds = timeoutSeconds },
+			cancellationToken).ConfigureAwait(false);
+
+		string wanted = Normalize(line);
+
+		foreach (Departure arrival in board.Departures
+			.Where(row => row.IsArrival && Normalize(row.Line.Name) == wanted && (row.Scheduled - planned).Duration() <= TimeTolerance)
+			.OrderBy(row => (row.Scheduled - planned).Duration()).Take(3))
+		{
+			RunDetail detail = await departures.GetRunDetailAsync(arrival, timeoutSeconds, cancellationToken).ConfigureAwait(false);
+
+			if (FromRun(detail.Stops, arrival, leg, line, detail.Path) is { RideStart: >= 0 and var boards, Itinerary: { } stops } target
+				&& (stops[boards].Scheduled - leg.ScheduledDeparture)?.Duration() <= SpanTolerance)
+			{
+				return target;
+			}
+		}
+
+		return null;
 	}
 
 	/// <summary>
@@ -86,21 +110,9 @@ public sealed class LegRunResolver(DepartureService departures)
 	public static TrackTarget? FromRun(IReadOnlyList<RunStop> stops, Departure departure, JourneyLeg leg,
 		string line, IReadOnlyList<(double Latitude, double Longitude)>? path = null)
 	{
-		// The points of a stop list: positioned, in travel order, with their times — one projection for
-		// the run that is matched and for the whole itinerary that is drawn.
-		IReadOnlyList<CoursePoint> PointsOf(IReadOnlyList<RunStop> list) =>
-			[.. list
-				.Where(
-					stop => stop.Station.Latitude is { } lat
-						&& stop.Station.Longitude is { } lon
-						&& !(lat == 0 && lon == 0))
-				.Select(
-					stop => new CoursePoint(stop.Station.Latitude!.Value, stop.Station.Longitude!.Value,
-						stop.Effective, stop.Station.Name, stop.Station.Id))];
-
-		IReadOnlyList<CoursePoint> course = PointsOf(RunCourse.Isolate(stops, departure.Scheduled));
-
-		IReadOnlyList<CoursePoint> itinerary = PointsOf(stops);
+		IReadOnlyList<RunStop> run = RunCourse.Isolate(stops, departure.Scheduled);
+		IReadOnlyList<CoursePoint> course = CoursePoint.Of(run);
+		IReadOnlyList<CoursePoint> itinerary = CoursePoint.Of(stops);
 
 		(int Start, int End)? ride = RideSpan(itinerary, leg);
 
@@ -109,15 +121,57 @@ public sealed class LegRunResolver(DepartureService departures)
 			{
 				Line = line,
 				Mode = leg.Mode,
-				Direction = leg.Line?.Destination ?? departure.Line.Destination,
+				Direction = leg.Line?.Destination ?? (departure.IsArrival ? run.Count > 0 ? run[^1].Station.Name : null : departure.Line.Destination),
 				Course = course,
 				Itinerary = itinerary,
 				RideStart = ride?.Start ?? -1,
 				RideEnd = ride?.End ?? -1,
-				Path = path is { Count: > 1 } ? path : null
+				Path = path is { Count: > 1 } ? path : null,
+				Run = Again(departure, run)
 			};
 
 		return target.IsUsable ? target : null;
+	}
+
+	/// <summary>
+	/// The departure that names the run for as long as it is under way. The VVO forgets a departure once the vehicle has
+	/// gone, but knows the run by its arrival at the last stop; TRIAS keeps the run's own reference.
+	/// </summary>
+	public static Departure Again(Departure departure, IReadOnlyList<RunStop> run) =>
+		departure.ProviderData is not null || run.Count == 0 || run[^1] is not { Scheduled: { } arrives, Station.Id: { Length: > 0 } last } end
+			? departure
+			: new Departure
+			{
+				Id = departure.Id,
+				StopId = last,
+				Line = departure.Line,
+				Scheduled = arrives,
+				Realtime = end.Realtime,
+				IsArrival = true
+			};
+
+	/// <summary>The target with the times of now; the same one when it cannot be asked for or the answer is another run's.</summary>
+	public async Task<TrackTarget> RefreshAsync(TrackTarget target, int timeoutSeconds, CancellationToken cancellationToken = default)
+	{
+		if (target.Run is not { } run) return target;
+
+		IReadOnlyList<RunStop> stops = await departures.GetRunAsync(run, timeoutSeconds, cancellationToken).ConfigureAwait(false);
+		Dictionary<(string, DateTimeOffset), DateTimeOffset> times = [];
+
+		foreach (RunStop stop in stops)
+		{
+			if (stop is { Scheduled: { } plan, Realtime: { } real }) times[(stop.Station.Id, plan)] = real;
+		}
+
+		CoursePoint Now(CoursePoint point) =>
+			point is { Id: { } id, Scheduled: { } plan } && times.TryGetValue((id, plan), out DateTimeOffset real) ? point with { Time = real } : point;
+
+		return times.Count == 0 ? target : target with
+		{
+			Course = [.. target.Course.Select(Now)],
+			Itinerary = target.Itinerary is { } itinerary ? [.. itinerary.Select(Now)] : null,
+			Run = Again(run, RunCourse.Isolate(stops, run.Scheduled))
+		};
 	}
 
 	/// <summary>

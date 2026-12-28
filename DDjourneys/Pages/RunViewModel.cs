@@ -100,8 +100,8 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 	public Command RefreshCommand { get; }
 
 	/// <summary>
-	/// The one map button: the live map (the stops, the course and where the vehicle is) when the line can be
-	/// followed, else the stops of the run with the position the times imply.
+	/// The one map button: the live map (the stops, the course and where the vehicle is) until the run
+	/// is over, else the stops of the run with the position the times imply.
 	/// </summary>
 	public AsyncCommand OpenMapCommand { get; }
 
@@ -120,16 +120,15 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 		_routePath is { Count: > 1 }
 		|| _window.Count(stop => stop.Station.Latitude is not null && stop.Station.Longitude is not null) >= 2;
 
-	/// <summary>The line is a plain number, so its vehicles can be looked up on the live page.</summary>
-	public bool CanShowLive =>
-		int.TryParse(Title.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out _);
+	/// <summary>The run is not over, so the live page can say where its vehicle is.</summary>
+	private bool CanShowLive => CanShowMap && Rows[^1].Stop.Effective + TimeSpan.FromMinutes(1) > DateTimeOffset.UtcNow;
 
 	public ObservableCollection<RunRow> Rows { get; } = [];
 
 	public string Title
 	{
 		get;
-		private set => SetProperty(ref field, value, [nameof(CanShowLive), nameof(WatchDescription)]);
+		private set => SetProperty(ref field, value, [nameof(WatchDescription)]);
 	} = string.Empty;
 
 	public string? Direction { get; private set => SetProperty(ref field, value, [nameof(HasDirection)]); }
@@ -225,7 +224,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 	{
 		if (_departure is not { } departure) return;
 
-		// A position the provider reported beats the live lookup by line number; the static map shows it.
+		// A position the provider reported beats the live page's; the static map shows it.
 		if (CanShowLive && _vehicle is null)
 		{
 			await ShowLiveAsync();
@@ -265,8 +264,6 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 
 	private async Task ShowLiveAsync()
 	{
-		if (!CanShowLive) return;
-
 		try
 		{
 			var parameters = new ShellNavigationQueryParameters { [Routes.Line] = Title.Trim() };
@@ -289,24 +286,12 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 					Line = Title.Trim(),
 					Mode = _departure?.Line.Mode ?? TransitMode.Unknown,
 					Direction = Direction,
-					Course =
-						(List<CoursePoint>)
-						[.. Rows
-							.Where(row => row.Stop.Station.Latitude is not null && row.Stop.Station.Longitude is not null)
-							.Select(
-								row => new CoursePoint(row.Stop.Station.Latitude!.Value,
-									row.Stop.Station.Longitude!.Value, row.Stop.Effective, row.Stop.Station.Name,
-									row.Stop.Station.Id))],
-					Itinerary =
-						(List<CoursePoint>)
-						[.. window
-							.Select(
-								stop => new CoursePoint(stop.Station.Latitude!.Value,
-									stop.Station.Longitude!.Value, stop.Effective, stop.Station.Name,
-									stop.Station.Id))],
+					Course = CoursePoint.Of(Rows.Select(row => row.Stop)),
+					Itinerary = CoursePoint.Of(window),
 					RideStart = ride?.Start ?? -1,
 					RideEnd = ride?.End ?? -1,
-					Path = _routePath is { Count: > 1 } ? _routePath : null
+					Path = _routePath is { Count: > 1 } ? _routePath : null,
+					Run = _departure is { } departure ? LegRunResolver.Again(departure, RunCourse.Isolate(_window, departure.Scheduled)) : null
 				};
 
 			if (target.IsUsable)

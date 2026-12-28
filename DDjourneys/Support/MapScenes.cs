@@ -566,53 +566,38 @@ public static class MapScenes
 			_ => ThemeRef("InkMuted", "#607D8B")
 		};
 
-	public static MapScene FromVehicles(IEnumerable<LiveVehicle> vehicles, bool fit, string? idPrefix = null)
-	{
-		ExtrasStrings strings = Strings;
+	public static MapScene FromVehicles(IEnumerable<LiveVehicle> vehicles, bool fit, string? idPrefix = null) =>
+		new() { Fit = fit, Markers = (List<MapMarker>)[.. vehicles.Select(vehicle => VehicleMarker(vehicle, idPrefix))] };
 
-		return new MapScene
-		{
-			Fit = fit,
-			Markers =
-				(List<MapMarker>)
-				[.. vehicles
-					.Select(
-						vehicle =>
-						{
-							string delay =
-								vehicle.Delay is null
-									? string.Empty
-									: Format.DelayAlone(vehicle.Delay) ?? strings.LiveOnTime;
+	/// <summary>
+	/// One vehicle: a filled pill where it reported itself, a hollow one where its times place it. Nothing that changes at
+	/// every stop goes into the texts: a marker with other texts is a new one, and its open popup closes.
+	/// </summary>
+	private static MapMarker VehicleMarker(LiveVehicle vehicle, string? idPrefix = null) =>
+		new($"{idPrefix}{vehicle.Key}", vehicle.Latitude, vehicle.Longitude, vehicle.Name,
+			vehicle.IsEstimated ? MapMarkerKind.Estimated : MapMarkerKind.Vehicle, DelayColor(vehicle.Delay), VehicleTitle(vehicle),
+			string.Join(" · ", new[] { vehicle.IsEstimated ? Strings.LiveSourceEstimated : string.Empty, DelayText(vehicle.Delay) }.Where(part => part.Length > 0)));
 
-							return new MapMarker(
-								idPrefix is null ? vehicle.Key : $"{idPrefix}{vehicle.Key}",
-								vehicle.Latitude,
-								vehicle.Longitude,
-								vehicle.Line.ToString(CultureInfo.InvariantCulture),
-								MapMarkerKind.Vehicle,
-								DelayColor(vehicle.Delay),
-								string.Format(CultureInfo.CurrentCulture, strings.LiveLine, vehicle.Line),
-								string.Join(
-									" · ",
-									new[]
-									{
-										string.Format(CultureInfo.CurrentCulture, strings.LiveRun, vehicle.Run),
-										delay
-									}.Where(part => part.Length > 0)));
-						})]
-		};
-	}
+	/// <summary>"Line 11 → Bühlau", or with the ride's number while only that is known.</summary>
+	public static string VehicleTitle(LiveVehicle vehicle) =>
+		$"{string.Format(CultureInfo.CurrentCulture, Strings.LiveLine, vehicle.Name)} {(vehicle.Direction is { Length: > 0 } direction
+			? $"→ {direction}" : "· " + string.Format(CultureInfo.CurrentCulture, Strings.LiveRun, vehicle.Run))}";
+
+	/// <summary>"+3", "On time", or nothing when nobody says.</summary>
+	public static string DelayText(TimeSpan? delay) =>
+		delay is null ? string.Empty : Format.DelayAlone(delay) ?? Strings.LiveOnTime;
 
 	/// <summary>
 	/// The runs of a followed journey together: every itinerary faintly, its stops, and each matched vehicle.
 	/// The optional <paramref name="you"/> (B5) adds the "you are probably here" dot - the caller's snapped
-	/// device position, drawn only where no fresh vehicle position says where the run is.
+	/// device position, drawn only where no fresh vehicle position says where the run is. <paramref name="drawn"/> are the
+	/// lines of an earlier scene of the same runs: the map then leaves them as they are.
 	/// </summary>
-	public static MapScene FromTracks(IReadOnlyList<TrackTarget> targets,
-		IReadOnlyList<LiveVehicle?> vehicles, bool fit, (double Latitude, double Longitude)? you = null)
+	public static MapScene FromTracks(IReadOnlyList<TrackTarget> targets, IReadOnlyList<LiveVehicle?> vehicles, bool fit,
+		(double Latitude, double Longitude)? you = null, IReadOnlyList<MapLine>? drawn = null)
 	{
 		List<MapMarker> markers = [];
-		List<MapLine> lines = [];
+		List<MapLine>? lines = drawn is null ? [] : null;
 
 		for (int t = 0; t < targets.Count; t++)
 		{
@@ -629,17 +614,16 @@ public static class MapScenes
 
 		return new MapScene
 		{
-			Lines = lines,
+			Lines = drawn ?? lines ?? [],
 			Markers = markers,
 			Fit = fit
 		};
 	}
 
 	private static void AddTrack(TrackTarget target, LiveVehicle? vehicle, int number,
-		List<MapMarker> markers, List<MapLine> lines)
+		List<MapMarker> markers, List<MapLine>? lines)
 	{
 		string color = ModeColor(target.Mode);
-		ExtrasStrings strings = Strings;
 
 		// The vehicle's whole itinerary when it is known (the sliding window of the run answer); the run
 		// itself otherwise. Both are built positioned-only, so the ride's span indexes the list as is.
@@ -653,7 +637,7 @@ public static class MapScenes
 
 		bool Ride(int index) => NoSpan() || (index >= target.RideStart && index <= target.RideEnd);
 
-		if (points.Length >= 2)
+		if (lines is not null && points.Length >= 2)
 		{
 			// The real line of the route when the provider has it, clipped to the itinerary; straight
 			// between the stops otherwise.
@@ -675,28 +659,7 @@ public static class MapScenes
 					point.Time is { } time ? Format.Time(time) : null));
 		}
 
-		if (vehicle is not null)
-		{
-			string delay =
-				vehicle.Delay is null ? string.Empty : Format.DelayAlone(vehicle.Delay) ?? strings.LiveOnTime;
-
-			markers.Add(
-				new MapMarker(
-					vehicle.Key,
-					vehicle.Latitude,
-					vehicle.Longitude,
-					vehicle.Line.ToString(CultureInfo.InvariantCulture),
-					MapMarkerKind.Vehicle,
-					DelayColor(vehicle.Delay),
-					string.Format(CultureInfo.CurrentCulture, strings.LiveLine, vehicle.Line),
-					string.Join(
-						" · ",
-						new[]
-						{
-							string.Format(CultureInfo.CurrentCulture, strings.LiveRun, vehicle.Run),
-							delay
-						}.Where(part => part.Length > 0))));
-		}
+		if (vehicle is not null) markers.Add(VehicleMarker(vehicle));
 	}
 
 	// ----- Stops and places -----

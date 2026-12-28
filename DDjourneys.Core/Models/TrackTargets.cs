@@ -10,14 +10,15 @@ public static class TrackTargets
 	/// <summary>Points kept of a long geometry: enough to follow the track, few enough to score quickly.</summary>
 	private const int MaxPathPoints = 80;
 
-	/// <summary>The target for <paramref name="leg"/>, or null when it cannot be matched (no numeric line, no times).</summary>
+	/// <summary>The target for <paramref name="leg"/>, or null when it has no course.</summary>
 	public static TrackTarget? FromLeg(JourneyLeg leg, string line)
 	{
 		CoursePoint[] stops =
 			[.. leg.Stops.Where(stop => Valid(stop.Station.Latitude, stop.Station.Longitude))
 				.Select(
 					stop => new CoursePoint(stop.Station.Latitude!.Value, stop.Station.Longitude!.Value,
-						stop.EffectiveDeparture ?? stop.EffectiveArrival, stop.Station.Name))];
+						stop.EffectiveDeparture ?? stop.EffectiveArrival, stop.Station.Name, stop.Station.Id,
+						stop.ScheduledDeparture ?? stop.ScheduledArrival))];
 
 		TrackTarget Make(IReadOnlyList<CoursePoint> course) =>
 			new() { Line = line, Mode = leg.Mode, Direction = leg.Line?.Destination, Course = course };

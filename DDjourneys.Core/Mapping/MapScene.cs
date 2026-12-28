@@ -18,6 +18,9 @@ public enum MapMarkerKind
 	/// <summary>A live vehicle: a pill carrying the line number.</summary>
 	Vehicle,
 
+	/// <summary>A vehicle where its times say it should be: the same pill, hollow.</summary>
+	Estimated,
+
 	/// <summary>The stop that is meant (selected stop, position of the vehicle on its run).</summary>
 	Current,
 
@@ -89,6 +92,7 @@ public sealed class MapScene
 			MapMarkerKind.Start => "start",
 			MapMarkerKind.End => "end",
 			MapMarkerKind.Vehicle => "vehicle",
+			MapMarkerKind.Estimated => "estimate",
 			MapMarkerKind.Current => "current",
 			MapMarkerKind.Me => "me",
 			MapMarkerKind.Poi => "poi",
@@ -112,9 +116,10 @@ public sealed class MapScene
 	/// The scene as the JSON the map page expects (<c>ddMap.set(...)</c>). Invalid coordinates are dropped.
 	/// <paramref name="color"/> turns a stored colour into the one to draw (the app stores theme references, resolved
 	/// at send time, so a scene follows theme changes); <paramref name="fit"/> overrides <see cref="Fit"/> (a re-send
-	/// after a theme change must not move the view).
+	/// after a theme change must not move the view). <paramref name="lines"/> false leaves the lines out: the map keeps
+	/// the ones it has (a moving vehicle sends its scene every two seconds, the way under it stays the same).
 	/// </summary>
-	public string ToJson(bool dark, Func<string, string>? color = null, bool? fit = null)
+	public string ToJson(bool dark, Func<string, string>? color = null, bool? fit = null, bool lines = true)
 	{
 		using var stream = new MemoryStream();
 
@@ -160,34 +165,7 @@ public sealed class MapScene
 
 			writer.WriteEndArray();
 
-			writer.WriteStartArray("lines");
-
-			foreach (MapLine line in Lines)
-			{
-				var points = line.Points.Where(point => IsValid(point.Latitude, point.Longitude)).ToArray();
-
-				if (points.Length < 2) continue;
-
-				writer.WriteStartObject();
-				writer.WriteString("color", color is null ? line.Color : color(line.Color));
-				writer.WriteBoolean("dashed", line.Dashed);
-				writer.WriteNumber("weight", line.Weight);
-				writer.WriteNumber("opacity", Math.Clamp(line.Opacity, 0.05, 1));
-				writer.WriteStartArray("points");
-
-				foreach ((double latitude, double longitude) in points)
-				{
-					writer.WriteStartArray();
-					writer.WriteNumberValue(latitude);
-					writer.WriteNumberValue(longitude);
-					writer.WriteEndArray();
-				}
-
-				writer.WriteEndArray();
-				writer.WriteEndObject();
-			}
-
-			writer.WriteEndArray();
+			if (lines) WriteLines(writer, color);
 
 			// The same payload serves scenes ("set") and layers ("layer"): polygons ride along with the lines.
 			writer.WriteStartArray("polygons");
@@ -243,5 +221,38 @@ public sealed class MapScene
 		}
 
 		return Encoding.UTF8.GetString(stream.ToArray());
+	}
+
+	/// <summary>The paths, points that are none dropped.</summary>
+	private void WriteLines(Utf8JsonWriter writer, Func<string, string>? color)
+	{
+		writer.WriteStartArray("lines");
+
+		foreach (MapLine line in Lines)
+		{
+			var points = line.Points.Where(point => IsValid(point.Latitude, point.Longitude)).ToArray();
+
+			if (points.Length < 2) continue;
+
+			writer.WriteStartObject();
+			writer.WriteString("color", color is null ? line.Color : color(line.Color));
+			writer.WriteBoolean("dashed", line.Dashed);
+			writer.WriteNumber("weight", line.Weight);
+			writer.WriteNumber("opacity", Math.Clamp(line.Opacity, 0.05, 1));
+			writer.WriteStartArray("points");
+
+			foreach ((double latitude, double longitude) in points)
+			{
+				writer.WriteStartArray();
+				writer.WriteNumberValue(latitude);
+				writer.WriteNumberValue(longitude);
+				writer.WriteEndArray();
+			}
+
+			writer.WriteEndArray();
+			writer.WriteEndObject();
+		}
+
+		writer.WriteEndArray();
 	}
 }

@@ -20,7 +20,7 @@ public static class RunMatcher
 	{
 		ArgumentNullException.ThrowIfNull(target);
 
-		if (target.LineNumber is { } line && vehicle.Line != line) return null;
+		if (target.LineNumber != vehicle.Line) return null;
 
 		CoursePoint[] course = [.. target.Course];
 

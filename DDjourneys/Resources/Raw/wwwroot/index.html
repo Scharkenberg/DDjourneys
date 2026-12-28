@@ -382,6 +382,8 @@ body.dark .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1
 .dd-knot { width: 8px; height: 8px; border-radius: 50%; background: var(--surface); border: 2px solid var(--outline); opacity: .9; }
 .dd-poi { width: 12px; height: 12px; background: var(--accent); border: 2px solid var(--surface); transform: translate(-50%, -50%) rotate(45deg) !important; box-shadow: 0 0 0 1px var(--outline); }
 .dd-veh { font-weight: 700; font-size: 1.05rem; line-height: 1.5rem; height: 1.8rem; min-width: 2.4rem; padding: 0 .5rem; text-align: center; white-space: nowrap; border-radius: var(--radius-card); border: 2px solid var(--surface); box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 1px 5px rgba(0,0,0,.5); transform: translate(-50%, -50%); position: absolute; left: 0; top: 0; box-sizing: border-box; }
+/* A vehicle placed by its times, not by its own report: the same pill, hollow. */
+.dd-veh.est { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--surface), 0 1px 4px rgba(0,0,0,.4); }
 /* A park &amp; ride site (square with a P) or a bike station (Tier 2): the site is named from zoom 13 and
    carries its counts from zoom 14 - the short form below, the full form at the stops' zoom (see .zz/.zl). */
 .dd-parking { width: 18px; height: 18px; border-radius: 5px; background: var(--surface); border: 2px solid var(--accent); box-shadow: 0 0 0 1px var(--surface); font: 700 .7rem/1 var(--font); line-height: 14px; text-align: center; color: var(--ink); }
@@ -765,6 +767,9 @@ window.ddMain = function (engineName) {
 				var fill = m.color || (theme && theme.accent) || '#0b6e8a';
 				inner = '<div class="dd-veh" style="background:' + esc(fill) + ';color:' + readableInk(fill) + '">' + esc(m.label) + '</div>';
 				break;
+			case 'estimate':
+				inner = '<div class="dd-veh est"' + style + '>' + esc(m.label) + '</div>';
+				break;
 			case 'parking':
 				inner = '<i class="dd-parking"' + style + '>P</i>' + siteLabel(m);
 				break;
@@ -830,7 +835,7 @@ window.ddMain = function (engineName) {
 			if (entry) { entry.marker.remove(); }
 
 			var el = markerElement(m);
-			var z = m.kind === 'vehicle' ? 3 : (m.kind === 'knot' ? 0 : (m.kind === 'stop' || m.kind === 'shared' ? 1 : 2));
+			var z = m.kind === 'vehicle' || m.kind === 'estimate' ? 3 : (m.kind === 'knot' ? 0 : (m.kind === 'stop' || m.kind === 'shared' ? 1 : 2));
 			var marker = eng.marker(el, m, html, interactive, z);
 
 			if (interactive) {
@@ -1697,13 +1702,18 @@ window.ddMain = function (engineName) {
 				break;
 
 			case 'set':
+				// No lines said: only the markers moved, the way under them stays drawn (and in view).
+				var sameWay = !arg.lines;
+
+				if (sameWay) { arg.lines = scene.lines; }
+
 				scene = arg;
 				applyMarkers();
 
-				// A scene that asks for it (first showing) is fitted; with Auto-fit on, every update is.
-				var doFit = !!scene.fit || autoFit;
+				// A scene that asks for it (first showing) is fitted; with Auto-fit on, every update of the way is.
+				var doFit = !!scene.fit || (autoFit && !sameWay);
 
-				if (styleReady) { drawLines(); if (doFit) { fit(); } } else { wantFit = doFit; }
+				if (styleReady) { if (!sameWay) { drawLines(); } if (doFit) { fit(); } } else { wantFit = wantFit || doFit; }
 				break;
 
 			case 'focus':

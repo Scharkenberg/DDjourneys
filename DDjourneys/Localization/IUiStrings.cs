@@ -592,6 +592,7 @@ public sealed class ExtrasStrings
 	public required string LiveConnecting { get; init; }
 	public required string LiveWaiting { get; init; }
 	public required string LiveError { get; init; }
+	public required string LiveAskLine { get; init; }
 	public required string LiveLine { get; init; }
 	public required string LiveRun { get; init; }
 	public required string LiveSecondsAgo { get; init; }
@@ -600,6 +601,7 @@ public sealed class ExtrasStrings
 	public required string LiveOnTime { get; init; }
 	public required string LiveSourceGps { get; init; }
 	public required string LiveSourceTelegram { get; init; }
+	public required string LiveSourceEstimated { get; init; }
 	public required string LiveHint { get; init; }
 	public required string AccessTitle { get; init; }
 	public required string AccessNone { get; init; }
@@ -682,6 +684,7 @@ public sealed class ExtrasStrings
 	public required string MapVehicles { get; init; }
 	public required string VehicleSeen { get; init; }
 	public required string VehicleFollowLine { get; init; }
+	public required string VehicleShowRide { get; init; }
 	public required string RunWholeLine { get; init; }
 	public required string LineCourseTitle { get; init; }
 	public required string LineMapNone { get; init; }
@@ -732,7 +735,8 @@ public sealed class ExtrasStrings
 	public required string MapInfo { get; init; }
 	public required string MapGrip { get; init; }
 	public required string TrackFollowing { get; init; }
-	public required string TrackNotFound { get; init; }
+	public required string TrackStarts { get; init; }
+	public required string TrackOver { get; init; }
 	public required string TrackNoCourse { get; init; }
 	public required string TrackShowAll { get; init; }
 	public required string TrackOnlyThisRun { get; init; }

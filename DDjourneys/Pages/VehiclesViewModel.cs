@@ -9,7 +9,6 @@ using DDjourneys.Core.Providers;
 using DDjourneys.Core.Services;
 using DDjourneys.Localization;
 using DDjourneys.Support;
-using Location = DDjourneys.Core.Models.Location;
 
 namespace DDjourneys.Pages;
 
@@ -30,20 +29,13 @@ public sealed partial class VehicleRow : ObservableObject
 	public LiveVehicle Vehicle { get; private set; }
 
 	public string LineText => string.Format(CultureInfo.CurrentCulture,
-		LocalizationService.Current.CurrentStrings.Extras.LiveLine, Vehicle.Line);
+		LocalizationService.Current.CurrentStrings.Extras.LiveLine, Vehicle.Name);
 
-	public string RunText => string.Format(CultureInfo.CurrentCulture,
+	/// <summary>Where it goes, else the ride's number.</summary>
+	public string RunText => Vehicle.Direction is { Length: > 0 } direction ? $"→ {direction}" : string.Format(CultureInfo.CurrentCulture,
 		LocalizationService.Current.CurrentStrings.Extras.LiveRun, Vehicle.Run);
 
-	public string DelayText
-	{
-		get
-		{
-			if (Vehicle.Delay is not { } delay) return string.Empty;
-
-			return Format.DelayAlone(delay) ?? LocalizationService.Current.CurrentStrings.Extras.LiveOnTime;
-		}
-	}
+	public string DelayText => MapScenes.DelayText(Vehicle.Delay);
 
 	public bool HasDelay => Vehicle.Delay is not null;
 
@@ -57,6 +49,9 @@ public sealed partial class VehicleRow : ObservableObject
 			{
 				VehicleSource.Gps => strings.LiveSourceGps,
 				VehicleSource.Telegram => strings.LiveSourceTelegram,
+				VehicleSource.Estimated => Vehicle.NextStop is { Length: > 0 } stop
+					? $"{strings.LiveSourceEstimated} · {string.Format(CultureInfo.CurrentCulture, LocalizationService.Current.CurrentStrings.Tracking.NextStop, stop)}"
+					: strings.LiveSourceEstimated,
 				_ => string.Empty
 			};
 		}
@@ -66,6 +61,9 @@ public sealed partial class VehicleRow : ObservableObject
 	{
 		get
 		{
+			// An estimate is of now.
+			if (Vehicle.IsEstimated) return string.Empty;
+
 			ExtrasStrings strings = LocalizationService.Current.CurrentStrings.Extras;
 
 			double seconds = Math.Max(0, (DateTimeOffset.UtcNow - Vehicle.Time).TotalSeconds);
@@ -76,7 +74,7 @@ public sealed partial class VehicleRow : ObservableObject
 		}
 	}
 
-	public string Description => $"{LineText}, {RunText}, {DelayText}, {AgeText}";
+	public string Description => string.Join(", ", new[] { LineText, RunText, SourceText, DelayText, AgeText }.Where(text => text.Length > 0));
 
 	public void Update(LiveVehicle vehicle)
 	{
@@ -125,33 +123,44 @@ public sealed partial class VehicleRow : ObservableObject
 	private (string? Delay, bool HasDelay, string? Source, string? Age) _shown;
 }
 
-/// <summary>Live positions of the vehicles of chosen lines (TLMS), on a map and in a list.</summary>
+/// <summary>
+/// The vehicles of chosen lines, or of followed runs, on a map and in a list: where they reported themselves (TLMS), else
+/// where their times say they should be (<see cref="LineEstimates"/>, <see cref="RunTrack"/>). What arrives is only kept;
+/// the page's tick puts both together, so rows and map change at most every two seconds.
+/// </summary>
 public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttributable
 {
 	private const int MaxRows = 300;
 
-	/// <summary>How long to wait for the first position before saying that none arrived.</summary>
-	/// <summary>How long to wait for the first position before saying why there may be none: vehicles often report only every minute or two.</summary>
-	private static readonly TimeSpan EmptyAfterTracking = TimeSpan.FromMinutes(3);
-	private static readonly TimeSpan EmptyAfterLines = TimeSpan.FromMinutes(1);
+	/// <summary>How long to wait for a first position of a stream that stands before saying there is none: vehicles often report only every minute or two.</summary>
+	private static readonly TimeSpan EmptyAfter = TimeSpan.FromMinutes(1);
 
-	/// <summary>How long "Connecting…" may stay up: after that the honest text is that the service is
-	/// quiet, not that it is still connecting.</summary>
+	/// <summary>How long "Connecting…" may stay up.</summary>
 	private static readonly TimeSpan ConnectingFor = TimeSpan.FromSeconds(10);
 
-	/// <summary>How long after the end of the followed trips "no position" may be said: while any of
-	/// them may still be under way, the vehicle may report yet.</summary>
-	private static readonly TimeSpan TripOverAfter = TimeSpan.FromMinutes(5);
+	/// <summary>A vehicle that has said nothing for so long is no longer where it was.</summary>
+	private static readonly TimeSpan Forgotten = TimeSpan.FromMinutes(10);
+
+	/// <summary>How long after its last stop a run is over.</summary>
+	private static readonly TimeSpan Grace = TimeSpan.FromMinutes(1);
 
 	private readonly VehicleStreamHub _hub;
 	private readonly LocalizationService _localization;
-	private readonly LocationService _locations;
-	private readonly LineCourseService _lineCourses;
+	private readonly LineEstimates _estimates;
+	private readonly LegRunResolver _runs;
 	private VehicleStreamSubscription? _vehicleSubscription;
 	private readonly Dictionary<string, VehicleRow> _byKey = [];
+
+	/// <summary>The last position of every vehicle of the watched lines.</summary>
+	private readonly Dictionary<string, LiveVehicle> _reported = [];
 	private CancellationTokenSource? _stream;
 	private DateTimeOffset _startedAt;
+	private bool _broken;
+	private string? _note;
+
+	/// <summary>The picture has to be sent again whether or not a vehicle moved; else what was sent, as one number, decides.</summary>
 	private bool _dirty;
+	private int _sent;
 	private bool _fitNext;
 	private bool _started;
 
@@ -160,24 +169,79 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	private TrackTarget? _target;
 	private readonly List<Slot> _slots = [];
 
-	private sealed class Slot(TrackTarget target)
+	private sealed class Slot
 	{
-		public TrackTarget Target { get; } = target;
+		private EstimatedRun? _estimate;
+
+		public Slot(TrackTarget target) => Follow(target);
+
+		public TrackTarget Target { get; private set; } = null!;
+
+		/// <summary>The run by the clock; null while its stops have no times.</summary>
+		public RunTrack? Track { get; private set; }
+
+		/// <summary>When the times were asked for.</summary>
+		public DateTimeOffset Asked { get; private set; }
+
 		public LiveVehicle? Matched { get; set; }
 		public double Score { get; set; } = double.MaxValue;
 		public DateTimeOffset Seen { get; set; }
+
+		/// <summary>The followed run ends here; the vehicle's itinerary may go on.</summary>
+		public DateTimeOffset? Ends { get; private set; }
+
+		public bool IsOver(DateTimeOffset now) => now > Ends + Grace;
+
+		/// <summary>The run with the times of now.</summary>
+		public void Follow(TrackTarget target)
+		{
+			Target = target;
+			Asked = DateTimeOffset.UtcNow;
+			Ends = target.Course.LastOrDefault(point => point.Time is not null)?.Time;
+
+			if (RunTrack.Create(target.Itinerary ?? target.Course, target.Path, Asked) is { } track) Track = track;
+		}
+
+		/// <summary>
+		/// The vehicle: where it reported itself, for as long as that is fresh; else by the times. What the last report was
+		/// off by is taken along and fades: the service's times catch up with it.
+		/// </summary>
+		public LiveVehicle? At(DateTimeOffset now)
+		{
+			if (Matched is { } matched && PositionSnapping.IsFresh(matched.Time, now)) return matched;
+
+			if (Track is not { } track || IsOver(now)) return null;
+
+			TimeSpan off = Matched is { } last && now - last.Time < Forgotten && track.OffsetOf(last.Latitude, last.Longitude, last.Time) is { } late
+				? late * (1 - (now - last.Time) / Forgotten)
+				: TimeSpan.Zero;
+
+			_estimate ??= new EstimatedRun($"run:{Target.Line}:{track.Start.ToUnixTimeSeconds()}", Target.Line, track) { Direction = Target.Direction };
+			_estimate.Follow(track, off);
+
+			return _estimate.At(now);
+		}
+
+		/// <summary>The times are worth asking for again: often while the vehicle is under way unseen, seldom before, never after.</summary>
+		public bool IsDue(DateTimeOffset now) =>
+			Target.Run is not null && !IsOver(now) && now - Asked >= TimeSpan.FromMinutes(
+				Track is { } track && track.Start - now > TimeSpan.FromMinutes(5) ? 5 : PositionSnapping.IsFresh(Matched?.Time, now) ? 3 : 1);
 	}
+
 	private readonly Dictionary<string, LiveVehicle> _previous = [];
 
 	// The lines of the running stream: a resume continues with them, not with whatever is typed but not started.
-	private IReadOnlyList<int> _activeLines = [];
+	private IReadOnlyList<string> _activeLines = [];
 
-	// The course of the watched lines under the vehicle pills (the connecting line with its stops), fetched once
-	// from the departure board of a stop one of the line's vehicles stands at. Without a followed trip the map
-	// would show nothing but spots.
-	private IReadOnlyList<MapMarker>? _courseMarkers;
-	private IReadOnlyList<MapLine>? _courseLines;
-	private bool _courseTried;
+	// The way of the watched lines under the vehicles; the lines stay the same list, so the map draws them once.
+	private IReadOnlyList<LineCourse> _courses = [];
+	private IReadOnlyList<MapMarker> _wayMarkers = [];
+	private IReadOnlyList<MapLine> _wayLines = [];
+
+	/// <summary>When the lines' runs were asked for, and whether an answer is there.</summary>
+	private DateTimeOffset _askedAt;
+	private bool _asking;
+	private bool _answered;
 
 	// B5: the opt-in "you are probably here" marker. A per-run choice (off for every newly followed run),
 	// foreground only: the loop takes a fix every 20 s while the page tracks a run, and only when the
@@ -185,13 +249,12 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	private CancellationTokenSource? _positionLoop;
 	private (double Latitude, double Longitude)? _myPosition;
 
-	public VehiclesViewModel(VehicleStreamHub hub, ProviderRegistry providers, LocationService locations,
-		LineCourseService lineCourses)
+	public VehiclesViewModel(VehicleStreamHub hub, ProviderRegistry providers, LineEstimates estimates, LegRunResolver runs)
 	{
 		_hub = hub;
 		_localization = LocalizationService.Current;
-		_locations = locations;
-		_lineCourses = lineCourses;
+		_estimates = estimates;
+		_runs = runs;
 
 		// Positions, lines and the followed run belong to one provider: a switch stops the stream and drops them.
 		Subscribe(() => providers.SelectionChanged += OnProviderChanged,
@@ -369,215 +432,253 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	/// <summary>A new page shows the map: the next tick publishes the scene again.</summary>
 	public void RequestScene() => _dirty = true;
 
-	/// <summary>Called by the page's timer: texts move on, the map gets the newest positions.</summary>
+	/// <summary>Called by the page's timer, only while someone looks: asks for what is due and shows where everything is now.</summary>
 	public void Tick()
 	{
-		foreach (VehicleRow row in Rows)
+		if (IsStreaming)
 		{
-			row.Refresh();
+			DateTimeOffset now = DateTimeOffset.UtcNow;
+
+			_ = AskAsync(now);
+
+			List<LiveVehicle> shown = _slots.Count > 0 ? [.. _slots.Select(slot => slot.At(now)).OfType<LiveVehicle>()] : ShownOf(now);
+
+			ShowRows(shown);
+			ShowWays();
+			PublishScene(shown, now);
+			Status = _note ?? StatusOf(now);
 		}
-
-		// The course of the watched lines is asked for once, when the first positions are there to ask at.
-		LoadCourse();
-
-		if (_dirty)
+		else
 		{
-			PublishScene();
+			// Stopped: the positions stay, only their age goes on.
+			foreach (VehicleRow row in Rows) row.Refresh();
+
+			if (_dirty) PublishScene([.. Rows.Select(row => row.Vehicle)], DateTimeOffset.UtcNow);
 		}
+	}
 
-		ExtrasStrings strings = _localization.CurrentStrings.Extras;
+	/// <summary>The times of the followed runs, or the runs of the watched lines, when it is time again.</summary>
+	private async Task AskAsync(DateTimeOffset now)
+	{
+		if (_asking || _stream is not { } stream) return;
 
-		// A connection that stands up says so for a moment only; after that the honest text is that the
-		// service is quiet, not that it is still connecting — vehicles often report only every minute or two.
-		if (IsStreaming
-			&& Status == strings.LiveConnecting
-			&& DateTimeOffset.UtcNow - _startedAt > ConnectingFor)
+		Slot[] due = [.. _slots.Where(slot => slot.IsDue(now))];
+		bool lines = _slots.Count == 0 && _activeLines.Count > 0 && now - _askedAt >= LineEstimates.Every;
+
+		if (due.Length == 0 && !lines) return;
+
+		_asking = true;
+
+		try
 		{
-			Status = strings.LiveWaiting;
-		}
-
-		if (!IsStreaming || !HasStatus || Status == strings.LiveError) return;
-
-		if (_target is null)
-		{
-			if (Rows.Count == 0 && DateTimeOffset.UtcNow - _startedAt > EmptyAfterLines)
+			foreach (Slot slot in due)
 			{
-				Status = strings.LiveEmpty;
+				TrackTarget target = await _runs.RefreshAsync(slot.Target, 12, stream.Token);
+
+				slot.Follow(target);
 			}
 
-			return;
+			if (lines)
+			{
+				_askedAt = now;
+
+				await _estimates.UpdateAsync(_activeLines, stream.Token);
+
+				if (ReferenceEquals(_stream, stream)) _answered = true;
+			}
 		}
-
-		// The followed trips decide how long waiting is honest: while any of them may still be under way
-		// (its last stop plus a grace), the vehicle may report yet — a layover at a stop sends nothing for
-		// minutes. Only when all of them are over is "no position" more than impatience.
-		if (_slots.All(slot => slot.Matched is not null)) return;
-
-		if (_slots.All(slot => Over(slot.Target)))
+		catch (Exception ex) when (!stream.IsCancellationRequested)
 		{
-			Status = strings.TrackNotFound;
+			DiagnosticLog.Write($"[Estimate] the followed run failed: {ex.Message}");
+
+			// Not again with every tick.
+			foreach (Slot slot in due) slot.Follow(slot.Target);
+		}
+		catch (OperationCanceledException) { }
+		finally
+		{
+			_asking = false;
 		}
 	}
 
 	/// <summary>
-	/// Whether the trip a target follows is over: its last stop lies far enough in the past. A course
-	/// without times (none in practice) falls back to the flat wait since the stream started.
+	/// The watched lines: every vehicle that reported itself, and the runs nobody has heard of by their times. A line whose
+	/// runs are known needs no old positions: the vehicle is among the estimates again.
 	/// </summary>
-	private bool Over(TrackTarget target)
+	private List<LiveVehicle> ShownOf(DateTimeOffset now)
 	{
-		DateTimeOffset? last = null;
+		IReadOnlyList<EstimatedRun> runs = _activeLines.Count > 0 ? _estimates.Runs : [];
+		HashSet<string> known = [.. runs.Select(run => run.Line)];
 
-		foreach (CoursePoint point in target.Course)
-		{
-			if (point.Time is { } time && (last is null || time > last))
-			{
-				last = time;
-			}
-		}
+		foreach (LiveVehicle old in _reported.Values.Where(vehicle => now - vehicle.Time > Forgotten).ToArray()) _reported.Remove(old.Key);
 
-		return last is { } end
-			? DateTimeOffset.UtcNow > end + TripOverAfter
-			: DateTimeOffset.UtcNow - _startedAt > EmptyAfterTracking;
+		return
+			[.. _reported.Values.Where(vehicle => !known.Contains(vehicle.Name) || PositionSnapping.IsFresh(vehicle.Time, now)).Take(MaxRows),
+				.. EstimatedRun.Unreported(runs, _reported.Values, now)];
 	}
 
-	private void PublishScene()
+	private void ShowRows(List<LiveVehicle> shown)
 	{
-		_dirty = false;
+		HashSet<string> keys = [.. shown.Select(vehicle => vehicle.Key)];
 
-		bool fit = _fitNext && Rows.Count > 0;
-
-		if (fit)
+		for (int i = Rows.Count - 1; i >= 0; i--)
 		{
-			_fitNext = false;
+			if (keys.Contains(Rows[i].Key)) continue;
+
+			_byKey.Remove(Rows[i].Key);
+			Rows.RemoveAt(i);
 		}
 
+		foreach (LiveVehicle vehicle in shown)
+		{
+			string key = vehicle.Key;
+
+			if (_byKey.TryGetValue(key, out VehicleRow? row))
+			{
+				row.Update(vehicle);
+
+				continue;
+			}
+
+			row = new VehicleRow(vehicle) { Owner = this };
+			_byKey[key] = row;
+
+			// By line, direction and ride: rows never change places.
+			int index = 0;
+
+			while (index < Rows.Count && Compare(Rows[index].Vehicle, vehicle) < 0) index++;
+
+			Rows.Insert(index, row);
+		}
+
+		static int Compare(LiveVehicle a, LiveVehicle b) =>
+			LineOrder.Instance.Compare(a.Name, b.Name) is not 0 and var line ? line
+				: string.Compare(a.Direction, b.Direction, StringComparison.CurrentCulture) is not 0 and var direction ? direction
+				: a.Run != b.Run ? a.Run.CompareTo(b.Run) : string.CompareOrdinal(a.Key, b.Key);
+	}
+
+	/// <summary>The courses of the watched lines, once they are known.</summary>
+	private void ShowWays()
+	{
+		if (_slots.Count > 0 || _activeLines.Count == 0 || _courses.SequenceEqual(_estimates.Courses)) return;
+
+		_courses = _estimates.Courses;
+
+		List<MapMarker> markers = [];
+		List<MapLine> lines = [];
+
+		foreach (LineCourse course in _courses)
+		{
+			MapScene scene = MapScenes.FromLineCourses((List<LineCourse>)[course], fit: false);
+
+			// Ids of their own namespace: whatever a vehicle key is built of, it is not this.
+			markers.AddRange(scene.Markers.Select(marker => marker with { Id = $"c{course.LineName}:{marker.Id}" }));
+			lines.AddRange(scene.Lines);
+		}
+
+		_wayMarkers = markers;
+		_wayLines = lines;
+		_dirty = true;
+	}
+
+	/// <summary>Why there is no vehicle; nothing while there is one.</summary>
+	private string StatusOf(DateTimeOffset now)
+	{
+		if (Rows.Count > 0) return string.Empty;
+
+		ExtrasStrings strings = _localization.CurrentStrings.Extras;
+		TimeSpan waited = now - _startedAt;
+
+		if (_slots.Count > 0)
+		{
+			if (_slots.All(slot => slot.IsOver(now))) return strings.TrackOver;
+
+			if (_slots.Where(slot => slot.Track is { } track && track.Start > now).Select(slot => slot.Track!.Start).ToArray() is { Length: > 0 } starts)
+			{
+				return string.Format(CultureInfo.CurrentCulture, strings.TrackStarts, Format.Time(starts.Min()));
+			}
+		}
+		else if (_activeLines.Count > 0)
+		{
+			return _answered ? strings.LiveEmpty : strings.LiveConnecting;
+		}
+
+		if (_broken || (_hub.State != VehicleStreamState.Live && waited > ConnectingFor))
+		{
+			// All lines at once are too many to estimate.
+			return _slots.Count > 0 ? strings.LiveError : strings.LiveAskLine;
+		}
+
+		return _hub.State != VehicleStreamState.Live ? strings.LiveConnecting : waited > EmptyAfter ? strings.LiveEmpty : strings.LiveWaiting;
+	}
+
+	/// <summary>Sends the picture when something in it moved.</summary>
+	private void PublishScene(List<LiveVehicle> shown, DateTimeOffset now)
+	{
 		// B5: the snapped dot of the device position - only for the run being ridden, and only while the
 		// live marker of that run is missing or stale (a fresh vehicle position wins, the dot is not drawn).
 		(double Latitude, double Longitude)? you = null;
 
-		if (ShowMyPosition
-			&& _myPosition is { } fix
-			&& _slots.FirstOrDefault(slot => !Over(slot.Target)) is { } ridden
-			&& !PositionSnapping.IsFresh(ridden.Matched?.Time, DateTimeOffset.UtcNow)
-			&& ridden.Target.Course.Count >= 2)
+		if (ShowMyPosition && _myPosition is { } fix && Ridden(now) is { } ridden)
 		{
-			you =
-				PositionSnapping.Snap(
-					fix.Latitude,
-					fix.Longitude,
-					(List<(double Latitude, double Longitude)>)[.. ridden.Target.Course.Select(point => (point.Latitude, point.Longitude))]);
+			you = PositionSnapping.Snap(fix.Latitude, fix.Longitude,
+				(List<(double Latitude, double Longitude)>)[.. ridden.Target.Course.Select(point => (point.Latitude, point.Longitude))]);
 		}
 
-		SceneChanged?.Invoke(
-			this,
-			_slots.Count > 0
-				? MapScenes.FromTracks((List<TrackTarget>)[.. _slots.Select(slot => slot.Target)], (List<LiveVehicle?>)[.. _slots.Select(slot => slot.Matched)], false, you)
-				: WithCourse(MapScenes.FromVehicles(Rows.Select(row => row.Vehicle), fit)));
-	}
+		var picture = new HashCode();
 
-	/// <summary>
-	/// The course of the watched lines under the vehicle pills: the stops the line connects, quietly drawn under
-	/// the positions (a map of only spots says nothing about where the line goes).
-	/// </summary>
-	private MapScene WithCourse(MapScene vehicles) =>
-		_courseLines is not { Count: > 0 } ? vehicles : new MapScene
-			{
-				Markers = (List<MapMarker>)[.. (_courseMarkers ?? []), .. vehicles.Markers],
-				Lines = _courseLines,
-				Fit = vehicles.Fit
-			};
+		picture.Add(you);
 
-	/// <summary>Asks once for the courses of the watched lines: a vehicle of the line stands on it, so the stop
-	/// next to it carries the line's departure board, and the board carries the course (both directions).</summary>
-	private void LoadCourse()
-	{
-		if (_courseTried || _target is not null || _activeLines.Count == 0 || Rows.Count == 0) return;
-
-		_courseTried = true;
-
-		_ = LoadCourseAsync();
-	}
-
-	private async Task LoadCourseAsync()
-	{
-		// Stays on the UI thread (the rows are an observable collection, the course fields are read by the
-		// render tick), and belongs to the stream it was started for.
-		CancellationTokenSource? stream = _stream;
-
-		try
+		foreach (LiveVehicle vehicle in shown)
 		{
-			List<MapMarker> markers = [];
-			List<MapLine> lines = [];
-
-			foreach (int line in _activeLines.Take(3))
-			{
-				VehicleRow? standing = Rows.FirstOrDefault(row => row.Vehicle.Line == line);
-
-				if (standing is null) continue;
-
-				IReadOnlyList<Location> near = await _locations
-					.SearchByCoordinatesAsync(standing.Vehicle.Latitude, standing.Vehicle.Longitude, TimeSpan.FromSeconds(8));
-
-				Location? at = near.FirstOrDefault(place => place.IsStation) ?? (near.Count > 0 ? near[0] : null);
-
-				if (at is null) continue;
-
-				IReadOnlyList<LineCourse> courses = await _lineCourses
-					.BothDirectionsAsync(
-						new TransitLine { Name = line.ToString(CultureInfo.InvariantCulture), Mode = TransitMode.Unknown },
-						new Station
-						{
-							Id = at.Id ?? string.Empty,
-							ProviderId = at.ProviderId,
-							Name = at.Name,
-							Place = at.Place,
-							Latitude = at.Latitude,
-							Longitude = at.Longitude
-						},
-						15);
-
-				if (courses.Count == 0) continue;
-
-				MapScene course = MapScenes.FromLineCourses(courses, fit: false);
-
-				// Ids of their own namespace: whatever a vehicle key is built of, it is not this.
-				markers.AddRange(course.Markers.Select(marker => marker with { Id = $"c{line}:{marker.Id}" }));
-				lines.AddRange(course.Lines);
-			}
-
-			if (lines.Count > 0 && ReferenceEquals(_stream, stream))
-			{
-				_courseMarkers = markers;
-				_courseLines = lines;
-				_dirty = true;
-			}
-		}
-		catch (Exception ex) { DiagnosticLog.Write($"[Vehicles] line course failed: {ex.Message}"); }
-	}
-
-	private static (IReadOnlyList<int> Lines, IReadOnlyList<string> Ignored) ParseLines(string text)
-	{
-		List<int> lines = [];
-		List<string> ignored = [];
-
-		foreach (string part in
-			text.Split([',', ';', ' '],
-				StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-		{
-			if (int.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out int line))
-			{
-				if (!lines.Contains(line))
-				{
-					lines.Add(line);
-				}
-			}
-			else
-			{
-				ignored.Add(part);
-			}
+			// Four decimals are about ten metres: less is no movement anyone sees.
+			picture.Add(vehicle.Key);
+			picture.Add(Math.Round(vehicle.Latitude, 4));
+			picture.Add(Math.Round(vehicle.Longitude, 4));
+			picture.Add(vehicle.Delay);
 		}
 
-		return (lines, ignored);
+		foreach (Slot slot in _slots) picture.Add(slot.Asked);
+
+		int hash = picture.ToHashCode();
+
+		if (!_dirty && hash == _sent) return;
+
+		_dirty = false;
+		_sent = hash;
+
+		bool fit = _fitNext && shown.Count > 0;
+
+		if (fit) _fitNext = false;
+
+		SceneChanged?.Invoke(this, _slots.Count > 0
+			? TrackScene((List<LiveVehicle?>)[.. _slots.Select(slot => slot.At(now))], false, you)
+			: new MapScene
+			{
+				Markers = (List<MapMarker>)[.. _wayMarkers, .. MapScenes.FromVehicles(shown, false).Markers],
+				Lines = _wayLines,
+				Fit = fit
+			});
+	}
+
+	private MapScene TrackScene(IReadOnlyList<LiveVehicle?> vehicles, bool fit, (double Latitude, double Longitude)? you = null)
+	{
+		MapScene scene = MapScenes.FromTracks((List<TrackTarget>)[.. _slots.Select(slot => slot.Target)], vehicles, fit, you, _wayLines.Count > 0 ? _wayLines : null);
+
+		_wayLines = scene.Lines;
+
+		return scene;
+	}
+
+	/// <summary>The followed run the passenger may be on, while its vehicle says nothing of itself.</summary>
+	private Slot? Ridden(DateTimeOffset now) =>
+		_slots.FirstOrDefault(slot => !slot.IsOver(now)) is { } slot && !PositionSnapping.IsFresh(slot.Matched?.Time, now) ? slot : null;
+
+	private static (IReadOnlyList<string> Lines, IReadOnlyList<string> Ignored) ParseLines(string text)
+	{
+		IReadOnlyList<string> names = LineIndex.NamesIn(text);
+
+		return ((List<string>)[.. names.Where(LineIndex.IsLineQuery)], (List<string>)[.. names.Where(name => !LineIndex.IsLineQuery(name))]);
 	}
 
 	/// <summary>
@@ -601,10 +702,15 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 
 		Rows.Clear();
 		_byKey.Clear();
+		_reported.Clear();
 		_previous.Clear();
-		_courseMarkers = null;
-		_courseLines = null;
-		_courseTried = _target is not null;
+		_courses = [];
+		_wayMarkers = [];
+		_wayLines = [];
+		_askedAt = default;
+		_answered = false;
+		_broken = false;
+		_note = null;
 
 		foreach (Slot slot in _slots)
 		{
@@ -612,7 +718,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 			slot.Score = double.MaxValue;
 		}
 
-		(IReadOnlyList<int> lines, IReadOnlyList<string> ignored) = ParseLines(LineFilter);
+		(IReadOnlyList<string> lines, IReadOnlyList<string> ignored) = ParseLines(LineFilter);
 		_activeLines = lines;
 
 		ExtrasStrings strings = _localization.CurrentStrings.Extras;
@@ -625,18 +731,22 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 		_startedAt = DateTimeOffset.UtcNow;
 		_fitNext = true;
 		_dirty = false;
+		_sent = 0;
 
 		// Following a run: its course is on the map from the start, before any position arrives.
 		SceneChanged?.Invoke(
 			this,
 			_slots.Count > 0
-				? MapScenes.FromTracks((List<TrackTarget>)[.. _slots.Select(slot => slot.Target)], (List<LiveVehicle?>)[.. _slots.Select(_ => (LiveVehicle?)null)], true)
+				? TrackScene((List<LiveVehicle?>)[.. _slots.Select(slot => slot.At(_startedAt))], true)
 				: new MapScene { Fit = false });
 
 		IsStreaming = true;
-		Status = strings.LiveConnecting;
+		Status = StatusOf(_startedAt);
 
-		await ConnectAsync(cts, lines);
+		// The runs are asked for at once, not with the first tick.
+		_ = AskAsync(_startedAt);
+
+		await ConnectAsync(cts);
 	}
 
 	/// <summary>
@@ -644,7 +754,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	/// reconnect ladder lives in the hub now; the line filter is applied here, client-side, because the
 	/// shared stream is unfiltered - a set lookup per position.
 	/// </summary>
-	private async Task ConnectAsync(CancellationTokenSource cts, IReadOnlyList<int> lines)
+	private async Task ConnectAsync(CancellationTokenSource cts)
 	{
 		// This stream's own subscription: the field may belong to the next stream by the time this one ends
 		// (stop and start in one turn), and ending must not take the successor's subscription with it.
@@ -659,21 +769,8 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 			{
 				if (cts.IsCancellationRequested || IsDisposed) return;
 
-				if (_slots.Count > 0)
-				{
-					ApplyTracked(vehicle);
-
-					continue;
-				}
-
-				if (lines.Count > 0 && !lines.Contains(vehicle.Line)) continue;
-
-				if (HasStatus)
-				{
-					Status = string.Empty;
-				}
-
-				Apply(vehicle);
+				if (_slots.Count > 0) ApplyTracked(vehicle);
+				else if (_activeLines.Count == 0 || _activeLines.Any(line => LineCourseService.SameLine(line, vehicle.Name))) _reported[vehicle.Key] = vehicle;
 			}
 		}
 		catch (OperationCanceledException) { }
@@ -699,12 +796,6 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	/// </summary>
 	private void ApplyTracked(LiveVehicle vehicle)
 	{
-		if (_slots.All(slot => slot.Matched is null)
-			&& Status == _localization.CurrentStrings.Extras.LiveConnecting)
-		{
-			Status = _localization.CurrentStrings.Extras.LiveWaiting;
-		}
-
 		_previous.TryGetValue(vehicle.Key, out LiveVehicle? before);
 
 		// Keep the older position as the reference for the direction of travel until it is far enough away.
@@ -735,7 +826,6 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 				slot.Score = score.Value;
 				slot.Matched = vehicle;
 				slot.Seen = DateTimeOffset.UtcNow;
-				ShowMatched(vehicle);
 			}
 
 			return;
@@ -750,19 +840,9 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 
 		if (stale || value + 45 < slot.Score)
 		{
-			// Only this slot's earlier vehicle leaves the list; other followed runs keep theirs.
-			if (slot.Matched is { } old
-				&& !_slots.Any(other => other != slot && other.Matched?.Key == old.Key)
-				&& _byKey.Remove(old.Key, out VehicleRow? oldRow))
-			{
-				Rows.Remove(oldRow);
-			}
-
 			slot.Matched = vehicle;
 			slot.Score = value;
 			slot.Seen = DateTimeOffset.UtcNow;
-
-			ShowMatched(vehicle);
 		}
 	}
 
@@ -770,61 +850,13 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 		Math.Abs(from.Latitude - to.Latitude) * 110_540 > 25
 		|| Math.Abs(from.Longitude - to.Longitude) * 70_000 > 25;
 
-	private void ShowMatched(LiveVehicle vehicle)
-	{
-		if (HasStatus)
-		{
-			Status = string.Empty;
-		}
-
-		_dirty = true;
-
-		if (_byKey.TryGetValue(vehicle.Key, out VehicleRow? row))
-		{
-			row.Update(vehicle);
-
-			return;
-		}
-
-		row = new VehicleRow(vehicle) { Owner = this };
-		_byKey[row.Key] = row;
-		Rows.Add(row);
-	}
-
-	private void Apply(LiveVehicle vehicle)
-	{
-		_dirty = true;
-
-		if (_byKey.TryGetValue(vehicle.Key, out VehicleRow? row))
-		{
-			row.Update(vehicle);
-
-			return;
-		}
-
-		if (Rows.Count >= MaxRows) return;
-
-		row = new VehicleRow(vehicle) { Owner = this };
-		_byKey[row.Key] = row;
-
-		// Keep the list ordered by line, then run, so rows do not jump around.
-		int index = 0;
-
-		while (index < Rows.Count
-			&& (Rows[index].Vehicle.Line, Rows[index].Vehicle.Run).CompareTo((vehicle.Line, vehicle.Run)) < 0)
-		{
-			index++;
-		}
-
-		Rows.Insert(index, row);
-	}
-
 	private void OnProviderChanged(object? sender, string providerId) =>
 		OnUi(() =>
 		{
 			Stop();
 
 			_byKey.Clear();
+			_reported.Clear();
 			_previous.Clear();
 			_slots.Clear();
 			_target = null;
@@ -835,25 +867,11 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 			Notify(nameof(IsTracking), nameof(IsNotTracking), nameof(TrackText));
 		});
 
-	/// <summary>Where the one shared stream stands, as the page says it (connecting, delivering, broken).</summary>
+	/// <summary>A stream that broke stays broken until positions come again: the attempts in between are nothing to tell.</summary>
 	private void OnHubStateChanged(VehicleStreamState state) => OnUi(() =>
 	{
-		if (!IsStreaming) return;
-
-		ExtrasStrings strings = _localization.CurrentStrings.Extras;
-
-		if (state == VehicleStreamState.Degraded)
-		{
-			Status = strings.LiveError;
-		}
-		else if (state == VehicleStreamState.Connecting && HasStatus)
-		{
-			Status = strings.LiveConnecting;
-		}
-		else if (state == VehicleStreamState.Live && Status == strings.LiveConnecting)
-		{
-			Status = string.Empty;
-		}
+		if (state == VehicleStreamState.Degraded) _broken = true;
+		else if (state == VehicleStreamState.Live) _broken = false;
 	});
 
 	/// <summary>
@@ -881,7 +899,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 		if (status != PermissionStatus.Granted)
 		{
 			ShowMyPosition = false;
-			Status = _localization.CurrentStrings.Plan.LocationPermissionDenied;
+			Status = _note = _localization.CurrentStrings.Plan.LocationPermissionDenied;
 
 			return;
 		}
@@ -904,9 +922,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 				{
 					// The dot is drawn only while the ridden run's own marker is missing or stale: no fix is taken
 					// while the vehicle reports, nor while nobody looks.
-					if (AppVisibility.IsShown
-						&& _slots.FirstOrDefault(slot => !Over(slot.Target)) is { } ridden
-						&& !PositionSnapping.IsFresh(ridden.Matched?.Time, DateTimeOffset.UtcNow))
+					if (AppVisibility.IsShown && Ridden(DateTimeOffset.UtcNow) is not null)
 					{
 						var request =
 							new GeolocationRequest(GeolocationAccuracy.Medium, TimeSpan.FromSeconds(10));
@@ -980,7 +996,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 
 		// The cancellation of the pause detached the subscription; ConnectAsync subscribes again, and the
 		// hub reopens its socket with the first reader. What the board shows stays standing while it connects.
-		_ = ConnectAsync(cts, _activeLines);
+		_ = ConnectAsync(cts);
 	}
 
 	protected override void OnDisposing() => Stop();

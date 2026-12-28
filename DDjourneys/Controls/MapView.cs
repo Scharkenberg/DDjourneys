@@ -696,6 +696,7 @@ public sealed partial class MapView : ContentView
 
 		_ready = true;
 		_sentKey = key;
+		_drawnLines = null;
 
 		DiagnosticLog.Write($"[Map] init answered ({_created.ElapsedMilliseconds} ms), pushing scene, mode and layers");
 
@@ -965,8 +966,15 @@ public sealed partial class MapView : ContentView
 	{
 		if (!_ready || _scene is not { } scene) return;
 
-		await CallAsync("set", scene.ToJson(Theme.IsDark, MapScenes.Resolve));
+		bool sameWay = scene.Lines.Count > 0 && ReferenceEquals(scene.Lines, _drawnLines);
+
+		_drawnLines = scene.Lines;
+
+		await CallAsync("set", scene.ToJson(Theme.IsDark, MapScenes.Resolve, lines: !sameWay));
 	}
+
+	/// <summary>The lines the map has drawn: a scene with the same ones does not say them again.</summary>
+	private IReadOnlyList<MapLine>? _drawnLines;
 
 	private Task CallAsync(string command, string? json)
 	{

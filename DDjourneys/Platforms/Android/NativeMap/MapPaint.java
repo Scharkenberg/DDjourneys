@@ -266,7 +266,9 @@ final class MapPaint {
 	Bitmap marker(String kind, int color, boolean hasColor, String label) {
 		switch (kind) {
 			case "vehicle":
-				return vehicle(label, hasColor ? color : accent);
+				return vehicle(label, hasColor ? color : accent, false);
+			case "estimate":
+				return vehicle(label, hasColor ? color : accent, true);
 			case "parking":
 				return parking(hasColor ? color : accent);
 			case "platform":
@@ -496,10 +498,10 @@ final class MapPaint {
 		return b;
 	}
 
-	/** A live vehicle: a pill in the line's colour with its name, framed and lifted off the map. */
-	private Bitmap vehicle(String label, int fillColor) {
+	/** A vehicle: a pill with its line, framed and lifted off the map. Filled where it reported itself, hollow where its times place it. */
+	private Bitmap vehicle(String label, int color, boolean hollow) {
 		String text = label == null ? "" : label;
-		Paint tp = text(bold, rem(1.05f), readableInk(fillColor));
+		Paint tp = text(bold, rem(1.05f), hollow ? ink : readableInk(color));
 		float h = rem(1.8f);
 		float w = Math.max(rem(2.4f), tp.measureText(text) / density + rem(1f));
 		float margin = 5;
@@ -511,11 +513,11 @@ final class MapPaint {
 		Paint shade = fill(Color.argb(128, 0, 0, 0));
 		shade.setMaskFilter(new android.graphics.BlurMaskFilter(px(2.5f), android.graphics.BlurMaskFilter.Blur.NORMAL));
 		c.drawRoundRect(new RectF(pill.left, pill.top + px(1), pill.right, pill.bottom + px(1)), r, r, shade);
-		c.drawRoundRect(new RectF(pill.left - px(1), pill.top - px(1), pill.right + px(1), pill.bottom + px(1)), r + px(1), r + px(1), fill(Color.argb(102, 0, 0, 0)));
-		c.drawRoundRect(pill, r, r, fill(surface));
+		c.drawRoundRect(new RectF(pill.left - px(1), pill.top - px(1), pill.right + px(1), pill.bottom + px(1)), r + px(1), r + px(1), fill(hollow ? surface : Color.argb(102, 0, 0, 0)));
+		c.drawRoundRect(pill, r, r, fill(hollow ? color : surface));
 		RectF inner = new RectF(pill);
 		inner.inset(px(2), px(2));
-		c.drawRoundRect(inner, r - px(2), r - px(2), fill(fillColor));
+		c.drawRoundRect(inner, r - px(2), r - px(2), fill(hollow ? surface : color));
 		tp.setTextAlign(Paint.Align.CENTER);
 		c.drawText(text, pill.centerX(), pill.centerY() - (tp.ascent() + tp.descent()) / 2f, tp);
 

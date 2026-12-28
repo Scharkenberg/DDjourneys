@@ -172,6 +172,10 @@ public static class MauiProgram
 		// The lines seen at the stops the app loaded (line search); fed by the two services as a side effect.
 		builder.Services.AddSingleton<LineIndex>();
 		builder.Services.AddSingleton<LegRunResolver>();
+
+		// Where vehicles are by their times; each page keeps its own.
+		builder.Services.AddTransient<LineEstimates>();
+		builder.Services.AddTransient<AreaEstimates>();
 		builder.Services.AddSingleton<JourneyRefresher>();
 		builder.Services.AddSingleton<WalkDirections>();
 		builder.Services.AddSingleton<StopPlatforms>();
