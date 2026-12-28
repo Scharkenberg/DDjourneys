@@ -1,4 +1,5 @@
 using DDjourneys.Controls;
+using DDjourneys.Core.Diagnostics;
 
 namespace DDjourneys.Support;
 
@@ -115,9 +116,15 @@ public abstract class FramedPage : ContentPage
 	}
 
 #if IOS
-	private void LayOutHeader()
+	private long _countedFrom;
+	private int _passes;
+
+	/// <summary>Header, bar and inset for the present size; writes only what changed.</summary>
+	internal void LayOutHeader()
 	{
 		if (_root.Handler is null) return;
+
+		CountPasses();
 
 		UIKit.UIEdgeInsets window = Platforms.iOS.HeaderInset.OfWindow(_root);
 		double status = window.Top;
@@ -132,6 +139,19 @@ public abstract class FramedPage : ContentPage
 		if (_bar.Margin != edges) _bar.Margin = edges;
 
 		Platforms.iOS.HeaderInset.Set(this, height);
+	}
+
+	/// <summary>A layout that never settles hangs the app: the log names the page and its sizes (once per second).</summary>
+	private void CountPasses()
+	{
+		long now = Environment.TickCount64;
+
+		if (now - _countedFrom > 1000) (_countedFrom, _passes) = (now, 0);
+
+		if (++_passes == 50)
+		{
+			DiagnosticLog.Write($"[UI] {GetType().Name} does not settle: page {Width:F0}x{Height:F0}, header {Header.Height:F1}, margin {Header.Margin.Top:F1}");
+		}
 	}
 #endif
 }

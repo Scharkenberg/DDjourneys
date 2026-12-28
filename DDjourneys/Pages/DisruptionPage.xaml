@@ -8,7 +8,7 @@
 	x:DataType="local:DisruptionRow">
 
 	<!--  The facts stay above; the text (HTML, links, pictures, PDFs) scrolls inside its own view  -->
-	<Grid RowDefinitions="Auto,*" RowSpacing="0">
+	<Grid RowDefinitions="Auto,*" RowSpacing="0" SafeAreaEdges="None,Container,None,None">
 
 		<VerticalStackLayout Padding="16,12,16,4" Spacing="6">
 

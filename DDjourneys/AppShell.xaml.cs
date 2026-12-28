@@ -73,6 +73,6 @@ public partial class AppShell : Shell
 		if (Panes.IsRearranging || e.Cancelled) return;
 
 		Perf.Mark($"shell navigating ({e.Source})");
-		Motion.NavigationStarting(e.Source.ToString());
+		Motion.NavigationStarting(e.Source);
 	}
 }

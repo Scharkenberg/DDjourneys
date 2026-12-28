@@ -441,10 +441,15 @@ public static class Motion
 	/// Called by the shell when a navigation starts: the rows and cards of the page that comes appear in place (no
 	/// late-content fades while it is built).
 	/// </summary>
-	public static void NavigationStarting(string how)
+	public static void NavigationStarting(ShellNavigationSource how)
 	{
 		DiagnosticLog.Write($"[Motion] navigation starts ({how})");
+#if IOS
+		// iOS blends the tabs into each other by itself: a fade of ours on top emptied the page that comes for a moment.
+		_navigating = how != ShellNavigationSource.ShellSectionChanged;
+#else
 		_navigating = true;
+#endif
 		QuietEntrances(400);
 	}
 

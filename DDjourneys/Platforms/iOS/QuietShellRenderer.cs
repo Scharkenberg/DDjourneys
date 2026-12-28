@@ -51,8 +51,35 @@ public sealed class QuietShellRenderer : ShellRenderer
 		}
 	}
 
+	/// <summary>
+	/// A tab's root page is built before it hangs in this controller, so its header's inset was set on the page's own one,
+	/// where Shell clears it at the first layout: taken over here, the first frame of a tab stands where it stays.
+	/// </summary>
+	private sealed class RootRenderer(ShellSection section, IShellContext context) : ShellSectionRootRenderer(section, context)
+	{
+		public override void ViewDidLoad()
+		{
+			base.ViewDidLoad();
+
+			if (ChildViewControllers is not [var page, ..]) return;
+
+			AdditionalSafeAreaInsets = page.AdditionalSafeAreaInsets;
+			page.AdditionalSafeAreaInsets = UIEdgeInsets.Zero;
+		}
+	}
+
 	private sealed class QuietSectionRenderer(IShellContext context) : ShellSectionRenderer(context)
 	{
+		protected override IShellSectionRootRenderer CreateShellSectionRootRenderer(ShellSection shellSection, IShellContext shellContext) =>
+			new RootRenderer(shellSection, shellContext);
+
+		/// <summary>The status bar and the notch change inside the turn: the header moves with it, not a pass later.</summary>
+		public override void ViewSafeAreaInsetsDidChange()
+		{
+			base.ViewSafeAreaInsetsDidChange();
+			(Shell.Current?.CurrentPage as FramedPage)?.LayOutHeader();
+		}
+
 		public override void ViewDidLoad()
 		{
 			base.ViewDidLoad();
