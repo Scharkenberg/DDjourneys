@@ -712,7 +712,6 @@ public sealed class EnglishUiStrings : IUiStrings
 		NotifActionStop = "Stop",
 		Replan = "Find another journey",
 		NotifStartAlertTitle = "Time to go soon",
-		NotifStartAlertText = "{0} \u2192 {1}, departs {2}",
 		NotifChangeAlertTitle = "Change soon",
 		NotifProblemAlertTitle = "Problem on your journey",
 

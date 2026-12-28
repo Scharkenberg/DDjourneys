@@ -434,17 +434,12 @@ internal sealed partial class SchutzengelJourneyTracker
 
 		if (entry.LastStatus == WatchStatus.Planned && status == WatchStatus.Active)
 		{
-			if (options.StartActive)
+			if (options.StartActive && !IsStartAlertGiven(entry, now))
 			{
-				string text = string.Format(CultureInfo.CurrentCulture, strings.NotifStartAlertText,
-					entry.Summary?.Origin ?? snapshot.Origin,
-					entry.Summary?.Destination ?? snapshot.Destination,
-					DDjourneys.Support.Format.TimeOrDash(start));
+				JourneyAlert alert = SchutzengelLiveContent.StartAlert(planId, snapshot, entry.Summary, start, strings);
 
-				effects.Actions.Add(
-					() => _surface.ShowAlert(
-						new JourneyAlert(planId, JourneyAlertKind.Start, strings.NotifStartAlertTitle,
-							text)));
+				KeepStartAlert(entry, now);
+				effects.Actions.Add(() => _surface.ShowAlert(alert));
 			}
 
 			effects.Events.Add(new JourneyTrackingEvent(JourneyTrackingEventKind.Started, State(null)));
@@ -510,7 +505,7 @@ internal sealed partial class SchutzengelJourneyTracker
 
 			case TrackingPhase.Arrived when entry.LastStatus == WatchStatus.Active:
 			{
-				string destination = entry.Summary?.Destination ?? snapshot.Destination ?? string.Empty;
+				string destination = snapshot.Destination ?? entry.Summary?.Destination ?? string.Empty;
 
 				effects.Actions.Add(
 					() => _surface.ShowAlert(
@@ -526,6 +521,58 @@ internal sealed partial class SchutzengelJourneyTracker
 				effects.Events.Add(new JourneyTrackingEvent(JourneyTrackingEventKind.RiskChanged, State(null)));
 				break;
 		}
+	}
+
+	private const string StartAlertPrefix = "tracking.start_alert.";
+
+	/// <summary>
+	/// The start alert comes once per trip. Its moment is kept on the device, because the system may raise it while the app
+	/// is suspended or has ended: the app then woke, saw the journey start and said it again, and so did a later delay.
+	/// </summary>
+	private static bool IsStartAlertGiven(WatchEntry entry, DateTimeOffset now)
+	{
+		if (!entry.StartAlertLoaded)
+		{
+			entry.StartAlertLoaded = true;
+			entry.StartAlertAt = null;
+
+			try
+			{
+				string[] stored = Preferences.Default.Get(StartAlertPrefix + entry.Info.PlanId, string.Empty).Split('|');
+
+				if (stored is [var trip, var at] && trip == (entry.Info.ActiveTripId ?? string.Empty)
+					&& long.TryParse(at, NumberStyles.None, CultureInfo.InvariantCulture, out long seconds))
+				{
+					entry.StartAlertAt = DateTimeOffset.FromUnixTimeSeconds(seconds);
+				}
+			}
+			catch (Exception ex) { DiagnosticLog.Write($"[SCHUTZENGEL] Start alert unreadable: {ex.Message}"); }
+		}
+
+		return entry.StartAlertAt <= now;
+	}
+
+	/// <summary>Keeps when the start alert is due or was given; null: none is planned any more.</summary>
+	private static void KeepStartAlert(WatchEntry entry, DateTimeOffset? at)
+	{
+		if (entry.StartAlertAt == at) return;
+
+		entry.StartAlertAt = at;
+
+		try
+		{
+			string key = StartAlertPrefix + entry.Info.PlanId;
+
+			if (at is { } moment)
+			{
+				Preferences.Default.Set(key, string.Create(CultureInfo.InvariantCulture, $"{entry.Info.ActiveTripId}|{moment.ToUnixTimeSeconds()}"));
+			}
+			else
+			{
+				Preferences.Default.Remove(key);
+			}
+		}
+		catch (Exception ex) { DiagnosticLog.Write($"[SCHUTZENGEL] Start alert not kept: {ex.Message}"); }
 	}
 
 	private string _plannedKey = string.Empty;
@@ -544,6 +591,7 @@ internal sealed partial class SchutzengelJourneyTracker
 		int lead = GetOffAlarm.Lead(_getOffLeadMinutes?.Invoke() ?? GetOffAlarm.DefaultLead);
 		bool gentle = _getOffAlarmSound is { } sound && !sound();
 		List<PlannedAlert> planned = [];
+		HashSet<WatchEntry> starting = [];
 
 		void Add(JourneyAlert alert, int part, DateTimeOffset at)
 		{
@@ -559,24 +607,33 @@ internal sealed partial class SchutzengelJourneyTracker
 				continue;
 			}
 
-			if (entry.Info.Options.StartActive && view.Departure is { } departure)
+			if (entry.Info.Options.StartActive && view.Departure is { } departure && !IsStartAlertGiven(entry, now)
+				&& departure - (entry.JoinedLate ? LateStartLead : entry.Info.Options.StartLead) is var due && due > now)
 			{
-				Add(new JourneyAlert(view.PlanId, JourneyAlertKind.Start, strings.NotifStartAlertTitle,
-						string.Format(CultureInfo.CurrentCulture, strings.NotifStartAlertText, view.Origin, view.Destination,
-							Format.TimeOrDash(departure))),
-					0, departure - (entry.JoinedLate ? LateStartLead : entry.Info.Options.StartLead));
+				Add(SchutzengelLiveContent.StartAlert(view.PlanId, entry.Snapshot, entry.Summary, departure, strings), 0, due);
+				KeepStartAlert(entry, due);
+				starting.Add(entry);
 			}
 
 			if (lead <= 0 || entry.Timeline is not { } timeline) continue;
 
 			for (int i = 0; i < timeline.Episodes.Count; i++)
 			{
+				// Once per ride: a delay that grows after the alarm does not ring it again.
+				if (i == entry.GetOffAlertedEpisode) continue;
+
 				if (timeline.Episodes[i] is not { IsIndividual: false, To: { Name.Length: > 0, Effective: { } arrival } end }) continue;
 
 				Add(new JourneyAlert(view.PlanId, JourneyAlertKind.GetOff, strings.NotifGetOffAlertTitle,
 						string.Format(CultureInfo.CurrentCulture, strings.NotifGetOff, end.Name, Format.TimeOrDash(arrival)), gentle),
 					i, arrival - TimeSpan.FromMinutes(lead));
 			}
+		}
+
+		// Paused, switched off or cancelled before it was due: it was not given.
+		foreach (WatchEntry entry in _entries.Values)
+		{
+			if (!starting.Contains(entry) && !IsStartAlertGiven(entry, now)) KeepStartAlert(entry, null);
 		}
 
 		string key = string.Join('\n', planned.Select(item => $"{item.Alert}|{item.Part}|{item.At.ToUnixTimeSeconds() / 5}"));
@@ -633,7 +690,9 @@ internal sealed partial class SchutzengelJourneyTracker
 		{
 			content =
 				waiting is not null
-					? SchutzengelLiveContent.Waiting(waiting, strings)
+					? _entries.TryGetValue(waiting.PlanId, out WatchEntry? next) && next.Snapshot is { Stage: TripStage.NotStarted, NextRide: not null }
+						? SchutzengelLiveContent.Create(waiting.PlanId, next.Snapshot, TrackingPhase.Planned, null, now, strings)
+						: SchutzengelLiveContent.Waiting(waiting, strings)
 					: SchutzengelLiveContent.Monitoring(strings);
 		}
 		else if (paused is not null && _entries.TryGetValue(paused.PlanId, out WatchEntry? pausedEntry))

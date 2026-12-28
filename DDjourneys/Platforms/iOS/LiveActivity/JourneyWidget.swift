@@ -99,12 +99,12 @@ private struct Countdown: View {
 	}
 }
 
-/// The way through the whole journey, moving with the clock.
+/// The way through the whole journey, moving with the clock; nothing before the start.
 private struct JourneyBar: View {
 	let state: DDJourneyAttributes.ContentState
 
 	var body: some View {
-		if let start = state.start, let end = state.end, start < end {
+		if state.phase != "wait", let start = state.start, let end = state.end, start < end {
 			ProgressView(timerInterval: start...end, countsDown: false, label: { EmptyView() }, currentValueLabel: { EmptyView() })
 				.tint(state.tint)
 				.accessibilityHidden(true)

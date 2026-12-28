@@ -79,11 +79,14 @@ internal sealed record TripSnapshot(TripStage Stage, TrackingPhase Phase, int Ep
 	/// <summary>Progress position at the start of the current ride or walk (steady within it).</summary>
 	public int EpisodeStartPosition { get; init; }
 
-	/// <summary>The ride that follows the current walk: line, boarding stop and time.</summary>
+	/// <summary>The ride that follows the current walk, before the start the first one: line, boarding stop and time.</summary>
 	public TripEpisode? NextRide { get; init; }
 
 	/// <summary>Where the current ride or walk starts (with its real-time start).</summary>
 	public TripStop? EpisodeStart { get; init; }
+
+	/// <summary>Before the start: how far it is from the timetable, null without live data.</summary>
+	public TimeSpan? StartDelay { get; init; }
 
 	/// <summary>The current walk is the last part of the journey: on to the destination itself.</summary>
 	public bool IsFinalWalk { get; init; }
@@ -316,7 +319,12 @@ internal sealed class TripTimeline
 		if (current < 0)
 		{
 			return Build(TripStage.NotStarted, TrackingPhase.Planned, -1, 0, 0,
-				Episodes[0].MotName, Episodes[0].Direction, null, Episodes[0].From, FindRisk(now), null);
+				Episodes[0].MotName, Episodes[0].Direction, null, Episodes[0].From, FindRisk(now), null)
+				with
+			{
+				NextRide = Episodes.FirstOrDefault(item => !item.IsIndividual),
+				StartDelay = Episodes[0].From.Realtime - Episodes[0].From.Scheduled
+			};
 		}
 
 		TripEpisode episode = Episodes[current];

@@ -140,8 +140,10 @@ internal static class SchutzengelLiveContent
 
 			default:
 				title = string.Format(CultureInfo.CurrentCulture, strings.NotifStartsAt,
-					Format.TimeOrDash(snapshot.Start));
-				text = route;
+					$"{Format.TimeOrDash(snapshot.Start)} {Format.Delay(snapshot.StartDelay)}".TrimEnd());
+				text = FirstStep(snapshot, strings) is { } step ? $"{step}\n{route}" : route;
+				// How late the journey ends says nothing yet; beside the start it read as the start's delay.
+				delay = null;
 				when = snapshot.Start;
 				break;
 		}
@@ -160,6 +162,27 @@ internal static class SchutzengelLiveContent
 
 		return new LiveJourneyContent(planId, title, text, delay, shortText, segments,
 			snapshot.SegmentIndividual, Math.Clamp(position, 0, total), phase, ongoing, when, positionAt);
+	}
+
+	/// <summary>The start alert: when to go, the first step and the whole way with the walks at its ends.</summary>
+	public static JourneyAlert StartAlert(string planId, TripSnapshot snapshot, SchutzengelRawSummary? summary,
+		DateTimeOffset? start, TrackingStrings strings)
+	{
+		string route = string.Format(CultureInfo.CurrentCulture, strings.NotifRoute,
+			snapshot.Origin ?? summary?.Origin, snapshot.Destination ?? summary?.Destination);
+
+		return new JourneyAlert(planId, JourneyAlertKind.Start, $"{strings.NotifStartAlertTitle} \u00b7 {Format.TimeOrDash(start)}",
+			FirstStep(snapshot, strings) is { } step ? $"{step}\n{route}" : route);
+	}
+
+	/// <summary>What to do first, known before the start: the walk, if there is one, and the ride to board.</summary>
+	private static string? FirstStep(TripSnapshot snapshot, TrackingStrings strings)
+	{
+		if (snapshot is not { Stage: TripStage.NotStarted, NextRide: { } ride }) return null;
+
+		return snapshot.SegmentIndividual is [true, ..]
+			? $"{string.Format(CultureInfo.CurrentCulture, strings.CourseWalk, ride.From.Name)}. {Boarding(ride, strings)}"
+			: Boarding(ride, strings);
 	}
 
 	/// <summary>Content for the service notification while journeys wait for their start.</summary>
@@ -209,7 +232,9 @@ internal static class SchutzengelLiveContent
 
 	private static string Boarding(TripEpisode ride, TrackingStrings strings)
 	{
-		string line = ride.MotName is { Length: > 0 } name ? name : ride.From.Name;
+		string line =
+			ride.MotName is not { Length: > 0 } name ? ride.From.Name
+				: ride.Direction is { Length: > 0 } direction ? $"{name} \u2192 {direction}" : name;
 
 		return string.Format(CultureInfo.CurrentCulture, strings.NotifBoard,
 			WithPlatform(line, ride.From.Platform, ride.From.PlatformIsTrack, strings),

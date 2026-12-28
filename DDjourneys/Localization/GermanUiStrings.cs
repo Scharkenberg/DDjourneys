@@ -712,7 +712,6 @@ public sealed class GermanUiStrings : IUiStrings
 		NotifActionStop = "Beenden",
 		Replan = "Andere Verbindung suchen",
 		NotifStartAlertTitle = "Gleich geht’s los",
-		NotifStartAlertText = "{0} \u2192 {1}, Abfahrt {2}",
 		NotifChangeAlertTitle = "Bald umsteigen",
 		NotifProblemAlertTitle = "Problem auf deiner Fahrt",
 

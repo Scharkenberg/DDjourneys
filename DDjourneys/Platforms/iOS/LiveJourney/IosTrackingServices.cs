@@ -133,7 +133,11 @@ internal sealed class IosLiveJourneySurface : ILiveJourneySurface
 					if (next.ContainsKey(id)) continue;
 
 					if (old.At <= now) _raised[(old.Alert.PlanId, old.Alert.Kind)] = old.At;
-					else NotificationHost.CallOff(id);
+					else
+					{
+						_raised.Remove((old.Alert.PlanId, old.Alert.Kind));
+						NotificationHost.CallOff(id);
+					}
 				}
 
 				foreach ((string id, PlannedAlert item) in next)
@@ -163,9 +167,9 @@ internal sealed class IosLiveJourneySurface : ILiveJourneySurface
 		{
 			lock (_gate)
 			{
-				// The system's clock has just raised it.
-				if (_raised.TryGetValue((alert.PlanId, alert.Kind), out DateTimeOffset at)
-					&& (DateTimeOffset.UtcNow - at).Duration() < TimeSpan.FromMinutes(2))
+				// The system's clock has raised it, maybe minutes ago while the app was suspended.
+				if (_raised.Remove((alert.PlanId, alert.Kind), out DateTimeOffset at)
+					&& DateTimeOffset.UtcNow - at < TimeSpan.FromMinutes(10))
 				{
 					return;
 				}

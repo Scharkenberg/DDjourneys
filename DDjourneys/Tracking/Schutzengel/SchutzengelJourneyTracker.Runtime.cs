@@ -59,6 +59,7 @@ internal sealed partial class SchutzengelJourneyTracker
 	private async Task LoopAsync(CancellationTokenSource own, CancellationToken cancellationToken)
 	{
 		DateTimeOffset nextSync = DateTimeOffset.MinValue;
+		DateTimeOffset last = DateTimeOffset.UtcNow;
 
 		try
 		{
@@ -71,6 +72,11 @@ internal sealed partial class SchutzengelJourneyTracker
 				try
 				{
 					DateTimeOffset local = DateTimeOffset.UtcNow;
+
+					// A pass comes every few seconds: a long gap means that the system had suspended the app.
+					if (local - last > TimeSpan.FromMinutes(1)) DiagnosticLog.Write($"[Tracking] stood still for {(local - last).TotalSeconds:F0} s");
+
+					last = local;
 
 					if (local >= nextSync)
 					{

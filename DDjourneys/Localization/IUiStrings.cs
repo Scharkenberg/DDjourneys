@@ -564,7 +564,6 @@ public sealed class TrackingStrings
 	public required string NotifActionStop { get; init; }
 	public required string Replan { get; init; }
 	public required string NotifStartAlertTitle { get; init; }
-	public required string NotifStartAlertText { get; init; }
 	public required string NotifChangeAlertTitle { get; init; }
 	public required string NotifProblemAlertTitle { get; init; }
 

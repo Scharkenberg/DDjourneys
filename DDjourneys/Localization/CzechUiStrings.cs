@@ -711,7 +711,6 @@ public sealed class CzechUiStrings : IUiStrings
 		NotifActionStop = "Zastavit",
 		Replan = "Najít jiné spojení",
 		NotifStartAlertTitle = "Brzy vyrážíš",
-		NotifStartAlertText = "{0} \u2192 {1}, odjezd {2}",
 		NotifChangeAlertTitle = "Brzy přestup",
 		NotifProblemAlertTitle = "Problém na tvé cestě",
 
