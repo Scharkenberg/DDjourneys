@@ -90,6 +90,10 @@ public sealed class RunTrack
 		return track;
 	}
 
+	/// <summary>The way by the timetable alone, for the other runs that drive it: a delay is each run's own.</summary>
+	public static RunTrack? Plan(IReadOnlyList<CoursePoint> course, IReadOnlyList<(double Latitude, double Longitude)>? path) =>
+		Create([.. course.Select(stop => stop with { Time = stop.Scheduled ?? stop.Time })], path);
+
 	/// <summary>Where the run is at the moment; null before it starts and after it has ended.</summary>
 	public RunPlace? Place(DateTimeOffset moment)
 	{

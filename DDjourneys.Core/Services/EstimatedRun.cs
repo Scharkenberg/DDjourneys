@@ -14,7 +14,8 @@ public sealed class EstimatedRun(string key, string line, RunTrack track)
 	private const double MaxStepBack = 400;
 
 	// Written by a pass in the background, read by the page: the way and its shift are always changed together.
-	private sealed record Timing(RunTrack Way, TimeSpan Shift, TimeSpan? Delay = null);
+	// Row: the way is another run's by the timetable, and this row of a board places it.
+	private sealed record Timing(RunTrack Way, TimeSpan Shift, Departure? Row = null);
 
 	private volatile Timing _timing = new(track, TimeSpan.Zero);
 
@@ -43,11 +44,14 @@ public sealed class EstimatedRun(string key, string line, RunTrack track)
 	/// <summary>When the run arrives by the times it was last asked for, no shift added.</summary>
 	public DateTimeOffset Arrives => _timing.Way.Stops[^1].Time ?? _timing.Way.End;
 
-	/// <param name="delay">The delay, where the way is another run's by the timetable; else the way's own times say it.</param>
-	public void Follow(RunTrack way, TimeSpan shift, TimeSpan? delay = null) => _timing = new Timing(way, shift, delay);
+	/// <summary>The run by its own times.</summary>
+	public void Follow(RunTrack way, TimeSpan shift) => _timing = new Timing(way, shift);
 
 	/// <summary>The same way, later or earlier than it was asked for.</summary>
 	public void Follow(TimeSpan shift) => _timing = _timing with { Shift = shift };
+
+	/// <summary>The way of another run by the timetable, moved to when a board says this one is at the stop with the index.</summary>
+	public void Follow(RunTrack plan, int stop, Departure row) => _timing = new Timing(plan, row.Effective - plan.Stops[stop].Time!.Value, row);
 
 	/// <summary>The vehicle at the moment; null before the run starts and after it has ended. For one reader: it remembers how far the vehicle was.</summary>
 	public LiveVehicle? At(DateTimeOffset now)
@@ -77,7 +81,7 @@ public sealed class EstimatedRun(string key, string line, RunTrack track)
 			Latitude = place.Latitude,
 			Longitude = place.Longitude,
 			Time = now,
-			Delay = timing.Delay ?? next.Time + timing.Shift - next.Scheduled,
+			Delay = timing.Row is { } row ? row.Delay : next.Time + timing.Shift - next.Scheduled,
 			Source = VehicleSource.Estimated,
 			Departure = Departure
 		};

@@ -8,7 +8,8 @@ namespace DDjourneys.Core.Services;
 /// <summary>
 /// The vehicles inside a map view by the clock. Runs of one line and direction drive the same way with the same gaps, so
 /// one run of each is asked for once and the others are told by a departure board: at the last stop a line serves in the
-/// view, the board lists every run that is still on its way through it. A few boards a minute keep a whole view moving.
+/// view (or shortly before, where more lines meet), the board lists every run that is still on its way through it. A few
+/// boards a minute keep a whole view moving.
 /// </summary>
 public sealed class AreaEstimates(DepartureService departures)
 {
@@ -16,12 +17,12 @@ public sealed class AreaEstimates(DepartureService departures)
 	public static readonly TimeSpan Every = TimeSpan.FromSeconds(60);
 
 	/// <summary>Stops asked which lines are around, stops asked for the runs, and ways fetched per pass.</summary>
-	private const int MostSeeds = 3, MostExits = 8, MostWays = 24;
+	private const int MostSeeds = 3, MostExits = 10, MostWays = 24;
 
 	private const int Timeout = 12;
 
 	/// <summary>A vehicle goes on this long after it has passed the stop whose board told it: it has left the view by then.</summary>
-	private static readonly TimeSpan GoesOn = TimeSpan.FromMinutes(3);
+	private static readonly TimeSpan GoesOn = TimeSpan.FromMinutes(5);
 
 	// The gaps between stops change with the time of day.
 	private readonly TtlCache<Way> _ways = new(TimeSpan.FromHours(2), 400);
@@ -58,28 +59,28 @@ public sealed class AreaEstimates(DepartureService departures)
 			_seeds = asked;
 		}
 
-		// Where each line leaves the view; most of them share a few stops.
-		var exits = _around.Values.Select(way => (Way: way, At: ExitOf(way.Plan, view))).Where(exit => exit.At > 0)
-			.GroupBy(exit => exit.Way.Plan.Stops[exit.At].Id!, StringComparer.Ordinal).OrderByDescending(group => group.Count()).Take(MostExits).ToArray();
+		Dictionary<string, Dictionary<string, int>> exits = ExitsOf(view);
 
-		await AskAsync([.. exits.Where(exit => !boards.ContainsKey(exit.Key)).Select(exit =>
-			new Location { Id = exit.Key, ProviderId = seeds[0].ProviderId, Name = exit.First().Way.Plan.Stops[exit.First().At].Name ?? string.Empty, Kind = PlaceKind.Stop })],
-			boards, cancellationToken).ConfigureAwait(false);
+		await AskAsync([.. exits.Where(exit => !boards.ContainsKey(exit.Key)).Select(exit => new Location
+			{
+				Id = exit.Key,
+				ProviderId = seeds[0].ProviderId,
+				Name = _around[exit.Value.First().Key].Plan.Stops[exit.Value.First().Value].Name ?? string.Empty,
+				Kind = PlaceKind.Stop
+			})], boards, cancellationToken).ConfigureAwait(false);
 
-		foreach (var exit in exits)
+		foreach ((string id, Dictionary<string, int> ways) in exits)
 		{
-			Dictionary<string, int> at = exit.DistinctBy(item => item.Way.Key).ToDictionary(item => item.Way.Key, item => item.At, StringComparer.Ordinal);
-
-			foreach (Departure row in boards[exit.Key])
+			foreach (Departure row in boards[id])
 			{
 				string way = KeyOf(row);
 
-				if (at.TryGetValue(way, out int stop)) Take(row, _around[way], stop);
+				if (ways.TryGetValue(way, out int stop)) Take(row, _around[way], stop);
 			}
 		}
 
 		DateTimeOffset now = DateTimeOffset.UtcNow;
-		HashSet<string> through = [.. exits.SelectMany(exit => exit.Select(item => item.Way.Key))];
+		HashSet<string> through = [.. exits.Values.SelectMany(ways => ways.Keys)];
 
 		foreach (string over in _runs.Where(known => known.Value.Leaves + GoesOn < now || !through.Contains(known.Value.Way)).Select(known => known.Key).ToArray())
 		{
@@ -87,7 +88,7 @@ public sealed class AreaEstimates(DepartureService departures)
 		}
 
 		Runs = [.. _runs.Values.Select(known => known.Run)];
-		DiagnosticLog.Write($"[Estimate] view: {boards.Count} boards, {_around.Count} ways, {Runs.Count} runs");
+		DiagnosticLog.Write($"[Estimate] view: {boards.Count} boards, {through.Count} of {_around.Count} ways, {Runs.Count} runs");
 
 		// Lines that the first stops did not know show up at the exits: they join with the next pass.
 		await LearnAsync(boards, cancellationToken).ConfigureAwait(false);
@@ -111,8 +112,7 @@ public sealed class AreaEstimates(DepartureService departures)
 		EstimatedRun run = _runs.TryGetValue(key, out Known? known) ? known.Run
 			: new EstimatedRun(key, row.Line.Name, way.Plan) { Direction = row.Line.Destination };
 
-		// Two shifts in one: this run is later than the one the way was read from, and late.
-		run.Follow(way.Plan, row.Effective - planned, row.Delay);
+		run.Follow(way.Plan, stop, row);
 		run.Departure = row;
 		_runs[key] = new Known(run, way.Key, row.Effective);
 	}
@@ -143,21 +143,45 @@ public sealed class AreaEstimates(DepartureService departures)
 		latitude is { } lat && longitude is { } lon && lat >= view.South && lat <= view.North && lon >= view.West && lon <= view.East;
 
 	/// <summary>
-	/// The last stop of the way inside the view, 0 when it does not come through. Where the line ends it is the stop before:
-	/// what arrives there departs no more.
+	/// The few stops whose boards tell the most lines: by stop, the ways it stands for and its place on each. A way can be
+	/// told by one of the last three stops it serves in the view, its very last one first.
 	/// </summary>
-	private static int ExitOf(RunTrack way, MapViewport view)
+	private Dictionary<string, Dictionary<string, int>> ExitsOf(MapViewport view)
 	{
-		for (int i = way.Stops.Count - 1; i > 0; i--)
+		Dictionary<string, Dictionary<string, int>> open = new(StringComparer.Ordinal), exits = new(StringComparer.Ordinal);
+
+		foreach (Way way in _around.Values)
 		{
-			if (!Contains(view, way.Stops[i].Latitude, way.Stops[i].Longitude)) continue;
+			int last = way.Plan.Stops.Count - 1;
 
-			int exit = Math.Min(i, way.Stops.Count - 2);
+			while (last > 0 && !Contains(view, way.Plan.Stops[last].Latitude, way.Plan.Stops[last].Longitude)) last--;
 
-			return string.IsNullOrEmpty(way.Stops[exit].Id) ? 0 : exit;
+			if (last == 0) continue;
+
+			// Where the line ends it is the stop before: what arrives there departs no more.
+			last = Math.Min(last, way.Plan.Stops.Count - 2);
+
+			for (int i = last; i > Math.Max(0, last - 3); i--)
+			{
+				if (way.Plan.Stops[i] is not { Id: { Length: > 0 } id } stop || !Contains(view, stop.Latitude, stop.Longitude)) continue;
+				if (!open.TryGetValue(id, out Dictionary<string, int>? ways)) open[id] = ways = new(StringComparer.Ordinal);
+
+				ways.TryAdd(way.Key, i);
+			}
 		}
 
-		return 0;
+		while (exits.Count < MostExits && open.Count > 0 && open.MaxBy(stop => stop.Value.Count) is { Value.Count: > 0 } best)
+		{
+			open.Remove(best.Key);
+			exits[best.Key] = best.Value;
+
+			foreach (Dictionary<string, int> ways in open.Values)
+			{
+				foreach (string told in best.Value.Keys) ways.Remove(told);
+			}
+		}
+
+		return exits;
 	}
 
 	private static string KeyOf(Departure row) => $"{row.Id}|{row.Line.Name}|{row.Line.Destination}";
@@ -214,10 +238,7 @@ public sealed class AreaEstimates(DepartureService departures)
 		{
 			RunDetail detail = await departures.GetRunDetailAsync(row, Timeout, cancellationToken).ConfigureAwait(false);
 
-			// By the timetable: a delay is each run's own.
-			CoursePoint[] stops = [.. CoursePoint.Of(RunCourse.Isolate(detail.Stops, row.Scheduled)).Select(stop => stop with { Time = stop.Scheduled ?? stop.Time })];
-
-			return RunTrack.Create(stops, detail.Path) is { } plan ? new Way(KeyOf(row), plan) : null;
+			return RunTrack.Plan(CoursePoint.Of(RunCourse.Isolate(detail.Stops, row.Scheduled)), detail.Path) is { } plan ? new Way(KeyOf(row), plan) : null;
 		}
 		catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
 		{
