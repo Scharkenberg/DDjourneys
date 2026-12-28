@@ -58,14 +58,14 @@ internal sealed partial class SchutzengelJourneyTracker
 
 	private async Task LoopAsync(CancellationTokenSource own, CancellationToken cancellationToken)
 	{
-		DateTimeOffset nextSync = DateTimeOffset.MinValue;
+		DateTimeOffset synced = DateTimeOffset.MinValue;
 		DateTimeOffset last = DateTimeOffset.UtcNow;
 
 		try
 		{
 			while (!cancellationToken.IsCancellationRequested)
 			{
-				PendingEffects effects;
+				PendingEffects? effects = null;
 
 				await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
 
@@ -73,17 +73,18 @@ internal sealed partial class SchutzengelJourneyTracker
 				{
 					DateTimeOffset local = DateTimeOffset.UtcNow;
 
-					// A pass comes every few seconds: a long gap means that the system had suspended the app.
-					if (local - last > TimeSpan.FromMinutes(1)) DiagnosticLog.Write($"[Tracking] stood still for {(local - last).TotalSeconds:F0} s");
+					// A look comes every few seconds: a long gap means that the system had suspended the app.
+					if (local - last > TimeSpan.FromSeconds(90))
+					{
+						DiagnosticLog.Write($"[Tracking] stood still for {(local - last).TotalSeconds:F0} s");
+						Guarded(_runtime.StoodStill);
+					}
 
 					last = local;
 
-					if (local >= nextSync)
+					if (local - synced >= SyncEvery())
 					{
-						// Calm (journeys only waiting): seldom, but back at the normal rate the moment calm ends.
-						DateTimeOffset normal = local + SyncInterval;
-						DateTimeOffset calm = local + CalmSyncInterval;
-						nextSync = _calmUntil <= normal ? normal : _calmUntil < calm ? _calmUntil : calm;
+						synced = local;
 
 						try
 						{
@@ -98,7 +99,7 @@ internal sealed partial class SchutzengelJourneyTracker
 							effects = Recompute();
 						}
 					}
-					else
+					else if (AppVisibility.IsShown || Now > _nextMoment)
 					{
 						effects = Recompute();
 					}
@@ -108,7 +109,7 @@ internal sealed partial class SchutzengelJourneyTracker
 					_gate.Release();
 				}
 
-				Dispatch(effects);
+				if (effects is not null) Dispatch(effects);
 
 				lock (_runtimeGate)
 				{
@@ -122,10 +123,7 @@ internal sealed partial class SchutzengelJourneyTracker
 					}
 				}
 
-				if (!await Quietly.DelayAsync(RenderInterval, cancellationToken).ConfigureAwait(false))
-				{
-					return;
-				}
+				if (!await Quietly.DelayAsync(LookAgainIn(), cancellationToken).ConfigureAwait(false)) return;
 			}
 		}
 		catch (OperationCanceledException) { }
@@ -140,6 +138,27 @@ internal sealed partial class SchutzengelJourneyTracker
 			own.Dispose();
 		}
 	}
+
+	/// <summary>
+	/// How often the service is asked now: every minute around the moments of a journey, while a change is at risk and
+	/// while the app is in sight; seldom mid-ride with the app out of sight, and while journeys only wait.
+	/// </summary>
+	private TimeSpan SyncEvery()
+	{
+		DateTimeOffset now = Now;
+
+		if (_calmUntil > now) return CalmSyncInterval;
+
+		bool quiet =
+			!AppVisibility.IsShown && !_atRisk
+			&& _nextMoment - now > HiddenSyncInterval
+			&& now - _lastMoment > TimeSpan.FromMinutes(1);
+
+		return quiet ? HiddenSyncInterval : SyncInterval;
+	}
+
+	private TimeSpan LookAgainIn() =>
+		_surface.PlansAlerts && !AppVisibility.IsShown && _nextMoment - Now > HiddenLookInterval ? HiddenLookInterval : RenderInterval;
 
 	/// <summary>Frees the loop slot if this loop still holds it (call under <see cref="_runtimeGate"/>).</summary>
 	private void Leave(CancellationTokenSource own)

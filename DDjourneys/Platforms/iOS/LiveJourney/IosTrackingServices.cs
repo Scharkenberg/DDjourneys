@@ -205,8 +205,10 @@ internal sealed class IosLiveJourneySurface : ILiveJourneySurface
 /// <summary>
 /// iOS suspends an app a few seconds after it leaves the screen; one that receives its location goes on. While a journey
 /// is followed the app therefore asks for its position and ignores it: what counts is that the journey keeps updating.
-/// Since iOS 16.4 that takes an accuracy of 100 m or better without a distance filter, or the location indicator; a
-/// coarser request is suspended all the same. Without the permission the journey updates while the app is open.
+/// Since iOS 16.4 that takes an accuracy of 100 m or better without a distance filter, or the location indicator (Apple,
+/// developer.apple.com/forums/thread/726945). The indicator is on, so the coarsest accuracy is asked for: it needs no
+/// satellites and hardly any power. Should the app be suspended all the same, the rest of this run asks for 100 m.
+/// Without the permission the journey updates while the app is open.
 /// </summary>
 internal sealed class IosTrackingRuntime : CLLocationManagerDelegate, ITrackingRuntime
 {
@@ -226,7 +228,7 @@ internal sealed class IosTrackingRuntime : CLLocationManagerDelegate, ITrackingR
 				_manager =
 					new CLLocationManager
 					{
-						DesiredAccuracy = CLLocation.AccuracyHundredMeters,
+						DesiredAccuracy = CLLocation.AccuracyThreeKilometers,
 						DistanceFilter = CLLocationDistance.FilterNone,
 						PausesLocationUpdatesAutomatically = false,
 						ShowsBackgroundLocationIndicator = true
@@ -259,6 +261,16 @@ internal sealed class IosTrackingRuntime : CLLocationManagerDelegate, ITrackingR
 			_session?.Invalidate();
 			_session = null;
 			DiagnosticLog.Write("[Tracking] keep-alive ended");
+		});
+
+	public void StoodStill() =>
+		MainThread.BeginInvokeOnMainThread(() =>
+		{
+			// Without a session the location is not allowed (yet), and the accuracy was not the reason.
+			if (_session is null || _manager is not { } manager || manager.DesiredAccuracy <= CLLocation.AccuracyHundredMeters) return;
+
+			manager.DesiredAccuracy = CLLocation.AccuracyHundredMeters;
+			DiagnosticLog.Write("[Tracking] keep-alive: suspended with coarse location, 100 m from now on");
 		});
 
 	public override void DidChangeAuthorization(CLLocationManager manager)

@@ -87,6 +87,9 @@ internal sealed partial class SchutzengelJourneyTracker
 				? next - CalmMargin
 				: DateTimeOffset.MinValue;
 
+		_atRisk = underway.Any(item => item.View.Phase == TrackingPhase.AtRisk);
+		FindMoments(underway.Select(item => item.Entry).Concat(upcoming.Select(view => _entries[view.PlanId])), now);
+
 		string? chosen =
 			LivePlanSelector.Choose(
 				_preferredLive,
@@ -138,6 +141,45 @@ internal sealed partial class SchutzengelJourneyTracker
 		}
 
 		return effects;
+	}
+
+	/// <summary>The last moment behind and the first one ahead at which something shown or alerted changes by the clock alone.</summary>
+	private void FindMoments(IEnumerable<WatchEntry> entries, DateTimeOffset now)
+	{
+		TimeSpan getOff = TimeSpan.FromMinutes(GetOffAlarm.Lead(_getOffLeadMinutes?.Invoke() ?? GetOffAlarm.DefaultLead));
+
+		_lastMoment = DateTimeOffset.MinValue;
+		_nextMoment = DateTimeOffset.MaxValue;
+
+		void Add(DateTimeOffset? at)
+		{
+			if (at is not { } moment) return;
+
+			if (moment >= now)
+			{
+				if (moment < _nextMoment) _nextMoment = moment;
+			}
+			else if (moment > _lastMoment) _lastMoment = moment;
+		}
+
+		foreach (WatchEntry entry in entries)
+		{
+			DateTimeOffset? start = entry.Timeline?.Start ?? entry.Summary?.Departure;
+
+			Add(start);
+			Add(start - entry.Info.Options.StartLead);
+			Add(entry.Timeline?.End ?? entry.Summary?.Arrival);
+
+			if (entry.Timeline is not { } timeline) continue;
+
+			foreach (TripEpisode episode in timeline.Episodes)
+			{
+				Add(episode.From.Effective);
+				Add(episode.To.Effective);
+
+				if (!episode.IsIndividual) Add(episode.To.Effective - getOff);
+			}
+		}
 	}
 
 	private const int UnconfirmedArrivalGraceMinutes = 30;

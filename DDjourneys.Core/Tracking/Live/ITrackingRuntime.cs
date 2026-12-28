@@ -12,6 +12,9 @@ public interface ITrackingRuntime
 
 	/// <summary>Monitoring is no longer needed.</summary>
 	void Release();
+
+	/// <summary>The app was suspended although it asked to be kept alive.</summary>
+	void StoodStill() { }
 }
 
 /// <summary>Polling lives as long as the app; nothing to start or stop.</summary>

@@ -47,6 +47,20 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	/// <summary>Until then the loop syncs at the calm rate (set by every recompute; MinValue while a journey is under way).</summary>
 	private DateTimeOffset _calmUntil = DateTimeOffset.MinValue;
 	private static readonly TimeSpan RenderInterval = TimeSpan.FromSeconds(10);
+
+	/// <summary>
+	/// With the app out of sight only what is due wakes the work: a pass comes at the next moment of a journey (start,
+	/// ride, change, get-off alarm, arrival), and mid-ride or long before a start the service is asked this seldom.
+	/// </summary>
+	private static readonly TimeSpan HiddenSyncInterval = TimeSpan.FromMinutes(3);
+
+	/// <summary>A surface that plans its alerts with the system needs no look every ten seconds.</summary>
+	private static readonly TimeSpan HiddenLookInterval = TimeSpan.FromSeconds(30);
+
+	/// <summary>The moments of the followed journeys around the last pass, in service time (set by every recompute).</summary>
+	private DateTimeOffset _lastMoment = DateTimeOffset.MinValue;
+	private DateTimeOffset _nextMoment = DateTimeOffset.MaxValue;
+	private bool _atRisk;
 	private static readonly TimeSpan PlanListInterval = TimeSpan.FromMinutes(5);
 	private static readonly TimeSpan ClockInterval = TimeSpan.FromMinutes(10);
 
