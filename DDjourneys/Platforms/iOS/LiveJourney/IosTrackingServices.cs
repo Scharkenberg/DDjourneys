@@ -272,6 +272,9 @@ internal sealed class IosNotificationAccess : INotificationAccess
 		{
 			UNNotificationSettings settings = await UNUserNotificationCenter.Current.GetNotificationSettingsAsync().ConfigureAwait(false);
 
+			DiagnosticLog.Write($"[NOTIFY] permission {settings.AuthorizationStatus}, banners {settings.AlertSetting}, "
+				+ $"centre {settings.NotificationCenterSetting}, lock screen {settings.LockScreenSetting}, sound {settings.SoundSetting}");
+
 			return settings.AuthorizationStatus != UNAuthorizationStatus.Denied;
 		}
 		catch (Exception ex)

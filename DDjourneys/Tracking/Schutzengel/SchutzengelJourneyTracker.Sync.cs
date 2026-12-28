@@ -331,6 +331,7 @@ internal sealed partial class SchutzengelJourneyTracker
 			entry.AlertedNotices = 0;
 			entry.LastEpisode = -1;
 			entry.GetOffAlertedEpisode = -1;
+			entry.JoinedLate = false;
 			entry.EndConfirmed = false;
 			_trackedDisruptions.TryRemove(info.PlanId, out _);
 		}

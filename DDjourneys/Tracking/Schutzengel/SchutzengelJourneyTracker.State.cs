@@ -425,7 +425,12 @@ internal sealed partial class SchutzengelJourneyTracker
 			}
 		}
 
-		if (!entry.Seen) return;
+		if (!entry.Seen)
+		{
+			entry.JoinedLate = status == WatchStatus.Active && start > now;
+
+			return;
+		}
 
 		if (entry.LastStatus == WatchStatus.Planned && status == WatchStatus.Active)
 		{
@@ -525,6 +530,8 @@ internal sealed partial class SchutzengelJourneyTracker
 
 	private string _plannedKey = string.Empty;
 
+	private static readonly TimeSpan LateStartLead = TimeSpan.FromMinutes(1);
+
 	/// <summary>
 	/// The start and get-off alerts still to come, for a surface that hands them to the system: the same rules as in
 	/// <see cref="RaiseTransitions"/>, ahead of time.
@@ -557,7 +564,7 @@ internal sealed partial class SchutzengelJourneyTracker
 				Add(new JourneyAlert(view.PlanId, JourneyAlertKind.Start, strings.NotifStartAlertTitle,
 						string.Format(CultureInfo.CurrentCulture, strings.NotifStartAlertText, view.Origin, view.Destination,
 							Format.TimeOrDash(departure))),
-					0, departure - entry.Info.Options.StartLead);
+					0, departure - (entry.JoinedLate ? LateStartLead : entry.Info.Options.StartLead));
 			}
 
 			if (lead <= 0 || entry.Timeline is not { } timeline) continue;
