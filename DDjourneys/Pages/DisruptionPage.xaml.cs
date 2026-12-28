@@ -34,6 +34,14 @@ public partial class DisruptionPage : FramedPage, IQueryAttributable
 		Motion.EnterPage(this);
 	}
 
+	protected override void OnDisappearing()
+	{
+		base.OnDisappearing();
+
+		// The list shows the same row.
+		if (BindingContext is DisruptionRow row) row.IsUnfolded = false;
+	}
+
 	protected internal override void OnLeftUnseen()
 	{
 		_link?.Cancel();

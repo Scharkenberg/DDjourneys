@@ -12,6 +12,8 @@ internal sealed partial class PaneSlot : Grid
 {
 	private readonly Label _title;
 	private readonly IconButton _close;
+	private readonly Grid _header;
+	private readonly BoxView _line = new() { StyleClass = ["Divider"] };
 	private View? _content;
 
 	public PaneSlot(PanePage page, View? content, Action close)
@@ -52,22 +54,22 @@ internal sealed partial class PaneSlot : Grid
 				IsVisible = false
 			};
 
-		var header =
+		_header =
 			new Grid
 			{
 				ColumnSpacing = 4,
 				Padding = new Thickness(16, 0, 8, 0),
 				SafeAreaEdges = SafeAreaEdges.None
 			};
-		header.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-		header.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+		_header.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+		_header.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
 		// One fixed height for every pane header, with or without the close button.
-		header.SetDynamicResource(HeightRequestProperty, "HitRow");
-		header.Add(_title, 0);
-		header.Add(_close, 1);
+		_header.SetDynamicResource(HeightRequestProperty, "HitRow");
+		_header.Add(_title, 0);
+		_header.Add(_close, 1);
 
-		this.Add(header, 0, 0);
-		this.Add(new BoxView { StyleClass = ["Divider"] }, 0, 1);
+		this.Add(_header, 0, 0);
+		this.Add(_line, 0, 1);
 
 		if (content is not null)
 		{
@@ -85,6 +87,13 @@ internal sealed partial class PaneSlot : Grid
 	{
 		_close.IsVisible = close;
 		SemanticProperties.SetDescription(_close, LocalizationService.Current.CurrentStrings.Common.Close);
+	}
+
+	/// <summary>A low window (a phone turned sideways) has no room for a title row per pane: the page's header names the pane in front and its arrow closes it.</summary>
+	public void SetLow(bool low)
+	{
+		_header.IsVisible = !low;
+		_line.IsVisible = !low;
 	}
 
 	/// <summary>Lets go of the page: unsubscribes and hands the content back (it goes home to its page or is dropped).</summary>

@@ -71,19 +71,26 @@ public sealed partial class PageHeader : Grid
 		// as the content (GridLayoutManager.PrepareForArrange), and the title stood at the bar's top. It holds the row open.
 		_title.SetBinding(MinimumHeightRequestProperty, static (PageHeader h) => h.MinimumHeightRequest, source: this);
 #endif
-		_title.SetBinding(Label.TextProperty, static (Page p) => p.Title, source: page);
+		Name(page);
 
+#if IOS
+		// The glass itself ends at the content's edge, as the system's bar buttons do: the bar's padding is 8 short of it.
+		_back.Margin = new Thickness(8, 0, 0, 0);
+		_bar.Margin = new Thickness(0, 0, 8, 0);
+#else
 		// The bar's padding lines the icons up at the normal size; larger targets and glyphs move out by what they stand
 		// further in, so the arrow and the last action stay on the content's edge at every text size and density.
 		Align();
 		_back.SizeChanged += (_, _) => Align();
 		_actions.SizeChanged += (_, _) => Align();
+#endif
 
 		this.Add(_back, 0);
 		this.Add(_title, 1);
 		this.Add(_bar, 2);
 	}
 
+#if !IOS
 	private void Align()
 	{
 		double further = Math.Max(0, Dense.IconInset - 9);
@@ -93,6 +100,7 @@ public sealed partial class PageHeader : Grid
 		_back.Margin = new Thickness(-further, 0, 0, 0);
 		_bar.Margin = new Thickness(0, 0, -further, 0);
 	}
+#endif
 
 	// Without the arrow the title starts at the content's edge (the bar's padding is 8 dp short of it for the icons).
 	private static readonly Thickness TitleAlone = new(8, 0, 4, 0);
@@ -101,6 +109,17 @@ public sealed partial class PageHeader : Grid
 #else
 	private static readonly Thickness TitleAfterBack = new(4, 0, 4, 0);
 #endif
+
+	private Page? _named;
+
+	/// <summary>Whose title the header shows: its page's own, or that of the pane in front (see <see cref="PanePage"/>).</summary>
+	internal void Name(Page page)
+	{
+		if (ReferenceEquals(_named, page)) return;
+
+		_named = page;
+		_title.SetBinding(Label.TextProperty, static (Page p) => p.Title, source: page);
+	}
 
 	/// <summary>Whether the back arrow shows.</summary>
 	public bool CanGoBack

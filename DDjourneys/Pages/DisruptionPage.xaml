@@ -12,18 +12,36 @@
 
 		<VerticalStackLayout Padding="16,12,16,4" Spacing="6">
 
-			<FlexLayout AlignContent="Start" AlignItems="Start" BindableLayout.ItemsSource="{Binding Lines}" IsVisible="{Binding HasLines}" Wrap="Wrap">
-				<BindableLayout.ItemTemplate>
-					<DataTemplate x:DataType="local:DisruptionLineRow">
-						<controls:LineChip
-							Look="{Binding Look}"
-							Margin="0,0,6,6"
-							Text="{Binding Name}" />
-					</DataTemplate>
-				</BindableLayout.ItemTemplate>
-			</FlexLayout>
-
 			<Label StyleClass="Subtitle" Text="{Binding Title}" />
+
+			<!--  One row of lines, as on the card of the list: "+30" unfolds the others  -->
+			<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceS}" IsVisible="{Binding HasLines}">
+				<FlexLayout
+					Margin="0,0,0,-6"
+					AlignContent="Start"
+					AlignItems="Start"
+					BindableLayout.ItemsSource="{Binding FirstLines}"
+					Wrap="Wrap">
+					<BindableLayout.ItemTemplate>
+						<DataTemplate x:DataType="local:DisruptionLineRow">
+							<controls:LineChip
+								Look="{Binding Look}"
+								Margin="0,0,6,6"
+								Text="{Binding Name}" />
+						</DataTemplate>
+					</BindableLayout.ItemTemplate>
+				</FlexLayout>
+				<controls:LinkButton
+					Grid.Column="1"
+					Margin="0,-4"
+					Command="{Binding UnfoldCommand}"
+					Glyph="ChevronDown"
+					IsVisible="{Binding HasMoreLines}"
+					SemanticProperties.Description="{localization:Tr Departures.AllLines}"
+					Text="{Binding MoreLines}"
+					Turn="{Binding Turn}"
+					VerticalOptions="Start" />
+			</Grid>
 
 			<FlexLayout AlignContent="Start" AlignItems="Center" Wrap="Wrap">
 				<Label

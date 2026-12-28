@@ -20,6 +20,9 @@ public abstract partial class PanePage : FramedPage
 {
 	private const uint MoveDuration = 300;
 
+	/// <summary>Below this height the panes have no title rows of their own.</summary>
+	private const double LowHeight = 480;
+
 	private readonly List<PaneSlot> _slots = [];
 	private readonly PaneFrame _frame;
 	private View? _own;
@@ -252,8 +255,19 @@ public abstract partial class PanePage : FramedPage
 			() =>
 			{
 				_evaluationQueued = false;
+				ShowPaneTitles();
 				_ = EvaluateAsync();
 			});
+	}
+
+	/// <summary>One title row in a low window: the page's header names the deepest pane, whose own title row goes.</summary>
+	private void ShowPaneTitles()
+	{
+		bool low = Height is > 0 and < LowHeight;
+
+		foreach (PaneSlot slot in _slots) slot.SetLow(low);
+
+		Header.Name(low && _slots.Count > 0 ? _slots[^1].Page : this);
 	}
 
 	private async Task EvaluateAsync()
@@ -506,6 +520,8 @@ public abstract partial class PanePage : FramedPage
 		{
 			_slots[i].SetNavigation(close: i == _slots.Count - 1);
 		}
+
+		ShowPaneTitles();
 
 		Animate(visible, before, animate);
 

@@ -1,3 +1,4 @@
+using DDjourneys.Core.Diagnostics;
 using DDjourneys.Support;
 using Microsoft.Maui.Controls.Handlers.Compatibility;
 using Microsoft.Maui.Controls.Platform.Compatibility;
@@ -22,6 +23,43 @@ public sealed class QuietShellRenderer : ShellRenderer
 	/// </summary>
 	private sealed class FloatingTabBar : SafeShellTabBarAppearanceTracker
 	{
+		private UIUserInterfaceSizeClass _height;
+
+		/// <summary>
+		/// After a turn the bar stood 19 points too high sideways (measured against Apple's Files, 2026-12-28): its frame seems
+		/// to keep the height it had upright. It is measured again once per turn; the log says what came of it.
+		/// </summary>
+		public override void UpdateLayout(UITabBarController controller)
+		{
+			base.UpdateLayout(controller);
+
+			UIUserInterfaceSizeClass height = controller.TraitCollection.VerticalSizeClass;
+
+			if (height == _height) return;
+
+			_height = height;
+			Log("turned");
+
+			controller.TabBar.InvalidateIntrinsicContentSize();
+			controller.TabBar.SetNeedsLayout();
+			controller.View!.SetNeedsLayout();
+
+			Application.Current?.Dispatcher.DispatchDelayed(TimeSpan.FromSeconds(1), () => Log("1 s later"));
+
+			void Log(string when)
+			{
+				if (controller.ViewIfLoaded is not { } view) return;
+
+				UITabBar bar = controller.TabBar;
+
+				DiagnosticLog.Write(
+					$"[UI] tab bar {when}: y {(double)bar.Frame.Y:F0}, height {(double)bar.Frame.Height:F0} of {(double)view.Bounds.Height:F0}, "
+					+ $"wants {(double)bar.SizeThatFits(view.Bounds.Size).Height:F0}, insets bar {(double)bar.SafeAreaInsets.Bottom:F0}, "
+					+ $"view {(double)view.SafeAreaInsets.Bottom:F0}, window {(double)(view.Window?.SafeAreaInsets.Bottom ?? 0):F0}, "
+					+ $"added {(double)controller.AdditionalSafeAreaInsets.Bottom:F0}");
+			}
+		}
+
 		public override void SetAppearance(UITabBarController controller, ShellAppearance appearance)
 		{
 			base.SetAppearance(controller, appearance);
