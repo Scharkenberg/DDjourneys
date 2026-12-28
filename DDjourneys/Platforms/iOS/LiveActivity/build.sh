@@ -36,30 +36,13 @@ compile)
 	echo '["AppIntent", "EntityQuery", "AppEntity", "TransientEntity", "AppEnum", "AppShortcutProviding", "AppShortcutsProvider", "AnyResolverProviding", "AppIntentsPackage", "DynamicOptionsProvider", "_IntentValueRepresentable", "_AssistantIntentsProvider", "_GenerativeFunctionExtractable", "IntentValueQuery", "Resolver", "AppExtension", "ExtensionPointDefining"]' > "$OUT/protocols.json"
 
 	VALUES="$OUT/DDLiveWidget.swiftconstvalues"
-	echo "{\"\": {\"const-values\": \"$VALUES\"}}" > "$OUT/outputs.json"
 
-	# An extension starts in the system's own entry point, not in main.
-	extension() {
-		swift_ios -module-name DDLiveWidget -emit-executable -application-extension \
-			-Xlinker -e -Xlinker _NSExtensionMain \
-			-wmo -Xfrontend -const-gather-protocols-file -Xfrontend "$OUT/protocols.json" \
-			"$@" "${SOURCES[@]}" -o "$APPEX/DDLiveWidget"
-	}
-
-	# The driver has to know of the values: handed to the compiler alone (-Xfrontend) the path gave no file, and no error.
-	extension -emit-const-values-path "$VALUES"
-
-	if [ ! -s "$VALUES" ]; then
-		echo "no constant values with a path, once more with an output file map"
-		extension -emit-const-values -output-file-map "$OUT/outputs.json"
-	fi
-
-	if [ ! -s "$VALUES" ]; then
-		extension -emit-const-values-path "$VALUES" -driver-print-jobs
-		ls -la "$OUT"
-		echo "error: the compiler wrote no constant values" >&2
-		exit 1
-	fi
+	# An extension starts in the system's own entry point, not in main. The path of the values is the driver's own option:
+	# handed to the compiler alone (-Xfrontend) it gave no file, and no error.
+	swift_ios -module-name DDLiveWidget -emit-executable -application-extension \
+		-Xlinker -e -Xlinker _NSExtensionMain \
+		-wmo -Xfrontend -const-gather-protocols-file -Xfrontend "$OUT/protocols.json" -emit-const-values-path "$VALUES" \
+		"${SOURCES[@]}" -o "$APPEX/DDLiveWidget"
 
 	cp "$SRC/Extension.plist" "$APPEX/Info.plist"
 
