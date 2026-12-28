@@ -129,9 +129,26 @@ enum BoardService {
 	/// A stop has a number, or on the map its DHID ("de:14612:243"); addresses and sights have other keys.
 	static func isStop(_ id: String) -> Bool { Int(id) != nil || id.hasPrefix("de:") }
 
-	/// "3, S 1" as the names to compare: spaces and case do not count (BoardFilter.LineKey).
+	/// "3, S 1" or "3 S 1" as the names to compare: case does not count, letters belong to the number after them (LineIndex.NamesIn).
 	static func lineKeys(_ text: String?) -> Set<String> {
-		Set((text ?? "").split(whereSeparator: { ",;".contains($0) }).map { key(String($0)) }.filter { !$0.isEmpty })
+		var keys: Set<String> = []
+
+		for part in (text ?? "").split(whereSeparator: { ",;".contains($0) }) {
+			var name = ""
+
+			for word in part.split(whereSeparator: \.isWhitespace) {
+				name += key(String(word))
+
+				if name.contains(where: \.isNumber) {
+					keys.insert(name)
+					name = ""
+				}
+			}
+
+			if !name.isEmpty { keys.insert(name) }
+		}
+
+		return keys
 	}
 
 	private static func key(_ line: String) -> String { line.filter { !$0.isWhitespace }.uppercased() }

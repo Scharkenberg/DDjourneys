@@ -3,8 +3,8 @@
 "Route" = "Route";
 "Stop" = "Stop";
 "Stop or place" = "Stop or place";
-"Shows" = "Shows";
-"Only these lines (3, 11)" = "Only these lines (3, 11)";
+"Show" = "Show";
+"Only lines" = "Only lines";
 "From" = "From";
 "To" = "To";
 "Refresh" = "Refresh";

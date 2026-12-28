@@ -3,8 +3,8 @@
 "Route" = "Trasa";
 "Stop" = "Zastávka";
 "Stop or place" = "Zastávka nebo místo";
-"Shows" = "Zobrazuje";
-"Only these lines (3, 11)" = "Jen tyto linky (3, 11)";
+"Show" = "Zobrazení";
+"Only lines" = "Jen linky";
 "From" = "Odkud";
 "To" = "Kam";
 "Refresh" = "Obnovit";

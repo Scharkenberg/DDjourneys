@@ -3,8 +3,8 @@
 "Route" = "Verbindung";
 "Stop" = "Haltestelle";
 "Stop or place" = "Haltestelle oder Ort";
-"Shows" = "Zeigt";
-"Only these lines (3, 11)" = "Nur diese Linien (3, 11)";
+"Show" = "Anzeige";
+"Only lines" = "Nur Linien";
 "From" = "Von";
 "To" = "Nach";
 "Refresh" = "Aktualisieren";

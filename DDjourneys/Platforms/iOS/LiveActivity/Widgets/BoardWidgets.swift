@@ -66,7 +66,7 @@ struct BoardEntry: TimelineEntry {
 /// app and without the network, until iOS lets it load again (40 to 70 times a day for a widget one looks at often).
 enum BoardTimeline {
 	/// The most rows any size shows, with some to spare.
-	static let most = 12
+	static let most = 20
 	private static let minutes = 40
 	private static let interval: TimeInterval = 25 * 60
 
@@ -359,12 +359,12 @@ private struct HomeBoard: View {
 	var body: some View {
 		VStack(alignment: .leading, spacing: 4) {
 			HStack(spacing: 6) {
-				Text(entry.title).font(.footnote.weight(.semibold)).lineLimit(1).widgetAccentable()
+				Text(entry.title).font((isSmall ? Font.footnote : Font.subheadline).weight(.semibold)).lineLimit(1).widgetAccentable()
 				Spacer(minLength: 0)
 
 				if let asOf = entry.asOf {
 					if !isSmall || entry.isOld {
-						Text(entry.isStale ? Words.text("As of %@", Words.time(asOf)) : entry.located.map { Words.text("Location %@", Words.time($0)) } ?? Words.time(asOf))
+						Text(age(asOf))
 							.font(.caption2)
 							.foregroundStyle(entry.isOld ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
 							.lineLimit(1)
@@ -394,26 +394,33 @@ private struct HomeBoard: View {
 		.padding(.vertical, 10)
 	}
 
+	private func age(_ asOf: Date) -> String {
+		if !entry.isStale, let located = entry.located { return Words.text("Location %@", Words.time(located)) }
+		return Words.text("As of %@", Words.time(asOf))
+	}
+
 	/// As many rows as fit, spread over the height: no empty strip at the end.
 	private var rows: some View {
 		GeometryReader { space in
 			let isPair = isSmall || entry.rows.first?.arrival != nil
 			let height = isPair ? pair : line
 			let fitting = max(1, Int(space.size.height / height))
-			let shown = Array(entry.rows.prefix(fitting).enumerated())
+			let rows = Array(entry.rows.prefix(fitting))
+			let shown = Array(rows.enumerated())
+			let columns = Columns(rows)
 
 			VStack(spacing: 0) {
 				ForEach(shown, id: \.offset) { _, row in
 					Group {
 						if isSmall {
-							SmallRow(row: row, now: entry.counts ? entry.date : nil)
+							SmallRow(row: row, now: entry.counts ? entry.date : nil, columns: columns)
 						} else if row.arrival != nil {
-							JourneyRow(row: row, now: entry.counts ? entry.date : nil)
+							JourneyRow(row: row, now: entry.counts ? entry.date : nil, columns: columns)
 						} else {
-							DepartureRow(row: row, now: entry.counts ? entry.date : nil)
+							DepartureRow(row: row, now: entry.counts ? entry.date : nil, columns: columns)
 						}
 					}
-					.frame(height: space.size.height / CGFloat(fitting))
+					.frame(height: min(space.size.height / CGFloat(max(1, rows.count)), height * 1.4))
 					.accessibilityElement(children: .combine)
 				}
 			}
@@ -443,13 +450,14 @@ private struct NearbyRows: View {
 		GeometryReader { space in
 			let fitting = max(1, Int(space.size.height / line))
 			let shown = lines(fitting)
+			let columns = Columns(shown.compactMap(\.row))
 			let height = min(space.size.height / CGFloat(max(1, shown.count)), line * 1.4)
 
 			VStack(spacing: 0) {
 				ForEach(shown) { item in
 					Link(destination: Links.board(item.stop.place) ?? URL(string: "ddjourneys://departures")!) {
 						if let row = item.row {
-							DepartureRow(row: row, now: entry.counts ? entry.date : nil)
+							DepartureRow(row: row, now: entry.counts ? entry.date : nil, columns: columns)
 						} else {
 							StopLine(stop: item.stop, isHeading: entry.rows.first?.isStop != true)
 						}
@@ -514,28 +522,37 @@ private struct StopLine: View {
 	}
 }
 
+/// The widest delay and platform of the rows shown: every row keeps that much room, so times and platforms stand in columns.
+private struct Columns {
+	let note: String
+	let platform: String
+
+	init(_ rows: [BoardRow]) {
+		note = rows.compactMap(\.note).max { $0.count < $1.count } ?? ""
+		platform = rows.map(\.platform).max { $0.count < $1.count } ?? ""
+	}
+}
+
 private struct DepartureRow: View {
 	let row: BoardRow
 	let now: Date?
+	let columns: Columns
 
 	var body: some View {
-		HStack(spacing: 8) {
+		HStack(spacing: 6) {
 			LineChip(row: row)
 
-			// The platform only where the destination leaves room for it.
-			ViewThatFits(in: .horizontal) {
-				HStack(spacing: 8) {
-					Text(row.direction).font(.subheadline)
-					Spacer(minLength: 0)
-					Text(row.platform).font(.caption2).foregroundStyle(.secondary)
-				}
+			Text(row.direction).font(.subheadline).lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity, alignment: .leading)
 
-				Text(row.direction).font(.subheadline)
+			if !columns.platform.isEmpty {
+				Text(columns.platform).hidden()
+					.overlay(alignment: .leading) { Text(row.platform).foregroundStyle(.secondary).fixedSize() }
+					.font(.caption2)
+					.lineLimit(1)
+					.fixedSize()
 			}
-			.lineLimit(1)
-			.frame(maxWidth: .infinity, alignment: .leading)
 
-			TimeText(row: row).layoutPriority(1)
+			TimeText(row: row, widest: columns.note).layoutPriority(1)
 			Countdown(row: row, now: now).frame(width: 44, alignment: .trailing)
 		}
 	}
@@ -544,6 +561,7 @@ private struct DepartureRow: View {
 private struct JourneyRow: View {
 	let row: BoardRow
 	let now: Date?
+	let columns: Columns
 
 	var body: some View {
 		HStack(spacing: 8) {
@@ -551,7 +569,7 @@ private struct JourneyRow: View {
 
 			VStack(alignment: .leading, spacing: 0) {
 				HStack(spacing: 4) {
-					TimeText(row: row)
+					TimeText(row: row, widest: columns.note)
 					if let arrival = row.arrival { Text("→ \(Words.time(arrival))").font(.subheadline).monospacedDigit().lineLimit(1) }
 				}
 
@@ -567,13 +585,14 @@ private struct JourneyRow: View {
 private struct SmallRow: View {
 	let row: BoardRow
 	let now: Date?
+	let columns: Columns
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: 1) {
 			HStack(spacing: 6) {
 				LineChip(row: row)
 				Spacer(minLength: 0)
-				TimeText(row: row)
+				TimeText(row: row, widest: columns.note)
 			}
 
 			HStack(spacing: 4) {
@@ -585,9 +604,11 @@ private struct SmallRow: View {
 	}
 }
 
-/// "14:32 (+2)": the expected time, and behind it how far that is from the timetable.
+/// "14:32 (+2)": the expected time, and behind it how far that is from the timetable; no note without live data.
 private struct TimeText: View {
 	let row: BoardRow
+	/// The widest note of the rows around it: its room is kept.
+	let widest: String
 
 	@Environment(\.colorScheme) private var scheme
 
@@ -595,9 +616,13 @@ private struct TimeText: View {
 		HStack(alignment: .firstTextBaseline, spacing: 2) {
 			Text(Words.time(row.time)).font(.subheadline.weight(.semibold)).monospacedDigit().strikethrough(row.isCancelled)
 
-			if !row.isCancelled, let delay = row.delay, delay != 0 {
-				Text(delay > 0 ? "(+\(delay))" : "(−\(-delay))").font(.caption2).monospacedDigit()
-					.foregroundStyle(delay > 0 ? Palette.late(scheme) : Palette.good(scheme))
+			if !widest.isEmpty {
+				Text(widest).hidden()
+					.overlay(alignment: .leading) {
+						Text(row.note ?? "").foregroundStyle((row.delay ?? 0) > 0 ? Palette.late(scheme) : Palette.good(scheme)).fixedSize()
+					}
+					.font(.caption2)
+					.monospacedDigit()
 			}
 		}
 		.lineLimit(1)
@@ -737,6 +762,12 @@ private extension BoardEntry {
 }
 
 private extension BoardRow {
+	/// "(+2)", "(+0)" on time, "(−1)" early; nil without live data.
+	var note: String? {
+		guard !isCancelled, let delay else { return nil }
+		return delay < 0 ? "(−\(-delay))" : "(+\(delay))"
+	}
+
 	/// "4 min"; nothing from an hour on, where the clock time says it better.
 	func countdown(_ now: Date) -> String? {
 		let left = Int((time.timeIntervalSince(now) / 60).rounded(.down))

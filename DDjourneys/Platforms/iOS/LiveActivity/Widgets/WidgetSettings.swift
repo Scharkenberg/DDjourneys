@@ -58,7 +58,7 @@ enum BoardKind: String, AppEnum {
 	case departures
 	case arrivals
 
-	static let typeDisplayRepresentation: TypeDisplayRepresentation = "Shows"
+	static let typeDisplayRepresentation: TypeDisplayRepresentation = "Show"
 	static let caseDisplayRepresentations: [BoardKind: DisplayRepresentation] = [
 		.departures: "Departures",
 		.arrivals: "Arrivals"
@@ -71,10 +71,10 @@ struct DeparturesSettings: WidgetConfigurationIntent {
 	@Parameter(title: "Stop")
 	var stop: StopEntity?
 
-	@Parameter(title: "Shows", default: .departures)
+	@Parameter(title: "Show", default: .departures)
 	var kind: BoardKind
 
-	@Parameter(title: "Only these lines (3, 11)")
+	@Parameter(title: "Only lines")
 	var lines: String?
 }
 
@@ -98,7 +98,7 @@ struct NearbySettings: WidgetConfigurationIntent {
 	@Parameter(title: "Radius in metres", default: 500, inclusiveRange: (100, 2000))
 	var radius: Int
 
-	@Parameter(title: "Only these lines (3, 11)")
+	@Parameter(title: "Only lines")
 	var lines: String?
 }
 
