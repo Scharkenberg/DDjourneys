@@ -2,11 +2,6 @@ name: ios-arm64-debug
 
 on:
   workflow_dispatch:
-    inputs:
-      tour:
-        description: Also run the app in an iPhone and an iPad simulator and keep the pictures
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -20,4 +15,3 @@ jobs:
     uses: ./.github/workflows/_ios.yml
     with:
       configuration: Debug
-      tour: ${{ inputs.tour }}
