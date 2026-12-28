@@ -9,30 +9,14 @@ public partial class AppShell : Shell
 	{
 		InitializeComponent();
 
-		// The phone shows the tab bar, every other form factor keeps the single door (the planner). The one not
-		// needed leaves the tree here, before anything is shown: Shell builds a tab's page only when the tab is
-		// first opened, so the planner exists only once, and with one door gone the "plan" route is unambiguous.
-		if (TabRoots.Enabled)
-		{
-			Items.Remove(SingleDoor);
+		// The start screen choice (Settings): which tab the app opens on. Setting the tab bar's current tab is no
+		// navigation: the shell opens right on it, nothing flashes.
+		if (settings.StartScreen == StartScreen.Map) RootTabs.CurrentItem = MapTab;
 
-			// The start screen choice (Settings): which tab the app opens on. Setting the tab bar's current tab is
-			// no navigation: the shell opens right on it, nothing flashes.
-			if (settings.StartScreen == StartScreen.Map)
-			{
-				PhoneTabs.CurrentItem = MapTab;
-			}
-		}
-		else
-		{
-			Items.Remove(PhoneTabs);
-		}
-
-		// Pushed pages are routes only. Only the home page is a ShellContent.
+		// The pages opened from the tabs: beside the page that asks where there is room, else on top of it (Panes).
 		Routing.RegisterRoute(Routes.PlaceSearch, typeof(PlaceSearchPage));
 		Routing.RegisterRoute(Routes.Results, typeof(ResultsPage));
 		Routing.RegisterRoute(Routes.Journey, typeof(JourneyPage));
-		Routing.RegisterRoute(Routes.Settings, typeof(SettingsPage));
 		Routing.RegisterRoute(Routes.Appearance, typeof(AppearancePage));
 		Routing.RegisterRoute(Routes.Tracked, typeof(TrackedJourneysPage));
 		Routing.RegisterRoute(Routes.Expert, typeof(ExpertPage));

@@ -545,7 +545,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 				return;
 			}
 
-			await LineCourseNotices.OpenAsync(_network, courses);
+			await LineCourseNotices.OpenAsync(_network, courses, this);
 		}
 		catch (Exception ex)
 		{
@@ -575,7 +575,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 			}
 			catch (Exception ex) { DiagnosticLog.Write($"Remembering the place failed: {ex.Message}"); }
 
-			await Shell.Current.GoToAsync("..", Routes.Answer(place, _targetIsFrom, _target));
+			await Panes.ReturnAsync(this, Routes.Answer(place, _targetIsFrom, _target));
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Returning the chosen place failed:\n{ex}"); }
 		finally
@@ -592,7 +592,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 
 		try
 		{
-			await Shell.Current.GoToAsync("..", Routes.AnswerLocation());
+			await Panes.ReturnAsync(this, Routes.AnswerLocation());
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Returning \"my location\" failed:\n{ex}"); }
 		finally

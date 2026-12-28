@@ -116,7 +116,7 @@ public sealed partial class DeparturesViewModel
 		try
 		{
 			await MapScenes.OpenAsync(MapScenes.FromStops((Location[])[], (ServicePoint[])[row.Point]),
-				row.Name);
+				row.Name, this);
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Opening the map failed: {ex.Message}"); }
 	}
@@ -129,8 +129,8 @@ public sealed partial class DeparturesViewModel
 
 			IEnumerable<ServicePoint> points = ShowServicePoints ? ServicePoints.Select(row => row.Point) : (ServicePoint[])[];
 
-			if (!(Stop is { } stop && await MapScenes.OpenStopAsync(stop, points))
-				&& !await MapScenes.OpenAsync(MapScenes.FromStops(Nearby.Select(row => row.Stop), points), Stop?.Name ?? strings.MapStopTitle))
+			if (!(Stop is { } stop && await MapScenes.OpenStopAsync(stop, points, this))
+				&& !await MapScenes.OpenAsync(MapScenes.FromStops(Nearby.Select(row => row.Stop), points), Stop?.Name ?? strings.MapStopTitle, this))
 			{
 				Message = strings.MapNoData;
 			}

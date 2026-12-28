@@ -525,8 +525,8 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 
 		try
 		{
-			await Shell.Current.GoToAsync(Routes.Disruption,
-				new ShellNavigationQueryParameters { [Routes.DisruptionData] = row });
+			await Panes.GoToAsync(Routes.Disruption,
+				new ShellNavigationQueryParameters { [Routes.DisruptionData] = row }, this);
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Opening a disruption failed: {ex.Message}"); }
 	}

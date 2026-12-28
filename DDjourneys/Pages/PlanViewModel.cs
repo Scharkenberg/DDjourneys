@@ -303,7 +303,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	public AsyncCommand SearchCommand { get; }
 
 	/// <summary>Opens the search options (they are part of a search, so they are one tap from the planner).</summary>
-	public AsyncCommand OpenRoutingCommand { get; } = new(() => Shell.Current.GoToAsync(Routes.Routing));
+	public AsyncCommand OpenRoutingCommand => field ??= new(() => Panes.GoToAsync(Routes.Routing, [], this));
 
 	public Command ClearRoutesCommand { get; }
 
@@ -432,9 +432,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 		OnRouteChanged();
 	}
-
-	/// <summary>The header's departures button: the provider has a monitor and no tab bar offers it already.</summary>
-	public bool HasDepartures => !TabRoots.Enabled && _providers.Supports(ProviderCapabilities.Departures);
 
 	/// <summary>The selected provider publishes route changes.</summary>
 	public bool HasDisruptions => _providers.Supports(ProviderCapabilities.Disruptions);
@@ -632,7 +629,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 					From = null;
 					To = null;
 					SetStopovers([]);
-					Notify(nameof(IsTrackingAvailable), nameof(HasDepartures), nameof(HasDisruptions));
+					Notify(nameof(IsTrackingAvailable), nameof(HasDisruptions));
 				}
 
 				// The disruptions badge follows the provider switch (B4).

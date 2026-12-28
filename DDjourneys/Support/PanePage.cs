@@ -5,20 +5,20 @@ using DDjourneys.Localization;
 namespace DDjourneys.Support;
 
 /// <summary>
-/// A page that can show the next page of its flow beside itself. In a narrow window it is an ordinary Shell page.
-/// In a wider one (<see cref="PaneRules.MinPaneWidth"/> per pane, up to <see cref="PaneRules.MaxPanes"/>) the current
-/// Shell page is the host: a page opened from it that may stand beside it (<see cref="PaneRules"/>, <see cref="Panes"/>)
-/// is not pushed but lent to it, and its content shows in the next column. The host shows the deepest pages of its chain
-/// that fit; each further step moves the chain one column to the left. Back (Android back and gesture, the title bar's
-/// header's back arrow, the close button of the panes) closes the deepest pane first. The host owns the chain. When the window width crosses the limit the pages move between Shell stack and
-/// panes as new page instances on the same view models: native views are never moved from one page to another.
-/// The frame (<see cref="PaneFrame"/>) is one grid; on a device that can fold it reads the fold from MAUI's
+/// The base of every page: one that can show the pages opened from it beside itself. In a narrow window it is an ordinary
+/// Shell page. In a wider one (<see cref="PaneRules.MinPaneWidth"/> per pane, up to <see cref="PaneRules.MaxPanes"/>) the
+/// current Shell page is the host: a page opened from it (<see cref="Panes"/>) is not pushed but lent to it, and its
+/// content shows in the next column. The host shows the deepest pages of its chain that fit; each further step moves the
+/// chain one column to the left. Back (Android back and gesture, the header's back arrow, the close button of the last
+/// pane) closes the deepest pane first. The host owns the chain. When the window width crosses the limit the pages move
+/// between Shell stack and panes as new page instances on the same view models: native views are never moved from one page
+/// to another. The frame (<see cref="PaneFrame"/>) is one grid; on a device that can fold it reads the fold from MAUI's
 /// <see cref="Microsoft.Maui.Controls.Foldable.TwoPaneView"/>: the panes sit on either side of the fold, and a vertical fold
 /// always shows at least two panes.
 /// </summary>
 public abstract partial class PanePage : FramedPage
 {
-	private const uint MoveDuration = 300;
+	private const uint MoveDuration = 120;
 
 	/// <summary>Below this height the panes have no title rows of their own.</summary>
 	private const double LowHeight = 480;
@@ -38,8 +38,6 @@ public abstract partial class PanePage : FramedPage
 
 	protected PanePage()
 	{
-		PaneRoute = PaneRules.RouteOf(GetType());
-
 		// The frame is under the header from the start; the page's own content goes into it when XAML sets it, so it
 		// never has to move later (moving a view that already has native views breaks its layout on Windows).
 		_frame = new PaneFrame();
@@ -56,11 +54,8 @@ public abstract partial class PanePage : FramedPage
 	/// <summary>The page's own buttons in its header, right of the title.</summary>
 	public IList<IView> HeaderActions => Header.Actions;
 
-	/// <summary>The route the page stands for; pairs are decided by route.</summary>
-	public string? PaneRoute { get; internal set; }
-
 	/// <summary>The page that dialogs and popups go to: the host while lent.</summary>
-	protected ContentPage DialogPage => _host ?? (ContentPage)this;
+	internal ContentPage DialogPage => _host ?? (ContentPage)this;
 
 	/// <summary>
 	/// State that is not in the view model, as a navigation query: a new instance of the page gets it when the page
@@ -160,9 +155,11 @@ public abstract partial class PanePage : FramedPage
 	/// <summary>Android back closes the right pane first.</summary>
 	protected override bool OnBackButtonPressed() => ClosePane() || base.OnBackButtonPressed();
 
-	/// <summary>Call from <c>OnNavigatedFrom</c> instead of <see cref="PageTeardown"/>: a page replaced by its new instance keeps its view model.</summary>
-	protected void LeaveIfGone(NavigatedFromEventArgs args)
+	/// <summary>A page popped or replaced is gone; one that a new instance took over from (panes) or whose tab was left is not.</summary>
+	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
 	{
+		base.OnNavigatedFrom(args);
+
 		if (_host is null && !_gone && !Panes.IsRearranging && PageTeardown.IsLeavingForGood(args, this))
 		{
 			LeaveForGood();
@@ -260,14 +257,17 @@ public abstract partial class PanePage : FramedPage
 			});
 	}
 
+	private bool IsLow => Height is > 0 and < LowHeight;
+
 	/// <summary>One title row in a low window: the page's header names the deepest pane, whose own title row goes.</summary>
 	private void ShowPaneTitles()
 	{
-		bool low = Height is > 0 and < LowHeight;
+		foreach (PaneSlot slot in _slots) slot.SetLow(IsLow);
 
-		foreach (PaneSlot slot in _slots) slot.SetLow(low);
+		Header.Name(IsLow && _slots.Count > 0 ? _slots[^1].Page : this);
 
-		Header.Name(low && _slots.Count > 0 ? _slots[^1].Page : this);
+		// Asked of the stack in front, so only the page in front may ask (the others do when they appear).
+		if (ReferenceEquals(Shell.Current?.CurrentPage, this)) Header.CanGoBack = HasWayBack;
 	}
 
 	private async Task EvaluateAsync()
@@ -308,8 +308,10 @@ public abstract partial class PanePage : FramedPage
 	// ---------------------------------------------------------------- chain
 
 	/// <summary>Position of <paramref name="source"/> (a page or its view model) in the chain: 0 is this page, -1 not found.</summary>
-	internal int IndexOf(object source)
+	internal int IndexOf(object? source)
 	{
+		if (source is null) return -1;
+
 		if (ReferenceEquals(source, this) || ReferenceEquals(source, BindingContext)) return 0;
 
 		for (int i = 0; i < _slots.Count; i++)
@@ -322,7 +324,7 @@ public abstract partial class PanePage : FramedPage
 		return -1;
 	}
 
-	internal string? RouteAt(int index) => index == 0 ? PaneRoute : _slots[index - 1].Page.PaneRoute;
+	internal PanePage PageAt(int index) => index == 0 ? this : _slots[index - 1].Page;
 
 	/// <summary>Shows <paramref name="page"/> right of the chain position <paramref name="index"/>; panes further right are closed.</summary>
 	internal void Open(PanePage page, int index)
@@ -334,6 +336,17 @@ public abstract partial class PanePage : FramedPage
 
 		Adopt(page);
 		Arrange();
+	}
+
+	/// <summary>Closes the pane at the chain position <paramref name="index"/> and everything right of it.</summary>
+	internal void CloseFrom(int index)
+	{
+		while (_slots.Count > index)
+		{
+			Drop(_slots[^1]);
+		}
+
+		ClosePane();
 	}
 
 	/// <summary>Closes the right-most pane (animated). False when there is none.</summary>
@@ -424,13 +437,6 @@ public abstract partial class PanePage : FramedPage
 		View? content = page.TakeContent();
 		page._host = this;
 
-		if (content is not null)
-		{
-			// A page that hid its content on purpose (the planner in input mode) shows it in a pane.
-			content.Opacity = 1;
-			content.TranslationX = 0;
-		}
-
 		var slot = new PaneSlot(page, content, () => ClosePane());
 		_slots.Add(slot);
 		_frame.Strip.Add(slot);
@@ -454,8 +460,8 @@ public abstract partial class PanePage : FramedPage
 		{
 			try
 			{
-				await Task.WhenAll(slot.TranslateToAsync(PaneWidth(_capacity), 0, 220, Curves.Accelerate),
-					slot.FadeToAsync(0, 180, Curves.Accelerate));
+				await Task.WhenAll(slot.TranslateToAsync(PaneWidth(_capacity), 0, 120, Curves.Accelerate),
+					slot.FadeToAsync(0, 100, Curves.Accelerate));
 			}
 			catch (Exception ex) { DiagnosticLog.Write($"Pane exit skipped: {ex.Message}"); }
 		}
@@ -513,9 +519,6 @@ public abstract partial class PanePage : FramedPage
 
 		_frame.Layout(visible);
 
-		// The header stays (same height whatever the chain shows); its arrow closes the deepest pane first.
-		Header.CanGoBack = HasWayBack;
-
 		for (int i = 0; i < _slots.Count; i++)
 		{
 			_slots[i].SetNavigation(close: i == _slots.Count - 1);
@@ -529,8 +532,11 @@ public abstract partial class PanePage : FramedPage
 		Panes.NotifyBackChanged();
 	}
 
-	/// <summary>Back closes the deepest pane first, also on the root of the Shell stack.</summary>
-	protected override bool HasWayBack => base.HasWayBack || _slots.Count > 0;
+	/// <summary>
+	/// The header's arrow leads to what cannot be seen: a page under this one, or one of the chain that has no room. While the
+	/// whole chain is in view the last pane's cross closes it; a low window has no crosses, there the arrow does.
+	/// </summary>
+	protected override bool HasWayBack => base.HasWayBack || (_slots.Count > 0 && (IsLow || !_ownShown));
 
 	/// <summary>
 	/// One motion for all panes (FLIP): each pane that stays starts where it was on screen and glides into its new cell; a

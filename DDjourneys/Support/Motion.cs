@@ -444,10 +444,9 @@ public static class Motion
 	public static void NavigationStarting(ShellNavigationSource how)
 	{
 		DiagnosticLog.Write($"[Motion] navigation starts ({how})");
-#if IOS
-		// iOS blends the tabs into each other by itself: a fade of ours on top emptied the page that comes for a moment.
-		_navigating = how != ShellNavigationSource.ShellSectionChanged;
-#else
+#if !IOS
+		// iOS shows the page at once: its first frame is complete, while Loaded comes up to 230 ms later (SE, 2026-12-28), and
+		// the tabs blend by themselves.
 		_navigating = true;
 #endif
 		QuietEntrances(400);

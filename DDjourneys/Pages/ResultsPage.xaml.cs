@@ -40,26 +40,11 @@ public partial class ResultsPage : PanePage
 		Motion.EnterPage(this);
 	}
 
-	protected internal override void OnLeftUnseen()
+	/// <summary>Only a search whose page is gone is stopped: one that is merely covered finishes, or the list would be found empty on return.</summary>
+	protected override void OnLeftForGood()
 	{
 		_vm.Cancel();
-		base.OnLeftUnseen();
-	}
-
-	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
-	{
-		base.OnNavigatedFrom(args);
-
-		// Only a search whose page is gone is stopped: one that is merely covered (a page on top, another
-		// tab) finishes, or the list would be found empty and without a word on return.
-		if (args.DestinationPage is not JourneyPage
-			&& !Panes.IsRearranging
-			&& PageTeardown.IsLeavingForGood(args, this))
-		{
-			_vm.Cancel();
-		}
-
-		LeaveIfGone(args);
+		base.OnLeftForGood();
 	}
 
 	private void JourneyTapped(object? sender, TappedEventArgs e)

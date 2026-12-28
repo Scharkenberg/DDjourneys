@@ -463,14 +463,15 @@ public sealed partial class JourneyViewModel :
 		Station from = rides.Count > 0 ? rides[0].From : journey.From;
 		Station to = rides.Count > 0 ? rides[^1].To : journey.To;
 
-		return Shell.Current.GoToAsync(
+		return Panes.GoToAsync(
 			Routes.ZonePlan,
 			new ShellNavigationQueryParameters
 			{
 				[Routes.ZonePlanTarget] =
 					new ZonePlanTarget(new ZonePlanStopRef(from.Id, from.Name, from.Place),
 						new ZonePlanStopRef(to.Id, to.Name, to.Place))
-			});
+			},
+			this);
 	}
 
 	public void ApplyQueryAttributes(IDictionary<string, object> query)

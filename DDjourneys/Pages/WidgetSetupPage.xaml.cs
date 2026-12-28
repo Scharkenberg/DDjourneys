@@ -67,6 +67,9 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 		}
 	}
 
+	protected internal override IDictionary<string, object>? RecreationQuery =>
+		_id is { } id ? new Dictionary<string, object> { [Routes.WidgetId] = id } : null;
+
 	protected override void OnAppearing()
 	{
 		base.OnAppearing();

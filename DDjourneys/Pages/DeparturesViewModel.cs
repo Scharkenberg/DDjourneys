@@ -397,7 +397,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 				return;
 			}
 
-			await LineCourseNotices.OpenAsync(_network, courses);
+			await LineCourseNotices.OpenAsync(_network, courses, this);
 		}
 		catch (Exception ex)
 		{

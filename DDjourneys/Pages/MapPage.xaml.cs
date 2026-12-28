@@ -506,8 +506,8 @@ public partial class MapPage : PanePage, IQueryAttributable
 	/// <summary>The board the map was opened from is still behind it: back to that one, not a second one on top.</summary>
 	private Task AtStopAsync(StopAction action) =>
 		_chosen is not { } stop ? Task.CompletedTask
-			: action == StopAction.Departures && ReferenceEquals(stop, _opened) ? Shell.Current.GoToAsync("..")
-			: StopActions.RunAsync(action, stop, DialogPage, _planner);
+			: action == StopAction.Departures && ReferenceEquals(stop, _opened) ? Panes.ReturnAsync(this)
+			: StopActions.RunAsync(action, stop, this, _planner);
 
 	/// <summary>
 	/// A theme change: the zones depend on light or dark (their fill strength), the markers' colours are
@@ -584,7 +584,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 		if (states.TryGetValue(NetworkMapRow, out bool networkMap) && networkMap)
 		{
-			_ = Shell.Current.GoToAsync(Routes.NetworkMap);
+			_ = NavigateAsync(Routes.NetworkMap, []);
 		}
 	}
 
@@ -755,7 +755,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 				return;
 			}
 
-			await StopActions.DeparturesAsync(stop);
+			await StopActions.DeparturesAsync(stop, this);
 		}
 		else if (choice == strings.MapJourneyFromHere)
 		{
@@ -1024,14 +1024,6 @@ public partial class MapPage : PanePage, IQueryAttributable
 		UpdateVehicleStream();
 	}
 
-	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
-	{
-		base.OnNavigatedFrom(args);
-
-		// A pushed map that is popped is gone for good (a tab switch is not: PageTeardown tells them apart).
-		LeaveIfGone(args);
-	}
-
 	protected override void OnRetired()
 	{
 		_vehicleLayer.Dispose();
@@ -1197,5 +1189,5 @@ public partial class MapPage : PanePage, IQueryAttributable
 		}
 	}
 
-	private Task ReturnAsync(Location place) => Shell.Current.GoToAsync("..", Routes.Answer(place, _isFrom, _target));
+	private Task ReturnAsync(Location place) => Panes.ReturnAsync(this, Routes.Answer(place, _isFrom, _target));
 }

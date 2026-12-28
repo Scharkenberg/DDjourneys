@@ -1,4 +1,4 @@
-<support:FramedPage
+<support:PanePage
 	x:Class="DDjourneys.Pages.DisruptionPage"
 	xmlns:controls="clr-namespace:DDjourneys.Controls"
 	xmlns:local="clr-namespace:DDjourneys.Pages"
@@ -30,4 +30,4 @@
 			VerticalOptions="Start"
 			Margin="0,16,0,0" />
 	</Grid>
-</support:FramedPage>
+</support:PanePage>

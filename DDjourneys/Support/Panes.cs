@@ -3,10 +3,9 @@ using DDjourneys.Core.Diagnostics;
 namespace DDjourneys.Support;
 
 /// <summary>
-/// Navigation between the pages of a flow (planner, results, journey, map; departures, run, map). In a wide window a
-/// pair from <see cref="PaneRules"/> opens beside the page it was opened from instead of on top of it (see
-/// <see cref="PanePage"/>); everything else, and every navigation in a narrow window, is ordinary Shell navigation.
-/// Also turns the Shell stack into panes and back when the window width crosses the limit.
+/// Navigation between pages, with one rule: where the window has room for two or more panes, every page opens beside
+/// the page that asked for it (see <see cref="PanePage"/>); in a narrow window it is an ordinary Shell push. Also turns
+/// the Shell stack into panes and back when the window width crosses the limit.
 /// </summary>
 public static class Panes
 {
@@ -25,36 +24,53 @@ public static class Panes
 	internal static void NotifyBackChanged() => BackChanged?.Invoke(null, EventArgs.Empty);
 
 	/// <summary>
-	/// Opens <paramref name="route"/>. <paramref name="from"/> is the page or view model asking: it decides which pane
-	/// the new page stands beside. Without it the navigation is always a Shell push.
+	/// Opens <paramref name="route"/>. <paramref name="from"/> is the page or view model asking: the new page stands right of
+	/// it, in place of what stood there. Without it (a link, a notification) it stands after everything that is open.
 	/// </summary>
-	public static async Task GoToAsync(string route, ShellNavigationQueryParameters parameters,
-		object? from = null)
+	public static async Task GoToAsync(string route, ShellNavigationQueryParameters parameters, object? from = null)
 	{
 		Perf.Mark($"go to {route}");
 
 		if (Shell.Current is not { } shell) return;
 
-		if (from is not null
-			&& !IsRearranging
-			&& shell.CurrentPage is PanePage { IsWide: true } host
-			&& !parameters.ContainsKey(Routes.MapMode))
+		if (IsRearranging || shell.CurrentPage is not PanePage { IsWide: true } host)
 		{
-			int index = host.IndexOf(from);
+			await shell.GoToAsync(route, parameters);
 
-			if (index >= 0 && PaneRules.CanPair(host.RouteAt(index), route) && Create(route) is { } page)
-			{
-				Deliver(page, parameters);
-				host.Open(page, index);
-
-				return;
-			}
+			return;
 		}
 
-		await shell.GoToAsync(route, parameters);
+		int index = host.IndexOf(from) is >= 0 and int asking ? asking : host.PaneCount;
+
+		// What the tap asks for already stands there.
+		if (parameters.Count == 0 && index < host.PaneCount && Routing.GetRoute(host.PageAt(index + 1)) == route) return;
+
+		if (Routing.GetOrCreateContent(route, IPlatformApplication.Current?.Services) is not PanePage page) return;
+
+		Deliver(page, parameters);
+		host.Open(page, index);
 	}
 
-	/// <summary>Back to the start page: every page on every stack drops its panes first (the phone keeps one stack per tab).</summary>
+	/// <summary>
+	/// The page <paramref name="from"/> is done (a place search, a pick map): it closes, with everything opened from it, and
+	/// its answer goes to the page it was opened from.
+	/// </summary>
+	public static async Task ReturnAsync(object from, ShellNavigationQueryParameters? answer = null)
+	{
+		if (Shell.Current is not { } shell) return;
+
+		if (shell.CurrentPage is PanePage host && host.IndexOf(from) is > 0 and int index)
+		{
+			host.CloseFrom(index);
+			if (answer is not null) Deliver(host.PageAt(index - 1), answer);
+
+			return;
+		}
+
+		await (answer is null ? shell.GoToAsync("..") : shell.GoToAsync("..", answer));
+	}
+
+	/// <summary>Back to the start page: every page on every stack drops its panes first (each tab keeps its own).</summary>
 	public static Task ToStartAsync(Shell shell)
 	{
 		foreach (Page? page in StacksOf(shell))
@@ -66,31 +82,18 @@ public static class Panes
 	}
 
 	/// <summary>
-	/// Narrow to wide: the top of the Shell stack and the pages under it that pair become panes of the lowest one.
-	/// The popped pages are replaced by new instances on the same view models (their native views stay behind).
+	/// Narrow to wide: the pages on the Shell stack become panes of the tab's first page. The popped pages are replaced by
+	/// new instances on the same view models (their native views stay behind).
 	/// </summary>
 	internal static async Task GatherAsync(PanePage top)
 	{
 		if (IsRearranging || Shell.Current is not { } shell) return;
 
 		List<Page?> stack = StackOf(shell);
-		int last = stack.Count - 1;
 
-		if (last < 1 || !ReferenceEquals(stack[last], top)) return;
+		if (stack.Count < 2 || !ReferenceEquals(stack[^1], top) || stack[0] is not PanePage host) return;
 
-		int first = last;
-
-		while (first > 0
-			&& stack[first - 1] is PanePage left
-			&& stack[first] is PanePage right
-			&& PaneRules.CanPair(left.PaneRoute, right.PaneRoute))
-		{
-			first--;
-		}
-
-		if (first == last || stack[first] is not PanePage host) return;
-
-		List<PanePage> moving = [.. stack.Skip(first + 1).OfType<PanePage>()];
+		List<PanePage> moving = [.. stack.Skip(1).OfType<PanePage>()];
 		List<PanePage> panes = [];
 
 		IsRearranging = true;
@@ -122,7 +125,7 @@ public static class Panes
 			IsRearranging = false;
 		}
 
-		DiagnosticLog.Write($"[Panes] wide window: {panes.Count} page(s) beside {host.PaneRoute}");
+		DiagnosticLog.Write($"[Panes] wide window: {panes.Count} page(s) beside {host.GetType().Name}");
 
 		host.QueueEvaluation();
 	}
@@ -161,7 +164,7 @@ public static class Panes
 			IsRearranging = false;
 		}
 
-		DiagnosticLog.Write($"[Panes] narrow window: {pushed} pane(s) back on the stack above {host.PaneRoute}");
+		DiagnosticLog.Write($"[Panes] narrow window: {pushed} pane(s) back on the stack above {host.GetType().Name}");
 
 		(shell.CurrentPage as PanePage)?.QueueEvaluation();
 	}
@@ -174,8 +177,6 @@ public static class Panes
 		{
 			return null;
 		}
-
-		page.PaneRoute = old.PaneRoute;
 
 		if (old.RecreationQuery is { } query)
 		{
@@ -201,7 +202,7 @@ public static class Panes
 	}
 
 	/// <summary>
-	/// The stacks of every section, the current one first: the phone keeps one per tab (see AppShell), and the
+	/// The stacks of every section, the current one first: each tab keeps its own (see AppShell), and the
 	/// start page can be reached from any of them, so their panes all have to go. A tab never opened has no page
 	/// yet (<see cref="IShellContentController.Page"/> returns the cache without creating), so nothing is built here.
 	/// </summary>
@@ -230,19 +231,6 @@ public static class Panes
 		}
 
 		return pages;
-	}
-
-	private static PanePage? Create(string route)
-	{
-		if (PaneRules.PageFor(route) is not { } type
-			|| IPlatformApplication.Current?.Services.GetService(type) is not PanePage page)
-		{
-			return null;
-		}
-
-		page.PaneRoute = route;
-
-		return page;
 	}
 
 	/// <summary>The query goes where Shell would put it: the page and its view model.</summary>

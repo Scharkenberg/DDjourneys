@@ -5,11 +5,12 @@
 	Title="DDjourneys"
 	FlyoutBehavior="Disabled">
 
-	<!--  The phone: four tabs. The constructor removes the door below; a tab's page is built only when the tab is first opened.
-	      The icons are the app's own geometry, drawn as images in Resources/Images and tinted by the bar; its colours ride on the
-	      Shell style (Controls.xaml), and the pill behind the active icon is coloured natively (Platforms/Android/PaletteShellHandler.cs).
-	      Back on the tabs never ends the app except on the planner itself (Platforms/Android/TabBackCallback).  -->
-	<TabBar x:Name="PhoneTabs">
+	<!--  Four tabs on every device: at the bottom on Android and iOS (the iPad included), at the top of the window on Windows.
+	      A tab's page is built only when the tab is first opened. The icons are the app's own geometry, drawn as images in
+	      Resources/Images and tinted by the bar; its colours ride on the Shell style (Controls.xaml), and Android's pill behind the
+	      active icon is coloured natively (Platforms/Android/PaletteShellHandler.cs). Back on the tabs never ends the app except
+	      on the planner itself (Platforms/Android/TabBackCallback).  -->
+	<TabBar x:Name="RootTabs">
 		<Tab Route="plan" Title="{localization:Tr Shell.TabPlan}" Icon="tab_plan">
 			<ShellContent ContentTemplate="{DataTemplate pages:PlanPage}" />
 		</Tab>
@@ -19,14 +20,9 @@
 		<Tab x:Name="MapTab" Route="map" Title="{localization:Tr Extras.MapTitle}" Icon="tab_map">
 			<ShellContent ContentTemplate="{DataTemplate pages:MapPage}" />
 		</Tab>
-		<Tab Route="more" Title="{localization:Tr Settings.Title}" Icon="tab_settings">
+		<Tab Route="settings" Title="{localization:Tr Settings.Title}" Icon="tab_settings">
 			<ShellContent ContentTemplate="{DataTemplate pages:SettingsPage}" />
 		</Tab>
 	</TabBar>
-
-	<!--  Every other form factor: the single door, the planner (the constructor removes the tab bar there).  -->
-	<ShellItem x:Name="SingleDoor">
-		<ShellContent ContentTemplate="{DataTemplate pages:PlanPage}" Route="plan" />
-	</ShellItem>
 
 </Shell>

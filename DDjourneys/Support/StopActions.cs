@@ -38,17 +38,18 @@ public static class StopActions
 			: StopAction.None;
 	}
 
-	public static Task RunAsync(StopAction action, Location stop, Page dialogs, PlannerLauncher planner) =>
+	/// <summary>Does it for <paramref name="page"/>, the one that shows the stop.</summary>
+	public static Task RunAsync(StopAction action, Location stop, PanePage page, PlannerLauncher planner) =>
 		action switch
 		{
-			StopAction.Departures => DeparturesAsync(stop),
+			StopAction.Departures => DeparturesAsync(stop, page),
 			StopAction.JourneyTo => planner.ToAsync(stop),
 			StopAction.JourneyFrom => PlannerLauncher.FromAsync(stop),
-			StopAction.Share => StopSharePopup.ShowAsync(dialogs, stop),
+			StopAction.Share => StopSharePopup.ShowAsync(page.DialogPage, stop),
 			_ => Task.CompletedTask
 		};
 
-	/// <summary>The departures of the stop, pushed on top of the page in front.</summary>
-	public static Task DeparturesAsync(Location stop) => Shell.Current.GoToAsync(Routes.Departures,
-		new ShellNavigationQueryParameters { [Routes.Stop] = stop });
+	/// <summary>The departures of the stop, opened from the page that shows it.</summary>
+	public static Task DeparturesAsync(Location stop, PanePage page) => Panes.GoToAsync(Routes.Departures,
+		new ShellNavigationQueryParameters { [Routes.Stop] = stop }, page);
 }

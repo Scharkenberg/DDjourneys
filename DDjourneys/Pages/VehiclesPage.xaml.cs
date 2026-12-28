@@ -91,12 +91,5 @@ public partial class VehiclesPage : PanePage
 		base.OnDisappearing();
 	}
 
-	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
-	{
-		base.OnNavigatedFrom(args);
-
-		LeaveIfGone(args);
-	}
-
 	private void FilterCompleted(object? sender, EventArgs e) => _vm.StartCommand.Execute(null);
 }

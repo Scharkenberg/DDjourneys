@@ -1,4 +1,4 @@
-<support:FramedPage
+<support:PanePage
 	xmlns:support="clr-namespace:DDjourneys.Support"
 	x:Class="DDjourneys.Pages.PlaceSearchPage"
 	xmlns:controls="clr-namespace:DDjourneys.Controls"
@@ -7,7 +7,7 @@
 	Title="{Binding PageTitle}"
 	x:DataType="local:PlaceSearchViewModel">
 
-	<support:FramedPage.Resources>
+	<support:PanePage.Resources>
 		<DataTemplate x:Key="PlaceRow" x:DataType="local:PlaceRow">
 			<Grid RowDefinitions="Auto,Auto" RowSpacing="0" support:Motion.Feedback="True">
 				<!--  Every row is as tall as the next: what kind of place it is stands beside the name, not under it  -->
@@ -36,7 +36,7 @@
 				</Grid.GestureRecognizers>
 			</Grid>
 		</DataTemplate>
-	</support:FramedPage.Resources>
+	</support:PanePage.Resources>
 
 	<!--  Under the app's page header (every page has the same frame): the field lands where the planner's From card is  -->
 	<!--  The side padding belongs to the content, not to the scroller: its bar runs at the window's edge, not over the cards  -->
@@ -177,4 +177,4 @@
 		</ScrollView>
 	</Grid>
 
-</support:FramedPage>
+</support:PanePage>

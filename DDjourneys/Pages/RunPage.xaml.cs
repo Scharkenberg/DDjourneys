@@ -17,11 +17,4 @@ public partial class RunPage : PanePage
 		base.OnAppearing();
 		Motion.EnterPage(this);
 	}
-
-	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
-	{
-		base.OnNavigatedFrom(args);
-
-		LeaveIfGone(args);
-	}
 }

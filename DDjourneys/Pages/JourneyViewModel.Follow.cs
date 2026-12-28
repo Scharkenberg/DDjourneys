@@ -104,10 +104,9 @@ public sealed partial class JourneyViewModel
 	}
 
 	private Task OpenExpertAsync() =>
-		_journey is null ? Task.CompletedTask : Shell.Current.GoToAsync(Routes.Expert,
-				new Dictionary<string, object> { [Routes.JourneyData] = _journey });
+		_journey is null ? Task.CompletedTask : Panes.GoToAsync(Routes.Expert,
+			new ShellNavigationQueryParameters { [Routes.JourneyData] = _journey }, this);
 
-	// Beside the journey as a pane in a wide window (see Panes).
 	private Task OpenFollowedAsync() => Panes.GoToAsync(Routes.Tracked, [], this);
 
 	private void ShowTrackingError(Exception ex) =>

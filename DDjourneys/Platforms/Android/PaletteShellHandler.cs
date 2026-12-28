@@ -8,7 +8,7 @@ using Microsoft.Maui.Platform;
 namespace DDjourneys.Platforms.Android;
 
 /// <summary>
-/// The phone's tab bar takes its colours from the shell appearance (the Shell style in Controls.xaml), except
+/// The tab bar takes its colours from the shell appearance (the Shell style in Controls.xaml), except
 /// Material's pill behind the active icon, which no Shell property reaches. MAUI resets it to Material's lavender on
 /// every appearance change and asks the tracker for the other colours in the same call: the pill gets the palette's
 /// soft accent there, so the lavender is never drawn.

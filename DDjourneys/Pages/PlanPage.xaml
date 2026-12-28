@@ -8,21 +8,8 @@
 	Title="{localization:Tr Plan.Title}"
 	x:DataType="local:PlanViewModel">
 
-	<!--  The planner's buttons sit in the app's page header (the same frame on every page); map, departures and
-		settings only where no tab bar offers them  -->
+	<!--  The planner's buttons sit in the app's page header (the same frame on every page)  -->
 	<support:PanePage.HeaderActions>
-		<controls:IconButton
-			Clicked="MapClicked"
-			Glyph="Map"
-			IsVisible="{x:Static support:TabRoots.Absent}"
-			SemanticProperties.Description="{localization:Tr Extras.MapTitle}" />
-
-		<controls:IconButton
-			Clicked="DeparturesClicked"
-			Glyph="Clock"
-			IsVisible="{Binding HasDepartures}"
-			SemanticProperties.Description="{localization:Tr Departures.Title}" />
-
 		<!--  Disruptions: the badge counts the watched lines that are affected (it arrives late and moves nothing)  -->
 		<Grid IsVisible="{Binding HasDisruptions}">
 			<controls:IconButton
@@ -56,12 +43,6 @@
 			Glyph="Bell"
 			IsVisible="{Binding IsTrackingAvailable}"
 			SemanticProperties.Description="{localization:Tr Tracking.Title}" />
-
-		<controls:IconButton
-			Clicked="SettingsClicked"
-			Glyph="Tune"
-			IsVisible="{x:Static support:TabRoots.Absent}"
-			SemanticProperties.Description="{localization:Tr Settings.Title}" />
 	</support:PanePage.HeaderActions>
 
 	<support:PanePage.Resources>

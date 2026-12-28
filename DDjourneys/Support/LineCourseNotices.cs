@@ -17,7 +17,7 @@ public static class LineCourseNotices
 	/// Opens the line-course map of <paramref name="courses"/> (the first sets the title) with the note of the line's
 	/// active route changes: the one way every line-course opening goes (departures line rows, line search, run page).
 	/// </summary>
-	public static async Task OpenAsync(NetworkService network, IReadOnlyList<Core.Models.LineCourse> courses, object? from = null)
+	public static async Task OpenAsync(NetworkService network, IReadOnlyList<Core.Models.LineCourse> courses, object from)
 	{
 		Core.Models.LineCourse first = courses[0];
 

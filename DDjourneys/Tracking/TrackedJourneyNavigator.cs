@@ -93,18 +93,18 @@ public sealed class TrackedJourneyNavigator
 	}
 	private static async Task<bool> TryNavigateAsync(string planId)
 	{
-		if (Shell.Current is not { CurrentPage: { } current } shell) return false;
+		if (Shell.Current is not { CurrentPage: PanePage front }) return false;
 
 		string? focus = planId.Length == 0 ? null : planId;
 
-		if (current is TrackedJourneysPage page)
+		if (front.PageAt(front.PaneCount) is TrackedJourneysPage page)
 		{
 			page.Focus(focus);
 
 			return true;
 		}
 
-		await shell.GoToAsync(Routes.Tracked,
+		await Panes.GoToAsync(Routes.Tracked,
 			new ShellNavigationQueryParameters { [Routes.FocusPlan] = focus ?? string.Empty });
 
 		return true;

@@ -844,7 +844,7 @@ public sealed class WidgetStrings
 
 // B2 — phone navigation
 
-/// <summary>The phone's tab bar and the start screen choice (see AppShell).</summary>
+/// <summary>The tab bar and the start screen choice (see AppShell).</summary>
 public sealed class ShellStrings
 {
 	public required string TabPlan { get; init; }

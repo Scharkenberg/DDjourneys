@@ -1,4 +1,4 @@
-<support:FramedPage
+<support:PanePage
 	x:Class="DDjourneys.Pages.AboutPage"
 	xmlns:controls="clr-namespace:DDjourneys.Controls"
 	xmlns:localization="clr-namespace:DDjourneys.Localization"
@@ -17,4 +17,4 @@
 
 		</VerticalStackLayout>
 	</ScrollView>
-</support:FramedPage>
+</support:PanePage>

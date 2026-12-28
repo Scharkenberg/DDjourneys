@@ -10,13 +10,10 @@
 	<ScrollView>
 		<VerticalStackLayout Padding="{DynamicResource PadPage}" Spacing="{DynamicResource SpaceS}">
 
-			<!--  The start screen: a phone with its tabs can open on the map; everywhere else this is not offered.  -->
-			<Label
-				IsVisible="{Binding HasTabs}"
-				StyleClass="Section"
-				Text="{localization:Tr Shell.StartScreenTitle}" />
+			<!--  The start screen: the tab the app opens on  -->
+			<Label StyleClass="Section" Text="{localization:Tr Shell.StartScreenTitle}" />
 
-			<controls:RowCard IsVisible="{Binding HasTabs}">
+			<controls:RowCard>
 				<!--  The planner  -->
 				<controls:CheckRow
 					Title="{localization:Tr Shell.StartScreenPlanner}"

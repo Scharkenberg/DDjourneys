@@ -14,8 +14,6 @@ public partial class SettingsPage : PlainPage
 
 	protected override void OnAppearing()
 	{
-		_vm.RefreshAppearance();
-		_vm.RefreshProvider();
 		_vm.RefreshLog();
 		_ = _vm.RefreshCityTilesAsync();
 		base.OnAppearing();

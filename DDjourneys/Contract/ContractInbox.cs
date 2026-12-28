@@ -298,10 +298,9 @@ public sealed class ContractInbox
 			{
 				if (Shell.Current is not { CurrentPage: not null } shell) return false;
 
-				// The map without a place to centre on is the phone's map tab: switching there unwinds that tab
-				// too. Everywhere else, and every parameterized page (a stop's board, a line's vehicles), is pushed
-				// over the unwound planner as always.
-				if (TabRoots.Enabled && route == Routes.Map && parameters is null)
+				// The map without a place to centre on is the map tab: switching there unwinds that tab too. Every
+				// other page (a stop's board, a line's vehicles) opens from the unwound planner.
+				if (route == Routes.Map && parameters is null)
 				{
 					await shell.GoToAsync($"//{Routes.Map}");
 
@@ -309,7 +308,7 @@ public sealed class ContractInbox
 				}
 
 				await Panes.ToStartAsync(shell);
-				await shell.GoToAsync(route, parameters ?? []);
+				await Panes.GoToAsync(route, parameters ?? []);
 
 				return true;
 			});

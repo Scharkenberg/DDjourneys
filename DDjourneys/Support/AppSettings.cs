@@ -228,7 +228,7 @@ public sealed class AppSettings
 
 	// ----- Start in input mode -----
 
-	/// <summary>The screen the app opens on: the planner or (on the phone, with its tabs) the map.</summary>
+	/// <summary>The screen the app opens on: the planner or the map.</summary>
 	public StartScreen StartScreen
 	{
 		get => Read("startScreen", StartScreen.Planner);
@@ -647,7 +647,7 @@ public enum StartScreen
 	/// <summary>The planner (the default, everywhere).</summary>
 	Planner = 0,
 
-	/// <summary>The map (the phone's map tab; every other form factor opens the planner all the same).</summary>
+	/// <summary>The map tab.</summary>
 	Map
 }
 

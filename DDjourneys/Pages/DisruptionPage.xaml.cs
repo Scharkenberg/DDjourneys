@@ -8,7 +8,7 @@ namespace DDjourneys.Pages;
 /// One disruption or network notice in full. The text is HTML: it is shown by <see cref="Controls.NoticeView"/>;
 /// a tapped link is looked at first (what is it: PDF, picture, web page?) and then opened in the right place.
 /// </summary>
-public partial class DisruptionPage : FramedPage, IQueryAttributable
+public partial class DisruptionPage : PanePage, IQueryAttributable
 {
 	private CancellationTokenSource? _link;
 
@@ -28,6 +28,9 @@ public partial class DisruptionPage : FramedPage, IQueryAttributable
 			BindingContext = row;
 		}
 	}
+
+	protected internal override IDictionary<string, object>? RecreationQuery =>
+		BindingContext is DisruptionRow row ? new Dictionary<string, object> { [Routes.DisruptionData] = row } : null;
 
 	protected override void OnAppearing()
 	{
@@ -65,21 +68,7 @@ public partial class DisruptionPage : FramedPage, IQueryAttributable
 			writer.WriteEndArray();
 		});
 
-	protected internal override void OnLeftUnseen()
-	{
-		_link?.Cancel();
-		base.OnLeftUnseen();
-	}
-
-	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
-	{
-		base.OnNavigatedFrom(args);
-
-		if (PageTeardown.IsLeavingForGood(args, this))
-		{
-			_link?.Cancel();
-		}
-	}
+	protected override void OnLeftForGood() => _link?.Cancel();
 
 	private void OnLinkTapped(object? sender, Uri uri)
 	{

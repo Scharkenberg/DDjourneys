@@ -1,4 +1,4 @@
-<support:FramedPage
+<support:PanePage
 	x:Class="DDjourneys.Pages.ZonePlanPage"
 	xmlns:controls="clr-namespace:DDjourneys.Controls"
 	xmlns:support="clr-namespace:DDjourneys.Support"
@@ -190,4 +190,4 @@
 			StyleClass="Caption"
 			Text="{localization:Tr Extras.ZonePlanCredit}" />
 	</Grid>
-</support:FramedPage>
+</support:PanePage>

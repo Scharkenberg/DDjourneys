@@ -33,13 +33,6 @@ public partial class TrackedJourneysPage : PanePage
 	/// <summary>Opens and shows one followed journey (from a notification while the page is open).</summary>
 	public void Focus(string? planId) => _vm.Focus(planId);
 
-	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
-	{
-		base.OnNavigatedFrom(args);
-
-		LeaveIfGone(args);
-	}
-
 	protected override void OnLeftForGood()
 	{
 		_vm.FocusRequested -= OnFocusRequested;
@@ -92,7 +85,7 @@ public partial class TrackedJourneysPage : PanePage
 
 		if (target is null) return;
 
-		if (!IsLoaded)
+		if (!Scroller.IsLoaded)
 		{
 			if (attemptsLeft > 0)
 			{

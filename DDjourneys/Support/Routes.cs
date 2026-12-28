@@ -29,9 +29,6 @@ public static class Routes
 	public const string About = "about";
 	public const string Departures = "departures";
 
-	/// <summary>The fourth phone tab (see AppShell): the settings page, the hub of the pages behind the app's core.</summary>
-	public const string More = "more";
-
 	public const string Run = "run";
 	public const string Disruptions = "disruptions";
 	public const string Vehicles = "vehicles";

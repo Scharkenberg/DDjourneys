@@ -151,13 +151,6 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 		}
 	}
 
-	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
-	{
-		base.OnNavigatedFrom(args);
-
-		LeaveIfGone(args);
-	}
-
 	private PageTimer CreateTimer() =>
 		new(Dispatcher, RefreshInterval, () =>
 		{

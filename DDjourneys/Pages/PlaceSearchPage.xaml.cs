@@ -4,7 +4,7 @@ using DDjourneys.Support;
 
 namespace DDjourneys.Pages;
 
-public partial class PlaceSearchPage : FramedPage
+public partial class PlaceSearchPage : PanePage
 {
 	private readonly PlaceSearchViewModel _vm;
 
@@ -16,18 +16,11 @@ public partial class PlaceSearchPage : FramedPage
 		Header.Back = () =>
 		{
 			HideKeyboard();
-			return Shell.Current.GoToAsync("..");
+			return Panes.ReturnAsync(this);
 		};
 		InitializeComponent();
 		Motion.Prepare(this);
 		BindingContext = _vm = vm;
-	}
-
-	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
-	{
-		base.OnNavigatedFrom(args);
-
-		PageTeardown.DisposeIfLeft(args, this);
 	}
 
 	protected override void OnAppearing()
@@ -56,7 +49,7 @@ public partial class PlaceSearchPage : FramedPage
 	{
 		try
 		{
-			if (!IsLoaded || QueryEntry.IsFocused) return;
+			if (!QueryEntry.IsLoaded || QueryEntry.IsFocused) return;
 
 			if (!QueryEntry.Focus())
 			{

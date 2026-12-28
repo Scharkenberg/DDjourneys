@@ -163,17 +163,9 @@ public static class AppShortcuts
 			return true;
 		}
 
-		// "Departures from here": on the phone the departures tab (the absolute route unwinds it to its default
-		// board, which then locates the device); everywhere else the planner unwinds and the board is pushed on top.
-		if (TabRoots.Enabled)
-		{
-			await shell.GoToAsync($"//{Routes.Departures}");
-		}
-		else
-		{
-			await Panes.ToStartAsync(shell);
-			await shell.GoToAsync(Routes.Departures);
-		}
+		// "Departures from here": the departures tab (the absolute route unwinds it to its default board, which then
+		// locates the device).
+		await shell.GoToAsync($"//{Routes.Departures}");
 
 		if (shell.CurrentPage is not DeparturesPage departures) return false;
 

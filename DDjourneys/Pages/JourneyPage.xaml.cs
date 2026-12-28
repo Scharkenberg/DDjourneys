@@ -21,13 +21,6 @@ public partial class JourneyPage : PanePage
 			(IconGlyph.Document, text.ShareAsText), (IconGlyph.Image, text.ShareAsImage), (IconGlyph.Calendar, text.ShareAsCalendar));
 	}
 
-	protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
-	{
-		base.OnNavigatedFrom(args);
-
-		LeaveIfGone(args);
-	}
-
 	protected override void OnAppearing()
 	{
 		base.OnAppearing();

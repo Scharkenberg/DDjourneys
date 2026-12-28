@@ -69,11 +69,11 @@ public static class MapScenes
 
 	/// <summary>
 	/// Opens the map page with a scene; says so (returns false) when there is nothing to show. <paramref name="from"/>
-	/// (the asking page or view model) lets the map open beside it in a wide window (see <see cref="Panes"/>).
+	/// is the asking page or view model: the map opens from it (see <see cref="Panes"/>).
 	/// <paramref name="notice"/> is shown by the map page as its note (the diversions of a line course, see
 	/// <c>LineCourseNotices</c>); null or empty shows nothing.
 	/// </summary>
-	public static async Task<bool> OpenAsync(MapScene scene, string title, object? from = null,
+	public static async Task<bool> OpenAsync(MapScene scene, string title, object from,
 		string? notice = null)
 	{
 		if (scene.IsEmpty) return false;
@@ -694,7 +694,7 @@ public static class MapScenes
 	}
 
 	/// <summary>The explore map with this stop chosen (its platforms shown), and the service points on it. False without a position.</summary>
-	public static async Task<bool> OpenStopAsync(Location stop, IEnumerable<ServicePoint> servicePoints)
+	public static async Task<bool> OpenStopAsync(Location stop, IEnumerable<ServicePoint> servicePoints, object from)
 	{
 		if (Position(stop.Latitude, stop.Longitude) is null) return false;
 
@@ -702,7 +702,7 @@ public static class MapScenes
 		{
 			[Routes.MapStop] = stop,
 			[Routes.MapScene] = FromStops((Location[])[], servicePoints)
-		});
+		}, from);
 
 		return true;
 	}

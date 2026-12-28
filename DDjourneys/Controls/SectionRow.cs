@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using DDjourneys.Core.Diagnostics;
 using DDjourneys.Support;
 
 namespace DDjourneys.Controls;
@@ -61,7 +62,7 @@ public sealed partial class SectionRow : Grid
 		{
 			Tapped?.Invoke(this, EventArgs.Empty);
 
-			if (Route is { } route) _ = TabRoots.OpenAsync(route);
+			if (Route is { } route) _ = OpenAsync(route);
 
 			if (Command is { } command && command.CanExecute(null))
 			{
@@ -112,8 +113,17 @@ public sealed partial class SectionRow : Grid
 		set => SetValue(CommandProperty, value);
 	}
 
-	/// <summary>The page a tap opens (<see cref="TabRoots.OpenAsync"/>): a navigation row needs no command.</summary>
+	/// <summary>The page a tap opens, from the page of the row's view model (<see cref="Panes"/>): a navigation row needs no command.</summary>
 	public string? Route { get; set; }
+
+	private async Task OpenAsync(string route)
+	{
+		try
+		{
+			await Panes.GoToAsync(route, [], BindingContext);
+		}
+		catch (Exception ex) { DiagnosticLog.Write($"Opening '{route}' failed: {ex.Message}"); }
+	}
 
 	/// <summary>A row without a glyph starts with its text: the icon column then takes no room.</summary>
 	private void ApplyGlyph()

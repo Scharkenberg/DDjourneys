@@ -44,6 +44,10 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 		Subscribe(() => MapAvailability.Changed += OnMapAvailabilityChanged,
 			() => MapAvailability.Changed -= OnMapAvailabilityChanged);
+
+		// Beside the page that changes them the rows stay in view.
+		Subscribe(() => Theme.Changed += OnThemeChanged, () => Theme.Changed -= OnThemeChanged);
+		Subscribe(() => _providers.SelectionChanged += OnProviderChanged, () => _providers.SelectionChanged -= OnProviderChanged);
 	}
 
 	private string _mapKeyDraft;
@@ -264,10 +268,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 				: $"{provider.Name} \u00b7 {provider.FullName}"
 			: string.Empty;
 
-	public void RefreshProvider()
-	{
-		Notify(nameof(ProviderText));
-	}
+	private void OnProviderChanged(object? sender, string providerId) => OnUi(() => OnPropertyChanged(nameof(ProviderText)));
 
 	// ----- Journeys -----
 
@@ -471,8 +472,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	/// <summary>Current choice in one line, for example "System · Default · Open Sans".</summary>
 	public string AppearanceSummary => AppearanceViewModel.Summary(_localization);
 
-	/// <summary>Called when the page (re)appears, e.g. after returning from the appearance page.</summary>
-	public void RefreshAppearance() => OnPropertyChanged(nameof(AppearanceSummary));
+	private void OnThemeChanged(object? sender, EventArgs e) => OnUi(() => OnPropertyChanged(nameof(AppearanceSummary)));
 
 	private void SelectLanguage(string languageCode)
 	{
@@ -487,8 +487,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 	private void RefreshLocalizedProperties()
 	{
-		RefreshAppearance();
-		Notify(nameof(MaxResultsText), nameof(TimeoutText),
+		Notify(nameof(AppearanceSummary), nameof(MaxResultsText), nameof(TimeoutText),
 			nameof(SearchDelayText), nameof(MinQueryLengthText), nameof(Version));
 	}
 

@@ -816,7 +816,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		if (IsDisposed) return;
 
 		await Panes.GoToAsync(Routes.Vehicles,
-			new ShellNavigationQueryParameters { [Routes.TrackSet] = (IReadOnlyList<TrackTarget>)targets });
+			new ShellNavigationQueryParameters { [Routes.TrackSet] = (IReadOnlyList<TrackTarget>)targets }, this);
 	}
 
 	/// <summary>The row of a journey: the one of the last pass while nothing it shows can have changed.</summary>

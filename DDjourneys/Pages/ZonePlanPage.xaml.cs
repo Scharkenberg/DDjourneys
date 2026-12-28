@@ -17,10 +17,9 @@ namespace DDjourneys.Pages;
 /// night, barrier-free and MOBI city plans (PDF files drawn as tiles, see <see cref="NetworkMapStore"/>). A tap on
 /// a stop of the first two offers its departures and journeys to or from it; the search finds a stop by name,
 /// "locate" marks the stop nearest to the passenger, and a journey opens the plan with both ends marked and in
-/// view (<see cref="Routes.ZonePlanTarget"/>) - the zones it crosses are what the ticket costs. A document, not a
-/// pane page: a plain Shell navigation, popped by back.
+/// view (<see cref="Routes.ZonePlanTarget"/>) - the zones it crosses are what the ticket costs.
 /// </summary>
-public sealed partial class ZonePlanPage : FramedPage, IQueryAttributable
+public sealed partial class ZonePlanPage : PanePage, IQueryAttributable
 {
 	private const string KindPreference = "ZonePlanKind";
 
@@ -113,6 +112,9 @@ public sealed partial class ZonePlanPage : FramedPage, IQueryAttributable
 			ShowKind();
 		}
 	}
+
+	protected internal override IDictionary<string, object>? RecreationQuery =>
+		_target is { } target ? new Dictionary<string, object> { [Routes.ZonePlanTarget] = target } : null;
 
 	protected override void OnAppearing()
 	{
@@ -506,7 +508,7 @@ public sealed partial class ZonePlanPage : FramedPage, IQueryAttributable
 
 		try
 		{
-			StopAction action = await StopActions.AskAsync(this, pin.Title);
+			StopAction action = await StopActions.AskAsync(DialogPage, pin.Title);
 
 			if (action == StopAction.None) return;
 

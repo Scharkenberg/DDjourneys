@@ -4,7 +4,7 @@ using DDjourneys.Support;
 namespace DDjourneys.Platforms.Android;
 
 /// <summary>
-/// Android back (button and gesture) on the phone's tab bar: back ends the app only on the planner, the app's home.
+/// Android back (button and gesture) on the tab bar: back ends the app only on the planner, the app's home.
 /// Enabled only while the tab in front is another tab's root with nothing above it (no pushed page, no modal, no
 /// pane), so predictive back knows in advance; then back switches to the planner. Otherwise it stays out of the
 /// chain and MAUI's callback pops as always. Registered before <see cref="PaneBackCallback"/>, which is asked first.
@@ -21,8 +21,6 @@ internal sealed class TabBackCallback : OnBackPressedCallback
 
 	public static void Register(ComponentActivity activity)
 	{
-		if (!TabRoots.Enabled) return;
-
 		var callback = new TabBackCallback(activity);
 
 		void Follow(object? sender, EventArgs e) => callback.Enabled = ShouldSwitch();
