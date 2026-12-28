@@ -50,6 +50,12 @@ public sealed class Disruption
 		|| Periods.Any(
 			period => (period.Begin is null || period.Begin <= moment)
 				&& (period.End is null || period.End >= moment));
+
+	/// <summary>The period in force at <paramref name="moment"/>, else the next one to come, else the last one.</summary>
+	public DisruptionPeriod? PeriodAt(DateTimeOffset moment) =>
+		Periods.Where(period => period.End is null || period.End >= moment)
+			.MinBy(period => period.Begin ?? DateTimeOffset.MinValue)
+			?? Periods.MaxBy(period => period.End);
 }
 
 /// <summary>A general notice of the network (not tied to a line).</summary>

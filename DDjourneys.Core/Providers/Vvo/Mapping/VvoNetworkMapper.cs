@@ -3,6 +3,7 @@ using System.Net;
 using System.Text.RegularExpressions;
 using DDjourneys.Core.Models;
 using DDjourneys.Core.Providers.Vvo.Models;
+using DDjourneys.Core.Services;
 
 namespace DDjourneys.Core.Providers.Vvo.Mapping;
 
@@ -89,10 +90,26 @@ public static partial class VvoNetworkMapper
 			response.Lines.Select(MapLine).OfType<DisruptionLine>().GroupBy(line => line.Id)
 				.ToDictionary(group => group.Key, group => group.First());
 
+		// A notice that names a line in its title ("Streckenstörung RB33") is a disruption of that line: as a general
+		// notice the line filter, the watched lines and their badge would never see it.
+		ILookup<bool, (VvoBanner Banner, IReadOnlyList<DisruptionLine> Lines)> notices =
+			response.Banners.Where(banner => !string.IsNullOrWhiteSpace(banner.Title))
+				.Select(banner => (Banner: banner, Lines: LinesNamed(PlainText(banner.Title), lines.Values)))
+				.ToLookup(notice => notice.Lines.Count > 0);
+
 		return new DisruptionReport
 		{
 			Changes =
-				[.. response.Changes.Where(change => !string.IsNullOrWhiteSpace(change.Id))
+				[.. notices[true].Select(notice => new Disruption
+					{
+						Id = $"notice:{PlainText(notice.Banner.Title)}",
+						Title = PlainText(notice.Banner.Title),
+						Description = PlainText(notice.Banner.Description),
+						DescriptionHtml = notice.Banner.Description ?? string.Empty,
+						Published = notice.Banner.ModifiedTime,
+						Lines = notice.Lines
+					}),
+				.. response.Changes.Where(change => !string.IsNullOrWhiteSpace(change.Id))
 					.Select(
 						change =>
 							new Disruption
@@ -118,18 +135,41 @@ public static partial class VvoNetworkMapper
 												})]
 							})],
 			Banners =
-				[.. response.Banners.Where(banner => !string.IsNullOrWhiteSpace(banner.Title))
-					.Select(
-						banner =>
-							new NetworkBanner
-							{
-								Title = PlainText(banner.Title),
-								Description = PlainText(banner.Description),
-								DescriptionHtml = banner.Description ?? string.Empty,
-								Modified = banner.ModifiedTime
-							})]
+				[.. notices[false].Select(notice => new NetworkBanner
+					{
+						Title = PlainText(notice.Banner.Title),
+						Description = PlainText(notice.Banner.Description),
+						DescriptionHtml = notice.Banner.Description ?? string.Empty,
+						Modified = notice.Banner.ModifiedTime
+					})]
 		};
 	}
+
+	/// <summary>
+	/// The lines a title names: train lines by their prefix ("RB33", "S 1"), numbers only behind the word "Linie(n)".
+	/// The text below a title is not read: it names the lines to take instead.
+	/// </summary>
+	private static IReadOnlyList<DisruptionLine> LinesNamed(string title, IEnumerable<DisruptionLine> known)
+	{
+		IEnumerable<string> names =
+			LineWithPrefix().Matches(title).Select(match => match.Value)
+				.Concat(NumberedLines().Matches(title).SelectMany(match => LineNumber().Matches(match.Value).Select(number => number.Value)));
+
+		return
+			[.. names.Select(name => name.Replace(" ", string.Empty, StringComparison.Ordinal))
+				.Distinct(StringComparer.OrdinalIgnoreCase)
+				.Select(name => known.FirstOrDefault(line => LineCourseService.SameLine(line.Name, name))
+					?? new DisruptionLine { Id = $"name:{name}", Name = name, Mode = ModeGuess.OfLine(name) })];
+	}
+
+	[GeneratedRegex(@"\b(?:RB|RE|TL|S|U) ?\d{1,2}\b", RegexOptions.CultureInvariant)]
+	private static partial Regex LineWithPrefix();
+
+	[GeneratedRegex(@"\bLinien?\s+\d{1,3}\b(?:(?:\s*[,/+]\s*|\s+und\s+)\d{1,3}\b)*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+	private static partial Regex NumberedLines();
+
+	[GeneratedRegex(@"\d{1,3}")]
+	private static partial Regex LineNumber();
 
 	public static DisruptionLine? MapLine(VvoChangedLine line)
 	{

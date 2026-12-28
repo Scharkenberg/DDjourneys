@@ -97,18 +97,23 @@ public sealed partial class DisruptionRow : ObservableObject
 			string text = string.Join(" ",
 				Description.Split(['\r', '\n', '\t', ' '], StringSplitOptions.RemoveEmptyEntries));
 
-			return text.Length <= ExcerptLength ? text : text[..ExcerptLength].TrimEnd() + "…";
+			if (text.Length <= ExcerptLength) return text;
+
+			// Between two words, never inside one.
+			int end = text.LastIndexOf(' ', ExcerptLength);
+
+			return text[..(end > 0 ? end : ExcerptLength)].TrimEnd(' ', ',', ';', ':', '-', '–', '.') + "…";
 		}
 	}
 
 	public bool HasExcerpt => Excerpt.Length > 0;
 
-	/// <summary>The first validity period, as "from – until".</summary>
+	/// <summary>The validity period of now, else the next one, as "from – until".</summary>
 	public string? PeriodText
 	{
 		get
 		{
-			DisruptionPeriod? period = _change is { Periods: [var first, ..] } ? first : null;
+			DisruptionPeriod? period = _change?.PeriodAt(DateTimeOffset.UtcNow);
 
 			if (period is null) return null;
 
@@ -477,7 +482,11 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 				source = source.Where(change => MatchesLines(change, names));
 			}
 
-			Disruption[] shown = [.. source];
+			DateTimeOffset now = DateTimeOffset.UtcNow;
+
+			// What applies now comes first, then what is to come, the next one first (each in the provider's order).
+			Disruption[] shown =
+				[.. source.OrderBy(change => change.IsActiveAt(now) ? DateTimeOffset.MinValue : change.PeriodAt(now)?.Begin ?? DateTimeOffset.MaxValue)];
 
 			// General notices of the network lead the list, unless the list is narrowed down.
 			List<DisruptionRow> entries =
