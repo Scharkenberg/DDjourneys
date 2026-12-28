@@ -19,6 +19,11 @@ public sealed class AreaEstimates(DepartureService departures)
 	/// <summary>Stops asked which lines are around, stops asked for the runs, and ways fetched per pass.</summary>
 	private const int MostSeeds = 3, MostExits = 10, MostWays = 24;
 
+	/// <summary>Rows of a board. Where many trams meet, these are all trams: buses are asked for on their own there.</summary>
+	private const int Rows = 40;
+
+	private const ModeFilter Buses = ModeFilter.CityBus | ModeFilter.IntercityBus;
+
 	private const int Timeout = 12;
 
 	/// <summary>A vehicle goes on this long after it has passed the stop whose board told it: it has left the view by then.</summary>
@@ -32,7 +37,7 @@ public sealed class AreaEstimates(DepartureService departures)
 	private string _seeds = string.Empty;
 
 	/// <summary>One line in one direction, by the timetable of the run it was read from.</summary>
-	private sealed record Way(string Key, RunTrack Plan);
+	private sealed record Way(string Key, RunTrack Plan, bool IsBus);
 
 	private sealed record Known(EstimatedRun Run, string Way, DateTimeOffset Leaves);
 
@@ -52,7 +57,7 @@ public sealed class AreaEstimates(DepartureService departures)
 		// Which lines are around is asked once per view.
 		if (asked != _seeds)
 		{
-			await AskAsync(seeds, boards, cancellationToken).ConfigureAwait(false);
+			await AskAsync(seeds, _ => ModeFilter.All, boards, cancellationToken).ConfigureAwait(false);
 
 			_around.Clear();
 			await LearnAsync(boards, cancellationToken).ConfigureAwait(false);
@@ -67,7 +72,7 @@ public sealed class AreaEstimates(DepartureService departures)
 				ProviderId = seeds[0].ProviderId,
 				Name = _around[exit.Value.First().Key].Plan.Stops[exit.Value.First().Value].Name ?? string.Empty,
 				Kind = PlaceKind.Stop
-			})], boards, cancellationToken).ConfigureAwait(false);
+			})], stop => ModesAt(exits[stop.Id!].Keys), boards, cancellationToken).ConfigureAwait(false);
 
 		foreach ((string id, Dictionary<string, int> ways) in exits)
 		{
@@ -186,22 +191,35 @@ public sealed class AreaEstimates(DepartureService departures)
 
 	private static string KeyOf(Departure row) => $"{row.Id}|{row.Line.Name}|{row.Line.Destination}";
 
+	/// <summary>What a stop is asked for that stands for these ways: the buses alone, everything but the buses, or both.</summary>
+	private ModeFilter ModesAt(IEnumerable<string> ways)
+	{
+		bool[] buses = [.. ways.Select(way => _around[way].IsBus).Distinct()];
+
+		return buses.Length > 1 ? ModeFilter.All : buses[0] ? Buses : ModeFilter.All & ~Buses;
+	}
+
 	/// <summary>The boards of the stops, four at a time; one that fails is empty for this pass.</summary>
-	private async Task AskAsync(Location[] stops, Dictionary<string, IReadOnlyList<Departure>> boards, CancellationToken cancellationToken)
+	private async Task AskAsync(Location[] stops, Func<Location, ModeFilter> modes, Dictionary<string, IReadOnlyList<Departure>> boards, CancellationToken cancellationToken)
 	{
 		foreach (Location[] some in stops.Chunk(4))
 		{
-			IReadOnlyList<Departure>[] answers = await Task.WhenAll(some.Select(stop => BoardAsync(stop, cancellationToken))).ConfigureAwait(false);
+			IReadOnlyList<Departure>[] answers = await Task.WhenAll(some.Select(stop => BoardAsync(stop, modes(stop), cancellationToken))).ConfigureAwait(false);
 
 			for (int i = 0; i < some.Length; i++) boards[some[i].Id!] = answers[i];
 		}
 	}
 
-	private async Task<IReadOnlyList<Departure>> BoardAsync(Location stop, CancellationToken cancellationToken)
+	private async Task<IReadOnlyList<Departure>> BoardAsync(Location stop, ModeFilter modes, CancellationToken cancellationToken)
 	{
 		try
 		{
-			return (await departures.GetDeparturesAsync(new DepartureQuery { Stop = stop, Limit = 40, TimeoutSeconds = Timeout }, cancellationToken).ConfigureAwait(false)).Departures;
+			IReadOnlyList<Departure> rows = (await departures.GetDeparturesAsync(
+				new DepartureQuery { Stop = stop, Limit = Rows, Modes = modes, TimeoutSeconds = Timeout }, cancellationToken).ConfigureAwait(false)).Departures;
+
+			// A board with room left holds everything.
+			return modes != ModeFilter.All || rows.Count < Rows ? rows
+				: [.. rows.Where(row => row.Line.Mode != TransitMode.Bus), .. await BoardAsync(stop, Buses, cancellationToken).ConfigureAwait(false)];
 		}
 		catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
 		{
@@ -238,7 +256,7 @@ public sealed class AreaEstimates(DepartureService departures)
 		{
 			RunDetail detail = await departures.GetRunDetailAsync(row, Timeout, cancellationToken).ConfigureAwait(false);
 
-			return RunTrack.Plan(CoursePoint.Of(RunCourse.Isolate(detail.Stops, row.Scheduled, timetable: true)), detail.Path) is { } plan ? new Way(KeyOf(row), plan) : null;
+			return RunTrack.Plan(CoursePoint.Of(RunCourse.Isolate(detail.Stops, row)), detail.Path) is { } plan ? new Way(KeyOf(row), plan, row.Line.Mode == TransitMode.Bus) : null;
 		}
 		catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
 		{

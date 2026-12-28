@@ -13,122 +13,114 @@ public static class RunCourse
 
 	private static readonly int SeamMultiple = 4;
 
-	/// <summary>
-	/// The stops of the one journey around the queried stop (the entry marked Current whose scheduled time is
-	/// <paramref name="scheduledAtStop"/>). A journey ends where the vehicle turns round at a terminus: the same
-	/// stop twice in a row, a stop between two visits of the same stop, a time that jumps back, or a wait far
-	/// beyond the rhythm of the ride (a trip that leaves its line for the depot instead of the usual terminus
-	/// carries no stop pattern at its seam, only the depot layover before the vehicle's next trip).
-	/// Returns the list unchanged when the anchor cannot be found. <paramref name="timetable"/>: only the planned times
-	/// count, so a delay known for some stops alone never looks like a time that jumps back.
-	/// </summary>
-	public static IReadOnlyList<RunStop> Isolate(IReadOnlyList<RunStop> stops,
-		DateTimeOffset? scheduledAtStop, bool timetable = false)
-	{
-		return Locate(stops, scheduledAtStop, timetable) is { } found
-			? [.. stops.Skip(found.Start).Take(found.End - found.Start + 1)]
-			: stops;
-	}
+	/// <summary>A wait this long ends the search for the stop the row names: what comes later is another journey.</summary>
+	private static readonly TimeSpan Layover = TimeSpan.FromMinutes(15);
+
+	/// <summary>A loop at a terminus has at most this many stops of its own.</summary>
+	private const int MostLoop = 3;
 
 	/// <summary>
-	/// The span of the one journey around the queried stop that <see cref="Isolate"/> cuts to, as indices into
-	/// the list: where the followed ride sits in the whole itinerary of the vehicle. Null when the anchor
-	/// cannot be found or the span would hold less than two stops (the caller then keeps the whole list).
+	/// The stops of the one journey around the queried stop: the entry marked Current whose scheduled time is that of
+	/// <paramref name="row"/>. Returns the list unchanged when it cannot be found.
 	/// </summary>
-	public static (int Start, int End)? Locate(IReadOnlyList<RunStop> stops, DateTimeOffset? scheduledAtStop, bool timetable = false)
+	public static IReadOnlyList<RunStop> Isolate(IReadOnlyList<RunStop> stops, Departure? row) =>
+		Locate(stops, row) is { } found ? [.. stops.Skip(found.Start).Take(found.End - found.Start + 1)] : stops;
+
+	/// <summary>
+	/// The span <see cref="Isolate"/> cuts to, as indices into the list. The row says where the journey ends (a departure:
+	/// its destination) or starts (an arrival: its origin). Where no stop has that name, and at the other end, the journey
+	/// ends where the vehicle turns round: the same stop twice in a row, the way it came driven back, a planned time that
+	/// jumps back, or a wait far beyond the rhythm of the ride (a trip into the depot has no stop pattern at its seam).
+	/// Null when the anchor cannot be found or the span would hold less than two stops.
+	/// </summary>
+	public static (int Start, int End)? Locate(IReadOnlyList<RunStop> stops, Departure? row)
 	{
+		bool arrival = row?.IsArrival == true;
 		int anchor = -1;
 
+		// A terminus stands there twice, once for each journey: a departure is the later one, an arrival the first.
 		for (int i = 0; i < stops.Count; i++)
 		{
-			if (stops[i].Position != RunPosition.Current) continue;
+			if (stops[i].Position != RunPosition.Current || stops[i].Scheduled is not { } at || row is null) continue;
+			if ((at - row.Scheduled).Duration() >= TimeSpan.FromSeconds(90)) continue;
+			if (anchor >= 0 && (arrival || Id(anchor) != Id(i))) break;
 
-			if (anchor < 0)
-			{
-				anchor = i;
-			}
+			anchor = i;
+		}
 
-			if (scheduledAtStop is { } wanted
-				&& stops[i].Scheduled is { } scheduled
-				&& Math.Abs((scheduled - wanted).TotalSeconds) < 90)
-			{
-				anchor = i;
-
-				break;
-			}
+		for (int i = 0; anchor < 0 && i < stops.Count; i++)
+		{
+			if (stops[i].Position == RunPosition.Current) anchor = i;
 		}
 
 		if (anchor < 0) return null;
 
-		DateTimeOffset? TimeOf(int i) => stops[i].Scheduled ?? stops[i].Realtime;
-
-		// The rhythm of the ride: the median of the gaps between the consecutive stops that have times.
-		TimeSpan? TypicalGap()
-		{
-			List<double> gaps = [];
-
-			for (int i = 0; i + 1 < stops.Count; i++)
-			{
-				if (TimeOf(i) is { } from && TimeOf(i + 1) is { } to && to >= from)
-				{
-					gaps.Add((to - from).TotalMinutes);
-				}
-			}
-
-			if (gaps.Count == 0) return null;
-
-			gaps.Sort();
-
-			return TimeSpan.FromMinutes(gaps[gaps.Count / 2]);
-		}
-
-		TimeSpan? typical = TypicalGap();
-
-		// The seam between two journeys: a wait the ride itself never makes. A hold within one journey, a
-		// bridge without stops and a regional run between villages stay below this; the turn at a terminus
-		// and the layover before the vehicle's next trip (out of the line and into the depot, or back onto
-		// it) do not.
-		bool LongWait(int earlier, int later) =>
-			typical is { } rhythm
-			&& TimeOf(earlier) is { } from
-			&& TimeOf(later) is { } to
-			&& to - from > (rhythm * SeamMultiple > MinSeamWait ? rhythm * SeamMultiple : MinSeamWait);
-
-		string Id(int i) => stops[i].Station.Id;
-
-		bool Turnaround(int k) =>
-			k > 0 && k < stops.Count - 1 && Id(k - 1) == Id(k + 1) && Id(k - 1) != Id(k);
-
-		bool TimeJumpsBack(int earlier, int later) =>
-			(timetable ? TimeOf(earlier) : stops[earlier].Effective) is { } a
-			&& (timetable ? TimeOf(later) : stops[later].Effective) is { } b
-			&& b < a.AddMinutes(-2);
+		// The rhythm of the ride: the median of the gaps between the stops.
+		double[] gaps = [.. Enumerable.Range(0, stops.Count - 1).Select(Gap).OfType<TimeSpan>().Select(gap => gap.TotalMinutes).Where(gap => gap >= 0).Order()];
+		TimeSpan rest = gaps.Length == 0 ? TimeSpan.MaxValue : TimeSpan.FromMinutes(Math.Max(gaps[gaps.Length / 2] * SeamMultiple, MinSeamWait.TotalMinutes));
 
 		int start = anchor;
 
-		while (start > 0
-			&& !(Id(start - 1) == Id(start)
-				|| Turnaround(start)
-				|| TimeJumpsBack(start - 1, start)
-				|| LongWait(start - 1, start)))
-		{
-			start--;
-		}
+		while (start > 0 && !Seam(start - 1) && !(TurnsBefore(start) && (start < anchor || !arrival))) start--;
 
-		int end = Math.Max(anchor, start + 1);
+		int end = arrival ? Math.Max(anchor, start + 1) : anchor + 1;
 
-		while (end < stops.Count - 1
-			&& !(Id(end) == Id(end + 1)
-				|| Turnaround(end)
-				|| TimeJumpsBack(end, end + 1)
-				|| LongWait(end, end + 1)))
-		{
-			end++;
-		}
+		while (end < stops.Count - 1 && !Seam(end) && !TurnsAfter(end)) end++;
 
 		end = Math.Min(end, stops.Count - 1);
 
+		if (row?.Line.Destination is { } name && !string.IsNullOrWhiteSpace(name))
+		{
+			if (arrival) start = Named(name.Trim(), -1, start) ?? start;
+			else end = Named(name.Trim(), 1, end) ?? end;
+		}
+
 		return end - start + 1 >= 2 ? (start, end) : null;
+
+		string Id(int i) => stops[i].Station.Id;
+
+		TimeSpan? Gap(int i) => (stops[i + 1].Scheduled ?? stops[i + 1].Realtime) - (stops[i].Scheduled ?? stops[i].Realtime);
+
+		bool Seam(int i) => Id(i) == Id(i + 1) || Gap(i) is { } gap && (gap < TimeSpan.FromMinutes(-2) || gap > rest);
+
+		// The way driven back, straight away (A, T, A) or after a loop (B, A, T, U, A, B): the loop belongs to both journeys.
+		bool TurnsBefore(int i) =>
+			Same(i - 1, i + 1) || Enumerable.Range(i + 2, MostLoop - 1).Any(back => Same(i - 1, back) && Same(i - 2, back + 1));
+
+		bool TurnsAfter(int i) =>
+			Same(i - 1, i + 1) || Enumerable.Range(i - MostLoop, MostLoop - 1).Any(there => Same(there, i + 1) && Same(there - 1, i + 2));
+
+		bool Same(int a, int b) => a >= 0 && b < stops.Count && Id(a) == Id(b);
+
+		// The stop with the name the row says ("Bühlau"), else one whose name holds it ("Bühlau Ullersdorfer Platz"):
+		// the last such stop of the span found so far, or the first one beyond it.
+		int? Named(string name, int step, int found)
+		{
+			int? holds = null;
+
+			for (int i = anchor + step; i >= 0 && i < stops.Count; i += step)
+			{
+				if (Gap(Math.Min(i, i - step)) is { } gap && (gap < TimeSpan.FromMinutes(-2) || gap > Layover)) break;
+				if (string.Equals(stops[i].Station.Name, name, StringComparison.OrdinalIgnoreCase)) return i;
+				if (holds is { } known && ((found - i) * step < 0 || Id(known) == Id(i))) continue;
+				if (Holds(stops[i].Station.Name, name)) holds = i;
+			}
+
+			return holds;
+		}
+	}
+
+	/// <summary>The text holds the name as whole words.</summary>
+	private static bool Holds(string text, string name)
+	{
+		for (int i = text.IndexOf(name, StringComparison.OrdinalIgnoreCase); i >= 0; i = text.IndexOf(name, i + 1, StringComparison.OrdinalIgnoreCase))
+		{
+			int after = i + name.Length;
+
+			if ((i == 0 || !char.IsLetterOrDigit(text[i - 1])) && (after == text.Length || !char.IsLetterOrDigit(text[after]))) return true;
+		}
+
+		return false;
 	}
 
 	/// <summary>

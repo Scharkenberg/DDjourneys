@@ -278,7 +278,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 							&& stop.Station.Longitude is { } lon
 							&& !(lat == 0 && lon == 0))];
 
-			(int Start, int End)? ride = RunCourse.Locate(window, _departure?.Scheduled);
+			(int Start, int End)? ride = RunCourse.Locate(window, _departure);
 
 			TrackTarget target =
 				new()
@@ -291,7 +291,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 					RideStart = ride?.Start ?? -1,
 					RideEnd = ride?.End ?? -1,
 					Path = _routePath is { Count: > 1 } ? _routePath : null,
-					Run = _departure is { } departure ? LegRunResolver.Again(departure, RunCourse.Isolate(_window, departure.Scheduled)) : null
+					Run = _departure is { } departure ? LegRunResolver.Again(departure, RunCourse.Isolate(_window, departure)) : null
 				};
 
 			if (target.IsUsable)
@@ -453,7 +453,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 		IReadOnlyList<RunStop> stops = detail.Stops;
 
 		// One journey, and the vehicle where its times say it is (not at the stop the search started from).
-		IReadOnlyList<RunStop> course = RunCourse.Isolate(stops, departure.Scheduled);
+		IReadOnlyList<RunStop> course = RunCourse.Isolate(stops, departure);
 
 		// An empty answer never wipes what is on screen: stale rows with a note beat a blank page, and the
 		// list, the vehicle marker and the map stay in step with each other.

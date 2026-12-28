@@ -45,6 +45,9 @@ public sealed class LineEstimates(DepartureService departures, NetworkService ne
 		/// <summary>Ends that told no run of their own the last time.</summary>
 		public HashSet<string> Quiet { get; } = new(StringComparer.Ordinal);
 
+		/// <summary>The stop beside each end: it stands in where the end lists nothing of the line (the last stop is in the depot).</summary>
+		public Dictionary<string, Station> Beside { get; } = new(StringComparer.Ordinal);
+
 		public Dictionary<string, Pattern> Patterns { get; } = new(StringComparer.Ordinal);
 		public List<Known> Runs { get; } = [];
 		public LineCourse? Course { get; set; }
@@ -149,7 +152,14 @@ public sealed class LineEstimates(DepartureService departures, NetworkService ne
 
 			for (int i = 0; i < open.Length; i++)
 			{
-				if (boards[i] is not null) quiet.Add(open[i].Id);
+				if (boards[i] is not { } board) continue;
+
+				quiet.Add(open[i].Id);
+
+				if (board.Any(arrival => arrival.Row.Effective < now + Ahead) || !line.Beside.TryGetValue(open[i].Id, out Station? beside)) continue;
+
+				line.Quiet.Add(open[i].Id);
+				AddEnd(line, beside, null);
 			}
 
 			await LearnAsync(line, some, now, cancellationToken).ConfigureAwait(false);
@@ -228,6 +238,7 @@ public sealed class LineEstimates(DepartureService departures, NetworkService ne
 		TransitMode.Tram => ModeFilter.Tram,
 		TransitMode.SuburbanRail => ModeFilter.SuburbanRailway,
 		TransitMode.RegionalTrain => ModeFilter.Train,
+		TransitMode.Bus => ModeFilter.CityBus | ModeFilter.IntercityBus,
 		_ => ModeFilter.All
 	};
 
@@ -276,15 +287,15 @@ public sealed class LineEstimates(DepartureService departures, NetworkService ne
 		try
 		{
 			RunDetail detail = await departures.GetRunDetailAsync(arrival.Row, Timeout, cancellationToken).ConfigureAwait(false);
-			IReadOnlyList<RunStop> run = RunCourse.Isolate(detail.Stops, arrival.Row.Scheduled, timetable: true);
+			IReadOnlyList<RunStop> run = RunCourse.Isolate(detail.Stops, arrival.Row);
 
 			if (RunTrack.Plan(CoursePoint.Of(UpTo(arrival.End, arrival.Row, run)), detail.Path) is not { } plan) return;
 
 			lock (line)
 			{
 				line.Patterns[arrival.Key] = new Pattern(detail.Path, plan);
-				AddEnd(line, run[0].Station);
-				AddEnd(line, run[^1].Station);
+				AddEnd(line, run[0].Station, run[1].Station);
+				AddEnd(line, run[^1].Station, run[^2].Station);
 			}
 		}
 		catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
@@ -301,7 +312,7 @@ public sealed class LineEstimates(DepartureService departures, NetworkService ne
 			IReadOnlyList<RunStop> stops = await departures.GetRunAsync(row, Timeout, cancellationToken).ConfigureAwait(false);
 			RunTrack plan = known.Pattern.Plan;
 			IReadOnlyList<CoursePoint> course =
-				CoursePoint.Of(UpTo(plan.Stops[^1].Id, row, RunCourse.Isolate(stops, row.Scheduled, timetable: true)));
+				CoursePoint.Of(UpTo(plan.Stops[^1].Id, row, RunCourse.Isolate(stops, row)));
 
 			known.Asked = DateTimeOffset.UtcNow;
 
@@ -327,9 +338,10 @@ public sealed class LineEstimates(DepartureService departures, NetworkService ne
 		return [];
 	}
 
-	private static void AddEnd(Followed line, Station end)
+	private static void AddEnd(Followed line, Station end, Station? beside)
 	{
-		if (line.Ends.Count - line.Quiet.Count < MostEnds && !string.IsNullOrWhiteSpace(end.Id)) line.Ends.TryAdd(end.Id, end);
+		if (line.Ends.Count - line.Quiet.Count >= MostEnds || string.IsNullOrWhiteSpace(end.Id)) return;
+		if (line.Ends.TryAdd(end.Id, end) && beside is not null) line.Beside[end.Id] = beside;
 	}
 
 	/// <summary>The two ends of the line, from a stop where it leaves now: where the app saw it last, else one of the city's hubs that names it.</summary>
@@ -383,13 +395,13 @@ public sealed class LineEstimates(DepartureService departures, NetworkService ne
 		if (board.Departures.FirstOrDefault(row => !row.IsCancelled && LineCourseService.SameLine(row.Line.Name, line.Name)) is not { } next) return false;
 
 		RunDetail detail = await departures.GetRunDetailAsync(next, Timeout, cancellationToken).ConfigureAwait(false);
-		IReadOnlyList<RunStop> run = RunCourse.Isolate(detail.Stops, next.Scheduled, timetable: true);
+		IReadOnlyList<RunStop> run = RunCourse.Isolate(detail.Stops, next);
 
 		if (run.Count < 2) return false;
 
 		line.Course = LineCourseService.FromDetail(next, detail);
-		AddEnd(line, run[0].Station);
-		AddEnd(line, run[^1].Station);
+		AddEnd(line, run[0].Station, run[1].Station);
+		AddEnd(line, run[^1].Station, run[^2].Station);
 
 		return line.Ends.Count > 0;
 	}

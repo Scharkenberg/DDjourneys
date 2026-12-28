@@ -110,7 +110,7 @@ public sealed class LegRunResolver(DepartureService departures)
 	public static TrackTarget? FromRun(IReadOnlyList<RunStop> stops, Departure departure, JourneyLeg leg,
 		string line, IReadOnlyList<(double Latitude, double Longitude)>? path = null)
 	{
-		IReadOnlyList<RunStop> run = RunCourse.Isolate(stops, departure.Scheduled);
+		IReadOnlyList<RunStop> run = RunCourse.Isolate(stops, departure);
 		IReadOnlyList<CoursePoint> course = CoursePoint.Of(run);
 		IReadOnlyList<CoursePoint> itinerary = CoursePoint.Of(stops);
 
@@ -144,7 +144,15 @@ public sealed class LegRunResolver(DepartureService departures)
 			{
 				Id = departure.Id,
 				StopId = last,
-				Line = departure.Line,
+				// An arrival names its origin.
+				Line = new TransitLine
+				{
+					Name = departure.Line.Name,
+					Mode = departure.Line.Mode,
+					Operator = departure.Line.Operator,
+					Destination = run[0].Station.Name,
+					DirectionId = departure.Line.DirectionId
+				},
 				Scheduled = arrives,
 				Realtime = end.Realtime,
 				IsArrival = true
@@ -170,7 +178,7 @@ public sealed class LegRunResolver(DepartureService departures)
 		{
 			Course = [.. target.Course.Select(Now)],
 			Itinerary = target.Itinerary is { } itinerary ? [.. itinerary.Select(Now)] : null,
-			Run = Again(run, RunCourse.Isolate(stops, run.Scheduled))
+			Run = Again(run, RunCourse.Isolate(stops, run))
 		};
 	}
 
