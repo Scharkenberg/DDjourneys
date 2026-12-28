@@ -9,15 +9,17 @@ namespace DDjourneys.Platforms.iOS;
 /// </summary>
 internal static class HeaderInset
 {
-	/// <summary>The height of the status bar (0 while there is no window yet).</summary>
-	public static double StatusBar()
+	/// <summary>What the window of a view keeps free: status bar, notch (nothing while there is no window yet).</summary>
+	public static UIEdgeInsets OfWindow(VisualElement view)
 	{
+		if ((view.Handler?.PlatformView as UIView)?.Window is { } own) return own.SafeAreaInsets;
+
 		foreach (UIScene scene in UIApplication.SharedApplication.ConnectedScenes)
 		{
-			if (scene is UIWindowScene { Windows: [var window, ..] }) return window.SafeAreaInsets.Top;
+			if (scene is UIWindowScene { Windows: [var window, ..] }) return window.SafeAreaInsets;
 		}
 
-		return 0;
+		return UIEdgeInsets.Zero;
 	}
 
 	public static void Set(Page page, double height)

@@ -49,7 +49,12 @@ public abstract class FramedPage : ContentPage
 		// From the first layout on, and again when the header's height or the status bar changes (text size, rotation).
 		_root.HandlerChanged += (_, _) => LayOutHeader();
 		_root.Loaded += (_, _) => LayOutHeader();
-		_root.SizeChanged += (_, _) => LayOutHeader();
+		_root.SizeChanged += (_, _) =>
+		{
+			LayOutHeader();
+			// While the screen turns the window may still name the insets of before.
+			Dispatcher.Dispatch(LayOutHeader);
+		};
 		Header.SizeChanged += (_, _) => LayOutHeader();
 #else
 		_root.Add(Header, 0, 0);
@@ -114,11 +119,17 @@ public abstract class FramedPage : ContentPage
 	{
 		if (_root.Handler is null) return;
 
-		double status = Platforms.iOS.HeaderInset.StatusBar();
+		UIKit.UIEdgeInsets window = Platforms.iOS.HeaderInset.OfWindow(_root);
+		double status = window.Top;
 		double height = Header.Height > 0 ? Header.Height : Math.Max(0, Header.MinimumHeightRequest);
 
 		if (Header.Margin.Top != status) Header.Margin = new Thickness(0, status, 0, 0);
 		if (_bar.HeightRequest != status + height) _bar.HeightRequest = status + height;
+
+		// Sideways the frame keeps off the notch; the bar runs from edge to edge all the same.
+		var edges = new Thickness(-window.Left, 0, -window.Right, 0);
+
+		if (_bar.Margin != edges) _bar.Margin = edges;
 
 		Platforms.iOS.HeaderInset.Set(this, height);
 	}

@@ -44,7 +44,28 @@ internal static class IosLifecycle
 					AppVisibility.Set(false);
 					WatchedLinesTask.Sync();
 				})
+				.WindowSceneDidUpdateCoordinateSpace((scene, _, _, _) => LogSize(scene))
 				.SceneOnActivated(OnActivated));
+
+	/// <summary>The screen turned or the window was resized: what the scene says and what the window and the page made of it.</summary>
+	private static void LogSize(UIWindowScene scene)
+	{
+		LogNow("resized");
+		Application.Current?.Dispatcher.DispatchDelayed(TimeSpan.FromSeconds(1), () => LogNow("1 s later"));
+
+		void LogNow(string when)
+		{
+			CoreGraphics.CGRect space = scene.CoordinateSpace.Bounds;
+			UIWindow? window = scene.Windows is [var first, ..] ? first : null;
+			Page? page = Shell.Current?.CurrentPage;
+
+			DiagnosticLog.Write(
+				$"[UI] {when}: scene {(double)space.Width:F0}x{(double)space.Height:F0}, "
+				+ $"window {(double)(window?.Bounds.Width ?? 0):F0}x{(double)(window?.Bounds.Height ?? 0):F0}, "
+				+ $"root {(double)(window?.RootViewController?.View?.Bounds.Width ?? 0):F0}, "
+				+ $"{page?.GetType().Name} {page?.Width ?? 0:F0}x{page?.Height ?? 0:F0}");
+		}
+	}
 
 	private static bool Open(NSSet<UIOpenUrlContext>? contexts)
 	{
