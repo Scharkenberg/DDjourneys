@@ -127,7 +127,14 @@ public static class Theme
 	private static readonly Lock SunGate = new();
 	private static System.Threading.Timer? _sunTimer;
 
-	public static string ColorId { get; private set; } = ColorCatalog.DefaultId;
+	/// <summary>
+	/// The colour set in effect. While the system asks for high contrast it is the high-contrast set, until another one is
+	/// chosen; the choice from before stays stored and returns when the system stops asking.
+	/// </summary>
+	public static string ColorId => SystemAccessibility.HighContrast && !_overContrast ? ColorCatalog.ContrastId : _chosenColor;
+
+	private static string _chosenColor = ColorCatalog.DefaultId;
+	private static bool _overContrast;
 
 	public static bool PureBlack { get; private set; } = true;
 
@@ -147,7 +154,9 @@ public static class Theme
 		settings.MigrateAppearance();
 
 		Mode = Normalize(settings.ThemeMode);
-		ColorId = ColorCatalog.Find(settings.ThemeColor).Id;
+		_chosenColor = ColorCatalog.Find(settings.ThemeColor).Id;
+		_overContrast = settings.ThemeOverContrast;
+		HeedSystemContrast();
 		PureBlack = settings.ThemePureBlack;
 		Font = FontCatalog.Normalize(settings.FontFace);
 		TextSize = Core.Theming.TextSizeProfile.Normalize(settings.TextSize);
@@ -164,10 +173,26 @@ public static class Theme
 			}
 		};
 
-		// The OS high-contrast setting switches to the high-contrast colour set while it is on (nothing is stored).
-		SystemAccessibility.Changed += (_, _) => MainThread.BeginInvokeOnMainThread(Apply);
+		// The system's high-contrast setting selects the high-contrast colour set; any other can still be chosen.
+		SystemAccessibility.Changed += (_, _) => MainThread.BeginInvokeOnMainThread(() =>
+		{
+			HeedSystemContrast();
+			Apply();
+		});
 
 		Apply();
+	}
+
+	/// <summary>A choice made against the system's high contrast ends with it: asked for anew, it selects its set again.</summary>
+	private static void HeedSystemContrast()
+	{
+		if (!SystemAccessibility.HighContrast) SetOverContrast(false);
+	}
+
+	private static void SetOverContrast(bool value)
+	{
+		_overContrast = value;
+		_settings?.ThemeOverContrast = value;
 	}
 
 	public static Task SetModeAsync(string mode)
@@ -195,7 +220,15 @@ public static class Theme
 			{
 				if (value == ColorId) return false;
 
-				ColorId = value;
+				if (SystemAccessibility.HighContrast)
+				{
+					SetOverContrast(value != ColorCatalog.ContrastId);
+
+					// Back to what the system asks for: the choice from before stays for later.
+					if (!_overContrast) return true;
+				}
+
+				_chosenColor = value;
 				_settings?.ThemeColor = value;
 
 				return true;
@@ -590,8 +623,8 @@ public static class Theme
 
 			// 2. Colours and fonts, written in place; only entries that differ are touched.
 			//    A window material (Windows 11) makes background and surfaces translucent layers.
-			// OS high contrast wins over the chosen set; a material would make its black and white translucent.
-			string colorId = SystemAccessibility.HighContrast ? ColorCatalog.ContrastId : ColorId;
+			// A material would make the black and white of the high-contrast set translucent.
+			string colorId = ColorId;
 			bool materialWas = Material.Active;
 			Material.Resolve(dark, PureBlack, opaque: colorId == ColorCatalog.ContrastId);
 

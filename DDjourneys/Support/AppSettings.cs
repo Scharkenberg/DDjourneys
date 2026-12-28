@@ -50,6 +50,9 @@ public sealed class AppSettings
 		set => Write("themeColor", value);
 	}
 
+	/// <summary>Another colour set was chosen while the system asks for high contrast; forgotten when the system stops asking.</summary>
+	public bool ThemeOverContrast { get => Read("themeOverContrast", false); set => Write("themeOverContrast", value); }
+
 	/// <summary>Dark mode only: pure black surfaces.</summary>
 	public bool ThemePureBlack { get => Read("themePureBlack", true); set => Write("themePureBlack", value); }
 

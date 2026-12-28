@@ -15,7 +15,7 @@ public static class SystemAccessibility
 	/// <summary>The OS asks for no (or reduced) animation.</summary>
 	public static bool ReduceMotion { get; private set; }
 
-	/// <summary>A high-contrast theme is active.</summary>
+	/// <summary>The OS asks for high contrast.</summary>
 	public static bool HighContrast { get; private set; }
 
 	/// <summary>A screen reader (TalkBack, Narrator, VoiceOver) is running.</summary>
@@ -45,6 +45,13 @@ public static class SystemAccessibility
 				is Android.Views.Accessibility.AccessibilityManager manager)
 			{
 				reader = manager.IsEnabled && manager.IsTouchExplorationEnabled;
+			}
+
+			// Android 14's contrast setting: 0 standard, 0.5 medium, 1 high.
+			if (OperatingSystem.IsAndroidVersionAtLeast(34)
+				&& context.GetSystemService(Android.Content.Context.UiModeService) is Android.App.UiModeManager ui)
+			{
+				contrast = ui.Contrast >= 1;
 			}
 #elif WINDOWS
 			var ui = new global::Windows.UI.ViewManagement.UISettings();

@@ -16,7 +16,7 @@ public static class ColorCatalog
 	public const string SystemSolarizedId = "system-solarized";
 	public const string DefaultId = "default";
 
-	/// <summary>The high-contrast set (also forced while the OS high-contrast setting is on).</summary>
+	/// <summary>The high-contrast set (the one selected while the system asks for high contrast, until another is chosen).</summary>
 	public const string ContrastId = "contrast";
 
 	private static readonly Color DefaultSeed = Color.FromArgb("#0B6E8A");
