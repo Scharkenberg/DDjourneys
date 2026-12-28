@@ -13,8 +13,8 @@ public static class VvoProviderInfo
 	/// </summary>
 	public static IReadOnlyList<(string Id, string Name)> Hubs { get; } =
 	[
-		("33000028", "Hauptbahnhof"), ("33000052", "Schillerplatz"), ("33000791", "Prohlis Gleisschleife"), ("33000658", "Bahnhof Klotzsche"),
-		("33000016", "Bahnhof Neustadt"), ("33000115", "Wasaplatz"), ("33000205", "Mickten"), ("33000144", "Tharandter Straße"),
+		("33000028", "Hauptbahnhof"), ("33000037", "Postplatz"), ("33000052", "Schillerplatz"), ("33000791", "Prohlis Gleisschleife"),
+		("33000658", "Bahnhof Klotzsche"), ("33000016", "Bahnhof Neustadt"), ("33000115", "Wasaplatz"), ("33000205", "Mickten"), ("33000144", "Tharandter Straße"),
 		("33000935", "Lockwitz"), ("33000191", "Bahnhof Mitte"), ("33000761", "Tolkewitz Schulcampus"), ("33003002", "Leonardo-da-Vinci-Straße"),
 		("33000617", "Flughafen")
 	];

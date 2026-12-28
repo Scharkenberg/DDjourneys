@@ -10,6 +10,7 @@ namespace DDjourneys.Core.Services;
 /// Every vehicle of chosen lines by the clock. The arrival boards of a line's ends (one small request each) list all
 /// runs on their way there. One run of each pattern brings the way and the timetable for all of them; then a few runs a
 /// pass are asked for their own times, in turns. The ends come from the runs themselves: where one starts and where it ends.
+/// A run that passes one end on its way to another stands on both boards: the farther end tells it.
 /// </summary>
 public sealed class LineEstimates(DepartureService departures, NetworkService network, LineIndex index, ProviderRegistry providers)
 {
@@ -25,6 +26,12 @@ public sealed class LineEstimates(DepartureService departures, NetworkService ne
 	/// <summary>Runs asked for their own times per pass; the others follow the delay their board says.</summary>
 	private const int Again = 6;
 
+	/// <summary>What arrives later than this is not under way yet, whatever the line.</summary>
+	private static readonly TimeSpan Ahead = TimeSpan.FromHours(2);
+
+	/// <summary>Runs from one origin that start closer together than this are one run on two boards.</summary>
+	private static readonly TimeSpan SameStart = TimeSpan.FromMinutes(2);
+
 	private const int Timeout = 12;
 
 	private readonly List<Followed> _lines = [];
@@ -35,11 +42,11 @@ public sealed class LineEstimates(DepartureService departures, NetworkService ne
 		public string Name { get; } = name;
 		public Dictionary<string, Station> Ends { get; } = new(StringComparer.Ordinal);
 
-		/// <summary>Ends where no run of the line ended the last time.</summary>
+		/// <summary>Ends that told no run of their own the last time.</summary>
 		public HashSet<string> Quiet { get; } = new(StringComparer.Ordinal);
 
 		public Dictionary<string, Pattern> Patterns { get; } = new(StringComparer.Ordinal);
-		public Dictionary<string, Known> Runs { get; } = new(StringComparer.Ordinal);
+		public List<Known> Runs { get; } = [];
 		public LineCourse? Course { get; set; }
 		public int Pass { get; set; }
 
@@ -47,13 +54,31 @@ public sealed class LineEstimates(DepartureService departures, NetworkService ne
 		public DateTimeOffset NotBefore { get; set; }
 	}
 
-	/// <summary>What all runs with the same stops share. One that goes on from here is told by the board of its last stop alone.</summary>
-	private sealed record Pattern(IReadOnlyList<(double Latitude, double Longitude)> Path, RunTrack Plan, bool GoesOn);
+	/// <summary>What all runs from the same origin to this end share: the way up to here (some may go on from here).</summary>
+	private sealed record Pattern(IReadOnlyList<(double Latitude, double Longitude)> Path, RunTrack Plan)
+	{
+		public TimeSpan Lasts { get; } = Plan.End - Plan.Start;
+	}
 
-	/// <param name="Asked">When the run was asked for its own times; default while it goes by the timetable of its pattern.</param>
-	private sealed record Known(EstimatedRun Run, DateTimeOffset Asked);
+	/// <summary>Where and when a run starts by the timetable: that names it, whatever end lists it.</summary>
+	private sealed record Origin(string? Stop, DateTimeOffset Leaves)
+	{
+		public bool Is(Origin other) => Stop == other.Stop && (Leaves - other.Leaves).Duration() <= SameStart;
+	}
 
-	private sealed record Arrival(string Key, string Pattern, Departure Row);
+	/// <summary>One vehicle, told by the farthest end that lists it.</summary>
+	private sealed class Known(EstimatedRun run, Origin origin, Pattern pattern)
+	{
+		public EstimatedRun Run { get; } = run;
+		public Origin Origin { get; } = origin;
+		public Pattern Pattern { get; set; } = pattern;
+
+		/// <summary>When the run was asked for its own times, and whether it goes by them; until then by the timetable of its pattern.</summary>
+		public DateTimeOffset Asked { get; set; }
+		public bool ByOwnTimes { get; set; }
+	}
+
+	private sealed record Arrival(string End, string Key, Departure Row);
 
 	/// <summary>The runs known now, under way or about to start.</summary>
 	public IReadOnlyList<EstimatedRun> Runs { get; private set; } = [];
@@ -96,7 +121,7 @@ public sealed class LineEstimates(DepartureService departures, NetworkService ne
 
 	private void Publish()
 	{
-		Runs = [.. _lines.SelectMany(followed => followed.Runs.Values).Select(known => known.Run)];
+		Runs = [.. _lines.SelectMany(followed => followed.Runs).Select(known => known.Run)];
 		Courses = [.. _lines.Select(followed => followed.Course).OfType<LineCourse>()];
 	}
 
@@ -106,76 +131,95 @@ public sealed class LineEstimates(DepartureService departures, NetworkService ne
 
 		DateTimeOffset now = DateTimeOffset.UtcNow;
 
-		// An end where no run ends (a run that starts at the depot begins at any stop) is asked again only now and then.
-		HashSet<string> asked = [];
+		// An end that tells no run (one that starts at the depot begins at any stop) is asked again only now and then.
+		HashSet<string> asked = [], quiet = [];
+		List<Arrival> arrivals = [];
 
 		if (line.Pass++ % 5 != 0) asked.UnionWith(line.Quiet);
 
-		// A run from an end not known yet adds that end, which is asked in the same pass.
-		while (true)
+		// A run from or to an end not known yet adds that end, which is asked in the same pass.
+		while (line.Ends.Values.Where(end => !asked.Contains(end.Id)).ToArray() is { Length: > 0 } open)
 		{
-			Station[] open = [.. line.Ends.Values.Where(end => !asked.Contains(end.Id))];
-
-			if (open.Length == 0) break;
-
 			asked.UnionWith(open.Select(end => end.Id));
 
 			Arrival[]?[] boards = await Task.WhenAll(open.Select(end => ArrivalsAsync(end, line, cancellationToken))).ConfigureAwait(false);
+			Arrival[] some = [.. boards.OfType<Arrival[]>().SelectMany(board => board)];
 
-			Arrival[] arrivals = [.. boards.OfType<Arrival[]>().SelectMany(board => board).DistinctBy(arrival => arrival.Key)];
-
-			// One run of each pattern first: it brings the way, and tells how long before its arrival a run sets out.
-			await AskAsync(line, [.. arrivals.Where(arrival => !arrival.Row.IsCancelled && !line.Patterns.ContainsKey(arrival.Pattern)).DistinctBy(arrival => arrival.Pattern)],
-				cancellationToken).ConfigureAwait(false);
+			arrivals.AddRange(some);
 
 			for (int i = 0; i < open.Length; i++)
 			{
-				if (boards[i] is not { } board) continue;
-
-				if (Array.TrueForAll(board, arrival => line.Patterns.GetValueOrDefault(arrival.Pattern) is { GoesOn: true })) line.Quiet.Add(open[i].Id);
-				else line.Quiet.Remove(open[i].Id);
+				if (boards[i] is not null) quiet.Add(open[i].Id);
 			}
 
-			List<(Arrival Arrival, DateTimeOffset Asked)> again = [];
-
-			foreach (Arrival arrival in arrivals)
-			{
-				if (arrival.Row.IsCancelled)
-				{
-					line.Runs.Remove(arrival.Key);
-
-					continue;
-				}
-
-				if (!line.Patterns.TryGetValue(arrival.Pattern, out Pattern? pattern) || pattern.GoesOn) continue;
-
-				if (!line.Runs.TryGetValue(arrival.Key, out Known? known))
-				{
-					if (arrival.Row.Effective - (pattern.Plan.End - pattern.Plan.Start) > now + Every) continue;
-
-					line.Runs[arrival.Key] = known = new Known(RunOf(arrival, pattern.Plan), default);
-				}
-
-				// What the board says now against when the run was last known to arrive.
-				if (known.Asked == default) known.Run.Follow(pattern.Plan, pattern.Plan.Stops.Count - 1, arrival.Row);
-				else known.Run.Follow(arrival.Row.Effective - known.Run.Arrives);
-
-				known.Run.Departure = arrival.Row;
-
-				if (now - known.Asked > Every / 2) again.Add((arrival, known.Asked));
-			}
-
-			// The latest first: a punctual one is where the timetable has it.
-			await AskAsync(line, [.. again.OrderBy(item => item.Asked).ThenByDescending(item => item.Arrival.Row.Delay?.Duration()).Take(Again)
-				.Select(item => item.Arrival)], cancellationToken).ConfigureAwait(false);
+			await LearnAsync(line, some, now, cancellationToken).ConfigureAwait(false);
 		}
 
-		foreach (string over in line.Runs.Where(known => known.Value.Run.End + TimeSpan.FromMinutes(1) < now).Select(known => known.Key).ToArray())
+		List<Origin> told = [];
+		List<(Known Run, Departure Row)> again = [];
+
+		// The farthest end first: a nearer one that lists the same run has nothing to add.
+		foreach (Arrival arrival in arrivals.Where(arrival => arrival.Row.Effective < now + Ahead && line.Patterns.ContainsKey(arrival.Key))
+			.OrderByDescending(arrival => line.Patterns[arrival.Key].Lasts))
 		{
-			line.Runs.Remove(over);
+			Departure row = arrival.Row;
+			Pattern pattern = line.Patterns[arrival.Key];
+			RunTrack plan = pattern.Plan;
+			Origin origin = new(plan.Stops[0].Id, plan.Start + (row.Scheduled - plan.Stops[^1].Time!.Value));
+
+			if (told.Exists(origin.Is)) continue;
+
+			told.Add(origin);
+			quiet.Remove(arrival.End);
+			line.Quiet.Remove(arrival.End);
+
+			Known? known = line.Runs.Find(run => run.Origin.Is(origin));
+
+			if (row.IsCancelled)
+			{
+				if (known is not null) line.Runs.Remove(known);
+
+				continue;
+			}
+
+			// The farther end did not answer this time: what it told holds.
+			if (known is not null && known.Pattern.Lasts > pattern.Lasts + SameStart) continue;
+
+			if (known is null)
+			{
+				if (row.Effective - pattern.Lasts > now + Every) continue;
+
+				known = new Known(new EstimatedRun($"{line.Name}|{origin.Stop}|{origin.Leaves.ToUnixTimeSeconds()}", row.Line.Name, plan), origin, pattern);
+				line.Runs.Add(known);
+			}
+			else if (known.Pattern != pattern)
+			{
+				known.Pattern = pattern;
+				known.ByOwnTimes = false;
+			}
+
+			// What the board says now against when the run was last known to arrive.
+			if (known.ByOwnTimes) known.Run.Follow(row.Effective - known.Run.Arrives);
+			else known.Run.Follow(plan, plan.Stops.Count - 1, row);
+
+			known.Run.Departure = row;
+			known.Run.Direction = plan.Stops[^1].Name;
+
+			if (now - known.Asked > Every / 2) again.Add((known, row));
 		}
 
-		DiagnosticLog.Write($"[Estimate] line {line.Name}: {line.Runs.Count} runs, {asked.Count} of {line.Ends.Count} ends asked");
+		line.Quiet.UnionWith(quiet);
+
+		// The latest first: a punctual one is where the timetable has it.
+		foreach ((Known Run, Departure Row)[] some in again.OrderBy(item => item.Run.Asked).ThenByDescending(item => item.Row.Delay?.Duration())
+			.Take(Again).Chunk(4))
+		{
+			await Task.WhenAll(some.Select(item => RefreshAsync(item.Run, item.Row, cancellationToken))).ConfigureAwait(false);
+		}
+
+		line.Runs.RemoveAll(known => known.Run.End + TimeSpan.FromMinutes(1) < now);
+
+		DiagnosticLog.Write($"[Estimate] line {line.Name}: {line.Runs.Count} runs, {asked.Count} of {line.Ends.Count} ends asked, {line.Patterns.Count} patterns");
 	}
 
 	/// <summary>A board without what is of no use here: more of the line fits on it.</summary>
@@ -207,66 +251,81 @@ public sealed class LineEstimates(DepartureService departures, NetworkService ne
 
 		// The same course from the same origin (an arrival names it) to the same end: the same stops with the same gaps.
 		return [.. board.Departures.Where(row => LineCourseService.SameLine(row.Line.Name, line.Name))
-			.Select(row => (Pattern: $"{end.Id}|{(row.ProviderData is null ? row.Id : row.Line.Name)}|{row.Line.Destination}", Row: row))
-			.Select(item => new Arrival($"{item.Pattern}|{item.Row.Scheduled.UtcTicks}", item.Pattern, item.Row))];
+			.Select(row => new Arrival(end.Id, $"{end.Id}|{(row.ProviderData is null ? row.Id : row.Line.Name)}|{row.Line.Destination}", row))];
 	}
 
-	/// <summary>Asks for the runs, a few at a time: with the way where their pattern is new, else only for the times.</summary>
-	private async Task AskAsync(Followed line, Arrival[] arrivals, CancellationToken cancellationToken)
+	/// <summary>
+	/// Asks for the way of every new pattern that has a run under way or soon, a few at a time. The run asked for is one
+	/// that has not set out yet, if the board reaches that far: nothing of it is forgotten.
+	/// </summary>
+	private async Task LearnAsync(Followed line, Arrival[] arrivals, DateTimeOffset now, CancellationToken cancellationToken)
 	{
-		foreach (Arrival[] some in arrivals.Chunk(4))
-		{
-			RunDetail?[] answers = await Task.WhenAll(some.Select(arrival =>
-				RunAsync(arrival.Row, !line.Patterns.ContainsKey(arrival.Pattern), cancellationToken))).ConfigureAwait(false);
+		Arrival[] samples = [.. arrivals.Where(arrival => !arrival.Row.IsCancelled && !line.Patterns.ContainsKey(arrival.Key))
+			.GroupBy(arrival => arrival.Key)
+			.Where(pattern => pattern.Any(arrival => arrival.Row.Effective < now + Ahead))
+			.Select(pattern => pattern.MinBy(arrival => (arrival.Row.Scheduled - now - 0.75 * Ahead).Duration())!)];
 
-			for (int i = 0; i < some.Length; i++)
-			{
-				if (answers[i] is { } detail) Take(line, some[i], detail);
-			}
+		foreach (Arrival[] some in samples.Chunk(4))
+		{
+			await Task.WhenAll(some.Select(arrival => LearnAsync(line, arrival, cancellationToken))).ConfigureAwait(false);
 		}
 	}
 
-	private async Task<RunDetail?> RunAsync(Departure row, bool way, CancellationToken cancellationToken)
+	private async Task LearnAsync(Followed line, Arrival arrival, CancellationToken cancellationToken)
 	{
 		try
 		{
-			return way
-				? await departures.GetRunDetailAsync(row, Timeout, cancellationToken).ConfigureAwait(false)
-				: new RunDetail(await departures.GetRunAsync(row, Timeout, cancellationToken).ConfigureAwait(false));
+			RunDetail detail = await departures.GetRunDetailAsync(arrival.Row, Timeout, cancellationToken).ConfigureAwait(false);
+			IReadOnlyList<RunStop> run = RunCourse.Isolate(detail.Stops, arrival.Row.Scheduled, timetable: true);
+
+			if (RunTrack.Plan(CoursePoint.Of(UpTo(arrival.End, arrival.Row, run)), detail.Path) is not { } plan) return;
+
+			lock (line)
+			{
+				line.Patterns[arrival.Key] = new Pattern(detail.Path, plan);
+				AddEnd(line, run[0].Station);
+				AddEnd(line, run[^1].Station);
+			}
+		}
+		catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+		{
+			DiagnosticLog.Write($"[Estimate] a way of line {line.Name} failed: {ex.Message}");
+		}
+	}
+
+	/// <summary>Asks a run for its own times; an answer with fewer stops than its pattern has is no better than the timetable.</summary>
+	private async Task RefreshAsync(Known known, Departure row, CancellationToken cancellationToken)
+	{
+		try
+		{
+			IReadOnlyList<RunStop> stops = await departures.GetRunAsync(row, Timeout, cancellationToken).ConfigureAwait(false);
+			RunTrack plan = known.Pattern.Plan;
+			IReadOnlyList<CoursePoint> course =
+				CoursePoint.Of(UpTo(plan.Stops[^1].Id, row, RunCourse.Isolate(stops, row.Scheduled, timetable: true)));
+
+			known.Asked = DateTimeOffset.UtcNow;
+
+			if (course.Count < plan.Stops.Count || RunTrack.Create(course, known.Pattern.Path, known.Asked) is not { } track) return;
+
+			known.Run.Follow(track, TimeSpan.Zero);
+			known.ByOwnTimes = true;
 		}
 		catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
 		{
 			DiagnosticLog.Write($"[Estimate] a run of line {row.Line.Name} failed: {ex.Message}");
-
-			return null;
 		}
 	}
 
-	private static void Take(Followed line, Arrival arrival, RunDetail detail)
+	/// <summary>The run as far as the stop whose board lists it; empty when that stop is not on it at that time.</summary>
+	private static IEnumerable<RunStop> UpTo(string? end, Departure row, IReadOnlyList<RunStop> run)
 	{
-		IReadOnlyList<RunStop> stops = RunCourse.Isolate(detail.Stops, arrival.Row.Scheduled);
-		IReadOnlyList<CoursePoint> course = CoursePoint.Of(stops);
-
-		if (!line.Patterns.TryGetValue(arrival.Pattern, out Pattern? pattern))
+		for (int i = run.Count - 1; i > 0; i--)
 		{
-			if (RunTrack.Plan(course, detail.Path) is not { } plan) return;
-
-			line.Patterns[arrival.Pattern] = pattern = new Pattern(detail.Path, plan,
-				plan.Stops[^1].Scheduled - arrival.Row.Scheduled >= TimeSpan.FromMinutes(1));
-			AddEnd(line, stops[0].Station);
-			AddEnd(line, stops[^1].Station);
+			if (run[i].Station.Id == end && run[i].Scheduled is { } at && (at - row.Scheduled).Duration() < TimeSpan.FromSeconds(90)) return run.Take(i + 1);
 		}
 
-		if (pattern.GoesOn || RunTrack.Create(course, pattern.Path, DateTimeOffset.UtcNow) is not { } track) return;
-
-		EstimatedRun run = line.Runs.TryGetValue(arrival.Key, out Known? known) ? known.Run : RunOf(arrival, track);
-
-		run.Follow(track, TimeSpan.Zero);
-		line.Runs[arrival.Key] = new Known(run, DateTimeOffset.UtcNow);
+		return [];
 	}
-
-	private static EstimatedRun RunOf(Arrival arrival, RunTrack way) =>
-		new(arrival.Key, arrival.Row.Line.Name, way) { Direction = way.Stops[^1].Name, Departure = arrival.Row };
 
 	private static void AddEnd(Followed line, Station end)
 	{
@@ -306,13 +365,25 @@ public sealed class LineEstimates(DepartureService departures, NetworkService ne
 
 	private async Task<bool> FindEndsAsync(Followed line, Location stop, TransitMode mode, CancellationToken cancellationToken)
 	{
-		DepartureBoard board = await departures.GetDeparturesAsync(
-			new DepartureQuery { Stop = stop, Limit = 60, Modes = ModesOf(mode), TimeoutSeconds = Timeout }, cancellationToken).ConfigureAwait(false);
+		DepartureBoard board;
+
+		try
+		{
+			board = await departures.GetDeparturesAsync(
+				new DepartureQuery { Stop = stop, Limit = 60, Modes = ModesOf(mode), TimeoutSeconds = Timeout }, cancellationToken).ConfigureAwait(false);
+		}
+		catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+		{
+			// A stop without departures (a depot) is an error to the service: the next one may know the line.
+			DiagnosticLog.Write($"[Estimate] line {line.Name}, departures at {stop.Name} failed: {ex.GetType().Name} {ex.Message}");
+
+			return false;
+		}
 
 		if (board.Departures.FirstOrDefault(row => !row.IsCancelled && LineCourseService.SameLine(row.Line.Name, line.Name)) is not { } next) return false;
 
 		RunDetail detail = await departures.GetRunDetailAsync(next, Timeout, cancellationToken).ConfigureAwait(false);
-		IReadOnlyList<RunStop> run = RunCourse.Isolate(detail.Stops, next.Scheduled);
+		IReadOnlyList<RunStop> run = RunCourse.Isolate(detail.Stops, next.Scheduled, timetable: true);
 
 		if (run.Count < 2) return false;
 

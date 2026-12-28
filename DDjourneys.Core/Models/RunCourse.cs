@@ -19,12 +19,13 @@ public static class RunCourse
 	/// stop twice in a row, a stop between two visits of the same stop, a time that jumps back, or a wait far
 	/// beyond the rhythm of the ride (a trip that leaves its line for the depot instead of the usual terminus
 	/// carries no stop pattern at its seam, only the depot layover before the vehicle's next trip).
-	/// Returns the list unchanged when the anchor cannot be found.
+	/// Returns the list unchanged when the anchor cannot be found. <paramref name="timetable"/>: only the planned times
+	/// count, so a delay known for some stops alone never looks like a time that jumps back.
 	/// </summary>
 	public static IReadOnlyList<RunStop> Isolate(IReadOnlyList<RunStop> stops,
-		DateTimeOffset? scheduledAtStop)
+		DateTimeOffset? scheduledAtStop, bool timetable = false)
 	{
-		return Locate(stops, scheduledAtStop) is { } found
+		return Locate(stops, scheduledAtStop, timetable) is { } found
 			? [.. stops.Skip(found.Start).Take(found.End - found.Start + 1)]
 			: stops;
 	}
@@ -34,7 +35,7 @@ public static class RunCourse
 	/// the list: where the followed ride sits in the whole itinerary of the vehicle. Null when the anchor
 	/// cannot be found or the span would hold less than two stops (the caller then keeps the whole list).
 	/// </summary>
-	public static (int Start, int End)? Locate(IReadOnlyList<RunStop> stops, DateTimeOffset? scheduledAtStop)
+	public static (int Start, int End)? Locate(IReadOnlyList<RunStop> stops, DateTimeOffset? scheduledAtStop, bool timetable = false)
 	{
 		int anchor = -1;
 
@@ -99,7 +100,9 @@ public static class RunCourse
 			k > 0 && k < stops.Count - 1 && Id(k - 1) == Id(k + 1) && Id(k - 1) != Id(k);
 
 		bool TimeJumpsBack(int earlier, int later) =>
-			stops[earlier].Effective is { } a && stops[later].Effective is { } b && b < a.AddMinutes(-2);
+			(timetable ? TimeOf(earlier) : stops[earlier].Effective) is { } a
+			&& (timetable ? TimeOf(later) : stops[later].Effective) is { } b
+			&& b < a.AddMinutes(-2);
 
 		int start = anchor;
 

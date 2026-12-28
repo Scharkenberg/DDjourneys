@@ -25,7 +25,7 @@ public sealed class EstimatedRun(string key, string line, RunTrack track)
 
 	public string Line { get; } = line;
 
-	public string? Direction { get; init; }
+	public string? Direction { get; set; }
 
 	/// <summary>The run as it can be asked for, by the times of its last board.</summary>
 	public Departure? Departure { get; set; }

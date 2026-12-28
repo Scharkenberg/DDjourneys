@@ -238,7 +238,7 @@ public sealed class AreaEstimates(DepartureService departures)
 		{
 			RunDetail detail = await departures.GetRunDetailAsync(row, Timeout, cancellationToken).ConfigureAwait(false);
 
-			return RunTrack.Plan(CoursePoint.Of(RunCourse.Isolate(detail.Stops, row.Scheduled)), detail.Path) is { } plan ? new Way(KeyOf(row), plan) : null;
+			return RunTrack.Plan(CoursePoint.Of(RunCourse.Isolate(detail.Stops, row.Scheduled, timetable: true)), detail.Path) is { } plan ? new Way(KeyOf(row), plan) : null;
 		}
 		catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
 		{

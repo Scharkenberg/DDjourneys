@@ -29,7 +29,8 @@ public sealed class DepartureService
 
 	/// <summary>
 	/// The board of the query's stop. Every board the app sees also says which lines exist, so it feeds the
-	/// line search's index (a side effect, never a request of its own).
+	/// line search's index (a side effect, never a request of its own) - an arrival board does not: a line may end at a
+	/// depot, where nothing departs.
 	/// </summary>
 	public async Task<DepartureBoard> GetDeparturesAsync(DepartureQuery query,
 		CancellationToken cancellationToken = default)
@@ -40,7 +41,7 @@ public sealed class DepartureService
 
 		DepartureBoard board = past ?? await provider.GetDeparturesAsync(query, cancellationToken).ConfigureAwait(false);
 
-		if (_lineIndex is not null && provider is IProviderDescriptor described)
+		if (_lineIndex is not null && !query.IsArrival && provider is IProviderDescriptor described)
 		{
 			Station seenAt = LineIndex.StopOf(query.Stop);
 
