@@ -128,7 +128,7 @@ public static class RunCourse
 	}
 
 	/// <summary>The text holds the name as whole words.</summary>
-	private static bool Holds(string text, string name)
+	internal static bool Holds(string text, string name)
 	{
 		for (int i = text.IndexOf(name, StringComparison.OrdinalIgnoreCase); i >= 0; i = text.IndexOf(name, i + 1, StringComparison.OrdinalIgnoreCase))
 		{

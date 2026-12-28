@@ -293,11 +293,15 @@ public sealed class LineEstimates(DepartureService departures, NetworkService ne
 			RunDetail detail = await departures.GetRunDetailAsync(arrival.Row, Timeout, cancellationToken).ConfigureAwait(false);
 			IReadOnlyList<RunStop> run = RunCourse.Isolate(detail.Stops, arrival.Row);
 
-			if (RunTrack.Plan(CoursePoint.Of(UpTo(arrival.End, arrival.Row, run)), detail.Path) is not { } plan)
+			RunTrack? plan = RunTrack.Plan(CoursePoint.Of(UpTo(arrival.End, arrival.Row, run)), detail.Path);
+
+			if (plan is null)
 			{
 				lock (line) line.Mute.Add((arrival.Key, arrival.Row.Scheduled));
 
-				return;
+				if (await FromOriginAsync(line, arrival, cancellationToken).ConfigureAwait(false) is not { } told) return;
+
+				(run, plan, detail) = told;
 			}
 
 			lock (line)
@@ -311,6 +315,36 @@ public sealed class LineEstimates(DepartureService departures, NetworkService ne
 		{
 			DiagnosticLog.Write($"[Estimate] a way of line {line.Name} failed: {ex.Message}");
 		}
+	}
+
+	/// <summary>
+	/// The way of a pattern whose arrivals tell none: a departure of the same course (the same row id) from its origin does.
+	/// </summary>
+	private async Task<(IReadOnlyList<RunStop> Run, RunTrack Plan, RunDetail Detail)?> FromOriginAsync(Followed line, Arrival arrival,
+		CancellationToken cancellationToken)
+	{
+		if (arrival.Row.ProviderData is not null || arrival.Row.Line.Destination is not { Length: > 0 } name) return null;
+
+		Station? origin;
+
+		lock (line) origin = line.Ends.Values.FirstOrDefault(end => RunCourse.Holds(end.Name, name));
+
+		if (origin is null) return null;
+
+		DepartureBoard board = await departures.GetDeparturesAsync(
+			new DepartureQuery { Stop = origin.ToLocation(), Limit = 60, Modes = ModesOf(line.Course?.Mode), TimeoutSeconds = Timeout },
+			cancellationToken).ConfigureAwait(false);
+
+		if (board.Departures.FirstOrDefault(row => !row.IsCancelled && row.Id == arrival.Row.Id
+			&& LineCourseService.SameLine(row.Line.Name, line.Name)) is not { } next) return null;
+
+		RunDetail detail = await departures.GetRunDetailAsync(next, Timeout, cancellationToken).ConfigureAwait(false);
+		IReadOnlyList<RunStop> run = RunCourse.Isolate(detail.Stops, next);
+		int last = run.Count - 1;
+
+		while (last > 0 && run[last].Station.Id != arrival.End) last--;
+
+		return last > 0 && RunTrack.Plan(CoursePoint.Of(run.Take(last + 1)), detail.Path) is { } plan ? (run, plan, detail) : null;
 	}
 
 	/// <summary>Asks a run for its own times; an answer with fewer stops than its pattern has is no better than the timetable.</summary>
