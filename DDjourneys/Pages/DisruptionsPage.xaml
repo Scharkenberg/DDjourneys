@@ -22,23 +22,33 @@
 
 					<Label FontFamily="{DynamicResource FontSemibold}" Text="{Binding Title}" />
 
-					<!--  What it is about first, then the first lines in one row  -->
+					<!--  What it is about first, then the first lines in one row; "+12" unfolds the others  -->
 					<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceS}" IsVisible="{Binding HasLines}">
-						<FlexLayout AlignContent="Start" AlignItems="Start" BindableLayout.ItemsSource="{Binding FirstLines}" Wrap="Wrap">
+						<FlexLayout
+							Margin="0,0,0,-6"
+							AlignContent="Start"
+							AlignItems="Start"
+							BindableLayout.ItemsSource="{Binding FirstLines}"
+							Wrap="Wrap">
 							<BindableLayout.ItemTemplate>
 								<DataTemplate x:DataType="local:DisruptionLineRow">
 									<controls:LineChip
 										Look="{Binding Look}"
-										Margin="0,0,6,0"
+										Margin="0,0,6,6"
 										Text="{Binding Name}" />
 								</DataTemplate>
 							</BindableLayout.ItemTemplate>
 						</FlexLayout>
-						<Label
+						<controls:LinkButton
 							Grid.Column="1"
-							StyleClass="Caption"
+							Margin="0,-4"
+							Command="{Binding UnfoldCommand}"
+							Glyph="ChevronDown"
+							IsVisible="{Binding HasMoreLines}"
+							SemanticProperties.Description="{localization:Tr Departures.AllLines}"
 							Text="{Binding MoreLines}"
-							VerticalOptions="Center" />
+							Turn="{Binding Turn}"
+							VerticalOptions="Start" />
 					</Grid>
 
 					<Label

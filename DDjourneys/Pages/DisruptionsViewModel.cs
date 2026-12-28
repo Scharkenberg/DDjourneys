@@ -41,6 +41,7 @@ public sealed partial class DisruptionRow : ObservableObject
 		Html = HtmlOf(change.DescriptionHtml, change.Description);
 
 		Lines = (List<DisruptionLineRow>)[.. change.Lines.Select(line => new DisruptionLineRow(line))];
+		UnfoldCommand = new Command(() => IsUnfolded = !IsUnfolded);
 	}
 
 	public DisruptionRow(NetworkBanner banner)
@@ -71,11 +72,20 @@ public sealed partial class DisruptionRow : ObservableObject
 
 	private const int MostLines = 5;
 
-	/// <summary>The lines on the card: one row, the page of the entry has them all.</summary>
-	public IReadOnlyList<DisruptionLineRow> FirstLines => Lines.Count <= MostLines + 1 ? Lines : (List<DisruptionLineRow>)[.. Lines.Take(MostLines)];
+	/// <summary>The lines on the card: one row, until the passenger unfolds the others.</summary>
+	public IReadOnlyList<DisruptionLineRow> FirstLines => IsUnfolded || !HasMoreLines ? Lines : (List<DisruptionLineRow>)[.. Lines.Take(MostLines)];
+
+	public bool HasMoreLines => Lines.Count > MostLines + 1;
 
 	/// <summary>"+12": the lines the card leaves out.</summary>
-	public string MoreLines => FirstLines.Count < Lines.Count ? $"+{Lines.Count - FirstLines.Count}" : string.Empty;
+	public string MoreLines => HasMoreLines && !IsUnfolded ? $"+{Lines.Count - MostLines}" : string.Empty;
+
+	/// <summary>Every line is on the card; only until the page is left.</summary>
+	public bool IsUnfolded { get; set => SetProperty(ref field, value, [nameof(FirstLines), nameof(MoreLines), nameof(Turn)]); }
+
+	public double Turn => IsUnfolded ? 180 : 0;
+
+	public Command? UnfoldCommand { get; }
 
 	public bool AffectsRouting => _change?.AffectsRouting == true;
 
@@ -501,6 +511,12 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 				entries.Count == 0 && _loaded ? _localization.CurrentStrings.Disruptions.None : _stamp ?? string.Empty;
 		}
 		catch (OperationCanceledException) { }
+	}
+
+	/// <summary>The page is left: every card shows its first lines again.</summary>
+	public void Fold()
+	{
+		foreach (DisruptionRow row in Rows.Concat(YourLines)) row.IsUnfolded = false;
 	}
 
 	private async Task OpenAsync(DisruptionRow row)
