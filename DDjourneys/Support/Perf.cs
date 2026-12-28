@@ -13,6 +13,21 @@ public static class Perf
 	private static long _tap;
 	private static string _what = "";
 
+	private static readonly long Begun = Stopwatch.GetTimestamp();
+	private static List<string>? _start = [];
+
+	/// <summary>A stage of the start, kept until <see cref="EndStart"/> (the log is not open yet when the first ones pass).</summary>
+	public static void Start(string stage) =>
+		_start?.Add($"{stage} {Stopwatch.GetElapsedTime(Begun).TotalMilliseconds:F0}");
+
+	/// <summary>Writes the stages of the start, in milliseconds from the first one, as one line.</summary>
+	public static void EndStart()
+	{
+		if (_start is { } stages) DiagnosticLog.Write($"[Start] ms: {string.Join(", ", stages)}");
+
+		_start = null;
+	}
+
 	public static void Tap(string what)
 	{
 		if (!DiagnosticLog.Enabled) return;
@@ -23,7 +38,11 @@ public static class Perf
 
 	public static void Mark(string stage)
 	{
-		if (!DiagnosticLog.Enabled || _tap == 0) return;
+		if (!DiagnosticLog.Enabled) return;
+
+		Start(stage);
+
+		if (_tap == 0) return;
 
 		double ms = Stopwatch.GetElapsedTime(_tap).TotalMilliseconds;
 

@@ -25,17 +25,21 @@ public static class MauiProgram
 {
 	public static MauiApp CreateMauiApp()
 	{
+		Perf.Start("app");
+
 		var builder = MauiApp.CreateBuilder();
 
 		builder.UseMauiApp<App>().UseMauiCommunityToolkit().UseFoldable()
 			// Icon is a Shape of its own: MAUI registers handlers per shape type (Path, Rectangle ...), not for Shape.
 			.ConfigureMauiHandlers(handlers =>
 			{
-				// Boxes and rails as plain native views, not drawn shapes (see PlainBoxHandler); on Windows icons too (IconHandler).
+				// Boxes and rails as plain native views, not drawn shapes (see PlainBoxHandler); on Windows and iOS icons too (IconHandler).
 				handlers.AddHandler<BoxView, DDjourneys.Controls.PlainBoxHandler>();
 				handlers.AddHandler<DDjourneys.Controls.Rail, DDjourneys.Controls.PlainBoxHandler>();
 #if WINDOWS
 				handlers.AddHandler<DDjourneys.Controls.Icon, DDjourneys.Controls.IconHandler>();
+#elif IOS
+				handlers.AddHandler<DDjourneys.Controls.Icon, Platforms.iOS.IconHandler>();
 #else
 				handlers.AddHandler<DDjourneys.Controls.Icon, Microsoft.Maui.Handlers.ShapeViewHandler>();
 #endif
@@ -315,6 +319,8 @@ public static class MauiProgram
 		ProviderRegistry providers = provider.Services.GetRequiredService<ProviderRegistry>();
 		Theme.SunCenter = () => providers.Selected?.Center;
 		providers.SelectionChanged += (_, _) => Theme.Refresh();
+
+		Perf.Start("services");
 
 		return provider;
 	}

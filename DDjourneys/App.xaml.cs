@@ -61,9 +61,15 @@ public partial class App : Application
 		Theme.Changed += (_, _) => Dense.Refresh();
 		Density.Initialize(this, _settings);
 
+		Perf.Start("resources");
+
 		// Still alive after building the first page: this start counts as finished. By the clock, not by the shell's first
 		// Navigated: on the desktop that does not come while only the planner is shown.
-		Dispatcher.DispatchDelayed(TimeSpan.FromSeconds(5), StartupGuard.Complete);
+		Dispatcher.DispatchDelayed(TimeSpan.FromSeconds(5), () =>
+		{
+			StartupGuard.Complete();
+			Perf.EndStart();
+		});
 	}
 
 	private static DateTimeOffset _lastSystemRefresh;
@@ -142,6 +148,7 @@ public partial class App : Application
 		window.Activated += (_, _) => RefreshSystemSettings();
 
 		WindowPlacement.Attach(window);
+		Perf.Start("window");
 
 		return window;
 	}
