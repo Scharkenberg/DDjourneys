@@ -20,7 +20,7 @@ public closed class TimelineRow : ObservableObject
 
 	public bool BottomOnFoot => TimelineRowFactory.IsOnFoot(RailBottom);
 
-	public string Description { get; init; } = string.Empty;
+	public string Description { get; set => SetProperty(ref field, value); } = string.Empty;
 }
 
 /// <summary>A row with a walk whose way can be unfolded: a walk of its own, or the one inside a change.</summary>
@@ -101,12 +101,13 @@ public closed class WalkPathRow : TimelineRow
 			steps.Add(WalkStepRow.Of(step, again: step.Way == before.Way && step.Name == before.Name, WordOf(ToPlatform), strings));
 		}
 
-		// Where it ends: the platform one looks for, else "goal", and its side.
+		// Where it ends: the platform one looks for (unless the last step is that very track), else "goal", and its side.
+		bool isThere = path.Steps is [.., { Way: WalkWay.Track } last] && ToPlatform == $"{WordOf(ToPlatform)} {last.Name}";
 		string? goal = path.Goal switch
 		{
 			WalkStart.Left => Say(strings.Journey.GoalLeft, ToPlatform ?? strings.Journey.Goal),
 			WalkStart.Right => Say(strings.Journey.GoalRight, ToPlatform ?? strings.Journey.Goal),
-			_ => ToPlatform is null ? null : Say(strings.Journey.GoalAhead, ToPlatform)
+			_ => ToPlatform is null || isThere ? null : Say(strings.Journey.GoalAhead, ToPlatform)
 		};
 
 		if (steps.Count > 0 && goal is not null)
@@ -416,7 +417,7 @@ public sealed record WalkStepRow(Controls.IconGlyph Glyph, double Rotation, stri
 
 		string length = string.Format(System.Globalization.CultureInfo.CurrentCulture, strings.Departures.Metres, step.Meters);
 
-		return new(glyph, rotation, $"{text} \u00b7\u00a0{length}", $"{text}, {length}");
+		return new(glyph, rotation, $"{text}\u00a0\u00b7\u00a0{length}", $"{text}, {length}");
 	}
 
 	private static string NameOf(WalkStep step, string track, JourneyStrings journey) => step.Way switch
@@ -513,7 +514,12 @@ public sealed partial class InterchangeRow : WalkPathRow
 				TimeSpan left = HasAssurance && walk > wait ? TimeSpan.Zero : wait - walk;
 
 				Spare = HasAssurance ? null : left;
+				string? before = WaitText;
+
 				WaitText = Format.Wait(left, spare: true, strings);
+
+				if (!string.IsNullOrEmpty(before)) Description = Description.Replace(before, WaitText, StringComparison.Ordinal);
+
 				IsMissed |= left < TimeSpan.Zero;
 			}
 		}
