@@ -380,6 +380,16 @@ public sealed class VvoPartialAnswerTests
 
 public class VvoStopStatesTests
 {
+	/// <summary>A point near Moritzburg from which the VVO found ways (2026-12-29); links carry such points without an id.</summary>
+	[Fact]
+	public void A_free_point_gets_an_id_the_router_takes()
+	{
+		Location point = new VvoLocationProvider(null!).PointAt(51.1762, 13.7089, "Treff 12:30");
+
+		Assert.Matches("^coord:46196\\d\\d:4873\\d\\d:NAV4:Treff 12 30$", point.Id);
+		Assert.True(point.IsRoutable);
+	}
+
 	[Theory]
 	[InlineData("Cancelled", true)]
 	[InlineData("cancelled", true)]

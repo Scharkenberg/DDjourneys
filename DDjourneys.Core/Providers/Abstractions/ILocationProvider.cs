@@ -35,4 +35,8 @@ public interface ILocationProvider
 	/// </summary>
 	Task<Location?> ResolveAddressAsync(double latitude, double longitude, TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default) => Task.FromResult<Location?>(null);
+
+	/// <summary>A free point as a start, stopover or destination, exactly there and without a request.</summary>
+	Location PointAt(double latitude, double longitude, string name) =>
+		new() { Name = name, Kind = PlaceKind.Coordinate, Latitude = latitude, Longitude = longitude };
 }

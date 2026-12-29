@@ -103,6 +103,22 @@ public sealed class VvoLocationProvider(VvoApiClient apiClient) : ILocationProvi
 		return best is null ? null : Map(best);
 	}
 
+	/// <summary>
+	/// The router starts and ends exactly at a point given as <c>coord:easting:y:NAV4:name</c>, y being counted from 6 160 000
+	/// southwards. The name comes back as sent; a colon in it breaks the request.
+	/// </summary>
+	public Location PointAt(double latitude, double longitude, string name) =>
+		new()
+		{
+			Id = VvoCoordinateConverter.TryToGk4(latitude, longitude, out (double Easting, double Northing) gk4)
+				? FormattableString.Invariant($"coord:{gk4.Easting:F0}:{6_160_000 - gk4.Northing:F0}:NAV4:{name.Replace(':', ' ').Replace('|', ' ')}") : null,
+			ProviderId = VvoProviderInfo.Id,
+			Name = name,
+			Kind = PlaceKind.Coordinate,
+			Latitude = latitude,
+			Longitude = longitude
+		};
+
 	// Equirectangular approximation: only the order matters, and distances here are a few hundred metres.
 	private static double DistanceSquared(Location stop, double latitude, double longitude)
 	{

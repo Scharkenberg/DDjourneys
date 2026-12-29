@@ -28,4 +28,7 @@ public sealed class LocationService(IEnumerable<ILocationProvider> providers, Pr
 	public Task<Location?> ResolveAddressAsync(double latitude, double longitude, TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default) =>
 		Provider?.ResolveAddressAsync(latitude, longitude, timeout, cancellationToken) ?? Task.FromResult<Location?>(null);
+
+	/// <summary>A free point (see <see cref="ILocationProvider.PointAt"/>); null without a provider.</summary>
+	public Location? PointAt(double latitude, double longitude, string name) => Provider?.PointAt(latitude, longitude, name);
 }

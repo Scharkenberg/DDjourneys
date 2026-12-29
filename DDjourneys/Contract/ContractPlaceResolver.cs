@@ -124,12 +124,7 @@ public sealed class ContractPlaceResolver(LocationService locations, ProviderReg
 
 		if (place is { Latitude: { } latitude, Longitude: { } longitude })
 		{
-			return new Location
-			{
-				Name = place.Name ?? FormattableString.Invariant($"{latitude:0.#####}, {longitude:0.#####}"),
-				Latitude = latitude,
-				Longitude = longitude
-			};
+			return locations.PointAt(latitude, longitude, place.Name ?? FormattableString.Invariant($"{latitude:0.#####}, {longitude:0.#####}"));
 		}
 
 		if (place.Name is { } name)
