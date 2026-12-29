@@ -456,9 +456,6 @@ public sealed class GermanUiStrings : IUiStrings
 		OccupancyFull = "Voll",
 		OccupancyOverloaded = "Überfüllt",
 
-		// Ride companion
-		PaceTight = "Knapp bei deinem Tempo · Weg ~{0}",
-
 		// Bike feeder
 		BikeSummary = "{0:0.0} km · +{1} m ↑ · −{2} m ↓ · {3}",
 		BikeFeederHint = "Keine Radroute zur Haltestelle"

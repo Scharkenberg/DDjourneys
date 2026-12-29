@@ -24,7 +24,9 @@ paths:
 - `dm/trip`: gives a departure only for the stop it is asked at, forgets it once gone, but finds the run by its **arrival** at the last stop. `mapdata` is 40 % of the answer: only `GetRunDetailAsync` asks for it. It names no places. It answers with the **earliest planned** run of the row id still to come: one listed hours late hides all others, whatever the time or stop (2026-12-29). The run page then asks TRIAS (`DepartureService.FindElsewhereAsync`).
 - `map/pins`: stop pins carry a DHID (`de:14612:243`), other answers a number (`33000243`) for the same stop. `VvoZonePlans.OneId` turns a three-part one of the districts 14612, 14625, 14627 and 14628 into the number (12 stops compared), `ProviderKey` compares by it. It fails in Brandenburg and for a fourth part (`de:14627:4025:1` is `9008790`).
 - Partial routes have platform coordinates (GK4), the searched place a centre: `MapScenes.Terminal` prefers the leg's.
-- A free point is `coord:<GK4 easting>:<6160000 - northing>:NAV4:<name>` (`PointAt`): the route starts exactly there. No colon in the name. The way from a point off the road to the road is drawn but not counted in the walking time.
+- A free point is `coord:<GK4 easting>:<6160000 - northing>:NAV4:<name>` (`PointAt`): the route starts exactly there. No colon in the name. Past about 400 m from a road the VVO refuses it.
+- The way from a place that is no stop to the road is the straight first (or last) piece of the walk's line and is **not** in the VVO's minutes (17 to 359 m measured, addresses too): `VvoTransferMapper.OffRoad` adds it. A coordinate lookup answers with the point on the road, so `ResolveAddressAsync` takes only its name.
+- Walking speeds measured against Normal (4 km/h): VerySlow 1.5, Slow 1.4, Fast 0.8 times as long (`JourneyFeasibility.PaceFactor`, the one table for VVO, EFA and TRIAS). `VeryFast` is 15 km/h there, so Fast is sent instead.
 - Boards want ISO UTC with Z; an unreadable time is answered with now.
 - A stop without departures (a depot) answers "no serving lines found" as an error.
 - The route of a search stays attached to its journey for ten minutes; following does not search again.

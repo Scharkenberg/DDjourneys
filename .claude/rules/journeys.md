@@ -35,7 +35,7 @@ paths:
 ## Changes
 - A change is endangered only by arithmetic once live times exist on either side; the provider's flag counts only without them. The walk is rounded up, what is left down. Never say it is less tight than it is.
 - A known walk longer than the time there reads "1 min zu knapp" and stands alone; it offers the next ride (fetched on the tap). Platforms without a quoted walk are measured when the page shows.
-- "Tight at your pace" only when the change is comfortable at normal pace. The VVO's walks already carry the chosen pace, the tracking service's do not.
+- Every quoted walk already carries the chosen pace: never multiply it again.
 
 ## Walking directions (`WalkDirections`)
 - The VVO's public EFA (`XML_TRIP_REQUEST2`, no key), coordinate to coordinate, for journeys of every provider. `itOptionsActive=1` **and** `trITMOTvalue100=60`, else a tram answers. German and English only. Never use MOBI's private instance.
@@ -47,6 +47,7 @@ paths:
 - Names are what a sign says: no kind of way ("Wirtschaftsweg"), stop, road number or Sorbian half; two streets in one part are joined with " / ". "Cross X" without lights only over a road with a number, or when the same street comes again at a right angle.
 - Search options count: `imparedOptionsActive=1&noSolidStairs=1` avoids stairs, `wheelchair=1` is step-free. Without such a way the ordinary one is shown and says that it may have stairs. Escalators, inclines and `useProxFootSearch` change nothing there.
 - No answer for more than half an hour at the pace asked for: from 1 km as the crow flies it is asked at double speed and the time reckoned back.
+- It begins and ends on the road. An end more than 60 m off it gets a straight step of its own, counted in metres and time; nearer, only the side is said (`OutOfHouse`, `Goal`).
 
 ## Timeline and journey page
 - Three looks: a colour chip for a line (dashed for a walk), plain text for facts, accent for what can be tapped.

@@ -110,37 +110,23 @@ public static class JourneyFeasibility
 
 	// ----- Walk pace -----
 
+	/// <summary>Four kilometres an hour, as the VVO reckons at <see cref="WalkingPace.Normal"/> (metres a second).</summary>
+	private const double NormalPace = 1.11;
+
 	/// <summary>
-	/// How much longer (or shorter) a walk takes at this pace than at <see cref="WalkingPace.Normal"/> - the
-	/// pace the providers' own footpath quotes assume (the VVO is sent the chosen pace, so its quotes already
-	/// carry it; the tracking service's walks do not). Each step away from Normal changes the time by a
-	/// quarter: this is the app's own convention, not a published provider factor.
+	/// How much longer (or shorter) a walk takes at this pace than at <see cref="WalkingPace.Normal"/>, as measured at the
+	/// VVO. Every provider is asked at the chosen pace, so the minutes it quotes carry it already.
 	/// </summary>
 	public static double PaceFactor(WalkingPace pace) =>
 		pace switch
 		{
-			WalkingPace.VerySlow => 1.5625,
-			WalkingPace.Slow => 1.25,
+			WalkingPace.VerySlow => 1.5,
+			WalkingPace.Slow => 1.4,
 			WalkingPace.Fast => 0.8,
 			WalkingPace.VeryFast => 0.64,
 			_ => 1.0
 		};
 
-	/// <summary>The quoted walk duration at the user's own pace (rounded up to the second).</summary>
-	public static TimeSpan WalkAtPace(TimeSpan quoted, WalkingPace pace) =>
-		TimeSpan.FromSeconds(Math.Ceiling(quoted.TotalSeconds * PaceFactor(pace)));
-
-	/// <summary>
-	/// True when the change works only because the passenger walks faster than their own setting: the quoted
-	/// walk still fits the window, but at the user's pace it does not. Less than half a minute is rounding.
-	/// </summary>
-	/// <param name="quotedWalk">The walk duration the data quotes for the change (see <c>TimelineBuilder</c>).</param>
-	/// <param name="wait">The time left to change once the quoted walk is subtracted (the change's own wait).</param>
-	public static bool IsTightAtPace(TimeSpan? quotedWalk, TimeSpan wait, WalkingPace pace)
-	{
-		if (quotedWalk is not { } walk || walk <= TimeSpan.Zero || PaceFactor(pace) <= 1.0) return false;
-
-		// The window the walk may use is the wait plus the quoted walk itself; at the user's pace the walk needs more.
-		return WalkAtPace(walk, pace) > wait + walk + TimeSpan.FromSeconds(30);
-	}
+	/// <summary>A way nobody quotes a time for.</summary>
+	public static TimeSpan WalkTime(double meters, WalkingPace pace) => TimeSpan.FromSeconds(meters / NormalPace * PaceFactor(pace));
 }

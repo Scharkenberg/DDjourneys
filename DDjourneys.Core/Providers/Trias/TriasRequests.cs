@@ -238,14 +238,7 @@ internal static class TriasRequests
 		parameters.Add(
 			new XElement(
 				T + "WalkSpeed",
-				routing.Pace switch
-				{
-					WalkingPace.VerySlow => "50",
-					WalkingPace.Slow => "75",
-					WalkingPace.Fast => "125",
-					WalkingPace.VeryFast => "150",
-					_ => "100"
-				}));
+				Math.Round(100 / JourneyFeasibility.PaceFactor(routing.Pace)).ToString(CultureInfo.InvariantCulture)));
 
 		// TripPolicyGroup: NumberOfResults, ..., InterchangeLimit, AlgorithmType
 		parameters.Add(

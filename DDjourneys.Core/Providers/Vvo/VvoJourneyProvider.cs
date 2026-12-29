@@ -355,7 +355,7 @@ public sealed class VvoJourneyProvider(VvoApiClient apiClient) :
 			if (response.Routes.Count == 0) return JourneyResult.Success([]);
 
 			IReadOnlyList<Journey> journeys =
-				VvoJourneyMapper.Map(response, query.From, query.To, query.DateTime, query.SearchMode == JourneySearchMode.Arrival);
+				VvoJourneyMapper.Map(response, query.From, query.To, query.DateTime, query.SearchMode == JourneySearchMode.Arrival, query.Routing.Pace);
 
 			RememberRouting(journeys, query.Routing);
 
@@ -479,7 +479,8 @@ public sealed class VvoJourneyProvider(VvoApiClient apiClient) :
 		return new VvoStandardSettings
 		{
 			MaxChanges = routing.MaxTransfers.ToString(),
-			WalkingSpeed = routing.Pace.ToString(),
+			// Its "VeryFast" is 15 km/h: changes nobody makes on foot.
+			WalkingSpeed = (routing.Pace == WalkingPace.VeryFast ? WalkingPace.Fast : routing.Pace).ToString(),
 			FootpathToStop = Math.Clamp(routing.FootpathMinutes, 0, 30),
 			IncludeAlternativeStops = routing.AlternativeStops && !through,
 			ExtraCharge =

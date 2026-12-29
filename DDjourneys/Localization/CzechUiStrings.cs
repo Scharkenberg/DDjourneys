@@ -455,9 +455,6 @@ public sealed class CzechUiStrings : IUiStrings
 		OccupancyFull = "Plné",
 		OccupancyOverloaded = "Přeplněné",
 
-		// Ride companion
-		PaceTight = "Těsné pro tvé tempo · chůze ~{0}",
-
 		// Bike feeder
 		BikeSummary = "{0:0.0} km · +{1} m ↑ · −{2} m ↓ · {3}",
 		BikeFeederHint = "Žádná cyklotrasa na zastávku"

@@ -390,6 +390,41 @@ public class VvoStopStatesTests
 		Assert.True(point.IsRoutable);
 	}
 
+	/// <summary>The VVO said 11 minutes for the 737 metres on the road and left out the 234 before them (2026-12-29).</summary>
+	[Theory]
+	[InlineData(PlaceKind.Coordinate, WalkingPace.Normal, 15)]
+	[InlineData(PlaceKind.Address, WalkingPace.Slow, 16)]
+	[InlineData(PlaceKind.Stop, WalkingPace.Normal, 11)]
+	public void The_way_from_a_place_to_the_road_is_counted(PlaceKind kind, WalkingPace pace, int minutes)
+	{
+		var response = new VvoTripResponse
+		{
+			Routes =
+			[
+				new VvoRoute
+				{
+					Duration = 21,
+					MapData = ["Footpath|5651500|4640000|5651734|4640000|5652471|4640000|"],
+					PartialRoutes =
+					[
+						new VvoPartialRoute { Mot = new VvoMot { Type = "Footpath" }, Duration = 11, MapDataIndex = 0 },
+						new VvoPartialRoute
+						{
+							Mot = new VvoMot { Type = "Tram", Name = "3" },
+							Duration = 10,
+							RegularStops = [new VvoStop { DataId = "1", Name = "A" }, new VvoStop { DataId = "2", Name = "B" }]
+						}
+					]
+				}
+			]
+		};
+
+		Journey journey = Assert.Single(VvoJourneyMapper.Map(response, new Location { Id = "x", Name = "Start", Kind = kind }, pace: pace));
+
+		Assert.Equal(TimeSpan.FromMinutes(minutes), journey.AccessDuration);
+		Assert.Equal(TimeSpan.FromMinutes(minutes + 10), journey.PlannedDuration);
+	}
+
 	[Theory]
 	[InlineData("Cancelled", true)]
 	[InlineData("cancelled", true)]

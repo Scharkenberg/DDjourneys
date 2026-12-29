@@ -564,9 +564,6 @@
 						IsWarned="True"
 						Text="{Binding RiskText}" />
 
-					<!--  The walk only works for a faster pace than the user's setting  -->
-					<controls:FactLine IsTight="True" Text="{Binding PaceText}" />
-
 					<Label
 						IsVisible="{Binding HasAssurance}"
 						LineBreakMode="WordWrap"

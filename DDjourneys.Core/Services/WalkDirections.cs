@@ -91,6 +91,9 @@ public sealed record WalkPath(IReadOnlyList<WalkStep> Steps, TimeSpan? Duration 
 	/// <summary>The side the goal is on at the end; null when it lies ahead.</summary>
 	public WalkStart? Goal { get; init; }
 
+	/// <summary>The metres between its ends and the road, which the server neither describes nor counts in the time.</summary>
+	internal double MetersOffRoad { get; init; }
+
 	/// <summary>A way without stairs was asked for and there is none: this one may have some.</summary>
 	public bool MayHaveStairs { get; init; }
 
@@ -144,6 +147,9 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 	/// <summary>How far a house or a goal must lie beside the way before its side is said (metres): closer, the map's own error decides.</summary>
 	private const double Beside = 5;
 
+	/// <summary>A point further from the nearest way is a way off the road: the server leaves the way between them out.</summary>
+	private const double OffRoad = 60;
+
 	private readonly TtlCache<WalkPath> _walks = new(TimeSpan.FromHours(1));
 
 	/// <summary>
@@ -195,8 +201,9 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 				await apiClient.GetAsync($"{InterfaceSchemas.VvoEfaUrl}?{request}", Timeout, cancellationToken).ConfigureAwait(false),
 				(fromLatitude, fromLongitude), (toLatitude, toLongitude));
 
-			return IsFar(fromLatitude, fromLongitude, toLatitude, toLongitude)
-				? walk with { Duration = walk.Duration * (SpeedOf(wishes) / 50.0) } : walk;
+			TimeSpan? duration = IsFar(fromLatitude, fromLongitude, toLatitude, toLongitude) ? walk.Duration * (SpeedOf(wishes) / 50.0) : walk.Duration;
+
+			return walk with { Duration = duration + JourneyFeasibility.WalkTime(walk.MetersOffRoad, wishes.Pace) };
 		}
 	}
 
@@ -242,6 +249,14 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 		List<(double Latitude, double Longitude)> given =
 			[.. (walk?["coords"] as JsonArray ?? []).OfType<JsonArray>().Where(point => point.Count >= 2).Select(point => (Real(point[0]), Real(point[1])))];
 		List<Part> parts = [.. WaysOf(walk?["pathDescriptions"] as JsonArray ?? [], given).Select(static part => PartOf(part.Part, part.Way))];
+		double offRoad = 0;
+
+		if (given.Count > 1)
+		{
+			if (from is { } point && AcrossTo(point, given[0]) is { } first) parts.Insert(0, first);
+			if (to is { } end && AcrossTo(given[^1], end) is { } last) parts.Add(last);
+		}
+
 		List<(double Latitude, double Longitude)> line = [];
 		List<Piece> pieces = [];
 		int turn = 0;
@@ -321,6 +336,7 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 			pieces.Count > 0 ? pieces[0].SetsOff : null)
 		{
 			Line = line,
+			MetersOffRoad = offRoad,
 			OutOfHouse =
 				line.Count > 1 && pieces is [{ SetsOff: { } setOff }, ..] && from is { } house && LiesBeside(house, line[0])
 					? LeftOrRight(setOff - Bearing(house, line[0])) : null,
@@ -329,13 +345,25 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 					: to is { } door && GeoMath.HeadingAtEnd(line, 10) is { } arriving && LiesBeside(line[^1], door)
 						? LeftOrRight(Bearing(line[^1], door) - arriving) : null
 		};
+
+		// Nobody knows the way over a field or through a wood: straight ahead is the best guess, for the VVO as well.
+		Part? AcrossTo((double Latitude, double Longitude) start, (double Latitude, double Longitude) end)
+		{
+			double meters = GeoMath.DistanceMeters(start.Latitude, start.Longitude, end.Latitude, end.Longitude);
+
+			if (meters <= OffRoad) return null;
+
+			offRoad += meters;
+
+			return new Part(0, string.Empty, (int)Math.Round(meters), WalkWay.Street, (int)Math.Round(Bearing(start, end) + 360) % 360) { Way = [start, end], IsFootpath = true };
+		}
 	}
 
 	private static WalkStart? LeftOrRight(double turn) => WalkPath.SideOf(turn) is var side and (WalkStart.Left or WalkStart.Right) ? side : null;
 
 	/// <summary>Beside the way, not on it and not somewhere else.</summary>
 	private static bool LiesBeside((double Latitude, double Longitude) one, (double Latitude, double Longitude) other) =>
-		GeoMath.DistanceMeters(one.Latitude, one.Longitude, other.Latitude, other.Longitude) is >= Beside and <= 60;
+		GeoMath.DistanceMeters(one.Latitude, one.Longitude, other.Latitude, other.Longitude) is >= Beside and <= OffRoad;
 
 	private static double Bearing((double Latitude, double Longitude) from, (double Latitude, double Longitude) to) =>
 		GeoMath.Bearing(from.Latitude, from.Longitude, to.Latitude, to.Longitude);

@@ -486,9 +486,6 @@ public sealed partial class InterchangeRow : WalkPathRow
 
 	public bool HasRisk => RiskText is not null;
 
-	/// <summary>"tight at your pace" - the walk of this change only just works for a faster pace than the user's setting.</summary>
-	public string? PaceText { get; init; }
-
 	/// <summary>Why this change cannot be made; null when it can.</summary>
 	public string? BlockText { get; init; }
 
@@ -608,8 +605,8 @@ public sealed record TimelineOptions(
 	bool ShowPlatforms = true,
 	bool ExpandStops = false,
 
-	// The user's walk pace (routing preferences); null keeps the old wording everywhere.
-	WalkingPace? Pace = null);
+	// The passenger's walk pace, for a walk nobody has quoted yet.
+	WalkingPace Pace = WalkingPace.Normal);
 
 /// <summary>
 /// Turns TimelineBuilder items into display rows. Two rides joined by a boundary
@@ -1179,7 +1176,7 @@ public static class TimelineRowFactory
 					From = walkFrom,
 					Arrives = from.EffectiveArrival,
 					RideAfter = boundary.Ensured ? null : to,
-					IsMissed = IsMissed(boundary, block, strings, walkFrom, walkTo),
+					IsMissed = IsMissed(boundary, block, strings, walkFrom, walkTo, options.Pace),
 					Walk = boundary.WalkTime,
 					FromPlatform = PlatformText(from.ArrivalPlatform, from.ArrivalPlatformKind),
 					ToPlatform = PlatformText(to.DeparturePlatform, to.DeparturePlatformKind),
@@ -1193,17 +1190,6 @@ public static class TimelineRowFactory
 					// A change that cannot be made says so instead of "may be missed".
 					RiskText = boundary.Endangered && block is null && boundary.Wait >= TimeSpan.Zero ? strings.ConnectionMayBeMissed : null,
 
-					// The user's own pace makes the difference between a comfortable change and a tight one.
-					PaceText =
-						options.Pace is { } pace
-						&& boundary.Wait >= TimeSpan.Zero
-						&& JourneyFeasibility.IsTightAtPace(boundary.WalkTime, boundary.Wait, pace)
-							? string.Format(
-								System.Globalization.CultureInfo.CurrentCulture,
-								strings.PaceTight,
-								Format.Duration(
-									JourneyFeasibility.WalkAtPace(boundary.WalkTime ?? TimeSpan.Zero, pace)))
-							: null,
 					AssuranceText = boundary.Ensured && block is null ? strings.ConnectionGuaranteed : null,
 					BlockText = block,
 					NodeColor = ModeColors.For(to.Mode),
@@ -1293,10 +1279,11 @@ public static class TimelineRowFactory
 
 	/// <summary>
 	/// The next ride cannot be reached: it leaves before one is there. A walk nobody quoted is measured after the page
-	/// shows; until then the straight line between the platforms (at 0.9 m/s, for the detours) decides, in whole minutes
+	/// shows; until then the straight line between the platforms (a quarter more, for the detours) decides, in whole minutes
 	/// like the time left on the page.
 	/// </summary>
-	private static bool IsMissed(BoundaryItem boundary, string? block, JourneyStrings strings, Station? from = null, Station? to = null)
+	private static bool IsMissed(BoundaryItem boundary, string? block, JourneyStrings strings, Station? from = null, Station? to = null,
+		WalkingPace pace = WalkingPace.Normal)
 	{
 		if (boundary.Ensured || !boundary.ShowWait) return false;
 
@@ -1305,7 +1292,7 @@ public static class TimelineRowFactory
 		return boundary.WalkTime is null && block is null
 			&& from is { Latitude: { } latitude, Longitude: { } longitude }
 			&& to is { Latitude: { } toLatitude, Longitude: { } toLongitude }
-			&& JourneyFeasibility.WalkMinutes(TimeSpan.FromSeconds(GeoMath.DistanceMeters(latitude, longitude, toLatitude, toLongitude) / 0.9)) > boundary.Wait;
+			&& JourneyFeasibility.WalkMinutes(JourneyFeasibility.WalkTime(1.25 * GeoMath.DistanceMeters(latitude, longitude, toLatitude, toLongitude), pace)) > boundary.Wait;
 	}
 
 	/// <summary>All notices of a leg or change as one card (one row each), not one box per notice.</summary>

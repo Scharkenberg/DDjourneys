@@ -90,30 +90,35 @@ public sealed class VvoLocationProvider(VvoApiClient apiClient) : ILocationProvi
 			$"[VVO position] {points.Count} entries: "
 			+ string.Join(" ; ", points.Take(5).Select(point => $"{point.Kind}:{point.Id}={point.Name}")));
 
-		// The first entry of a coordinate query is the position itself, named after the street
-		// address there ("coord:4621020:504065:NAV4:Nöthnitzer Straße 46", type "c"). Entries with an
-		// address id come second; stops and points of interest are not "where the user is".
-		VvoPoint? best =
-			points.FirstOrDefault(
-				point => point.Kind == PlaceKind.Coordinate && !string.IsNullOrWhiteSpace(point.Name))
-			?? points
-				.Where(point => point.Kind == PlaceKind.Address && !string.IsNullOrWhiteSpace(point.Name))
-				.OrderBy(point => DistanceSquared(Map(point), latitude, longitude)).FirstOrDefault();
+		// The first entry of a coordinate query is the next point on a road (type "c"), up to 400 metres away, named after
+		// the address there. The name is good, the place is the position itself.
+		if (points.FirstOrDefault(point => point.Kind == PlaceKind.Coordinate && !string.IsNullOrWhiteSpace(point.Name)) is { } road)
+		{
+			Location near = Map(road);
 
-		return best is null ? null : Map(best);
+			return PointAt(latitude, longitude, near.Name, near.Place);
+		}
+
+		// Stops and points of interest are not "where the user is".
+		return points
+			.Where(point => point.Kind == PlaceKind.Address && !string.IsNullOrWhiteSpace(point.Name))
+			.Select(Map).OrderBy(address => DistanceSquared(address, latitude, longitude)).FirstOrDefault();
 	}
 
 	/// <summary>
 	/// The router starts and ends exactly at a point given as <c>coord:easting:y:NAV4:name</c>, y being counted from 6 160 000
 	/// southwards. The name comes back as sent; a colon in it breaks the request.
 	/// </summary>
-	public Location PointAt(double latitude, double longitude, string name) =>
+	public Location PointAt(double latitude, double longitude, string name) => PointAt(latitude, longitude, name, null);
+
+	private static Location PointAt(double latitude, double longitude, string name, string? place) =>
 		new()
 		{
 			Id = VvoCoordinateConverter.TryToGk4(latitude, longitude, out (double Easting, double Northing) gk4)
 				? FormattableString.Invariant($"coord:{gk4.Easting:F0}:{6_160_000 - gk4.Northing:F0}:NAV4:{name.Replace(':', ' ').Replace('|', ' ')}") : null,
 			ProviderId = VvoProviderInfo.Id,
 			Name = name,
+			Place = place,
 			Kind = PlaceKind.Coordinate,
 			Latitude = latitude,
 			Longitude = longitude

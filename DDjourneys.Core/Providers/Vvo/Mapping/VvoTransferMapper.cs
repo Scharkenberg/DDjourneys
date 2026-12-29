@@ -26,6 +26,20 @@ public static class VvoTransferMapper
 		string.Equals(route.Mot?.Type, "StayForConnection", StringComparison.OrdinalIgnoreCase);
 
 	/// <summary>
+	/// The way between a place that is no stop and the road, in whole minutes: the VVO draws it as the straight first (or
+	/// last) piece of the line and counts it neither in the walk's minutes nor in the route's.
+	/// </summary>
+	public static TimeSpan OffRoad(Location? place, IReadOnlyList<(double Latitude, double Longitude)> path, bool atStart, WalkingPace pace)
+	{
+		if (path.Count < 2 || place is null or { Kind: PlaceKind.Stop }) return TimeSpan.Zero;
+
+		(double Latitude, double Longitude) point = path[atStart ? 0 : ^1], road = path[atStart ? 1 : ^2];
+		double meters = GeoMath.DistanceMeters(point.Latitude, point.Longitude, road.Latitude, road.Longitude);
+
+		return TimeSpan.FromMinutes(Math.Round(JourneyFeasibility.WalkTime(meters, pace).TotalMinutes, MidpointRounding.AwayFromZero));
+	}
+
+	/// <summary>
 	/// A transfer names no stops of its own: its place comes from the rides around it, at least one of which exists.
 	/// </summary>
 	public static JourneyTransfer MapTransfer(VvoPartialRoute route, IReadOnlyList<JourneyLeg> legs,

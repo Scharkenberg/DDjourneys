@@ -284,9 +284,6 @@ public sealed class JourneyStrings
 	public required string OccupancyFull { get; init; }
 	public required string OccupancyOverloaded { get; init; }
 
-	// Ride companion
-	public required string PaceTight { get; init; }
-
 	// Bike feeder
 	public required string BikeSummary { get; init; }
 	public required string BikeFeederHint { get; init; }
