@@ -294,16 +294,7 @@ public sealed partial class LegRow : TimelineRow
 	}
 
 	/// <summary>"5 stops"; the chevron beside it says whether they are unfolded.</summary>
-	public string StopsText
-	{
-		get
-		{
-			JourneyStrings strings = LocalizationService.Current.CurrentStrings.Journey;
-
-			return Intermediates.Count == 1 ? strings.OneStop
-				: Format.Count(strings.MultipleStops, Intermediates.Count);
-		}
-	}
+	public string StopsText => Format.Count(LocalizationService.Current.CurrentStrings.Journey.MultipleStops, Intermediates.Count);
 
 	/// <summary>"via Conertplatz": the stopovers of the search this ride goes through; null without one.</summary>
 	public string? ThroughText =>

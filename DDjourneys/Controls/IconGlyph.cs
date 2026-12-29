@@ -252,7 +252,6 @@ internal static class IconPaths
 
 			[IconGlyph.External] = new("M13.5 4 H20 V10.5 M20 4 L11 13 M17.5 14 V20 H4 V6.5 H10"),
 
-			// A person with open arms: accessibility.
 			// A route with two endpoints: the course of a whole line.
 			[IconGlyph.Route] =
 				new("M5.5 16 A2.5 2.5 0 1 0 5.5 21 A2.5 2.5 0 1 0 5.5 16 Z M18.5 3 A2.5 2.5 0 1 0 18.5 8 A2.5 2.5 0 1 0 18.5 3 Z M8 18.5 H14.5 A3.25 3.25 0 0 0 14.5 12 H9.5 A3.25 3.25 0 0 1 9.5 5.5 H16"),

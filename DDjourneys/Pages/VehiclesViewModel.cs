@@ -87,40 +87,22 @@ public sealed partial class VehicleRow : ObservableObject
 	/// <summary>Re-reads every text (a new position, or just time passing).</summary>
 	public void Refresh()
 	{
-		// Only what reads differently is told to the view: this runs for every row every two seconds, and five
-		// notifications a row meant five bindings read and five texts set again whether or not anything changed.
-		(string? Delay, bool HasDelay, string? Source, string? Age) now = (DelayText, HasDelay, SourceText, AgeText);
+		// Only what reads differently is told to the view: this runs for every row every two seconds.
+		(string Delay, string Source, string Age) now = (DelayText, SourceText, AgeText);
 
 		if (now == _shown) return;
 
-		(string? Delay, bool HasDelay, string? Source, string? Age) before = _shown;
+		if (now.Delay != _shown.Delay) Notify(nameof(DelayText), nameof(HasDelay));
+
+		if (now.Source != _shown.Source) OnPropertyChanged(nameof(SourceText));
+
+		if (now.Age != _shown.Age) OnPropertyChanged(nameof(AgeText));
 
 		_shown = now;
-
-		if (now.Delay != before.Delay)
-		{
-			OnPropertyChanged(nameof(DelayText));
-		}
-
-		if (now.HasDelay != before.HasDelay)
-		{
-			OnPropertyChanged(nameof(HasDelay));
-		}
-
-		if (now.Source != before.Source)
-		{
-			OnPropertyChanged(nameof(SourceText));
-		}
-
-		if (now.Age != before.Age)
-		{
-			OnPropertyChanged(nameof(AgeText));
-		}
-
 		OnPropertyChanged(nameof(Description));
 	}
 
-	private (string? Delay, bool HasDelay, string? Source, string? Age) _shown;
+	private (string Delay, string Source, string Age) _shown;
 }
 
 /// <summary>
@@ -295,12 +277,6 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 
 					await StartAsync();
 				});
-
-		Rows.CollectionChanged +=
-			(_, _) =>
-			{
-				Notify(nameof(CountText), nameof(HasRows));
-			};
 	}
 
 	/// <summary>A new picture of the map is ready (the page hands it to the map).</summary>
@@ -527,6 +503,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	private void ShowRows(List<LiveVehicle> shown)
 	{
 		HashSet<string> keys = [.. shown.Select(vehicle => vehicle.Key)];
+		int before = Rows.Count;
 
 		for (int i = Rows.Count - 1; i >= 0; i--)
 		{
@@ -551,12 +528,20 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 			_byKey[key] = row;
 
 			// By line, direction and ride: rows never change places.
-			int index = 0;
+			int low = 0, high = Rows.Count;
 
-			while (index < Rows.Count && Compare(Rows[index].Vehicle, vehicle) < 0) index++;
+			while (low < high)
+			{
+				int middle = (low + high) / 2;
 
-			Rows.Insert(index, row);
+				if (Compare(Rows[middle].Vehicle, vehicle) < 0) low = middle + 1;
+				else high = middle;
+			}
+
+			Rows.Insert(low, row);
 		}
+
+		if (Rows.Count != before) Notify(nameof(CountText), nameof(HasRows));
 
 		static int Compare(LiveVehicle a, LiveVehicle b) =>
 			LineOrder.Instance.Compare(a.Name, b.Name) is not 0 and var line ? line
@@ -708,6 +693,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 		_stream = cts;
 
 		Rows.Clear();
+		Notify(nameof(CountText), nameof(HasRows));
 		_byKey.Clear();
 		_reported.Clear();
 		_previous.Clear();
@@ -868,6 +854,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 			_slots.Clear();
 			_target = null;
 			Rows.Clear();
+			Notify(nameof(CountText), nameof(HasRows));
 
 			// The followed run went with the provider: the page says so (it may be alive on another tab).
 			ShowMyPosition = false;

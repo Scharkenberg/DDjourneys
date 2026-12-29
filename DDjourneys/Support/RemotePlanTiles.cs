@@ -67,11 +67,7 @@ public sealed partial class RemotePlanTiles : IPlanTiles
 	{
 		if (Interlocked.Exchange(ref _prefetching, 1) == 1) return;
 
-		bool unmetered =
-			Connectivity.Current.NetworkAccess == NetworkAccess.Internet
-			&& Connectivity.Current.ConnectionProfiles.Any(profile => profile is ConnectionProfile.WiFi or ConnectionProfile.Ethernet);
-
-		int deepest = unmetered ? Spec.Scales.Count - 1 : Spec.MinNativeLevel;
+		int deepest = CityTilesStore.Unmetered() ? Spec.Scales.Count - 1 : Spec.MinNativeLevel;
 		CancellationToken cancellationToken = _life.Token;
 
 		_ = Task.Run(

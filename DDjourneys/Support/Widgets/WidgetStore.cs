@@ -14,12 +14,12 @@ internal static class WidgetStore
 
 	public static void SaveConfig(object id, WidgetConfig config) => Preferences.Default.Set(Key(id, "config"), config.ToJson());
 
-	public static WidgetSnapshot? LoadSnapshot(object id) => WidgetSnapshot.FromJson(Preferences.Default.Get(Key(id, "snapshot"), string.Empty));
+	public static WidgetSnapshot? LoadSnapshot(object id) => WidgetSnapshot.FromJson(LongText.Get(Key(id, "snapshot")));
 
 	/// <summary>Keeps the snapshot and notes when it was fetched (a failed attempt is not noted).</summary>
 	public static void SaveSnapshot(object id, WidgetSnapshot snapshot)
 	{
-		Preferences.Default.Set(Key(id, "snapshot"), snapshot.ToJson());
+		LongText.Set(Key(id, "snapshot"), snapshot.ToJson());
 		Preferences.Default.Set(Key(id, "fetched"), DateTimeOffset.UtcNow.ToUnixTimeSeconds());
 	}
 
@@ -32,7 +32,7 @@ internal static class WidgetStore
 	/// <summary>Forgets the data, not the settings: after a change of settings the old rows are about something else.</summary>
 	public static void ClearSnapshot(object id)
 	{
-		Preferences.Default.Remove(Key(id, "snapshot"));
+		LongText.Remove(Key(id, "snapshot"));
 		Preferences.Default.Remove(Key(id, "fetched"));
 	}
 

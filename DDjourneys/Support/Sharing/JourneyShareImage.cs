@@ -249,12 +249,7 @@ public static class JourneyShareImage
 			}
 
 			string stops =
-				step.IntermediateStops switch
-				{
-					0 => string.Empty,
-					1 => text.OneStop,
-					int count => Format.Count(text.MultipleStops, count)
-				};
+				step.IntermediateStops > 0 ? Format.Count(text.MultipleStops, step.IntermediateStops) : string.Empty;
 
 			string ride = Format.Duration(step.LiveTime ?? step.Time, step.EndLiveTime ?? step.EndTime);
 			string summary = stops.Length > 0 && ride.Length > 0 ? $"{stops} · {ride}" : stops + ride;

@@ -25,20 +25,7 @@ public static class MapAvailability
 	public static event EventHandler? Changed;
 
 	/// <summary>The key, trimmed; empty when none was entered.</summary>
-	public static string Key
-	{
-		get
-		{
-			try
-			{
-				return Preferences.Default.Get(PreferenceKey, string.Empty).Trim();
-			}
-			catch (Exception)
-			{
-				return string.Empty;
-			}
-		}
-	}
+	public static string Key => Preferences.Default.Get(PreferenceKey, string.Empty).Trim();
 
 	public static bool HasKey => Key.Length > 0;
 
@@ -47,22 +34,8 @@ public static class MapAvailability
 		_rejectedKey is { } rejected && string.Equals(rejected, Key, StringComparison.Ordinal);
 
 	/// <summary>Which library draws the map (Settings > Map).</summary>
-	public static MapEngine Engine
-	{
-		get
-		{
-			try
-			{
-				return string.Equals(Preferences.Default.Get(EnginePreferenceKey, string.Empty), LeafletId, StringComparison.Ordinal)
-					? MapEngine.Leaflet
-					: MapEngine.Carto;
-			}
-			catch (Exception)
-			{
-				return MapEngine.Carto;
-			}
-		}
-	}
+	public static MapEngine Engine =>
+		Preferences.Default.Get(EnginePreferenceKey, string.Empty) == LeafletId ? MapEngine.Leaflet : MapEngine.Carto;
 
 	/// <summary>Preferences value of <see cref="MapEngine.Leaflet"/> (the CARTO engine stores nothing but "carto").</summary>
 	public const string LeafletId = "leaflet";
@@ -75,16 +48,7 @@ public static class MapAvailability
 	/// <summary>Chooses the engine (as text, like every setting) and tells the open maps.</summary>
 	public static void SetEngine(MapEngine engine)
 	{
-		try
-		{
-			Preferences.Default.Set(EnginePreferenceKey, engine == MapEngine.Leaflet ? LeafletId : CartoId);
-		}
-		catch (Exception)
-		{
-			// Not stored: the map stays as it is.
-			return;
-		}
-
+		Preferences.Default.Set(EnginePreferenceKey, engine == MapEngine.Leaflet ? LeafletId : CartoId);
 		Changed?.Invoke(null, EventArgs.Empty);
 	}
 

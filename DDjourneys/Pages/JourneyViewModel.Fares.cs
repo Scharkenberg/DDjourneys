@@ -1,12 +1,9 @@
 using DDjourneys.Core.Diagnostics;
 using System.Globalization;
-using DDjourneys.Controls;
 using DDjourneys.Core.Models;
-using DDjourneys.Core.Providers.Abstractions;
 using DDjourneys.Core.Services;
 using DDjourneys.Localization;
 using DDjourneys.Support;
-using Microsoft.Maui.ApplicationModel.DataTransfer;
 
 namespace DDjourneys.Pages;
 

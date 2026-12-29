@@ -294,7 +294,7 @@ public static class ExpertReport
 
 					break;
 
-				case IEnumerable list when value is not string:
+				case IEnumerable list:
 					yield return new ExpertEntry(key, $"[{list.Cast<object?>().Count()}]");
 
 					break;

@@ -677,7 +677,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 	private static string Kept(string key)
 	{
-		try { return Preferences.Default.Get(key, string.Empty); }
+		try { return LongText.Get(key) ?? string.Empty; }
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"[SCHUTZENGEL] {key} unreadable: {ex.Message}");
@@ -690,8 +690,8 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	{
 		try
 		{
-			if (string.IsNullOrEmpty(value)) Preferences.Default.Remove(key);
-			else Preferences.Default.Set(key, value);
+			if (string.IsNullOrEmpty(value)) LongText.Remove(key);
+			else LongText.Set(key, value);
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"[SCHUTZENGEL] {key} not kept: {ex.Message}"); }
 	}

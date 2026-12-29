@@ -100,8 +100,7 @@ public static class MapSupport
 				glMajor = info.ReqGlEsVersion >> 16;
 			}
 
-			int chromium = InstalledChromiumMajor();
-			string summary = $"API {api}, OpenGL ES {glMajor}.x, web view Chromium {(chromium > 0 ? chromium.ToString(System.Globalization.CultureInfo.InvariantCulture) : "unknown")}";
+			string summary = $"API {api}, OpenGL ES {glMajor}.x";
 
 			// The device reports the highest OpenGL ES it offers; the native map (MapLibre Native 11+) needs ES 3.0. 0 = could not be read: do not block.
 			if (glMajor is > 0 and < 3) return (false, $"{summary}: the vector map needs OpenGL ES 3.0");
@@ -117,42 +116,6 @@ public static class MapSupport
 		return (true, "desktop web view");
 #endif
 	}
-
-#if ANDROID
-	private static int InstalledChromiumMajor()
-	{
-		string? version = null;
-
-		if (OperatingSystem.IsAndroidVersionAtLeast(26))
-		{
-			version = global::Android.Webkit.WebView.CurrentWebViewPackage?.VersionName;
-		}
-
-		if (version is null)
-		{
-			foreach (string package in (string[])["com.google.android.webview", "com.android.webview", "com.android.chrome"])
-			{
-				try
-				{
-					version =
-						global::Android.App.Application.Context.PackageManager?.GetPackageInfo(package, (global::Android.Content.PM.PackageInfoFlags)0)?.VersionName;
-				}
-				catch (Exception)
-				{
-					// Not installed.
-				}
-
-				if (version is not null) break;
-			}
-		}
-
-		return
-			version is { Length: > 0 }
-			&& int.TryParse(version.AsSpan(0, version.IndexOf('.') is var dot and > 0 ? dot : version.Length), out int major)
-				? major
-				: 0;
-	}
-#endif
 
 	private static void Store(string key, bool value)
 	{

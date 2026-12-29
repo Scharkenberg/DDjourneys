@@ -24,13 +24,8 @@ public static class WatchedLinesCheck
 			IPlatformApplication.Current?.Services
 				?? throw new InvalidOperationException("The app services are not available.");
 
-		NetworkService? network = services.GetService<NetworkService>();
-		ProviderRegistry? providers = services.GetService<ProviderRegistry>();
-
-		if (network is null || providers is null)
-		{
-			throw new InvalidOperationException("The network service is not available.");
-		}
+		NetworkService network = services.GetRequiredService<NetworkService>();
+		ProviderRegistry providers = services.GetRequiredService<ProviderRegistry>();
 
 		List<string> changedLines = [];
 		Exception? failure = null;

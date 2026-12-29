@@ -138,7 +138,7 @@ public static class NoticeLinks
 			{
 				// The request failed (offline, blocked): by its extension a picture can still be tried in the
 				// viewer; everything else is left to the system browser, which has its own chance.
-				if (KindOfExtension(uri.AbsolutePath, null) == NoticeLinkKind.Image)
+				if (LooksLikeImage(uri.AbsolutePath))
 				{
 					await showImage(uri);
 				}
@@ -165,19 +165,8 @@ public static class NoticeLinks
 			_ => NoticeLinkKind.Other
 		};
 
-	private static NoticeLinkKind KindOfExtension(string path, string? fileName)
-	{
-		string name = (fileName ?? path).Trim('"').ToLowerInvariant();
-
-		if (name.EndsWith(".pdf", StringComparison.Ordinal)) return NoticeLinkKind.Pdf;
-
-		return name.EndsWith(".png", StringComparison.Ordinal)
-			|| name.EndsWith(".jpg", StringComparison.Ordinal)
-			|| name.EndsWith(".jpeg", StringComparison.Ordinal)
-			|| name.EndsWith(".gif", StringComparison.Ordinal)
-			|| name.EndsWith(".webp", StringComparison.Ordinal)
-			|| name.EndsWith(".bmp", StringComparison.Ordinal) ? NoticeLinkKind.Image : NoticeLinkKind.Other;
-	}
+	private static bool LooksLikeImage(string path) =>
+		Path.GetExtension(path).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg" or ".gif" or ".webp" or ".bmp";
 
 	/// <summary>Content by its first bytes (magic numbers); null when unknown.</summary>
 	private static NoticeLinkKind? Sniff(byte[] bytes)

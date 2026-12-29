@@ -106,12 +106,7 @@ public static class JourneyShareText
 			$"{(step.StartsJourney ? "\U0001F4CD      " : Indent)}{text.Depart} {step.From}{Bracketed(step.FromPlatform)}");
 
 		string stops =
-			step.IntermediateStops switch
-			{
-				0 => string.Empty,
-				1 => $" · {text.OneStop}",
-				int count => $" · {Format.Count(text.MultipleStops, count)}"
-			};
+			step.IntermediateStops > 0 ? $" · {Format.Count(text.MultipleStops, step.IntermediateStops)}" : string.Empty;
 
 		builder.AppendLine(
 			$"{(step.EndsJourney ? "\U0001F3C1      " : Indent)}{Time(step.EndTime)}{Live(step.EndTime, step.EndLiveTime)} " +

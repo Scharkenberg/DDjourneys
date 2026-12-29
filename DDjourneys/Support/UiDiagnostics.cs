@@ -5,8 +5,7 @@ namespace DDjourneys.Support;
 
 /// <summary>
 /// UI facts for the log (only while "Log to file" is on; nothing is walked otherwise): display, window, theme, density,
-/// material, the fonts that were expected and the ones the platform really uses, and what the text and entry controls of
-/// a page look like natively. A page is described when it appears and after a theme change, once the layout has settled.
+/// material, and the fonts that were expected and the ones the platform really uses. A page is described when it appears and after a theme change, once the layout has settled.
 /// Lines are tagged <c>[UI]</c>.
 /// </summary>
 public static class UiDiagnostics
@@ -14,7 +13,6 @@ public static class UiDiagnostics
 	private static readonly string[] PaletteKeys = ["Bg", "Surface", "Raised", "Outline", "Ink", "InkMuted", "Accent", "OnAccent", "AccentSoft"];
 
 	private static readonly Lock Gate = new();
-	private static bool _fontsLogged;
 	private static long _lastTicks;
 	private static Page? _pending;
 
@@ -59,8 +57,6 @@ public static class UiDiagnostics
 
 	private static void Describe(Page page, string reason)
 	{
-		IServiceProvider? services = page.Handler?.MauiContext?.Services;
-
 		DisplayInfo display = DeviceDisplay.Current.MainDisplayInfo;
 		Window? window = page.Window;
 
@@ -81,13 +77,10 @@ public static class UiDiagnostics
 
 		DiagnosticLog.Write($"[UI] font setting '{Theme.Font}': expected regular '{regular}', semibold '{semibold}'");
 
-		LogFontPlatform(services, regular, semibold);
-
 		SortedDictionary<string, int> counts = [with(StringComparer.Ordinal)];
 		Dictionary<string, (int Count, VisualElement Sample)> fonts = [with(StringComparer.Ordinal)];
-		List<Entry> entries = [];
 
-		Walk(page, counts, fonts, entries);
+		Walk(page, counts, fonts);
 
 		DiagnosticLog.Write("[UI] elements: " + string.Join(", ", counts.Select(item => $"{item.Key} {item.Value}")));
 
@@ -95,32 +88,19 @@ public static class UiDiagnostics
 		{
 			DiagnosticLog.Write($"[UI] text '{key}' x{count}: {Native(sample)}");
 		}
-
-		foreach (Entry entry in entries.Take(6))
-		{
-			DiagnosticLog.Write($"[UI] entry '{Truncate(entry.Placeholder ?? entry.Text)}': {NativeFrame(entry)}");
-		}
 	}
 
 	private static void Walk(IVisualTreeElement element, SortedDictionary<string, int> counts,
-		Dictionary<string, (int Count, VisualElement Sample)> fonts, List<Entry> entries)
+		Dictionary<string, (int Count, VisualElement Sample)> fonts)
 	{
 		if (element is VisualElement visual)
 		{
 			string type = visual.GetType().Name;
 			counts[type] = counts.GetValueOrDefault(type) + 1;
 
-			if (visual is ITextStyle style && visual is not Entry { } && !string.IsNullOrEmpty(TextOf(visual)))
+			if (visual is ITextStyle style && !string.IsNullOrEmpty(TextOf(visual)))
 			{
 				string key = $"{(string.IsNullOrEmpty(style.Font.Family) ? "(default)" : style.Font.Family)} / {style.Font.Weight} / {type}";
-
-				fonts[key] = fonts.TryGetValue(key, out var known) ? (known.Count + 1, known.Sample) : (1, visual);
-			}
-			else if (visual is Entry entry)
-			{
-				entries.Add(entry);
-
-				string key = $"{(string.IsNullOrEmpty(entry.FontFamily) ? "(default)" : entry.FontFamily)} / Entry";
 
 				fonts[key] = fonts.TryGetValue(key, out var known) ? (known.Count + 1, known.Sample) : (1, visual);
 			}
@@ -128,7 +108,7 @@ public static class UiDiagnostics
 
 		foreach (IVisualTreeElement child in element.GetVisualChildren())
 		{
-			Walk(child, counts, fonts, entries);
+			Walk(child, counts, fonts);
 		}
 	}
 
@@ -144,54 +124,6 @@ public static class UiDiagnostics
 		Application.Current?.Resources.TryGetValue(key, out object? value) == true ? value?.ToString() ?? "(null)" : "(missing)";
 
 	private static string Hex(Color color) => color.ToArgbHex(true);
-
-	private static string Truncate(string? text) =>
-		string.IsNullOrEmpty(text) ? string.Empty : text.Length <= 24 ? text : text[..24] + "…";
-
-	private static void LogFontPlatform(IServiceProvider? services, string regular, string semibold)
-	{
-		lock (Gate)
-		{
-			if (_fontsLogged) return;
-
-			_fontsLogged = true;
-		}
-
-		try
-		{
-			IFontRegistrar? registrar = services?.GetService(typeof(IFontRegistrar)) as IFontRegistrar;
-
-			foreach (string alias in new[] { "InterTightRegular", "InterTightSemiBold", "OpenSansRegular", "OpenSansSemibold", regular, semibold }.Distinct())
-			{
-				if (string.IsNullOrEmpty(alias)) continue;
-
-				string? path = null;
-
-				try
-				{
-					path = registrar?.GetFont(alias);
-				}
-				catch (Exception ex)
-				{
-					path = $"error: {ex.Message}";
-				}
-
-				DiagnosticLog.Write($"[UI] font alias '{alias}' -> {(path is null ? "NOT REGISTERED / not loadable" : path)}");
-			}
-
-#if ANDROID
-			global::Android.Content.Res.AssetManager? assets = Microsoft.Maui.ApplicationModel.Platform.AppContext.Assets;
-
-			foreach (string folder in new[] { string.Empty, "fonts" })
-			{
-				string[] names = assets?.List(folder) ?? [];
-
-				DiagnosticLog.Write($"[UI] assets/{folder}: {(names.Length == 0 ? "(nothing)" : string.Join(", ", names.Where(n => n.Contains('.')).Take(40)))}");
-			}
-#endif
-		}
-		catch (Exception ex) { DiagnosticLog.Write($"[UI] font registry check failed: {ex.Message}"); }
-	}
 
 	/// <summary>What the platform actually uses for this element, and whether that is what the framework resolves for its font.</summary>
 	private static string Native(VisualElement element)
@@ -227,59 +159,6 @@ public static class UiDiagnostics
 			else if (native is Microsoft.UI.Xaml.Controls.Control control)
 			{
 				text.Append($", used '{control.FontFamily?.Source}' {control.FontWeight.Weight} {control.FontSize:F1}");
-			}
-#endif
-
-			return text.ToString();
-		}
-		catch (Exception ex)
-		{
-			return $"native check failed: {ex.Message}";
-		}
-	}
-
-	/// <summary>The native frame around an entry: the classes it sits in and the box styling of its text layout.</summary>
-	private static string NativeFrame(Entry entry)
-	{
-		try
-		{
-			if (entry.Handler?.PlatformView is not { } native) return "no native view";
-
-			var text = new StringBuilder($"native {native.GetType().Name}, font: {Native(entry)}");
-
-#if ANDROID
-			if (native is Google.Android.Material.TextField.TextInputLayout self)
-			{
-				text.Append($"; SELF layout box mode {self.BoxBackgroundMode}, stroke {self.BoxStrokeWidth}/{self.BoxStrokeWidthFocused}, layout background {self.Background?.GetType().Name ?? "none"}, "
-					+ $"edit text {self.EditText?.GetType().Name ?? "none"} background {self.EditText?.Background?.GetType().Name ?? "none"}");
-			}
-
-			if (native is global::Android.Views.View view)
-			{
-				text.Append($"; background {view.Background?.GetType().Name ?? "none"}; parents");
-
-				for (global::Android.Views.IViewParent? parent = view.Parent; parent is not null; parent = parent.Parent)
-				{
-					text.Append(" > ").Append(parent.GetType().Name);
-
-					if (parent is Google.Android.Material.TextField.TextInputLayout layout)
-					{
-						text.Append($"[box mode {layout.BoxBackgroundMode}, stroke {layout.BoxStrokeWidth}/{layout.BoxStrokeWidthFocused}, background {layout.Background?.GetType().Name ?? "none"}]");
-					}
-
-					if (parent is not global::Android.Views.View) break;
-				}
-
-				if (view is global::Android.Views.ViewGroup group)
-				{
-					for (int i = 0; i < group.ChildCount; i++)
-					{
-						if (group.GetChildAt(i) is Google.Android.Material.TextField.TextInputLayout inner)
-						{
-							text.Append($"; child {inner.GetType().Name}[box mode {inner.BoxBackgroundMode}]");
-						}
-					}
-				}
 			}
 #endif
 

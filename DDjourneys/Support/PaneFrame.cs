@@ -68,9 +68,6 @@ internal sealed partial class PaneFrame : Grid
 		};
 	}
 
-	/// <summary>The one parent of every pane of the page: the frame itself.</summary>
-	public Grid Strip => this;
-
 	/// <summary>The fold in this frame, or <see cref="FoldLayout.None"/>.</summary>
 	public FoldLayout Fold { get; private set; } = FoldLayout.None;
 

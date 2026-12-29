@@ -37,7 +37,7 @@ public static class WatchedLines
 		try
 		{
 			// Kept until the next toggle (the one writer): a list of line rows asks once per row.
-			return _list ??= WatchedLineList.Parse(Preferences.Default.Get(ListKey, string.Empty));
+			return _list ??= WatchedLineList.Parse(LongText.Get(ListKey));
 		}
 		catch (Exception ex)
 		{
@@ -64,7 +64,7 @@ public static class WatchedLines
 
 		try
 		{
-			Preferences.Default.Set(ListKey,
+			LongText.Set(ListKey,
 				WatchedLineList.Write(WatchedLineList.With(Load(), providerId, lineName, watched)));
 			_list = null;
 		}
@@ -204,7 +204,7 @@ public static class WatchedLines
 
 		try
 		{
-			Preferences.Default.Set(StateKey, WatchedLineStateList.Write(states));
+			LongText.Set(StateKey, WatchedLineStateList.Write(states));
 		}
 		catch (Exception ex)
 		{
@@ -220,7 +220,7 @@ public static class WatchedLines
 	{
 		try
 		{
-			return WatchedLineStateList.Parse(Preferences.Default.Get(StateKey, string.Empty));
+			return WatchedLineStateList.Parse(LongText.Get(StateKey));
 		}
 		catch (Exception ex)
 		{

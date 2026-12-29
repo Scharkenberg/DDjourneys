@@ -121,13 +121,13 @@ public static class Theme
 	private static bool SetBackdrop(ResourceDictionary resources, bool dark, bool plain)
 	{
 		Color bottom = Solid["Bg"];
-		Core.Theming.Rgb ground = ToRgb(bottom), accent = ToRgb(Solid["Accent"]);
+		Core.Theming.Rgb ground = bottom.Bytes(), accent = Solid["Accent"].Bytes();
 		Core.Theming.Rgb glow = Core.Theming.MaterialProfile.Tint(ground, accent, dark ? 0.5 : 0.26);
 
 		// A dark ground needs a little light, too: hue alone is not seen there.
 		if (dark && ground != Core.Theming.Rgb.Black) glow = glow.Mix(accent, 0.08);
 
-		Color top = plain ? bottom : ToColor(glow);
+		Color top = plain ? bottom : glow.ToColor();
 
 		if (_backdrop == (top, bottom)) return false;
 
@@ -141,14 +141,6 @@ public static class Theme
 		return true;
 	}
 
-	private static Core.Theming.Rgb ToRgb(Color color)
-	{
-		color.ToRgb(out byte r, out byte g, out byte b);
-
-		return new(r, g, b);
-	}
-
-	private static Color ToColor(Core.Theming.Rgb color) => Color.FromRgb(color.R, color.G, color.B);
 #endif
 
 	/// <summary>The page background of the palette in effect; the system bars wear it.</summary>

@@ -1,4 +1,3 @@
-using DDjourneys.Controls;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Localization;
 
@@ -116,7 +115,7 @@ public abstract partial class PanePage : FramedPage
 		// A narrow window: the page is made with its tokens, not corrected after its first layout.
 		if (Shell.Current?.CurrentPage?.Width is double width and > 0) Narrow.Fit(body, width);
 
-		_frame.Strip.Insert(0, body);
+		_frame.Insert(0, body);
 	}
 
 	// ---------------------------------------------------------------- lifecycle
@@ -430,7 +429,7 @@ public abstract partial class PanePage : FramedPage
 		{
 			// Its view model stays while it has no parent, else every binding would run empty and then again.
 			content.BindingContext = BindingContext;
-			_frame.Strip.Remove(content);
+			_frame.Remove(content);
 		}
 
 		return content;
@@ -443,7 +442,7 @@ public abstract partial class PanePage : FramedPage
 
 		var slot = new PaneSlot(page, content, () => ClosePane());
 		_slots.Add(slot);
-		_frame.Strip.Add(slot);
+		_frame.Add(slot);
 	}
 
 	/// <summary>Removes a pane without motion and lets its page go.</summary>

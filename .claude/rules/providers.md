@@ -11,6 +11,7 @@ paths:
 - Whatever touches a provider's ids is stored per provider: VVO has the original keys, the others `<key>@<provider id>`. Everything bound to it is dropped on `ProviderRegistry.SelectionChanged`. Widgets keep their own provider (`ProviderRegistry.Override`).
 - A control the chosen provider ignores is hidden (`ProviderCapabilities`).
 - Settings are read from a copy in memory: never write an `AppSettings` key through `Preferences`.
+- Text that can grow (lists, snapshots, tracking state) goes through `LongText`: a Windows setting holds 8 KB, more than that is refused.
 
 ## Requests (`ApiClient`)
 - Every request names the app (`ApiClient.UserAgent`), never anything about the user. The VVO answers it like any other client.

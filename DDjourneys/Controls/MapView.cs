@@ -109,7 +109,7 @@ public sealed partial class MapView : ContentView, IWebOwner
 		_chin = strip;
 		_chin.HandlerChanged += OnChinHandlerChanged;
 
-		// Shown instead of the map when there is no (usable) CARTO key: one calm card, no error styling.
+		// Shown instead of the map on a device that cannot draw it: one calm card, no error styling.
 		_noticeText = new Label { HorizontalTextAlignment = TextAlignment.Center };
 
 		_noticeText.SetDynamicResource(Label.TextColorProperty, "InkMuted");
@@ -170,7 +170,7 @@ public sealed partial class MapView : ContentView, IWebOwner
 
 		_notice.SetDynamicResource(Border.BackgroundColorProperty, "Bg");
 
-		// The web view joins the grid only when the device can draw the map and a key exists (see ApplyAvailability):
+		// The web view joins the grid only when the device can draw the map (see ApplyAvailability):
 		// a web view that is not in the tree never loads its page.
 		_grid =
 			new Grid

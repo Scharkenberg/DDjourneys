@@ -12,7 +12,7 @@ namespace DDjourneys.Support;
 public static class MapScenes
 {
 	// The map uses the app's own colours: the mode tokens of the chips and the active theme's palette.
-	private static string WalkColor => Hex(ModeColors.For(TransitMode.Walk));
+	private static string WalkColor => ModeColors.For(TransitMode.Walk).Hex();
 
 	private static string AccentColor => ThemeRef("Accent", "#0B6E8A");
 
@@ -35,11 +35,8 @@ public static class MapScenes
 		string key = bar > 1 ? color[1..bar] : color[1..];
 		string fallback = bar > 1 ? color[(bar + 1)..] : "#808080";
 
-		return Hex(Theme.ColorOf(key, Color.FromArgb(fallback)));
+		return Theme.ColorOf(key, Color.FromArgb(fallback)).Hex();
 	}
-
-	private static string Hex(Color color) =>
-		$"#{(int)Math.Round(color.Red * 255):X2}{(int)Math.Round(color.Green * 255):X2}{(int)Math.Round(color.Blue * 255):X2}";
 
 	private static ExtrasStrings Strings => LocalizationService.Current.CurrentStrings.Extras;
 
@@ -89,7 +86,7 @@ public static class MapScenes
 		return true;
 	}
 
-	public static string ModeColor(TransitMode mode) => Hex(ModeColors.For(mode));
+	public static string ModeColor(TransitMode mode) => ModeColors.For(mode).Hex();
 
 	private static (double Latitude, double Longitude)? Position(double? latitude, double? longitude) =>
 		latitude is { } lat && longitude is { } lon && !(lat == 0 && lon == 0) ? (lat, lon) : null;

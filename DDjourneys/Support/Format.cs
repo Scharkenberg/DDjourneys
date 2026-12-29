@@ -11,7 +11,7 @@ namespace DDjourneys.Support;
 /// </summary>
 public static class Format
 {
-	private static readonly TimeZoneInfo Zone = ResolveZone();
+	private static TimeZoneInfo Zone => ProviderTime.Zone;
 
 	/// <summary>
 	/// The current moment with the provider-zone offset (Europe/Berlin), to the second. The one clock
@@ -172,7 +172,6 @@ public static class Format
 		!journey.Rides.Any() ? strings.Walk : journey.TransferCount switch
 		{
 			0 => strings.Direct,
-			1 => strings.OneTransfer,
 			int count => Count(strings.MultipleTransfers, count)
 		};
 
@@ -208,20 +207,4 @@ public static class Format
 
 	/// <summary>Room for the longest time with its note, "16:08 (+12)", at the text size of the app and the system.</summary>
 	public static double TimeWidth => 78 * Theme.TextFactor * Math.Max(1, SystemAccessibility.TextScale);
-
-	private static TimeZoneInfo ResolveZone()
-	{
-		foreach (string id in
-			new[] { "Europe/Berlin", "W. Europe Standard Time" })
-		{
-			try
-			{
-				return TimeZoneInfo.FindSystemTimeZoneById(id);
-			}
-			catch (TimeZoneNotFoundException) { }
-			catch (InvalidTimeZoneException) { }
-		}
-
-		return TimeZoneInfo.Local;
-	}
 }

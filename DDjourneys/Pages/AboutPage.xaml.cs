@@ -1,4 +1,3 @@
-using DDjourneys.Controls;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Localization;
 using DDjourneys.Support;

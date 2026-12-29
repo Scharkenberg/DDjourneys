@@ -1,5 +1,4 @@
 using DDjourneys.Core.Diagnostics;
-using System.Globalization;
 using DDjourneys.Contract;
 using DDjourneys.Controls;
 using DDjourneys.Core.Models;

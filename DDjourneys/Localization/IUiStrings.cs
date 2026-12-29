@@ -192,16 +192,13 @@ public sealed class JourneyStrings
 	public required string HandOff { get; init; }
 	public required string HandOffFailed { get; init; }
 	public required string Direct { get; init; }
-	public required string OneTransfer { get; init; }
 	public required string SimpleArrive { get; init; }
 	public required string SimpleTowards { get; init; }
 	public required string MultipleTransfers { get; init; }
-	public required string OneNotice { get; init; }
 	public required string MultipleNotices { get; init; }
 	public required string AccessibilitySummary { get; init; }
 	public required string AccessibilityArrivalDelay { get; init; }
 	public required string AccessibilityNotices { get; init; }
-	public required string OneStop { get; init; }
 	public required string MultipleStops { get; init; }
 	public required string To { get; init; }
 	public required string ContinueFrom { get; init; }

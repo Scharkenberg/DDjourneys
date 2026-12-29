@@ -140,12 +140,7 @@ public static class WebBridge
 	/// <summary>What the pages take over from the app: the colours of the active theme, font and text size, and whether to animate.</summary>
 	public static MapTheme CurrentTheme()
 	{
-		static string Hex(string key, string fallback)
-		{
-			Color color = Theme.ColorOf(key, Color.FromArgb(fallback));
-
-			return $"#{(int)Math.Round(color.Red * 255):X2}{(int)Math.Round(color.Green * 255):X2}{(int)Math.Round(color.Blue * 255):X2}";
-		}
+		static string Hex(string key, string fallback) => Theme.ColorOf(key, Color.FromArgb(fallback)).Hex();
 
 		return
 			Theme.IsDark

@@ -72,7 +72,7 @@ public static class ColorCatalog
 
 		if (option.FollowsSystemAccent)
 		{
-			Rgb seed = ToRgb(SystemAccent.TryGet(dark) ?? DefaultSeed);
+			Rgb seed = (SystemAccent.TryGet(dark) ?? DefaultSeed).Bytes();
 
 			return ToMap(PaletteBuilder.Build(seed, dark, option.Solarized, pureBlack));
 		}
@@ -81,7 +81,7 @@ public static class ColorCatalog
 
 		if (def is null)
 		{
-			return ToMap(PaletteBuilder.Build(ToRgb(option.Seed), dark, option.Solarized, pureBlack, tint: true));
+			return ToMap(PaletteBuilder.Build(option.Seed.Bytes(), dark, option.Solarized, pureBlack, tint: true));
 		}
 
 		var palette = new Dictionary<string, Color>(def.Palette);
@@ -200,25 +200,20 @@ public static class ColorCatalog
 		return names.GetValueOrDefault(name, name);
 	}
 
-	private static Rgb ToRgb(Color c) =>
-		new((byte)Math.Round(c.Red * 255), (byte)Math.Round(c.Green * 255), (byte)Math.Round(c.Blue * 255));
-
-	private static Color ToColor(Rgb c) => Color.FromRgb(c.R, c.G, c.B);
-
 	private static Dictionary<string, Color> ToMap(PaletteColors p) =>
 		new()
 		{
-			["Bg"] = ToColor(p.Bg),
-			["Surface"] = ToColor(p.Surface),
-			["Raised"] = ToColor(p.Raised),
-			["Outline"] = ToColor(p.Outline),
-			["Ink"] = ToColor(p.Ink),
-			["InkMuted"] = ToColor(p.InkMuted),
-			["Accent"] = ToColor(p.Accent),
-			["OnAccent"] = ToColor(p.OnAccent),
-			["AccentSoft"] = ToColor(p.AccentSoft),
-			["OnTime"] = ToColor(p.OnTime),
-			["Delay"] = ToColor(p.Delay),
-			["Cancelled"] = ToColor(p.Cancelled)
+			["Bg"] = p.Bg.ToColor(),
+			["Surface"] = p.Surface.ToColor(),
+			["Raised"] = p.Raised.ToColor(),
+			["Outline"] = p.Outline.ToColor(),
+			["Ink"] = p.Ink.ToColor(),
+			["InkMuted"] = p.InkMuted.ToColor(),
+			["Accent"] = p.Accent.ToColor(),
+			["OnAccent"] = p.OnAccent.ToColor(),
+			["AccentSoft"] = p.AccentSoft.ToColor(),
+			["OnTime"] = p.OnTime.ToColor(),
+			["Delay"] = p.Delay.ToColor(),
+			["Cancelled"] = p.Cancelled.ToColor()
 		};
 }

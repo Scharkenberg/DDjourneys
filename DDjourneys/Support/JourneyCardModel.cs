@@ -320,11 +320,7 @@ public sealed partial class JourneyCardModel : ObservableObject
 
 		_blockText = JourneyBlockText.Describe(_block, strings);
 
-		_noticesText = notices switch
-		{
-			1 => strings.OneNotice,
-			_ => string.Format(CultureInfo.CurrentCulture, strings.MultipleNotices, notices)
-		};
+		_noticesText = Format.Count(strings.MultipleNotices, notices);
 
 		_accessibilityText =
 			string.Format(
