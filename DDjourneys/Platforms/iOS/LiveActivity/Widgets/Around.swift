@@ -189,9 +189,18 @@ extension BoardService {
 
 			if away > reach { return nil }
 
-			return NearStop(id: fields[0], name: fields[3], city: fields[2].isEmpty ? "Dresden" : fields[2], meters: Int(away.rounded()))
+			return NearStop(id: oneId(fields[0]), name: fields[3], city: fields[2].isEmpty ? "Dresden" : fields[2], meters: Int(away.rounded()))
 		}
 		.sorted { $0.meters < $1.meters }
+	}
+
+	/// The number everything but the map names a Saxon stop by (VvoZonePlans.OneId): "de:14612:37" is 33000037.
+	private static func oneId(_ id: String) -> String {
+		let parts = id.split(separator: ":")
+
+		guard parts.count == 3, parts[0] == "de", ["14612", "14625", "14627", "14628"].contains(parts[1]), let number = Int(parts[2]) else { return id }
+
+		return String(33_000_000 + number)
 	}
 
 	/// The next departures of the nearest stops, stop by stop. <c>onlyNearest</c>: of the first one that has any.
