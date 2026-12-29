@@ -15,7 +15,7 @@ paths:
 - The CARTO key is optional; without one, or refused, the vector map uses OpenFreeMap. Leaflet tries OpenStreetMap, then CARTO's raster.
 - `online`, `labels` and `file` belong to the protocol: the network came or went, the words in a new language, a file of the kept city map (`file:path` asked, answered in base64; the native engine reads the folder itself).
 - Every web view is an `IWebOwner`: when Android ends its renderer (`RescueWebViewClient`) or the page dies, `RestartWeb` builds it again and the owner sends everything anew. Whatever a page is told must therefore be kept in the control.
-- Map services are told who asks: the app's name stands in the User-Agent (`WebBridge.NameApp`, `CityTilesStore.UserAgent`), never anything about the user.
+- Map services are told who asks: the app's name stands in the User-Agent (`ApiClient.UserAgent`, `WebBridge.NameApp`).
 - Web messages arrive on a background thread: `Dispatcher.Dispatch` before touching a view.
 - `MapSupport` (Android only, elsewhere the map has its own process): a marker around loading makes the next start treat an unfinished load as a crash and leave the map off until the user tries again.
 

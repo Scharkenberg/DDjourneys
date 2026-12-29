@@ -69,11 +69,11 @@ public static class WebBridge
 	public static void NameApp(HybridWebView web)
 	{
 #if IOS
-		web.WebViewInitializing += (_, e) => e.PlatformArgs?.Configuration.ApplicationNameForUserAgent = CityTilesStore.UserAgent;
+		web.WebViewInitializing += (_, e) => e.PlatformArgs?.Configuration.ApplicationNameForUserAgent = DDjourneys.Core.Api.ApiClient.UserAgent;
 #elif ANDROID
-		web.WebViewInitialized += (_, e) => e.PlatformArgs?.Settings.UserAgentString += " " + CityTilesStore.UserAgent;
+		web.WebViewInitialized += (_, e) => e.PlatformArgs?.Settings.UserAgentString += " " + DDjourneys.Core.Api.ApiClient.UserAgent;
 #elif WINDOWS
-		web.WebViewInitialized += (_, e) => e.PlatformArgs?.Settings.UserAgent += " " + CityTilesStore.UserAgent;
+		web.WebViewInitialized += (_, e) => e.PlatformArgs?.Settings.UserAgent += " " + DDjourneys.Core.Api.ApiClient.UserAgent;
 #endif
 	}
 

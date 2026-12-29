@@ -194,7 +194,7 @@ public sealed partial class JourneyViewModel
 	}
 
 	/// <summary>
-	/// A provider that quotes no tickets still gets a fare card: the same connection is looked up at the VVO
+	/// A journey the provider quotes no ticket for still gets a fare card: the same connection is looked up at the VVO
 	/// WebAPI (see <see cref="FareBorrower"/>) and its tickets are shown when it is found.
 	/// </summary>
 	private async Task BorrowFaresAsync(Journey journey)

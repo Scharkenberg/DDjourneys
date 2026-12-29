@@ -17,8 +17,10 @@ namespace DDjourneys.Core.Providers.Trias;
 /// a TRIAS error message without any result) it is written again for 1.3, then 1.2, then 1.1. The version
 /// that worked is remembered per kind of request, and 1.4 is tried again after <see cref="Reprobe"/>.
 /// Unreachable servers and timeouts never trigger a downgrade: a different version cannot fix them.
-/// The versions are kept across starts (<see cref="StoreKey"/>): the VVO's server answers 1.4 and 1.3 with
-/// HTTP 400, so without it the first request of each kind paid two rejected round trips on every start.
+/// Only a version that brought results is remembered: the VVO's server answers an empty board in 1.2 with an
+/// internal error (-100) and names it (-4030) only in 1.1, which must not become the version for all boards.
+/// The versions are kept across starts (<see cref="StoreKey"/>): the VVO's server refuses 1.4 and 1.3 with an
+/// HTTP error, so without it the first request of each kind paid two rejected round trips on every start.
 /// </remarks>
 public sealed class TriasClient
 {
@@ -111,11 +113,13 @@ public sealed class TriasClient
 				XDocument response =
 					await PostAsync(build(dialect), timeout, cancellationToken).ConfigureAwait(false);
 
-				if (IsAccepted(response, out string? reason))
-				{
-					Remember(kind, dialect);
+				bool results = ResultElements.Any(name => response.Deep(name).Any());
 
-					DiagnosticLog.Write($"[TRIAS] {kind}: version {dialect.Version} accepted");
+				if (results | IsAccepted(response, out string? reason))
+				{
+					if (results) Remember(kind, dialect);
+
+					DiagnosticLog.Write($"[TRIAS] {kind}: version {dialect.Version} accepted{(results ? string.Empty : ", nothing found")}");
 
 					return response;
 				}
@@ -186,14 +190,12 @@ public sealed class TriasClient
 	}
 
 	/// <summary>
-	/// An answer is accepted when it carries a result, reports no error, or reports "nothing found". Anything
-	/// else is taken as the server not understanding the request.
+	/// An answer without a result is accepted when it reports no error, or one about what was asked. Anything else is
+	/// taken as the server not understanding the request.
 	/// </summary>
 	private static bool IsAccepted(XDocument response, out string? reason)
 	{
 		reason = null;
-
-		if (ResultElements.Any(name => response.Deep(name).Any())) return true;
 
 		if (TriasMapper.Error(response) is not { } error) return true;
 

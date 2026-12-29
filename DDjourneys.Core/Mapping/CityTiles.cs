@@ -24,8 +24,8 @@ public static class CityTiles
 	/// <summary>Deepest level there is; the engines draw closer views from it.</summary>
 	public const int MaxZoom = 14;
 
-	/// <summary>Average weight of a tile once unpacked, for the estimate shown before the download.</summary>
-	private const long BytesPerTile = 45 * 1024;
+	/// <summary>Average weight of a tile once unpacked, for the estimate shown before the download (33 tiles measured, December 2026).</summary>
+	private const long BytesPerTile = 50 * 1024;
 
 	// The letters kept of every font: Latin with its extensions (German, Czech, Sorbian, Polish) and punctuation.
 	private static readonly int[] _letters = [0, 256, 512, 7680, 8192];

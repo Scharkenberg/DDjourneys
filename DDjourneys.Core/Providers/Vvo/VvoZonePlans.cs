@@ -124,11 +124,12 @@ public static class VvoZonePlans
 	}
 
 	/// <summary>
-	/// The one id a stop is kept and compared by: the map names stops by DHID, everything else by number. Dresden's are
-	/// turned into the number; the districts around keep what they came with (the rule is not proven there).
+	/// The one id a stop is kept and compared by: the map names stops by DHID, everything else by number. A plain DHID of the
+	/// Saxon districts is turned into the number. Others keep what they came with: Brandenburg's numbers have nothing to do
+	/// with the DHID, nor has the one of a stop with a fourth part (Meißen Altstadt: de:14627:4025:1 is 9008790).
 	/// </summary>
 	public static string OneId(string id) =>
-		id.StartsWith("de:14612:", StringComparison.OrdinalIgnoreCase) ? VvoIdOf(id) ?? id : id;
+		id.Split(':') is ["de" or "DE", "14612" or "14625" or "14627" or "14628", _] ? VvoIdOf(id) ?? id : id;
 
 	/// <summary>
 	/// A stop name reduced for comparison: lower case, umlauts and accents folded, "straße"/"strasse" as "str",

@@ -121,6 +121,28 @@ public sealed class TriasVersioningTests
 	}
 
 	[Fact]
+	public async Task An_empty_board_does_not_change_the_working_version()
+	{
+		bool empty = false;
+
+		// The VVO's server: 1.2 calls an empty board an internal error, 1.1 names it.
+		TriasClient client = new(new ApiClient(new HttpClient(new StubHandler((request, body) => Respond(VersionOf(body) switch
+		{
+			"1.2" => empty ? Rejected.Replace("UNKNOWN_ELEMENT", "-100") : Accepted,
+			"1.1" => Rejected.Replace("UNKNOWN_ELEMENT", "-4030"),
+			_ => Rejected
+		})))));
+
+		await client.SendAsync(TriasRequestKind.StopEvent, dialect => Trip(dialect), CancellationToken.None);
+		empty = true;
+
+		XDocument answer = await client.SendAsync(TriasRequestKind.StopEvent, dialect => Trip(dialect), CancellationToken.None);
+
+		Assert.True(TriasMapper.IsNoResult(TriasMapper.Error(answer)?.Code));
+		Assert.Equal(2, client.Current(TriasRequestKind.StopEvent).Minor);
+	}
+
+	[Fact]
 	public async Task A_no_result_answer_is_not_a_rejection()
 	{
 		List<string> seen = [];

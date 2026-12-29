@@ -214,7 +214,7 @@ public sealed class ApiClient : IDisposable
 	/// Non-success statuses throw <see cref="ApiException"/> like the other calls.
 	/// </summary>
 	public async Task<(byte[] Content, string? MediaType)> GetBytesAsync(string requestUri, string accept,
-		TimeSpan? timeout = null, string? userAgent = null, CancellationToken cancellationToken = default)
+		TimeSpan? timeout = null, CancellationToken cancellationToken = default)
 	{
 		try
 		{
@@ -228,13 +228,6 @@ public sealed class ApiClient : IDisposable
 			using var request = new HttpRequestMessage(HttpMethod.Get, requestUri);
 
 			request.Headers.Accept.ParseAdd(accept);
-
-			// A service that asks its clients to say who they are (tile servers) gets the app's own name
-			// instead of the client's default.
-			if (userAgent is { Length: > 0 })
-			{
-				request.Headers.UserAgent.ParseAdd(userAgent);
-			}
 
 			using HttpResponseMessage response =
 				await _httpClient.SendAsync(request, requestToken).ConfigureAwait(false);
@@ -388,6 +381,9 @@ public sealed class ApiClient : IDisposable
 			PooledConnectionIdleTimeout = TimeSpan.FromSeconds(45)
 		};
 
+	/// <summary>The app's name and where to find it, for every service it asks (map services want to know); never anything about the user.</summary>
+	public const string UserAgent = "DDjourneys (+https://github.com/Scharkenberg/DDjourneys)";
+
 	private static HttpClient CreateHttpClient()
 	{
 		var client =
@@ -395,7 +391,7 @@ public sealed class ApiClient : IDisposable
 
 		client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
 
-		client.DefaultRequestHeaders.UserAgent.ParseAdd("curl/8.22.0");
+		client.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
 
 		return client;
 	}

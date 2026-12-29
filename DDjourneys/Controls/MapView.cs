@@ -656,7 +656,7 @@ public sealed partial class MapView : ContentView, IWebOwner
 		init["labels"] = Labels();
 		init["online"] = Online;
 		init["offline"] = CityTilesStore.Folder;
-		init["agent"] = CityTilesStore.UserAgent;
+		init["agent"] = DDjourneys.Core.Api.ApiClient.UserAgent;
 
 		await CallAsync("init", init.ToJsonString());
 

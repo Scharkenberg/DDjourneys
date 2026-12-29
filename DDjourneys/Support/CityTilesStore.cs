@@ -36,13 +36,10 @@ public sealed class CityTilesStore(ApiClient api)
 	/// <summary>Where the server is taken for gone: this many failures in a row.</summary>
 	private const int GiveUpAfter = 8;
 
-	/// <summary>Unpacked, which is about twice what goes over the network.</summary>
+	/// <summary>Unpacked, about 1.4 times what goes over the network.</summary>
 	private const long MaxBytes = 80L * 1024 * 1024;
 
 	private static readonly TimeSpan _timeout = TimeSpan.FromSeconds(20);
-
-	/// <summary>The app's name and where to find it; the map engines send the same.</summary>
-	internal const string UserAgent = "DDjourneys (+https://github.com/Scharkenberg/DDjourneys)";
 
 	// Asked for by the person, so not in the cache folder the system may empty.
 	private static readonly string _root = Path.Combine(FileSystem.AppDataDirectory, "city-map");
@@ -190,7 +187,7 @@ public sealed class CityTilesStore(ApiClient api)
 
 	private async Task<JsonObject?> LoadJsonAsync(string address, CancellationToken cancellationToken)
 	{
-		(byte[] content, _) = await api.GetBytesAsync(address, "application/json", _timeout, UserAgent, cancellationToken).ConfigureAwait(false);
+		(byte[] content, _) = await api.GetBytesAsync(address, "application/json", _timeout, cancellationToken).ConfigureAwait(false);
 
 		return JsonNode.Parse(content) as JsonObject;
 	}
@@ -200,7 +197,7 @@ public sealed class CityTilesStore(ApiClient api)
 	{
 		try
 		{
-			(byte[] content, string? type) = await api.GetBytesAsync(file.Url, "*/*", _timeout, UserAgent, cancellationToken).ConfigureAwait(false);
+			(byte[] content, string? type) = await api.GetBytesAsync(file.Url, "*/*", _timeout, cancellationToken).ConfigureAwait(false);
 
 			// An error page with status 200 is no tile.
 			if (type == "text/html") return -1;

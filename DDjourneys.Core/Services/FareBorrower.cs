@@ -6,7 +6,7 @@ using DDjourneys.Core.Providers.Vvo;
 namespace DDjourneys.Core.Services;
 
 /// <summary>
-/// A provider that quotes no tickets (the VVO's TRIAS interface answers journeys without a fare) can still
+/// When a provider quotes no ticket for a journey (the VVO's TRIAS interface does for some, not for all), the app can still
 /// show what the journey costs: the VVO WebAPI quotes a price for the very same ride. The same connection is
 /// searched there (stops by their names, the time of the first ride), recognised by its sequence of lines and
 /// the planned start of its first ride, and its tickets are shown with the journey. Only a borrowed answer
