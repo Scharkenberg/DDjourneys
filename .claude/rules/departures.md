@@ -1,0 +1,32 @@
+---
+paths:
+  - "DDjourneys/Pages/{Departure,Disruption}*"
+  - "DDjourneys/Support/{Watched,Board,LineCourse}*.cs"
+  - "DDjourneys.Core/Services/{Board,Departure,Line,Nearby,Network}*.cs"
+  - "DDjourneys.Core/Storage/{Board,Watched}*.cs"
+  - "DDjourneys/Platforms/Android/Disruptions/**"
+---
+# Departures, disruptions, starred lines
+
+## Departures
+- Merged in place, 25 rows, times in fixed columns; rows count down by themselves (`DepartureRow.Tick`). A silent refresh is dropped while a fetch runs or one started within 15 s.
+- The line filter works on the fetched board, no request. A line's name is compared by `BoardFilter.LineKey`. Cancelled departures are hidden by default. A pick goes with the stop.
+- Nearby previews and the nearby widget share one fetch (`NearbyBoards`): three stops at a time, a failed stop is empty.
+- Kept boards (`BoardCache`, a file: Windows settings hold a few KB only): the last 30 now-boards, unfiltered only. Shown at once while the first answer is on its way and when a fetch fails, never over rows on screen.
+- Once the stop has scrolled away the page header names it.
+- Line search in the place search knows only lines a board or stop has shown (`LineIndex`, memory only). Arrival boards are kept out of it.
+
+## The past
+- The VVO WebAPI cannot show the past: it answers with the board of now ("time was expired"). `PastBoardAsync` asks TRIAS instead. Timetable times only.
+
+## Disruptions
+- The VVO's route changes name lines, periods and free text, no stops and no path: no diversion is ever drawn or guessed. The stops a run does not serve come from the run itself.
+- `shortterm` in the request means "include short-term changes"; the `Type` field does not tell them apart, so what is missing without the flag is short-term.
+- A general notice that names a line in its **title** counts for that line; its text is not read (it names the ones to take instead).
+- What applies now comes first, then what is to come by its start. "+N" unfolds in place and is folded again when the page is left.
+- Reached from the planner's icon with the number of affected starred lines, nowhere else.
+
+## Starred lines (`WatchedLines`)
+- Per provider. The first sight of a line is a baseline, never news. Changes are told by a fingerprint of ids and stamps, not of order.
+- The lines of a followed journey have a state of their own in memory: sharing one would swallow the news of the starred ones.
+- Android checks every 15 minutes (WorkManager, only while something is starred), iOS when the system allows, Windows when the planner opens.

@@ -1,0 +1,44 @@
+---
+paths:
+  - "DDjourneys/Platforms/iOS/**"
+  - "DDjourneys/Support/{Glass,Corners,SystemAccent}.cs"
+  - ".github/workflows/_ios.yml"
+---
+# iPhone and iPad
+
+The owner tests on an iPhone SE, an iPad mini and a virtual iPhone, all iOS 27. No Mac, a free Apple account: signed while installing, 7 days. **So nothing that needs a paid account**: no push, no associated domains, no critical alerts, few App IDs (one extension for everything).
+
+`net11.0-ios` is a target only on macOS or when named. Compile check on the PC: `-f net11.0-ios -r iossimulator-arm64`, Debug. The app and its Swift are built on GitHub only (`ci.md`).
+
+## Look (owner)
+- iOS's shapes and materials, our colours: sizes, spacing, line colours, icons and timeline are the shared ones. iOS only, the other platforms keep theirs.
+- **What floats is glass** (`support:Glass.Kind`: header buttons, sheets, map cards; `GlassView`), what is read never is. None inside a translucent view. The page's ground is `Backdrop`.
+- Widgets on tinted or clear Home Screens keep only opacity: chips faint, never filled.
+
+## Header and tab bar
+- The header is a layer over the body (`FramedPage`): the body scrolls under a frosted bar. `HeaderInset` hands its height to UIKit (`AdditionalSafeAreaInsets`; on the **parent** for a tab's root page, Shell clears the page's own).
+- The tab bar floats: what scrolls runs under it and UIKit gives it the end. A body `Grid` around a scroller sets `SafeAreaEdges="None,Container,None,None"`; a body that does not scroll (map, plans) keeps the default. Lists that fill a page get their insets switched back on by `NativeStyling`.
+- Web views get no insets: `env(safe-area-inset-bottom)` in the page.
+- MAUI opens a grid's row to its minimum height only when the grid fills its cell: the header's title holds the row open.
+- `SetNavBarVisibilityAnimationEnabled` is off and Shell's bar hidden before the first layout, else a page slides up on a tab's first opening.
+- No page fade of ours: iOS blends tabs itself, and `Loaded` comes up to 230 ms late.
+- `[UI] ... does not settle` in the log is a layout loop.
+- Open: in landscape the tab bar stands 19 points higher than in Apple's apps, cause unproven (`[UI] tab bar` in the log).
+
+## Native details
+- Icons are one shape layer (`IconHandler`). A view that overrides `Draw` paints its background into the picture: clip it, `CornerRadius` alone rounds nothing.
+- Text fields without MAUI's accessory (its X raises `Completed`). The accent colour cannot be read.
+- `UNNotificationInterruptionLevel`: `Passive2`/`Active2`, the old members have wrong values. Passive ones are not seen: gentle is a banner without sound.
+
+## Following
+- A Live Activity (`LiveActivity`, Swift; built and embedded by `build.sh`, called through `LiveActivityBridge`). It can be **started only while the app is in front** (`OnForeground` tries again); without it the quiet notification stands in. Countdown and bar run by themselves.
+- Alerts with a known moment are handed to the system ahead (`ILiveJourneySurface.Plan`): they come while the app sleeps.
+- **Location off is ordinary.** Never ask for "Always". One line on the followed journeys page says what it means. When on: only while the app is not in front, the coarsest accuracy (3 km), 100 m only after it was suspended during a journey, never in Low Power Mode.
+- A Live Activity out of date says "As of".
+
+## Widgets (`LiveActivity/Widgets`)
+- Swift on its own: asks the VVO itself (`BoardService`, a small copy of Core's rules). **A changed VVO rule, filter or DTO is changed there too.** Nothing is shared with the app, words are in `Strings/{en,de,cs}.strings` (system language), settings are iOS's own form.
+- One load is spread into a picture per minute for 40 minutes; iOS grants 40 to 70 reloads a day.
+- `build.sh` calls `appintentsmetadataprocessor` itself: without its result the settings form is empty.
+- Nearby ones take one coarse fix per load and name an old one. `VvoGrid` is `VvoCoordinateConverter` in Swift.
+- A settings title is also its placeholder: two words at most.

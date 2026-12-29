@@ -1,0 +1,51 @@
+---
+paths:
+  - "DDjourneys.Core/Models/Journey*.cs"
+  - "DDjourneys.Core/Services/{Journey,Via,Bike,Brouter,Leg,Walk}*.cs"
+  - "DDjourneys/Pages/{Plan,Results,Journey,PlaceSearch}*"
+  - "DDjourneys/Support/{Timeline,Journey,Stopover,Route}*.cs"
+  - "DDjourneys/Controls/{JourneyCard,NoticeCard,SearchHeader,WhenPicker}*"
+---
+# Journeys: search, refresh, walks, timeline
+
+## Search and paging
+- Results show the provider's first answer at once (`SearchFirstAsync`), `TopUpAsync` fills up behind it. `SearchAsync` (filled) is for widgets.
+- The VVO's continuation counts from the **searched** time, not from the journey passed in. Its answers count only when new and on the wanted side (`JourneyWindow.Beyond`), topped up by windows of the search.
+- A known place answers above the provider's rows before the debounce. A place request once sent is not cancelled by the next key (that costs a new connection); only its debounce is.
+- Input mode: opens on the choice of the start, every time, nothing assumed. The destination follows the choice; a link or quick action wins.
+
+## Stopovers (`ViaRouting`)
+- No VVO interface takes more than one via. One stopover: the provider is asked with it and only journeys that really stop there long enough are kept. Several, none left, or a round trip: ordinary searches per section are joined (`Parts`, `Stays`).
+- The stopover is **meant**, not a stop nearby: such searches go without alternative stops (the VVO otherwise takes one five minutes away and never gets there).
+- Changing at a stopover without a stay is a change like any other and nothing says "stopover". Only a real stay (over a minute, or a walk around) cuts the timeline.
+- Stopovers survive every new search: swapping a ride, finding alternatives, following. `ViaRouting.Keeps` is the one test.
+- A joined journey has no PDF and no paging by the provider. It is said once per place that several searches were combined (`StopoverText`).
+- `Parts` with one entry is not a joined journey: the bike feeder uses it for its transit part.
+
+## Bike to the stop (`BikeFeeder`)
+- Opt-in per provider, only from an address and without stopovers. BRouter tracks (volunteer server, cached), the flattest among comparable rides, then an ordinary search from there with the bike as a real first leg (`TransitMode.Bike`, not a ride). No track: the ordinary search with a marker notice.
+- `JsonNode`'s indexer does not check bounds: `[0]` on an empty array throws.
+
+## Refresh and swapping a ride
+- A refresh asks only the journey's own rides (`JourneyRefresher`, one `dm/trip` each): at the boarding stop before the ride, at the alighting stop once under way. Unknown times keep what was known. A ride that cannot be asked falls back to the search. A refresh keeps unfolded stops and ways and the provider's data (`with` copies).
+- Earlier/later on a ride: the provider first, counted only when the ride really moved; else direct connections between its stops, with the neighbours planned again when they no longer fit.
+
+## Changes
+- A change is endangered only by arithmetic once live times exist on either side; the provider's flag counts only without them. The walk is rounded up, what is left down. Never say it is less tight than it is.
+- A known walk longer than the time there reads "1 min zu knapp" and stands alone; it offers the next ride (fetched on the tap). Platforms without a quoted walk are measured when the page shows.
+- "Tight at your pace" only when the change is comfortable at normal pace. The VVO's walks already carry the chosen pace, the tracking service's do not.
+
+## Walking directions (`WalkDirections`)
+- The VVO's public EFA (`XML_TRIP_REQUEST2`, no key), coordinate to coordinate, for journeys of every provider. `itOptionsActive=1` **and** `trITMOTvalue100=60`, else a tram answers. German and English only. Never use MOBI's private instance.
+- The service calls the first step straight ahead: it is told by the direction of travel of the vehicle one got off, else by the compass. A platform is named after its stop: read as "along the platform".
+- Folding: pieces under 15 m go into the next step with both turns added up, at most 8 steps, the metres always add up. Stairs and crossings with lights are never folded. A piece that turns inside itself is cut there.
+
+## Timeline and journey page
+- Three looks: a colour chip for a line (dashed for a walk), plain text for facts, accent for what can be tapped.
+- The time column holds times only. At a change the arrival stands right above the ring and the departure right below it (owner).
+- Rails: dotted only for a walk between two stops or to an address; everything at one stop is solid in the colour of the vehicle boarded next (`TimelineRowFactory.RailOf`).
+- A stop shows its city only where it differs from the one before; occupancy only where one boards or it changes.
+- Notices of one leg are one card that folds as a whole. The searched places and actions sit in `SearchHeader`; the actions of the journey in its overview card.
+- The timeline shows six rows first, the rest 48 ms later. It is no `CollectionView` on purpose.
+- A walk's chip may arrive late: what one taps never moves for it.
+- On-demand rides (alita) are told by the mot type, not by the name, and are no rides (`IsRide`). Their booking card shows what the data carries, never an invented number or lead time.

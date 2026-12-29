@@ -1,0 +1,22 @@
+---
+paths:
+  - "DDjourneys/Platforms/Android/**"
+---
+# Android
+
+Navigation and folds: `shell-panes.md`. Native map: `maps.md`. Widgets: `widgets.md`.
+
+- **Release runs R8**, which removes every class that only a manifest names. Keep rules go into `ProGuard.cfg` (all of `androidx`, MapLibre and our Java are kept whole). `AndroidLinkTool=r8` is Release only: an untrimmed Debug build dies with it. Full composite ReadyToRun on purpose (fast first opening beats 7 MB). `TrimMode=full` is not worth it.
+- `.java` files are listed one by one in the project (single projects have no default item); MapLibre is `Bind="false"`, its Java dependencies are direct NuGet references.
+- **Material 3**: entries and pickers use MAUI's second handler family (`EntryHandler2` ...): a mapping goes to both (`NativeStyling.Install`). `NativeStyling.Watch` clears the outline Material adds later; it looks at registered inputs only, never walks the whole tree after a layout.
+- Date and time fields, caret and handles, the tab bar's pill (`PaletteShellHandler`, in the same pass as MAUI's reset, never posted) wear the palette.
+- Shell animations: page changes are cut to nothing by our own `Resources/anim/*.xml` of the library's names; tab changes by `QuietShellItemHandler`, which also drops focus and keyboard of the tab that is left.
+- **Keyboard**: `AdjustNothing` with `SafeAreaEdges.All` on the page frame (Android 11 on; older ones resize). Every other pair leaves a gap or hides the end of a list.
+- **First frame**: MAUI gives a view without a size no system bar insets; `FirstFrame` sets them before the first measure, else a new page jumps down.
+- **Sideways `ScrollView`**: nested scrolling is off (else the page sticks) and its ends fade; it keeps taps from its parent, so rows forward them (`StopNameView.Tapped`).
+- Splash: `drawable-v31/dd_splash_icon` without a fixed size or an icon background (HyperOS paints an opaque square and cuts a fixed size).
+- Keyboard, dock and colour mode changes do not recreate the activity. Static subscriptions of an activity end through `LifecycleEnd`.
+- Press feedback is a native ripple on touch-down (`PressFeedback`), the pressed state shows while the next page is built.
+- `PdfRenderer` is not thread-safe: one open page, under a lock.
+- Live notification: `ApplyCountdown` for every version (from 16 on the status chip shows it); quiet channel for gentle alerts, alarm channel for the others.
+- Notification permission is asked for by following a journey; without it nothing is posted and nothing breaks.

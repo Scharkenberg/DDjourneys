@@ -1,0 +1,38 @@
+---
+paths:
+  - "DDjourneys/Tracking/**"
+  - "DDjourneys.Core/Tracking/**"
+  - "DDjourneys/Pages/{Tracked,Course}*"
+  - "DDjourneys/Support/{Followed,JourneyFollowing,Tracked}*.cs"
+  - "DDjourneys/Platforms/**/LiveJourney/**"
+---
+# Followed journeys (Schutzengel)
+
+The DVB's journey tracking service, reached like its web client. It is the app's special strength. iOS specifics: `ios.md`.
+
+## Service
+- It follows vehicles only: walks at both ends are kept on the device (`FollowedWalks`), so a journey starts when the walking starts. `FollowedEndpoints` keeps the ends, the stopovers ahead and the goal; `FollowedRides` the rides.
+- `JourneyFollowing` is the one path to follow and stop. A joined journey is one plan per part.
+- Journeys never vanish because of one bad answer: a missing plan is asked for directly and needs three lists and ten minutes; a refused login is repeated before the account is replaced (a new account loses every plan).
+- Its own 20 s limit is a `TimeoutException`, not a cancellation (that once ended the loop for good). `notifications` answers 404 when there are none.
+- Requests carry `trip_id`, `data_version` and `notification_count` in the query as well.
+- Repeating journeys: at most five. A refusal comes as HTTP 400 with the reason as body.
+- "change" in its notices means before a change (get off, interchange): silent. Sound is for problems, the start and getting off.
+
+- Not verified against the service: repeating journeys from an anonymous account, leg numbers of plans with walks. A log of a real one decides.
+
+## Rhythm and power
+- Out of sight the tracker recomputes only when a moment of a journey has come (`FindMoments`) and asks every 3 minutes mid-ride, every minute around moments, at risk and while shown, 5 minutes when saving power or while only waiting. **Something new that moves with the clock while hidden must be added to `FindMoments`.**
+- `PollAsync` for pages, `RefreshAsync` for a person's pull and the first pass.
+- Android and Windows use no location for following. Never ask for "Always".
+
+## What is shown
+- The live content changes only with what the traveller has to do next. **Never put a value that moves with the clock or the stop count into `LiveJourneyContent`** (each change posts the notification anew); the countdown is the system's.
+- A delay is named with what it belongs to: the next vehicle's behind its time, the journey's with its arrival.
+- The start alert comes once per trip and its moment is kept on the device; a moment that has passed counts as given. Before the start content and alert say the first step.
+- A ride that has begun is not taken back for a delay under a minute.
+- The get-off alarm is gated on the stage riding, not on the phase (at risk is exactly when it matters).
+- "Find alternatives" starts where the ride under way ends and goes through the stopovers still ahead to the goal of the whole journey.
+- "Stay on" is said only when the run's own stop list serves the goal after the change; ids decide, names only without ids.
+- The followed journeys' cards are merged in place: a new displayed property goes into `TrackedRow.Signature`.
+- With the service's walk time unknown the chip shows the icon alone (its episode may hold the whole wait).

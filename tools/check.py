@@ -3,8 +3,10 @@
 
 Errors: XAML that does not parse, unbalanced braces/parentheses in C#, a {localization:Tr Group.Key} or a
 style class that does not exist, a density/text token read as StaticResource, a string key missing from a
-language file. Warnings: string keys nothing uses (the unit test UnusedStringsTests fails on them too).
+language file, a rules file whose paths match nothing. Warnings: string keys nothing uses, names in CLAUDE.md
+and .claude/rules that the sources no longer know.
 """
+import itertools
 import re
 import sys
 import xml.dom.minidom
@@ -151,11 +153,29 @@ def check_xaml():
 			errors.append(f"{rel(p)}: {token} must be a DynamicResource (rewritten at run time)")
 
 
+def check_rules():
+	"""CLAUDE.md and .claude/rules name what exists, and every `paths` pattern still finds a file."""
+	known = [p for p in ROOT.rglob("*") if p.is_file() and ".git/" not in p.as_posix() and not any(k in p.as_posix() for k in SKIP)]
+	sources = [p for p in known if p.suffix in (".cs", ".java", ".swift", ".xaml", ".html", ".csproj", ".yml", ".xml", ".plist", ".sh", ".cfg")]
+	words = set(re.findall(r"\w+", " ".join(p.read_text(encoding="utf-8-sig") for p in sources) + " ".join(p.name for p in known)))
+	for p in [ROOT / "CLAUDE.md", *(ROOT / ".claude/rules").glob("*.md")]:
+		_, front, body = p.read_text(encoding="utf-8-sig").split("---\n", 2) if p.name != "CLAUDE.md" else ("", "", p.read_text(encoding="utf-8-sig"))
+		for pattern in re.findall(r'- "(.+)"', front):
+			parts = [s.split(",") for s in re.split(r"[{}]", pattern)]
+			if not any(next(ROOT.glob("".join(way)), None) for way in itertools.product(*parts)):
+				errors.append(f"{rel(p)}: {pattern} matches no file")
+		# Only what looks like one of our names: `ViaRouting.Keeps`, not commands, paths or lower-case words.
+		for name in re.findall(r"`([A-Z]\w*[a-z]\w*(?:\.[A-Z]\w*)*)`", body):
+			if missing := [w for w in name.split(".") if w not in words]:
+				warnings.append(f"{rel(p)}: {name} is gone ({', '.join(missing)})")
+
+
 def main() -> int:
 	keys = string_keys()
 	check_xaml()
 	check_csharp()
 	check_strings(keys)
+	check_rules()
 	for w in warnings:
 		print("warning:", w)
 	for e in errors:

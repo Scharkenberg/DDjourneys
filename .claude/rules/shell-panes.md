@@ -1,0 +1,45 @@
+---
+paths:
+  - "DDjourneys/AppShell.xaml*"
+  - "DDjourneys/App.xaml*"
+  - "DDjourneys/MauiProgram.cs"
+  - "DDjourneys/Support/{Pane,Panes,Page,Framed,Plain,Tab,Fold,Narrow,Routes,Glass}*.cs"
+  - "DDjourneys/Controls/PageHeader.cs"
+  - "DDjourneys/Controls/Sheet*"
+  - "DDjourneys/Pages/*.xaml.cs"
+  - "DDjourneys/Platforms/**/*{Shell,Back,TabBar,Fold,Window,Header}*.cs"
+---
+# Navigation, panes, windows
+
+## Tabs
+- The same four tabs on every device: Plan, Departures, Map, Settings (`AppShell.xaml`, one `TabBar`). Nothing asks for the idiom. Settings holds settings only.
+- Tab contents have no explicit routes, only the tabs do: a relative push of `departures` or `map` then resolves to the registered page and not to a shell element (which throws).
+- To a tab's first page: `TabRoots.OpenAsync` (absolute `//route`, unwinds that tab). To the planner: `Panes.ToStartAsync`, which also closes the panes of every tab. Never push another tab's root.
+- A page of a tab's type **with parameters** (a stop's board, a map with a scene) opens from the page that asks, never in its tab. So the same stop can be open twice.
+- Links from outside land on the planner and open their page from there (`ContractInbox.ShowAsync`); only the map without parameters goes to its tab.
+- A tab's page is built when first opened and stays alive. `ApplyQueryAttributes` is not called on a tab's root without a query: set the default state in `OnAppearing`.
+- Shell reports a tab switch as `Replace` although the page stays: `PageTeardown.IsLeavingForGood(args, page)`, always with the page.
+- The start screen (planner or map) is set in the `AppShell` constructor, before anything shows.
+
+## Panes
+- **One rule** (owner): with room for two panes every page opens beside the page that asked, settings, searches and pick maps included; else it is a push. So every page derives from `PanePage` (or `PlainPage` when it only binds), is registered in `AppShell`, opens with `Panes.GoToAsync(route, parameters, from)` and answers with `Panes.ReturnAsync(this, Routes.Answer(...))`. Never `Shell.GoToAsync(route)` or `".."`.
+- Widths: `DensityProfile.PaneWidth` per pane (360, Compact 320), at most five. The current page is the host, the others are lent to it, not pushed.
+- A width change makes new page instances on the same view models (`PaneRules.Recreate`: a new page with a view model needs a line there, one without gives its `RecreationQuery`).
+- **A view with native views never moves to another parent.** Structure is built before the handler exists; panes only change their cell in `PaneFrame`.
+- A lent page's own `IsLoaded` is always false (ask a view on it), its dialogs go through its own `DisplayAlertAsync`, popups on `DialogPage`. What it must stop goes into `OnLeftForGood`; whether it is seen comes from `OnOwnVisibility`.
+- A page beside another stays in view while the other changes something: it listens, `OnAppearing` does not come.
+- A pane shows its page's title only: nothing may live in `HeaderActions` alone.
+
+## Back
+- Deepest pane first, then the page, then the tab. One entry point: `Panes.GoBack()`. Android: `PaneBackCallback` and `TabBackCallback`, whose enabled state must be right beforehand (predictive back). Windows: Esc, Alt+Left, the mouse's back button.
+
+## Page and header
+- Shell's title bar is off everywhere; `FramedPage` puts `PageHeader` and the `Body` into one frame, the header at the same height everywhere. XAML content goes to `Body`. No toolbar items (nothing shows them).
+- On iOS the header is a layer over the body (`ios.md`).
+- Low windows (under 480 high): panes have no title rows, the page's header names the deepest one.
+- Every layout inside the header needs `SafeAreaEdges.None`, or it pads itself by its own height and grows without end.
+- A page of more than six sections opens with six and adds the rest 48 ms later.
+
+## Windows and folds
+- Layout asks the window, never idiom or orientation. What a page scrolls wears `StyleClass="PageBody"` (at most 672 wide, centred); lists grow their side margins (`PageSides.Widen`). No `MaximumWidthRequest` on something with side margins and wrapping text (its last line is cut). Maps and plans fill the window.
+- Folds: `Support/Folds` (Jetpack WindowManager on Android, the division region on iOS 27.1). Vertical fold: panes on both sides, nothing on the hinge. Horizontal: only while half open, the deepest pane above.
