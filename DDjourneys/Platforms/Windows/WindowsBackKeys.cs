@@ -36,6 +36,9 @@ internal static class WindowsBackKeys
 	{
 		if (root.KeyboardAccelerators.Count > 0) return;
 
+		// Else WinUI shows "Esc" as a tooltip of the whole window.
+		root.KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
+
 		Add(root, global::Windows.System.VirtualKey.Escape, global::Windows.System.VirtualKeyModifiers.None);
 		Add(root, global::Windows.System.VirtualKey.Left, global::Windows.System.VirtualKeyModifiers.Menu);
 		Add(root, global::Windows.System.VirtualKey.GoBack, global::Windows.System.VirtualKeyModifiers.None);
