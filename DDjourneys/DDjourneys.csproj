@@ -109,8 +109,6 @@
   <ItemGroup Condition="'$(TargetFramework)'=='net11.0-ios'">
 	<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appicon_foreground.svg" Color="#121016" />
 	<PackageReference Include="SkiaSharp.Views" Version="4.159.0" />
-	<!-- Finds its projections by reflection: trimmed, no VVO coordinate could be converted. -->
-	<TrimmerRootAssembly Include="ProjNET" />
 	<!-- Swift, in a framework loaded on first use: Native AOT would link it into the app, where it is not. -->
 	<ReferenceNativeSymbol Include="DDLiveBridge" SymbolType="ObjectiveCClass" SymbolMode="Ignore" />
 	<!-- The system's permission questions in the languages of the app. -->
@@ -118,6 +116,9 @@
   </ItemGroup>
 
   <ItemGroup>
+		<!-- Finds its projections by reflection: trimmed, no VVO coordinate could be converted. -->
+		<TrimmerRootAssembly Include="ProjNET" />
+
 		<!-- Splash Screen -->
 
 		<!-- Images. The tab icons are the app's own geometry (Controls/IconGlyph.cs) as SVGs,
