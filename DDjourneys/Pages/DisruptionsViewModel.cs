@@ -100,20 +100,18 @@ public sealed partial class DisruptionRow : ObservableObject
 	}
 
 	/// <summary>First part of the description on one line, for the list.</summary>
-	public string Excerpt
+	public string Excerpt => field ??= Shorten(Description);
+
+	private static string Shorten(string description)
 	{
-		get
-		{
-			string text = string.Join(" ",
-				Description.Split(['\r', '\n', '\t', ' '], StringSplitOptions.RemoveEmptyEntries));
+		string text = string.Join(" ", description.Split(['\r', '\n', '\t', ' '], StringSplitOptions.RemoveEmptyEntries));
 
-			if (text.Length <= ExcerptLength) return text;
+		if (text.Length <= ExcerptLength) return text;
 
-			// Between two words, never inside one.
-			int end = text.LastIndexOf(' ', ExcerptLength);
+		// Between two words, never inside one.
+		int end = text.LastIndexOf(' ', ExcerptLength);
 
-			return text[..(end > 0 ? end : ExcerptLength)].TrimEnd(' ', ',', ';', ':', '-', '–', '.') + "…";
-		}
+		return text[..(end > 0 ? end : ExcerptLength)].TrimEnd(' ', ',', ';', ':', '-', '–', '.') + "…";
 	}
 
 	public bool HasExcerpt => Excerpt.Length > 0;
@@ -184,7 +182,6 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 	private CancellationTokenSource? _build;
 	private bool _loaded;
 
-	// Rows reach the screen in small batches: building dozens of cards in one go freezes the page.
 	/// <summary>The row made for each change or banner of the current answer: filtering reuses them (merged in place).</summary>
 	private readonly Dictionary<object, DisruptionRow> _rowOf = new(ReferenceEqualityComparer.Instance);
 
@@ -366,7 +363,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 			// Offline (or the service down): the list this session last had stands, stamped with its time.
 			if (Kept.TryGet(KeptKey, out DateTimeOffset at, out DisruptionReport? kept))
 			{
-				_stamp = string.Format(System.Globalization.CultureInfo.CurrentCulture,
+				_stamp = string.Format(CultureInfo.CurrentCulture,
 					_localization.CurrentStrings.Departures.CachedBoard, Format.Stamp(at));
 
 				Apply(kept, fresh: false);
@@ -493,51 +490,44 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 		var cts = new CancellationTokenSource();
 		_build = cts;
 
-		try
+		if (debounce && !await Quietly.DelayAsync(TimeSpan.FromMilliseconds(120), cts.Token)) return;
+
+		List<string> names = NamesIn(Filter);
+
+		IEnumerable<Disruption> source = _changes;
+
+		if (ShortTermOnly)
 		{
-			if (debounce)
-			{
-				if (!await Quietly.DelayAsync(TimeSpan.FromMilliseconds(120), cts.Token)) return;
-			}
-
-			List<string> names = NamesIn(Filter);
-
-			IEnumerable<Disruption> source = _changes;
-
-			if (ShortTermOnly)
-			{
-				source = source.Where(change => !change.IsPlanned);
-			}
-
-			if (_only.Count > 0)
-			{
-				source = source.Where(change => _only.Contains(change.Id));
-			}
-
-			if (names.Count > 0)
-			{
-				source = source.Where(change => MatchesLines(change, names));
-			}
-
-			DateTimeOffset now = DateTimeOffset.UtcNow;
-
-			// What applies now comes first, then what is to come, the next one first (each in the provider's order).
-			Disruption[] shown =
-				[.. source.OrderBy(change => change.IsActiveAt(now) ? DateTimeOffset.MinValue : change.PeriodAt(now)?.Begin ?? DateTimeOffset.MaxValue)];
-
-			// General notices of the network lead the list, unless the list is narrowed down.
-			List<DisruptionRow> entries =
-				[.. names.Count == 0 && _only.Count == 0
-						? _banners.Select(banner => RowOf(banner, () => new DisruptionRow(banner)))
-						: [],.. shown.Select(change => RowOf(change, () => new DisruptionRow(change)))];
-
-			// In place: a filter keystroke keeps the cards that stay (the list virtualizes, no batches needed).
-			CollectionSync.Merge(Rows, entries, ReferenceEquals);
-
-			Message =
-				entries.Count == 0 && _loaded ? _localization.CurrentStrings.Disruptions.None : _stamp ?? string.Empty;
+			source = source.Where(change => !change.IsPlanned);
 		}
-		catch (OperationCanceledException) { }
+
+		if (_only.Count > 0)
+		{
+			source = source.Where(change => _only.Contains(change.Id));
+		}
+
+		if (names.Count > 0)
+		{
+			source = source.Where(change => MatchesLines(change, names));
+		}
+
+		DateTimeOffset now = DateTimeOffset.UtcNow;
+
+		// What applies now comes first, then what is to come, the next one first (each in the provider's order).
+		Disruption[] shown =
+			[.. source.OrderBy(change => change.IsActiveAt(now) ? DateTimeOffset.MinValue : change.PeriodAt(now)?.Begin ?? DateTimeOffset.MaxValue)];
+
+		// General notices of the network lead the list, unless the list is narrowed down.
+		List<DisruptionRow> entries =
+			[.. names.Count == 0 && _only.Count == 0
+					? _banners.Select(banner => RowOf(banner, () => new DisruptionRow(banner)))
+					: [],.. shown.Select(change => RowOf(change, () => new DisruptionRow(change)))];
+
+		// In place: a filter keystroke keeps the cards that stay (the list virtualizes, no batches needed).
+		CollectionSync.Merge(Rows, entries, ReferenceEquals);
+
+		Message =
+			entries.Count == 0 && _loaded ? _localization.CurrentStrings.Disruptions.None : _stamp ?? string.Empty;
 	}
 
 	/// <summary>The page is left: every card shows its first lines again.</summary>
@@ -548,8 +538,6 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 
 	private async Task OpenAsync(DisruptionRow row)
 	{
-		if (row is null) return;
-
 		try
 		{
 			await Panes.GoToAsync(Routes.Disruption,

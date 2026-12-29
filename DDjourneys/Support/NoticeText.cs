@@ -33,8 +33,7 @@ public static partial class NoticeText
 
 	[GeneratedRegex(
 		@"ausfall|f[aä]llt aus|entf[aä]llt|st[oö]rung|sperr|umleit|ersatzverkehr|versp[aä]t|unterbrech|not served|cancel|disrupt|replacement|detour|delay|closed|closure",
-		RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
-		250)]
+		RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
 	private static partial Regex WarningPattern();
 
 	private static readonly string[] BulletMarkers = ["\u2022 ", "- ", "* ", "\u2013 "];
@@ -72,19 +71,8 @@ public static partial class NoticeText
 		return blocks;
 	}
 
-	public static NoticeSeverity SeverityOf(string? text)
-	{
-		if (string.IsNullOrEmpty(text)) return NoticeSeverity.Info;
-
-		try
-		{
-			return WarningPattern().IsMatch(text) ? NoticeSeverity.Warning : NoticeSeverity.Info;
-		}
-		catch (RegexMatchTimeoutException)
-		{
-			return NoticeSeverity.Info;
-		}
-	}
+	public static NoticeSeverity SeverityOf(string? text) =>
+		WarningPattern().IsMatch(text ?? string.Empty) ? NoticeSeverity.Warning : NoticeSeverity.Info;
 
 	/// <summary>Everything without links, for accessibility descriptions and sharing.</summary>
 	public static string Plain(IReadOnlyList<NoticeBlock> blocks) =>

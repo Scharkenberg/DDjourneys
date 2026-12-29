@@ -30,7 +30,7 @@ internal static class WidgetRenderer
 		// The whole surface refreshes; before the widget is set up it opens its settings instead.
 		views.SetOnClickPendingIntent(root, needsSetup ? ConfigureIntent(context, widgetId) : RefreshIntent(context, widgetId, kind));
 		views.SetOnClickPendingIntent(AndroidResources.Id(context, "w_open"), OpenAppIntent(context, widgetId));
-		views.SetInt(AndroidResources.Id(context, "w_open"), "setColorFilter", AndroidResources.ColorValue(context, "widget_accent"));
+		views.SetInt(AndroidResources.Id(context, "w_open_icon"), "setColorFilter", AndroidResources.ColorValue(context, "widget_accent"));
 		views.SetContentDescription(AndroidResources.Id(context, "w_open"), strings.CardOpen);
 
 		WidgetLayout layout = WidgetLayout.For(widthDp, heightDp, config?.MaxRows ?? 0, context.Resources?.Configuration?.FontScale ?? 1);

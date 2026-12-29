@@ -20,14 +20,13 @@ html:not(.themed) body { visibility: hidden; }
 /* In the dark a white sheet glares: dimmed a little, never inverted (the colours carry meaning). */
 html.dark .leaflet-tile-pane, html.dark .leaflet-paper-pane, html.dark .leaflet-overlay-pane img { filter: brightness(.9); }
 .leaflet-container { font: inherit; }
-.leaflet-tile { image-rendering: auto; }
 /* No overlap between tiles: Leaflet 1.9 closes seams with mix-blend-mode: plus-lighter, which turns any overlap white. */
 
-/* Marks on stops: the one picked (ring that breathes), where the passenger is (dot), a journey's ends (rings). */
+/* Marks on stops: the one picked (a ring that breathes three times), where the passenger is (dot), a journey's ends (rings). */
 .mark { width: 0; height: 0; }
 .mark .ring { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%; box-sizing: border-box;
 	border: 3px solid var(--accent); box-shadow: 0 0 0 2px rgba(255, 255, 255, .9), 0 1px 6px rgba(0, 0, 0, .3); }
-.mark.focus .ring::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 3px solid var(--accent); opacity: 0; animation: breathe 1.8s ease-out infinite; }
+.mark.focus .ring::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 3px solid var(--accent); opacity: 0; animation: breathe 1.8s ease-out 3; }
 .mark.here .ring { left: -9px; top: -9px; width: 18px; height: 18px; border: 3px solid #fff; background: var(--accent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 25%, transparent), 0 1px 4px rgba(0, 0, 0, .35); }
 .mark.to .ring { border-style: double; border-width: 5px; }
 .mark .label { position: absolute; left: 20px; top: -14px; white-space: nowrap; padding: 4px 9px; border-radius: 10px; background: var(--surface); color: var(--ink);
@@ -239,8 +238,7 @@ html.dark .leaflet-tile-pane, html.dark .leaflet-paper-pane, html.dark .leaflet-
 
 	function clear() {
 		if (map) { map.remove(); map = null; }
-		if (stops) { stops = null; }
-		stopIndex = {}; stopsShown = false; renderer = null; marks = {};
+		stops = null; stopIndex = {}; stopsShown = false; renderer = null; marks = {};
 		tiles = image = paper = null;
 		shown = false; loaded = failed = 0; lastState = '';
 	}

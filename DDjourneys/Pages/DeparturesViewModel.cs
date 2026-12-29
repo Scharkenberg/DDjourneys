@@ -427,12 +427,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	{
 		if (!stop.IsStation) return;
 
-		try
-		{
-			_store.AddRecent(stop);
-		}
-		catch (Exception ex) { DiagnosticLog.Write($"Remembering the place failed: {ex.Message}"); }
-
+		_store.AddRecent(stop);
 		ChangeStop(stop);
 		ScrollToTop?.Invoke();
 

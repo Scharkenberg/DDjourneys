@@ -44,7 +44,6 @@ public sealed partial class StatusBlock : ContentView
 		line.Add(_label, 1);
 
 		_retry.SetBinding(Button.TextProperty, new Binding("CurrentStrings.Common.TryAgain", source: LocalizationService.Current));
-		Dense.SetMinHeight(_retry, 36);
 
 		Content = new VerticalStackLayout { Spacing = 8, Padding = new Thickness(0, 8), Children = { line, _retry } };
 		Apply();

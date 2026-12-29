@@ -53,6 +53,9 @@ public sealed partial class ZonePlanPage : PanePage, IQueryAttributable
 	private bool _loaded;
 	private ZonePlan? _plan;
 	private Dictionary<string, VvoPlanPin> _pins = [];
+
+	/// <summary>The stops as the search compares them, folded once per plan (hundreds, on every keystroke else).</summary>
+	private List<(VvoPlanPin Pin, string Name, string All, string[] Words)>? _index;
 	private ILookup<string, VvoPlanPin> _byName = Array.Empty<VvoPlanPin>().ToLookup(pin => pin.Id);
 	private CancellationTokenSource? _load;
 	private CancellationTokenSource? _toast;
@@ -152,8 +155,13 @@ public sealed partial class ZonePlanPage : PanePage, IQueryAttributable
 		if (!ReferenceEquals(_load, cancel)) return;
 
 		_loaded = false;
-		Busy.IsRunning = false;
-		Busy.IsVisible = false;
+		SetBusy(false);
+	}
+
+	private void SetBusy(bool on)
+	{
+		Busy.IsRunning = on;
+		Busy.IsVisible = on;
 	}
 
 	// ---- plan ----
@@ -219,8 +227,7 @@ public sealed partial class ZonePlanPage : PanePage, IQueryAttributable
 
 		Message.IsVisible = false;
 		Stale.IsVisible = false;
-		Busy.IsRunning = true;
-		Busy.IsVisible = true;
+		SetBusy(true);
 		SearchButton.IsEnabled = false;
 		LocateButton.IsEnabled = false;
 		RefreshButton.IsEnabled = false;
@@ -259,6 +266,7 @@ public sealed partial class ZonePlanPage : PanePage, IQueryAttributable
 				_plan = plan;
 				_pins = plan.Pins.GroupBy(pin => pin.Id).ToDictionary(group => group.Key, group => group.First());
 				_byName = plan.Pins.ToLookup(pin => VvoZonePlans.Fold(pin.Name));
+				_index = null;
 
 				Stale.IsVisible = !plan.Fresh;
 
@@ -302,12 +310,7 @@ public sealed partial class ZonePlanPage : PanePage, IQueryAttributable
 
 			MessageText.Text = ex is NetworkMapNotPublishedException ? Strings.NetworkMapNotPublished
 				: HasStops ? Strings.ZonePlanFailed : Strings.NetworkMapFailed;
-			Busy.IsRunning = false;
-			Busy.IsVisible = false;
-			// The plan shown before stands behind the message otherwise, and neither can be read.
-			Plan.Opacity = 0;
-			Message.IsVisible = true;
-			_loaded = false;
+			GiveUp();
 		}
 		finally
 		{
@@ -445,10 +448,10 @@ public sealed partial class ZonePlanPage : PanePage, IQueryAttributable
 		_awaiting = false;
 		_await?.Cancel();
 		_loaded = false;
-		Busy.IsRunning = false;
-		Busy.IsVisible = false;
-		Message.IsVisible = true;
+		SetBusy(false);
+		// The plan shown before would stand behind the message, and neither could be read.
 		Plan.Opacity = 0;
+		Message.IsVisible = true;
 	}
 
 	private async void OpenPdfClicked(object? sender, EventArgs e)
@@ -477,24 +480,14 @@ public sealed partial class ZonePlanPage : PanePage, IQueryAttributable
 		_awaiting = false;
 		_await?.Cancel();
 
-		Busy.IsRunning = false;
-		Busy.IsVisible = false;
+		SetBusy(false);
 
 		if (!shown)
 		{
 			DiagnosticLog.Write($"[Network map] {_choice}: the plan could not be drawn");
 
 			// The vector PDF did not draw: the JPG is a coarser plan than none at all.
-			if (!HasStops && !_fellBack)
-			{
-				await FallBackAsync();
-
-				return;
-			}
-
-			_loaded = false;
-			Message.IsVisible = true;
-			Plan.Opacity = 0;
+			await FallBackAsync();
 
 			return;
 		}
@@ -658,7 +651,7 @@ public sealed partial class ZonePlanPage : PanePage, IQueryAttributable
 		}
 		finally
 		{
-			LocateButton.IsEnabled = _plan is not null;
+			LocateButton.IsEnabled = _pins.Count > 0;
 		}
 	}
 
@@ -711,25 +704,13 @@ public sealed partial class ZonePlanPage : PanePage, IQueryAttributable
 			.Split([' ', ',', '-', '/'], StringSplitOptions.RemoveEmptyEntries).Select(VvoZonePlans.Fold)
 			.Where(word => word.Length > 0).ToArray();
 
-		static int Rank(VvoPlanPin pin, string query, string[] words)
-		{
-			string name = VvoZonePlans.Fold(pin.Name);
-			string all = VvoZonePlans.Fold($"{pin.Place} {pin.Name}");
-			string[] parts = $"{pin.Place} {pin.Name}"
-				.Split([' ', ',', '-', '/', '.'], StringSplitOptions.RemoveEmptyEntries)
-				.Select(VvoZonePlans.Fold).ToArray();
+		_index ??= [.. _pins.Values.Select(pin => (pin, VvoZonePlans.Fold(pin.Name), VvoZonePlans.Fold($"{pin.Place} {pin.Name}"),
+			$"{pin.Place} {pin.Name}".Split([' ', ',', '-', '/', '.'], StringSplitOptions.RemoveEmptyEntries).Select(VvoZonePlans.Fold).ToArray()))];
 
-			if (name.StartsWith(query, StringComparison.Ordinal)) return 0;
-
-			if (words.All(word => parts.Any(part => part.StartsWith(word, StringComparison.Ordinal))))
-			{
-				return 1;
-			}
-
-			return all.Contains(query, StringComparison.Ordinal) ? 2 : int.MaxValue;
-		}
-
-		return [.. _pins.Values.Select(pin => (Pin: pin, Rank: Rank(pin, query, words)))
+		return [.. _index.Select(entry => (entry.Pin, Rank:
+				entry.Name.StartsWith(query, StringComparison.Ordinal) ? 0
+				: words.All(word => entry.Words.Any(part => part.StartsWith(word, StringComparison.Ordinal))) ? 1
+				: entry.All.Contains(query, StringComparison.Ordinal) ? 2 : int.MaxValue))
 			.Where(match => match.Rank != int.MaxValue).OrderBy(match => match.Rank)
 			.ThenBy(match => match.Pin.Name.Length)
 			.ThenBy(match => match.Pin.Title, StringComparer.CurrentCulture).Take(MaxMatches)

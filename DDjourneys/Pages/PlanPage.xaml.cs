@@ -86,7 +86,7 @@ public partial class PlanPage : PanePage, IQueryAttributable
 	private PageTimer CreateClock() =>
 		new(Dispatcher, TimeSpan.FromSeconds(10), () =>
 		{
-			if (AppVisibility.IsShown)
+			if (AppVisibility.IsShown && IsOwnVisible)
 			{
 				_vm.FollowClock();
 			}
@@ -124,7 +124,6 @@ public partial class PlanPage : PanePage, IQueryAttributable
 		}
 	}
 
-	/// <summary>An external request (contract): fill the planner and, when asked, search.</summary>
 	/// <summary>The quick action "take me home".</summary>
 	public Task TakeMeHomeAsync() => _vm.TakeMeHomeAsync();
 
@@ -140,6 +139,7 @@ public partial class PlanPage : PanePage, IQueryAttributable
 
 	public void PickDestination() => _vm.PickToCommand.Execute(null);
 
+	/// <summary>An external request (contract): fill the planner and, when asked, search.</summary>
 	public void ApplyContract(ResolvedPlan plan)
 	{
 		_vm.ApplyContract(plan);
@@ -208,16 +208,9 @@ public partial class PlanPage : PanePage, IQueryAttributable
 
 	private async void TrackedClicked(object? sender, EventArgs e) => await NavigateAsync(Routes.Tracked, []);
 
-	private async void SwapClicked(object? sender, EventArgs e)
+	private void SwapClicked(object? sender, EventArgs e)
 	{
-		try
-		{
-			if (sender is VisualElement swap)
-			{
-				await swap.RotateToAsync(swap.Rotation + 180, 220, Easing.CubicOut);
-			}
-		}
-		catch (Exception ex) { DiagnosticLog.Write($"Swap animation skipped: {ex.Message}"); }
+		if (sender is IconButton swap) Motion.SetTurn(swap, Motion.GetTurn(swap) + 180);
 	}
 
 	private void SearchPressed(object? sender, EventArgs e) => Perf.Tap("Search");

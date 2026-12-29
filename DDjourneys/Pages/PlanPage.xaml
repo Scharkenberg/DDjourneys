@@ -4,7 +4,6 @@
 	xmlns:local="clr-namespace:DDjourneys.Pages"
 	xmlns:localization="clr-namespace:DDjourneys.Localization"
 	xmlns:support="clr-namespace:DDjourneys.Support"
-	xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
 	Title="{localization:Tr Plan.Title}"
 	x:DataType="local:PlanViewModel">
 
@@ -46,7 +45,13 @@
 	</support:PanePage.HeaderActions>
 
 	<support:PanePage.Resources>
-		<toolkit:IsStringNotNullOrWhiteSpaceConverter x:Key="HasText" />
+		<!--  A step of the time: five in one row, whatever the width  -->
+		<Style Class="Step" TargetType="Button">
+			<Setter Property="Padding" Value="0" />
+			<Setter Property="FontSize" Value="{DynamicResource FontCaption}" />
+			<Setter Property="LineBreakMode" Value="NoWrap" />
+			<Setter Property="MinimumWidthRequest" Value="0" />
+		</Style>
 	</support:PanePage.Resources>
 
 	<ScrollView>
@@ -90,7 +95,7 @@
 							Glyph="{Binding FromStar}"
 							SemanticProperties.Description="{localization:Tr Plan.ToggleFavouriteFrom}"
 							TargetSize="{StaticResource HitIconTight}" />
-						
+
 						<controls:IconButton
 							Grid.Column="2"
 							Command="{Binding UseLocationFromCommand}"
@@ -305,58 +310,38 @@
 
 							<Button
 								Grid.Column="0"
-								Padding="0"
 								Command="{Binding NudgeCommand}"
 								CommandParameter="-60"
-								FontSize="{DynamicResource FontCaption}"
-								LineBreakMode="NoWrap"
-								MinimumWidthRequest="0"
-								StyleClass="Tonal"
+								StyleClass="Tonal,Step"
 								Text="&#x2212;1 h" />
 
 							<Button
 								Grid.Column="1"
-								Padding="0"
 								Command="{Binding NudgeCommand}"
 								CommandParameter="-15"
-								FontSize="{DynamicResource FontCaption}"
-								LineBreakMode="NoWrap"
-								MinimumWidthRequest="0"
-								StyleClass="Tonal"
+								StyleClass="Tonal,Step"
 								Text="&#x2212;15′" />
 
 							<!--  "Now" resets the time: in the middle of the steps, so the row says everything about the moment  -->
 							<Button
 								Grid.Column="2"
-								Padding="0"
 								Command="{Binding NowCommand}"
-								FontSize="{DynamicResource FontCaption}"
 								IsEnabled="{Binding IsNotNow}"
-								LineBreakMode="NoWrap"
-								MinimumWidthRequest="0"
-								StyleClass="Tonal"
+								StyleClass="Tonal,Step"
 								Text="{localization:Tr Departures.Now}" />
 
 							<Button
 								Grid.Column="3"
-								Padding="0"
 								Command="{Binding NudgeCommand}"
 								CommandParameter="15"
-								FontSize="{DynamicResource FontCaption}"
-								LineBreakMode="NoWrap"
-								MinimumWidthRequest="0"
-								StyleClass="Tonal"
+								StyleClass="Tonal,Step"
 								Text="+15′" />
 
 							<Button
 								Grid.Column="4"
-								Padding="0"
 								Command="{Binding NudgeCommand}"
 								CommandParameter="60"
-								FontSize="{DynamicResource FontCaption}"
-								LineBreakMode="NoWrap"
-								MinimumWidthRequest="0"
-								StyleClass="Tonal"
+								StyleClass="Tonal,Step"
 								Text="+1 h" />
 						</Grid>
 					</VerticalStackLayout>

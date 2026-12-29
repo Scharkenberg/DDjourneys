@@ -131,28 +131,28 @@
 											support:Motion.Feedback="True"
 											ColumnDefinitions="Auto,*,Auto"
 											ColumnSpacing="{DynamicResource SpaceM}">
-												<controls:LineChip
-													HorizontalOptions="Start"
-													Look="{Binding Look}"
-													Text="{Binding Name}"
-													VerticalOptions="Center"
-													WidthRequest="{DynamicResource ChipLineWidth}" />
-												<VerticalStackLayout
-													Grid.Column="1"
-													Spacing="1"
-													VerticalOptions="Center">
-														<Label Text="{Binding Title}" />
-														<Label StyleClass="Caption" Text="{Binding Detail}" />
-													</VerticalStackLayout>
-												<controls:Icon
-													Grid.Column="2"
-													Glyph="Route"
-													Color="{DynamicResource InkMuted}"
-													VerticalOptions="Center" />
-												<Grid.GestureRecognizers>
-													<TapGestureRecognizer Tapped="LineTapped" />
-												</Grid.GestureRecognizers>
-											</Grid>
+											<controls:LineChip
+												HorizontalOptions="Start"
+												Look="{Binding Look}"
+												Text="{Binding Name}"
+												VerticalOptions="Center"
+												WidthRequest="{DynamicResource ChipLineWidth}" />
+											<VerticalStackLayout
+												Grid.Column="1"
+												Spacing="1"
+												VerticalOptions="Center">
+												<Label Text="{Binding Title}" />
+												<Label StyleClass="Caption" Text="{Binding Detail}" />
+											</VerticalStackLayout>
+											<controls:Icon
+												Grid.Column="2"
+												Glyph="Route"
+												Color="{DynamicResource InkMuted}"
+												VerticalOptions="Center" />
+											<Grid.GestureRecognizers>
+												<TapGestureRecognizer Tapped="LineTapped" />
+											</Grid.GestureRecognizers>
+										</Grid>
 										<BoxView Grid.Row="1" StyleClass="Divider" />
 									</Grid>
 								</DataTemplate>

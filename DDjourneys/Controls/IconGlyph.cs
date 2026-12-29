@@ -35,13 +35,10 @@ public enum IconGlyph
 	Plus,
 	Minus,
 	Pulse,
-	Palette,
-	Globe,
 	Code,
 	Walk,
 	Bike,
 	History,
-	Later,
 	Compass,
 	Locate,
 	Home,
@@ -52,16 +49,11 @@ public enum IconGlyph
 	Image,
 	Map,
 	Route,
-	Fit,
-	Eye,
-	EyeOff,
 	Flag,
-	Download,
 	External,
 	Accessible,
 	Bus,
 	Edit,
-	Sun,
 	Detour,
 	Stairs,
 	DotsOne,
@@ -173,16 +165,6 @@ internal static class IconPaths
 			// Live signal: the journey in progress.
 			[IconGlyph.Pulse] = new("M2.5 12 H7 L10 5 L14 19 L17 12 H21.5"),
 
-			[IconGlyph.Palette] =
-				new("M12 3 A9 9 0 1 0 12 21 C13.4 21 14 20.2 14 19.3 C14 17.8 12.8 17.3 13.6 16.3 "
-					+ "C14.2 15.6 15.2 15.7 16.6 15.7 C19 15.7 21 14.2 21 11.6 C21 6.9 17 3 12 3 Z "
-					+ "M7.6 12.4 V12.5 M8.4 8.4 V8.5 M11.4 6.6 V6.7 M15.4 7.4 V7.5"),
-
-			[IconGlyph.Globe] =
-				new("M12 3 A9 9 0 1 0 12 21 A9 9 0 1 0 12 3 Z M3.2 12 H20.8 "
-					+ "M12 3 C14.6 6.1 15.6 9 15.6 12 C15.6 15 14.6 17.9 12 21 "
-					+ "C9.4 17.9 8.4 15 8.4 12 C8.4 9 9.4 6.1 12 3 Z"),
-
 			[IconGlyph.Code] = new("M9 6.5 L3.5 12 L9 17.5 M15 6.5 L20.5 12 L15 17.5"),
 
 			[IconGlyph.Walk] =
@@ -199,10 +181,6 @@ internal static class IconPaths
 
 			[IconGlyph.History] =
 				new("M4.4 8.6 A8 8 0 1 0 12 4 M4.4 8.6 H9.4 M4.4 8.6 V3.6 M12 7.6 V12.4 L15.6 14.6"),
-
-			// The same clock turning the other way: a later ride.
-			[IconGlyph.Later] =
-				new("M19.6 8.6 A8 8 0 1 1 12 4 M19.6 8.6 H14.6 M19.6 8.6 V3.6 M12 7.6 V12.4 L15.6 14.6"),
 
 			// A dial with its needle: a direction by the compass.
 			[IconGlyph.Compass] =
@@ -235,20 +213,7 @@ internal static class IconPaths
 			[IconGlyph.Map] =
 				new("M3.5 6.2 L9 4 L15 6.2 L20.5 4 V17.8 L15 20 L9 17.8 L3.5 20 Z M9 4 V17.8 M15 6.2 V20"),
 
-			// Four corners: fit everything into view.
-			[IconGlyph.Fit] = new("M4 9 V4 H9 M20 9 V4 H15 M4 15 V20 H9 M20 15 V20 H15"),
-
-			[IconGlyph.Eye] =
-				new("M2.5 12 C5 7.4 8.5 5.6 12 5.6 C15.5 5.6 19 7.4 21.5 12 C19 16.6 15.5 18.4 12 18.4 C8.5 18.4 5 16.6 2.5 12 Z "
-					+ "M9.4 12 A2.6 2.6 0 1 0 14.6 12 A2.6 2.6 0 1 0 9.4 12 Z"),
-
-			[IconGlyph.EyeOff] =
-				new("M2.5 12 C5 7.4 8.5 5.6 12 5.6 C15.5 5.6 19 7.4 21.5 12 C19 16.6 15.5 18.4 12 18.4 C8.5 18.4 5 16.6 2.5 12 Z "
-					+ "M9.4 12 A2.6 2.6 0 1 0 14.6 12 A2.6 2.6 0 1 0 9.4 12 Z M4 4 L20 20"),
-
 			[IconGlyph.Flag] = new("M5.5 21 V3.5 M5.5 4.5 H18 L15 8.5 L18 12.5 H5.5"),
-
-			[IconGlyph.Download] = new("M12 4 V15 M7 10.5 L12 15.5 L17 10.5 M5 20 H19"),
 
 			[IconGlyph.External] = new("M13.5 4 H20 V10.5 M20 4 L11 13 M17.5 14 V20 H4 V6.5 H10"),
 
@@ -260,10 +225,6 @@ internal static class IconPaths
 				new("M5.5 3.5 H18.5 V17 H5.5 Z M5.5 11 H18.5 M8 17 V20.5 M16 17 V20.5 M8.6 14 V14.1 M15.4 14 V14.1"),
 
 			[IconGlyph.Edit] = new("M4 20 H8.2 L19.4 8.8 L15.2 4.6 L4 15.8 Z M13 6.8 L17.2 11"),
-
-			// A circle with rays: the sun-following theme.
-			[IconGlyph.Sun] =
-				new("M12 7.6 A4.4 4.4 0 1 0 12 16.4 A4.4 4.4 0 1 0 12 7.6 Z M12 2.2 V4.4 M12 19.6 V21.8 M2.2 12 H4.4 M19.6 12 H21.8 M5.2 5.2 L6.7 6.7 M17.3 17.3 L18.8 18.8 M18.8 5.2 L17.3 6.7 M6.7 17.3 L5.2 18.8"),
 
 			[IconGlyph.Accessible] =
 				new("M12 3.4 A1.9 1.9 0 1 0 12 7.2 A1.9 1.9 0 1 0 12 3.4 Z M5 9.4 H19 M12 9.4 V14.4 M12 14.4 L8.6 21 M12 14.4 L15.4 21"),

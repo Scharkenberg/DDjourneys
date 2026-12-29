@@ -1,4 +1,3 @@
-using DDjourneys.Core.Diagnostics;
 using DDjourneys.Support;
 
 namespace DDjourneys.Pages;
@@ -12,14 +11,6 @@ public sealed partial class DeparturesViewModel
 	{
 		if (row is null || Stop is not { } stop || string.IsNullOrWhiteSpace(stop.ProviderId)) return;
 
-		try
-		{
-			bool watched = WatchedLines.Toggle(stop.ProviderId, row.Line.Name);
-			row.IsWatched = watched;
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Toggling the watched state of '{row.Line.Name}' failed: {ex.Message}");
-		}
+		row.IsWatched = WatchedLines.Toggle(stop.ProviderId, row.Line.Name);
 	}
 }

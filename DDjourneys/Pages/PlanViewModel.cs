@@ -148,11 +148,11 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 		PickToCommand = new AsyncCommand(() => SafeAsync(() => PickAsync(false)));
 
-		ToggleFromFavouriteCommand = new Command(() => Safe(() => ToggleFavourite(From)), () => From is not null);
+		ToggleFromFavouriteCommand = new Command(() => ToggleFavourite(From), () => From is not null);
 
-		ToggleToFavouriteCommand = new Command(() => Safe(() => ToggleFavourite(To)), () => To is not null);
+		ToggleToFavouriteCommand = new Command(() => ToggleFavourite(To), () => To is not null);
 
-		SwapCommand = new Command(() => Safe(Swap));
+		SwapCommand = new Command(Swap);
 
 		AddViaCommand = new AsyncCommand(() => SafeAsync(() => PickViaAsync(null)));
 
@@ -162,40 +162,35 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 		MoveViaUpCommand =
 			new Command<StopoverRow>(
-				row => Safe(
-					() =>
+				row =>
+				{
+					if (Stopovers.IndexOf(row) is > 0 and int at)
 					{
-						if (Stopovers.IndexOf(row) is > 0 and int at)
-						{
-							Stopovers.Move(at, at - 1);
-							OnStopoversChanged();
-						}
-					}));
+						Stopovers.Move(at, at - 1);
+						OnStopoversChanged();
+					}
+				});
 
 		RemoveViaCommand =
 			new Command<StopoverRow>(
-				row => Safe(
-					() =>
-					{
-						if (Stopovers.Remove(row))
-						{
-							OnStopoversChanged();
-						}
-					}));
+				row =>
+				{
+					if (Stopovers.Remove(row)) OnStopoversChanged();
+				});
 
 		DepartCommand = new Command(() => IsArrival = false);
 
 		ArriveCommand = new Command(() => IsArrival = true);
 
-		NowCommand = new Command(() => Safe(SetNow));
+		NowCommand = new Command(SetNow);
 
-		NudgeCommand = new Command<string>(minutes => Safe(() => Nudge(minutes)));
+		NudgeCommand = new Command<string>(Nudge);
 
 		SearchCommand = new AsyncCommand(() => SafeAsync(SearchAsync), () => CanSearch);
 
-		ClearRecentsCommand = new Command(() => Safe(_store.ClearRecents));
+		ClearRecentsCommand = new Command(_store.ClearRecents);
 
-		ClearRoutesCommand = new Command(() => Safe(_store.ClearRecentRoutes));
+		ClearRoutesCommand = new Command(_store.ClearRecentRoutes);
 
 		ToggleRoutesCommand = new Command(() => ShowAllRoutes = !ShowAllRoutes);
 
@@ -638,38 +633,34 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 	public void Refresh()
 	{
-		Safe(
-			() =>
-			{
-				DateTime now = Format.NowLocal();
+		DateTime now = Format.NowLocal();
 
-				// Stop ids belong to one provider: a switch invalidates start and destination.
-				if (!string.Equals(_providerId, _providers.SelectedId, StringComparison.OrdinalIgnoreCase))
-				{
-					_providerId = _providers.SelectedId;
-					From = null;
-					To = null;
-					SetStopovers([]);
-					Notify(nameof(IsTrackingAvailable), nameof(HasDisruptions));
-				}
+		// Stop ids belong to one provider: a switch invalidates start and destination.
+		if (!string.Equals(_providerId, _providers.SelectedId, StringComparison.OrdinalIgnoreCase))
+		{
+			_providerId = _providers.SelectedId;
+			From = null;
+			To = null;
+			SetStopovers([]);
+			Notify(nameof(IsTrackingAvailable), nameof(HasDisruptions));
+		}
 
-				// The disruptions badge follows the provider switch.
-				_ = RefreshWatchedBannerAsync();
+		// The disruptions badge follows the provider switch.
+		_ = RefreshWatchedBannerAsync();
 
-				// A chosen time in the past is a deliberate choice and stays; only a date the
-				// picker can no longer show (before today) falls back to now.
-				if (IsNow)
-				{
-					SetNow();
-				}
-				else if (_when.Date < now.Date)
-				{
-					if (IsArrival) GuessArrival();
-					else Apply(now);
-				}
+		// A chosen time in the past is a deliberate choice and stays; only a date the
+		// picker can no longer show (before today) falls back to now.
+		if (IsNow)
+		{
+			SetNow();
+		}
+		else if (_when.Date < now.Date)
+		{
+			if (IsArrival) GuessArrival();
+			else Apply(now);
+		}
 
-				FollowDay(now);
-			});
+		FollowDay(now);
 	}
 
 	private void UsePlace(Location place)
@@ -690,53 +681,49 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	/// </summary>
 	public void ApplyContract(ResolvedPlan plan)
 	{
-		Safe(
-			() =>
-			{
-				if (plan.From is { } from)
-				{
-					From = from;
-				}
+		if (plan.From is { } from)
+		{
+			From = from;
+		}
 
-				if (plan.To is { } to)
-				{
-					To = to;
-				}
+		if (plan.To is { } to)
+		{
+			To = to;
+		}
 
-				// A request that names its destination is a journey of its own: stopovers of an earlier one do not belong to it.
-				if (plan.Stopovers is { Count: > 0 } stops)
-				{
-					SetStopovers(stops.Take(Stopover.Most));
-				}
-				else if (plan.Via is { } via)
-				{
-					SetStopovers((List<Stopover>)[new Stopover(via)]);
-				}
-				else if (plan.To is not null)
-				{
-					SetStopovers([]);
-				}
+		// A request that names its destination is a journey of its own: stopovers of an earlier one do not belong to it.
+		if (plan.Stopovers is { Count: > 0 } stops)
+		{
+			SetStopovers(stops.Take(Stopover.Most));
+		}
+		else if (plan.Via is { } via)
+		{
+			SetStopovers((List<Stopover>)[new Stopover(via)]);
+		}
+		else if (plan.To is not null)
+		{
+			SetStopovers([]);
+		}
 
-				if (plan.Mode is { } mode)
-				{
-					IsArrival = mode == JourneySearchMode.Arrival;
-				}
+		if (plan.Mode is { } mode)
+		{
+			IsArrival = mode == JourneySearchMode.Arrival;
+		}
 
-				if (plan.IsNow && !IsArrival)
-				{
-					SetNow();
-				}
-				else if (plan.IsNow)
-				{
-					IsNow = false;
-					GuessArrival();
-				}
-				else if (plan.When is { } when)
-				{
-					IsNow = false;
-					Apply(when);
-				}
-			});
+		if (plan.IsNow && !IsArrival)
+		{
+			SetNow();
+		}
+		else if (plan.IsNow)
+		{
+			IsNow = false;
+			GuessArrival();
+		}
+		else if (plan.When is { } when)
+		{
+			IsNow = false;
+			Apply(when);
+		}
 	}
 
 	private void SetWhen(DateTime candidate, bool fromTimeOfDay)
@@ -965,26 +952,22 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 	private void RefreshPlaces()
 	{
-		Safe(
-			() =>
-			{
-				RefreshRoutes();
+		RefreshRoutes();
 
-				IReadOnlyList<Location> favourites = _store.Favourites;
+		IReadOnlyList<Location> favourites = _store.Favourites;
 
-				CollectionSync.Merge(
-					PlaceChips,
-					(List<PlaceChip>)
-					[
-						.. favourites.Select(place => new PlaceChip(place, true) { UseCommand = UsePlaceCommand }),
-						.. _store.Recents.Where(recent => !favourites.Any(favourite => SamePlace(favourite, recent)))
-							.Select(place => new PlaceChip(place, false) { UseCommand = UsePlaceCommand })
-					],
-					static (chip, next) => chip.IsFavourite == next.IsFavourite && ReferenceEquals(chip.Place, next.Place));
+		CollectionSync.Merge(
+			PlaceChips,
+			(List<PlaceChip>)
+			[
+				.. favourites.Select(place => new PlaceChip(place, true) { UseCommand = UsePlaceCommand }),
+				.. _store.Recents.Where(recent => !favourites.Any(favourite => SamePlace(favourite, recent)))
+					.Select(place => new PlaceChip(place, false) { UseCommand = UsePlaceCommand })
+			],
+			static (chip, next) => chip.IsFavourite == next.IsFavourite && ReferenceEquals(chip.Place, next.Place));
 
-				Notify(nameof(HasFavourites), nameof(HasSavedRoutes), nameof(HasHome), nameof(HomeName),
-					nameof(HasRecents), nameof(IsPlacesEmpty), nameof(FromStar), nameof(ToStar));
-			});
+		Notify(nameof(HasFavourites), nameof(HasSavedRoutes), nameof(HasHome), nameof(HomeName),
+			nameof(HasRecents), nameof(IsPlacesEmpty), nameof(FromStar), nameof(ToStar));
 	}
 
 	private void RefreshLocalizedProperties()
@@ -1000,18 +983,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			&& b.IsStation
 			? string.Equals(a.StopKey, b.StopKey, StringComparison.OrdinalIgnoreCase)
 			: a.Name == b.Name && a.Place == b.Place;
-
-	private void Safe(Action action)
-	{
-		try
-		{
-			action();
-		}
-		catch (Exception ex)
-		{
-			Report(ex);
-		}
-	}
 
 	private async Task SafeAsync(Func<Task> action)
 	{

@@ -104,8 +104,8 @@ public sealed partial class WhenPicker : ContentView
 				ColumnSpacing = 4,
 				Padding = new Thickness(10, 2, 6, 4)
 			};
-		pickers.Add(Labelled(date), 0, 0);
-		pickers.Add(Labelled(time), 1, 0);
+		pickers.Add(Spaced(date), 0, 0);
+		pickers.Add(Spaced(time), 1, 0);
 #else
 		var pickers =
 			new FlexLayout
@@ -117,8 +117,8 @@ public sealed partial class WhenPicker : ContentView
 				Padding = new Thickness(10, 2, 6, 4),
 				Children =
 				{
-					Labelled(date),
-					Labelled(time)
+					Spaced(date),
+					Spaced(time)
 				}
 			};
 #endif
@@ -175,7 +175,7 @@ public sealed partial class WhenPicker : ContentView
 	/// themselves, and at the narrowest Windows window the two icons were what pushed the time into a second row
 	/// (the WinUI time field cannot be made narrower).
 	/// </summary>
-	private static View Labelled(View picker)
+	private static View Spaced(View picker)
 	{
 		picker.Margin = new Thickness(0, 2, 4, 2);
 

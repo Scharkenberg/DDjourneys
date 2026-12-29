@@ -733,8 +733,6 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 			HasItems = sections.Count > 0;
 
-			DiagnosticLog.Write($"[Followed] {journeys.Count} journey(s) from the tracker, {sections.Count} section(s) shown");
-
 			try
 			{
 				List<LiveOption> options = CreateLiveOptions(journeys, strings);

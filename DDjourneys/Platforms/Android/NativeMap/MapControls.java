@@ -236,7 +236,7 @@ final class MapControls {
 		v.setTag(glyph);
 		v.setClickable(true);
 		v.setFocusable(true);
-		v.setLayoutParams(new LinearLayout.LayoutParams(dp(40), dp(40)));
+		v.setLayoutParams(new LinearLayout.LayoutParams(dp(44), dp(44)));
 
 		return v;
 	}

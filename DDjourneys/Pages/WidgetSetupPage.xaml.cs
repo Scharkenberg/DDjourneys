@@ -331,9 +331,9 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 	/// <summary>Each field says what it holds (or that it holds nothing yet); the one being filled wears the accent outline.</summary>
 	private void RefreshFields()
 	{
-		SetField(StopField, StopCaption, StopValue, Strings.ConfigStop, _stop, Field.Stop);
-		SetField(FromField, FromCaption, FromValue, Strings.ConfigFrom, _from, Field.From);
-		SetField(ToField, ToCaption, ToValue, Strings.ConfigTo, _to, Field.To);
+		SetField(StopField, Strings.ConfigStop, _stop, Field.Stop);
+		SetField(FromField, Strings.ConfigFrom, _from, Field.From);
+		SetField(ToField, Strings.ConfigTo, _to, Field.To);
 
 		// What an empty title gives: the place, as the hint of the field.
 		TitleEntry.Placeholder = DefaultTitle();
@@ -341,15 +341,13 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 		RefreshStatus(saved: false);
 	}
 
-	private void SetField(Border border, Label caption, Label value, string label, Location? place, Field field)
+	private void SetField(PlaceField view, string label, Location? place, Field field)
 	{
-		caption.Text = label;
-		value.Text = place is null ? Strings.SetupNotChosen : StopLabel.NameFor(place.Name, place.Place);
-		value.SetDynamicResource(Label.TextColorProperty, place is null ? "InkMuted" : "Ink");
+		string value = place is null ? Strings.SetupNotChosen : StopLabel.NameFor(place.Name, place.Place);
 
-		Themed.SetIsOn(border, _field == field);
-
-		SemanticProperties.SetDescription(border, $"{label}: {value.Text}. {Strings.SetupChange}");
+		view.Show(label, value, isEmpty: place is null);
+		Themed.SetIsOn(view, _field == field);
+		SemanticProperties.SetDescription(view, $"{label}: {value}. {Strings.SetupChange}");
 	}
 
 	private void RefreshStatus(bool saved)
@@ -672,9 +670,7 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 #if WINDOWS
 			string report = await Platforms.Windows.Widgets.WindowsWidgets.DiagnosticsAsync();
 #else
-			string report = "Windows widgets exist on Windows only.";
-
-			await Task.CompletedTask;
+			string report = string.Empty;
 #endif
 			DiagnosticLog.Write($"[Widgets] diagnostics:{Environment.NewLine}{report}");
 

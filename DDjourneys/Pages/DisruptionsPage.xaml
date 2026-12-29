@@ -9,98 +9,98 @@
 	Title="{localization:Tr Disruptions.Title}"
 	x:DataType="local:DisruptionsViewModel">
 
-<support:PlainPage.Resources>
-	<!--  The row card is shared by the list and the pinned "Your lines" section  -->
-	<DataTemplate x:Key="DisruptionCard" x:DataType="local:DisruptionRow">
-		<Border
-			support:Motion.Feedback="True"
-			SemanticProperties.Description="{Binding Summary}"
-			StyleClass="Card">
+	<support:PlainPage.Resources>
+		<!--  The row card is shared by the list and the pinned "Your lines" section  -->
+		<DataTemplate x:Key="DisruptionCard" x:DataType="local:DisruptionRow">
+			<Border
+				support:Motion.Feedback="True"
+				SemanticProperties.Description="{Binding Summary}"
+				StyleClass="Card">
 
-			<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
-				<VerticalStackLayout Spacing="6">
+				<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
+					<VerticalStackLayout Spacing="6">
 
-					<Label FontFamily="{DynamicResource FontSemibold}" Text="{Binding Title}" />
+						<Label FontFamily="{DynamicResource FontSemibold}" Text="{Binding Title}" />
 
-					<!--  FlexLayout counts an item's margin twice (MAUI 11.0.20): 3 are 6  -->
-					<!--  What it is about first, then the first lines in one row; "+12" unfolds the others  -->
-					<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceS}" IsVisible="{Binding HasLines}">
-						<FlexLayout
-							Margin="0,0,0,-6"
-							AlignContent="Start"
-							AlignItems="Start"
-							BindableLayout.ItemsSource="{Binding FirstLines}"
+						<!--  FlexLayout counts an item's margin twice (MAUI 11.0.20): 3 are 6  -->
+						<!--  What it is about first, then the first lines in one row; "+12" unfolds the others  -->
+						<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceS}" IsVisible="{Binding HasLines}">
+							<FlexLayout
+								Margin="0,0,0,-6"
+								AlignContent="Start"
+								AlignItems="Start"
+								BindableLayout.ItemsSource="{Binding FirstLines}"
+								Wrap="Wrap">
+								<BindableLayout.ItemTemplate>
+									<DataTemplate x:DataType="local:DisruptionLineRow">
+										<controls:LineChip
+											Look="{Binding Look}"
+											Margin="0,0,3,3"
+											Text="{Binding Name}" />
+									</DataTemplate>
+								</BindableLayout.ItemTemplate>
+							</FlexLayout>
+							<controls:LinkButton
+								Grid.Column="1"
+								Margin="0,-4"
+								Command="{Binding UnfoldCommand}"
+								Glyph="ChevronDown"
+								IsVisible="{Binding HasMoreLines}"
+								SemanticProperties.Description="{localization:Tr Departures.AllLines}"
+								Text="{Binding MoreLines}"
+								Turn="{Binding Turn}"
+								VerticalOptions="Start" />
+						</Grid>
+
+						<Label
+							IsVisible="{Binding HasExcerpt}"
+							LineBreakMode="TailTruncation"
+							MaxLines="3"
+							StyleClass="Caption"
+							Text="{Binding Excerpt}" />
+
+						<FlexLayout AlignContent="Start"
+							AlignItems="Center"
 							Wrap="Wrap">
-							<BindableLayout.ItemTemplate>
-								<DataTemplate x:DataType="local:DisruptionLineRow">
-									<controls:LineChip
-										Look="{Binding Look}"
-										Margin="0,0,3,3"
-										Text="{Binding Name}" />
-								</DataTemplate>
-							</BindableLayout.ItemTemplate>
-						</FlexLayout>
-						<controls:LinkButton
-							Grid.Column="1"
-							Margin="0,-4"
-							Command="{Binding UnfoldCommand}"
-							Glyph="ChevronDown"
-							IsVisible="{Binding HasMoreLines}"
-							SemanticProperties.Description="{localization:Tr Departures.AllLines}"
-							Text="{Binding MoreLines}"
-							Turn="{Binding Turn}"
-							VerticalOptions="Start" />
-					</Grid>
-
-					<Label
-						IsVisible="{Binding HasExcerpt}"
-						LineBreakMode="TailTruncation"
-						MaxLines="3"
-						StyleClass="Caption"
-						Text="{Binding Excerpt}" />
-
-					<FlexLayout AlignContent="Start"
-						AlignItems="Center"
-						Wrap="Wrap">
-						<Label
-							Margin="0,0,10,0"
-							StyleClass="Faint"
-							Text="{Binding KindText}" />
-						<Label
-							Margin="0,0,10,0"
-							IsVisible="{Binding HasPeriod}"
-							StyleClass="Faint"
-							Text="{Binding PeriodText}" />
-						<HorizontalStackLayout IsVisible="{Binding AffectsRouting}" Spacing="4">
-							<controls:Icon
-								Glyph="Warning"
-								Size="{StaticResource IconInline}"
-								VerticalOptions="Center"
-								Color="{DynamicResource Delay}" />
 							<Label
+								Margin="0,0,10,0"
 								StyleClass="Faint"
-								Text="{localization:Tr Disruptions.AffectsRouting}"
-								VerticalOptions="Center" />
-						</HorizontalStackLayout>
-					</FlexLayout>
-				</VerticalStackLayout>
+								Text="{Binding KindText}" />
+							<Label
+								Margin="0,0,10,0"
+								IsVisible="{Binding HasPeriod}"
+								StyleClass="Faint"
+								Text="{Binding PeriodText}" />
+							<HorizontalStackLayout IsVisible="{Binding AffectsRouting}" Spacing="4">
+								<controls:Icon
+									Glyph="Warning"
+									Size="{StaticResource IconInline}"
+									VerticalOptions="Center"
+									Color="{DynamicResource Delay}" />
+								<Label
+									StyleClass="Faint"
+									Text="{localization:Tr Disruptions.AffectsRouting}"
+									VerticalOptions="Center" />
+							</HorizontalStackLayout>
+						</FlexLayout>
+					</VerticalStackLayout>
 
-				<controls:Icon
-					Grid.Column="1"
-					Glyph="ChevronRight"
-					Size="{StaticResource IconRow}"
-					VerticalOptions="Center"
-					Color="{DynamicResource InkMuted}" />
+					<controls:Icon
+						Grid.Column="1"
+						Glyph="ChevronRight"
+						Size="{StaticResource IconRow}"
+						VerticalOptions="Center"
+						Color="{DynamicResource InkMuted}" />
 
-				<Grid.GestureRecognizers>
-					<TapGestureRecognizer
-						Command="{Binding Owner.OpenCommand}"
-						CommandParameter="{Binding .}" />
-				</Grid.GestureRecognizers>
-			</Grid>
-		</Border>
-	</DataTemplate>
-</support:PlainPage.Resources>
+					<Grid.GestureRecognizers>
+						<TapGestureRecognizer
+							Command="{Binding Owner.OpenCommand}"
+							CommandParameter="{Binding .}" />
+					</Grid.GestureRecognizers>
+				</Grid>
+			</Border>
+		</DataTemplate>
+	</support:PlainPage.Resources>
 
 	<!--  The search and filters stay where they are; only the list below them scrolls  -->
 	<!--  No safe area of its own: the page frame keeps off the bars, on iOS the list runs on under the tab bar  -->
@@ -175,18 +175,18 @@
 
 						<!--  The watched lines' own disruptions, pinned above the list  -->
 						<Label
-								Margin="4,0,0,4"
-								StyleClass="Section"
-								Text="{localization:Tr WatchedLines.YourLinesTitle}" />
+							Margin="4,0,0,4"
+							StyleClass="Section"
+							Text="{localization:Tr WatchedLines.YourLinesTitle}" />
 						<Label
-								Margin="0,0,0,8"
-								IsVisible="{Binding HasYourLinesMessage}"
-								StyleClass="Caption"
-								Text="{Binding YourLinesMessage}" />
+							Margin="0,0,0,8"
+							IsVisible="{Binding HasYourLinesMessage}"
+							StyleClass="Caption"
+							Text="{Binding YourLinesMessage}" />
 						<VerticalStackLayout
-								BindableLayout.ItemTemplate="{StaticResource DisruptionCard}"
-								BindableLayout.ItemsSource="{Binding YourLines}"
-								Spacing="{DynamicResource SpaceS}" />
+							BindableLayout.ItemTemplate="{StaticResource DisruptionCard}"
+							BindableLayout.ItemsSource="{Binding YourLines}"
+							Spacing="{DynamicResource SpaceS}" />
 						<BoxView HeightRequest="10" Color="Transparent" IsVisible="{Binding HasYourLines}" />
 						<BoxView HeightRequest="2" Color="Transparent" />
 					</VerticalStackLayout>

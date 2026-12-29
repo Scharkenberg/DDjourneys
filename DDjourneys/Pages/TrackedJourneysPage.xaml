@@ -396,26 +396,29 @@
 														</SwipeView.RightItems>
 
 														<Border
-															support:Dense.Padding="12,8"
+															support:Dense.Padding="12,0,0,0"
 															BackgroundColor="{DynamicResource Raised}"
 															StrokeShape="{x:Static support:Corners.CardShape}"
 															StrokeThickness="0">
-															<!--  The box is as tall as its text: the close button is a small target here, not a 40 dp row  -->
+															<!--  The room above and below belongs to the text: the close button reaches to the edges of the box  -->
 															<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource SpaceS}" VerticalOptions="Center">
 																<controls:Icon
 																	Glyph="Info"
+																	Margin="0,10"
 																	IsVisible="{Binding NoticeIsInfo}"
 																	Size="{StaticResource IconInline}"
 																	VerticalOptions="Start"
 																	Color="{DynamicResource Accent}" />
 																<controls:Icon
 																	Glyph="Warning"
+																	Margin="0,10"
 																	IsVisible="{Binding NoticeIsAlert}"
 																	Size="{StaticResource IconInline}"
 																	VerticalOptions="Start"
 																	Color="{DynamicResource Delay}" />
 																<Label
 																	Grid.Column="1"
+																	Margin="0,8"
 																	LineBreakMode="WordWrap"
 																	StyleClass="Caption"
 																	Text="{Binding NoticeText}"
@@ -427,7 +430,7 @@
 																	Glyph="Close"
 																	SemanticProperties.Description="{localization:Tr Tracking.DismissNotice}"
 																	Size="{StaticResource IconInline}"
-																	TargetSize="24"
+																	TargetSize="{StaticResource HitIconTight}"
 																	VerticalOptions="Start"
 																	Color="{DynamicResource InkMuted}" />
 															</Grid>

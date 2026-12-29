@@ -425,7 +425,7 @@ private struct HomeBoard: View {
 				if entry.asOf != nil || entry.isNearby {
 					Button(intent: RefreshIntent()) {
 						Image(systemName: "arrow.clockwise").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-							.frame(width: 28, height: 24, alignment: .trailing)
+							.frame(width: 32, height: 28, alignment: .trailing)
 							.contentShape(Rectangle())
 					}
 					.buttonStyle(.plain)

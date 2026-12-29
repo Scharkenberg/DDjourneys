@@ -73,8 +73,7 @@
 	});
 
 	// What this engine can do: the language features maplibre-gl.js is written in, the APIs it uses, and WebGL.
-	// Run by ddBoot for the vector engine only (Leaflet needs none of it); with detail=false only what decides
-	// (the required syntax and one WebGL 2 context), with detail=true everything, for the log.
+	// Run by ddBoot for the vector engine only (Leaflet needs none of it); detail names the renderer in the log.
 	window.ddProbe = function (detail) {
 		var ua = navigator.userAgent, chrome = /Chrome\/(\d+)/.exec(ua);
 		window.ddLog('engine: ' + ua);
@@ -92,69 +91,28 @@
 			'class fields': 'class A{x=1}',
 			'private fields': 'class A{#x=1}',
 			'static blocks': 'class A{static{}}',
-			'exponent operator': 'return 2**2',
-			'numeric separator': 'return 1_0',
-			'bigint literal': 'return 1n',
 			'logical assignment': 'var a=0;a||=1',
-			'regexp lookbehind': 'return /(?<=a)b/',
-			'regexp named groups': 'return /(?<x>a)/',
-			'regexp unicode property': 'return /\\p{L}/u',
-			'array destructuring': 'var [a]=[1]',
-			'template literal': 'return `a`',
-			'arrow function': 'return ()=>1',
 			'dynamic import': 'return function(){return import("x")}'
-		}, failed = [], passed = 0;
+		}, missing = [], gl2 = false;
 		// MapLibre GL 6 is written in ES2022 and comes as a module: all of these, or the library does not even parse.
-		var required = ['optional chaining', 'nullish coalescing', 'async/await', 'object spread', 'optional catch binding',
-			'class fields', 'private fields', 'static blocks', 'logical assignment', 'dynamic import'], missingRequired = [];
 		for (var name in syntax) {
-			if (!detail && required.indexOf(name) < 0) { continue; }
-			try { new Function(syntax[name]); passed++; } catch (e) { failed.push(name + ' (' + e.message + ')'); if (required.indexOf(name) >= 0) { missingRequired.push(name); } }
-		}
-		window.ddLog('syntax: ' + passed + ' supported' + (failed.length ? ', NOT supported: ' + failed.join('; ') : ''));
-
-		if (!detail) {
-			// One WebGL 2 context, given back at once: the only thing the decision needs.
-			var gl2 = false;
-			try {
-				var c = document.createElement('canvas'), g = c.getContext('webgl2', { failIfMajorPerformanceCaveat: false });
-				gl2 = !!g;
-				var l = g && g.getExtension('WEBGL_lose_context');
-				if (l) { l.loseContext(); }
-			} catch (e) { }
-			decide(missingRequired, gl2, chrome);
-			return;
+			try { new Function(syntax[name]); } catch (e) { missing.push(name); }
 		}
 
-		var apis = ['Promise', 'fetch', 'Symbol', 'Map', 'Set', 'WeakMap', 'Proxy', 'Reflect', 'ResizeObserver', 'IntersectionObserver', 'URL', 'URLSearchParams',
-			'AbortController', 'TextDecoder', 'Blob', 'Worker', 'WebAssembly', 'createImageBitmap', 'OffscreenCanvas', 'BigInt', 'queueMicrotask', 'structuredClone',
-			'requestAnimationFrame', 'matchMedia', 'DOMMatrix', 'ImageData', 'Float32Array', 'Uint32Array', 'ArrayBuffer', 'SharedArrayBuffer'], missing = [];
-		for (var i = 0; i < apis.length; i++) { if (typeof window[apis[i]] === 'undefined') { missing.push(apis[i]); } }
-		var methods = { 'Object.assign': Object.assign, 'Object.entries': Object.entries, 'Object.fromEntries': Object.fromEntries, 'Array.from': Array.from,
-			'Array.prototype.includes': Array.prototype.includes, 'Array.prototype.flat': Array.prototype.flat, 'String.prototype.padStart': String.prototype.padStart,
-			'String.prototype.replaceAll': String.prototype.replaceAll, 'Promise.allSettled': window.Promise && Promise.allSettled, 'Element.prototype.closest': Element.prototype.closest };
-		for (var m in methods) { if (!methods[m]) { missing.push(m); } }
-		window.ddLog('apis: ' + (missing.length ? 'missing ' + missing.join(', ') : 'all present'));
-
-		var gl2 = false, names = ['webgl2', 'webgl', 'experimental-webgl'];
-		for (var n = 0; n < names.length; n++) {
-			try {
-				var canvas = document.createElement('canvas');
-				canvas.addEventListener('webglcontextcreationerror', function (e) { window.ddLog('webgl probe: creation error: ' + e.statusMessage); });
-				var gl = canvas.getContext(names[n], { failIfMajorPerformanceCaveat: false });
-				if (!gl) { window.ddLog('webgl probe: ' + names[n] + ' unavailable'); continue; }
-				if (names[n] === 'webgl2') { gl2 = true; }
+		// One WebGL 2 context, given back at once.
+		try {
+			var gl = document.createElement('canvas').getContext('webgl2');
+			gl2 = !!gl;
+			if (gl && detail) {
 				var info = gl.getExtension('WEBGL_debug_renderer_info');
-				window.ddLog('webgl probe: ' + names[n] + ' ok, version=' + gl.getParameter(gl.VERSION) + ', glsl=' + gl.getParameter(gl.SHADING_LANGUAGE_VERSION)
-					+ ', vendor=' + gl.getParameter(info ? info.UNMASKED_VENDOR_WEBGL : gl.VENDOR) + ', renderer=' + gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)
-					+ ', maxTexture=' + gl.getParameter(gl.MAX_TEXTURE_SIZE) + ', maxRenderbuffer=' + gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)
-					+ ', maxVertexAttribs=' + gl.getParameter(gl.MAX_VERTEX_ATTRIBS) + ', extensions=' + (gl.getSupportedExtensions() || []).length + ', lost=' + gl.isContextLost());
-				var lose = gl.getExtension('WEBGL_lose_context');
-				if (lose) { lose.loseContext(); }
-			} catch (e) { window.ddLog('webgl probe: ' + names[n] + ' threw ' + e.message); }
-		}
+				window.ddLog('webgl2: ' + gl.getParameter(gl.VERSION) + ', ' + gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)
+					+ ', maxTexture=' + gl.getParameter(gl.MAX_TEXTURE_SIZE));
+			}
+			var lose = gl && gl.getExtension('WEBGL_lose_context');
+			if (lose) { lose.loseContext(); }
+		} catch (e) { window.ddLog('webgl2: ' + e.message); }
 
-		decide(missingRequired, gl2, chrome);
+		decide(missing, gl2, chrome);
 	};
 
 	// MapLibre GL 6 (engine "carto") needs WebGL 2 and these language features (Chromium 94 or newer). Without them the library is not
@@ -301,16 +259,16 @@ body.dark .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1
 .dd-attr.open > div { display: block; }
 .dd-attr a { color: var(--ink); text-decoration: underline; }
 /* Layers: the map's own switch panel, filled by the app; hidden entirely while it has no rows. The panel
-   fades and settles in (and back out) instead of snapping. */
+   fades; nothing moves vertically. */
 .dd-layers { position: relative; }
 .dd-layers > button { background: var(--surface); border: 0; cursor: pointer; width: 30px; height: 30px; padding: 0; display: none; align-items: center; justify-content: center; }
 .dd-layers > button svg { width: 18px; height: 18px; stroke: var(--ink); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .dd-layers > button svg .solid { fill: var(--ink); stroke: none; }
 .dd-layers > div { position: absolute; right: 0; top: 34px; min-width: 232px; max-height: min(60vh, 340px); overflow-y: auto; background: var(--surface); color: var(--ink);
 	border: 1px solid var(--outline); border-radius: var(--radius); padding: 4px; z-index: 5; box-shadow: 0 4px 16px rgba(0,0,0,.25);
-	opacity: 0; visibility: hidden; transform: translateY(-6px) scale(.98); transform-origin: top right; pointer-events: none;
-	transition: opacity .16s ease, transform .16s ease, visibility 0s linear .16s; }
-.dd-layers.open > div { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition-delay: 0s; }
+	opacity: 0; visibility: hidden; pointer-events: none;
+	transition: opacity .12s ease, visibility 0s linear .12s; }
+.dd-layers.open > div { opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
 .dd-layers .row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 12px; border: 0; background: none; color: var(--ink);
 	font: 600 .95rem/1.2 var(--font); text-align: left; cursor: pointer; border-radius: var(--radius); }
 .dd-layers .row:hover { background: var(--accent-soft); }
@@ -323,10 +281,10 @@ body.dark .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1
 .dd-layers .row.link::after { content: '\203A'; color: var(--ink-muted); font-size: 1.3rem; line-height: 1; }
 .dd-layers .rule { height: 1px; margin: 4px 8px; background: var(--outline); }
 @media (pointer: coarse) {
-	.dd-layers > button, .dd-fitnow button { width: 40px; height: 40px; }
-	.maplibregl-ctrl-group button { width: 40px; height: 40px; }
-	.leaflet-container .leaflet-bar a { width: 40px; height: 40px; line-height: 40px; }
-	.dd-layers > div { top: 44px; }
+	.dd-layers > button, .dd-fitnow button, .maplibregl-ctrl-group button { width: 44px; height: 44px; }
+	.leaflet-container .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
+	.dd-layers > div { top: 48px; }
+	.dd-fit button { min-height: 36px; }
 }
 /* The app's animations are off (its switch or the system's): everything changes at once, the engine's own moves included. */
 .still *, .still *::before, .still *::after { transition: none !important; animation: none !important; }
@@ -596,18 +554,6 @@ window.ddMain = function (engineName) {
 				if (layer.layout && layer.layout['text-field']) { scaleText(id); }
 			}
 		});
-
-		var css = document.documentElement.style;
-		css.setProperty('--bg', theme.bg);
-		css.setProperty('--surface', theme.surface);
-		css.setProperty('--raised', theme.raised);
-		css.setProperty('--outline', theme.outline);
-		css.setProperty('--ink', theme.ink);
-		css.setProperty('--ink-muted', theme.inkMuted);
-		css.setProperty('--accent', theme.accent);
-		css.setProperty('--accent-soft', theme.accentSoft);
-		css.setProperty('--font', fontStack(theme.font));
-		css.setProperty('--fs', String(theme.fontScale || 1));
 	}
 
 	// The basemap: CARTO's style with the user's key, else (no key, or CARTO refused it) the key-less OpenFreeMap
@@ -1558,7 +1504,6 @@ window.ddMain = function (engineName) {
 
 		// The container may not have had its final size yet: measure again once the page has settled.
 		[0, 300, 1200].forEach(function (ms) { setTimeout(function () { if (map) { map.invalidateSize(); } }, ms); });
-		window.addEventListener('orientationchange', function () { setTimeout(function () { map.invalidateSize(); }, 300); });
 
 		reportView();
 	}
@@ -1683,7 +1628,6 @@ window.ddMain = function (engineName) {
 		eng.theme(t);
 	}
 
-	// The one entry point C# calls (HybridWebView.InvokeJavaScriptAsync).
 	// The one entry point C# calls (HybridWebView.InvokeJavaScriptAsync). The layer command carries a
 	// layer id between the command and the json; every other command passes (command, json) only.
 	window.ddMapCall = function (command, a, b) {

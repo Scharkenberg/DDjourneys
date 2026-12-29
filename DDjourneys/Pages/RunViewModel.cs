@@ -230,11 +230,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 	{
 		if (_providerId.Length == 0 || string.IsNullOrWhiteSpace(Title)) return;
 
-		try
-		{
-			IsWatched = WatchedLines.Toggle(_providerId, Title);
-		}
-		catch (Exception ex) { DiagnosticLog.Write($"Watching the line {Title} failed: {ex.Message}"); }
+		IsWatched = WatchedLines.Toggle(_providerId, Title);
 	}
 
 	private async Task OpenMapAsync()
@@ -254,7 +250,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 			bool shown =
 				await MapScenes.OpenAsync(
 					MapScenes.FromRun((List<RunStop>)[.. Rows.Select(row => row.Stop)], departure.Line.Mode,
-						Rows.ToList().FindIndex(row => row.IsCurrent), _vehicle, Title, _routePath),
+						_here, _vehicle, Title, _routePath),
 					Title,
 					this);
 
@@ -343,7 +339,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 			if (journey.Status != WatchStatus.Active
 				|| journey.Phase != TrackingPhase.InProgress
 				|| string.IsNullOrWhiteSpace(journey.CurrentLine)
-				|| !SameLine(departure.Line.Name, journey.CurrentLine))
+				|| BoardFilter.LineKey(departure.Line.Name) != BoardFilter.LineKey(journey.CurrentLine))
 			{
 				continue;
 			}
@@ -389,16 +385,6 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 
 			return;
 		}
-	}
-
-	/// <summary>Line names with or without spaces are the same line (the boards' rule).</summary>
-	private static bool SameLine(string? one, string? two)
-	{
-		if (one is null || two is null) return false;
-
-		return string.Equals(one.Replace(" ", string.Empty, StringComparison.Ordinal).Trim(),
-			two.Replace(" ", string.Empty, StringComparison.Ordinal).Trim(),
-			StringComparison.OrdinalIgnoreCase);
 	}
 
 	/// <summary>A load is under way (set before <see cref="IsBusy"/>).</summary>
@@ -490,7 +476,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 			if (Rows.Count == 0 && Kept.TryGet(KeyOf(departure), out DateTimeOffset at, out RunDetail? kept)
 				&& Show(kept, departure))
 			{
-				Message = string.Format(System.Globalization.CultureInfo.CurrentCulture,
+				Message = string.Format(CultureInfo.CurrentCulture,
 					_localization.CurrentStrings.Departures.CachedBoard, Format.Stamp(at));
 			}
 			else

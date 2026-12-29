@@ -34,21 +34,11 @@
 					</Grid>
 
 					<!--  The opt-in "you are probably here" marker of the followed run  -->
-					<Grid
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						ColumnDefinitions="*,Auto"
-						ColumnSpacing="{DynamicResource SpaceM}">
-						<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-							<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Extras.ShowMyPosition}" />
-							<Label StyleClass="Caption" Text="{localization:Tr Extras.ShowMyPositionDescription}" />
-						</VerticalStackLayout>
-
-						<Switch
-							Grid.Column="1"
-							IsToggled="{Binding ShowMyPosition}"
-							SemanticProperties.Description="{localization:Tr Extras.ShowMyPosition}"
-							VerticalOptions="Center" />
-					</Grid>
+					<controls:SwitchRow
+						Title="{localization:Tr Extras.ShowMyPosition}"
+						Margin="-12,0"
+						Description="{localization:Tr Extras.ShowMyPositionDescription}"
+						IsToggled="{Binding ShowMyPosition}" />
 
 					<Button
 						Command="{Binding ShowAllCommand}"

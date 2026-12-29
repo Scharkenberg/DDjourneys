@@ -101,8 +101,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 	private readonly AppSettings _settings;
 	private readonly LocalizationService _localization;
 
-	// Lifetime rule: every search owns its source and disposes it in its own finally block.
-	// Everyone else may only Cancel() it (guarded), never Dispose() it.
+	// Every search disposes its own source; everyone else only cancels it.
 	private CancellationTokenSource? _search;
 	private bool _targetIsFrom;
 	private string? _target;
@@ -224,14 +223,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 	{
 		Recents.Clear();
 
-		try
-		{
-			foreach (Location place in _store.Recents)
-			{
-				Recents.Add(new PlaceRow(place));
-			}
-		}
-		catch (Exception ex) { DiagnosticLog.Write($"Recents unavailable: {ex.Message}"); }
+		foreach (Location place in _store.Recents) Recents.Add(new PlaceRow(place));
 	}
 
 	private void OnProviderChanged(object? sender, string providerId)
@@ -341,27 +333,21 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 		HashSet<string> seen = [with(StringComparer.Ordinal)];
 		List<Location> known = [];
 
-		try
+		foreach (Location? place in (Location?[])[_store.Home, .. _store.Favourites, .. _store.Recents])
 		{
-			Location? home = _store.Home;
+			if (known.Count >= MaxKnown) break;
 
-			foreach (Location? place in (Location?[])[home, .. _store.Favourites, .. _store.Recents])
+			if (place?.Name is not { Length: > 0 } name
+				|| (stopsOnly && !place.IsStation)
+				|| !seen.Add(place.Id ?? name)
+				|| (compare.IndexOf(name, text, loose) < 0
+					&& compare.IndexOf(place.Place ?? string.Empty, text, loose) < 0))
 			{
-				if (known.Count >= MaxKnown) break;
-
-				if (place?.Name is not { Length: > 0 } name
-					|| (stopsOnly && !place.IsStation)
-					|| !seen.Add(place.Id ?? name)
-					|| (compare.IndexOf(name, text, loose) < 0
-						&& compare.IndexOf(place.Place ?? string.Empty, text, loose) < 0))
-				{
-					continue;
-				}
-
-				known.Add(place);
+				continue;
 			}
+
+			known.Add(place);
 		}
-		catch (Exception ex) { DiagnosticLog.Write($"Known places unavailable: {ex.Message}"); }
 
 		return known;
 	}
@@ -380,6 +366,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 				&& shown.Place.Place == next.Place.Place
 				&& shown.Place.Kind == next.Place.Kind);
 	}
+
 	/// <summary>
 	/// Newest search wins. Never throws: it is started fire-and-forget.
 	/// The awaits resume on the UI thread, so the collections may be changed here.
@@ -439,12 +426,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 			if (ReferenceEquals(_search, cts))
 			{
 				// Offline the known places still answer.
-				Results.Clear();
-
-				foreach (Location place in _known)
-				{
-					Results.Add(new PlaceRow(place));
-				}
+				Show(_known);
 
 				if (ex is ApiException
 					{
@@ -566,15 +548,8 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 
 		try
 		{
-			try
-			{
-				// Home is a setting, not a place the passenger went to.
-				if (_target is not Routes.TargetHome)
-				{
-					_store.AddRecent(place);
-				}
-			}
-			catch (Exception ex) { DiagnosticLog.Write($"Remembering the place failed: {ex.Message}"); }
+			// Home is a setting, not a place the passenger went to.
+			if (_target is not Routes.TargetHome) _store.AddRecent(place);
 
 			await Panes.ReturnAsync(this, Routes.Answer(place, _targetIsFrom, _target));
 		}

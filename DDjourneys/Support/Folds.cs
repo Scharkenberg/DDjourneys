@@ -16,10 +16,10 @@ internal readonly record struct FoldLayout(bool Vertical, double Offset, double 
 /// </summary>
 internal static class Folds
 {
+#if ANDROID || IOS
 	/// <summary>A side narrower or lower than this holds no pane: a window that only just reaches over the fold is not divided.</summary>
 	private const double LeastSide = 240;
 
-#if ANDROID || IOS
 	/// <summary>The fold came, went or changed its posture. Raised on the UI thread.</summary>
 	public static event EventHandler? Changed;
 #endif

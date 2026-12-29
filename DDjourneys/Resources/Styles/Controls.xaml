@@ -14,7 +14,7 @@
 		<Setter Property="Shell.NavBarHasShadow" Value="False" />
 	</Style>
 
-	<!--  Text. Classes: Headline, Title, Time, Caption, OnTime, Delay, Cancelled  -->
+	<!--  Text. Classes: Title, Time, Caption, OnTime, Delay, Cancelled  -->
 	<Style TargetType="Label">
 		<Setter Property="TextColor" Value="{DynamicResource Ink}" />
 		<Setter Property="FontFamily" Value="{DynamicResource FontRegular}" />
@@ -22,10 +22,6 @@
 		<!--  No motion on plain labels: a watcher on EVERY label of the app (three handlers and a state object
 		      each, asked on every property that is set) cost more than the rise of a late label is worth.
 		      Cards still rise when shown; Pulse (below) ticks a changed value over.  -->
-	</Style>
-	<Style Class="Headline" TargetType="Label">
-		<Setter Property="FontFamily" Value="{DynamicResource FontSemibold}" />
-		<Setter Property="FontSize" Value="{DynamicResource FontHeadline}" />
 	</Style>
 	<Style Class="Title" TargetType="Label">
 		<Setter Property="SemanticProperties.HeadingLevel" Value="Level2" />
