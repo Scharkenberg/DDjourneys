@@ -43,7 +43,7 @@ public static class Panes
 		// Nobody's page (the planner's bell) that is already open: it comes into view, nothing is opened twice.
 		for (int i = host.PaneCount; from is null && parameters.Count == 0 && i > 0; i--)
 		{
-			if (Routing.GetRoute(host.PageAt(i)) != route) continue;
+			if (host.PageAt(i).OpenedAs != route) continue;
 
 			if (host.PaneCount - i >= host.Capacity) host.CloseFrom(i + 1);
 
@@ -53,7 +53,7 @@ public static class Panes
 		int index = host.IndexOf(from) is >= 0 and int asking ? asking : host.PaneCount;
 
 		// What the tap asks for already stands there.
-		if (parameters.Count == 0 && index < host.PaneCount && Routing.GetRoute(host.PageAt(index + 1)) == route) return;
+		if (parameters.Count == 0 && index < host.PaneCount && host.PageAt(index + 1).OpenedAs == route) return;
 
 		if (Routing.GetOrCreateContent(route, IPlatformApplication.Current?.Services) is not PanePage page) return;
 
@@ -205,7 +205,7 @@ public static class Panes
 		{
 			if (IPlatformApplication.Current?.Services is not { } services || PaneRules.Recreate(old, services) is not { } page) return null;
 
-			Routing.SetRoute(page, Routing.GetRoute(old));
+			page.OpenedAs = old.OpenedAs;
 
 			if (old.RecreationQuery is { } query) Deliver(page, query);
 

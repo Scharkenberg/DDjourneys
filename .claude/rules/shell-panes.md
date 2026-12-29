@@ -24,7 +24,7 @@ paths:
 ## Panes
 - **One rule** (owner): with room for two panes every page opens beside the page that asked, settings, searches and pick maps included; else it is a push. So every page derives from `PanePage` (or `PlainPage` when it only binds), is registered in `AppShell`, opens with `Panes.GoToAsync(route, parameters, from)` and answers with `Panes.ReturnAsync(this, Routes.Answer(...))`. Never `Shell.GoToAsync(route)` or `".."`.
 - Widths: `DensityProfile.PaneWidth` per pane (360, Compact 320), at most five. The current page is the host, the others are lent to it, not pushed.
-- A width change makes new page instances on the same view models (`PaneRules.Recreate`: a new page with a view model needs a line there, one without gives its `RecreationQuery`).
+- A width change makes new page instances on the same view models (`PaneRules.Recreate`: a new page with a view model needs a line there, one without gives its `RecreationQuery`). Never set a registered route on a page that is pushed: Shell pushes a new, empty page of that route instead (`PanePage.OpenedAs`).
 - **A view with native views never moves to another parent.** Structure is built before the handler exists; panes only change their cell in `PaneFrame`.
 - A lent page's own `IsLoaded` is always false (ask a view on it), its dialogs go through its own `DisplayAlertAsync`, popups on `DialogPage`. What it must stop goes into `OnLeftForGood`; whether it is seen comes from `OnOwnVisibility`.
 - `OnBeside(next)` tells a page what stands right of it: the results outline the card of the open journey.

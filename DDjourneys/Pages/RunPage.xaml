@@ -18,12 +18,17 @@
 						Text="{Binding Title}"
 						VerticalOptions="Center" />
 
-					<Label
+					<!--  Never cut: a long one scrolls sideways, as the stop names do  -->
+					<ScrollView
 						Grid.Column="1"
+						HorizontalScrollBarVisibility="Never"
 						IsVisible="{Binding HasDirection}"
-						LineBreakMode="TailTruncation"
-						Text="{Binding Direction}"
-						VerticalOptions="Center" />
+						Orientation="Horizontal"
+						VerticalOptions="Center">
+						<Label
+							LineBreakMode="NoWrap"
+							Text="{Binding Direction}" />
+					</ScrollView>
 
 					<!--  The star watches the run's line for disruptions  -->
 					<controls:IconButton

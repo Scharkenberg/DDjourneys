@@ -194,13 +194,18 @@
 							Text="{Binding LineText}"
 							VerticalOptions="Center" />
 
-						<Label
+						<!--  Never cut: a long one scrolls sideways, as the stop names do  -->
+						<ScrollView
 							Grid.Column="1"
-							FontFamily="{DynamicResource FontSemibold}"
+							HorizontalScrollBarVisibility="Never"
 							IsVisible="{Binding HasDirection}"
-							LineBreakMode="TailTruncation"
-							Text="{Binding Direction}"
-							VerticalOptions="Center" />
+							Orientation="Horizontal"
+							VerticalOptions="Center">
+							<Label
+								FontFamily="{DynamicResource FontSemibold}"
+								LineBreakMode="NoWrap"
+								Text="{Binding Direction}" />
+						</ScrollView>
 
 						<controls:OccupancyIndicator
 							Grid.Column="2"

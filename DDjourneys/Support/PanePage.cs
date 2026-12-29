@@ -59,6 +59,12 @@ public abstract partial class PanePage : FramedPage
 	/// </summary>
 	protected internal virtual IDictionary<string, object>? RecreationQuery => null;
 
+	/// <summary>
+	/// The route the page was opened by. Kept here for a page made anew: with the route on the page itself, Shell pushes
+	/// another, empty page of that route in its place (Routing.GetOrCreateContent).
+	/// </summary>
+	internal string OpenedAs { get => field ?? Routing.GetRoute(this); set; }
+
 	internal bool IsWide => _wide;
 
 	/// <summary>Shown as a pane of another page (never pushed, no window of its own).</summary>
