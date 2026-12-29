@@ -414,20 +414,20 @@ public sealed class VvoNetworkProvider :
 					.OrderBy(shape => shape.Number)];
 	}
 
-	public async Task<TariffZone?> FindTariffZoneAsync(double latitude, double longitude,
+	public async Task<IReadOnlyList<TariffZone>> FindTariffZonesAsync(double latitude, double longitude,
 		CancellationToken cancellationToken = default)
 	{
 		if (!VvoCoordinateConverter.TryToGk4(latitude, longitude,
 			out (double Easting, double Northing) point))
 		{
-			return null;
+			return [];
 		}
 
 		IReadOnlyList<ZonePolygon> zones = await LoadZonesAsync(cancellationToken).ConfigureAwait(false);
 
-		// Smaller zones first: inner zones may lie inside the area of an outer one.
-		return zones.Where(zone => zone.Contains(point.Easting, point.Northing)).OrderBy(zone => zone.Area)
-			.FirstOrDefault()?.Zone;
+		// The zones overlap on purpose: a stop in a border area belongs to both.
+		return (List<TariffZone>)[.. zones.Where(zone => zone.Contains(point.Easting, point.Northing))
+			.Select(zone => zone.Zone).OrderBy(zone => zone.Number, StringComparer.Ordinal)];
 	}
 
 	private async Task<IReadOnlyList<ZonePolygon>> LoadZonesAsync(CancellationToken cancellationToken)
@@ -542,7 +542,7 @@ public sealed class VvoNetworkProvider :
 
 	private static TimeSpan Timeout(int seconds) => TimeSpan.FromSeconds(Math.Clamp(seconds, 5, 60));
 
-	/// <summary>A zone polygon as a map shape: the ring in WGS84, the centre as the label position.</summary>
+	/// <summary>A zone polygon as a map shape: the rings in WGS84, the centre as the label position.</summary>
 	private static TariffZoneShape? ToShape(ZonePolygon zone)
 	{
 		if (!int.TryParse(zone.Zone.Number, NumberStyles.Integer, CultureInfo.InvariantCulture,
@@ -552,7 +552,7 @@ public sealed class VvoNetworkProvider :
 		}
 
 		(double Latitude, double Longitude) centre =
-			zone.Centre is { } at ? VvoCoordinateConverter.FromGk4(at.X, at.Y) : Centroid(zone.Ring);
+			zone.Centre is { } at ? VvoCoordinateConverter.FromGk4(at.X, at.Y) : Centroid(zone.Rings[0]);
 
 		return new TariffZoneShape(
 			number,
@@ -560,8 +560,9 @@ public sealed class VvoNetworkProvider :
 			zone.Zone.Color,
 			centre.Latitude,
 			centre.Longitude,
-			(IReadOnlyList<(double Latitude, double Longitude)>)[.. zone.Ring
-				.Select(point => VvoCoordinateConverter.FromGk4(point.X, point.Y))]);
+			(List<List<(double Latitude, double Longitude)>>)[.. zone.Rings.Select(
+				ring => (List<(double Latitude, double Longitude)>)[.. ring
+					.Select(point => VvoCoordinateConverter.FromGk4(point.X, point.Y))])]);
 	}
 
 	private static (double Latitude, double Longitude) Centroid((double X, double Y)[] ring)
@@ -580,14 +581,11 @@ public sealed class VvoNetworkProvider :
 	/// <summary>A tariff zone with its outline in GK4 (easting, northing).</summary>
 	private sealed class ZonePolygon
 	{
-		private readonly (double X, double Y)[] _ring;
-
-		private ZonePolygon(TariffZone zone, (double X, double Y)[] ring, (double X, double Y)? centre)
+		private ZonePolygon(TariffZone zone, IReadOnlyList<(double X, double Y)[]> rings, (double X, double Y)? centre)
 		{
 			Zone = zone;
-			_ring = ring;
+			Rings = rings;
 			Centre = centre;
-			Area = Math.Abs(SignedArea(ring));
 		}
 
 		public TariffZone Zone { get; }
@@ -595,12 +593,14 @@ public sealed class VvoNetworkProvider :
 		/// <summary>The label position, when the wire names one.</summary>
 		public (double X, double Y)? Centre { get; }
 
-		public double Area { get; }
+		/// <summary>The closed outlines in GK4 (easting, northing), one for every part of the zone.</summary>
+		public IReadOnlyList<(double X, double Y)[]> Rings { get; }
 
-		/// <summary>The outline ring in GK4 (easting, northing).</summary>
-		public (double X, double Y)[] Ring => _ring;
-
-		/// <summary>"zone|name|#colour|centreN|centreE|n|e|n|e|..."; values with decimals are WGS84 degrees.</summary>
+		/// <summary>
+		/// "zone|name|#colour|centreN|centreE|n|e|n|e|..."; values with decimals are WGS84 degrees. A zone of several
+		/// parts has their outlines one after the other, each back at its own first point (read as one, a wedge ran
+		/// from Bischofswerda to its next part).
+		/// </summary>
 		public static ZonePolygon? Parse(string? raw)
 		{
 			if (raw is null) return null;
@@ -615,7 +615,8 @@ public sealed class VvoNetworkProvider :
 						field => double.TryParse(field, NumberStyles.Float, CultureInfo.InvariantCulture,
 							out double value) ? value : double.NaN)];
 
-			// The first pair is the centre of the zone; the rest is the outline.
+			// The first pair is the centre of the zone; the rest are the outlines.
+			List<(double X, double Y)[]> rings = [];
 			List<(double X, double Y)> ring = [];
 
 			for (int i = 2; i + 1 < numbers.Length; i += 2)
@@ -632,13 +633,16 @@ public sealed class VvoNetworkProvider :
 						continue;
 					}
 
-					ring.Add((converted.Easting, converted.Northing));
+					Add((converted.Easting, converted.Northing));
 				}
 				else
 				{
-					ring.Add((second, first));
+					Add((second, first));
 				}
 			}
+
+			// The last outline may be left open.
+			if (ring.Count > 0) Add(ring[0]);
 
 			// The centre (the first pair) goes the same way as a ring point, so the label lands inside the zone.
 			(double X, double Y)? centre = null;
@@ -658,7 +662,7 @@ public sealed class VvoNetworkProvider :
 				}
 			}
 
-			if (ring.Count < 3) return null;
+			if (rings.Count == 0) return null;
 
 			return new ZonePolygon(
 				new TariffZone
@@ -667,39 +671,24 @@ public sealed class VvoNetworkProvider :
 					Name = fields[1].Trim(),
 					Color = string.IsNullOrWhiteSpace(fields[2]) ? null : fields[2].Trim()
 				},
-				[.. ring],
+				rings,
 				centre);
-		}
 
-		/// <summary>Ray casting.</summary>
-		public bool Contains(double x, double y)
-		{
-			bool inside = false;
-
-			for (int i = 0, j = _ring.Length - 1; i < _ring.Length; j = i++)
+			// Points come twice in a row here and there; back at the first one, the outline is complete.
+			void Add((double X, double Y) point)
 			{
-				(double xi, double yi) = _ring[i];
-				(double xj, double yj) = _ring[j];
+				if (ring.Count > 0 && ring[^1] == point) return;
 
-				if ((yi > y) != (yj > y) && x < ((xj - xi) * (y - yi) / (yj - yi)) + xi)
-				{
-					inside = !inside;
-				}
+				ring.Add(point);
+
+				if (ring.Count == 1 || ring[0] != point) return;
+
+				if (ring.Count > 3) rings.Add([.. ring]);
+
+				ring.Clear();
 			}
-
-			return inside;
 		}
 
-		private static double SignedArea((double X, double Y)[] ring)
-		{
-			double sum = 0;
-
-			for (int i = 0, j = ring.Length - 1; i < ring.Length; j = i++)
-			{
-				sum += (ring[j].X * ring[i].Y) - (ring[i].X * ring[j].Y);
-			}
-
-			return sum / 2;
-		}
+		public bool Contains(double x, double y) => Rings.Any(ring => GeoMath.IsInside(ring, (x, y)));
 	}
 }

@@ -73,6 +73,7 @@ public final class DdNativeMap extends FrameLayout {
 	private static final String CASING = "dd-casing";
 	private static final double LABEL_ZOOM = 14.2;
 	private static final double SITE_ZOOM = 13;
+	private static final double ZONE_ZOOM = 9;
 
 	private static final Pattern WATER = Pattern.compile("water");
 	private static final Pattern BUILDING = Pattern.compile("building");
@@ -1103,6 +1104,35 @@ public final class DdNativeMap extends FrameLayout {
 		return out;
 	}
 
+	/** A path of a layer: whole 1/100000 degrees, the first point, then every point's distance from the one before. */
+	private static JSONArray path(JSONArray flat) throws JSONException {
+		JSONArray out = new JSONArray();
+		int lat = 0;
+		int lon = 0;
+
+		for (int i = 0; i + 1 < flat.length(); i += 2) {
+			lat += flat.getInt(i);
+			lon += flat.getInt(i + 1);
+			out.put(new JSONArray().put(lon / 1e5).put(lat / 1e5));
+		}
+
+		return out;
+	}
+
+	private static JSONObject border(JSONObject borders, String kind) throws JSONException {
+		JSONArray paths = borders == null ? null : borders.optJSONArray(kind);
+		JSONArray lines = new JSONArray();
+
+		for (int i = 0; paths != null && i < paths.length(); i++) {
+			lines.put(path(paths.getJSONArray(i)));
+		}
+
+		return new JSONObject()
+			.put("type", "Feature")
+			.put("properties", new JSONObject().put("kind", kind).put("color", borders == null ? "#000000" : borders.optString("color")))
+			.put("geometry", new JSONObject().put("type", "MultiLineString").put("coordinates", lines));
+	}
+
 	// ---- layers: shapes (zones), their labels, and their markers ----
 
 	private void setLayer(String id, JSONObject payload) {
@@ -1142,8 +1172,7 @@ public final class DdNativeMap extends FrameLayout {
 		JSONArray polygons = payload == null ? null : payload.optJSONArray("polygons");
 		String sourceId = "dd-poly-" + id;
 		String fillId = "dd-" + id + "-fill";
-		String glowId = "dd-" + id + "-glow";
-		String lineId = "dd-" + id + "-line";
+		String edgeId = sourceId + "-b";
 		String labelId = "dd-zl-" + id;
 		boolean any = polygons != null && polygons.length() > 0;
 
@@ -1158,27 +1187,20 @@ public final class DdNativeMap extends FrameLayout {
 
 			for (int i = 0; polygons != null && i < polygons.length(); i++) {
 				JSONObject poly = polygons.getJSONObject(i);
-				JSONArray ring = lonLat(poly.getJSONArray("points"));
+				JSONArray rings = poly.getJSONArray("rings");
+				JSONArray parts = new JSONArray();
 
-				// A GeoJSON ring is closed; the payload's ring may arrive open.
-				if (ring.length() > 0) {
-					JSONArray first = ring.getJSONArray(0);
-					JSONArray last = ring.getJSONArray(ring.length() - 1);
-
-					if (first.getDouble(0) != last.getDouble(0) || first.getDouble(1) != last.getDouble(1)) {
-						ring.put(new JSONArray().put(first.getDouble(0)).put(first.getDouble(1)));
-					}
+				// Every ring is a part of its own (a zone has no holes).
+				for (int r = 0; r < rings.length(); r++) {
+					parts.put(new JSONArray().put(path(rings.getJSONArray(r))));
 				}
-
-				String color = poly.optString("color", MapPaint.hex(paint.accent));
 
 				features.put(new JSONObject()
 					.put("type", "Feature")
 					.put("properties", new JSONObject()
-						.put("fill", color)
-						.put("op", poly.optDouble("opacity", 0.12))
-						.put("outline", poly.optString("outline", color)))
-					.put("geometry", new JSONObject().put("type", "Polygon").put("coordinates", new JSONArray().put(ring))));
+						.put("fill", poly.optString("color", MapPaint.hex(paint.accent)))
+						.put("op", poly.optDouble("opacity", 0.12)))
+					.put("geometry", new JSONObject().put("type", "MultiPolygon").put("coordinates", parts)));
 
 				String label = poly.optString("label", "");
 				JSONArray at = poly.optJSONArray("at");
@@ -1199,54 +1221,64 @@ public final class DdNativeMap extends FrameLayout {
 				}
 			}
 
+			JSONObject borders = payload == null ? null : payload.optJSONObject("borders");
 			String data = new JSONObject().put("type", "FeatureCollection").put("features", features).toString();
+			String edgeData = new JSONObject().put("type", "FeatureCollection")
+				.put("features", new JSONArray().put(border(borders, "solid")).put(border(borders, "dashed"))).toString();
 			String labelData = new JSONObject().put("type", "FeatureCollection").put("features", labelFeatures).toString();
 			GeoJsonSource source = (GeoJsonSource) style.getSource(sourceId);
 
 			if (source == null) {
 				style.addSource(new GeoJsonSource(sourceId, data));
+				style.addSource(new GeoJsonSource(edgeId, edgeData));
 				style.addSource(new GeoJsonSource(sourceId + "-l", labelData));
 
 				// Under the route lines, and always under the first basemap label.
 				FillLayer fill = new FillLayer(fillId, sourceId);
 				fill.setProperties(
 					PropertyFactory.fillColor(Expression.raw("[\"to-color\",[\"get\",\"fill\"]]")),
-					PropertyFactory.fillOpacity(Expression.raw("[\"get\",\"op\"]")));
+					PropertyFactory.fillOpacity(Expression.raw("[\"get\",\"op\"]")),
+					PropertyFactory.fillAntialias(false));
 
-				// A soft band under a crisp line: the borders read on the pale and the dark basemap alike.
-				LineLayer glow = new LineLayer(glowId, sourceId);
-				glow.setProperties(
-					PropertyFactory.lineJoin("round"),
-					PropertyFactory.lineColor(Expression.raw("[\"to-color\",[\"get\",\"outline\"]]")),
-					PropertyFactory.lineWidth(6f),
-					PropertyFactory.lineBlur(3f),
-					PropertyFactory.lineOpacity(0.22f));
-
-				LineLayer line = new LineLayer(lineId, sourceId);
+				LineLayer line = new LineLayer(edgeId, edgeId);
+				line.setFilter(Expression.raw("[\"==\",[\"get\",\"kind\"],\"solid\"]"));
 				line.setProperties(
 					PropertyFactory.lineJoin("round"),
-					PropertyFactory.lineColor(Expression.raw("[\"to-color\",[\"get\",\"outline\"]]")),
-					PropertyFactory.lineWidth(2f),
-					PropertyFactory.lineOpacity(0.9f));
+					PropertyFactory.lineColor(Expression.raw("[\"to-color\",[\"get\",\"color\"]]")),
+					PropertyFactory.lineWidth(1.6f),
+					PropertyFactory.lineOpacity(0.7f));
+
+				LineLayer dash = new LineLayer(edgeId + "-dash", edgeId);
+				dash.setFilter(Expression.raw("[\"==\",[\"get\",\"kind\"],\"dashed\"]"));
+				dash.setProperties(
+					PropertyFactory.lineColor(Expression.raw("[\"to-color\",[\"get\",\"color\"]]")),
+					PropertyFactory.lineWidth(1f),
+					PropertyFactory.lineOpacity(0.55f),
+					PropertyFactory.lineDasharray(new Float[] { 4f, 3f }));
 
 				String below = style.getLayer(CASING) != null ? CASING : labelAnchor;
 
 				addBelow(fill, below);
-				addBelow(glow, below);
 				addBelow(line, below);
+				addBelow(dash, below);
 
-				// The numbers: quiet, and only from zoom 13 on; above the basemap, under every marker.
+				// The numbers: quiet, and only where a zone has room for one; above the basemap, under every marker.
 				SymbolLayer labels = new SymbolLayer(labelId, sourceId + "-l");
 				labels.setProperties(
 					PropertyFactory.iconImage(Expression.raw("[\"get\",\"ic\"]")),
 					PropertyFactory.iconAllowOverlap(true),
 					PropertyFactory.iconIgnorePlacement(true));
-				labels.setMinZoom((float) SITE_ZOOM);
+				labels.setMinZoom((float) ZONE_ZOOM);
 				addBelow(labels, lowestMarkerLayer());
 			} else {
 				source.setGeoJson(data);
 
+				GeoJsonSource edgeSource = (GeoJsonSource) style.getSource(edgeId);
 				GeoJsonSource labelSource = (GeoJsonSource) style.getSource(sourceId + "-l");
+
+				if (edgeSource != null) {
+					edgeSource.setGeoJson(edgeData);
+				}
 
 				if (labelSource != null) {
 					labelSource.setGeoJson(labelData);

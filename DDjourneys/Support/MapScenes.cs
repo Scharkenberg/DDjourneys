@@ -42,22 +42,23 @@ public static class MapScenes
 
 	private static ExtrasStrings Strings => LocalizationService.Current.CurrentStrings.Extras;
 
-	/// <summary>
-	/// One tariff zone as a map polygon: the provider's own colour (the accent when it names none) over a
-	/// quiet outline that also survives pale zone colours on a pale basemap, and the zone number as its label.
-	/// The ring is simplified once here, not on every send.
-	/// </summary>
-	public static MapPolygon ZonePolygon(TariffZoneShape shape, bool dark, int maxPoints = 256, int index = 0)
-	{
-		// One hue per zone from a categorical palette (neighbouring zones come one after another, so they differ),
-		// not the provider's own pale colours: those vanish on a pale basemap. The same hue draws the fill (a clear
-		// but quiet wash) and the outline (solid, so the borders stand out on the vector and the raster map alike).
-		string hue = (dark ? ZoneHuesDark : ZoneHuesLight)[Math.Abs(index) % ZoneHuesLight.Length];
+	/// <summary>How many hues the zones are told apart by (<see cref="ZoneMap.Build"/> gives neighbours different ones).</summary>
+	public static int ZoneHues => ZoneHuesLight.Length;
 
-		return new(PolylineSimplify.SimplifyRing(shape.Ring, maxPoints), hue, dark ? 0.26 : 0.20, hue,
-			shape.Number.ToString(System.Globalization.CultureInfo.InvariantCulture), shape.CenterLat,
-			shape.CenterLon);
-	}
+	/// <summary>
+	/// The tariff zones as a map layer: every zone a quiet wash in its own hue (not the provider's pale colours: those
+	/// vanish on a pale basemap) with its number, one neutral line per border. Where two zones hold, both washes show
+	/// and the line is dashed.
+	/// </summary>
+	public static MapScene Zones(ZoneMap map, bool dark) =>
+		new()
+		{
+			Polygons = (List<MapPolygon>)[.. map.Areas.Select(area => new MapPolygon(area.Rings,
+				(dark ? ZoneHuesDark : ZoneHuesLight)[area.Hue], dark ? 0.26 : 0.20,
+				area.Zone.Number.ToString(CultureInfo.InvariantCulture), area.Zone.CenterLat, area.Zone.CenterLon))],
+			Borders = new(map.Borders, map.Inner, ThemeRef("Ink", dark ? "#E8E6EC" : "#1C1B1F")),
+			Fit = false
+		};
 
 	/// <summary>Zone hues for a light basemap: saturated mid tones, told apart by hue and by lightness.</summary>
 	private static readonly string[] ZoneHuesLight =

@@ -163,13 +163,13 @@ public sealed partial class DeparturesViewModel
 
 			if (stop.Latitude is { } latitude && stop.Longitude is { } longitude)
 			{
-				TariffZone? zone = await _network.FindTariffZoneAsync(latitude, longitude, cts.Token);
+				IReadOnlyList<TariffZone> zones = await _network.FindTariffZonesAsync(latitude, longitude, cts.Token);
 
 				if (!cts.IsCancellationRequested && ReferenceEquals(Stop, stop))
 				{
 					ZoneText =
-						zone is null ? null : string.Format(CultureInfo.CurrentCulture,
-								_localization.CurrentStrings.Departures.TariffZone, zone);
+						zones.Count == 0 ? null : string.Format(CultureInfo.CurrentCulture,
+								_localization.CurrentStrings.Departures.TariffZone, string.Join(" / ", zones));
 				}
 			}
 		}

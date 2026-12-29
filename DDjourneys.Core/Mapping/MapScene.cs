@@ -58,10 +58,13 @@ public sealed record MapMarker(string Id, double Latitude, double Longitude, str
 public sealed record MapLine(IReadOnlyList<(double Latitude, double Longitude)> Points, string Color,
 	bool Dashed = false, int Weight = 5, double Opacity = 1);
 
-/// <summary>A filled area on the map (a tariff zone): an outline, a fill colour and a label inside it.</summary>
-public sealed record MapPolygon(IReadOnlyList<(double Latitude, double Longitude)> Points, string Color,
-	double Opacity = 0.12, string? Outline = null, string? Label = null, double? LabelLat = null,
-	double? LabelLon = null);
+/// <summary>A filled area on the map (a tariff zone): its closed rings, a fill colour and a label inside it.</summary>
+public sealed record MapPolygon(IReadOnlyList<IReadOnlyList<(double Latitude, double Longitude)>> Rings,
+	string Color, double Opacity = 0.12, string? Label = null, double? LabelLat = null, double? LabelLon = null);
+
+/// <summary>The lines between filled areas, each drawn once: solid ones and quieter, dashed ones.</summary>
+public sealed record MapBorders(IReadOnlyList<IReadOnlyList<(double Latitude, double Longitude)>> Solid,
+	IReadOnlyList<IReadOnlyList<(double Latitude, double Longitude)>> Dashed, string Color);
 
 /// <summary>
 /// Everything one map shows. The map itself (MapLibre GL in a HybridWebView) is told about it as JSON; this type
@@ -77,6 +80,9 @@ public sealed class MapScene
 
 	/// <summary>Filled areas (tariff zones); drawn under the lines of the same payload.</summary>
 	public IReadOnlyList<MapPolygon> Polygons { get; init; } = [];
+
+	/// <summary>The borders of <see cref="Polygons"/>.</summary>
+	public MapBorders? Borders { get; init; }
 
 	/// <summary>Zoom to everything after applying; false keeps the view the user has chosen.</summary>
 	public bool Fit { get; init; } = true;
@@ -172,20 +178,9 @@ public sealed class MapScene
 
 			foreach (MapPolygon polygon in Polygons)
 			{
-				var points =
-					polygon.Points.Where(point => IsValid(point.Latitude, point.Longitude)).ToArray();
-
-				// Fewer than three distinct points draw nothing.
-				if (points.Distinct().Count() < 3) continue;
-
 				writer.WriteStartObject();
 				writer.WriteString("color", color is null ? polygon.Color : color(polygon.Color));
 				writer.WriteNumber("opacity", Math.Clamp(polygon.Opacity, 0.02, 0.5));
-
-				if (polygon.Outline is { Length: > 0 } outline)
-				{
-					writer.WriteString("outline", color is null ? outline : color(outline));
-				}
 
 				if (polygon.Label is { Length: > 0 } label)
 				{
@@ -202,25 +197,55 @@ public sealed class MapScene
 					}
 				}
 
-				writer.WriteStartArray("points");
-
-				foreach ((double latitude, double longitude) in points)
-				{
-					writer.WriteStartArray();
-					writer.WriteNumberValue(latitude);
-					writer.WriteNumberValue(longitude);
-					writer.WriteEndArray();
-				}
-
-				writer.WriteEndArray();
+				WritePaths(writer, "rings", polygon.Rings);
 				writer.WriteEndObject();
 			}
 
 			writer.WriteEndArray();
+
+			if (Borders is { } borders)
+			{
+				writer.WriteStartObject("borders");
+				writer.WriteString("color", color is null ? borders.Color : color(borders.Color));
+				WritePaths(writer, "solid", borders.Solid);
+				WritePaths(writer, "dashed", borders.Dashed);
+				writer.WriteEndObject();
+			}
+
 			writer.WriteEndObject();
 		}
 
 		return Encoding.UTF8.GetString(stream.ToArray());
+	}
+
+	/// <summary>
+	/// Paths as flat rows of whole 1/100000 degrees (about a metre): the first point, then every point's distance from
+	/// the one before. Thousands of zone points are a third as long as written out.
+	/// </summary>
+	private static void WritePaths(Utf8JsonWriter writer, string name,
+		IReadOnlyList<IReadOnlyList<(double Latitude, double Longitude)>> paths)
+	{
+		writer.WriteStartArray(name);
+
+		foreach (IReadOnlyList<(double Latitude, double Longitude)> path in paths)
+		{
+			(int Latitude, int Longitude) last = default;
+
+			writer.WriteStartArray();
+
+			foreach ((double latitude, double longitude) in path)
+			{
+				(int Latitude, int Longitude) point = ((int)Math.Round(latitude * 1e5), (int)Math.Round(longitude * 1e5));
+
+				writer.WriteNumberValue(point.Latitude - last.Latitude);
+				writer.WriteNumberValue(point.Longitude - last.Longitude);
+				last = point;
+			}
+
+			writer.WriteEndArray();
+		}
+
+		writer.WriteEndArray();
 	}
 
 	/// <summary>The paths, points that are none dropped.</summary>

@@ -108,14 +108,15 @@ public sealed class NearbyStop
 	public int DistanceMeters { get; init; }
 }
 
-/// <summary>A tariff zone (fare area) of the network.</summary>
 /// <summary>
 /// A tariff zone as a shape on the map: number, name, colour, a point inside it (for the label) and its
-/// outline in WGS84. Only providers that publish zone outlines fill this (VVO <c>map/polygons</c>).
+/// outline in WGS84, one closed ring for every part of the zone. Only providers that publish zone outlines fill
+/// this (VVO <c>map/polygons</c>).
 /// </summary>
 public sealed record TariffZoneShape(int Number, string Name, string? Color, double CenterLat,
-	double CenterLon, IReadOnlyList<(double Latitude, double Longitude)> Ring);
+	double CenterLon, IReadOnlyList<IReadOnlyList<(double Latitude, double Longitude)>> Rings);
 
+/// <summary>A tariff zone (fare area) of the network.</summary>
 public sealed class TariffZone
 {
 	public required string Number { get; init; }
@@ -172,6 +173,27 @@ public static class GeoMath
 		}
 
 		return null;
+	}
+
+	/// <summary>Whether a point lies inside a closed or open ring (ray casting; either order of the axes).</summary>
+	public static bool IsInside(ReadOnlySpan<(double Latitude, double Longitude)> ring,
+		(double Latitude, double Longitude) point)
+	{
+		bool inside = false;
+
+		for (int i = 0, j = ring.Length - 1; i < ring.Length; j = i++)
+		{
+			(double yi, double xi) = ring[i];
+			(double yj, double xj) = ring[j];
+
+			if ((yi > point.Latitude) != (yj > point.Latitude)
+				&& point.Longitude < ((xj - xi) * (point.Latitude - yi) / (yj - yi)) + xi)
+			{
+				inside = !inside;
+			}
+		}
+
+		return inside;
 	}
 
 	private static double ToRadians(double degrees) => degrees * Math.PI / 180;

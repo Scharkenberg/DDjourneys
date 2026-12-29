@@ -27,7 +27,7 @@ public interface INetworkInfoProvider
 	Task<IReadOnlyList<TariffZoneShape>> GetTariffZonesAsync(CancellationToken cancellationToken = default)
 		=> Task.FromResult<IReadOnlyList<TariffZoneShape>>([]);
 
-	/// <summary>The tariff zone a position lies in, or null.</summary>
-	Task<TariffZone?> FindTariffZoneAsync(double latitude, double longitude,
+	/// <summary>The tariff zones a position lies in: none, one, or both in a border area.</summary>
+	Task<IReadOnlyList<TariffZone>> FindTariffZonesAsync(double latitude, double longitude,
 		CancellationToken cancellationToken = default);
 }

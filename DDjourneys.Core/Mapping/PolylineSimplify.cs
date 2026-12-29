@@ -7,7 +7,7 @@ namespace DDjourneys.Core.Mapping;
 /// </summary>
 public static class PolylineSimplify
 {
-	private const double LongitudeScale = 0.63;
+	internal const double LongitudeScale = 0.63;
 
 	/// <summary>
 	/// Douglas-Peucker: every point further than <paramref name="toleranceMeters"/> from the line through its
@@ -27,56 +27,6 @@ public static class PolylineSimplify
 		Mark(points, 0, points.Count - 1, toleranceMeters * toleranceMeters, keep);
 
 		return (List<(double Latitude, double Longitude)>)[.. points.Where((_, i) => keep[i])];
-	}
-
-	/// <summary>
-	/// Simplified to at most <paramref name="maxPoints"/>: the tolerance doubles until the result fits, and stops
-	/// at 400 m (that already flattens everything city-scale; a single Douglas-Peucker pass cannot promise a cap,
-	/// which is why this iterates).
-	/// </summary>
-	public static IReadOnlyList<(double Latitude, double Longitude)> SimplifyCapped(
-		IReadOnlyList<(double Latitude, double Longitude)> points,
-		int maxPoints = 256,
-		double startToleranceMeters = 25)
-	{
-		double tolerance = Math.Max(1, startToleranceMeters);
-
-		IReadOnlyList<(double Latitude, double Longitude)> result;
-
-		while (true)
-		{
-			result = Simplify(points, tolerance);
-
-			if (result.Count <= maxPoints || tolerance >= 400) return result;
-
-			tolerance *= 2;
-		}
-	}
-
-	/// <summary>
-	/// A ring (closed outline) simplified without its closing point: the duplicate anchor breaks the recursion
-	/// (the segment endpoints coincide), so it is stripped first and re-appended after. A ring that arrives open
-	/// is closed for the caller that needs a closed one (the map page).
-	/// </summary>
-	public static IReadOnlyList<(double Latitude, double Longitude)> SimplifyRing(
-		IReadOnlyList<(double Latitude, double Longitude)> ring,
-		int maxPoints = 256,
-		double startToleranceMeters = 25)
-	{
-		if (ring.Count <= 3) return ring;
-
-		bool closed = ring[0].Latitude == ring[^1].Latitude && ring[0].Longitude == ring[^1].Longitude;
-
-		var open =
-			(List<(double Latitude, double Longitude)>)
-			[.. (closed ? ring.Take(ring.Count - 1) : ring)];
-
-		IReadOnlyList<(double Latitude, double Longitude)> simplified =
-			SimplifyCapped(open, maxPoints, startToleranceMeters);
-
-		return simplified.Count < 3
-			? simplified
-			: (List<(double Latitude, double Longitude)>)[.. simplified, simplified[0]];
 	}
 
 	private static void Mark(IReadOnlyList<(double Latitude, double Longitude)> points, int first, int last,

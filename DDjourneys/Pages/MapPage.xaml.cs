@@ -62,6 +62,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	private const string NetworkMapRow = Routes.NetworkMapLayer;
 
 	private IReadOnlyList<TariffZoneShape> _zoneShapes = [];
+	private ZoneMap? _zones;
 	private bool _zonesPrepared;
 
 	private readonly StaticLayer<ParkingSite> _parkingLayer = new(ParkingLayer, site => $"p:{site.Id}", "park & ride");
@@ -517,7 +518,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		Dispatcher.Dispatch(
 			() =>
 			{
-				SendZones();
+				_ = SendZonesAsync();
 				_ = SendParkingAsync();
 				_ = SendBikesAsync();
 				_vehicleLayer.MarkDirty();
@@ -530,6 +531,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 			{
 				_providerShown = providerId;
 				_zoneShapes = [];
+				_zones = null;
 				_zonesPrepared = false;
 				_stops.Clear();
 				_stopsCover = null;
@@ -553,7 +555,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		{
 			_settings.MapZones = zones;
 
-			SendZones();
+			_ = SendZonesAsync();
 		}
 
 		if (states.TryGetValue(ParkingLayer, out bool parking) && parking != _settings.MapParking)
@@ -606,7 +608,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 		try
 		{
-			_zoneShapes = await _network.GetTariffZonesAsync();
+			_zoneShapes = await Task.Run(() => _network.GetTariffZonesAsync());
 		}
 		catch (Exception ex)
 		{
@@ -622,7 +624,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 			await Map.SetLayersAsync(Strings.MapLayers, LayerRows(zones: true));
 		}
 
-		SendZones();
+		_ = SendZonesAsync();
 	}
 
 	/// <summary>The panel's rows: the switches (zones only where the provider has shapes), then the link to the network map.</summary>
@@ -645,38 +647,27 @@ public partial class MapPage : PanePage, IQueryAttributable
 		return rows;
 	}
 
-	/// <summary>The zones layer: sent when the switch is on, cleared when it is off - never on pan or zoom.</summary>
-	private void SendZones()
+	/// <summary>
+	/// The zones layer: sent when the switch is on, cleared when it is off - never on pan or zoom. Its borders are
+	/// worked out the first time it is shown, off the UI thread.
+	/// </summary>
+	private async Task SendZonesAsync()
 	{
 		if (!_zonesPrepared || _zoneShapes.Count == 0) return;
 
-		if (!_settings.MapZones)
+		if (_settings.MapZones && _zones is null)
 		{
-			_ = Map.SetLayerAsync(ZonesLayer, MapScene.Empty);
+			IReadOnlyList<TariffZoneShape> shapes = _zoneShapes;
+			ZoneMap built = await Task.Run(() => ZoneMap.Build(shapes, MapScenes.ZoneHues));
 
-			return;
+			// Another provider meanwhile.
+			if (!ReferenceEquals(shapes, _zoneShapes)) return;
+
+			_zones = built;
 		}
 
-		bool dark = Theme.IsDark;
-
-		MapScene zones =
-			new()
-			{
-				Polygons = (List<MapPolygon>)[.. _zoneShapes.Select((shape, index) => MapScenes.ZonePolygon(shape, dark, index: index))],
-				Fit = false
-			};
-
-		// A defensive cap: the shapes are simplified, but a surprise on the wire should be seen, not felt.
-		int size = zones.ToJson(dark, MapScenes.Resolve).Length;
-
-		if (size > 150_000)
-		{
-			DiagnosticLog.Write($"[Map] tariff zones payload {size} chars is too large; halving the point cap once");
-
-			zones = new MapScene { Polygons = (List<MapPolygon>)[.. _zoneShapes.Select((shape, index) => MapScenes.ZonePolygon(shape, dark, 128, index))], Fit = false };
-		}
-
-		_ = Map.SetLayerAsync(ZonesLayer, zones);
+		await Map.SetLayerAsync(ZonesLayer,
+			_settings.MapZones && _zones is { } zones ? MapScenes.Zones(zones, Theme.IsDark) : MapScene.Empty);
 	}
 
 	/// <summary>

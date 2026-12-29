@@ -87,9 +87,9 @@ public sealed class NetworkService
 			? provider.GetTariffZonesAsync(cancellationToken)
 			: Task.FromResult<IReadOnlyList<TariffZoneShape>>([]);
 
-	public Task<TariffZone?> FindTariffZoneAsync(double latitude, double longitude,
+	public Task<IReadOnlyList<TariffZone>> FindTariffZonesAsync(double latitude, double longitude,
 		CancellationToken cancellationToken = default) =>
 		Provider is { } provider
-			? provider.FindTariffZoneAsync(latitude, longitude, cancellationToken)
-			: Task.FromResult<TariffZone?>(null);
+			? provider.FindTariffZonesAsync(latitude, longitude, cancellationToken)
+			: Task.FromResult<IReadOnlyList<TariffZone>>([]);
 }
