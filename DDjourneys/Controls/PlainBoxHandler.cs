@@ -25,7 +25,7 @@ namespace DDjourneys.Controls;
 /// The handler of every <see cref="BoxView"/> (hairlines, rails, occupancy dots, skeleton bars): a plain native view
 /// with a coloured background instead of MAUI's drawn shape. MAUI's own handler makes a graphics view per box (Windows:
 /// a UserControl with its own Win2D canvas; Android: a view whose drawing runs through managed code), so one board
-/// made dozens of canvases. Here Android has a <see cref="GradientDrawable"/> (colour and corners, drawn natively) and
+/// made dozens of canvases. Here Android has a <c>GradientDrawable</c> (colour and corners, drawn natively) and
 /// Windows a <c>Border</c>, iOS a view with a background colour; only a dotted <see cref="Rail"/> draws its dots (Android:
 /// one small drawable, Windows: one path of circles, iOS: the view itself).
 /// </summary>
