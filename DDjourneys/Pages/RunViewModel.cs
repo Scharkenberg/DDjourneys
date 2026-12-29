@@ -483,7 +483,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
-			DiagnosticLog.Write($"Run failed: {(quiet ? ex.Message : ex)}");
+			DiagnosticLog.Write($"Run failed: {(quiet ? ex.Message : ex.ToString())}");
 
 			if (quiet) return;
 

@@ -21,5 +21,7 @@ paths:
 - An end that lists nothing of its line (last stop in the depot) hands over to the stop beside it. Buses are asked for on their own where many trams meet.
 - A stop between two stops (red light, jam) cannot be known from public data.
 
+- The ride page asks again once a minute while seen. After the departure it asks for the arrival at the end and takes only times over (`RunCourse.WithTimes`): the VVO has forgotten the departure by then.
+
 ## Own position
 - "Show my position" is off by default, never asks for permission, and shows only while the ridden run's marker is missing or stale.

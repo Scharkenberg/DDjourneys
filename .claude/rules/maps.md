@@ -13,6 +13,9 @@ paths:
 - Setting "map engine": `carto` (vector) or `leaflet` (simple). Vector is **native** on Android (MapLibre Native through our Java in `NativeMap`), MapLibre GL in the web page on Windows and iOS. Leaflet is the web page everywhere.
 - One protocol: `ddMapCall(command, id, json)` in, raw messages out. **A feature goes into every engine in the same step**: `index.html` (both engines) and `DdNativeMap.java`; a changed message raises `MapBridge`.
 - The CARTO key is optional; without one, or refused, the vector map uses OpenFreeMap. Leaflet tries OpenStreetMap, then CARTO's raster.
+- `online`, `labels` and `file` belong to the protocol: the network came or went, the words in a new language, a file of the kept city map (`file:path` asked, answered in base64; the native engine reads the folder itself).
+- Every web view is an `IWebOwner`: when Android ends its renderer (`RescueWebViewClient`) or the page dies, `RestartWeb` builds it again and the owner sends everything anew. Whatever a page is told must therefore be kept in the control.
+- Map services are told who asks: the app's name stands in the User-Agent (`WebBridge.NameApp`, `CityTilesStore.UserAgent`), never anything about the user.
 - Web messages arrive on a background thread: `Dispatcher.Dispatch` before touching a view.
 - `MapSupport` (Android only, elsewhere the map has its own process): a marker around loading makes the next start treat an unfinished load as a crash and leave the map off until the user tries again.
 
@@ -26,6 +29,8 @@ paths:
 - A layer is sent when it changes, **never per pan**; the engines cull. Unchanged static layers are told by reference, not by comparing JSON. A scene with the same `Lines` object leaves them out: keep the list, do not rebuild it per tick. Nothing that changes at every stop goes into a marker's text (it would close the popup).
 - Stops load from zoom 13, for a wider circle than the view, and a view inside it asks nothing.
 - Every change is a walk on the map; a dashed straight line only between different stops without a known path.
+- The page remembers what its panel shows (`_switches`) and what it sent (`_zonesSent`, `StaticLayer`): another map page may have changed the settings. Coming back sends the difference, not everything. A fetch that ends after its layer was switched off sends nothing.
+- A line's way is cut with `RunTrack.Cut` (stop after stop), not at the points nearest to its ends: lines use streets twice.
 - A tapped stop is chosen, not opened: its platforms appear and a card at the foot (`ChooseAsync`). In pick mode a stop answers at once.
 - The map opens at the device only within 100 km of the provider's city.
 - `MapPage.UpdateVehicleStream` is the one rule for live vehicles: layer on, page and window seen.
@@ -38,12 +43,14 @@ paths:
 ## Plans (`PlanView`, `plan.html`)
 - A plan is a picture in units; tiles are asked on the page's own origin (`/_plan/{key}/...`) and answered from `IPlanTiles` off the UI thread. The key carries the content's fingerprint. Empty answers must not be cached.
 - PDFs are drawn one at a time in the whole app (PDFium is not thread-safe), newest request first. Raise `RenderVersion` when the drawing changes. Windows answers pixels in screen scale: the factor is **set** from the answer, never multiplied.
-- `NetworkMapStore`: a saved plan stays until the new one is in, whatever its age; pages never download because a file is old. Weekly check on an unmetered network, download only when the file's name on the DVB page changed.
+- `NetworkMapStore`: a saved plan stays until the new one is in, whatever its age; pages never download because a file is old. Weekly check on an unmetered network, download only when the file's name on the DVB page changed (the zone plan's address names no edition: monthly).
+- The VVO sometimes answers no stops at all: the saved ones stay. Its "no such tile" holds for a week, not for good.
 - The VVO's interactive plans answer 404 since December 2026: their PDFs stand in until the next start tries again.
 
-## Offline tiles (`CityTiles`)
-- A fixed box around Dresden, zoom 10 to 15. The page asks for a kept tile only after the network one failed. Outside the box nothing is stretched or made up.
-- OpenStreetMap's tile servers forbid prefetching and offline use.
+## The offline city map (`CityTiles`, `CityTilesStore`)
+- Source is OpenFreeMap (the owner's choice), for the vector map only. Its terms allow at most 3,000 tiles and 50 MB per download, four requests at a time, with a named User-Agent. OpenStreetMap's tile servers forbid prefetching and offline use.
+- A fixed box around Dresden, zoom 5 to 14 (the source ends there; vector tiles stay sharp beyond it). Style, fonts, icons and tiles lie in one folder per edition; the kept style names them by `ddcity://city/`, which each engine resolves.
+- Shown while there is no network, or when the network brings no map. The size before a download is an estimate (`BytesPerTile`).
 
 ## Notices
 - `notice.html` cleans provider HTML by a whitelist. Links go through `NoticeLinks.OpenAsync`, which looks at what the address answers.

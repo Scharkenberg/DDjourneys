@@ -3,6 +3,7 @@ using DDjourneys.Core.Providers.Vvo.Models;
 using DDjourneys.Core.Services;
 using DDjourneys.Core.Storage;
 using DDjourneys.Core.Tracking;
+using DDjourneys.Core.Tracking.Live;
 using DDjourneys.Platforms.Windows;
 using DDjourneys.Tracking.Schutzengel;
 using System.Net;
@@ -1254,5 +1255,21 @@ public sealed class LineDiversionsTests
 		Disruption bare = new() { Id = "b", Title = "Nur der Titel" };
 
 		Assert.Equal("Nur der Titel", LineDiversions.NoticeText(bare));
+	}
+}
+
+public sealed class RunTrackTests
+{
+	[Fact]
+	public void A_way_that_uses_a_street_twice_is_cut_at_the_right_pass()
+	{
+		(double, double) a = (51.05, 13.70), b = (51.05, 13.72), c = (51.06, 13.72), d = (51.04, 13.72);
+		CoursePoint[] stops = [new(51.05, 13.70, null), new(51.06, 13.72, null), new(51.05, 13.72, null)];
+
+		IReadOnlyList<(double Latitude, double Longitude)> way = RunTrack.Cut([a, b, c, b, d], stops)!;
+
+		Assert.Equal(4, way.Count);
+		Assert.Equal(51.06, way[2].Latitude, 5);
+		Assert.Equal(51.05, way[^1].Latitude, 5);
 	}
 }
