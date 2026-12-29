@@ -45,6 +45,9 @@ public partial class App : Application
 
 		InitializeComponent();
 		SystemAccessibility.Refresh();
+
+		// Read this moment: the window's first activation has nothing to look up again.
+		_lastSystemRefresh = DateTimeOffset.UtcNow;
 		SystemAccessibility.Changed += (_, _) => Dense.Refresh();
 		Motion.Bind(_settings);
 		Theme.Initialize(this, _settings);
