@@ -221,6 +221,7 @@ public sealed class JourneyStrings
 	public required string Directions { get; init; }
 	public required string DirectionsHint { get; init; }
 	public required string DirectionsNone { get; init; }
+	public required string DirectionsStairs { get; init; }
 	public required string DirectionsMap { get; init; }
 	public required string Footpath { get; init; }
 	public required string TurnStraight { get; init; }
@@ -232,7 +233,16 @@ public sealed class JourneyStrings
 	public required string TurnSharpRight { get; init; }
 	public required string AlongPlatform { get; init; }
 	public required string CrossAtLights { get; init; }
+	public required string CrossAtZebra { get; init; }
+	public required string CrossRails { get; init; }
 	public required string CrossStreet { get; init; }
+	public required string Stairs { get; init; }
+	public required string StairsUp { get; init; }
+	public required string StairsDown { get; init; }
+	public required string Lift { get; init; }
+	public required string LiftUp { get; init; }
+	public required string LiftDown { get; init; }
+	public required string Ramp { get; init; }
 	public required string Passage { get; init; }
 	public required string AccessRoad { get; init; }
 	public required string StartAhead { get; init; }

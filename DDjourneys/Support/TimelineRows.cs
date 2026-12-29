@@ -85,17 +85,20 @@ public closed class WalkPathRow : TimelineRow
 	{
 		if (HasSteps) return;
 
-		List<WalkStepRow> steps = path.Steps.Count > 0 ? [WalkStepRow.First(path, Travel, From?.Name, fromHouse, strings)] : [];
+		List<WalkStepRow> steps = path.Steps.Count > 0 ? [WalkStepRow.First(path, Travel, fromHouse ? null : From?.Name, WordOf(FromPlatform), strings)] : [];
 
 		for (int i = 1; i < path.Steps.Count; i++)
 		{
 			WalkStep step = path.Steps[i];
 			WalkStep before = path.Steps[i - 1];
 
-			// The far half of a wide street: straight on over the next lights is still the same crossing.
-			if (step is { Way: WalkWay.Crossing, Turn: WalkTurn.Straight } && before.Way == WalkWay.Crossing && step.Name == before.Name) continue;
+			// Right after the stop, a "street" named like it is its platform: nothing to cross by name.
+			if (i == 1 && step.Way == WalkWay.Crossing && !fromHouse && step.IsNamedLike(From?.Name)) step = step with { Name = string.Empty };
 
-			steps.Add(WalkStepRow.Of(step, again: step.Way == before.Way && step.Name == before.Name, strings));
+			// The second half of the same crossing.
+			if (step.Way == WalkWay.Crossing && before.Way == WalkWay.Crossing && step.Name == before.Name) step = step with { Name = string.Empty };
+
+			steps.Add(WalkStepRow.Of(step, again: step.Way == before.Way && step.Name == before.Name, WordOf(ToPlatform), strings));
 		}
 
 		// Where it ends: the platform one looks for, else "goal", and its side.
@@ -111,10 +114,14 @@ public closed class WalkPathRow : TimelineRow
 			steps[^1] = steps[^1] with { Text = $"{steps[^1].Text} \u00b7\u00a0{goal}", Description = $"{steps[^1].Description}, {goal}" };
 		}
 
+		// A bus station's platforms are numbered like tracks.
+		string WordOf(string? platform) =>
+			platform?.StartsWith(strings.Journey.PlatformShort, StringComparison.Ordinal) == true ? strings.Journey.PlatformShort : strings.Journey.TrackShort;
+
 		static string Say(string format, string what) => string.Format(System.Globalization.CultureInfo.CurrentCulture, format, what);
 
 		Steps = steps;
-		StepsStatus = path.Steps.Count > 0 ? null : strings.Journey.DirectionsNone;
+		StepsStatus = path.Steps.Count == 0 ? strings.Journey.DirectionsNone : path.MayHaveStairs ? strings.Journey.DirectionsStairs : null;
 
 		if (path.Steps.Count > 0)
 		{
@@ -333,13 +340,18 @@ public sealed record WalkStepRow(Controls.IconGlyph Glyph, double Rotation, stri
 	/// <summary>
 	/// The first step. "Straight on" means nothing to someone who has just got off or left the house: it is told by the
 	/// vehicle's direction of travel, from the door of a house, or else by the compass. A way named like the stop
-	/// one got off at stays unnamed: it would send people to the street of that name.
+	/// one starts at stays unnamed: it would send people to the street of that name.
 	/// </summary>
-	public static WalkStepRow First(WalkPath path, double? travel, string? stop, bool fromHouse, IUiStrings strings)
+	/// <param name="stop">The stop it starts at; null at a house.</param>
+	/// <param name="track">What a numbered platform is called there: "Tr." or "Pl.".</param>
+	public static WalkStepRow First(WalkPath path, double? travel, string? stop, string track, IUiStrings strings)
 	{
 		JourneyStrings journey = strings.Journey;
 		WalkStep step = path.Steps[0];
-		string name = step.Way == WalkWay.Street && travel is not null && step.IsNamedLike(stop) ? string.Empty : NameOf(step, journey);
+
+		if (step.Way is WalkWay.Street or WalkWay.Crossing && step.IsNamedLike(stop)) step = step with { Name = string.Empty };
+
+		string name = NameOf(step, track, journey);
 
 		(Controls.IconGlyph glyph, double rotation, string where) = path.StartFrom(travel) switch
 		{
@@ -347,7 +359,7 @@ public sealed record WalkStepRow(Controls.IconGlyph Glyph, double Rotation, stri
 			WalkStart.Back => (Controls.IconGlyph.ArrowRight, 90.0, journey.StartBack),
 			WalkStart.Left => (Controls.IconGlyph.ArrowRight, 180.0, journey.StartLeft),
 			WalkStart.Right => (Controls.IconGlyph.ArrowRight, 0.0, journey.StartRight),
-			_ when fromHouse && path.OutOfHouse is { } side =>
+			_ when stop is null && path.OutOfHouse is { } side =>
 				side == WalkStart.Left ? (Controls.IconGlyph.ArrowRight, 180.0, journey.HouseLeft) : (Controls.IconGlyph.ArrowRight, 0.0, journey.HouseRight),
 			_ when path.Heading is { } heading => (Controls.IconGlyph.Compass, 0.0, journey.CompassPoints.Split('|')[(int)Math.Round(heading / 45.0) % 8]),
 			_ => (Controls.IconGlyph.ArrowRight, -90.0, string.Empty)
@@ -365,7 +377,8 @@ public sealed record WalkStepRow(Controls.IconGlyph Glyph, double Rotation, stri
 	/// the same drive again) the turn is said in words: "Right over the lights", "Left \u00b7 40 m".
 	/// </summary>
 	/// <param name="again">The way is called like the one before it.</param>
-	public static WalkStepRow Of(WalkStep step, bool again, IUiStrings strings)
+	/// <param name="track">What a numbered platform is called: "Tr." or "Pl.".</param>
+	public static WalkStepRow Of(WalkStep step, bool again, string track, IUiStrings strings)
 	{
 		JourneyStrings journey = strings.Journey;
 
@@ -380,8 +393,10 @@ public sealed record WalkStepRow(Controls.IconGlyph Glyph, double Rotation, stri
 			_ => (-90.0, journey.TurnStraight)
 		};
 
-		string name = NameOf(step, journey);
-		string text = step is { Way: WalkWay.Crossing, Name.Length: 0 } ? $"{turn} {name}" : name.Length == 0 || (again && step.Way != WalkWay.Street) ? turn : name;
+		string name = NameOf(step, track, journey);
+		bool isCrossing = step is { Way: WalkWay.Crossing, Name.Length: 0 } or { Way: WalkWay.Zebra or WalkWay.Rails };
+		bool saysTurn = again && (step.Way is not (WalkWay.Street or WalkWay.Stairs or WalkWay.Lift) || name.Contains(" / ", StringComparison.Ordinal));
+		string text = isCrossing ? $"{turn} {name}" : name.Length == 0 || saysTurn ? turn : name;
 
 		// Stairs straight ahead show stairs: an arrow up would contradict "downward".
 		WalkStepRow row = step is { Way: WalkWay.Stairs, Turn: WalkTurn.Straight }
@@ -392,24 +407,29 @@ public sealed record WalkStepRow(Controls.IconGlyph Glyph, double Rotation, stri
 		return text.StartsWith(turn, StringComparison.Ordinal) ? row : row with { Description = $"{turn}, {row.Description}" };
 	}
 
-	/// <summary>How long a crossing is helps nobody; every other way says its metres.</summary>
+	/// <summary>How long a crossing or a lift is helps nobody, and of stairs the map does not know it; every other way says its metres.</summary>
 	private static WalkStepRow Row(Controls.IconGlyph glyph, double rotation, string text, WalkStep step, IUiStrings strings)
 	{
 		text = $"{char.ToUpper(text[0], System.Globalization.CultureInfo.CurrentCulture)}{text[1..]}";
 
-		if (step.Way == WalkWay.Crossing) return new(glyph, rotation, text, text);
+		if (step.Way is WalkWay.Crossing or WalkWay.Zebra or WalkWay.Rails or WalkWay.Stairs or WalkWay.Lift) return new(glyph, rotation, text, text);
 
 		string length = string.Format(System.Globalization.CultureInfo.CurrentCulture, strings.Departures.Metres, step.Meters);
 
 		return new(glyph, rotation, $"{text} \u00b7\u00a0{length}", $"{text}, {length}");
 	}
 
-	private static string NameOf(WalkStep step, JourneyStrings journey) => step.Way switch
+	private static string NameOf(WalkStep step, string track, JourneyStrings journey) => step.Way switch
 	{
-		WalkWay.Track => $"{journey.TrackShort} {step.Name}",
+		WalkWay.Track => $"{track} {step.Name}",
 		WalkWay.Platform => journey.AlongPlatform,
 		WalkWay.Crossing when step.Name.Length > 0 => string.Format(System.Globalization.CultureInfo.CurrentCulture, journey.CrossStreet, step.Name),
 		WalkWay.Crossing => journey.CrossAtLights,
+		WalkWay.Zebra => journey.CrossAtZebra,
+		WalkWay.Rails => journey.CrossRails,
+		WalkWay.Stairs => step.Rise switch { > 0 => journey.StairsUp, < 0 => journey.StairsDown, _ => journey.Stairs },
+		WalkWay.Lift => step.Rise switch { > 0 => journey.LiftUp, < 0 => journey.LiftDown, _ => journey.Lift },
+		WalkWay.Ramp => journey.Ramp,
 		WalkWay.Passage => journey.Passage,
 		WalkWay.Access => journey.AccessRoad,
 		_ => step.Name

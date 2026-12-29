@@ -1334,15 +1334,6 @@ public sealed class WalkDirectionsTests
 			[new WalkStep(WalkTurn.Straight, "A", 40), new WalkStep(WalkTurn.Straight, "B", 53), new WalkStep(WalkTurn.SharpRight, "C", 34)],
 			Walk(("STRAIGHT", "A", 40), ("LEFT", "", 3), ("RIGHT", "B", 50), ("RIGHT", "", 4), ("SLIGHT_RIGHT", "C", 30)).Steps);
 
-	[Fact]
-	public void A_long_way_has_eight_steps_at_most_and_loses_no_metre()
-	{
-		WalkPath walk = Walk([.. Enumerable.Range(0, 20).Select(i => ("LEFT", $"Way {i}", 20 + i))]);
-
-		Assert.Equal(8, walk.Steps.Count);
-		Assert.Equal(590, walk.Meters);
-	}
-
 	/// <summary>Hauptbahnhof, tram platform 3 to track 13: stairs stay steps of their own however short, tracks are told from streets.</summary>
 	[Fact]
 	public void Stairs_and_tracks_are_kept_apart()
@@ -1362,9 +1353,9 @@ public sealed class WalkDirectionsTests
 		Assert.Equal(
 			[
 				new WalkStep(WalkTurn.Left, "12", 208, WalkWay.Track),
-				new WalkStep(WalkTurn.SlightRight, "Treppe abwärts zur Ebene 0", 11, WalkWay.Stairs),
+				new WalkStep(WalkTurn.SlightRight, "", 11, WalkWay.Stairs, -1),
 				new WalkStep(WalkTurn.Left, "", 31, WalkWay.Passage),
-				new WalkStep(WalkTurn.Straight, "Treppe aufwärts zur Ebene 1", 17, WalkWay.Stairs),
+				new WalkStep(WalkTurn.Straight, "", 17, WalkWay.Stairs, 1),
 				new WalkStep(WalkTurn.Straight, "13", 54, WalkWay.Track)],
 			walk.Steps);
 	}
@@ -1398,7 +1389,7 @@ public sealed class WalkDirectionsTests
 			[
 				new WalkStep(WalkTurn.Straight, "Kirschenstraße", 57, WalkWay.Platform), new WalkStep(WalkTurn.Right, "", 10),
 				new WalkStep(WalkTurn.Left, "", 43), new WalkStep(WalkTurn.Straight, "Espenstraße", 210),
-				new WalkStep(WalkTurn.SlightRight, "", 53), new WalkStep(WalkTurn.SlightLeft, "Wirtschaftsweg", 78, WalkWay.Access)],
+				new WalkStep(WalkTurn.SlightRight, "", 53), new WalkStep(WalkTurn.SlightLeft, "", 78, WalkWay.Access)],
 			walk.Steps);
 		Assert.Equal(WalkStart.Left, walk.Goal);
 	}
@@ -1455,7 +1446,7 @@ public sealed class WalkDirectionsTests
 			""");
 
 		Assert.Equal(
-			[(WalkTurn.Left, ""), (WalkTurn.Straight, "Altgorbitzer Ring"), (WalkTurn.Right, "Wirtschaftsweg"), (WalkTurn.Left, "Wirtschaftsweg")],
+			[(WalkTurn.Left, ""), (WalkTurn.Straight, "Altgorbitzer Ring"), (WalkTurn.Right, ""), (WalkTurn.Left, "")],
 			walk.Steps.Skip(1).Select(step => (step.Turn, step.Name)));
 		Assert.InRange(walk.Steps[0].Meters, 20, 30);
 		Assert.Equal((376, 30, WalkStart.Right, WalkStart.Back), (walk.Meters, walk.Line.Count, walk.Goal, walk.StartFrom(271.8)));
@@ -1572,6 +1563,21 @@ public sealed class WalkDirectionsTests
 		Assert.Equal(WalkStart.Right, path.Goal);
 	}
 
+	/// <summary>The server counts points it leaves out of the path: here the indexes lead one too far from the second part on.</summary>
+	[Fact]
+	public void Indexes_past_the_end_of_the_path_do_not_shift_the_turns()
+	{
+		WalkPath walk = WalkDirections.Parse(
+			"""
+			{"journeys":[{"legs":[{"transportation":{"product":{"class":100}},"coords":[[51.05,13.7],[51.0509,13.7],[51.0509,13.70143],[51.0518,13.70143]],"pathDescriptions":[
+			 {"turnDirection":"STRAIGHT","name":"A","distance":100,"fromCoordsIndex":0,"toCoordsIndex":1},
+			 {"turnDirection":"RIGHT","name":"B","distance":100,"fromCoordsIndex":1,"toCoordsIndex":3},
+			 {"turnDirection":"LEFT","name":"C","distance":100,"fromCoordsIndex":3,"toCoordsIndex":4}]}]}]}
+			""");
+
+		Assert.Equal([new(WalkTurn.Straight, "A", 100), new(WalkTurn.Right, "B", 100), new WalkStep(WalkTurn.Left, "C", 100)], walk.Steps);
+	}
+
 	private static WalkPath Walk(params (string Turn, string Name, int Meters)[] parts)
 	{
 		string steps = string.Join(",", parts.Select(part =>
@@ -1588,13 +1594,13 @@ public sealed class WalkDirectionsTests
 	[InlineData("{\"journeys\":[{\"legs\":[{\"transportation\":{\"product\":{\"class\":4}}}]}]}")]
 	public void An_answer_without_a_footpath_has_no_steps(string json) => Assert.Empty(WalkDirections.Parse(json).Steps);
 
-	/// <summary>The pace as a share of the normal time, the app's own factor; the normal pace is the server's default.</summary>
+	/// <summary>The pace as a share of the normal time, which is the server's default; stairs only when they are avoided.</summary>
 	[Theory]
-	[InlineData(WalkingPace.Slow, "&changeSpeed=125")]
-	[InlineData(WalkingPace.VeryFast, "&changeSpeed=64")]
-	[InlineData(WalkingPace.Normal, "&language=de")]
-	public void The_request_carries_the_pace(WalkingPace pace, string end) =>
-		Assert.EndsWith(end, WalkDirections.Query(51.03, 13.698, 51.04, 13.7, "de", pace), StringComparison.Ordinal);
+	[InlineData(125, false, "&changeSpeed=125")]
+	[InlineData(64, true, "&changeSpeed=64&imparedOptionsActive=1&noSolidStairs=1")]
+	[InlineData(100, false, "&language=de")]
+	public void The_request_carries_the_pace_and_the_stairs(int speed, bool noStairs, string end) =>
+		Assert.EndsWith(end, WalkDirections.Query(51.03, 13.698, 51.04, 13.7, "de", speed, noStairs), StringComparison.Ordinal);
 
 	[Fact]
 	public void The_request_carries_longitude_first_and_asks_for_the_walk() =>

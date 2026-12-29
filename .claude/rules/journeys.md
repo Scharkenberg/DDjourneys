@@ -41,7 +41,12 @@ paths:
 - The VVO's public EFA (`XML_TRIP_REQUEST2`, no key), coordinate to coordinate, for journeys of every provider. `itOptionsActive=1` **and** `trITMOTvalue100=60`, else a tram answers. German and English only. Never use MOBI's private instance.
 - The service calls the first step straight ahead: it is told by the direction of travel of the vehicle one got off, else by the compass. A platform is named after its stop: read as "along the platform".
 - The server leaves out corners of a few metres, so its words add up wrong: where there is a path, a turn is the angle between the path before and after it (`TurnBetween`).
-- Folding: pieces that lead less than 15 m away go into the next step, at most 8 steps, the metres always add up. Stairs and crossings with lights are never folded. A piece that turns inside itself is cut there.
+- The path decides, not the words. The server's coordinate indexes lead one or two points too far where it dropped doubled points: `WaysOf` finds the ends that fit the lengths of the parts.
+- A part named after stairs, lights or a zebra crossing only begins with them and then holds the whole way after it (487 m over a bridge are "lights"): `AddPart` cuts it into the landmark and the way.
+- Folding: pieces that lead less than 15 m away go into the next step, the metres always add up, there is no highest number of steps. Stairs, lifts, crossings, zebras and tracks are never folded and show no metres. A piece that turns inside itself is cut there.
+- Names are what a sign says: no kind of way ("Wirtschaftsweg"), stop, road number or Sorbian half; two streets in one part are joined with " / ". "Cross X" without lights only over a road with a number, or when the same street comes again at a right angle.
+- Search options count: `imparedOptionsActive=1&noSolidStairs=1` avoids stairs, `wheelchair=1` is step-free. Without such a way the ordinary one is shown and says that it may have stairs. Escalators, inclines and `useProxFootSearch` change nothing there.
+- No answer for more than half an hour at the pace asked for: from 1 km as the crow flies it is asked at double speed and the time reckoned back.
 
 ## Timeline and journey page
 - Three looks: a colour chip for a line (dashed for a walk), plain text for facts, accent for what can be tapped.

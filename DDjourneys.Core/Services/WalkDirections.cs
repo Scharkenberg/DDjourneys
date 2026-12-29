@@ -21,8 +21,8 @@ public enum WalkTurn
 
 /// <summary>
 /// What a step of a walk goes along. A track is named by its bare number, a platform by its STOP: "Kirschenstraße" is
-/// then no street, so its name is never shown. A crossing has traffic lights and carries the name of the street it
-/// crosses, when that is known. A passage leads through a building. An access road is what the map calls "Wirtschaftsweg".
+/// then no street, so its name is never shown. A crossing carries the name of the street it crosses, when that is known;
+/// without one it has traffic lights. A passage leads through a building. An access road is what the map calls "Wirtschaftsweg".
 /// </summary>
 public enum WalkWay
 {
@@ -32,7 +32,11 @@ public enum WalkWay
 	Platform,
 	Crossing,
 	Passage,
-	Access
+	Access,
+	Lift,
+	Ramp,
+	Zebra,
+	Rails
 }
 
 /// <summary>A side, seen by the walker: where a walk sets off after a vehicle or out of a house, where its goal lies.</summary>
@@ -44,8 +48,11 @@ public enum WalkStart
 	Right
 }
 
-/// <summary>One step of a walk: turn, then follow the way (its name, empty when the map has none) for so many metres.</summary>
-public sealed record WalkStep(WalkTurn Turn, string Name, int Meters, WalkWay Way = WalkWay.Street)
+/// <summary>
+/// One step of a walk: turn, then follow the way (its name, empty when the map has none) for so many metres. Stairs and
+/// lifts lead up (<paramref name="Rise"/> 1) or down (-1), when the map says so.
+/// </summary>
+public sealed record WalkStep(WalkTurn Turn, string Name, int Meters, WalkWay Way = WalkWay.Street, int Rise = 0)
 {
 	/// <summary>
 	/// The way is called like the stop: its platform, or the street the stop is named after. Someone who has just got off
@@ -53,6 +60,8 @@ public sealed record WalkStep(WalkTurn Turn, string Name, int Meters, WalkWay Wa
 	/// </summary>
 	public bool IsNamedLike(string? stop)
 	{
+		if (Name.Contains(" / ", StringComparison.Ordinal)) return false;
+
 		string[] way = WordsOf(Name), place = WordsOf(stop ?? string.Empty);
 		(string[] few, string[] many) = way.Length <= place.Length ? (way, place) : (place, way);
 
@@ -81,6 +90,9 @@ public sealed record WalkPath(IReadOnlyList<WalkStep> Steps, TimeSpan? Duration 
 
 	/// <summary>The side the goal is on at the end; null when it lies ahead.</summary>
 	public WalkStart? Goal { get; init; }
+
+	/// <summary>A way without stairs was asked for and there is none: this one may have some.</summary>
+	public bool MayHaveStairs { get; init; }
 
 	/// <summary>Where it sets off for someone who arrived in the direction <paramref name="travel"/>; null when either is unknown.</summary>
 	public WalkStart? StartFrom(double? travel) =>
@@ -111,10 +123,23 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 	/// <summary>From here on the way off a platform is said (metres).</summary>
 	private const int WayOffPlatform = 8;
 
-	private const int MostSteps = 8;
+	/// <summary>So few metres on a street, between two other ways, lead across it.</summary>
+	private const int StreetWidth = 15;
 
-	/// <summary>The widest street a few metres off it and back onto it can only mean crossing (metres).</summary>
-	private const int StreetWidth = 30;
+	/// <summary>A shorter part without a name belongs to the street it leads straight into (metres).</summary>
+	private const int ShortUnnamed = 40;
+
+	/// <summary>A part of the way without a name and this long is said, though it goes straight on (metres).</summary>
+	private const int LongUnnamed = 150;
+
+	/// <summary>
+	/// The server answers no walk over half an hour, at the pace asked for. From this distance on (metres, as the crow flies)
+	/// it is asked at double speed, and the time is reckoned back.
+	/// </summary>
+	private const double FarWalk = 1000;
+
+	/// <summary>Longer than any tram or bus platform (metres).</summary>
+	private const int LongestPlatform = 150;
 
 	/// <summary>How far a house or a goal must lie beside the way before its side is said (metres): closer, the map's own error decides.</summary>
 	private const double Beside = 5;
@@ -126,38 +151,74 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 	/// can replace with the vehicle alone.
 	/// </summary>
 	/// <param name="language">"de" or "en": the words for ways without a name ("service road").</param>
-	/// <param name="pace">Sent as the share of the normal walking time (125 = a quarter longer), like the app's own factor.</param>
+	/// <param name="speed">The share of the normal walking time in percent (125 = a quarter longer).</param>
+	/// <param name="noStairs">No stairs; lifts and ramps instead.</param>
+	/// <param name="wheelchair">Only what the map calls fit for a wheelchair.</param>
 	public static string Query(double fromLatitude, double fromLongitude, double toLatitude, double toLongitude, string language,
-		WalkingPace pace = WalkingPace.Normal) =>
+		int speed = 100, bool noStairs = false, bool wheelchair = false) =>
 		"outputFormat=rapidJSON&coordOutputFormat=WGS84%5Bdd.ddddd%5D&locationServerActive=1"
 		+ $"&type_origin=coord&name_origin={Point(fromLatitude, fromLongitude)}"
 		+ $"&type_destination=coord&name_destination={Point(toLatitude, toLongitude)}"
 		+ "&calcNumberOfTrips=1&itOptionsActive=1&trITMOTvalue100=60"
 		+ $"&genC=1&genMaps=0&noElevationProfile=1&noElevationSummary=1&language={language}"
-		+ (pace == WalkingPace.Normal ? string.Empty
-			: string.Create(CultureInfo.InvariantCulture, $"&changeSpeed={JourneyFeasibility.PaceFactor(pace) * 100:F0}"));
+		+ (speed == 100 ? string.Empty : $"&changeSpeed={speed}")
+		+ (noStairs || wheelchair ? "&imparedOptionsActive=1" : string.Empty)
+		+ (noStairs ? "&noSolidStairs=1" : string.Empty)
+		+ (wheelchair ? "&wheelchair=1" : string.Empty);
 
-	/// <summary>The walk; without steps when the server knows none. A failed request throws.</summary>
+	/// <summary>
+	/// The walk as the passenger wants it (pace, no stairs, step-free); without steps when the server knows none. When there is
+	/// none without stairs, the ordinary one answers and says so. A failed request throws.
+	/// </summary>
 	public async Task<WalkPath> GetAsync(double fromLatitude, double fromLongitude, double toLatitude,
-		double toLongitude, string language, WalkingPace pace = WalkingPace.Normal, CancellationToken cancellationToken = default)
+		double toLongitude, string language, RoutingPreferences wishes, CancellationToken cancellationToken = default)
 	{
-		string query = Query(fromLatitude, fromLongitude, toLatitude, toLongitude, language, pace);
+		string query = QueryOf(fromLatitude, fromLongitude, toLatitude, toLongitude, language, wishes);
 
 		return await _walks.GetOrFetchAsync(
 			query,
-			async () => Parse(
-				await apiClient.GetAsync($"{InterfaceSchemas.VvoEfaUrl}?{query}", Timeout, cancellationToken).ConfigureAwait(false),
-				(fromLatitude, fromLongitude), (toLatitude, toLongitude)),
+			async () =>
+			{
+				WalkPath walk = await FetchAsync(query).ConfigureAwait(false);
+
+				if (walk.Steps.Count > 0 || !AvoidsStairs(wishes)) return walk;
+
+				string ordinary = QueryOf(fromLatitude, fromLongitude, toLatitude, toLongitude, language, new() { Pace = wishes.Pace });
+
+				return await FetchAsync(ordinary).ConfigureAwait(false) with { MayHaveStairs = true };
+			},
 			walk => walk.Steps.Count > 0).ConfigureAwait(false);
+
+		async Task<WalkPath> FetchAsync(string request)
+		{
+			WalkPath walk = Parse(
+				await apiClient.GetAsync($"{InterfaceSchemas.VvoEfaUrl}?{request}", Timeout, cancellationToken).ConfigureAwait(false),
+				(fromLatitude, fromLongitude), (toLatitude, toLongitude));
+
+			return IsFar(fromLatitude, fromLongitude, toLatitude, toLongitude)
+				? walk with { Duration = walk.Duration * (SpeedOf(wishes) / 50.0) } : walk;
+		}
 	}
 
 	/// <summary>The way when it was asked for before and is still kept; null when it would have to be fetched.</summary>
-	public WalkPath? Kept(double fromLatitude, double fromLongitude, double toLatitude, double toLongitude, string language, WalkingPace pace = WalkingPace.Normal) =>
-		_walks.TryGet(Query(fromLatitude, fromLongitude, toLatitude, toLongitude, language, pace), out WalkPath way) ? way : null;
+	public WalkPath? Kept(double fromLatitude, double fromLongitude, double toLatitude, double toLongitude, string language, RoutingPreferences wishes) =>
+		_walks.TryGet(QueryOf(fromLatitude, fromLongitude, toLatitude, toLongitude, language, wishes), out WalkPath way) ? way : null;
+
+	private static string QueryOf(double fromLatitude, double fromLongitude, double toLatitude, double toLongitude, string language, RoutingPreferences wishes) =>
+		Query(fromLatitude, fromLongitude, toLatitude, toLongitude, language,
+			IsFar(fromLatitude, fromLongitude, toLatitude, toLongitude) ? 50 : SpeedOf(wishes),
+			AvoidsStairs(wishes), wishes.Accessibility == AccessibilityNeed.High);
+
+	private static bool IsFar(double fromLatitude, double fromLongitude, double toLatitude, double toLongitude) =>
+		GeoMath.DistanceMeters(fromLatitude, fromLongitude, toLatitude, toLongitude) > FarWalk;
+
+	private static int SpeedOf(RoutingPreferences wishes) => (int)Math.Round(JourneyFeasibility.PaceFactor(wishes.Pace) * 100);
+
+	private static bool AvoidsStairs(RoutingPreferences wishes) => wishes.AvoidStairs || wishes.Accessibility != AccessibilityNeed.None;
 
 	/// <summary>
 	/// The path of the one journey that is nothing but a footpath, as few steps as one can follow: straight stretches of
-	/// one way are one step, and very short pieces (but no stairs and no crossings) are part of their neighbour. A corner
+	/// one way are one step, and very short pieces (but no stairs, lifts and crossings) are part of their neighbour. A corner
 	/// the server does not mention is a turn like any other. The metres always add up.
 	/// </summary>
 	/// <param name="from">Where the walk was asked from and to: what lies beside the way at its ends (a house, a door).</param>
@@ -178,49 +239,34 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 			DiagnosticLog.Write($"[Walk] the answer cannot be read: {ex.Message}");
 		}
 
-		List<(double Latitude, double Longitude)> line =
+		List<(double Latitude, double Longitude)> given =
 			[.. (walk?["coords"] as JsonArray ?? []).OfType<JsonArray>().Where(point => point.Count >= 2).Select(point => (Real(point[0]), Real(point[1])))];
+		List<Part> parts = [.. WaysOf(walk?["pathDescriptions"] as JsonArray ?? [], given).Select(static part => PartOf(part.Part, part.Way))];
+		List<(double Latitude, double Longitude)> line = [];
 		List<Piece> pieces = [];
 		int turn = 0;
 		int goal = 0;
 		string street = string.Empty;
 
-		foreach (JsonNode? part in walk?["pathDescriptions"] as JsonArray ?? [])
+		for (int i = 0; i < parts.Count; i++)
 		{
-			int meters = Number(part?["distance"]);
-			turn = Normal(turn + DegreesOf(Text(part?["turnDirection"])));
+			Part part = parts[i];
+			turn = Sum(turn, part.Turn);
 
-			// A turn without a way (between two levels) belongs to the way after it.
-			if (meters <= 0) continue;
+			// A turn without a way (between two levels) belongs to the way after it; only a lift leads nowhere on the map.
+			if (part.Meters <= 0 && part.Kind != WalkWay.Lift) continue;
 
-			string name = RoadNumberRx().Replace(Text(part?["name"]), string.Empty).Trim();
-			WalkWay kind = KindOf(part?["properties"], name);
+			line.AddRange(line.Count > 0 && part.Way.Count > 0 && line[^1] == part.Way[0] ? part.Way.Skip(1) : part.Way);
 
-			// "Footpath" is what a way without a name is called anyway.
-			if (name is "Fußweg" or "shared-use path" or "sidewalk") name = string.Empty;
+			// At a right angle to the street one walked along, lights lead across that very street.
+			if (part.Kind == WalkWay.Crossing && part.Meters <= LongestOf(WalkWay.Crossing) && Math.Abs(turn) == 90) part = part with { Name = street };
 
-			// At a right angle to the street one walked along, a crossing leads across that very street.
-			if (kind == WalkWay.Crossing)
-			{
-				name = Math.Abs(turn) == 90 ? street : string.Empty;
-			}
-
-			// Off a street onto that very street again, at a right angle and for a few metres: that leads across it
-			// (Adlergasse 6 > Weißeritzstraße: 186 m along Friedrichstraße, then "left, Friedrichstraße, 15 m").
-			if (kind == WalkWay.Street && name.Length > 0 && meters <= StreetWidth && Math.Abs(turn) == 90
-				&& pieces is [.., { Kind: WalkWay.Street } before] && before.Name == name)
-			{
-				kind = WalkWay.Crossing;
-			}
+			if (LeadsAcross(parts, i, turn)) part = part with { Kind = WalkWay.Crossing };
 
 			// A footpath may be named after a stop: only a real street is one to cross.
-			street = kind == WalkWay.Street && !KindsOf(part?["properties"]).Contains("HIKING_TRAIL", StringComparison.Ordinal) ? name : string.Empty;
+			street = part.Kind == WalkWay.Street && !part.IsFootpath ? part.Name : string.Empty;
 
-			int first = Number(part?["fromCoordsIndex"]);
-			int last = Number(part?["toCoordsIndex"]);
-			int? heading = part?["skyDirection"] is { } sky ? Number(sky) : null;
-
-			Add(pieces, new(turn, name, meters, kind, heading), first >= 0 && last > first && last < line.Count ? line[first..(last + 1)] : []);
+			AddPart(pieces, part, turn);
 			turn = 0;
 		}
 
@@ -230,7 +276,7 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 			Piece shortest = pieces.Where((piece, at) => !IsLandmark(piece.Kind) && !(at > 0 && at < pieces.Count - 1 && pieces[at - 1].Kind == WalkWay.Platform && piece.Reach >= WayOffPlatform))
 				.OrderBy(piece => piece.Reach).FirstOrDefault();
 
-			if (shortest.Meters == 0 || (shortest.Reach >= ShortestStep && pieces.Count <= MostSteps)) break;
+			if (shortest.Meters == 0 || shortest.Reach >= ShortestStep) break;
 
 			int i = pieces.IndexOf(shortest);
 
@@ -239,7 +285,7 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 				// The last few steps are no way of their own, but they lead to the side the goal is on.
 				pieces[i - 1] = pieces[i - 1] with { Meters = pieces[i - 1].Meters + shortest.Meters };
 				pieces.RemoveAt(i);
-				goal = Normal(goal + shortest.Degrees);
+				goal = Sum(goal, shortest.Degrees);
 			}
 			else
 			{
@@ -251,8 +297,8 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 				Piece both = (keep ? shortest : next) with
 				{
 					From = shortest.From,
-					Degrees = Normal(shortest.Degrees + next.Degrees), Meters = shortest.Meters + next.Meters, To = next.To,
-					Heading = next.Heading ?? shortest.Heading, Into = shortest.Reach < ShortestStep ? next.Into : shortest.Into, Out = next.Out
+					Degrees = Sum(shortest.Degrees, next.Degrees), Meters = shortest.Meters + next.Meters, To = next.To,
+					Heading = next.Heading ?? shortest.Heading, Into = shortest.Reach < ShortestStep && (i == 0 || shortest.Reach < next.Reach) ? next.Into : shortest.Into, Out = next.Out
 				};
 
 				pieces[i] = i > 0 ? both with { Degrees = TurnBetween(pieces[i - 1], both) } : both;
@@ -270,13 +316,13 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 		int seconds = Number(walk?["duration"]);
 
 		return new(
-			[.. pieces.Select(piece => new WalkStep(TurnOf(piece.Degrees), piece.Name, piece.Meters, piece.Kind))],
+			[.. pieces.Select(piece => new WalkStep(TurnOf(piece.Degrees), piece.Name, piece.Meters, piece.Kind, piece.Rise))],
 			seconds > 0 ? TimeSpan.FromSeconds(seconds) : null,
-			pieces.Count > 0 ? pieces[0].Heading : null)
+			pieces.Count > 0 ? pieces[0].SetsOff : null)
 		{
 			Line = line,
 			OutOfHouse =
-				line.Count > 1 && pieces is [{ Heading: { } setOff }, ..] && from is { } house && LiesBeside(house, line[0])
+				line.Count > 1 && pieces is [{ SetsOff: { } setOff }, ..] && from is { } house && LiesBeside(house, line[0])
 					? LeftOrRight(setOff - Bearing(house, line[0])) : null,
 			Goal =
 				goal != 0 ? LeftOrRight(goal)
@@ -294,16 +340,167 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 	private static double Bearing((double Latitude, double Longitude) from, (double Latitude, double Longitude) to) =>
 		GeoMath.Bearing(from.Latitude, from.Longitude, to.Latitude, to.Longitude);
 
+	/// <summary>A part of the way as the server gave it, its name cleaned.</summary>
+	private readonly record struct Part(int Turn, string Name, int Meters, WalkWay Kind, int? Heading)
+	{
+		public required List<(double Latitude, double Longitude)> Way { get; init; }
+		public bool IsFootpath { get; init; }
+
+		/// <summary>It has a road number: one with traffic.</summary>
+		public bool IsMainRoad { get; init; }
+		public int Rise { get; init; }
+	}
+
+	/// <summary>
+	/// Every part with its points. The server counts points it then leaves out of the path (two in the same place), so its
+	/// indexes can lead one or two points too far towards the end. Where it left them out, the lengths of the parts tell.
+	/// </summary>
+	private static IEnumerable<(JsonNode? Part, List<(double Latitude, double Longitude)> Way)> WaysOf(JsonArray parts, List<(double Latitude, double Longitude)> line)
+	{
+		if (parts.Count == 0 || line.Count == 0) return parts.Select(static part => (part, new List<(double, double)>()));
+
+		double[] along = Along(line);
+		int[] ends = [.. parts.Select(static part => Number(part?["toCoordsIndex"]))];
+		int surplus = Math.Clamp(ends[^1] - (line.Count - 1), 0, 5);
+
+		// For every number of points left out so far: the ends that fit the lengths best, and by how much they miss them.
+		(double Miss, int[] Ends)[] best = [.. Enumerable.Range(0, surplus + 1).Select(static skipped => (skipped == 0 ? 0 : double.PositiveInfinity, Array.Empty<int>()))];
+
+		for (int i = 0; i < ends.Length; i++)
+		{
+			int meters = Number(parts[i]?["distance"]);
+
+			best =
+			[
+				.. Enumerable.Range(0, surplus + 1).Select(skipped =>
+					best[..(skipped + 1)].Select(before =>
+					{
+						int start = before.Ends is [.., var last] ? last : 0;
+						int end = Math.Clamp(ends[i] - skipped, start, Math.Max(start, line.Count - 1));
+
+						return (Miss: before.Miss + Math.Abs(along[end] - along[start] - meters), Ends: (int[])[.. before.Ends, end]);
+					}).MinBy(static way => way.Miss))
+			];
+		}
+
+		ends = best[^1].Ends;
+
+		return parts.Select((part, i) => (part, (i == 0 ? 0 : ends[i - 1]) is var start && ends[i] > start ? line[start..(ends[i] + 1)] : []));
+	}
+
+	private static Part PartOf(JsonNode? part, List<(double Latitude, double Longitude)> way)
+	{
+		JsonNode? properties = part?["properties"];
+		string words = Text(part?["name"]).Trim();
+		string kinds = $"{properties?["INDOOR_TYPE"]} {properties?["OUTDOOR_TYPE"]}";
+		WalkWay kind = KindOf(kinds, words);
+		int meters = Number(part?["distance"]);
+
+		// Round the outline of a platform and back: one walks straight to where it ends.
+		if (kind is WalkWay.Platform or WalkWay.Track && meters > 2 * ShortestStep && way.Count > 2
+			&& GeoMath.DistanceMeters(way[0].Latitude, way[0].Longitude, way[^1].Latitude, way[^1].Longitude) is var reach && reach < meters / 2.0)
+		{
+			(meters, way) = ((int)Math.Round(reach), [way[0], way[^1]]);
+		}
+
+		// Streets the server takes for a platform.
+		if (kind == WalkWay.Platform && meters > LongestPlatform) kind = WalkWay.Street;
+
+		string direction = $"{properties?["FLOOR_LEVEL_CHANGE_DIRECTION"]} {words}";
+
+		return new(DegreesOf(Text(part?["turnDirection"])), kind is WalkWay.Track or WalkWay.Platform ? words.Replace(';', '/') : NameOf(words),
+			meters, kind, part?["skyDirection"] is { } sky ? Number(sky) : null)
+		{
+			Way = way,
+			IsMainRoad = words.Split(['/', ';']).Any(static name => RoadNumberRx().IsMatch(name)),
+			IsFootpath = kinds.Contains("HIKING_TRAIL", StringComparison.Ordinal),
+			Rise = UpRx().IsMatch(direction) ? 1 : DownRx().IsMatch(direction) ? -1 : 0
+		};
+	}
+
+	/// <summary>
+	/// The name one reads on a sign, empty when there is none: no kind of way, no stop, no road number, and one language only
+	/// ("Bahnhofsallee - Dwórnišcowa aleja").
+	/// </summary>
+	private static string NameOf(string words)
+	{
+		if (words.Length == 0 || char.IsLower(words[0]) || KindOfWayRx().IsMatch(words) || StopRx().IsMatch(words)) return string.Empty;
+
+		return string.Join(" / ",
+			words.Split(['/', ';'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+				.Where(static name => !RoadNumberRx().IsMatch(name)).Select(static name => name.Split(" - ")[0]));
+	}
+
+	/// <summary>
+	/// A few metres on a street that lead across it: off it onto that very street again at a right angle (Adlergasse 6 >
+	/// Weißeritzstraße), or over a main road between two other ways. At the end they lead along it to the house.
+	/// </summary>
+	private static bool LeadsAcross(List<Part> parts, int i, int turn)
+	{
+		Part part = parts[i];
+
+		if (part is not { Kind: WalkWay.Street, IsFootpath: false, Name.Length: > 0, Meters: <= StreetWidth }) return false;
+		if (i == 0 || parts[i - 1].Meters == 0 || i == parts.Count - 1 || parts[i + 1].Name == part.Name) return false;
+
+		return parts[i - 1].Name == part.Name
+			? parts[i - 1].Kind == WalkWay.Street && Math.Abs(turn) == 90
+			: part.IsMainRoad && turn * parts[i + 1].Turn < 0 && parts.Skip(i + 1).Sum(after => after.Meters) >= ShortestStep;
+	}
+
+	/// <summary>
+	/// The server calls a whole way after what it begins with: 487 metres over a bridge are "lights", 123 metres with six
+	/// metres of stairs "stairs". What it begins with is said, and then the way.
+	/// </summary>
+	private static void AddPart(List<Piece> pieces, Part part, int turn)
+	{
+		Piece piece = new(turn, part.Name, part.Meters, part.Kind, part.Heading) { Rise = part.Rise };
+
+		if (part.Meters > LongestOf(part.Kind))
+		{
+			if (part.Kind == WalkWay.Ramp)
+			{
+				piece = piece with { Kind = WalkWay.Street };
+			}
+			else
+			{
+				double[] along = Along(part.Way);
+				int at = Array.FindIndex(along, meters => meters >= ShortestStep / 2.0);
+				bool cut = at > 0 && at < along.Length - 1;
+				int before = cut ? (int)Math.Round(part.Meters * along[at] / along[^1]) : ShortestStep;
+
+				Add(pieces, piece with { Name = string.Empty, Meters = before }, cut ? part.Way[..(at + 1)] : []);
+				Add(pieces, new(0, part.Name, part.Meters - before, WalkWay.Street, null), cut ? part.Way[at..] : []);
+
+				return;
+			}
+		}
+
+		Add(pieces, piece, part.Way);
+	}
+
+	/// <summary>How long stairs, a crossing and so on can be themselves (metres).</summary>
+	private static int LongestOf(WalkWay kind) => kind switch
+	{
+		WalkWay.Crossing => 40,
+		WalkWay.Ramp => 40,
+		WalkWay.Stairs or WalkWay.Zebra or WalkWay.Rails => 20,
+		_ => int.MaxValue
+	};
+
 	/// <summary>
 	/// A part of the way while the steps are put together: the turn before it in degrees (right is positive) and its
 	/// compass direction. Its path, when there is one, begins and ends in the directions <see cref="Into"/> and <see cref="Out"/>.
 	/// </summary>
 	private readonly record struct Piece(int Degrees, string Name, int Meters, WalkWay Kind, int? Heading)
 	{
+		public int Rise { get; init; }
 		public double? Into { get; init; }
 		public double? Out { get; init; }
 		public (double Latitude, double Longitude)? From { get; init; }
 		public (double Latitude, double Longitude)? To { get; init; }
+
+		/// <summary>The direction it sets off in: the path's own, a short hook at its start aside, else the server's word.</summary>
+		public int? SetsOff => Into is { } into && Meters >= ShortestStep ? (int)Math.Round(into + 360) % 360 : Heading;
 
 		/// <summary>How far it leads: a few metres there and back lead nowhere.</summary>
 		public double Reach =>
@@ -313,16 +510,24 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 
 	/// <summary>
 	/// The turn one makes, by the path: the server leaves out corners of a few metres, so its words added up said "left"
-	/// where the way goes straight on (Kirschenstraße > Espenstraße). Its words count at stairs and crossings and without a path.
+	/// where the way goes straight on (Kirschenstraße > Espenstraße). Its words count without a path, for a few metres only, and
+	/// for the side to which one turns right round.
 	/// </summary>
 	private static int TurnBetween(Piece before, Piece piece)
 	{
-		if (IsLandmark(before.Kind) || IsLandmark(piece.Kind) || Math.Min(before.Reach, piece.Reach) < ShortestStep || piece.Into - before.Out is not { } difference) return piece.Degrees;
+		int least = IsLandmark(before.Kind) || IsLandmark(piece.Kind) ? 5 : ShortestStep;
+
+		if (Math.Min(before.Reach, piece.Reach) < least || piece.Into - before.Out is not { } difference) return piece.Degrees;
 
 		double turn = Math.IEEERemainder(difference, 360);
 
+		if (Math.Abs(turn) > 150 && piece.Degrees * turn < 0) turn = -turn;
+
 		return Math.Sign(turn) * Math.Abs(turn) switch { < 22.5 => 0, < 67.5 => 45, < 112.5 => 90, _ => 135 };
 	}
+
+	/// <summary>How far to both sides a corner is looked at (metres).</summary>
+	private const int Look = 20;
 
 	/// <summary>
 	/// A piece of the way, cut where it turns a corner of its own: the server words the turns between its pieces only, and
@@ -335,7 +540,7 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 			int before = (int)Math.Round(piece.Meters * share);
 
 			Add(pieces, piece with { Meters = before }, way[..(at + 1)]);
-			Add(pieces, piece with { Meters = piece.Meters - before, Degrees = degrees, Heading = heading }, way[at..]);
+			Add(pieces, piece with { Name = piece.Meters - before < Look ? string.Empty : piece.Name, Meters = piece.Meters - before, Degrees = degrees, Heading = heading }, way[at..]);
 
 			return;
 		}
@@ -356,7 +561,7 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 			};
 		}
 
-		pieces.Add(piece);
+		pieces.Add(pieces.Count > 0 ? piece with { Degrees = TurnBetween(pieces[^1], piece) } : piece);
 		JoinStraight(pieces, pieces.Count - 1);
 	}
 
@@ -394,14 +599,14 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 	/// </summary>
 	private static (int At, double Share, int Degrees, int Heading)? CornerOf(List<(double Latitude, double Longitude)> way)
 	{
-		const double Nearest = 5, Look = 20;
+		const double Nearest = 5;
 
 		if (way.Count < 3) return null;
 
 		double[] along = Along(way);
 
 		(int At, double Share, int Degrees, int Heading)? corner = null;
-		double sharpest = 67.5;
+		double sharpest = 60;
 
 		for (int i = 1; i < way.Count - 1; i++)
 		{
@@ -419,8 +624,8 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 		return corner;
 	}
 
-	/// <summary>Stairs and crossings: one looks for them, so they stay steps of their own however short.</summary>
-	private static bool IsLandmark(WalkWay kind) => kind is WalkWay.Stairs or WalkWay.Crossing;
+	/// <summary>Stairs, lifts and crossings: one looks for them, so they stay steps of their own however short.</summary>
+	private static bool IsLandmark(WalkWay kind) => kind is WalkWay.Stairs or WalkWay.Lift or WalkWay.Crossing or WalkWay.Zebra or WalkWay.Rails;
 
 	/// <summary>Straight on along the same way (or one without a name) is no step of its own, nor is a footpath's slight bend.</summary>
 	private static void JoinStraight(List<Piece> pieces, int i)
@@ -434,42 +639,56 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 			same && piece is { Name.Length: 0, Kind: WalkWay.Street } && Math.Abs(piece.Degrees) == 45
 			&& Math.Abs(Math.IEEERemainder((piece.Heading - before.Heading) ?? 180, 360)) < 30;
 
-		if (piece.Degrees != 0 && !bend) return;
-		if (piece.Kind == WalkWay.Stairs || before.Kind == WalkWay.Stairs) return;
+		// Two flights of stairs are one, whichever way the landing turns, and so are two pairs of tracks.
+		bool flight = piece.Kind is WalkWay.Stairs or WalkWay.Rails && piece.Kind == before.Kind && piece.Rise == before.Rise;
+
+		// A few metres without a name that go straight on into a street are its beginning.
+		bool begins = piece is { Kind: WalkWay.Street, Name.Length: > 0 } && before is { Kind: WalkWay.Street, Name.Length: 0, Meters: < ShortUnnamed };
+
+		// The far half of a wide street, straight on over the next lights, is still the same crossing.
+		same |= flight || (piece.Kind == WalkWay.Crossing && before.Kind == WalkWay.Crossing);
+
+		if (piece.Degrees != 0 && !bend && !flight) return;
+		if (piece.Kind == WalkWay.Lift) return;
 
 		// A platform ends where it ends.
 		if (before.Kind == WalkWay.Platform && !same && piece.Reach >= ShortestStep) return;
 
 		// A passage begins and ends where one sees it; a few metres without a name still belong to it.
-		if (!same
-			&& (piece.Name.Length > 0 || IsLandmark(piece.Kind) || IsLandmark(before.Kind) || piece.Kind == WalkWay.Passage
+		if (!same && !begins
+			&& (piece.Name.Length > 0 || (before.Name.Length > 0 && piece.Meters >= LongUnnamed) || IsLandmark(piece.Kind) || IsLandmark(before.Kind) || piece.Kind == WalkWay.Passage
 				|| (before.Kind == WalkWay.Passage && piece.Meters >= ShortestStep))) return;
 
 		pieces[i - 1] = before with
 		{
+			Name = before.Name.Length > 0 ? before.Name : same || begins ? piece.Name : string.Empty,
 			Meters = before.Meters + piece.Meters, To = piece.To,
-			Into = before.Reach < ShortestStep ? piece.Into : before.Into, Out = piece.Reach < ShortestStep ? before.Out : piece.Out
+			Into = before.Reach < ShortestStep && before.Reach < piece.Reach ? piece.Into : before.Into,
+			Out = piece.Reach < ShortestStep && piece.Reach < before.Reach ? before.Out : piece.Out
 		};
 		pieces.RemoveAt(i);
 	}
 
-	/// <summary>Each is one word or a list of them: ["HIKING_TRAIL","TRAFFICLIGHT"].</summary>
-	private static string KindsOf(JsonNode? properties) => $"{properties?["INDOOR_TYPE"]} {properties?["OUTDOOR_TYPE"]}";
-
-	private static WalkWay KindOf(JsonNode? properties, string name)
+	/// <param name="kinds">Indoors and outdoors, each one word or a list of them: ["HIKING_TRAIL","TRAFFICLIGHT"].</param>
+	private static WalkWay KindOf(string kinds, string name)
 	{
-		string kinds = KindsOf(properties);
+		return Is("LIFT") ? WalkWay.Lift
+			: Is("STAIRS") || StairsRx().IsMatch(name) ? WalkWay.Stairs
+			: Is("TRAFFICLIGHT") ? WalkWay.Crossing
+			: Is("ZEBRA_CROSSING") ? WalkWay.Zebra
+			: Is("RAILCROSSING") ? WalkWay.Rails
+			: Is("RAMP") ? WalkWay.Ramp
+			: Is("BUILDING_WAY") ? WalkWay.Passage
+			: name is "Wirtschaftsweg" or "service road" ? WalkWay.Access
+			: TrackRx().IsMatch(name) ? WalkWay.Track
+			: Is("PLATFORM_WAY") ? WalkWay.Platform
+			: WalkWay.Street;
 
-		return kinds.Contains("STAIRS", StringComparison.Ordinal) ? WalkWay.Stairs
-			: kinds.Contains("TRAFFICLIGHT", StringComparison.Ordinal) ? WalkWay.Crossing
-			: kinds.Contains("BUILDING_WAY", StringComparison.Ordinal) ? WalkWay.Passage
-			: name is "Wirtschaftsweg" || name.Equals("service road", StringComparison.OrdinalIgnoreCase) ? WalkWay.Access
-			: !kinds.Contains("PLATFORM_WAY", StringComparison.Ordinal) ? WalkWay.Street
-			: name.Length is > 0 and <= 3 && char.IsAsciiDigit(name[0]) ? WalkWay.Track
-			: WalkWay.Platform;
+		bool Is(string kind) => kinds.Contains(kind, StringComparison.Ordinal);
 	}
 
-	private static int Normal(int degrees) => degrees > 180 ? degrees - 360 : degrees < -180 ? degrees + 360 : degrees;
+	/// <summary>Two turns in one; right round keeps the side it was made to.</summary>
+	private static int Sum(int one, int other) => one + other is var sum && sum > 225 ? sum - 360 : sum < -225 ? sum + 360 : sum;
 
 	private static int DegreesOf(string direction) =>
 		direction switch
@@ -480,6 +699,7 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 			"SLIGHT_RIGHT" => 45,
 			"RIGHT" => 90,
 			"SHARP_RIGHT" => 135,
+			"U_TURN" => 180,
 			_ => 0
 		};
 
@@ -507,6 +727,27 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 		string.Create(CultureInfo.InvariantCulture, $"{longitude:F5}:{latitude:F5}:WGS84%5Bdd.ddddd%5D");
 
 	/// <summary>"Dölzschener Straße/K 6276": the road's administrative number says nothing to a walker.</summary>
-	[GeneratedRegex(@"\s*/\s*[ABSK] ?\d+\b")]
+	[GeneratedRegex(@"^[ABSK] ?\d+$")]
 	private static partial Regex RoadNumberRx();
+
+	/// <summary>The kinds of way the server puts where the map has no name; in English they begin with a small letter.</summary>
+	[GeneratedRegex("^(Fußweg|Fußgängerzone|Fußgängerampel|Zebrastreifen|Gleisquerung|(Außen)?(treppe|rampe)|(Innerorts?|Lokal|Regional|Anlieger|Fern)straße|Wirtschaftsweg|Radweg|(Treppe|Rampe|Aufzug|Rolltreppe) (auf|ab)wärts .*)$", RegexOptions.IgnoreCase)]
+	private static partial Regex KindOfWayRx();
+
+	/// <summary>A stop, not a street: "Saarstraße/74", "Freital, Sachsenplatz", "Zoo (Haupteingang)", "Bahnhof Mitte / Könneritzstraße".</summary>
+	[GeneratedRegex(@"[,(]| / |/\s*\d+$|^(Bf\.|Bahnsteig)")]
+	private static partial Regex StopRx();
+
+	/// <summary>"2", "1;2".</summary>
+	[GeneratedRegex(@"^\d{1,2}[a-z]?(;\d{1,2}[a-z]?)*$")]
+	private static partial Regex TrackRx();
+
+	[GeneratedRegex("^(Treppe|stairs)", RegexOptions.IgnoreCase)]
+	private static partial Regex StairsRx();
+
+	[GeneratedRegex(@"\bUP\b|aufwärts|\bup(ward)?s?\b")]
+	private static partial Regex UpRx();
+
+	[GeneratedRegex(@"\bDOWN\b|abwärts|\bdown(ward)?s?\b")]
+	private static partial Regex DownRx();
 }

@@ -799,12 +799,12 @@ public sealed partial class JourneyViewModel :
 		}
 	}
 
-	/// <summary>The way of a walk whose ends are on the map (kept for an hour), at the passenger's own pace.</summary>
+	/// <summary>The way of a walk whose ends are on the map (kept for an hour), at the passenger's own pace and without stairs if they avoid them.</summary>
 	private Task<WalkPath> WayOfAsync(WalkPathRow row)
 	{
 		(double latitude, double longitude, double toLatitude, double toLongitude) = EndsOf(row);
 
-		return _directions.GetAsync(latitude, longitude, toLatitude, toLongitude, WayLanguage, _settings.Routing.Pace);
+		return _directions.GetAsync(latitude, longitude, toLatitude, toLongitude, WayLanguage, _settings.Routing);
 	}
 
 	/// <summary>The same way when it was shown before: no request, and nothing changes after the row is on screen.</summary>
@@ -812,7 +812,7 @@ public sealed partial class JourneyViewModel :
 	{
 		(double latitude, double longitude, double toLatitude, double toLongitude) = EndsOf(row);
 
-		return _directions.Kept(latitude, longitude, toLatitude, toLongitude, WayLanguage, _settings.Routing.Pace);
+		return _directions.Kept(latitude, longitude, toLatitude, toLongitude, WayLanguage, _settings.Routing);
 	}
 
 	private static (double, double, double, double) EndsOf(WalkPathRow row) =>

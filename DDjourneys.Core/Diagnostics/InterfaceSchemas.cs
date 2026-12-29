@@ -96,7 +96,7 @@ public static class InterfaceSchemas
 		public const int VvoPur = 2;
 		public const int Gbfs = 3;
 		public const int Brouter = 1;
-		public const int VvoEfa = 5;
+		public const int VvoEfa = 6;
 		public const int WidgetData = 2;
 		public const int WidgetCardWin = 3;
 	}
