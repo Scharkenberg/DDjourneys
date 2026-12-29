@@ -5,5 +5,18 @@
 	xmlns:local="using:DDjourneys.WinUI"
 	xmlns:maui="using:Microsoft.Maui">
 
-	<maui:MauiWinUIApplication.Resources />
+	<maui:MauiWinUIApplication.Resources>
+		<!--  MAUI's template of a tab (TabbedPageStyle.xaml, 11.0.20) with the app's own item: this dictionary is asked before MAUI's  -->
+		<DataTemplate x:Key="TabBarNavigationViewMenuItem">
+			<local:TabItem
+				AutomationProperties.AccessibilityView="{Binding AccessibilityView}"
+				AutomationProperties.AutomationId="{Binding AutomationId}"
+				Background="{Binding Background}"
+				Icon="{Binding Icon}"
+				IsEnabled="{Binding IsEnabled}"
+				IsSelected="{Binding IsSelected, Mode=TwoWay}"
+				Label="{Binding Content}"
+				MenuItemsSource="{Binding MenuItemsSource}" />
+		</DataTemplate>
+	</maui:MauiWinUIApplication.Resources>
 </maui:MauiWinUIApplication>
