@@ -329,22 +329,13 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 	/// <summary>Open course views follow the clock; the server data itself refreshes with the tracker.</summary>
 	private async Task TickCoursesAsync(CancellationToken cancellationToken)
 	{
-		try
+		while (await Quietly.DelayAsync(CourseTick, cancellationToken))
 		{
-			while (!cancellationToken.IsCancellationRequested)
-			{
-				if (!await Quietly.DelayAsync(CourseTick, cancellationToken)) return;
+			// The tracker's own pass has just redrawn the page: one redraw per tick is enough.
+			if (Environment.TickCount64 - _rebuiltAt < CourseTick.TotalMilliseconds * 0.8) continue;
 
-				// The tracker's own pass has just redrawn the page: one redraw per tick is enough.
-				if (Environment.TickCount64 - _rebuiltAt < CourseTick.TotalMilliseconds * 0.8) continue;
-
-				if (AppVisibility.IsShown && !IsDisposed && (_courses.Count > 0 || NeedsClock()))
-				{
-					Rebuild(keepRows: true);
-				}
-			}
+			if (AppVisibility.IsShown && !IsDisposed && (_courses.Count > 0 || NeedsClock())) Rebuild(keepRows: true);
 		}
-		catch (OperationCanceledException) { }
 	}
 
 	protected override void OnDisposing() => StopObserving();

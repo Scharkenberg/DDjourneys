@@ -51,7 +51,8 @@ public partial class TrackedJourneysPage : PanePage
 	{
 		base.OnAppearing();
 
-		_vm.StartObserving();
+		if (IsOwnVisible) _vm.StartObserving();
+
 		Motion.EnterPage(this);
 
 		ScheduleScroll();
@@ -62,6 +63,13 @@ public partial class TrackedJourneysPage : PanePage
 		_vm.StopObserving();
 
 		base.OnDisappearing();
+	}
+
+	/// <summary>Behind deeper panes nobody sees the page: its clock and its requests rest.</summary>
+	protected override void OnOwnVisibility(bool shown)
+	{
+		if (shown) _vm.StartObserving();
+		else _vm.StopObserving();
 	}
 
 	private void OnFocusRequested(object? sender, string planId)
@@ -76,45 +84,25 @@ public partial class TrackedJourneysPage : PanePage
 	{
 		if (_scrollTarget is null) return;
 
-		_ = ScrollToTargetAsync(MaxScrollAttempts);
+		_ = ScrollToTargetAsync();
 	}
 
-	private async Task ScrollToTargetAsync(int attemptsLeft)
+	private async Task ScrollToTargetAsync()
 	{
-		string? target = _scrollTarget;
-
-		if (target is null) return;
-
-		if (!Scroller.IsLoaded)
-		{
-			if (attemptsLeft > 0)
-			{
-				await Task.Delay(ScrollDelay);
-				await ScrollToTargetAsync(attemptsLeft - 1);
-			}
-
-			return;
-		}
-
 		try
 		{
-			Element? card =
-				Scroller.GetVisualTreeDescendants().OfType<Border>()
-					.FirstOrDefault(border => border.ClassId == target);
-
-			if (card is null)
+			for (int attempt = 0; attempt <= MaxScrollAttempts && _scrollTarget is { } target; attempt++)
 			{
-				if (attemptsLeft > 0)
-				{
-					await Task.Delay(ScrollDelay);
-					await ScrollToTargetAsync(attemptsLeft - 1);
-				}
+				if (attempt > 0) await Task.Delay(ScrollDelay);
 
-				return;
+				Element? card = !Scroller.IsLoaded ? null
+					: Scroller.GetVisualTreeDescendants().OfType<Border>().FirstOrDefault(border => border.ClassId == target);
+
+				if (card is null) continue;
+
+				_scrollTarget = null;
+				await Scroller.ScrollToAsync(card, ScrollToPosition.Start, Motion.Enabled);
 			}
-
-			_scrollTarget = null;
-			await Scroller.ScrollToAsync(card, ScrollToPosition.Start, Motion.Enabled);
 		}
 		catch (Exception ex)
 		{

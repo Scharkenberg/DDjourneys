@@ -84,9 +84,9 @@ public sealed partial class ResultsViewModel :
 		ReloadCommand = new Command(() => _ = LoadAsync(pulled: false));
 
 		PreviousCommand =
-			new AsyncCommand(LoadPreviousAsync, CanLoadPrevious, onError: ReportContinuationFailure);
+			new AsyncCommand(LoadPreviousAsync, () => CanGoPrevious, onError: ReportContinuationFailure);
 
-		NextCommand = new AsyncCommand(LoadNextAsync, CanLoadNext, onError: ReportContinuationFailure);
+		NextCommand = new AsyncCommand(LoadNextAsync, () => CanGoNext, onError: ReportContinuationFailure);
 
 		OpenJourneyCommand = new AsyncCommand<Journey>(OpenAsync, onError: ReportOpenFailure);
 
@@ -207,25 +207,10 @@ public sealed partial class ResultsViewModel :
 
 	public void Cancel()
 	{
-		CancellationTokenSource? running = _load;
-
+		_load?.Cancel();
 		_load = null;
-
-		CancellationTokenSource? paging = _paging;
-
+		_paging?.Cancel();
 		_paging = null;
-
-		try
-		{
-			running?.Cancel();
-		}
-		catch (ObjectDisposedException) { }
-
-		try
-		{
-			paging?.Cancel();
-		}
-		catch (ObjectDisposedException) { }
 
 		IsLoading = false;
 		IsRefreshing = false;
@@ -246,25 +231,10 @@ public sealed partial class ResultsViewModel :
 
 		// A new search (or a pull) outranks a page that is still being fetched: dropped, it left the pull's
 		// spinner on for good and a new query unanswered.
-		if (IsPaging)
-		{
-			CancellationTokenSource? paging = _paging;
-
-			_paging = null;
-			IsPaging = false;
-
-			try
-			{
-				paging?.Cancel();
-			}
-			catch (ObjectDisposedException) { }
-		}
-
-		try
-		{
-			_load?.Cancel();
-		}
-		catch (ObjectDisposedException) { }
+		_paging?.Cancel();
+		_paging = null;
+		IsPaging = false;
+		_load?.Cancel();
 
 		var cts = _load = new CancellationTokenSource();
 
@@ -444,11 +414,7 @@ public sealed partial class ResultsViewModel :
 			more = await _journeys.TopUpAsync(query, (Journey[])[.. Items.Select(item => item.Journey)],
 				cts.Token);
 		}
-		catch (OperationCanceledException)
-		{
-			throw;
-		}
-		catch (Exception ex)
+		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
 			DiagnosticLog.Write($"Journey top-up failed: {ex.Message}");
 
@@ -465,10 +431,6 @@ public sealed partial class ResultsViewModel :
 
 		DiagnosticLog.Write($"[Results] topped up by {more.Count} after the first answer");
 	}
-
-	private bool CanLoadPrevious() => CanGoPrevious;
-
-	private bool CanLoadNext() => CanGoNext;
 
 	private Task LoadPreviousAsync() => LoadAdjacentAsync(previous: true);
 
@@ -518,10 +480,6 @@ public sealed partial class ResultsViewModel :
 
 			foreach (JourneyCardModel card in more) Items.Insert(at++, card);
 		}
-		catch (OperationCanceledException)
-		{
-			throw;
-		}
 		finally
 		{
 			if (ReferenceEquals(_paging, cts))
@@ -558,37 +516,17 @@ public sealed partial class ResultsViewModel :
 
 	private void ReportOpenFailure(Exception ex)
 	{
-		DiagnosticLog.Write($"[Results] opening a journey failed: {ex}");
-
-		try
-		{
-			ShowError?.Invoke(_localization.CurrentStrings.Common.CouldNotOpenJourney);
-		}
-		catch (Exception inner) { DiagnosticLog.Write($"Reporting failed: {inner.Message}"); }
+		ShowError?.Invoke(_localization.CurrentStrings.Common.CouldNotOpenJourney);
 	}
 
 	private void ReportContinuationFailure(Exception ex)
 	{
-		DiagnosticLog.Write($"Journey continuation failed:\n{ex}");
+		string text = _localization.CurrentStrings.Common.CouldNotReachService;
 
-		try
-		{
-			string text = _localization.CurrentStrings.Common.CouldNotReachService;
+		if (_settings.ShowTechnicalDetails && ex is SearchFailedException { Result.ErrorDetail: { Length: > 0 } detail })
+			text += $"\n{detail}";
 
-			if (_settings.ShowTechnicalDetails && ex is SearchFailedException
-				{
-					Result.ErrorDetail: { Length: > 0 } detail
-				})
-			{
-				text += $"\n{detail}";
-			}
-
-			ShowError?.Invoke(text);
-		}
-		catch (Exception inner)
-		{
-			DiagnosticLog.Write($"Reporting continuation failure failed: {inner.Message}");
-		}
+		ShowError?.Invoke(text);
 	}
 
 	/// <summary>Simple mode switches the shape of every card on screen (each card builds the other shape once).</summary>

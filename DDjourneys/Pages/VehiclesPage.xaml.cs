@@ -48,29 +48,27 @@ public partial class VehiclesPage : PanePage
 		Motion.EnterPage(this);
 
 		// A stream that was paused with the page continues now; on the first appearance the vehicles start at once.
-		_vm.ResumeStream();
+		FollowVisibility();
 		_vm.StartOnce();
 
-		if (_timer is null)
+		_timer ??= new PageTimer(Dispatcher, TimeSpan.FromSeconds(2), () =>
 		{
-			_timer = new PageTimer(Dispatcher, TimeSpan.FromSeconds(2), () =>
-			{
-				if (AppVisibility.IsShown)
-				{
-					_vm.Tick();
-				}
-			});
-		}
+			if (AppVisibility.IsShown && IsOwnVisible) _vm.Tick();
+		});
 
 		AppVisibility.Changed += OnWindowVisibility;
 
 		_timer.Start();
 	}
 
-	/// <summary>A hidden or minimised window has no use for positions: the stream pauses and resumes with it.</summary>
-	private void OnWindowVisibility(object? sender, EventArgs e)
+	private void OnWindowVisibility(object? sender, EventArgs e) => FollowVisibility();
+
+	protected override void OnOwnVisibility(bool shown) => FollowVisibility();
+
+	/// <summary>A hidden window, or a page behind deeper panes, has no use for positions: the stream pauses and resumes with it.</summary>
+	private void FollowVisibility()
 	{
-		if (AppVisibility.IsShown)
+		if (AppVisibility.IsShown && IsOwnVisible)
 		{
 			_vm.ResumeStream();
 		}

@@ -216,17 +216,8 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 
 	private void CancelCurrent()
 	{
-		CancellationTokenSource? current = _search;
+		_search?.Cancel();
 		_search = null;
-
-		try
-		{
-			current?.Cancel();
-		}
-		catch (ObjectDisposedException)
-		{
-			// Its search already finished and disposed it.
-		}
 	}
 
 	private void LoadRecents()
@@ -533,7 +524,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 	/// <summary>Opens the course of the whole line, the same map the departures page's line rows open.</summary>
 	private async Task SelectLineAsync(LineRow row)
 	{
-		if (row is null || _openingLine) return;
+		if (_openingLine) return;
 
 		_openingLine = true;
 		IsSearching = true;

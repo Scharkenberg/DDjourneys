@@ -1228,6 +1228,10 @@ public sealed partial class JourneyViewModel :
 				await FileSharing.ShareTextAsync(JourneyShareText.Build(model, strings), text.ShareTitle);
 			}
 		}
-		catch (Exception ex) { DiagnosticLog.Write($"Share failed:\n{ex}"); }
+		catch (Exception ex)
+		{
+			DiagnosticLog.Write($"Share failed:\n{ex}");
+			AlternativeStatus = UserError.Text(ex, _settings.ShowTechnicalDetails);
+		}
 	}
 }

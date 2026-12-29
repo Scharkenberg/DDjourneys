@@ -1030,13 +1030,6 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	{
 		DiagnosticLog.Write($"Plan error:\n{ex}");
 
-		try
-		{
-			ShowError?.Invoke(UserError.Text(ex, _settings.ShowTechnicalDetails));
-		}
-		catch (Exception inner)
-		{
-			DiagnosticLog.Write($"Plan error reporting failed: {inner.Message}");
-		}
+		ShowError?.Invoke(UserError.Text(ex, _settings.ShowTechnicalDetails));
 	}
 }

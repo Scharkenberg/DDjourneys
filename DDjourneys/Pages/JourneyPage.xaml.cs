@@ -33,10 +33,7 @@ public partial class JourneyPage : PanePage
 		{
 			_clock = new PageTimer(Dispatcher, TimeSpan.FromSeconds(15), () =>
 			{
-				if (AppVisibility.IsShown)
-				{
-					_vm.TickClock();
-				}
+				if (AppVisibility.IsShown && IsOwnVisible) _vm.TickClock();
 			});
 		}
 

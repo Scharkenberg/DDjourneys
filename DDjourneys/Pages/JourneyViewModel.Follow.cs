@@ -91,12 +91,9 @@ public sealed partial class JourneyViewModel
 
 	private async Task StopFollowingAsync()
 	{
-		if (_followed is null) return;
+		if (_followed is null || _journey is null) return;
 
-		foreach (string planId in FollowedPlanIds())
-		{
-			await _tracker.DeleteAsync(planId);
-		}
+		await JourneyFollowing.StopAsync(_tracker, _journey);
 
 		UpdateFollowState();
 	}

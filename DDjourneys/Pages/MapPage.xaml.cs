@@ -107,9 +107,10 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 	/// <summary>How the zones were last sent: shown or not, and for a dark map or a light one.</summary>
 	private (bool Shown, bool Dark)? _zonesSent;
-	private bool _wantsExplore;
-	private Location? _at;
+
+	/// <summary>The map to explore or pick a place on, not one that shows a given scene.</summary>
 	private bool _exploring;
+	private Location? _at;
 	private MapViewport? _viewport;
 
 	/// <summary>The signs of the chosen stop at their exact places, and the scale they were last moved apart for.</summary>
@@ -201,9 +202,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		}
 		else
 		{
-			// Without a usable CARTO key there is no map (the map view says so): nothing is located or loaded for it.
-			_wantsExplore = true;
-			TryStartExploring();
+			StartExploring();
 		}
 
 		// The diversions note of a line course (only line-course maps carry it).
@@ -224,23 +223,11 @@ public partial class MapPage : PanePage, IQueryAttributable
 		Notice.IsVisible = _chosen is null;
 	}
 
-	private void TryStartExploring()
-	{
-		if (!_wantsExplore || _exploring) return;
-
-		_exploring = true;
-
-		_ = StartExploringAsync();
-	}
-
-	private void OnAvailabilityChanged(object? sender, EventArgs e) => Dispatcher.Dispatch(TryStartExploring);
-
 	protected override void OnAppearing()
 	{
 		base.OnAppearing();
 		Motion.EnterPage(this);
 
-		MapAvailability.Changed += OnAvailabilityChanged;
 		Theme.Changed += OnThemeChanged;
 		_providers.SelectionChanged += OnProviderChanged;
 		AppVisibility.Changed += OnVehicleWindowVisibility;
@@ -250,7 +237,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		if (_query is null)
 		{
 			_query = [];
-			_wantsExplore = true;
+			StartExploring();
 			UpdateHint(null);
 		}
 
@@ -261,7 +248,6 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 		_providerShown = _providers.SelectedId;
 
-		TryStartExploring();
 		_ = _zonesPrepared ? RefreshLayersAsync() : PrepareLayersAsync();
 		_ = RenewMeAsync();
 
@@ -282,7 +268,6 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 	protected override void OnDisappearing()
 	{
-		MapAvailability.Changed -= OnAvailabilityChanged;
 		Theme.Changed -= OnThemeChanged;
 		_providers.SelectionChanged -= OnProviderChanged;
 		AppVisibility.Changed -= OnVehicleWindowVisibility;
@@ -294,6 +279,14 @@ public partial class MapPage : PanePage, IQueryAttributable
 	}
 
 	/// <summary>Centre: the device position, else the last stop viewed, else the central city of the provider.</summary>
+	private void StartExploring()
+	{
+		if (_exploring) return;
+
+		_exploring = true;
+		_ = StartExploringAsync();
+	}
+
 	private async Task StartExploringAsync()
 	{
 		(double latitude, double longitude, int zoom, bool me) = await FindCentreAsync();
@@ -623,7 +616,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		_chosen = null;
 		_signs = null;
 		StopCard.IsVisible = false;
-		LocateBox.IsVisible = _wantsExplore;
+		LocateBox.IsVisible = _exploring;
 		Notice.IsVisible = !string.IsNullOrEmpty(NoticeBox.Text);
 		_ = Map.SetLayerAsync(PlatformsLayer, MapScene.Empty);
 		_ = Map.SetLayerAsync(StopsLayer, _stopsScene);
@@ -744,7 +737,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	/// </summary>
 	private async Task PrepareLayersAsync()
 	{
-		if (_zonesPrepared || !_wantsExplore) return;
+		if (_zonesPrepared || !_exploring) return;
 
 		_zonesPrepared = true;
 
@@ -829,7 +822,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	/// </summary>
 	private async Task SendParkingAsync()
 	{
-		if (!_wantsExplore) return;
+		if (!_exploring) return;
 
 		if (!_settings.MapParking)
 		{
@@ -924,7 +917,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 	/// </summary>
 	private async Task SendBikesAsync()
 	{
-		if (!_wantsExplore) return;
+		if (!_exploring) return;
 
 		if (!_settings.MapBikes)
 		{
@@ -1134,7 +1127,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 			_note is not null ? _note
 			: viewport is { Zoom: < MinStopZoom } ? Strings.MapZoomHint : _pick && _centered
 					? Strings.MapPickHint
-					: _wantsExplore && _settings.MapBikes && viewport is { Zoom: < SharedMinZoom }
+					: _exploring && _settings.MapBikes && viewport is { Zoom: < SharedMinZoom }
 						? Strings.MapSharedZoomHint
 						: null;
 
@@ -1191,8 +1184,6 @@ public partial class MapPage : PanePage, IQueryAttributable
 	/// <summary>The live vehicles layer's tick: publish when something new arrived and the map is looked at.</summary>
 	private void OnVehicleTick()
 	{
-		if (!AppVisibility.IsShown || !IsOwnVisible) return;
-
 		// TRIAS knows a run only by a reference of its day: too many requests for a whole view.
 		if (_providers.SelectedId == VvoProviderInfo.Id) _vehicleLayer.Estimate(_viewport, _stops.Values);
 

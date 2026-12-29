@@ -42,7 +42,7 @@ public partial class ResultsPage : PanePage
 
 		_clock ??= new PageTimer(Dispatcher, TimeSpan.FromSeconds(30), () =>
 		{
-			if (AppVisibility.IsShown) _vm.Tick();
+			if (AppVisibility.IsShown && IsOwnVisible) _vm.Tick();
 		});
 		_clock.Start();
 		_vm.Tick();

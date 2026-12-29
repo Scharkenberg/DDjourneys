@@ -447,21 +447,8 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		await Toast.Make(_localization.CurrentStrings.Extras.ShareStopCopied).Show();
 	}
 
-	public string Version
-	{
-		get
-		{
-			try
-			{
-				return string.Format(_localization.CurrentStrings.Settings.VersionPrefix,
-					AppInfo.Current.VersionString, AppInfo.Current.BuildString);
-			}
-			catch (Exception)
-			{
-				return "DDjourneys";
-			}
-		}
-	}
+	public string Version => string.Format(_localization.CurrentStrings.Settings.VersionPrefix,
+		AppInfo.Current.VersionString, AppInfo.Current.BuildString);
 
 	// ----- Appearance: details live on their own page -----
 

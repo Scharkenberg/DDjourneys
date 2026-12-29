@@ -1,5 +1,4 @@
 using System.Numerics;
-using DDjourneys.Core.Diagnostics;
 using Shapes = Microsoft.Maui.Controls.Shapes;
 
 namespace DDjourneys.Controls;
@@ -7,8 +6,7 @@ namespace DDjourneys.Controls;
 /// <summary>
 /// A vector icon from the app's own set. The geometry is drawn on a 24x24 grid and scaled from its
 /// top-left corner, so an icon is identical at every size (stroke included) on every platform, and
-/// its colour is an ordinary bindable value that follows the theme. The icon IS the shape: one
-/// native view (before, a ContentView and a Grid wrapped the path only to scale it).
+/// its colour is an ordinary bindable value that follows the theme. The icon is the shape: one native view.
 /// </summary>
 public partial class Icon : Shapes.Shape
 {
@@ -77,7 +75,7 @@ public partial class Icon : Shapes.Shape
 		WidthRequest = size;
 		HeightRequest = size;
 
-		// The geometry and its stroke scale together, as the old render transform did.
+		// The geometry and its stroke scale together.
 		_scale = (float)(size / GridSize);
 		StrokeThickness = Thickness * _scale;
 		Handler?.UpdateValue(nameof(IShapeView.Shape));
@@ -99,29 +97,8 @@ public partial class Icon : Shapes.Shape
 
 	private void ApplyGlyph()
 	{
-		IconDef? def = IconPaths.For(Glyph);
-
-		if (def is null)
-		{
-			// Nothing to draw; the control keeps its box so layouts do not jump.
-			_geometry = null;
-			Handler?.UpdateValue(nameof(IShapeView.Shape));
-			return;
-		}
-
-		try
-		{
-			_geometry = Parse(def.Data);
-		}
-		catch (Exception ex)
-		{
-			// A broken path must never take the page down with it.
-			DiagnosticLog.Write($"Icon '{Glyph}' failed to parse: {ex.Message}");
-
-			_geometry = null;
-			Handler?.UpdateValue(nameof(IShapeView.Shape));
-			return;
-		}
+		// Without a glyph there is nothing to draw; the control keeps its box so layouts do not jump.
+		_geometry = IconPaths.For(Glyph) is { } def ? Parse(def.Data) : null;
 
 		Handler?.UpdateValue(nameof(IShapeView.Shape));
 		ApplyPaint();

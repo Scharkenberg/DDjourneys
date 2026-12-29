@@ -39,13 +39,8 @@ public sealed partial class IconHandler() : ViewHandler<Icon, WPath>(Mapper)
 
 		double size = icon.WidthRequest;
 
-		if (IconPaths.For(icon.Glyph) is not { } def || size <= 0)
-		{
-			path.Data = null;
-			return;
-		}
-
-		if (XamlBindingHelper.ConvertValue(typeof(Geometry), def.Data) is not Geometry geometry)
+		if (size <= 0 || IconPaths.For(icon.Glyph) is not { } def
+			|| XamlBindingHelper.ConvertValue(typeof(Geometry), def.Data) is not Geometry geometry)
 		{
 			path.Data = null;
 			return;
