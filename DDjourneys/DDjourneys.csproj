@@ -59,8 +59,10 @@
 	     every page outside the profile to the JIT on its first open - latency comes first (owner, 2026-12-19). -->
 	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net11.0-android|AnyCPU'">
 	  <EmbedAssembliesIntoApk>True</EmbedAssembliesIntoApk>
-	  <MauiEnableFullReadyToRun>True</MauiEnableFullReadyToRun>
-	  <PublishReadyToRunComposite>True</PublishReadyToRunComposite>
+	  <!-- Not with -p:PublishAot=true, the experimental Native AOT build (android.md) -->
+	  <MauiEnableFullReadyToRun Condition="'$(PublishAot)' != 'true'">True</MauiEnableFullReadyToRun>
+	  <PublishReadyToRunComposite Condition="'$(PublishAot)' != 'true'">True</PublishReadyToRunComposite>
+	  <PublishReadyToRun Condition="'$(PublishAot)' == 'true'">False</PublishReadyToRun>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net11.0-windows10.0.26100.0|AnyCPU'">
