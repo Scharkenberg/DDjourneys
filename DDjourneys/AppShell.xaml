@@ -11,16 +11,16 @@
 	      active icon is coloured natively (Platforms/Android/PaletteShellHandler.cs). Back on the tabs never ends the app except
 	      on the planner itself (Platforms/Android/TabBackCallback).  -->
 	<TabBar x:Name="RootTabs">
-		<Tab Route="plan" Title="{localization:Tr Shell.TabPlan}" Icon="tab_plan">
+		<Tab Route="plan" Title="{localization:Tr Shell.TabPlan}" Icon="tab_plan.png">
 			<ShellContent ContentTemplate="{DataTemplate pages:PlanPage}" />
 		</Tab>
-		<Tab Route="departures" Title="{localization:Tr Departures.Title}" Icon="tab_departures">
+		<Tab Route="departures" Title="{localization:Tr Departures.Title}" Icon="tab_departures.png">
 			<ShellContent ContentTemplate="{DataTemplate pages:DeparturesPage}" />
 		</Tab>
-		<Tab x:Name="MapTab" Route="map" Title="{localization:Tr Extras.MapTitle}" Icon="tab_map">
+		<Tab x:Name="MapTab" Route="map" Title="{localization:Tr Extras.MapTitle}" Icon="tab_map.png">
 			<ShellContent ContentTemplate="{DataTemplate pages:MapPage}" />
 		</Tab>
-		<Tab Route="settings" Title="{localization:Tr Settings.Title}" Icon="tab_settings">
+		<Tab Route="settings" Title="{localization:Tr Settings.Title}" Icon="tab_settings.png">
 			<ShellContent ContentTemplate="{DataTemplate pages:SettingsPage}" />
 		</Tab>
 	</TabBar>

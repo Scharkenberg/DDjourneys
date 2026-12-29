@@ -66,9 +66,9 @@
 	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net11.0-windows10.0.26100.0|AnyCPU'">
 	</PropertyGroup>
 
-	<!-- Windows release packages (dotnet publish, the CI MSIX) are precompiled: measured 2026-12-24 (unpackaged, alternating
+	<!-- Windows Release is precompiled, in Visual Studio's deploy as in a publish: measured 2026-12-24 (unpackaged, alternating
 	     runs on a loaded PC) the planner showed about 0.6 s sooner (median 3.2 s instead of 3.9 s), for 31 MB more on disk
-	     (MSIX 57 MB). A plain build (Visual Studio deploy) is not affected. -->
+	     (MSIX 57 MB). -->
 	<PropertyGroup Condition="'$(Configuration)' == 'Release' and $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
 	  <PublishReadyToRun>true</PublishReadyToRun>
 	</PropertyGroup>
@@ -240,5 +240,14 @@
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	</ItemGroup>
+
+	<!-- The SDK precompiles the app, its packages and the runtime, but not these two, which come with the Windows SDK reference
+	     and were left to the JIT at every start: 50 ms of about 800 (2026-12-29), for 10 MB of MSIX. The target hooks into an
+	     internal one of the SDK (Microsoft.NET.Publish.targets): if that is renamed, the two are only slower again. -->
+	<Target Name="PrecompileWindowsProjections" AfterTargets="_ComputeAssembliesToPostprocessOnPublish" Condition="'$(PublishReadyToRun)' == 'true' and $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+		<ItemGroup>
+			<ResolvedFileToPublish Condition="'%(Filename)%(Extension)' == 'Microsoft.Windows.SDK.NET.dll' or '%(Filename)%(Extension)' == 'WinRT.Runtime.dll'" PostprocessAssembly="true" />
+		</ItemGroup>
+	</Target>
 
 </Project>
