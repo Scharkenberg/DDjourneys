@@ -47,7 +47,7 @@ paths:
 - The time column holds times only. At a change the arrival stands right above the ring and the departure right below it (owner).
 - Rails: dotted only for a walk between two stops or to an address; everything at one stop is solid in the colour of the vehicle boarded next (`TimelineRowFactory.RailOf`).
 - A stop shows its city only where it differs from the one before; occupancy only where one boards or it changes.
-- Notices of one leg are one card that folds as a whole. The searched places and actions sit in `SearchHeader`; the actions of the journey in its overview card.
+- Notices of one leg are one card that folds as a whole. The searched places stand in `SearchHeader`, what one can do with the search or the page in the page's header, the actions of the journey in its overview card.
 - The timeline shows six rows first, the rest 48 ms later. It is no `CollectionView` on purpose.
 - A walk's chip may arrive late: what one taps never moves for it.
 - On-demand rides (alita) are told by the mot type, not by the name, and are no rides (`IsRide`). Their booking card shows what the data carries, never an invented number or lead time.

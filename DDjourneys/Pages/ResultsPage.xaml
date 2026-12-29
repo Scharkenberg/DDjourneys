@@ -7,6 +7,17 @@
 	Title="{localization:Tr Results.Title}"
 	x:DataType="local:ResultsViewModel">
 
+	<support:PanePage.HeaderActions>
+		<controls:IconButton
+			Command="{Binding Bookmark.ToggleCommand}"
+			Glyph="{Binding Bookmark.Glyph}"
+			SemanticProperties.Description="{Binding Bookmark.Description}" />
+		<controls:IconButton
+			Command="{Binding ReloadCommand}"
+			Glyph="Refresh"
+			SemanticProperties.Description="{localization:Tr Common.SearchAgain}" />
+	</support:PanePage.HeaderActions>
+
 	<!--  The side padding belongs to the cards, not to the list: its bar runs at the window's edge, not over the cards  -->
 	<!--  No safe area of its own: the page frame keeps off the bars, on iOS the list runs on under the header and the tab bar  -->
 	<!--  Half an item spacing up: the list puts it above its header (not on iOS), which then stands where the journey page's does  -->
@@ -31,16 +42,7 @@
 							Subtitle="{Binding WhenText}"
 							To="{Binding ToName}"
 							ToPlace="{Binding ToPlace}"
-							Via="{Binding ViaText}">
-							<controls:IconButton
-								Command="{Binding Bookmark.ToggleCommand}"
-								Glyph="{Binding Bookmark.Glyph}"
-								SemanticProperties.Description="{Binding Bookmark.Description}" />
-							<controls:IconButton
-								Command="{Binding ReloadCommand}"
-								Glyph="Refresh"
-								SemanticProperties.Description="{localization:Tr Common.SearchAgain}" />
-						</controls:SearchHeader>
+							Via="{Binding ViaText}" />
 
 						<Button
 							Margin="0,0,0,10"

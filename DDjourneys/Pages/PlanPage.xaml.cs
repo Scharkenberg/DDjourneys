@@ -204,9 +204,9 @@ public partial class PlanPage : PanePage, IQueryAttributable
 	}
 
 	private async void DisruptionsClicked(object? sender, EventArgs e) =>
-		await NavigateAsync(Routes.Disruptions, []);
+		await NavigateAsync(Routes.Disruptions, [], atEnd: true);
 
-	private async void TrackedClicked(object? sender, EventArgs e) => await NavigateAsync(Routes.Tracked, []);
+	private async void TrackedClicked(object? sender, EventArgs e) => await NavigateAsync(Routes.Tracked, [], atEnd: true);
 
 	private void SwapClicked(object? sender, EventArgs e)
 	{

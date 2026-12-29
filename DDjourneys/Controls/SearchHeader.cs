@@ -4,11 +4,9 @@ namespace DDjourneys.Controls;
 
 /// <summary>
 /// The searched connection as a page header: "start → destination" (each with its city below, one line that
-/// scrolls sideways when it is longer than the space - never wrapped mid-word, never cut), a caption line (date or
-/// search mode) and the page's icon buttons on the right (the content, right-most last). Results and the single
-/// connection use it, so both pages start with exactly the same block.
+/// scrolls sideways when it is longer than the space - never wrapped mid-word, never cut) and a caption line (date or
+/// search mode). Results and the single connection use it, so both pages start with exactly the same block.
 /// </summary>
-[ContentProperty(nameof(Actions))]
 public sealed partial class SearchHeader : ContentView
 {
 	public static readonly BindableProperty FromProperty = BindableProperty.Create(nameof(From),
@@ -43,7 +41,6 @@ public sealed partial class SearchHeader : ContentView
 	private readonly ScrollView _route;
 	private readonly Label _via = new() { StyleClass = ["Caption"], LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 2 };
 	private readonly Label _subtitle = new() { StyleClass = ["Caption"] };
-	private readonly HorizontalStackLayout _actions = new() { Spacing = 0, VerticalOptions = LayoutOptions.Start };
 
 	public SearchHeader()
 	{
@@ -63,12 +60,7 @@ public sealed partial class SearchHeader : ContentView
 				Content = new HorizontalStackLayout { Spacing = 0, Children = { _from, _arrow, _to } }
 			};
 
-		var grid = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)], ColumnSpacing = 8 };
-		grid.Add(
-			new VerticalStackLayout { Spacing = 4, VerticalOptions = LayoutOptions.Center, Children = { _route, _via, _subtitle } });
-		grid.Add(_actions, 1);
-
-		Content = grid;
+		Content = new VerticalStackLayout { Spacing = 4, Children = { _route, _via, _subtitle } };
 		Apply();
 	}
 
@@ -97,9 +89,6 @@ public sealed partial class SearchHeader : ContentView
 		get => (string)GetValue(SubtitleProperty);
 		set => SetValue(SubtitleProperty, value);
 	}
-
-	/// <summary>The icon buttons on the right, in order (the page's main action right-most).</summary>
-	public IList<IView> Actions => _actions.Children;
 
 	private static void OnChanged(BindableObject bindable, object? oldValue, object? newValue) =>
 		((SearchHeader)bindable).Apply();

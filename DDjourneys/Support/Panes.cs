@@ -40,6 +40,16 @@ public static class Panes
 			return;
 		}
 
+		// Nobody's page (the planner's bell) that is already open: it comes into view, nothing is opened twice.
+		for (int i = host.PaneCount; from is null && parameters.Count == 0 && i > 0; i--)
+		{
+			if (Routing.GetRoute(host.PageAt(i)) != route) continue;
+
+			if (host.PaneCount - i >= host.Capacity) host.CloseFrom(i + 1);
+
+			return;
+		}
+
 		int index = host.IndexOf(from) is >= 0 and int asking ? asking : host.PaneCount;
 
 		// What the tap asks for already stands there.

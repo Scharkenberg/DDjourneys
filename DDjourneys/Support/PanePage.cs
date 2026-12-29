@@ -1,3 +1,4 @@
+using DDjourneys.Controls;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Localization;
 
@@ -7,19 +8,16 @@ namespace DDjourneys.Support;
 /// The base of every page: one that can show the pages opened from it beside itself. In a narrow window it is an ordinary
 /// Shell page. In a wider one (<see cref="PaneRules.MinPaneWidth"/> per pane, up to <see cref="PaneRules.MaxPanes"/>) the
 /// current Shell page is the host: a page opened from it (<see cref="Panes"/>) is not pushed but lent to it, and its
-/// content shows in the next column. The host shows the deepest pages of its chain that fit; each further step moves the
-/// chain one column to the left. Back (Android back and gesture, the header's back arrow, the close button of the last
-/// pane) closes the deepest pane first. The host owns the chain. When the window width crosses the limit the pages move
-/// between Shell stack and panes as new page instances on the same view models: native views are never moved from one page
-/// to another. The frame (<see cref="PaneFrame"/>) is one grid; across a fold (<see cref="Folds"/>) the panes sit
+/// content shows in the next column, its header beside the host's in one title row. The host shows the deepest pages of its
+/// chain that fit; each further step moves the chain one column to the left. Back (Android back and gesture, the arrow in
+/// the first column when something lies before it, the cross of the last one) closes the deepest pane first. The host owns
+/// the chain. When the window width crosses the limit the pages move between Shell stack and panes as new page instances on
+/// the same view models: native views are never moved from one page to another. The frame (<see cref="PaneFrame"/>) is one grid; across a fold (<see cref="Folds"/>) the panes sit
 /// on either side of it, and a vertical fold always shows at least two panes.
 /// </summary>
 public abstract partial class PanePage : FramedPage
 {
 	private const uint MoveDuration = 120;
-
-	/// <summary>Below this height the panes have no title rows of their own.</summary>
-	private const double LowHeight = 480;
 
 	private readonly List<PaneSlot> _slots = [];
 	private readonly PaneFrame _frame;
@@ -38,7 +36,7 @@ public abstract partial class PanePage : FramedPage
 	{
 		// The frame is under the header from the start; the page's own content goes into it when XAML sets it, so it
 		// never has to move later (moving a view that already has native views breaks its layout on Windows).
-		_frame = new PaneFrame();
+		_frame = new PaneFrame(Heads);
 
 		// Another fold or density: how many panes fit is decided again.
 		_frame.RoomChanged += (_, _) => QueueEvaluation();
@@ -75,11 +73,12 @@ public abstract partial class PanePage : FramedPage
 	// ---------------------------------------------------------------- dialogs (a lent page has no window)
 
 	/// <summary>Opens a page from this one (a pane beside it in a wide window, see Panes); a failure is shown.</summary>
-	protected async Task NavigateAsync(string route, ShellNavigationQueryParameters parameters)
+	/// <param name="atEnd">It belongs to nothing that is open: after everything, so that Back leads to what was there.</param>
+	protected async Task NavigateAsync(string route, ShellNavigationQueryParameters parameters, bool atEnd = false)
 	{
 		try
 		{
-			await Panes.GoToAsync(route, parameters, this);
+			await Panes.GoToAsync(route, parameters, atEnd ? null : this);
 		}
 		catch (Exception ex)
 		{
@@ -257,23 +256,37 @@ public abstract partial class PanePage : FramedPage
 			() =>
 			{
 				_evaluationQueued = false;
-				ShowPaneTitles();
+				ShowHeads();
 				_ = EvaluateAsync();
 			});
 	}
 
-	private bool IsLow => Height is > 0 and < LowHeight;
-
-	/// <summary>One title row in a low window: the page's header names the deepest pane, whose own title row goes.</summary>
-	private void ShowPaneTitles()
+	/// <summary>
+	/// The title row: every page in view has its header above its column. The arrow stands in the first one when something
+	/// lies before it (a page under this one, or one of the chain that has no room), the cross on the last one.
+	/// </summary>
+	private void ShowHeads()
 	{
-		foreach (PaneSlot slot in _slots) slot.SetLow(IsLow);
-
-		Header.Name(IsLow && _slots.Count > 0 ? _slots[^1].Page : this);
-
 		// Asked of the stack in front, so only the page in front may ask (the others do when they appear).
-		if (ReferenceEquals(Shell.Current?.CurrentPage, this)) Header.CanGoBack = HasWayBack;
+		bool inFront = ReferenceEquals(Shell.Current?.CurrentPage, this);
+
+		foreach (PageHeader head in Heads.Children.Cast<PageHeader>())
+		{
+			head.IsVisible = _frame.Heads.Contains(head);
+			head.Close = _slots.Count > 0 && ReferenceEquals(head, _slots[^1].Head) ? CloseLast : null;
+
+			if (inFront) head.CanGoBack = ReferenceEquals(head, _frame.Heads[0]) && (HasWayBack || !_ownShown);
+		}
+#if IOS
+		LayOutHeader();
+#endif
 	}
+
+	private void CloseLast() => ClosePane();
+
+#if IOS
+	private protected override View LeadingHead => _frame is { Heads: [View first, ..] } ? first : Header;
+#endif
 
 	private async Task EvaluateAsync()
 	{
@@ -341,7 +354,9 @@ public abstract partial class PanePage : FramedPage
 
 		Adopt(page);
 		Arrange();
-		_slots[^1].Announce();
+
+		// A search goes to its field.
+		if (SystemAccessibility.ScreenReader && page is not Pages.PlaceSearchPage) _slots[^1].Head.Announce();
 	}
 
 	/// <summary>Closes the pane at the chain position <paramref name="index"/> and everything right of it.</summary>
@@ -362,6 +377,7 @@ public abstract partial class PanePage : FramedPage
 
 		PaneSlot slot = _slots[^1];
 		_slots.RemoveAt(_slots.Count - 1);
+		Heads.Remove(slot.Head);
 		slot.InputTransparent = true;
 
 		Arrange();
@@ -411,8 +427,7 @@ public abstract partial class PanePage : FramedPage
 
 			slot.Page.SetShownAsPane(false);
 			slot.Page.OnBeside(null);
-			slot.Detach();
-			(slot.Parent as Grid)?.Remove(slot);
+			TakeDown(slot);
 			slot.Page._host = null;
 
 			pages.Add(slot.Page);
@@ -443,10 +458,22 @@ public abstract partial class PanePage : FramedPage
 	{
 		View? content = page.TakeContent();
 		page._host = this;
+		// Like the content, it keeps its view model while it has no parent.
+		page.Header.BindingContext = page.BindingContext;
+		page.Heads.Remove(page.Header);
+		page.Header.Back = GoBackAsync;
 
-		var slot = new PaneSlot(page, content, () => ClosePane());
+		var slot = new PaneSlot(page, page.Header, content);
 		_slots.Add(slot);
 		_frame.Add(slot);
+		Heads.Add(slot.Head);
+	}
+
+	private void TakeDown(PaneSlot slot)
+	{
+		slot.Detach();
+		Heads.Remove(slot.Head);
+		_frame.Remove(slot);
 	}
 
 	/// <summary>Removes a pane without motion and lets its page go.</summary>
@@ -454,8 +481,7 @@ public abstract partial class PanePage : FramedPage
 	{
 		_slots.Remove(slot);
 		slot.Page.SetShownAsPane(false);
-		slot.Detach();
-		(slot.Parent as Grid)?.Remove(slot);
+		TakeDown(slot);
 		slot.Page.LeaveForGood();
 	}
 
@@ -473,16 +499,14 @@ public abstract partial class PanePage : FramedPage
 			catch (Exception ex) { DiagnosticLog.Write($"Pane exit skipped: {ex.Message}"); }
 		}
 
-		slot.Detach();
-		(slot.Parent as Grid)?.Remove(slot);
+		TakeDown(slot);
 		slot.Page.LeaveForGood();
 	}
 
 	// ---------------------------------------------------------------- layout and motion
 
 	/// <summary>
-	/// Shows the deepest pages of the chain that fit (or the page alone) and keeps back, title bar, pane headers and
-	/// lifecycle in step.
+	/// Shows the deepest pages of the chain that fit (or the page alone) and keeps back, headers and lifecycle in step.
 	/// </summary>
 	private void Arrange(bool animate = true)
 	{
@@ -524,14 +548,9 @@ public abstract partial class PanePage : FramedPage
 			OnOwnVisibility(ownShown);
 		}
 
-		_frame.Layout(visible);
+		_frame.Layout(visible, [.. visible.Select(HeadOf)]);
 
-		for (int i = 0; i < _slots.Count; i++)
-		{
-			_slots[i].SetNavigation(close: i == _slots.Count - 1);
-		}
-
-		ShowPaneTitles();
+		ShowHeads();
 
 		for (int i = 0; i <= _slots.Count; i++) PageAt(i).OnBeside(i < _slots.Count ? _slots[i].Page : null);
 
@@ -542,17 +561,12 @@ public abstract partial class PanePage : FramedPage
 	}
 
 	/// <summary>
-	/// The header's arrow leads to what cannot be seen: a page under this one, or one of the chain that has no room. While the
-	/// whole chain is in view the last pane's cross closes it; a low window has no crosses, there the arrow does.
-	/// </summary>
-	protected override bool HasWayBack => base.HasWayBack || (_slots.Count > 0 && (IsLow || !_ownShown));
-
-	/// <summary>
 	/// One motion for all panes (FLIP): each pane that stays starts where it was on screen and glides into its new cell; a
 	/// new deepest pane slides in from the right, a pane coming back into view on the left fades in. The new cells are
 	/// known exactly (<see cref="PaneFrame.LeftOf"/>), so the start offset is set in the same pass as the cell and no frame
 	/// shows a pane in the wrong place. A single animation drives every pane, so they move in step; a new arrangement
-	/// takes over from a running one where it stands. Entrances inside the panes stay quiet meanwhile.
+	/// takes over from a running one where it stands. Every header moves with its pane. Entrances inside the panes stay quiet
+	/// meanwhile.
 	/// </summary>
 	private void Animate(List<View> visible, Dictionary<View, double> before, bool animate)
 	{
@@ -597,12 +611,9 @@ public abstract partial class PanePage : FramedPage
 		foreach ((View view, double from, bool fade) in items)
 		{
 			view.CancelAnimations();
-			view.TranslationX = from;
+			Move(view, from);
 
-			if (fade)
-			{
-				view.Opacity = 0;
-			}
+			if (fade) Show(view, 0);
 		}
 
 		_moving = items;
@@ -613,12 +624,9 @@ public abstract partial class PanePage : FramedPage
 				{
 					foreach ((View view, double from, bool fade) in items)
 					{
-						view.TranslationX = from * (1 - progress);
+						Move(view, from * (1 - progress));
 
-						if (fade)
-						{
-							view.Opacity = Math.Min(1, progress * 1.6);
-						}
+						if (fade) Show(view, Math.Min(1, progress * 1.6));
 					}
 				},
 				0,
@@ -627,6 +635,13 @@ public abstract partial class PanePage : FramedPage
 
 		motion.Commit(_frame, PaneMotion, 16, MoveDuration, finished: (_, _) => Settle(items));
 	}
+
+	/// <summary>The header of a pane, or of the page's own content.</summary>
+	private PageHeader HeadOf(View pane) => (pane as PaneSlot)?.Head ?? Header;
+
+	private void Move(View pane, double x) => pane.TranslationX = HeadOf(pane).TranslationX = x;
+
+	private void Show(View pane, double opacity) => pane.Opacity = HeadOf(pane).Opacity = opacity;
 
 	private const string PaneMotion = "DDjourneysPanes";
 
@@ -643,12 +658,12 @@ public abstract partial class PanePage : FramedPage
 		}
 	}
 
-	private static void Settle(List<(View View, double FromX, bool Fade)> items)
+	private void Settle(List<(View View, double FromX, bool Fade)> items)
 	{
 		foreach ((View view, _, _) in items)
 		{
-			view.TranslationX = 0;
-			view.Opacity = 1;
+			Move(view, 0);
+			Show(view, 1);
 		}
 	}
 

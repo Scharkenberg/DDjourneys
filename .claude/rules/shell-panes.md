@@ -29,15 +29,16 @@ paths:
 - A lent page's own `IsLoaded` is always false (ask a view on it), its dialogs go through its own `DisplayAlertAsync`, popups on `DialogPage`. What it must stop goes into `OnLeftForGood`; whether it is seen comes from `OnOwnVisibility`.
 - `OnBeside(next)` tells a page what stands right of it: the results outline the card of the open journey.
 - A page beside another stays in view while the other changes something: it listens, `OnAppearing` does not come.
-- A pane shows its page's `FramedPage.Heading` only (the title, or what scrolled away: `Say`): nothing may live in `HeaderActions` alone. A new pane announces it to the screen reader (`PaneSlot.Announce`).
+- **One title row** (owner): every page in view has its own header (title or `Say`, its `HeaderActions`) above its column, all in `FramedPage.Heads`, whose columns are the frame's. A page out of sight has no title and no buttons on screen. In tabletop only the pane above the fold has one.
+- A page replaces what stands right of the one it was opened from. What belongs to nothing that is open (the planner's bell and disruptions) opens at the end (`NavigateAsync(..., atEnd: true)`), so Back leads to what was there.
 
 ## Back
+- One path at every width, a wider window only shows more of it. The arrow stands in the first column and only when something lies before it, the cross always on the last one; both take the same step back.
 - Deepest pane first, then the page, then the tab. One entry point: `Panes.GoBack()`. Android: `PaneBackCallback` and `TabBackCallback`, whose enabled state must be right beforehand (predictive back). Windows: Esc, Alt+Left, the mouse's back button.
 
 ## Page and header
 - Shell's title bar is off everywhere; `FramedPage` puts `PageHeader` and the `Body` into one frame, the header at the same height everywhere. XAML content goes to `Body`. No toolbar items (nothing shows them).
 - On iOS the header is a layer over the body (`ios.md`).
-- Low windows (under 480 high): panes have no title rows, the page's header names the deepest one.
 - Every layout inside the header needs `SafeAreaEdges.None`, or it pads itself by its own height and grows without end.
 - A page of more than six sections opens with six and adds the rest 48 ms later.
 

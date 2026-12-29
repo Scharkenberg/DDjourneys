@@ -67,7 +67,8 @@ public partial class ResultsPage : PanePage
 
 	private void JourneyTapped(object? sender, TappedEventArgs e)
 	{
-		if (sender is BindableObject { BindingContext: JourneyCardModel model })
+		// The one that is open stands beside the list already.
+		if (sender is BindableObject { BindingContext: JourneyCardModel { IsOpen: false } model })
 		{
 			_vm.OpenJourneyCommand.Execute(model.Journey);
 		}

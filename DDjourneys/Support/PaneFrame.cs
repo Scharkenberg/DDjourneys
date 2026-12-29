@@ -16,18 +16,26 @@ namespace DDjourneys.Support;
 /// the side holding two sections gets two equal columns, whose border falls on the other fold. A horizontal fold
 /// (tabletop): the deepest pane above it, the others in columns below it, where the hands are.
 /// </para>
+/// <para>
+/// The panes' headers stand in one row above the frame (<see cref="Heads"/>), in the same columns; in tabletop only the
+/// pane above the fold has one.
+/// </para>
 /// </summary>
 internal sealed partial class PaneFrame : Grid
 {
 	private readonly List<BoxView> _lines = [];
+	private readonly Grid _heads;
+	private List<View> _visibleHeads = [];
 	private IReadOnlyList<View> _visible = [];
 	private string? _shape;
 	private (int Row, int Column, int Span)[] _cells = [];
 	private double[] _lefts = [];
 	private bool _leftsRelative;
 
-	public PaneFrame()
+	public PaneFrame(Grid heads)
 	{
+		_heads = heads;
+		Heads = [.. heads.Children.Cast<View>()];
 		IsClippedToBounds = true;
 		ColumnSpacing = 0;
 		RowSpacing = 0;
@@ -100,10 +108,17 @@ internal sealed partial class PaneFrame : Grid
 		return PaneRules.Columns(width, current);
 	}
 
-	/// <summary>Shows <paramref name="visible"/> (left to right; the last is the deepest) in their cells.</summary>
-	public void Layout(IReadOnlyList<View> visible)
+	/// <summary>The deepest pane stands above a horizontal fold, the others below it.</summary>
+	private bool IsTabletop => _visible.Count >= 2 && Fold is { Exists: true, Vertical: false };
+
+	/// <summary>The headers in view, left to right: one per visible pane, or the one of the pane above a fold.</summary>
+	public List<View> Heads { get; private set; }
+
+	/// <summary>Shows <paramref name="visible"/> (left to right; the last is the deepest) in their cells, and their headers above.</summary>
+	public void Layout(List<View> visible, List<View> heads)
 	{
 		_visible = visible;
+		_visibleHeads = heads;
 		Relayout();
 	}
 
@@ -155,6 +170,7 @@ internal sealed partial class PaneFrame : Grid
 		if (_visible.Count == 0)
 		{
 			if (Count > 0 && this[0] is View alone) Narrow.Fit(alone, width);
+			if (Heads.Count > 0) Narrow.Fit(Heads[0], width);
 			return;
 		}
 
@@ -163,6 +179,7 @@ internal sealed partial class PaneFrame : Grid
 			// Up to the next pane, or to the frame's edge (the last one, and the pane above a fold).
 			double end = i + 1 < _lefts.Length && _lefts[i + 1] > _lefts[i] ? LeftOf(i + 1) : width;
 			Narrow.Fit(_visible[i], end - LeftOf(i));
+			if (i < Heads.Count) Narrow.Fit(Heads[i], Heads.Count == 1 ? width : end - LeftOf(i));
 		}
 	}
 
@@ -179,7 +196,7 @@ internal sealed partial class PaneFrame : Grid
 
 		double width = Width;
 		FoldLayout fold = Fold;
-		bool tall = count >= 2 && fold.Exists && !fold.Vertical;
+		bool tall = IsTabletop;
 		bool atFold = count >= 2 && fold.Exists && fold.Vertical && width > fold.Offset + fold.Gap;
 
 		string shape = $"{count} {fold} {(atFold ? Math.Round(width) : 0)}";
@@ -192,32 +209,24 @@ internal sealed partial class PaneFrame : Grid
 
 		for (int i = 0; i < count && i < _cells.Length; i++)
 		{
-			View view = _visible[i];
 			(int row, int column, int span) = _cells[i];
-
-			// Only real changes: an unchanged cell must not invalidate the layout.
-			if (Grid.GetRow(view) != row)
-			{
-				Grid.SetRow(view, row);
-			}
-
-			if (Grid.GetRowSpan(view) != 1)
-			{
-				Grid.SetRowSpan(view, 1);
-			}
-
-			if (Grid.GetColumn(view) != column)
-			{
-				Grid.SetColumn(view, column);
-			}
-
-			if (Grid.GetColumnSpan(view) != span)
-			{
-				Grid.SetColumnSpan(view, span);
-			}
+			Put(_visible[i], row, column, span);
 		}
 
+		Heads = tall ? [_visibleHeads[^1]] : _visibleHeads;
+
+		if (tall) Put(Heads[0], 0, 0, Math.Max(1, count - 1));
+		else for (int i = 0; i < count && i < _cells.Length; i++) Put(Heads[i], 0, _cells[i].Column, 1);
+
 		FitTokens();
+	}
+
+	/// <summary>Only real changes: an unchanged cell must not invalidate the layout.</summary>
+	private static void Put(View view, int row, int column, int span)
+	{
+		if (Grid.GetRow(view) != row) Grid.SetRow(view, row);
+		if (Grid.GetColumn(view) != column) Grid.SetColumn(view, column);
+		if (Grid.GetColumnSpan(view) != span) Grid.SetColumnSpan(view, span);
 	}
 
 	/// <summary>Definitions, cells, cell positions and hairlines of one shape (pane count, fold, width on a fold).</summary>
@@ -308,6 +317,7 @@ internal sealed partial class PaneFrame : Grid
 
 		ColumnDefinitions = columns;
 		RowDefinitions = rows;
+		_heads.ColumnDefinitions = [.. columns.Select(column => new ColumnDefinition(column.Width))];
 
 		_cells = cells;
 		_lefts = lefts;

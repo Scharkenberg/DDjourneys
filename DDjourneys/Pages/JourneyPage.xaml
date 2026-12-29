@@ -7,6 +7,22 @@
 	Title="{localization:Tr Journey.Title}"
 	x:DataType="local:JourneyViewModel">
 
+	<support:PanePage.HeaderActions>
+		<controls:IconButton
+			Command="{Binding OpenExpertCommand}"
+			Glyph="Code"
+			IsVisible="{Binding ExpertViewEnabled}"
+			SemanticProperties.Description="{localization:Tr Expert.Title}" />
+		<controls:IconButton
+			Command="{Binding ShareCommand}"
+			Glyph="Share"
+			SemanticProperties.Description="{localization:Tr Common.Share}" />
+		<controls:IconButton
+			Command="{Binding RefreshCommand}"
+			Glyph="Refresh"
+			SemanticProperties.Description="{localization:Tr Journey.Refresh}" />
+	</support:PanePage.HeaderActions>
+
 	<support:PanePage.Resources>
 
 		<!--  Stop where a leg starts or ends  -->
@@ -701,21 +717,7 @@
 					Subtitle="{Binding DayText}"
 					To="{Binding ToName}"
 					ToPlace="{Binding ToPlace}"
-					Via="{Binding ViaText}">
-					<controls:IconButton
-						Command="{Binding OpenExpertCommand}"
-						Glyph="Code"
-						IsVisible="{Binding ExpertViewEnabled}"
-						SemanticProperties.Description="{localization:Tr Expert.Title}" />
-					<controls:IconButton
-						Command="{Binding ShareCommand}"
-						Glyph="Share"
-						SemanticProperties.Description="{localization:Tr Common.Share}" />
-					<controls:IconButton
-						Command="{Binding RefreshCommand}"
-						Glyph="Refresh"
-						SemanticProperties.Description="{localization:Tr Journey.Refresh}" />
-				</controls:SearchHeader>
+					Via="{Binding ViaText}" />
 
 				<VerticalStackLayout x:Name="HeaderBlock" Spacing="{DynamicResource SpaceM}">
 

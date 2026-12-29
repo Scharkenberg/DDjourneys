@@ -44,12 +44,12 @@ public abstract class FramedPage : ContentPage
 #endif
 
 		Header = new PageHeader(this);
+		Heads.Add(Header);
 #if IOS
 		Glass.SetKind(_bar, GlassKind.Bar);
-		Header.SafeAreaEdges = SafeAreaEdges.None;
-		Header.VerticalOptions = LayoutOptions.Start;
+		Heads.VerticalOptions = LayoutOptions.Start;
 		_root.Add(_bar);
-		_root.Add(Header);
+		_root.Add(Heads);
 
 		// From the first layout on, and again when the header's height or the status bar changes (text size, rotation).
 		_root.HandlerChanged += (_, _) =>
@@ -66,9 +66,9 @@ public abstract class FramedPage : ContentPage
 			// While the screen turns the window may still name the insets of before.
 			Dispatcher.Dispatch(LayOutHeader);
 		};
-		Header.SizeChanged += (_, _) => LayOutHeader();
+		Heads.SizeChanged += (_, _) => LayOutHeader();
 #else
-		_root.Add(Header, 0, 0);
+		_root.Add(Heads, 0, 0);
 #endif
 		Content = _root;
 
@@ -108,7 +108,10 @@ public abstract class FramedPage : ContentPage
 
 	protected PageHeader Header { get; }
 
-	/// <summary>What the header calls the page, its own or that of its pane: the title, or what has scrolled out of sight (<see cref="Say"/>).</summary>
+	/// <summary>The one title row: the page's header, and beside it those of the pages shown beside this one (<see cref="PanePage"/>).</summary>
+	private protected Grid Heads { get; } = new() { SafeAreaEdges = SafeAreaEdges.None };
+
+	/// <summary>What the header calls the page: the title, or what has scrolled out of sight (<see cref="Say"/>).</summary>
 	public string Heading => _said ?? Title ?? string.Empty;
 
 	private string? _said;
@@ -150,7 +153,10 @@ public abstract class FramedPage : ContentPage
 	private long _countedFrom;
 	private int _passes;
 
-	/// <summary>Header, bar and inset for the present size; writes only what changed.</summary>
+	/// <summary>The header that stands at the window's leading edge.</summary>
+	private protected virtual View LeadingHead => Header;
+
+	/// <summary>Headers, bar and inset for the present size; writes only what changed.</summary>
 	internal void LayOutHeader()
 	{
 		if (_root.Handler is null) return;
@@ -159,11 +165,19 @@ public abstract class FramedPage : ContentPage
 
 		UIKit.UIEdgeInsets window = Platforms.iOS.HeaderInset.OfWindow(_root);
 		double status = window.Top;
-		double height = Header.Height > 0 ? Header.Height : Math.Max(0, Header.MinimumHeightRequest);
+		double height = Heads.Height > 0 ? Heads.Height : Math.Max(0, Header.MinimumHeightRequest);
+		double buttons = Platforms.iOS.HeaderInset.OfWindowButtons(_root);
+		var place = new Thickness(0, status, 0, 0);
 
-		var place = new Thickness(Platforms.iOS.HeaderInset.OfWindowButtons(_root), status, 0, 0);
+		if (Heads.Margin != place) Heads.Margin = place;
 
-		if (Header.Margin != place) Header.Margin = place;
+		foreach (View head in Heads.Children.Cast<View>())
+		{
+			double left = ReferenceEquals(head, LeadingHead) ? buttons : 0;
+
+			if (head.Margin.Left != left) head.Margin = new Thickness(left, 0, 0, 0);
+		}
+
 		if (_bar.HeightRequest != status + height) _bar.HeightRequest = status + height;
 
 		// Sideways the frame keeps off the notch; the bar runs from edge to edge all the same.
@@ -183,7 +197,7 @@ public abstract class FramedPage : ContentPage
 
 		if (++_passes == 50)
 		{
-			DiagnosticLog.Write($"[UI] {GetType().Name} does not settle: page {Width:F0}x{Height:F0}, header {Header.Height:F1}, margin {Header.Margin.Top:F1}");
+			DiagnosticLog.Write($"[UI] {GetType().Name} does not settle: page {Width:F0}x{Height:F0}, header {Heads.Height:F1}, margin {Heads.Margin.Top:F1}");
 		}
 	}
 #endif
