@@ -1061,7 +1061,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 			string line = segment.Line ?? string.Empty;
 			TransitMode mode = modeOf(line);
-			string towards = segment.Direction is { Length: > 0 } direction ? $"\u2192 {direction}" : string.Empty;
+			string towards = segment.Direction ?? string.Empty;
 
 			rows.Add(new CourseHeading(segment.IsPassed, segment.IsPassed || segment.IsCurrent, false, line, towards,
 				segment.IsCurrent ? ModeChips.Marked(mode) : ModeChips.For(mode), towards.Length > 0 ? $"{line} {towards}" : line, HasRail: rows.Count > 0));

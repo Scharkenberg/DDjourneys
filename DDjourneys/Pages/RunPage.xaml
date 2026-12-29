@@ -11,8 +11,9 @@
 		<ScrollView>
 			<VerticalStackLayout StyleClass="PageBody" Spacing="{DynamicResource SpaceM}">
 
-				<Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="{DynamicResource SpaceM}">
+				<Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="0">
 					<controls:LineChip
+						Margin="0,0,8,0"
 						Look="{Binding Look}"
 						MaximumWidthRequest="{DynamicResource ChipLineMax}"
 						Text="{Binding Title}"
@@ -26,6 +27,7 @@
 						Orientation="Horizontal"
 						VerticalOptions="Center">
 						<Label
+							FontFamily="{DynamicResource FontSemibold}"
 							LineBreakMode="NoWrap"
 							Text="{Binding Direction}" />
 					</ScrollView>

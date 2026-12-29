@@ -283,10 +283,7 @@ public sealed partial class LegRow : TimelineRow
 	public bool HasDirection => Direction is not null;
 
 	/// <summary>The provider can swap this ride for an earlier or later one (set by the journey page).</summary>
-	public bool CanSwapRide { get; set => SetProperty(ref field, value, [nameof(HasTools)]); }
-
-	/// <summary>The row under the line: its stops on the left, what one can do with the ride on the right.</summary>
-	public bool HasTools => HasIntermediates || CanShowLive || CanSwapRide;
+	public bool CanSwapRide { get; set => SetProperty(ref field, value); }
 
 	/// <summary>The ride has a line, so its vehicle can be followed (by its own position, else by its times).</summary>
 	public bool CanShowLive => LineNumber.Length > 0 && Source is { } leg && leg.Mode.IsRide();
@@ -305,7 +302,7 @@ public sealed partial class LegRow : TimelineRow
 	public string StopsText =>
 		$"{Format.Count(LocalizationService.Current.CurrentStrings.Journey.MultipleStops, Intermediates.Count)} \u00b7 {DurationText}";
 
-	/// <summary>A ride without stops in between says its minutes beside the line; with them the destination gets that room.</summary>
+	/// <summary>A ride without stops in between says its minutes alone, in the same place.</summary>
 	public bool ShowsDuration => !HasIntermediates;
 
 	/// <summary>"via Conertplatz": the stopovers of the search this ride goes through; null without one.</summary>
@@ -986,10 +983,7 @@ public static class TimelineRowFactory
 				Source = leg,
 				LineText = leg.Line?.Name ?? Format.TransportMode(leg.Mode),
 				Look = ModeChips.For(leg.Mode),
-				Direction =
-					string.IsNullOrWhiteSpace(leg.Line?.Destination)
-						? null
-						: $"\u2192 {leg.Line!.Destination}",
+				Direction = string.IsNullOrWhiteSpace(leg.Line?.Destination) ? null : leg.Line.Destination,
 				DurationText = Format.Duration(leg.EffectiveDeparture, leg.EffectiveArrival),
 				FeaturesText = Features(leg.Vehicle?.Accessibility),
 				OperatingText = OperatingDaysText.Describe(leg.OperatingDays,

@@ -28,11 +28,12 @@ public sealed partial class VehicleRow : ObservableObject
 
 	public LiveVehicle Vehicle { get; private set; }
 
-	public string LineText => string.Format(CultureInfo.CurrentCulture,
-		LocalizationService.Current.CurrentStrings.Extras.LiveLine, Vehicle.Name);
+	public string Name => Vehicle.Name;
+
+	public ChipLook Look => ModeChips.For(ModeGuess.OfLine(Vehicle.Name));
 
 	/// <summary>Where it goes, else the ride's number.</summary>
-	public string RunText => Vehicle.Direction is { Length: > 0 } direction ? $"→ {direction}" : string.Format(CultureInfo.CurrentCulture,
+	public string RunText => Vehicle.Direction is { Length: > 0 } direction ? direction : string.Format(CultureInfo.CurrentCulture,
 		LocalizationService.Current.CurrentStrings.Extras.LiveRun, Vehicle.Run);
 
 	public string DelayText => MapScenes.DelayText(Vehicle.Delay);
@@ -74,7 +75,7 @@ public sealed partial class VehicleRow : ObservableObject
 		}
 	}
 
-	public string Description => string.Join(", ", new[] { LineText, RunText, SourceText, DelayText, AgeText }.Where(text => text.Length > 0));
+	public string Description => string.Join(", ", new[] { string.Format(CultureInfo.CurrentCulture, LocalizationService.Current.CurrentStrings.Extras.LiveLine, Name), RunText, SourceText, DelayText, AgeText }.Where(text => text.Length > 0));
 
 	public void Update(LiveVehicle vehicle)
 	{

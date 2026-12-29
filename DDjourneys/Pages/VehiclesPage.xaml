@@ -99,18 +99,28 @@
 									support:Dense.Padding="12,8"
 									support:Dense.MinHeight="{StaticResource HitRow}"
 									support:Motion.Feedback="True"
-									ColumnDefinitions="*,Auto"
+									ColumnDefinitions="Auto,*,Auto"
 									ColumnSpacing="{DynamicResource SpaceM}"
 									SemanticProperties.Description="{Binding Description}">
 
-									<VerticalStackLayout Spacing="1" VerticalOptions="Center">
-										<Label FontFamily="{DynamicResource FontSemibold}" Text="{Binding LineText}" />
-										<Label StyleClass="Caption" Text="{Binding RunText}" />
+									<!--  As on the departure board  -->
+									<controls:LineChip
+										HorizontalOptions="Start"
+										Look="{Binding Look}"
+										Text="{Binding Name}"
+										VerticalOptions="Center"
+										WidthRequest="{DynamicResource ChipLineWidth}" />
+
+									<VerticalStackLayout
+										Grid.Column="1"
+										Spacing="1"
+										VerticalOptions="Center">
+										<Label Text="{Binding RunText}" />
 										<Label StyleClass="Caption" Text="{Binding SourceText}" />
 									</VerticalStackLayout>
 
 									<VerticalStackLayout
-										Grid.Column="1"
+										Grid.Column="2"
 										Spacing="1"
 										VerticalOptions="Center">
 										<Label

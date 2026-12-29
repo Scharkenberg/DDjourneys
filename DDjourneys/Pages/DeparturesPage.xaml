@@ -518,7 +518,7 @@
 								<BindableLayout.ItemTemplate>
 									<DataTemplate x:DataType="local:PlaceChip">
 										<controls:ChipButton
-											Margin="0,0,8,8"
+											Margin="0,0,4,4"
 											Command="{Binding UseCommand}"
 											CommandParameter="{Binding Place}"
 											Detail="{Binding City}"

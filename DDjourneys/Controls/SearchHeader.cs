@@ -39,8 +39,7 @@ public sealed partial class SearchHeader : ContentView
 	private readonly Icon _arrow =
 		new() { Glyph = IconGlyph.ArrowRight, Size = 18, Margin = new(8, ArrowTop, 8, 0), VerticalOptions = LayoutOptions.Start };
 	private readonly ScrollView _route;
-	private readonly Label _via = new() { StyleClass = ["Caption"], LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 2 };
-	private readonly Label _subtitle = new() { StyleClass = ["Caption"] };
+	private readonly Label _subtitle = new() { StyleClass = ["Caption"], LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 2 };
 
 	public SearchHeader()
 	{
@@ -60,7 +59,7 @@ public sealed partial class SearchHeader : ContentView
 				Content = new HorizontalStackLayout { Spacing = 0, Children = { _from, _arrow, _to } }
 			};
 
-		Content = new VerticalStackLayout { Spacing = 4, Children = { _route, _via, _subtitle } };
+		Content = new VerticalStackLayout { Spacing = 4, Children = { _route, _subtitle } };
 		Apply();
 	}
 
@@ -99,8 +98,6 @@ public sealed partial class SearchHeader : ContentView
 		_from.Place = FromPlace;
 		_to.Stop = To;
 		_to.Place = ToPlace;
-		_via.Text = Via;
-		_via.IsVisible = !string.IsNullOrWhiteSpace(Via);
 
 		// Both ends in one city: it is said once, in front of the day, not under each name.
 		string? fromCity = StopLabel.Split(From, FromPlace).Place;
@@ -111,10 +108,9 @@ public sealed partial class SearchHeader : ContentView
 		_from.HidePlace = shared is not null;
 		_to.HidePlace = shared is not null;
 
-		_subtitle.Text =
-			shared is null ? Subtitle : string.IsNullOrWhiteSpace(Subtitle) ? shared : $"{shared} \u00b7 {Subtitle}";
-		_subtitle.IsVisible = !string.IsNullOrWhiteSpace(_subtitle.Text);
+		_subtitle.Text = string.Join(" \u00b7 ", new[] { shared, Subtitle, Via }.Where(part => !string.IsNullOrWhiteSpace(part)));
+		_subtitle.IsVisible = _subtitle.Text.Length > 0;
 
-		SemanticProperties.SetDescription(_route, _via.IsVisible ? $"{From} → {To}, {Via}" : $"{From} → {To}");
+		SemanticProperties.SetDescription(_route, string.IsNullOrWhiteSpace(Via) ? $"{From} → {To}" : $"{From} → {To}, {Via}");
 	}
 }

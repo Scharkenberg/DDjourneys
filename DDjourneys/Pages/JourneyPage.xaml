@@ -181,10 +181,9 @@
 				<VerticalStackLayout
 					Grid.Column="2"
 					Padding="0,2,0,6"
-					Spacing="6">
+					Spacing="2">
 
-					<!--  Line chip, where it goes (a fact: plain text, not a pill), how full it is, how long it rides (with
-					stops in between it says that beside their number, and a long destination has the room)  -->
+					<!--  Line chip, where it goes (a fact: plain text, not a pill), how full it is, where the vehicle is  -->
 					<Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceS}">
 
 						<controls:LineChip
@@ -211,12 +210,17 @@
 							Grid.Column="2"
 							Level="{Binding Dots}" />
 
-						<Label
+						<controls:IconButton
 							Grid.Column="3"
-							IsVisible="{Binding ShowsDuration}"
-							StyleClass="Caption"
-							Text="{Binding DurationText}"
-							VerticalOptions="Center" />
+							Color="{DynamicResource Accent}"
+							Command="{Binding Owner.ShowLiveCommand}"
+							CommandParameter="{Binding .}"
+							Glyph="MapPin"
+							IsVisible="{Binding CanShowLive}"
+							SemanticProperties.Description="{localization:Tr Extras.LiveShow}"
+							Size="{StaticResource IconRow}"
+							TargetSize="{StaticResource HitButton}"
+							ToolTipProperties.Text="{localization:Tr Extras.LiveShow}" />
 					</Grid>
 
 					<!--  What else there is to know, a line each: the stopovers it goes through, low floor, the days it runs  -->
@@ -237,14 +241,12 @@
 						Text="{localization:Tr Journey.InProgress}"
 						TextColor="{DynamicResource Accent}" />
 
-					<!--  One row: the stops on the left; on the right what one can do with the ride - where the vehicle is,
-					and the ride before or after it, said in words between two arrows that point along the time
-					("‹ Earlier", "Later ›": two clock icons were told apart by nobody). Everything tappable is accent
-					text or an accent icon. What a narrow pane or large text has no room for wraps: the pin stays beside the stops.  -->
+					<!--  How long it rides, with its stops where it has any; on the right the ride before or after it, said in
+					words between two arrows that point along the time ("‹ Earlier", "Later ›": two clock icons were told
+					apart by nobody). Everything tappable is accent. A narrow pane or large text wraps the two.  -->
 					<FlexLayout
 						AlignContent="Start"
 						AlignItems="Center"
-						IsVisible="{Binding HasTools}"
 						JustifyContent="End"
 						Wrap="Wrap">
 
@@ -258,18 +260,13 @@
 							Text="{Binding StopsText}"
 							Turn="{Binding ChevronRotation}" />
 
-						<controls:IconButton
-							Color="{DynamicResource Accent}"
-							Command="{Binding Owner.ShowLiveCommand}"
-							CommandParameter="{Binding .}"
-							Glyph="MapPin"
-							IsVisible="{Binding CanShowLive}"
-							SemanticProperties.Description="{localization:Tr Extras.LiveShow}"
-							Size="{StaticResource IconRow}"
-							TargetSize="{StaticResource HitButton}"
-							ToolTipProperties.Text="{localization:Tr Extras.LiveShow}" />
+						<Label
+							FlexLayout.Grow="1"
+							IsVisible="{Binding ShowsDuration}"
+							StyleClass="Caption"
+							Text="{Binding DurationText}" />
 
-						<!--  Earlier/later step aside in simple mode (the live pin stays)  -->
+						<!--  Earlier/later step aside in simple mode  -->
 						<HorizontalStackLayout IsVisible="{Binding Off, Source={x:Static support:SimpleMode.Current}, x:DataType=support:SimpleMode}">
 
 							<controls:LinkButton
@@ -539,7 +536,7 @@
 					change turns to the warning colour, legible on the card in every theme, with the warning icon.  -->
 					<FlexLayout AlignContent="Start" AlignItems="Center" Wrap="Wrap">
 						<Label
-							Margin="0,0,12,0"
+							Margin="0,0,6,0"
 							IsVisible="{Binding HasConnection}"
 							LineBreakMode="WordWrap"
 							StyleClass="Caption"

@@ -281,12 +281,12 @@
 									AlignItems="Start"
 									Wrap="Wrap">
 									<Button
-										Margin="0,4,8,4"
+										Margin="0,2,4,2"
 										Command="{Binding ShareLogCommand}"
 										StyleClass="Tonal"
 										Text="{localization:Tr Settings.ShareLog}" />
 									<Button
-										Margin="0,4,0,4"
+										Margin="0,2,0,2"
 										Command="{Binding ClearLogCommand}"
 										StyleClass="Tonal"
 										Text="{localization:Tr Settings.ClearLog}" />

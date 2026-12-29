@@ -493,28 +493,28 @@
 																	<FlexLayout AlignContent="Start" AlignItems="Start" Wrap="Wrap">
 
 																		<controls:ChipButton
-																			Margin="0,0,8,8"
+																			Margin="0,0,4,4"
 																			IsOn="{Binding StartAlertOn}"
 																			Text="{localization:Tr Tracking.AlertStart}"
 																			Command="{Binding Owner.ToggleStartAlertCommand}"
 																			CommandParameter="{Binding .}" />
 
 																		<controls:ChipButton
-																			Margin="0,0,8,8"
+																			Margin="0,0,4,4"
 																			Glyph="Clock"
 																			Text="{Binding LeadText}"
 																			Command="{Binding Owner.CycleLeadCommand}"
 																			CommandParameter="{Binding .}" />
 
 																		<controls:ChipButton
-																			Margin="0,0,8,8"
+																			Margin="0,0,4,4"
 																			IsOn="{Binding ChangeAlertOn}"
 																			Text="{localization:Tr Tracking.AlertChange}"
 																			Command="{Binding Owner.ToggleChangeAlertCommand}"
 																			CommandParameter="{Binding .}" />
 
 																		<controls:ChipButton
-																			Margin="0,0,8,8"
+																			Margin="0,0,4,4"
 																			IsOn="{Binding ProblemAlertOn}"
 																			Text="{localization:Tr Tracking.AlertProblem}"
 																			Command="{Binding Owner.ToggleProblemAlertCommand}"
@@ -536,7 +536,7 @@
 																		<BindableLayout.ItemTemplate>
 																			<DataTemplate x:DataType="local:RepeatDay">
 																				<controls:ChipButton
-																					Margin="0,0,8,8"
+																					Margin="0,0,4,4"
 																					IsOn="{Binding IsOn}"
 																					SemanticProperties.Description="{Binding Description}"
 																					Text="{Binding Text}"

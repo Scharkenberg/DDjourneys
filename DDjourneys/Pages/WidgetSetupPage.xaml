@@ -78,7 +78,7 @@
 							BackgroundColor="{DynamicResource Raised}"
 							StrokeThickness="0"
 							support:Dense.MinHeight="{StaticResource HitRow}"
-							StrokeShape="RoundRectangle 4">
+							StrokeShape="{x:Static support:Corners.ChipShape}">
 							<Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceM}">
 								<controls:Icon
 									Glyph="Edit"
