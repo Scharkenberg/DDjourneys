@@ -226,7 +226,7 @@ enum BoardService {
 			] as [String: Any]
 		])
 
-		let rows = (answer.Routes ?? []).compactMap(row).sorted { $0.time < $1.time }
+		let rows = (answer.Routes ?? []).compactMap { row($0, fromStop: isStop(from), toStop: isStop(to)) }.sorted { $0.time < $1.time }
 		let rides = rows.filter { !$0.isOnFoot }
 
 		return rides.isEmpty ? Array(rows.prefix(1)) : rides
@@ -235,10 +235,20 @@ enum BoardService {
 	private struct Route: Decodable {
 		var RouteCancelled: Bool?
 		var PartialRoutes: [Part]?
+		var MapData: [String?]?
+
+		/// The line of a walk, "Footpath|5657516|4621304|...": metres, in pairs.
+		func path(_ part: Part) -> [[Double]] {
+			guard let index = part.MapDataIndex, let lines = MapData, lines.indices.contains(index), let line = lines[index] else { return [] }
+
+			let numbers = line.split(separator: "|").dropFirst().map { Double($0) ?? 0 }
+			return stride(from: 0, to: numbers.count - 1, by: 2).map { [numbers[$0], numbers[$0 + 1]] }
+		}
 	}
 
 	private struct Part: Decodable {
 		var Duration: Int?
+		var MapDataIndex: Int?
 		var TripCancelled: Bool?
 		var Mot: Vehicle?
 		var RegularStops: [Stop]?
@@ -297,12 +307,24 @@ enum BoardService {
 		return false
 	}
 
-	private static func row(_ route: Route) -> BoardRow? {
+	/// The minutes between a place that is no stop and the road, the straight end of the walk's line: the VVO does not count
+	/// them (VvoTransferMapper.OffRoad).
+	private static func offRoad(_ point: [Double], _ road: [Double]) -> Int {
+		Int((hypot(point[0] - road[0], point[1] - road[1]) / 1.11 / 60).rounded())
+	}
+
+	private static func row(_ route: Route, fromStop: Bool, toStop: Bool) -> BoardRow? {
 		let parts = route.PartialRoutes ?? []
 
 		if !parts.contains(where: \.isRide) {
-			let walk = parts.reduce(0) { $0 + max(0, $1.Duration ?? 0) }
-			return walk > 0 ? BoardRow.onFoot(walk) : nil
+			let path = parts.flatMap(route.path)
+			var walk = parts.reduce(0) { $0 + max(0, $1.Duration ?? 0) }
+
+			if walk == 0 { return nil }
+			if !fromStop && path.count > 1 { walk += offRoad(path[0], path[1]) }
+			if !toStop && path.count > 2 { walk += offRoad(path[path.count - 1], path[path.count - 2]) }
+
+			return BoardRow.onFoot(walk)
 		}
 
 		guard let first = parts.firstIndex(where: \.isRide), let last = parts.lastIndex(where: \.isRide),
@@ -313,8 +335,14 @@ enum BoardService {
 		guard let leaves = live ?? date(board.DepartureTime),
 			let arrives = date(alight.ArrivalRealTime) ?? date(alight.ArrivalTime) else { return nil }
 
-		let walk = parts[..<first].reduce(0) { $0 + max(0, $1.Duration ?? 0) }
-		let walkAfter = parts[(last + 1)...].reduce(0) { $0 + max(0, $1.Duration ?? 0) }
+		var walk = parts[..<first].reduce(0) { $0 + max(0, $1.Duration ?? 0) }
+		var walkAfter = parts[(last + 1)...].reduce(0) { $0 + max(0, $1.Duration ?? 0) }
+		let start = first > 0 ? route.path(parts[0]) : []
+		let end = last + 1 < parts.count ? route.path(parts[parts.count - 1]) : []
+
+		if !fromStop && start.count > 1 { walk += offRoad(start[0], start[1]) }
+		if !toStop && end.count > 1 { walkAfter += offRoad(end[end.count - 1], end[end.count - 2]) }
+
 		let rides = parts.filter(\.isRide)
 
 		return BoardRow(
