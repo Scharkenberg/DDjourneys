@@ -60,37 +60,58 @@ struct BoardEntry: TimelineEntry {
 	var isOneStop = false
 	/// Set when the position is an old one: from when it is.
 	var located: Date?
+	var isRough = false
 }
 
 /// Loads a board and spreads it over time: a widget is a row of pictures made in advance, so it goes on by itself, without the
 /// app and without the network, until iOS lets it load again (40 to 70 times a day for a widget one looks at often).
 enum BoardTimeline {
-	/// The most rows any size shows, with some to spare.
+	/// The most rows any size shows (of one stop, of several), with some to spare.
 	static let most = 20
+	private static let mostOfEach = 12
 	private static let minutes = 40
 	private static let interval: TimeInterval = 25 * 60
 
-	static func make(_ key: String, _ entry: BoardEntry, none: String, load: () async throws -> [BoardRow]) async -> Timeline<BoardEntry> {
+	/// iOS gives a widget little time to load, and nobody waits for one: after this the kept board stands in.
+	private static let patience: TimeInterval = 15
+
+	static func make(
+		_ key: String, _ entry: BoardEntry, none: String, around: Fix? = nil, load: @escaping @Sendable () async throws -> [BoardRow]
+	) async -> Timeline<BoardEntry> {
 		let now = Date.now
 		var board: Board
 
 		do {
-			board = Board(rows: try await load(), asOf: now)
-			board.save(key)
+			board = Board(rows: try await inTime(load), asOf: now, around: around?.rounded)
 		} catch {
-			// Offline: the times known last, said to be old.
-			board = Board.load(key) ?? Board(rows: [], asOf: now)
+			// Offline: the times known last, said to be old. Not those of another district.
+			let kept = Board.load(key)
+			let hasMoved = around.flatMap { here in kept?.around.map { here.meters(to: $0) > 300 } } ?? false
+
+			board = kept.flatMap { hasMoved ? nil : $0 } ?? Board(rows: [], asOf: now, around: around?.rounded)
 			board.isStale = true
+			board.failures = (kept?.failures ?? 0) + 1
+		}
+
+		board.save(key)
+
+		if let walk = board.rows.first, walk.isOnFoot {
+			var picture = entry
+			picture.asOf = board.asOf
+			picture.isStale = board.isStale
+			picture.note = Words.text("Walk %@", Words.duration(walk.walk))
+			return Timeline(entries: [picture], policy: .after(now.addingTimeInterval(3 * 3600)))
 		}
 
 		func picture(_ date: Date, counts: Bool) -> BoardEntry {
 			var picture = entry
 			picture.date = date
-			picture.rows = cut(board.upcoming(at: date))
+			picture.rows = cut(board.upcoming(at: date), entry.isNearby && !entry.isOneStop ? mostOfEach : most)
 			picture.asOf = board.asOf
 			picture.isStale = board.isStale
 			picture.counts = counts
-			picture.note = picture.rows.isEmpty ? Words.text(board.isStale ? "Not updated" : none) : nil
+			// That the known ones have left does not mean that there are none.
+			picture.note = picture.rows.isEmpty ? Words.text(board.isStale || !board.rows.isEmpty ? "Not updated" : none) : nil
 
 			if entry.isOneStop, let stop = picture.rows.first?.near {
 				picture.title = stop.name
@@ -113,11 +134,24 @@ enum BoardTimeline {
 		let gone = Set(board.rows.map { $0.time.addingTimeInterval(60) }.filter { $0 > counted })
 		entries += ([counted] + gone.sorted()).map { picture($0, counts: false) }
 
-		return Timeline(entries: entries, policy: .after(entry.isNearby ? now.addingTimeInterval(interval) : reload(board, now)))
+		return Timeline(entries: entries, policy: .after(reload(board, now, isNearby: entry.isNearby)))
+	}
+
+	private static func inTime(_ load: @escaping @Sendable () async throws -> [BoardRow]) async throws -> [BoardRow] {
+		try await withThrowingTaskGroup(of: [BoardRow].self) { group in
+			group.addTask { try await load() }
+			group.addTask {
+				try await Task.sleep(for: .seconds(patience))
+				throw BoardService.Failure()
+			}
+
+			defer { group.cancelAll() }
+			return try await group.next() ?? []
+		}
 	}
 
 	/// The rows a picture carries: the first ones, or the first ones of every stop.
-	private static func cut(_ rows: [BoardRow]) -> [BoardRow] {
+	private static func cut(_ rows: [BoardRow], _ most: Int) -> [BoardRow] {
 		var kept: [String: Int] = [:]
 
 		return rows.filter { row in
@@ -126,13 +160,23 @@ enum BoardTimeline {
 		}
 	}
 
-	private static func reload(_ board: Board, _ now: Date) -> Date {
-		if board.isStale { return now.addingTimeInterval(10 * 60) }
+	private static func reload(_ board: Board, _ now: Date, isNearby: Bool) -> Date {
+		// 10, 20, 40, then every 60 minutes: asking in vain uses up the day's reloads.
+		if board.isStale { return now.addingTimeInterval(min(60, 10 * pow(2, Double((board.failures ?? 1) - 1))) * 60) }
 
-		// Nothing for more than an hour (at night): not before it gets interesting.
-		guard let next = board.upcoming(at: now).first?.time else { return now.addingTimeInterval(60 * 60) }
+		var usual = now.addingTimeInterval(interval)
 
-		return max(now.addingTimeInterval(interval), min(next.addingTimeInterval(-45 * 60), now.addingTimeInterval(3 * 3600)))
+		if !isNearby {
+			// Nothing for more than an hour (at night): not before it gets interesting.
+			guard let next = board.upcoming(at: now).first?.time else { return now.addingTimeInterval(60 * 60) }
+
+			usual = max(usual, min(next.addingTimeInterval(-45 * 60), now.addingTimeInterval(3 * 3600)))
+		}
+
+		// Before a stop runs out: the service names 60 at the most, at a hub that is little more than half an hour.
+		let last = Dictionary(grouping: board.rows) { $0.near?.id ?? "" }.values.map { $0[max(0, $0.count - 3)].time }.min()
+
+		return max(now.addingTimeInterval(15 * 60), min(usual, last ?? usual))
 	}
 
 	/// The gallery: made-up times, no request.
@@ -187,15 +231,18 @@ enum BoardTimeline {
 	}
 
 	/// A timeline around the device, or why there is none.
-	static func nearby(_ key: String, title: String, isOneStop: Bool = false, none: String, load: (Fix) async throws -> [BoardRow]) async -> Timeline<BoardEntry> {
+	static func nearby(_ key: String, title: String, isOneStop: Bool = false, none: String, load: @escaping @Sendable (Fix) async throws -> [BoardRow]) async -> Timeline<BoardEntry> {
 		var entry = BoardEntry(date: .now, title: title, link: Links.make("departures", []), isNearby: true, isOneStop: isOneStop)
 
 		switch await Locator.find() {
 		case .found(let fix):
 			if fix.at.timeIntervalSinceNow < -15 * 60 { entry.located = fix.at }
-			return await make(key, entry, none: none) { try await load(fix) }
+			entry.isRough = fix.isRough
+			return await make(key, entry, none: none, around: fix) { try await load(fix) }
 		case .off:
+			// Location mostly stays off once it is: the arrow asks again at once.
 			entry.note = Words.text("Location is off. The Departures widget works without it.")
+			return Timeline(entries: [entry], policy: .after(.now.addingTimeInterval(3 * 3600)))
 		case .unknown:
 			entry.note = Words.text("Location not available right now")
 		}
@@ -356,6 +403,8 @@ private struct HomeBoard: View {
 	@ScaledMetric(relativeTo: .subheadline) var line: CGFloat = 25
 	@ScaledMetric(relativeTo: .subheadline) var pair: CGFloat = 38
 
+	@Environment(\.colorScheme) private var scheme
+
 	var body: some View {
 		VStack(alignment: .leading, spacing: 4) {
 			HStack(spacing: 6) {
@@ -364,14 +413,16 @@ private struct HomeBoard: View {
 
 				if let asOf = entry.asOf {
 					if !isSmall || entry.isOld {
-						Text(age(asOf))
+						Text(entry.age)
 							.font(.caption2)
-							.foregroundStyle(entry.isOld ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
+							.foregroundStyle(entry.isOld ? AnyShapeStyle(Palette.late(scheme)) : AnyShapeStyle(.secondary))
 							.lineLimit(1)
 							.layoutPriority(1)
-							.accessibilityLabel(Words.text("Updated %@", Words.time(asOf)))
+							.accessibilityLabel(entry.isOld ? entry.age : Words.text("Updated %@", Words.time(asOf)))
 					}
+				}
 
+				if entry.asOf != nil || entry.isNearby {
 					Button(intent: RefreshIntent()) {
 						Image(systemName: "arrow.clockwise").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
 							.frame(width: 28, height: 24, alignment: .trailing)
@@ -392,11 +443,6 @@ private struct HomeBoard: View {
 		}
 		.padding(.horizontal, 14)
 		.padding(.vertical, 10)
-	}
-
-	private func age(_ asOf: Date) -> String {
-		if !entry.isStale, let located = entry.located { return Words.text("Location %@", Words.time(located)) }
-		return Words.text("As of %@", Words.time(asOf))
 	}
 
 	/// As many rows as fit, spread over the height: no empty strip at the end.
@@ -697,7 +743,7 @@ private struct RectangularBoard: View {
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: 1) {
-			Text(entry.title).font(.caption.weight(.semibold)).lineLimit(1).widgetAccentable()
+			Text(entry.isOld ? "\(entry.age) · \(entry.title)" : entry.title).font(.caption.weight(.semibold)).lineLimit(1).widgetAccentable()
 
 			if let note = entry.note {
 				Text(note).font(.caption2).lineLimit(2)
@@ -708,6 +754,7 @@ private struct RectangularBoard: View {
 						Text(row.arrival.map { "→ \(Words.time($0))" } ?? row.direction).lineLimit(1)
 						Spacer(minLength: 2)
 						Text(Words.time(row.time)).monospacedDigit().strikethrough(row.isCancelled).fixedSize()
+							.accessibilityLabel(row.isCancelled ? "\(Words.time(row.time)), \(Words.text("Cancelled"))" : Words.time(row.time))
 					}
 					.font(.caption)
 					.accessibilityElement(children: .combine)
@@ -724,7 +771,7 @@ private struct InlineBoard: View {
 
 	var body: some View {
 		if let row = entry.running {
-			Text("\(row.line) \(Words.time(row.time)) → \(row.arrival.map(Words.time) ?? row.direction)")
+			Text("\(row.line) \(entry.clock(row)) → \(row.arrival.map(Words.time) ?? row.direction)")
 		} else {
 			Text(entry.title)
 		}
@@ -741,7 +788,7 @@ private struct CircularBoard: View {
 			if let row = entry.running {
 				VStack(spacing: 0) {
 					Text(row.line).font(.headline).minimumScaleFactor(0.6).widgetAccentable()
-					Text(Words.time(row.time)).font(.caption2).monospacedDigit().minimumScaleFactor(0.7)
+					Text(entry.clock(row)).font(.caption2).monospacedDigit().minimumScaleFactor(0.7)
 				}
 				.lineLimit(1)
 				.padding(4)
@@ -755,7 +802,17 @@ private struct CircularBoard: View {
 
 private extension BoardEntry {
 	/// The times or the position are not of now.
-	var isOld: Bool { isStale || located != nil }
+	var isOld: Bool { isStale || located != nil || isRough }
+
+	/// Of when the times are, or what is wrong with the position.
+	var age: String {
+		if !isStale, isRough { return Words.text("Approximate location") }
+		if !isStale, let located { return Words.text("Location %@", Words.time(located)) }
+		return asOf.map { Words.text("As of %@", Words.time($0)) } ?? ""
+	}
+
+	/// Where there is room for the time only, "~" says that it is an old one.
+	func clock(_ row: BoardRow) -> String { "\(isStale ? "~" : "")\(Words.time(row.time))" }
 
 	/// The next one that really leaves: there is room for one only.
 	var running: BoardRow? { rows.first { !$0.isCancelled } }

@@ -185,13 +185,35 @@ internal sealed class TripTimeline
 	{
 		int current = -1;
 
-		for (int i = 0; i < Episodes.Count; i++)
+		for (int i = 0; i <= LastReached; i++)
 		{
 			if (Episodes[i].From.Effective is { } start && start < (i == _ridden ? now + Wavering : now)) current = i;
 		}
 
 		return current;
 	}
+
+	/// <summary>
+	/// The change at which the journey ends, because the next vehicle leaves before the one under way arrives; -1 when there
+	/// is none. By less than a minute it may well have been caught: then the journey goes on once the vehicle has left.
+	/// </summary>
+	private int MissedChange()
+	{
+		for (int i = 1; i < Episodes.Count - 1; i++)
+		{
+			if (Episodes[i].IsIndividual && !Episodes[i - 1].IsIndividual && !Episodes[i + 1].IsIndividual
+				&& Episodes[i + 1].From.Effective + Wavering <= Episodes[i - 1].To.Effective
+				&& !IsEnsuredChange(i))
+			{
+				return i;
+			}
+		}
+
+		return -1;
+	}
+
+	/// <summary>The last episode the traveller gets to: nobody boards a vehicle that left before they arrived.</summary>
+	public int LastReached => MissedChange() is >= 0 and int missed ? missed : Episodes.Count - 1;
 
 	/// <summary>Per change between consecutive rides: the provider ensures it (the next vehicle waits).</summary>
 	private IReadOnlyList<bool> _ensured = [];
@@ -320,7 +342,7 @@ internal sealed class TripTimeline
 				mot, direction, recent?.Name, next?.Name, next?.Effective,
 				origin, destination, start, end, plannedEnd, delay, risk, location);
 
-		if (end is { } finish && finish < now)
+		if (end is { } finish && finish < now && MissedChange() < 0)
 		{
 			TripStop last = Episodes[^1].To;
 
@@ -419,7 +441,7 @@ internal sealed class TripTimeline
 	/// </summary>
 	public TrackedTrip Describe(string planId, DateTimeOffset now)
 	{
-		bool arrived = End is { } end && end < now;
+		bool arrived = End is { } end && end < now && MissedChange() < 0;
 		int current = CurrentAt(now);
 
 		List<TrackedSegment> segments = [with(capacity: Episodes.Count)];
@@ -517,10 +539,12 @@ internal sealed class TripTimeline
 	/// <summary>
 	/// The earliest change between two rides that has not been left yet and cannot be made:
 	/// the next vehicle leaves before the previous one arrives (missed), or earlier than the
-	/// footpath allows (at risk).
+	/// footpath allows (at risk). A missed one stays missed after that vehicle has left.
 	/// </summary>
 	private ConnectionRisk? FindRisk(DateTimeOffset now)
 	{
+		int missed = MissedChange();
+
 		for (int i = 1; i < Episodes.Count - 1; i++)
 		{
 			TripEpisode change = Episodes[i];
@@ -535,7 +559,7 @@ internal sealed class TripTimeline
 				|| after.IsIndividual
 				|| before.To.Effective is not { } arrival
 				|| after.From.Effective is not { } departure
-				|| departure <= now)
+				|| (departure <= now && i != missed))
 			{
 				continue;
 			}

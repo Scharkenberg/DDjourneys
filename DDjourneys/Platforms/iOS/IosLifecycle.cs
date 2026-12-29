@@ -127,6 +127,10 @@ internal static class IosLifecycle
 
 		if (!StartupGuard.IsSafeStart) PublishShortcuts();
 
+		// At once: when the tracking resumes below (a request later) the app may already have been left again, and one that
+		// believes itself in front asks for no location when it leaves.
+		(Service<ITrackingRuntime>() as IosTrackingRuntime)?.OnForeground();
+
 		// Off the UI thread and after the first frame: the tracking graph is built here on a cold start.
 		_ = Task.Run(ResumeTrackingAsync);
 
@@ -186,7 +190,6 @@ internal static class IosLifecycle
 			if (Service<TrackingCallbackBridge>() is { } bridge) await bridge.ResumeAsync().ConfigureAwait(false);
 
 			(Service<ILiveJourneySurface>() as IosLiveJourneySurface)?.OnForeground();
-			(Service<ITrackingRuntime>() as IosTrackingRuntime)?.OnForeground();
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Journey tracking resume failed: {ex.Message}"); }
 	}

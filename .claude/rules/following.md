@@ -31,6 +31,8 @@ The DVB's journey tracking service, reached like its web client. It is the app's
 - A delay is named with what it belongs to: the next vehicle's behind its time, the journey's with its arrival.
 - The start alert comes once per trip and its moment is kept on the device; a moment that has passed counts as given. Before the start content and alert say the first step.
 - A ride that has begun is not taken back for a delay under a minute.
+- Nobody boards a vehicle that left a minute or more before they arrive (`LastReached`), unless the change is ensured: the journey stands at that change, missed, and never "arrives".
+- A repeating journey between two trips is planned, but not awaited: nothing runs for it.
 - The get-off alarm is gated on the stage riding, not on the phase (at risk is exactly when it matters).
 - "Find alternatives" starts where the ride under way ends and goes through the stopovers still ahead to the goal of the whole journey.
 - "Stay on" is said only when the run's own stop list serves the goal after the change; ids decide, names only without ids.

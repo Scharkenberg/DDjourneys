@@ -38,7 +38,10 @@ The owner tests on an iPhone SE, an iPad mini and a virtual iPhone, all iOS 27. 
 
 ## Widgets (`LiveActivity/Widgets`)
 - Swift on its own: asks the VVO itself (`BoardService`, a small copy of Core's rules). **A changed VVO rule, filter or DTO is changed there too.** Nothing is shared with the app, words are in `Strings/{en,de,cs}.strings` (system language), settings are iOS's own form.
-- One load is spread into a picture per minute for 40 minutes; iOS grants 40 to 70 reloads a day.
+- One load is spread into a picture per minute for 40 minutes; iOS grants 40 to 70 reloads a day. Rows are kept by time, never by number, and it loads again before a stop runs out (`reload`); in vain ever more seldom.
+- "No departures" is said only when the service says so; when the known ones have left it is "Not updated".
+- What cannot be travelled counts as cancelled, by the rules of `JourneyFeasibility`.
 - `build.sh` calls `appintentsmetadataprocessor` itself: without its result the settings form is empty.
 - Nearby ones take one coarse fix per load and name an old one. `VvoGrid` is `VvoCoordinateConverter` in Swift.
 - A settings title is also its placeholder: two words at most.
+- The app's permission questions: `Info.plist` (English) and `Words/{de,cs}.strings`.

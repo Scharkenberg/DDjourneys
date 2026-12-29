@@ -38,3 +38,4 @@
 "Location is off. The Departures widget works without it." = "Standort ist aus. Das Widget „Abfahrten“ geht auch ohne.";
 "Location not available right now" = "Standort gerade nicht verfügbar";
 "Location %@" = "Standort %@";
+"Approximate location" = "Ungefährer Standort";

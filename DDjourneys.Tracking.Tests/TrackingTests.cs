@@ -146,6 +146,17 @@ public sealed class SchutzengelWatchlistTests
 
 		Assert.Equal(TrackingPhase.AtRisk, snapshot.Phase);
 		Assert.True(snapshot.Risk!.Missed);
+
+		// The missed vehicle has left: the traveller is not in it, and does not arrive with it.
+		foreach (double minutes in (double[])[15.5, 20, 40])
+		{
+			TripSnapshot later = timeline.Calculate(Base.AddMinutes(minutes));
+
+			Assert.Equal(minutes < 16 ? 0 : 1, later.EpisodeIndex);
+			Assert.True(later.Risk!.Missed);
+		}
+
+		Assert.False(timeline.Describe("p", Base.AddMinutes(40)).Segments[2].IsPassed);
 	}
 
 	[Fact]

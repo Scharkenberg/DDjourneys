@@ -11,18 +11,26 @@ struct NearStop: Codable, Equatable {
 	var place: BoardService.Place { BoardService.Place(id: id, name: name, city: city) }
 }
 
-/// Where the device was, kept for the times iOS gives a widget no position.
+/// Where the device was, kept for the times iOS gives a widget no position: to about 100 m, a widget needs no better one.
 struct Fix: Codable {
 	var latitude: Double
 	var longitude: Double
 	var at: Date
+	/// Precise location is off for the app: the position may be kilometres away.
+	var isRough: Bool
+
+	var rounded: Fix { Fix(latitude: (latitude * 1000).rounded() / 1000, longitude: (longitude * 1000).rounded() / 1000, at: at, isRough: isRough) }
+
+	func meters(to other: Fix) -> Double {
+		CLLocation(latitude: latitude, longitude: longitude).distance(from: CLLocation(latitude: other.latitude, longitude: other.longitude))
+	}
 
 	private static let store = "position"
 
 	static var kept: Fix? { UserDefaults.standard.data(forKey: store).flatMap { try? JSONDecoder().decode(Fix.self, from: $0) } }
 
 	func keep() {
-		if let data = try? JSONEncoder().encode(self) { UserDefaults.standard.set(data, forKey: Fix.store) }
+		if let data = try? JSONEncoder().encode(rounded) { UserDefaults.standard.set(data, forKey: Fix.store) }
 	}
 }
 
@@ -54,7 +62,8 @@ final class Locator: NSObject, CLLocationManagerDelegate {
 		let kept = Fix.kept
 
 		if let location, location.horizontalAccuracy >= 0, location.timestamp > (kept?.at ?? .distantPast) {
-			let fix = Fix(latitude: location.coordinate.latitude, longitude: location.coordinate.longitude, at: location.timestamp)
+			let fix = Fix(latitude: location.coordinate.latitude, longitude: location.coordinate.longitude, at: location.timestamp,
+				isRough: location.horizontalAccuracy > 500)
 			fix.keep()
 			return .found(fix)
 		}
@@ -71,7 +80,7 @@ final class Locator: NSObject, CLLocationManagerDelegate {
 
 			// A widget has little time to load: better an older position than none of it left for the request.
 			Task {
-				try? await Task.sleep(for: .seconds(8))
+				try? await Task.sleep(for: .seconds(6))
 				finish(nil)
 			}
 		}
@@ -190,18 +199,26 @@ extension BoardService {
 		let stops = try await BoardService.stops(around: fix, radius: radius)
 
 		@Sendable func board(_ stop: NearStop) async throws -> [BoardRow] {
-			try await departures(stop: stop.id, arrivals: false, lines: lines, limit: lines.isEmpty ? 20 : 60).prefix(12).map { row in
-				var row = row
+			// All that the pictures of one load can reach, not a number: at a busy stop a dozen are gone after six minutes.
+			let reach = Date.now.addingTimeInterval(75 * 60)
+
+			return try await departures(stop: stop.id, arrivals: false, lines: lines).enumerated().filter { $0.offset < 6 || $0.element.time < reach }.map { item in
+				var row = item.element
 				row.near = stop
 				return row
 			}
 		}
 
 		if onlyNearest {
+			var hasAnswer = stops.isEmpty
+
 			for stop in stops.prefix(3) {
-				let rows = try await board(stop)
+				guard let rows = try? await board(stop) else { continue }
 				if !rows.isEmpty { return rows }
+				hasAnswer = true
 			}
+
+			if !hasAnswer { throw Failure() }
 
 			return []
 		}

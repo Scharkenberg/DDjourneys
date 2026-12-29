@@ -8,8 +8,13 @@ public final class DDLiveBridge: NSObject {
 	private typealias Journey = Activity<DDJourneyAttributes>
 
 	private static let gate = NSLock()
-	nonisolated(unsafe) private static var shown: Journey?
-	nonisolated(unsafe) private static var shownPlan = ""
+	/// The journey (and its day, for a repeating one) whose Live Activity was shown last, until this class ends it: also a new
+	/// run of the app then knows that one that is gone was swiped away.
+	private static var shownPlan: String? {
+		get { UserDefaults.standard.string(forKey: "live.plan") }
+		set { UserDefaults.standard.set(newValue, forKey: "live.plan") }
+	}
+
 	nonisolated(unsafe) private static var ending: Set<String> = []
 	nonisolated(unsafe) private static var last: Task<Void, Never>?
 
@@ -28,23 +33,24 @@ public final class DDLiveBridge: NSObject {
 			return 0
 		}
 
-		if let shown, shownPlan == state.plan, shown.activityState == .dismissed { return 2 }
-
 		guard ActivityAuthorizationInfo().areActivitiesEnabled else { return 0 }
+
+		let plan = "\(state.plan) \(Calendar.current.ordinality(of: .day, in: .era, for: state.start ?? state.next ?? .now) ?? 0)"
 
 		// Past its next event without an update it is out of date, and says so ("as of").
 		let content = ActivityContent(state: state, staleDate: state.next.map { $0.addingTimeInterval(180) } ?? state.end)
 
 		if let current = Journey.activities.first(where: isLive) {
-			shown = current
-			shownPlan = state.plan
+			shownPlan = plan
 			enqueue { await current.update(content) }
 			return 1
 		}
 
+		if shownPlan == plan { return 2 }
+
 		do {
-			shown = try Journey.request(attributes: DDJourneyAttributes(), content: content, pushType: nil)
-			shownPlan = state.plan
+			_ = try Journey.request(attributes: DDJourneyAttributes(), content: content, pushType: nil)
+			shownPlan = plan
 			return 1
 		} catch {
 			NSLog("DDLive: not started: \(error)")
@@ -58,8 +64,7 @@ public final class DDLiveBridge: NSObject {
 		gate.lock()
 		defer { gate.unlock() }
 
-		shown = nil
-		shownPlan = ""
+		shownPlan = nil
 
 		return end(Journey.activities.filter(isLive))
 	}

@@ -36,7 +36,7 @@ struct JourneyLiveActivity: Widget {
 					}
 				}
 			} compactLeading: {
-				PhaseIcon(state: context.state)
+				PhaseIcon(state: context.state, isAlone: true)
 			} compactTrailing: {
 				if let short = context.state.short {
 					Text(short).lineLimit(1)
@@ -44,7 +44,7 @@ struct JourneyLiveActivity: Widget {
 					Countdown(state: context.state).frame(maxWidth: 48)
 				}
 			} minimal: {
-				PhaseIcon(state: context.state)
+				PhaseIcon(state: context.state, isAlone: true)
 			}
 			.keylineTint(context.state.tint)
 			.widgetURL(context.state.link)
@@ -123,9 +123,11 @@ private struct JourneyBar: View {
 
 private struct PhaseIcon: View {
 	let state: DDJourneyAttributes.ContentState
+	/// The small forms of the Dynamic Island: no text beside it, so VoiceOver gets it here.
+	var isAlone = false
 
 	var body: some View {
-		Image(systemName: state.symbol).foregroundStyle(state.tint).accessibilityHidden(true)
+		Image(systemName: state.symbol).foregroundStyle(state.tint).accessibilityHidden(!isAlone).accessibilityLabel("\(state.title). \(state.text)")
 	}
 }
 

@@ -72,6 +72,7 @@ internal sealed partial class SchutzengelJourneyTracker
 			}
 			else if (view.Status == WatchStatus.Planned
 				&& view.Departure is { } departure
+				&& departure > now
 				&& departure - entry.Info.Options.StartLead - MonitorWindow <= now)
 			{
 				run = true;
@@ -316,6 +317,7 @@ internal sealed partial class SchutzengelJourneyTracker
 		bool periodic = info.Options.IsPeriodic;
 
 		WatchStatus status;
+		bool waitsForNext = false;
 
 		if (info.Deactivated)
 		{
@@ -331,6 +333,7 @@ internal sealed partial class SchutzengelJourneyTracker
 		{
 			// A periodic plan waits for its next trip instead of completing.
 			status = WatchStatus.Planned;
+			waitsForNext = true;
 		}
 		else if (start is { } begin && begin - info.Options.StartLead <= now)
 		{
@@ -371,7 +374,12 @@ internal sealed partial class SchutzengelJourneyTracker
 		{
 			phase = TrackingPhase.Cancelled;
 		}
-		else if (status == WatchStatus.Recent)
+		else if (snapshot.Risk is { Missed: true })
+		{
+			// Also when the time of arrival has passed: nobody arrived with a vehicle they missed.
+			phase = TrackingPhase.AtRisk;
+		}
+		else if (status == WatchStatus.Recent || waitsForNext)
 		{
 			phase = TrackingPhase.Arrived;
 		}
@@ -672,7 +680,7 @@ internal sealed partial class SchutzengelJourneyTracker
 
 			if (lead <= 0 || entry.Timeline is not { } timeline) continue;
 
-			for (int i = 0; i < timeline.Episodes.Count; i++)
+			for (int i = 0; i <= timeline.LastReached; i++)
 			{
 				// Once per ride: a delay that grows after the alarm does not ring it again.
 				if (i == entry.GetOffAlertedEpisode) continue;

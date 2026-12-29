@@ -66,8 +66,12 @@
 			</array>
 		</dict>
 	</array>
+	<!-- Both questions in German and Czech: Words/*.strings. -->
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Finds the stop nearest to you, and keeps a journey you follow up to date while the screen is off.</string>
+	<string>Finds the stops near you, in the app and its widgets, and keeps a journey you follow up to date while the screen is off.</string>
+	<!-- "Save Image" on the share sheet ends an app that does not say why. -->
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Saves the picture you share to your photos.</string>
 	<!-- The Live Activity of a followed journey (LiveActivity, LiveJourney/LiveActivityBridge). -->
 	<key>NSSupportsLiveActivities</key>
 	<true/>
@@ -82,17 +86,5 @@
 	<array>
 		<string>dev.Scharkenberg.DDjourneys.watchedlines</string>
 	</array>
-	<!-- The VVO's TRIAS server speaks plain HTTP only. -->
-	<key>NSAppTransportSecurity</key>
-	<dict>
-		<key>NSExceptionDomains</key>
-		<dict>
-			<key>efa.vvo-online.de</key>
-			<dict>
-				<key>NSExceptionAllowsInsecureHTTPLoads</key>
-				<true/>
-			</dict>
-		</dict>
-	</dict>
 </dict>
 </plist>

@@ -441,6 +441,9 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 		if (now >= arrival)
 		{
+			// A missed connection does not arrive: the tracker knows, and says so within seconds.
+			if (journey.Phase == TrackingPhase.AtRisk) return journey;
+
 			return journey with
 			{
 				Status = WatchStatus.Recent,

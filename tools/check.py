@@ -3,7 +3,7 @@
 
 Errors: XAML that does not parse, unbalanced braces/parentheses in C#, a {localization:Tr Group.Key} or a
 style class that does not exist, a density/text token read as StaticResource, a string key missing from a
-language file, a rules file whose paths match nothing. Warnings: string keys nothing uses, names in CLAUDE.md
+language file or in the words of the iOS widgets, a rules file whose paths match nothing. Warnings: string keys nothing uses, names in CLAUDE.md
 and .claude/rules that the sources no longer know.
 """
 import itertools
@@ -123,6 +123,16 @@ def check_strings(keys: dict[str, list[str]]):
 				warnings.append(f"unused string {group}.{k}")
 
 
+def check_widget_words():
+	"""The iOS widgets bring their own words: the same keys in every language, and every one the Swift code names."""
+	widgets = APP / "Platforms/iOS/LiveActivity/Widgets"
+	words = {p.stem: set(re.findall(r'^"(.+?)" = "', p.read_text(encoding="utf-8"), re.M)) for p in (widgets / "Strings").glob("*.strings")}
+	used = {k for p in widgets.glob("*.swift") for k in re.findall(r'Words\.text\("([^"\\]+)"', p.read_text(encoding="utf-8"))}
+	for lang, keys in words.items():
+		for key in sorted((set.union(*words.values()) | used) - keys):
+			errors.append(f"widgets, {lang}.strings: missing \"{key}\"")
+
+
 def with_namespaces(text: str) -> str:
 	"""MAUI 11 implicit namespaces: declare every prefix the root leaves out, so the file parses as XML."""
 	used = set(re.findall(r"[<\s/]([A-Za-z]\w*):\w", text)) - {"http", "https", "clr-namespace", "using", "xml", "xmlns"}
@@ -175,6 +185,7 @@ def main() -> int:
 	check_xaml()
 	check_csharp()
 	check_strings(keys)
+	check_widget_words()
 	check_rules()
 	for w in warnings:
 		print("warning:", w)

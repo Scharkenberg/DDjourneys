@@ -22,7 +22,12 @@ struct BoardRow: Codable {
 	/// A stop itself, without a departure: it never leaves.
 	static func stop(_ stop: NearStop) -> BoardRow { BoardRow(line: "", mode: .other, time: .distantFuture, near: stop) }
 
-	var isStop: Bool { time == .distantFuture }
+	var isStop: Bool { near != nil && time == .distantFuture }
+
+	/// The whole way on foot, whenever one likes.
+	static func onFoot(_ minutes: Int) -> BoardRow { BoardRow(line: "", mode: .walk, time: .distantFuture, walk: minutes) }
+
+	var isOnFoot: Bool { mode == .walk }
 
 	enum Mode: String, Codable { case tram, bus, suburban, train, ferry, cableCar, onDemand, walk, other }
 }
@@ -32,6 +37,10 @@ struct Board: Codable {
 	var rows: [BoardRow]
 	var asOf: Date
 	var isStale = false
+	/// The nearby widgets: where the device was.
+	var around: Fix?
+	/// How often in a row the service could not be asked since.
+	var failures: Int?
 
 	/// The rows still worth showing: what left more than a minute ago is gone (WidgetSnapshot.Upcoming).
 	func upcoming(at date: Date) -> [BoardRow] { rows.filter { $0.time > date.addingTimeInterval(-60) } }
@@ -40,8 +49,23 @@ struct Board: Codable {
 		UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode(Board.self, from: $0) }
 	}
 
+	/// Boards of widgets that are gone, or of a stop chosen before, go after a day.
 	func save(_ key: String) {
-		if let data = try? JSONEncoder().encode(self) { UserDefaults.standard.set(data, forKey: key) }
+		let store = UserDefaults.standard
+
+		guard let data = try? JSONEncoder().encode(self) else { return }
+
+		store.set(data, forKey: key)
+
+		var kept = store.dictionary(forKey: "boards") as? [String: Date] ?? [:]
+		kept[key] = .now
+
+		for (old, at) in kept where at.timeIntervalSinceNow < -24 * 3600 {
+			store.removeObject(forKey: old)
+			kept[old] = nil
+		}
+
+		store.set(kept, forKey: "boards")
 	}
 }
 
@@ -53,7 +77,7 @@ enum BoardService {
 
 	private static let session: URLSession = {
 		let configuration = URLSessionConfiguration.ephemeral
-		configuration.timeoutIntervalForRequest = 12
+		configuration.timeoutIntervalForRequest = 8
 		return URLSession(configuration: configuration)
 	}()
 
@@ -84,16 +108,28 @@ enum BoardService {
 			// "33000037||Dresden|Postplatz|5657516|4621304|0||"; no city means Dresden.
 			let fields = (raw ?? "").split(separator: "|", omittingEmptySubsequences: false).map(String.init)
 
-			guard fields.count > 3, !fields[0].isEmpty, !fields[3].isEmpty else { return nil }
+			guard fields.count > 3, !fields[0].isEmpty, !fields[3].isEmpty, isPlace(fields[0], fields[1]) else { return nil }
 			if stopsOnly && Int(fields[0]) == nil { return nil }
 
 			return Place(id: fields[0], name: fields[3], city: fields[2].isEmpty ? "Dresden" : fields[2])
 		}
 	}
 
+	/// Stops, addresses and sights, like the app (VvoPoint.Kind): no whole suburbs or towns, the router starts from none.
+	private static func isPlace(_ id: String, _ type: String) -> Bool {
+		if Int(id) != nil { return true }
+
+		let id = id.lowercased()
+
+		if ["streetid", "addressid", "buildingid", "poiid"].contains(where: id.hasPrefix) { return true }
+		if ["coord", "suburbid", "placeid"].contains(where: id.hasPrefix) { return false }
+
+		return ["poi", "address", "street", "stop"].contains(type.lowercased())
+	}
+
 	// MARK: Departures
 
-	static func departures(stop: String, arrivals: Bool, lines: Set<String>, limit: Int = 60) async throws -> [BoardRow] {
+	static func departures(stop: String, arrivals: Bool, lines: Set<String>) async throws -> [BoardRow] {
 		struct Answer: Decodable { var Departures: [Item]? }
 		struct Item: Decodable {
 			var LineName: String?
@@ -106,7 +142,7 @@ enum BoardService {
 		}
 
 		let answer: Answer = try await post("dm", [
-			"stopid": stop, "limit": limit, "isarrival": arrivals, "shorttermchanges": true, "format": "json"
+			"stopid": stop, "limit": 60, "isarrival": arrivals, "shorttermchanges": true, "format": "json"
 		])
 
 		return (answer.Departures ?? []).compactMap { item -> BoardRow? in
@@ -160,7 +196,7 @@ enum BoardService {
 		var rows = try await journeys(from: from, to: to, at: .now)
 
 		for _ in 0..<2 {
-			guard rows.count < wanted, let last = rows.last else { break }
+			guard rows.count < wanted, let last = rows.last, !last.isOnFoot else { break }
 
 			// What is there is worth showing when the second question fails.
 			guard let more = try? await journeys(from: from, to: to, at: last.time.addingTimeInterval(TimeInterval(last.walk * 60 + 60))) else { break }
@@ -190,7 +226,10 @@ enum BoardService {
 			] as [String: Any]
 		])
 
-		return (answer.Routes ?? []).compactMap(row).sorted { $0.time < $1.time }
+		let rows = (answer.Routes ?? []).compactMap(row).sorted { $0.time < $1.time }
+		let rides = rows.filter { !$0.isOnFoot }
+
+		return rides.isEmpty ? Array(rows.prefix(1)) : rides
 	}
 
 	private struct Route: Decodable {
@@ -227,10 +266,44 @@ enum BoardService {
 		var ArrivalRealTime: String?
 		var DepartureTime: String?
 		var DepartureRealTime: String?
+		var ArrivalState: String?
+		var DepartureState: String?
+	}
+
+	/// JourneyFeasibility: a ride or one of its two stops is cancelled, or a vehicle leaves before the one before it arrives and
+	/// does not wait for it.
+	private static func isImpossible(_ parts: [Part]) -> Bool {
+		var arrival: Date?
+		var arrivalIsLive = false
+		var waits = false
+
+		for part in parts {
+			guard part.isRide, let board = part.RegularStops?.first, let alight = part.RegularStops?.last else {
+				waits = waits || part.Mot?.kind?.lowercased() == "stayforconnection"
+				continue
+			}
+
+			if part.TripCancelled == true || board.DepartureState?.lowercased() == "cancelled" || alight.ArrivalState?.lowercased() == "cancelled" { return true }
+
+			let live = date(board.DepartureRealTime)
+
+			if !waits, arrivalIsLive || live != nil, let arrival, let leaves = live ?? date(board.DepartureTime), leaves < arrival { return true }
+
+			arrivalIsLive = date(alight.ArrivalRealTime) != nil
+			arrival = date(alight.ArrivalRealTime) ?? date(alight.ArrivalTime)
+			waits = false
+		}
+
+		return false
 	}
 
 	private static func row(_ route: Route) -> BoardRow? {
 		let parts = route.PartialRoutes ?? []
+
+		if !parts.contains(where: \.isRide) {
+			let walk = parts.reduce(0) { $0 + max(0, $1.Duration ?? 0) }
+			return walk > 0 ? BoardRow.onFoot(walk) : nil
+		}
 
 		guard let first = parts.firstIndex(where: \.isRide), let last = parts.lastIndex(where: \.isRide),
 			let board = parts[first].RegularStops?.first, let alight = parts[last].RegularStops?.last else { return nil }
@@ -248,7 +321,7 @@ enum BoardService {
 			line: parts[first].Mot?.name ?? "", mode: mode(parts[first].Mot?.kind, parts[first].Mot?.name),
 			platform: board.Platform?.short ?? "", time: leaves.addingTimeInterval(TimeInterval(-walk * 60)),
 			delay: delay(live, date(board.DepartureTime)),
-			isCancelled: route.RouteCancelled == true || rides.contains { $0.TripCancelled == true },
+			isCancelled: route.RouteCancelled == true || isImpossible(parts),
 			arrival: arrives.addingTimeInterval(TimeInterval(walkAfter * 60)), walk: walk,
 			changes: rides.dropFirst().map { $0.Mot?.name ?? "" }.filter { !$0.isEmpty })
 	}
@@ -290,7 +363,7 @@ enum BoardService {
 		guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw Failure() }
 
 		// An error comes as an ordinary answer without rows; it must not pass for "no departures".
-		if let code = try JSONDecoder().decode(Envelope.self, from: data).Status?.Code, code.lowercased() != "ok" { throw Failure() }
+		if let code = try JSONDecoder().decode(Envelope.self, from: data).Status?.Code?.lowercased(), code != "ok", code != "nodata" { throw Failure() }
 
 		return try JSONDecoder().decode(T.self, from: data)
 	}
