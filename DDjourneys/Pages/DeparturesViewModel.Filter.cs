@@ -20,6 +20,7 @@ public sealed partial class DeparturesViewModel
 		}
 
 		ApplyLineFilter();
+		LoadMoreForFilter();
 	}
 
 	/// <summary>Long press on a chip: exactly this line; a long press on the only picked line clears the filter.</summary>
@@ -36,6 +37,7 @@ public sealed partial class DeparturesViewModel
 		}
 
 		ApplyLineFilter();
+		LoadMoreForFilter();
 	}
 
 	private void ClearLineFilter()
@@ -43,6 +45,35 @@ public sealed partial class DeparturesViewModel
 		_selectedLines.Clear();
 
 		ApplyLineFilter();
+	}
+
+	/// <summary>The picked lines have few rows on the board that is there: a longer one comes quietly.</summary>
+	private void LoadMoreForFilter()
+	{
+		if (_selectedLines.Count == 0 || _currentLimit >= FilteredLimit || _current.Count < _currentLimit || Rows.Count >= 10) return;
+
+		_refreshAt = Environment.TickCount64 - 60_000;
+		_ = RefreshAsync(silent: true);
+	}
+
+	/// <summary>The message on screen is about a board emptied by the filter.</summary>
+	private bool _saidEmpty;
+
+	/// <summary>Departures there are, but none is shown: says whether the picked lines have none or they are all cancelled.</summary>
+	private void SayWhyEmpty()
+	{
+		if (Rows.Count == 0 && _current.Count > 0)
+		{
+			Message = BoardFilter.Apply(_current, _selectedLines, showCancelled: true).Count > 0
+				? _localization.CurrentStrings.Departures.AllCancelled
+				: _localization.CurrentStrings.Departures.NoneOfLines;
+			_saidEmpty = true;
+		}
+		else if (_saidEmpty)
+		{
+			_saidEmpty = false;
+			Message = string.Empty;
+		}
 	}
 
 	/// <summary>Carries a changed pick to the chips and the board.</summary>
@@ -90,13 +121,13 @@ public sealed partial class DeparturesViewModel
 
 	// ---------- Nearby previews ----------
 
+	/// <summary>When the previews were last asked for: a stop change right after does not ask again.</summary>
+	private long _previewsAt;
+
 	/// <summary>
 	/// The next departures of the nearest nearby rows, one row at a time (the nearest first): the same shared
 	/// path the "next departures around" widget uses. At most eight rows per pass, cancelled with the page.
 	/// </summary>
-	/// <summary>When the previews were last asked for: a stop change right after does not ask again.</summary>
-	private long _previewsAt;
-
 	private async Task LoadNearbyPreviewsAsync()
 	{
 		_previews?.Cancel();

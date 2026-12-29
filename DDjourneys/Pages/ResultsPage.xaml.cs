@@ -31,7 +31,7 @@ public partial class ResultsPage : PanePage
 			return Panes.GoToAsync(Routes.Journey, parameters, this);
 		};
 
-		vm.ShowError = message => DisplayAlertAsync(_localization.CurrentStrings.Common.CouldNotOpenJourney,
+		vm.ShowError = message => DisplayAlertAsync(_localization.CurrentStrings.Results.Title,
 			message, _localization.CurrentStrings.Common.Ok);
 	}
 

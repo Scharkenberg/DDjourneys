@@ -25,6 +25,9 @@ public sealed record JourneyQuery
 	/// </summary>
 	public DateTimeOffset DateTime { get; init; } = DateTimeOffset.Now;
 
+	/// <summary>The time was "now": the same search asked again later asks from then on.</summary>
+	public bool IsNow { get; init; }
+
 	/// <summary>Whether DateTime represents departure or arrival.</summary>
 	public JourneySearchMode SearchMode { get; init; } = JourneySearchMode.Departure;
 

@@ -479,6 +479,12 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	/// <summary>When the board was last asked for.</summary>
 	private long _refreshAt;
 
+	/// <summary>How many departures are asked for; more while lines are picked, or a rare line's next ones are missing.</summary>
+	private const int BoardLimit = 25, FilteredLimit = 60;
+
+	/// <summary>How many the board on screen was asked for.</summary>
+	private int _currentLimit;
+
 	/// <summary>The rows on screen answer another question (departures while arrivals are asked for, another time).</summary>
 	private bool _rowsAreOld;
 
@@ -512,6 +518,8 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 			IsBusy = true;
 		}
 
+		int limit = _selectedLines.Count > 0 ? FilteredLimit : BoardLimit;
+
 		// An empty board waits for the network: the stop's kept board stands in meanwhile, stamped.
 		if (!silent && IsNow && Rows.Count == 0 && stop.Id is { } previewId)
 		{
@@ -532,7 +540,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 						Stop = stop,
 						Time = IsNow ? null : Format.ToOffset(_when),
 						IsArrival = IsArrival,
-						Limit = 25,
+						Limit = limit,
 						TimeoutSeconds = _settings.TimeoutSeconds
 					},
 					// Not cancelled in flight when another stop or mode supersedes it (its answer is dropped below): a
@@ -542,6 +550,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 			if (cts.IsCancellationRequested || IsDisposed) return;
 
 			_current = board.Departures;
+			_currentLimit = limit;
 			_rowsAreOld = false;
 			RebuildRows();
 			RebuildLineChips();
@@ -550,11 +559,12 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 			// other time is not. The widget board passes write the same cache from their own side.
 			if (IsNow)
 			{
-				BoardCache.Store(_providers.SelectedId, stop, IsArrival, _current);
+				BoardCache.Store(_providers.SelectedId, stop, IsArrival, (List<Departure>)[.. _current.Take(BoardLimit)]);
 			}
 
-			// What is shown, not what was fetched: a filter that empties the board is honest about it.
-			Message = Rows.Count == 0 ? _localization.CurrentStrings.Departures.NoDepartures : string.Empty;
+			// A board emptied by the filter has said so itself (SayWhyEmpty).
+			if (Rows.Count > 0) Message = string.Empty;
+			else if (_current.Count == 0) Message = _localization.CurrentStrings.Departures.NoDepartures;
 
 			UpdatedText = string.Format(CultureInfo.CurrentCulture,
 				_localization.CurrentStrings.Departures.Updated, Format.Time(Format.Now()));
@@ -582,14 +592,15 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 			if (IsNow
 				&& (Rows.Count == 0 || ReferenceEquals(_previewFor, cts))
 				&& stop.Id is { } stopId
-				&& BoardCache.Find(_providers.SelectedId, stopId, IsArrival) is { } cached)
+				&& BoardCache.Find(_providers.SelectedId, stopId, IsArrival) is { } cached
+				&& Upcoming(cached.Departures) is { Count: > 0 } ahead)
 			{
-				_current = cached.Departures;
+				_current = ahead;
 				RebuildRows();
 				RebuildLineChips();
 
 				Message = string.Format(CultureInfo.CurrentCulture,
-					_localization.CurrentStrings.Departures.CachedBoard, Format.Time(cached.Fetched));
+					_localization.CurrentStrings.Departures.CachedBoard, Format.Stamp(cached.Fetched));
 
 				UpdatedText = string.Empty;
 			}
@@ -599,11 +610,10 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 			}
 			else
 			{
-				// A quiet pass that failed keeps its rows, and they keep counting down.
-				foreach (DepartureRow row in Rows)
-				{
-					row.Tick();
-				}
+				// A quiet pass that failed keeps its rows: they keep counting down, and what has left goes.
+				if (IsNow) _current = Upcoming(_current);
+
+				RebuildRows();
 			}
 		}
 		finally
@@ -620,8 +630,13 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 			_previewFor = null;
 		}
 
+		// Counting down like the board; a stop whose shown departures have all left is asked again.
+		bool ranOut = false;
+
+		foreach (NearbyRow row in Nearby) ranOut |= row.Tick();
+
 		// A refresh the passenger asked for also freshens the nearby previews; the 30-second pass does not.
-		if (!silent && Nearby.Count > 0 && !IsDisposed && Environment.TickCount64 - _previewsAt > 20_000)
+		if ((!silent || ranOut) && Nearby.Count > 0 && !IsDisposed && Environment.TickCount64 - _previewsAt > (silent ? 120_000 : 20_000))
 		{
 			_ = LoadNearbyPreviewsAsync();
 		}
@@ -658,8 +673,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 			return;
 		}
 
-		DateTimeOffset gone = DateTimeOffset.UtcNow.AddMinutes(-1);
-		List<Departure> upcoming = [.. kept.Departures.Where(departure => departure.Effective >= gone)];
+		IReadOnlyList<Departure> upcoming = Upcoming(kept.Departures);
 
 		if (upcoming.Count == 0) return;
 
@@ -671,10 +685,18 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		// The stamp goes into the "updated" line under the board: a message above the board would push it down
 		// when it comes and up when it goes (nothing may move vertically while the page settles).
 		UpdatedText = string.Format(CultureInfo.CurrentCulture,
-			_localization.CurrentStrings.Departures.CachedBoardUpdating, Format.Time(kept.Fetched));
+			_localization.CurrentStrings.Departures.CachedBoardUpdating, Format.Stamp(kept.Fetched));
 	}
 
-	/// <summary>Stops near the device; the nearest becomes the stop when none is chosen yet.</summary>
+	/// <summary>Without what has left.</summary>
+	private static IReadOnlyList<Departure> Upcoming(IReadOnlyList<Departure> board)
+	{
+		DateTimeOffset gone = DateTimeOffset.UtcNow.AddMinutes(-1);
+
+		return (List<Departure>)[.. board.Where(departure => departure.Effective >= gone)];
+	}
+
+	/// <summary>Stops near the device; the nearest becomes the stop.</summary>
 	private async Task LocateAsync()
 	{
 		if (IsLocating) return;
@@ -751,9 +773,9 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 				// A stop set here loads its board first and the previews follow that (one pass, not two).
 				_previewsAt = 0;
 
-				if (Stop is null)
+				if (Stop?.StopKey is not { } shown || !string.Equals(shown, Nearby[0].Stop.StopKey, StringComparison.OrdinalIgnoreCase))
 				{
-					SetStop(found[0].Stop);
+					SetStop(Nearby[0].Stop);
 				}
 				else
 				{
@@ -842,6 +864,8 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		{
 			row.Tick();
 		}
+
+		SayWhyEmpty();
 	}
 
 	/// <summary>Favourites first, then recently used stops (stops only: places without a stop id have no departures).</summary>

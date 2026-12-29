@@ -94,6 +94,8 @@ public sealed class GermanUiStrings : IUiStrings
 		MoreDepartures = "Weitere Abfahrten anzeigen",
 
 		// B7 — offline comfort
+		NoneOfLines = "Keine Abfahrten dieser Linien",
+		AllCancelled = "Alle fallen aus",
 		CachedBoard = "Offline · Stand {0}",
 		CachedBoardUpdating = "Wird aktualisiert · Stand {0}"
 	};

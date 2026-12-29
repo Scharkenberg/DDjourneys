@@ -114,6 +114,8 @@ public sealed class DeparturesStrings
 	public required string MoreDepartures { get; init; }
 
 	// B7 — offline comfort
+	public required string NoneOfLines { get; init; }
+	public required string AllCancelled { get; init; }
 	public required string CachedBoard { get; init; }
 	public required string CachedBoardUpdating { get; init; }
 }

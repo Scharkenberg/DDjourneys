@@ -22,7 +22,7 @@ public sealed partial class WhenPicker : ContentView
 
 	public static readonly BindableProperty DateProperty = BindableProperty.Create(nameof(Date),
 		typeof(DateTime), typeof(WhenPicker), DateTime.Today, BindingMode.TwoWay,
-		propertyChanged: (bindable, _, _) => ((WhenPicker)bindable).MarkSelection());
+		propertyChanged: (bindable, _, _) => ((WhenPicker)bindable).BuildStrip());
 
 	public static readonly BindableProperty TimeProperty = BindableProperty.Create(nameof(Time),
 		typeof(TimeSpan), typeof(WhenPicker), TimeSpan.Zero, BindingMode.TwoWay);

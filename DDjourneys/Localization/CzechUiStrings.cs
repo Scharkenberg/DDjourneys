@@ -94,6 +94,8 @@ public sealed class CzechUiStrings : IUiStrings
 		MoreDepartures = "Zobrazit další odjezdy",
 
 		// B7 — offline comfort
+		NoneOfLines = "Žádné odjezdy těchto linek",
+		AllCancelled = "Vše zrušeno",
 		CachedBoard = "Offline · stav z {0}",
 		CachedBoardUpdating = "Aktualizuje se · stav z {0}"
 	};

@@ -359,7 +359,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 			if (Kept.TryGetValue(KeptKey, out (DateTimeOffset At, DisruptionReport Report) kept))
 			{
 				_stamp = string.Format(System.Globalization.CultureInfo.CurrentCulture,
-					_localization.CurrentStrings.Departures.CachedBoard, Format.Time(kept.At));
+					_localization.CurrentStrings.Departures.CachedBoard, Format.Stamp(kept.At));
 
 				Apply(kept.Report, fresh: false);
 			}

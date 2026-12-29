@@ -87,9 +87,10 @@ public static class WatchedLines
 	/// Nothing is fetched for an empty watch set, and a check that finds another one running answers empty.
 	/// Failures propagate (callers keep what they show). The ride lines of a followed journey are NOT part of
 	/// this: they have their own check and their own, unstored state (<see cref="CheckTrackedAsync"/>), so
-	/// neither check can use up the other's news.
+	/// neither check can use up the other's news. <paramref name="tells"/>: the caller tells the passenger what changed;
+	/// without it a changed line keeps its old state, so the background check still finds the news.
 	/// </summary>
-	public static async Task<WatchedLineCheckResult> CheckAsync(NetworkService network, string providerId,
+	public static async Task<WatchedLineCheckResult> CheckAsync(NetworkService network, string providerId, bool tells,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(providerId);
@@ -106,7 +107,7 @@ public static class WatchedLines
 			DisruptionReport report =
 				await network.GetDisruptionsAsync(false, cancellationToken).ConfigureAwait(false);
 
-			return Evaluate(providerId, watchSet, report, DateTimeOffset.UtcNow);
+			return Evaluate(providerId, watchSet, report, DateTimeOffset.UtcNow, tells);
 		}
 		finally
 		{
@@ -178,11 +179,14 @@ public static class WatchedLines
 	}
 
 	private static WatchedLineCheckResult Evaluate(string providerId, IReadOnlyList<string> watchSet,
-		DisruptionReport report, DateTimeOffset now)
+		DisruptionReport report, DateTimeOffset now, bool tells)
 	{
 		IReadOnlyList<LineDisruptionReport> lines = LineDisruptions.Report(watchSet, report.Changes, now);
 
 		IReadOnlyList<WatchedLineState> previous = ReadState();
+		IReadOnlyList<LineDisruptionChange> changed = LineDisruptions.Diff(previous, providerId, lines);
+		HashSet<string> untold =
+			tells ? [] : [.. changed.Where(change => change.Kind == LineDisruptionChangeKind.Changed).Select(change => BoardFilter.LineKey(change.LineName))];
 
 		// The provider's own states are replaced wholesale (unwatched lines' states go); other providers' stay.
 		List<WatchedLineState> states =
@@ -190,8 +194,12 @@ public static class WatchedLines
 
 		foreach (LineDisruptionReport line in lines)
 		{
-			states.Add(
-				new WatchedLineState(providerId, BoardFilter.LineKey(line.LineName), line.Fingerprint));
+			string key = BoardFilter.LineKey(line.LineName);
+			WatchedLineState? kept = untold.Contains(key)
+				? previous.FirstOrDefault(state => state.Line == key && string.Equals(state.ProviderId, providerId, StringComparison.OrdinalIgnoreCase))
+				: null;
+
+			states.Add(kept ?? new WatchedLineState(providerId, key, line.Fingerprint));
 		}
 
 		try
@@ -207,7 +215,7 @@ public static class WatchedLines
 
 		return new WatchedLineCheckResult(
 			(List<LineDisruptionReport>)[.. lines.Where(line => line.HasActive)],
-			LineDisruptions.Diff(previous, providerId, lines));
+			changed);
 	}
 
 	private static IReadOnlyList<WatchedLineState> ReadState()

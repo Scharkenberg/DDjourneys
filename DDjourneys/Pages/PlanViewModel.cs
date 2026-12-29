@@ -537,14 +537,32 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		{
 			if (SetProperty(ref field, value))
 			{
-				if (value)
+				if (value && IsNow)
 				{
 					IsNow = false;
+					GuessArrival();
+				}
+				else if (!value && _guess == _when)
+				{
+					// Nobody chose that time: departures are asked for from now on again.
+					SetNow();
 				}
 
 				Notify(nameof(WhenText), nameof(IsDeparture));
 			}
 		}
+	}
+
+	/// <summary>The arrival time that stands in until one is chosen.</summary>
+	private DateTime? _guess;
+
+	/// <summary>"Arrive by now" means nothing: about an hour ahead, on a full quarter.</summary>
+	private void GuessArrival()
+	{
+		DateTime at = Format.NowLocal().AddMinutes(60);
+
+		_guess = at = at.AddMinutes((15 - at.Minute % 15) % 15);
+		Apply(at);
 	}
 
 	/// <summary>Inverse of <see cref="IsArrival"/>, for the "Leave" toggle.</summary>
@@ -643,15 +661,11 @@ public sealed partial class PlanViewModel : DisposableViewModel
 				}
 				else if (_when.Date < now.Date)
 				{
-					Apply(now);
+					if (IsArrival) GuessArrival();
+					else Apply(now);
 				}
 
-				// After the time: raising the minimum first makes the native picker pull an older date up
-				// by itself, and that arrives here as a date the passenger chose - "now" was lost over
-				// midnight and yesterday's clock time was searched for.
-				MinDate = now.Date;
-
-				OnPropertyChanged(nameof(MaxDate));
+				FollowDay(now);
 			});
 	}
 
@@ -711,9 +725,8 @@ public sealed partial class PlanViewModel : DisposableViewModel
 				}
 				else if (plan.IsNow)
 				{
-					// "Arrive by now" means nothing; take the current minute as the arrival time.
 					IsNow = false;
-					Apply(Format.NowLocal());
+					GuessArrival();
 				}
 				else if (plan.When is { } when)
 				{
@@ -773,12 +786,26 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 		_clockSeen = minute;
 
-		if (_when >= minute) return;
-
-		if (IsNow || _when >= seen)
+		if (_when < minute && (IsNow || _when >= seen))
 		{
-			Apply(now);
+			if (_guess == _when) GuessArrival();
+			else Apply(now);
 		}
+
+		// Only once the time itself is of today.
+		if (_when.Date >= now.Date) FollowDay(now);
+	}
+
+	/// <summary>
+	/// The first day to choose moves on at midnight. After the time: raising the minimum first makes the native picker pull
+	/// an older date up by itself, and that arrives here as a date the passenger chose ("now" was lost over midnight).
+	/// </summary>
+	private void FollowDay(DateTime now)
+	{
+		if (MinDate == now.Date) return;
+
+		MinDate = now.Date;
+		OnPropertyChanged(nameof(MaxDate));
 	}
 
 	private static DateTime Minute(DateTime value) =>
@@ -844,6 +871,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			To = To,
 			Stopovers = StopoversNow(),
 			DateTime = IsNow ? Format.Now() : Format.ToOffset(target),
+			IsNow = IsNow,
 			SearchMode = IsArrival ? JourneySearchMode.Arrival : JourneySearchMode.Departure,
 			MaxResults = _settings.MaxResults,
 			TimeoutSeconds = _settings.TimeoutSeconds,

@@ -15,7 +15,7 @@ public static class WatchedLinesCheck
 {
 	/// <summary>
 	/// The words of the notification for what changed, or null for nothing new (the first sight of a line is its baseline,
-	/// not news). Failures propagate: the platform decides about another try.
+	/// not news). A failure propagates when there is no news to tell: the platform decides about another try.
 	/// </summary>
 	public static async Task<string?> RunAsync(CancellationToken cancellationToken = default)
 	{
@@ -33,6 +33,7 @@ public static class WatchedLinesCheck
 		}
 
 		List<string> changedLines = [];
+		Exception? failure = null;
 
 		foreach (string providerId in WatchedLines.Load().Select(line => line.ProviderId)
 			.Distinct(StringComparer.OrdinalIgnoreCase))
@@ -49,16 +50,32 @@ public static class WatchedLinesCheck
 			// whichever one the app shows right now.
 			using (providers.Override(providerId))
 			{
-				WatchedLineCheckResult result =
-					await WatchedLines.CheckAsync(network, providerId, cancellationToken).ConfigureAwait(false);
+				try
+				{
+					WatchedLineCheckResult result =
+						await WatchedLines.CheckAsync(network, providerId, tells: true, cancellationToken).ConfigureAwait(false);
 
-				changedLines.AddRange(
-					result.Changed.Where(change => change.Kind == LineDisruptionChangeKind.Changed)
-						.Select(change => change.LineName));
+					changedLines.AddRange(
+						result.Changed.Where(change => change.Kind == LineDisruptionChangeKind.Changed)
+							.Select(change => change.LineName));
+				}
+				catch (Exception ex)
+				{
+					// What another provider's check found is marked as told: it must still be told.
+					DiagnosticLog.Write($"Watched lines of {providerId} not checked: {ex.Message}");
+					failure = ex;
+				}
 			}
+
+			if (cancellationToken.IsCancellationRequested) break;
 		}
 
-		if (changedLines.Count == 0) return null;
+		if (changedLines.Count == 0)
+		{
+			if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(failure);
+
+			return null;
+		}
 
 		WatchedLineStrings strings = LocalizationService.Current.CurrentStrings.WatchedLines;
 

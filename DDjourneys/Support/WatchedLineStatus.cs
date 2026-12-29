@@ -99,7 +99,7 @@ public static class WatchedLineStatus
 
 		try
 		{
-			await WatchedLines.CheckAsync(network, providerId, cancellationToken).ConfigureAwait(false);
+			await WatchedLines.CheckAsync(network, providerId, tells: false, cancellationToken).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException) { }
 		catch (Exception ex) { DiagnosticLog.Write($"Checking the watched lines failed: {ex.Message}"); }

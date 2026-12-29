@@ -38,6 +38,7 @@ public sealed record DepartureRow(Departure Departure) : System.ComponentModel.I
 
 		_in = now;
 		PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(InText)));
+		PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(Description)));
 	}
 
 	/// <summary>True when <paramref name="other"/> would look exactly like this row (the row can stay as it is).</summary>
@@ -135,12 +136,19 @@ public sealed record DepartureRow(Departure Departure) : System.ComponentModel.I
 
 	public string Description =>
 		$"{LineText} {Direction}, {TimeText}" + (DelayText is { } delay ? $", {delay}" : string.Empty)
-		+ (IsCancelled ? $", {CancelledText}" : string.Empty);
+		+ (InText is { } left ? $", {left}" : string.Empty) + (DetailText is { } detail ? $", {detail}" : string.Empty);
 }
 
 /// <summary>One next departure of a nearby row: the line chip and how far away it leaves.</summary>
-public sealed record NearbyPreview(Departure Departure)
+public sealed record NearbyPreview(Departure Departure) : System.ComponentModel.INotifyPropertyChanged
 {
+	public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+
+	public bool HasLeft => Departure.Effective < DateTimeOffset.UtcNow.AddMinutes(-1);
+
+	/// <summary>Brings the minutes up to the clock.</summary>
+	public void Tick() => PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(TimeText)));
+
 	public string LineText =>
 		string.IsNullOrWhiteSpace(Departure.Line.Name)
 			? Format.TransportMode(Departure.Line.Mode)
@@ -191,6 +199,18 @@ public sealed partial class NearbyRow(NearbyStop nearby) : ObservableObject
 
 	/// <summary>The row's board has arrived: its next departures (fed by the page's staggered loader).</summary>
 	public void Adopt(IReadOnlyList<NearbyPreview> departures) => Preview = departures;
+
+	/// <summary>Counts down and drops what has left; true when that was the last one.</summary>
+	public bool Tick()
+	{
+		if (Preview.Count == 0) return false;
+
+		if (Preview.Any(departure => departure.HasLeft)) Preview = (List<NearbyPreview>)[.. Preview.Where(departure => !departure.HasLeft)];
+
+		foreach (NearbyPreview departure in Preview) departure.Tick();
+
+		return Preview.Count == 0;
+	}
 
 	public bool HasPreview => Preview.Count > 0;
 

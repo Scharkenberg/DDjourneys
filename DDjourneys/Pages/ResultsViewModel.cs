@@ -42,6 +42,9 @@ public sealed partial class ResultsViewModel :
 	private readonly ProviderRegistry _providers;
 
 	private JourneyQuery? _query;
+
+	/// <summary>The search as it was handed over (<see cref="_query"/> moves on with "now").</summary>
+	private JourneyQuery? _given;
 	private CancellationTokenSource? _load;
 	private CancellationTokenSource? _paging;
 	private StatusKind _statusKind;
@@ -178,9 +181,9 @@ public sealed partial class ResultsViewModel :
 				Routes.Query,
 				out object? value)
 			&& value is JourneyQuery journeyQuery
-			&& !ReferenceEquals(_query, journeyQuery))
+			&& !ReferenceEquals(_given, journeyQuery))
 		{
-			_query = journeyQuery;
+			_given = _query = journeyQuery;
 
 			Bookmark.Refresh();
 
@@ -266,9 +269,17 @@ public sealed partial class ResultsViewModel :
 		var cts = _load = new CancellationTokenSource();
 
 		// The same search asked again keeps its cards until the answer is in; a new one starts empty.
-		if (!ReferenceEquals(_shown, query)) Items.Clear();
+		if (!ReferenceEquals(_shown, _given))
+		{
+			Items.Clear();
+		}
+		else if (query.IsNow)
+		{
+			_query = query = query with { DateTime = Format.Now() };
+			if (!_showingKept) WhenText = DescribeWhen(query);
+		}
 
-		_shown = query;
+		_shown = _given;
 		HasError = false;
 
 		SetStatus(StatusKind.None);
@@ -477,24 +488,26 @@ public sealed partial class ResultsViewModel :
 
 			if (!result.IsSuccessful) throw new SearchFailedException(result);
 
-			// Nothing new in that direction: keep what is on screen instead of replacing the list with an empty one.
-			if (result.Journeys.Count == 0) return;
+			List<JourneyCardModel> more = CardsOf(result.Journeys);
 
-			LeaveKept(query);
-			Items.Clear();
-
-			foreach (JourneyCardModel card in CardsOf(result.Journeys)) Items.Add(card);
-
-			if (Items.Count == 0)
+			if (more.Count == 0)
 			{
-				HasError = true;
+				ShowError?.Invoke(_localization.CurrentStrings.Results.NoConnections);
 
-				SetStatus(StatusKind.JourneysCouldNotBeDisplayed);
+				return;
 			}
-			else
+
+			// The service is back: kept journeys make room for fresh ones.
+			if (_showingKept)
 			{
-				SetStatus(StatusKind.None);
+				LeaveKept(query);
+				Items.Clear();
 			}
+
+			// Added at their end of the list: what is on screen stays.
+			int at = previous ? 0 : Items.Count;
+
+			foreach (JourneyCardModel card in more) Items.Insert(at++, card);
 		}
 		catch (OperationCanceledException)
 		{
@@ -696,7 +709,7 @@ public sealed partial class ResultsViewModel :
 		_showingKept = true;
 		HasError = false;
 		WhenText = string.Format(CultureInfo.CurrentCulture, _localization.CurrentStrings.Departures.CachedBoard,
-			Format.Time(kept.Fetched));
+			Format.Stamp(kept.Fetched));
 
 		DiagnosticLog.Write($"[Results] the service did not answer: {ahead.Length} journeys of {kept.Fetched:HH:mm} shown");
 

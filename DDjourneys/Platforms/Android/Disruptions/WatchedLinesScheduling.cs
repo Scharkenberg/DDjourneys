@@ -27,7 +27,13 @@ internal static class WatchedLinesScheduling
 
 		_attached = true;
 
-		WatchedLines.Changed += (_, _) => Sync();
+		WatchedLines.Changed += (_, _) =>
+		{
+			Sync();
+
+			// A star is asked for so that the phone says something: the first one asks for the permission, no later one.
+			if (WatchedLines.Load().Count == 1) _ = new LiveJourney.AndroidNotificationAccess().RequestAsync();
+		};
 		Sync();
 	}
 

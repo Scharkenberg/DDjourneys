@@ -118,6 +118,10 @@ public static class Format
 	public static string Time(DateTimeOffset value) =>
 		TimeZoneInfo.ConvertTime(value, Zone).ToString("HH:mm", CultureInfo.CurrentCulture);
 
+	/// <summary>When something was fetched: "14:02", with its day when that was not today.</summary>
+	public static string Stamp(DateTimeOffset value) =>
+		ToWall(value) is var wall && wall.Date == NowLocal().Date ? Time(value) : $"{DayLabel(wall)} {Time(value)}";
+
 	/// <summary>"2,70 €": amount in the current culture, the currency as its symbol when it is a known one; never broken between the two.</summary>
 	public static string Price(decimal amount, string? currency = "EUR")
 	{

@@ -94,6 +94,8 @@ public sealed class EnglishUiStrings : IUiStrings
 		MoreDepartures = "Show more departures",
 
 		// B7 — offline comfort
+		NoneOfLines = "No departures on these lines",
+		AllCancelled = "All cancelled",
 		CachedBoard = "Offline · as of {0}",
 		CachedBoardUpdating = "Updating · as of {0}"
 	};

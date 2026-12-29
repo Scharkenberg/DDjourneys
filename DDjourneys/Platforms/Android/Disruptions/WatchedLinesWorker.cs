@@ -14,13 +14,22 @@ namespace DDjourneys.Platforms.Android.Disruptions;
 internal sealed class WatchedLinesWorker(Context context,
 	WorkerParameters parameters) : Worker(context, parameters)
 {
+	private readonly CancellationTokenSource _stopped = new();
+
+	/// <summary>The network went or the time is up: the request under way ends with it.</summary>
+	public override void OnStopped()
+	{
+		base.OnStopped();
+		_stopped.Cancel();
+	}
+
 	public override WorkResult DoWork()
 	{
 		if (IsStopped) return WorkResult.InvokeSuccess()!;
 
 		try
 		{
-			if (WatchedLinesCheck.RunAsync().GetAwaiter().GetResult() is { } news) WatchedLineNotification.Show(news);
+			if (WatchedLinesCheck.RunAsync(_stopped.Token).GetAwaiter().GetResult() is { } news) WatchedLineNotification.Show(news);
 
 			return WorkResult.InvokeSuccess()!;
 		}
