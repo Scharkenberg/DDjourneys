@@ -96,7 +96,7 @@ public static class JourneyShareImage
 				Sk(Theme.ColorOf("InkMuted", Color.FromArgb("#4A5960"))),
 				Sk(Theme.ColorOf("Accent", Color.FromArgb("#0B6E8A"))),
 				Sk(Theme.ColorOf("OnTime", Color.FromArgb("#15803D"))),
-				Sk(Theme.ColorOf("Delay", Color.FromArgb("#9A5B00"))),
+				Sk(Theme.ColorOf("Delay", Color.FromArgb("#955800"))),
 				Sk(Theme.ColorOf("Cancelled", Color.FromArgb("#B91C1C"))), modes, shapes);
 		}
 

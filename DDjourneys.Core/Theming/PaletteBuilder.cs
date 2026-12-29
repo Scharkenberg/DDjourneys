@@ -7,13 +7,13 @@ public sealed record PaletteColors(Rgb Bg, Rgb Surface, Rgb Raised, Rgb Outline,
 /// <summary>
 /// Derives a complete palette from one accent colour (e.g. the system accent).
 /// Neutrals are fixed per mode (plain or "solarized" warm paper / teal-black); the accent is moved
-/// towards white (dark) or black (light) until it reaches 4.5:1 on Bg and Surface.
-/// The soft accent tint keeps Ink at 4.5:1 or better.
+/// towards white (dark) or black (light) until it reaches 4.5:1 on Bg, Surface and a light tint of itself on Raised.
+/// The soft accent tint keeps Ink and the accent at 4.5:1 or better.
 /// </summary>
 public static class PaletteBuilder
 {
 	private static readonly Neutrals LightPlain = new(
-		"#F2F4F5", "#FFFFFF", "#DFE6E9", "#B4C1C7", "#0F1A1F", "#4A5960", "#15803D", "#9A5B00", "#B91C1C");
+		"#F2F4F5", "#FFFFFF", "#DFE6E9", "#B4C1C7", "#0F1A1F", "#4A5960", "#15803D", "#955800", "#B91C1C");
 
 	private static readonly Neutrals LightSolarized = new(
 		"#FDF6E3", "#FFFBF0", "#EEE8D5", "#8A836D", "#1F3A44", "#52686F", "#1B6E2E", "#7A5A00", "#B3261E");
@@ -71,19 +71,19 @@ public static class PaletteBuilder
 			}
 		}
 
-		Rgb accent = EnsureLegible(seed, bg, surface, dark);
+		Rgb accent = EnsureLegible(seed, bg, surface, raised, dark);
 		Rgb onAccent = Rgb.Contrast(accent, Rgb.White) >= Rgb.Contrast(accent, Rgb.Black) ? Rgb.White : Rgb.Black;
 
 		return new PaletteColors(bg, surface, raised, outline, n.Ink, n.InkMuted,
 			accent, onAccent, SoftTint(raised, accent, n.Ink, dark), n.OnTime, n.Delay, n.Cancelled);
 	}
 
-	private static Rgb EnsureLegible(Rgb seed, Rgb bg, Rgb surface, bool dark)
+	private static Rgb EnsureLegible(Rgb seed, Rgb bg, Rgb surface, Rgb raised, bool dark)
 	{
 		Rgb target = dark ? Rgb.White : Rgb.Black;
 		Rgb accent = seed;
 
-		for (int step = 1; step <= 50 && Worst(accent, bg, surface) < 4.5; step++)
+		for (int step = 1; step <= 50 && Worst(accent, bg, surface, raised) < 4.5; step++)
 		{
 			accent = seed.Mix(target, step * 0.02);
 		}
@@ -91,17 +91,21 @@ public static class PaletteBuilder
 		return accent;
 	}
 
-	private static double Worst(Rgb accent, Rgb bg, Rgb surface) =>
-		Math.Min(Rgb.Contrast(accent, bg), Rgb.Contrast(accent, surface));
+	private static double Worst(Rgb accent, Rgb bg, Rgb surface, Rgb raised) =>
+		Math.Min(Math.Min(Rgb.Contrast(accent, bg), Rgb.Contrast(accent, surface)),
+			Rgb.Contrast(accent, raised.Mix(accent, LeastTint)));
+
+	/// <summary>Less tint than this no longer sets a chosen chip apart from the others.</summary>
+	private const double LeastTint = 0.08;
 
 	private static Rgb SoftTint(Rgb raised, Rgb accent, Rgb ink, bool dark)
 	{
 		double t = dark ? 0.24 : 0.18;
 		Rgb soft = raised.Mix(accent, t);
 
-		while (t > 0.02 && (Rgb.Contrast(ink, soft) < 4.5 || Rgb.Contrast(accent, soft) < 3.0))
+		while (t > LeastTint && (Rgb.Contrast(ink, soft) < 4.5 || Rgb.Contrast(accent, soft) < 4.5))
 		{
-			t -= 0.02;
+			t = Math.Max(LeastTint, t - 0.02);
 			soft = raised.Mix(accent, t);
 		}
 

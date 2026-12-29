@@ -335,7 +335,7 @@ public sealed class CzechUiStrings : IUiStrings
 		NoConnectionBetween = "V tuto dobu žádné spojení {0} → {1}",
 		Combined = "Spojená hledání: {0}",
 		JourneysCouldNotBeDisplayed = "Spojení nelze zobrazit",
-		PlacesNotUsable = "Tento poskytovatel ta místa nezná. Vyber je prosím znovu.",
+		PlacesNotUsable = "Tento poskytovatel ta místa nezná. Vyber je znovu.",
 		Previous = "Dříve",
 		Next = "Později"
 	};

@@ -336,7 +336,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		Combined = "{0} searches combined",
 		JourneysCouldNotBeDisplayed = "Can't show the journeys",
 		PlacesNotUsable =
-			"This provider doesn't know these places. Please choose them again.",
+			"This provider doesn't know these places. Choose them again.",
 		Previous = "Earlier",
 		Next = "Later"
 	};

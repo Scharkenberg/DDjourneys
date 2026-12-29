@@ -511,7 +511,7 @@ public static class MapScenes
 	public static string DelayColor(TimeSpan? delay) =>
 		delay is not { } value ? ThemeRef("InkMuted", "#607D8B") : value.TotalMinutes >= 5
 				? ThemeRef("Cancelled", "#B91C1C")
-				: value.TotalMinutes >= 1 ? ThemeRef("Delay", "#9A5B00") : ThemeRef("OnTime", "#15803D");
+				: value.TotalMinutes >= 1 ? ThemeRef("Delay", "#955800") : ThemeRef("OnTime", "#15803D");
 
 	/// <summary>
 	/// The colour of a park &amp; ride site by how full it is: green while a fifth of it is free (and at least
@@ -530,7 +530,7 @@ public static class MapScenes
 
 		return site.Free == 0 ? ThemeRef("Cancelled", "#B91C1C") : site.Free > Math.Max(5, site.Total * 0.2)
 				? ThemeRef("OnTime", "#15803D")
-				: ThemeRef("Delay", "#9A5B00");
+				: ThemeRef("Delay", "#955800");
 	}
 
 	/// <summary>
@@ -544,7 +544,7 @@ public static class MapScenes
 			return ThemeRef("InkMuted", "#607D8B");
 		}
 
-		return station.Bikes >= 3 ? ThemeRef("OnTime", "#15803D") : ThemeRef("Delay", "#9A5B00");
+		return station.Bikes >= 3 ? ThemeRef("OnTime", "#15803D") : ThemeRef("Delay", "#955800");
 	}
 
 	/// <summary>

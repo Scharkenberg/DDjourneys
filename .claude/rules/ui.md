@@ -21,7 +21,7 @@ paths:
 - Spacing (`Space*`, `Pad*`), text (`Font*`) and the chip widths are rewritten while the app runs: `DynamicResource`, never `StaticResource`, never a literal. `Hit*` is static, `Dense.*` scales it. `StaticResource` or a literal text size fails `tools/check.py`.
 - Text sizes only through `Font*`; radii only through `Support/Corners` (round shapes on iOS, small corners elsewhere).
 - Every page holds at 300 of content (282 in a card): one star column, rows of things wrap or scroll sideways. A size that must shrink in a narrow pane is a token in `Support/Narrow`, not a branch in a page.
-- Sizes: `HitIcon` icon buttons, `HitIconTight` icons in rows and cards, `HitButton` every button (the low style is the owner's wish), `HitRowTight`, `HitRow`.
+- Sizes: `HitIcon` icon buttons, `HitIconTight` icons in rows and cards, `HitButton` every button (the low style is the owner's wish; Apple asks for 28 pt at least and suggests 44, Material suggests 48). Nothing to tap is under 28; on a map or a widget it is 40 or more, `HitRowTight`, `HitRow`.
 - Theme colours never go into triggers or visual states (an unapplied setter drops the `DynamicResource`): `support:Themed`. In code switch to another token with `SetDynamicResource` (`Clear`), never remove one.
 - `OnTime` and `Delay` are checked against `Bg` and `Surface` only: not as text on `Raised`. Under a window material `Bg` is translucent: never use it as a text colour.
 
@@ -53,7 +53,7 @@ paths:
 
 ## Theme
 - `Theme.Apply` writes the application's resources in place and reaches everything under a window. A tree outside (own popups, panes) calls `Theme.Track`; for a lent page that is its `PaneSlot`.
-- Colour sets are checked for contrast (ink 7:1, muted, accent and status 4.5:1). The contrast set never has a material. Choosing a window material switches pure black off.
+- Colour sets are checked for contrast (ink 7:1; muted, accent and status 4.5:1; the accent also on `AccentSoft` and `Raised`, where buttons and chips carry it). The contrast set never has a material. Choosing a window material switches pure black off.
 - Line colours for colour vision (`ModeColorSets`): 12 Lab units apart under the simulation, 4.5:1 on white. The simulated colour is gamma-encoded: make it linear again before Lab.
 - Simple mode acts live (`SimpleMode.Current`): largest text, density Touch, simple cards, advanced controls gone. Bind `IsVisible` on the element itself, no wrapper around it.
 

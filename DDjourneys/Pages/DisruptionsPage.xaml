@@ -131,7 +131,7 @@
 					StyleClass="Caption"
 					Text="{localization:Tr Disruptions.OnlyShortTerm}"
 					VerticalOptions="Center" />
-				<Switch Grid.Column="1" IsToggled="{Binding ShortTermOnly}" />
+				<Switch Grid.Column="1" IsToggled="{Binding ShortTermOnly}" SemanticProperties.Description="{localization:Tr Disruptions.OnlyShortTerm}" />
 			</Grid>
 
 			<!--  Limited to the changes of one departure  -->

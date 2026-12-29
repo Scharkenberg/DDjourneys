@@ -336,7 +336,7 @@ public sealed class GermanUiStrings : IUiStrings
 		Combined = "{0} Suchen kombiniert",
 		JourneysCouldNotBeDisplayed = "Verbindungen lassen sich nicht anzeigen",
 		PlacesNotUsable =
-		"Dieser Anbieter kennt die Orte nicht. Wähle sie bitte neu.",
+		"Dieser Anbieter kennt die Orte nicht. Wähle sie neu.",
 		Previous = "Früher",
 		Next = "Später"
 	};
