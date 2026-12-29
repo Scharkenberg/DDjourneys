@@ -56,6 +56,8 @@ public partial class ResultsPage : PanePage
 		base.OnDisappearing();
 	}
 
+	protected override void OnBeside(PanePage? next) => _vm.MarkOpened(next is JourneyPage);
+
 	/// <summary>Only a search whose page is gone is stopped: one that is merely covered finishes, or the list would be found empty on return.</summary>
 	protected override void OnLeftForGood()
 	{

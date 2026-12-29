@@ -461,6 +461,9 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 	public bool HasRecentRoutes => Searched.Count > 0;
 
+	/// <summary>One search goes with its own cross; the row that clears them all comes with the second.</summary>
+	public bool CanClearRoutes => Searched.Count > 1;
+
 	/// <summary>The latest searches without the saved ones: those stand above them already.</summary>
 	private List<RoutePair> Searched => [.. _store.RecentRoutes.Where(route => _store.FindSavedRoute(route) is null)];
 
@@ -933,7 +936,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			ShowAllRoutes = false;
 		}
 
-		Notify(nameof(HasRecentRoutes), nameof(HasRouteLines), nameof(RoutesToggleText));
+		Notify(nameof(HasRecentRoutes), nameof(CanClearRoutes), nameof(HasRouteLines), nameof(RoutesToggleText));
 	}
 
 	private async Task UseRouteAsync(RoutePair route)

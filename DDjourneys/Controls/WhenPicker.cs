@@ -42,14 +42,16 @@ public sealed partial class WhenPicker : ContentView
 
 	public WhenPicker()
 	{
-		var date = new DatePicker { Format = Format.DayPattern(brief: true), VerticalOptions = LayoutOptions.Center };
+		// No icons in front: the fields say what they are, and in the narrowest Windows window icons pushed the time into a
+		// second row (the WinUI time field cannot be made narrower).
+		var date = new DatePicker { Format = Format.DayPattern(brief: true), VerticalOptions = LayoutOptions.Center, Margin = new(0, 2, 4, 2) };
 		_date = date;
 		date.SetBinding(DatePicker.DateProperty, static (WhenPicker w) => w.Date, BindingMode.TwoWay, source: this);
 		date.SetBinding(DatePicker.MinimumDateProperty, static (WhenPicker w) => w.MinimumDate, source: this);
 		date.SetBinding(DatePicker.MaximumDateProperty, static (WhenPicker w) => w.MaximumDate, source: this);
 		date.SetBinding(SemanticProperties.DescriptionProperty, static (LocalizationService l) => l.CurrentStrings.Plan.Date, source: LocalizationService.Current);
 
-		var time = new TimePicker { Format = "HH:mm", VerticalOptions = LayoutOptions.Center };
+		var time = new TimePicker { Format = "HH:mm", VerticalOptions = LayoutOptions.Center, Margin = new(0, 2) };
 		time.SetBinding(TimePicker.TimeProperty, static (WhenPicker w) => w.Time, BindingMode.TwoWay, source: this);
 		time.SetBinding(SemanticProperties.DescriptionProperty, static (LocalizationService l) => l.CurrentStrings.Plan.Time, source: LocalizationService.Current);
 
@@ -82,14 +84,15 @@ public sealed partial class WhenPicker : ContentView
 		}
 #endif
 
+		// The same edges as the rows above and below it in the planner's card, at every density.
 		_strip = new HorizontalStackLayout { Spacing = 6 };
+		Dense.SetPadding(_strip, new Thickness(10, 8, 10, 2));
 
 		var strip =
 			new ScrollView
 			{
 				Orientation = ScrollOrientation.Horizontal,
 				HorizontalScrollBarVisibility = ScrollBarVisibility.Never,
-				Padding = new Thickness(10, 8, 10, 2),
 				Content = _strip
 			};
 
@@ -101,11 +104,10 @@ public sealed partial class WhenPicker : ContentView
 			new Grid
 			{
 				ColumnDefinitions = { new ColumnDefinition(new GridLength(3, GridUnitType.Star)), new ColumnDefinition(new GridLength(2, GridUnitType.Star)) },
-				ColumnSpacing = 4,
-				Padding = new Thickness(10, 2, 6, 4)
+				ColumnSpacing = 4
 			};
-		pickers.Add(Spaced(date), 0, 0);
-		pickers.Add(Spaced(time), 1, 0);
+		pickers.Add(date, 0, 0);
+		pickers.Add(time, 1, 0);
 #else
 		var pickers =
 			new FlexLayout
@@ -114,14 +116,10 @@ public sealed partial class WhenPicker : ContentView
 				JustifyContent = Microsoft.Maui.Layouts.FlexJustify.SpaceBetween,
 				AlignItems = Microsoft.Maui.Layouts.FlexAlignItems.Center,
 				AlignContent = Microsoft.Maui.Layouts.FlexAlignContent.Start,
-				Padding = new Thickness(10, 2, 6, 4),
-				Children =
-				{
-					Spaced(date),
-					Spaced(time)
-				}
+				Children = { date, time }
 			};
 #endif
+		Dense.SetPadding(pickers, new Thickness(10, 2, 10, 4));
 
 		Content = new VerticalStackLayout { Spacing = 0, Children = { strip, pickers } };
 
@@ -168,18 +166,6 @@ public sealed partial class WhenPicker : ContentView
 	{
 		get => (DateTime)GetValue(MaximumDateProperty);
 		set => SetValue(MaximumDateProperty, value);
-	}
-
-	/// <summary>
-	/// A picker in the wrapping row, without an icon in front: Material 3 and WinUI fields say what they are
-	/// themselves, and at the narrowest Windows window the two icons were what pushed the time into a second row
-	/// (the WinUI time field cannot be made narrower).
-	/// </summary>
-	private static View Spaced(View picker)
-	{
-		picker.Margin = new Thickness(0, 2, 4, 2);
-
-		return picker;
 	}
 
 	/// <summary>Rectangular chips (they are tappable, so never pills): today, tomorrow, then weekday and day.</summary>

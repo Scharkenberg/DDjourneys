@@ -27,6 +27,7 @@ paths:
 - A width change makes new page instances on the same view models (`PaneRules.Recreate`: a new page with a view model needs a line there, one without gives its `RecreationQuery`).
 - **A view with native views never moves to another parent.** Structure is built before the handler exists; panes only change their cell in `PaneFrame`.
 - A lent page's own `IsLoaded` is always false (ask a view on it), its dialogs go through its own `DisplayAlertAsync`, popups on `DialogPage`. What it must stop goes into `OnLeftForGood`; whether it is seen comes from `OnOwnVisibility`.
+- `OnBeside(next)` tells a page what stands right of it: the results outline the card of the open journey.
 - A page beside another stays in view while the other changes something: it listens, `OnAppearing` does not come.
 - A pane shows its page's `FramedPage.Heading` only (the title, or what scrolled away: `Say`): nothing may live in `HeaderActions` alone. A new pane announces it to the screen reader (`PaneSlot.Announce`).
 

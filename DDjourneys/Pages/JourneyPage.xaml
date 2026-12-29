@@ -29,10 +29,11 @@
 				<!--  The rails stop at the ring and the ring is hollow: nothing is drawn twice under it (a translucent
 				card colour laid over itself showed as a dark dot, and the rail ran through the middle). Rails and
 				rings sit DIRECTLY in the row grid's column, like every other row's rail: a nested grid rounded its
-				own position to whole pixels first and put the stop rails one pixel off the leg rails.  -->
+				own position to whole pixels first and put the stop rails one pixel off the leg rails.
+				Ring, dots and arrows stand higher on iOS, whose lines of text are lower.  -->
 				<controls:Rail
 					Grid.Column="1"
-					HeightRequest="7"
+					HeightRequest="{OnPlatform 7, iOS=4}"
 					HorizontalOptions="Center"
 					IsDotted="{Binding TopOnFoot}"
 					VerticalOptions="Start"
@@ -41,7 +42,7 @@
 
 				<Border
 					Grid.Column="1"
-					Margin="0,7,0,0"
+					Margin="{OnPlatform '0,7,0,0', iOS='0,4,0,0'}"
 					HorizontalOptions="Center"
 					VerticalOptions="Start"
 					BackgroundColor="Transparent"
@@ -53,7 +54,7 @@
 
 				<controls:Rail
 					Grid.Column="1"
-					Margin="0,25,0,0"
+					Margin="{OnPlatform '0,25,0,0', iOS='0,22,0,0'}"
 					HorizontalOptions="Center"
 					IsDotted="{Binding BottomOnFoot}"
 					WidthRequest="4"
@@ -106,7 +107,7 @@
 					Color="{Binding RailBottom}" />
 				<BoxView
 					Grid.Column="1"
-					Margin="0,8,0,0"
+					Margin="{OnPlatform '0,8,0,0', iOS='0,7,0,0'}"
 					CornerRadius="5"
 					HeightRequest="10"
 					HorizontalOptions="Center"
@@ -116,7 +117,7 @@
 				<!--  A stopover of the search the ride goes through: an open dot  -->
 				<BoxView
 					Grid.Column="1"
-					Margin="0,10,0,0"
+					Margin="{OnPlatform '0,10,0,0', iOS='0,9,0,0'}"
 					CornerRadius="3"
 					HeightRequest="6"
 					HorizontalOptions="Center"
@@ -166,7 +167,8 @@
 					Padding="0,2,0,6"
 					Spacing="6">
 
-					<!--  Line chip, where it goes (a fact: plain text, not a pill), how full it is, how long it rides  -->
+					<!--  Line chip, where it goes (a fact: plain text, not a pill), how full it is, how long it rides (with
+					stops in between it says that beside their number, and a long destination has the room)  -->
 					<Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceS}">
 
 						<controls:LineChip
@@ -190,6 +192,7 @@
 
 						<Label
 							Grid.Column="3"
+							IsVisible="{Binding ShowsDuration}"
 							StyleClass="Caption"
 							Text="{Binding DurationText}"
 							VerticalOptions="Center" />
@@ -258,7 +261,7 @@
 								Text="{localization:Tr Results.Previous}"
 								ToolTipProperties.Text="{localization:Tr Journey.LegEarlierHint}" />
 
-							<!--  Ends with the card's content, under the ride's minutes  -->
+							<!--  Ends with the card's content  -->
 							<controls:LinkButton
 								Padding="4,0,0,0"
 								Command="{Binding Owner.LegLaterCommand}"
@@ -334,9 +337,9 @@
 							ColumnSpacing="{DynamicResource SpaceS}"
 							SemanticProperties.Description="{Binding Description}">
 
-							<!--  Two units down: the arrow's middle on the middle of the first line  -->
+							<!--  The arrow's middle on the middle of the first line  -->
 							<controls:Icon
-								Margin="0,2,0,0"
+								Margin="{OnPlatform '0,2,0,0', iOS='0'}"
 								Glyph="{Binding Glyph}"
 								Rotation="{Binding Rotation}"
 								Size="{StaticResource IconInline}"
@@ -505,7 +508,7 @@
 					Grid.Row="1"
 					Grid.RowSpan="2"
 					Grid.Column="2"
-					Margin="0,-2,0,0"
+					Margin="{OnPlatform '0,-2,0,0', iOS='0'}"
 					Padding="0,0,0,8"
 					Spacing="6">
 

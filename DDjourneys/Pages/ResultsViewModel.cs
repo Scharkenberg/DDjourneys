@@ -387,6 +387,7 @@ public sealed partial class ResultsViewModel :
 				var card = new JourneyCardModel(journey) { Passenger = _settings.Passenger, Actions = FollowActions(journey) };
 
 				card.Tick();
+				card.IsOpen = IsOpened(journey);
 				cards.Add(card);
 			}
 			catch (Exception ex) { DiagnosticLog.Write($"Journey card failed:\n{ex}"); }
@@ -508,11 +509,25 @@ public sealed partial class ResultsViewModel :
 
 	private async Task OpenAsync(Journey journey)
 	{
-		if (OpenJourney is not null)
-		{
-			await OpenJourney(journey);
-		}
+		if (OpenJourney is null) return;
+
+		_opened = JourneyWindow.IdentityOf(journey);
+		await OpenJourney(journey);
 	}
+
+	/// <summary>The journey opened last, and whether its page stands beside the list.</summary>
+	private string? _opened;
+	private bool _openedBeside;
+
+	/// <summary>Marks the card whose journey is open beside the list, or none.</summary>
+	public void MarkOpened(bool beside)
+	{
+		_openedBeside = beside;
+
+		foreach (JourneyCardModel card in Items) card.IsOpen = IsOpened(card.Journey);
+	}
+
+	private bool IsOpened(Journey journey) => _openedBeside && JourneyWindow.IdentityOf(journey) == _opened;
 
 	private void ReportOpenFailure(Exception ex)
 	{

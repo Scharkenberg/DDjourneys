@@ -264,7 +264,7 @@
 				<VerticalStackLayout>
 
 					<Grid
-						support:Dense.Padding="10,6"
+						support:Dense.Padding="10,8"
 						ColumnDefinitions="*,*"
 						ColumnSpacing="{DynamicResource SpaceS}">
 
@@ -304,7 +304,7 @@
 
 						<!--  Five steps in one row, whatever the width: the quick steps roll over midnight; Now in the middle  -->
 						<Grid
-							support:Dense.Padding="10,6"
+							support:Dense.Padding="10,8"
 							ColumnDefinitions="*,*,*,*,*"
 							ColumnSpacing="4">
 
@@ -472,7 +472,7 @@
 					<Grid
 						Padding="8,2"
 						ColumnDefinitions="*,Auto"
-						IsVisible="{Binding HasRecentRoutes}">
+						IsVisible="{Binding CanClearRoutes}">
 						<controls:LinkButton
 							Padding="4,0"
 							Command="{Binding ToggleRoutesCommand}"

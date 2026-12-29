@@ -233,6 +233,9 @@ public abstract partial class PanePage : FramedPage
 	/// lent page is told through OnAppearing/OnDisappearing instead; this is for the page the chain stands on.</summary>
 	protected virtual void OnOwnVisibility(bool shown) { }
 
+	/// <summary>The page that now stands right of this one (null: none, or a window without panes): a list marks what is open there.</summary>
+	protected virtual void OnBeside(PanePage? next) { }
+
 	private void SyncPanes()
 	{
 		foreach (PaneSlot slot in _slots)
@@ -407,6 +410,7 @@ public abstract partial class PanePage : FramedPage
 			_slots.RemoveAt(0);
 
 			slot.Page.SetShownAsPane(false);
+			slot.Page.OnBeside(null);
 			slot.Detach();
 			(slot.Parent as Grid)?.Remove(slot);
 			slot.Page._host = null;
@@ -528,6 +532,8 @@ public abstract partial class PanePage : FramedPage
 		}
 
 		ShowPaneTitles();
+
+		for (int i = 0; i <= _slots.Count; i++) PageAt(i).OnBeside(i < _slots.Count ? _slots[i].Page : null);
 
 		Animate(visible, before, animate);
 

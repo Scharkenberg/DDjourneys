@@ -293,8 +293,12 @@ public sealed partial class LegRow : TimelineRow
 		set => SetProperty(ref field, value, [nameof(ChevronRotation)]);
 	}
 
-	/// <summary>"5 stops"; the chevron beside it says whether they are unfolded.</summary>
-	public string StopsText => Format.Count(LocalizationService.Current.CurrentStrings.Journey.MultipleStops, Intermediates.Count);
+	/// <summary>"5 stops · 14 min"; the chevron beside it says whether they are unfolded.</summary>
+	public string StopsText =>
+		$"{Format.Count(LocalizationService.Current.CurrentStrings.Journey.MultipleStops, Intermediates.Count)} \u00b7 {DurationText}";
+
+	/// <summary>A ride without stops in between says its minutes beside the line; with them the destination gets that room.</summary>
+	public bool ShowsDuration => !HasIntermediates;
 
 	/// <summary>"via Conertplatz": the stopovers of the search this ride goes through; null without one.</summary>
 	public string? ThroughText =>

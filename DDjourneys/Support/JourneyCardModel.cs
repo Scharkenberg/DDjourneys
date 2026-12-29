@@ -156,6 +156,9 @@ public sealed partial class JourneyCardModel : ObservableObject
 
 	public Journey Journey { get; }
 
+	/// <summary>The journey is open beside the list of results.</summary>
+	public bool IsOpen { get; set => SetProperty(ref field, value); }
+
 	/// <summary>A journey that has left steps back in the list of results.</summary>
 	public double Strength { get; private set => SetProperty(ref field, value); } = 1;
 
