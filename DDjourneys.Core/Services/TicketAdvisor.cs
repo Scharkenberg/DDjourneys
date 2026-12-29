@@ -102,7 +102,7 @@ public static partial class TicketAdvisor
 			?? fares.Select(ZoneCountOf).FirstOrDefault(count => count.HasValue);
 
 		TicketCoverage coverage =
-			journey.Legs.Any(leg => leg.Mode == TransitMode.LongDistanceTrain)
+			journey.Legs.Any(leg => leg.Mode == TransitMode.LongDistanceTrain && !TakesLocalTickets(leg))
 				? TicketCoverage.LongDistance
 				: zones is not null ? TicketCoverage.WithinVerbund : TicketCoverage.Unknown;
 
@@ -124,6 +124,24 @@ public static partial class TicketAdvisor
 			DeutschlandTicketPrice = ticketPrice,
 			Coverage = coverage
 		};
+	}
+
+	/// <summary>Dresden Hbf, Freiberg and Chemnitz Hbf.</summary>
+	private static readonly (double Latitude, double Longitude)[] LocalTicketStops = [(51.0403, 13.7317), (50.9089, 13.3444), (50.8402, 12.9306)];
+
+	/// <summary>
+	/// Every IC between Dresden Hbf, Freiberg and Chemnitz Hbf takes the Deutschlandticket (bahn.de,
+	/// "Nahverkehrsfreigabe", read in December 2026). No other long-distance train of the region does.
+	/// </summary>
+	private static bool TakesLocalTickets(JourneyLeg leg)
+	{
+		return leg.Line?.Name.TrimStart().StartsWith("IC", StringComparison.OrdinalIgnoreCase) == true
+			&& !leg.Line.Name.TrimStart().StartsWith("ICE", StringComparison.OrdinalIgnoreCase)
+			&& Among(leg.From) && Among(leg.To);
+
+		static bool Among(Station stop) =>
+			stop.Latitude is { } latitude && stop.Longitude is { } longitude
+			&& LocalTicketStops.Any(free => GeoMath.DistanceMeters(latitude, longitude, free.Latitude, free.Longitude) < 1000);
 	}
 
 	/// <summary>

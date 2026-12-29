@@ -255,6 +255,23 @@ public sealed class StopoverTests
 			]
 		};
 
+	/// <summary>The bike to the stop is no part of its own: a swapped ride keeps it, moved along with the ride.</summary>
+	[Fact]
+	public async Task A_later_ride_keeps_the_bike_in_front()
+	{
+		JourneyLeg bike = new() { Mode = TransitMode.Bike, From = D.ToStation(), To = A.ToStation(), ScheduledDeparture = At(7, 0), ScheduledArrival = At(7, 10) };
+		Journey journey = BikeFeeder.InFront(bike, Trip(A, B, 8, 0));
+
+		JourneyResult later = await new JourneyService([new Timetable()])
+			.GetLegAlternativeAsync(Query(D, B), journey, 1, previous: false, TestContext.Current.CancellationToken);
+
+		Journey moved = Assert.Single(later.Journeys);
+
+		Assert.Null(journey.Parts);
+		Assert.Equal([TransitMode.Bike, TransitMode.Tram], moved.Legs.Select(leg => leg.Mode));
+		Assert.Equal((At(8, 18), At(8, 28), At(8, 30)), (moved.Legs[0].ScheduledDeparture, moved.Legs[0].ScheduledArrival, moved.Legs[1].ScheduledDeparture));
+	}
+
 	private static Task<JourneyResult> Compose(Timetable timetable, JourneyQuery query) =>
 		ViaRouting.ComposeAsync(timetable.SearchAsync, query, cancellationToken: TestContext.Current.CancellationToken);
 

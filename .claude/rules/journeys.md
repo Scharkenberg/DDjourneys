@@ -20,10 +20,9 @@ paths:
 - Changing at a stopover without a stay is a change like any other and nothing says "stopover". Only a real stay (over a minute, or a walk around) cuts the timeline.
 - Stopovers survive every new search: swapping a ride, finding alternatives, following. `ViaRouting.Keeps` is the one test.
 - A joined journey has no PDF and no paging by the provider. It is said once per place that several searches were combined (`StopoverText`).
-- `Parts` with one entry is not a joined journey: the bike feeder uses it for its transit part.
 
 ## Bike to the stop (`BikeFeeder`)
-- Opt-in per provider, only from an address and without stopovers. BRouter tracks (volunteer server, cached), the flattest among comparable rides, then an ordinary search from there with the bike as a real first leg (`TransitMode.Bike`, not a ride). No track: the ordinary search with a marker notice.
+- Opt-in per provider, only from an address and without stopovers. BRouter tracks (volunteer server, cached), the flattest among comparable rides, then an ordinary search from there with the bike as a real first leg (`TransitMode.Bike`, not a ride). It is one journey, never `Parts`; whoever asks a provider about it takes the bike off and puts it back (`WithoutBike`, `InFront`). No track: the ordinary search with a marker notice.
 - `JsonNode`'s indexer does not check bounds: `[0]` on an empty array throws.
 
 ## Refresh and swapping a ride

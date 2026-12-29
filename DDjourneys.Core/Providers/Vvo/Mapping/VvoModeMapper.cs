@@ -38,7 +38,8 @@ public static class VvoModeMapper
 
 		if (string.Equals(mot.Type, "Train", StringComparison.OrdinalIgnoreCase))
 		{
-			return TransitMode.RegionalTrain;
+			// The VVO calls every train a train: an IC is told by its name.
+			return ModeGuess.IsLongDistance(mot.Name) ? TransitMode.LongDistanceTrain : TransitMode.RegionalTrain;
 		}
 
 		if (value.Contains("ferry")) return TransitMode.Ferry;

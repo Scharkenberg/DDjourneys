@@ -39,7 +39,7 @@ public static partial class VvoNetworkMapper
 				new TransitLine
 				{
 					Name = departure.LineName ?? string.Empty,
-					Mode = ModeOf(departure.Mot),
+					Mode = ModeOf(departure.Mot, departure.LineName),
 					Destination = departure.Direction?.Trim(),
 					DirectionId = departure.DlId
 				},
@@ -179,7 +179,7 @@ public static partial class VvoNetworkMapper
 		{
 			Id = line.Id,
 			Name = line.Name,
-			Mode = ModeOf(line.Mot),
+			Mode = ModeOf(line.Mot, line.Name),
 			Operator = line.TransportationCompany
 		};
 	}
@@ -191,7 +191,7 @@ public static partial class VvoNetworkMapper
 					new StopLine
 					{
 						Name = line.Name!,
-						Mode = ModeOf(line.Mot),
+						Mode = ModeOf(line.Mot, line.Name),
 						RouteChangeIds = [.. line.Changes],
 						Directions =
 							[.. line.Directions.Where(direction => !string.IsNullOrWhiteSpace(direction.Name))
@@ -207,7 +207,11 @@ public static partial class VvoNetworkMapper
 										})]
 					})];
 
-	public static TransitMode ModeOf(string? mot) => VvoModeMapper.MapMode(new VvoMot { Type = mot });
+	/// <summary>The name only tells the kind of train; every other mode comes from the type alone.</summary>
+	public static TransitMode ModeOf(string? mot, string? name) =>
+		VvoModeMapper.MapMode(new VvoMot { Type = mot }) is var mode && mode == TransitMode.RegionalTrain && ModeGuess.IsLongDistance(name)
+			? TransitMode.LongDistanceTrain
+			: mode;
 
 	public static DepartureState StateOf(string? state) =>
 		state?.Trim().ToLowerInvariant() switch

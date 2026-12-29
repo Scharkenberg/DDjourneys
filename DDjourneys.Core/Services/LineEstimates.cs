@@ -240,7 +240,7 @@ public sealed class LineEstimates(DepartureService departures, NetworkService ne
 	{
 		TransitMode.Tram => ModeFilter.Tram,
 		TransitMode.SuburbanRail => ModeFilter.SuburbanRailway,
-		TransitMode.RegionalTrain => ModeFilter.Train,
+		TransitMode.RegionalTrain or TransitMode.LongDistanceTrain => ModeFilter.Train,
 		TransitMode.Bus => ModeFilter.CityBus | ModeFilter.IntercityBus,
 		_ => ModeFilter.All
 	};

@@ -54,14 +54,21 @@ public sealed class AreaEstimates(DepartureService departures)
 		string asked = string.Join('|', seeds.Select(stop => stop.Id));
 		Dictionary<string, IReadOnlyList<Departure>> boards = new(StringComparer.Ordinal);
 
-		// Which lines are around is asked once per view.
+		// Which lines are around is asked once per view, and again while a stop has not answered.
 		if (asked != _seeds)
 		{
 			await AskAsync(seeds, _ => ModeFilter.All, boards, cancellationToken).ConfigureAwait(false);
 
-			_around.Clear();
-			await LearnAsync(boards, cancellationToken).ConfigureAwait(false);
-			_seeds = asked;
+			if (boards.Count > 0)
+			{
+				_around.Clear();
+				await LearnAsync(boards, cancellationToken).ConfigureAwait(false);
+			}
+
+			if (boards.Count == seeds.Length)
+			{
+				_seeds = asked;
+			}
 		}
 
 		Dictionary<string, Dictionary<string, int>> exits = ExitsOf(view);
@@ -76,7 +83,7 @@ public sealed class AreaEstimates(DepartureService departures)
 
 		foreach ((string id, Dictionary<string, int> ways) in exits)
 		{
-			foreach (Departure row in boards[id])
+			foreach (Departure row in boards.GetValueOrDefault(id, []))
 			{
 				string way = KeyOf(row);
 
@@ -199,18 +206,21 @@ public sealed class AreaEstimates(DepartureService departures)
 		return buses.Length > 1 ? ModeFilter.All : buses[0] ? Buses : ModeFilter.All & ~Buses;
 	}
 
-	/// <summary>The boards of the stops, four at a time; one that fails is empty for this pass.</summary>
+	/// <summary>The boards of the stops, four at a time; one that fails is missing for this pass.</summary>
 	private async Task AskAsync(Location[] stops, Func<Location, ModeFilter> modes, Dictionary<string, IReadOnlyList<Departure>> boards, CancellationToken cancellationToken)
 	{
 		foreach (Location[] some in stops.Chunk(4))
 		{
-			IReadOnlyList<Departure>[] answers = await Task.WhenAll(some.Select(stop => BoardAsync(stop, modes(stop), cancellationToken))).ConfigureAwait(false);
+			IReadOnlyList<Departure>?[] answers = await Task.WhenAll(some.Select(stop => BoardAsync(stop, modes(stop), cancellationToken))).ConfigureAwait(false);
 
-			for (int i = 0; i < some.Length; i++) boards[some[i].Id!] = answers[i];
+			for (int i = 0; i < some.Length; i++)
+			{
+				if (answers[i] is { } rows) boards[some[i].Id!] = rows;
+			}
 		}
 	}
 
-	private async Task<IReadOnlyList<Departure>> BoardAsync(Location stop, ModeFilter modes, CancellationToken cancellationToken)
+	private async Task<IReadOnlyList<Departure>?> BoardAsync(Location stop, ModeFilter modes, CancellationToken cancellationToken)
 	{
 		try
 		{
@@ -219,13 +229,13 @@ public sealed class AreaEstimates(DepartureService departures)
 
 			// A board with room left holds everything.
 			return modes != ModeFilter.All || rows.Count < Rows ? rows
-				: [.. rows.Where(row => row.Line.Mode != TransitMode.Bus), .. await BoardAsync(stop, Buses, cancellationToken).ConfigureAwait(false)];
+				: [.. rows.Where(row => row.Line.Mode != TransitMode.Bus), .. await BoardAsync(stop, Buses, cancellationToken).ConfigureAwait(false) ?? []];
 		}
 		catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
 		{
 			DiagnosticLog.Write($"[Estimate] the board of {stop.Name} failed: {ex.Message}");
 
-			return [];
+			return null;
 		}
 	}
 

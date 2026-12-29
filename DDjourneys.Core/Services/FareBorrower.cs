@@ -45,7 +45,9 @@ public sealed class FareBorrower(JourneyService journeys, LocationService locati
 			using IDisposable scope = providers.Override(VvoProviderInfo.Id);
 
 			// The places are looked up side by side (one round trip instead of two or three in a row).
-			Task<Location?> fromLookup = ResolveAsync(asked?.From ?? (journey.Origin ?? journey.From).ToLocation(), cancellationToken);
+			// With the bike in front the ticket starts at the boarding stop.
+			Location boarding = BikeFeeder.IsFeeder(journey) ? journey.Legs[0].To.ToLocation() : asked?.From ?? (journey.Origin ?? journey.From).ToLocation();
+			Task<Location?> fromLookup = ResolveAsync(boarding, cancellationToken);
 			Task<Location?> toLookup = ResolveAsync(asked?.To ?? (journey.Destination ?? journey.To).ToLocation(), cancellationToken);
 			Task<Location?> viaLookup = asked?.Via is { } stopOver ? ResolveAsync(stopOver, cancellationToken) : Task.FromResult<Location?>(null);
 

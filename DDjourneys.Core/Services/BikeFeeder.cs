@@ -28,8 +28,7 @@ public sealed record BikeFeederResult(IReadOnlyList<Journey> Journeys, BikeFeede
 /// start (an address, a point of interest, a position) to a boarding stop within the chosen radius, planned
 /// as a real track by the BRouter service. The stop is chosen to avoid pushing: among the candidates whose
 /// ride is comparable, the one with the least ascent. The transit part is an ordinary provider search from
-/// the boarding stop; both are joined on the same substrate as a stop-over journey
-/// (<see cref="JourneySplice.Assemble"/>).
+/// the boarding stop with the bike leg put in front (<see cref="InFront"/>): one journey, not a joined one.
 /// </summary>
 public static class BikeFeeder
 {
@@ -242,30 +241,46 @@ public static class BikeFeeder
 	{
 		if (transit.Legs.Count == 0 || JourneyWindow.PlannedStart(transit) is not { } boards) return null;
 
-		DateTimeOffset arrivesAtStop = boards - BoardingBuffer;
-		DateTimeOffset leaves = arrivesAtStop - track.Duration;
+		if (query.SearchMode == JourneySearchMode.Departure && boards - BoardingBuffer - track.Duration < query.DateTime) return null;
 
-		if (query.SearchMode == JourneySearchMode.Departure && leaves < query.DateTime) return null;
-
-		JourneyLeg bike =
+		return InFront(
 			new()
 			{
 				Mode = TransitMode.Bike,
 				From = StationOf(from),
 				To = StationOf(boarding),
 				Path = track.Path,
-				ScheduledDeparture = leaves,
-				ScheduledArrival = arrivesAtStop,
+				ScheduledDeparture = boards - BoardingBuffer - track.Duration,
+				ScheduledArrival = boards - BoardingBuffer,
 				DistanceMeters = track.DistanceMeters,
 				AscentMeters = track.AscentMeters,
 				DescentMeters = track.DescentMeters
-			};
-
-		// The transit part keeps its fares (the bike adds none) and stays a part of its own, so following the
-		// journey follows the vehicles; the bike leg itself is not a ride (see TransitModeExtensions).
-		return JourneySplice.Assemble(transit, [JourneySegment.Of(bike), JourneySegment.Of(transit)],
-			keepFares: true, origin: StationOf(from), parts: [transit]);
+			},
+			transit);
 	}
+
+	/// <summary>
+	/// The transit journey with the bike leg in front, moved so that it arrives one boarding buffer before the first
+	/// vehicle leaves. The fares stay (the bike adds none).
+	/// </summary>
+	public static Journey InFront(JourneyLeg bike, Journey transit)
+	{
+		if (JourneyWindow.PlannedStart(transit) is { } boards && bike.ScheduledArrival is { } arrives)
+		{
+			TimeSpan moved = boards - BoardingBuffer - arrives;
+			bike = bike with { ScheduledDeparture = bike.ScheduledDeparture + moved, ScheduledArrival = arrives + moved };
+		}
+
+		return JourneySplice.Assemble(transit, [JourneySegment.Of(bike), JourneySegment.Of(transit)], keepFares: true, origin: bike.From)
+			with { ProviderData = transit.ProviderData };
+	}
+
+	/// <summary>A feeder journey from the boarding stop on, as the provider knows it; every other journey as it is.</summary>
+	public static Journey WithoutBike(Journey journey) =>
+		IsFeeder(journey)
+			? JourneySplice.Assemble(journey, [JourneySplice.Slice(journey, 1, journey.Legs.Count)], keepFares: true, origin: journey.Legs[0].To)
+				with { ProviderData = journey.ProviderData }
+			: journey;
 
 	private static async Task<(NearbyStop Stop, BikeRoute? Route)> AskAsync(
 		Func<double, double, double, double, CancellationToken, Task<BikeRoute?>> route, Location from,

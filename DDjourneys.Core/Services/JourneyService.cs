@@ -225,6 +225,21 @@ public sealed class JourneyService
 
 		if (issuer is null) return JourneyResult.NotSuitable("no_leg_alternatives");
 
+		// The bike to the stop goes along: the ride is swapped from the boarding stop on.
+		if (BikeFeeder.IsFeeder(journey))
+		{
+			JourneyLeg bike = journey.Legs[0];
+
+			JourneyResult ridden =
+				await GetLegAlternativeAsync(
+					query with { From = bike.To.ToLocation(), Routing = query.Routing with { BikeFeeder = false } },
+					BikeFeeder.WithoutBike(journey), legIndex - 1, previous, cancellationToken).ConfigureAwait(false);
+
+			return ridden.Outcome == JourneyOutcome.Found
+				? JourneyResult.Success([.. ridden.Journeys.Select(moved => BikeFeeder.InFront(bike, moved))])
+				: ridden;
+		}
+
 		// A ride of a joined journey is swapped within its own part; the parts around it follow where they no longer fit.
 		if (journey.Parts is { } parts)
 		{

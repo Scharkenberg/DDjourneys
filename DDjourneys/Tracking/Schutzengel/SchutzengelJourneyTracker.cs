@@ -347,7 +347,8 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 						? replaced.Info.ActiveTripId
 						: null;
 
-				planId = await CreatePlanAsync(journey, tripReference, cancellationToken).ConfigureAwait(false);
+				// The service follows vehicles; the bike to the stop counts as the way there (FollowedWalks).
+				planId = await CreatePlanAsync(BikeFeeder.WithoutBike(journey), tripReference, cancellationToken).ConfigureAwait(false);
 			}
 
 			// Before the plan shows up in the list: its first progress already counts the walks.

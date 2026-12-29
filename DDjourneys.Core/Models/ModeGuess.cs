@@ -19,7 +19,7 @@ public static partial class ModeGuess
 
 		if (RegionalPattern().IsMatch(name)) return TransitMode.RegionalTrain;
 
-		if (LongDistancePattern().IsMatch(name)) return TransitMode.LongDistanceTrain;
+		if (IsLongDistance(name)) return TransitMode.LongDistanceTrain;
 
 		if (SubwayPattern().IsMatch(name)) return TransitMode.Subway;
 
@@ -32,13 +32,16 @@ public static partial class ModeGuess
 			: TransitMode.Bus;
 	}
 
+	/// <summary>A long-distance train by its name ("IC 2270", "ICE", "FLX 32").</summary>
+	public static bool IsLongDistance(string? line) => line is not null && LongDistancePattern().IsMatch(line);
+
 	[GeneratedRegex(@"^S\s?\d+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
 	private static partial Regex SuburbanPattern();
 
 	[GeneratedRegex(@"^(RE|RB|FEX|MRB|TL)\s?\d*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
 	private static partial Regex RegionalPattern();
 
-	[GeneratedRegex(@"^(IC|ICE|EC|EN|RJ|RJX)\s?\d*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+	[GeneratedRegex(@"^\s*(IC|ICE|EC|ECE|EN|ES|NJ|RJ|RJX|FLX|TGV)\s?\d*\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
 	private static partial Regex LongDistancePattern();
 
 	[GeneratedRegex(@"^U\s?\d+$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

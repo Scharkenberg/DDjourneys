@@ -43,7 +43,7 @@ public sealed record Journey
 	/// <summary>
 	/// The journeys this one was joined from (stopovers that no provider could plan in one piece: one part from each
 	/// place to the next). Each part is a journey of the provider with its own route, so following the joined journey
-	/// follows the parts. Null for every journey that is one piece.
+	/// follows the parts. Two or more; null for every journey that is one piece, also with a bike leg in front.
 	/// </summary>
 	public IReadOnlyList<Journey>? Parts { get; init; }
 

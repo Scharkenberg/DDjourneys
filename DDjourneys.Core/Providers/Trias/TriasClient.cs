@@ -10,8 +10,7 @@ using DDjourneys.Core.Storage;
 namespace DDjourneys.Core.Providers.Trias;
 
 /// <summary>
-/// Posts TRIAS requests. The VVO endpoint speaks plain HTTP (the platforms need a cleartext exception
-/// for this host) and takes one XML document per request.
+/// Posts TRIAS requests, one XML document each.
 /// </summary>
 /// <remarks>
 /// Every request is written for TRIAS 1.4 first. When the server rejects it (HTTP error, unreadable answer or

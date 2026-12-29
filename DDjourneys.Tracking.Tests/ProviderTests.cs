@@ -615,6 +615,22 @@ public sealed class TicketAdvisorTests
 		Assert.Null(advice.DeutschlandTicketRides);
 	}
 
+	/// <summary>The VVO calls an IC a train like any other; between Dresden and Chemnitz it takes the Deutschlandticket, elsewhere not.</summary>
+	[Theory]
+	[InlineData(50.8402, 12.9306, TicketCoverage.WithinVerbund)]
+	[InlineData(52.5251, 13.3694, TicketCoverage.LongDistance)]
+	public void An_ic_takes_the_deutschlandticket_only_towards_chemnitz(double latitude, double longitude, TicketCoverage coverage)
+	{
+		TransitMode mode = VvoModeMapper.MapMode(new VvoMot { Type = "Train", Name = "IC 2270" });
+		Station from = new() { Id = "1", Name = "Hauptbahnhof", Latitude = 51.0403, Longitude = 13.7317 };
+		Station to = new() { Id = "2", Name = "Hbf", Latitude = latitude, Longitude = longitude };
+		JourneyLeg leg = new() { Mode = mode, From = from, To = to, Line = new TransitLine { Name = "IC 2270", Mode = mode } };
+
+		Assert.Equal(TransitMode.LongDistanceTrain, mode);
+		Assert.Equal(coverage,
+			TicketAdvisor.Advise(new Journey { Legs = [leg], From = from, To = to }, [Fare(9m, zones: "Dresden")], PassengerCategory.Adult).Coverage);
+	}
+
 	[Fact]
 	public void The_advice_takes_the_passengers_own_single_fare()
 	{

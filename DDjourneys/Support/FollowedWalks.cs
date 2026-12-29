@@ -1,5 +1,6 @@
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Models;
+using DDjourneys.Core.Services;
 using System.Text.Json.Nodes;
 
 namespace DDjourneys.Support;
@@ -42,7 +43,8 @@ public sealed record FollowedWalk(int LeadSeconds, string? From, double? FromLat
 
 		double lead =
 			journey.Transfers.Where(item => item.PreviousLegIndex is null).Sum(item => item.Duration.TotalSeconds)
-			+ journey.Legs.Take(first).Sum(Seconds);
+			+ journey.Legs.Take(first).Sum(Seconds)
+			+ (BikeFeeder.IsFeeder(journey) ? BikeFeeder.BoardingBuffer.TotalSeconds : 0);
 
 		double trail =
 			journey.Transfers.Where(item => item.NextLegIndex is null).Sum(item => item.Duration.TotalSeconds)
