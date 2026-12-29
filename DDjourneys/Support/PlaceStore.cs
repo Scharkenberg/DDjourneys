@@ -61,8 +61,6 @@ public sealed class PlaceStore
 		remove => _weakEventManager.RemoveEventHandler(value, nameof(Changed));
 	}
 
-	public PlaceStore() : this(new PreferencesKeyValueStore()) { }
-
 	/// <param name="store">Where the lists live.</param>
 	/// <param name="providers">
 	/// Whose lists are shown: the selected provider's, switching with the selection. Without it the store

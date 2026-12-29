@@ -33,7 +33,7 @@ public static class Theme
 	// The palette as chosen, before a window material made parts of it translucent: what drawing code and
 	// native chrome (status bar, share image) must use.
 	private static readonly Dictionary<string, Color> Solid = [];
-	private static readonly ConditionalWeakTable<Element, StampBox> Stamps = [];
+	private static readonly ConditionalWeakTable<Element, StrongBox<int>> Stamps = [];
 
 	// Roots of view trees that the window's own tree does not reach (lent pages' slots, pages that were built but are
 	// not shown, popups). The in-place update of Application.Resources notifies only what hangs under a window.
@@ -188,7 +188,7 @@ public static class Theme
 
 	public static string Font { get; private set; } = FontCatalog.SystemId;
 
-	/// <summary>The app-side text size (B11): "normal", "large" or "largest"; scales the type-scale tokens.</summary>
+	/// <summary>The app-side text size: "normal", "large" or "largest"; scales the type-scale tokens.</summary>
 	public static string TextSize { get; private set; } = Core.Theming.TextSizeProfile.NormalId;
 
 	/// <summary>The factor of <see cref="TextSize"/> on the type-scale tokens and the row scaling.</summary>
@@ -198,8 +198,6 @@ public static class Theme
 	{
 		_app = app;
 		_settings = settings;
-
-		settings.MigrateAppearance();
 
 		Mode = Normalize(settings.ThemeMode);
 		_chosenColor = ColorCatalog.Find(settings.ThemeColor).Id;
@@ -385,10 +383,7 @@ public static class Theme
 	/// </summary>
 	public static void Born(VisualElement root)
 	{
-		if (!Stamps.TryGetValue(root, out _))
-		{
-			Stamps.Add(root, new StampBox(_version));
-		}
+		Stamps.TryAdd(root, new StrongBox<int>(_version));
 	}
 
 	/// <summary>
@@ -399,10 +394,9 @@ public static class Theme
 	{
 		Track(root);
 
-		if (Stamps.TryGetValue(root, out StampBox? box) && box.Version == _version) return;
+		if (Stamps.TryGetValue(root, out StrongBox<int>? box) && box.Value == _version) return;
 
-		Stamps.Remove(root);
-		Stamps.Add(root, new StampBox(_version));
+		Stamps.AddOrUpdate(root, new StrongBox<int>(_version));
 
 		Announce(root, Current.Keys);
 	}
@@ -463,8 +457,7 @@ public static class Theme
 
 		foreach (VisualElement root in distinct)
 		{
-			Stamps.Remove(root);
-			Stamps.Add(root, new StampBox(_version));
+			Stamps.AddOrUpdate(root, new StrongBox<int>(_version));
 
 			// Writing the application's resources has reached whatever hangs under a window: once is enough.
 			if (HangsInWindow(root)) continue;
@@ -501,16 +494,16 @@ public static class Theme
 	/// </summary>
 	private static void Announce(VisualElement root, IEnumerable<string> keys)
 	{
-		if (Current.Count == 0) return;
+		if (Current.Count > 0) Announce(root, Current.Where(entry => keys.Contains(entry.Key)));
+	}
 
+	internal static void Announce(VisualElement root, IEnumerable<KeyValuePair<string, object>> entries)
+	{
 		try
 		{
 			var values = new ResourceDictionary();
 
-			foreach (string key in keys)
-			{
-				if (Current.TryGetValue(key, out object? value)) values[key] = value;
-			}
+			foreach ((string key, object value) in entries) values[key] = value;
 
 			root.Resources.MergedDictionaries.Add(values);
 			root.Resources.MergedDictionaries.Remove(values);
@@ -601,7 +594,7 @@ public static class Theme
 
 			if (page is not null)
 			{
-				await page.FadeToAsync(0.0, 90, Easing.CubicIn);
+				await page.FadeToAsync(0.0, 80, Easing.CubicIn);
 			}
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Theme fade-out skipped: {ex.Message}"); }
@@ -618,7 +611,7 @@ public static class Theme
 				if (page is not null)
 				{
 					page.Opacity = 0;
-					await page.FadeToAsync(1.0, 180, Easing.CubicOut);
+					await page.FadeToAsync(1.0, 120, Easing.CubicOut);
 				}
 			}
 			catch (Exception ex)
@@ -710,16 +703,16 @@ public static class Theme
 
 			(string regular, string semibold) = FontCatalog.Families(Font);
 
-			changed |= SetText(resources, "FontRegular", regular);
-			changed |= SetText(resources, "FontSemibold", semibold);
+			changed |= Set(resources, "FontRegular", regular);
+			changed |= Set(resources, "FontSemibold", semibold);
 
-			// The type-scale tokens scale with the app-side text size (B11); the styles read them as
+			// The type-scale tokens scale with the app-side text size; the styles read them as
 			// DynamicResource, so a change reaches every styled label.
 			double factor = TextFactor;
 
 			foreach ((string key, double size) in Core.Theming.TextSizeProfile.Tokens)
 			{
-				changed |= SetDouble(resources, key, Math.Round(size * factor, 1));
+				changed |= Set(resources, key, Math.Round(size * factor, 1));
 			}
 
 			bool darkChanged = IsDark != dark;
@@ -745,11 +738,7 @@ public static class Theme
 
 			foreach (Window window in _app.Windows)
 			{
-				if (window.Page is { } root)
-				{
-					Stamps.Remove(root);
-					Stamps.Add(root, new StampBox(_version));
-				}
+				if (window.Page is { } root) Stamps.AddOrUpdate(root, new StrongBox<int>(_version));
 			}
 
 			Sweep();
@@ -768,33 +757,14 @@ public static class Theme
 		}
 	}
 
-	private static bool SetDouble(ResourceDictionary resources, string key, double value)
+	private static bool Set(ResourceDictionary resources, string key, object value)
 	{
-		if (Current.TryGetValue(key, out object? old) && old is double number && Math.Abs(number - value) < 0.01)
-		{
-			return false;
-		}
+		if (Current.TryGetValue(key, out object? old) && value.Equals(old)) return false;
 
 		Current[key] = value;
 		ChangedKeys.Add(key);
 		resources[key] = value;
 
 		return true;
-	}
-
-	private static bool SetText(ResourceDictionary resources, string key, string value)
-	{
-		if (Current.TryGetValue(key, out object? old) && old is string text && text == value) return false;
-
-		Current[key] = value;
-		ChangedKeys.Add(key);
-		resources[key] = value;
-
-		return true;
-	}
-
-	private sealed class StampBox(int version)
-	{
-		public int Version { get; } = version;
 	}
 }

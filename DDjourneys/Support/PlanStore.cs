@@ -4,11 +4,11 @@ using DDjourneys.Core.Diagnostics;
 namespace DDjourneys.Support;
 
 /// <summary>
-/// What the device keeps per followed journey: one JSON object in the preferences, keyed by plan id, written when a
+/// What the device keeps per followed journey: one JSON object (<see cref="LongText"/>), keyed by plan id, written when a
 /// journey is followed and dropped when it no longer is. One read-change-write at a time (the planner saves on the UI
 /// thread, the tracker forgets on its own). JSON by hand (no reflection).
 /// </summary>
-/// <param name="key">The preferences key.</param>
+/// <param name="key">Its key.</param>
 /// <param name="what">What is kept, for the log ("rides").</param>
 /// <param name="changed">Called with the plan whose entry changed (inside the lock).</param>
 public sealed class PlanStore(string key, string what, Action<string>? changed = null)
@@ -54,7 +54,7 @@ public sealed class PlanStore(string key, string what, Action<string>? changed =
 
 				if (change(all))
 				{
-					Preferences.Default.Set(key, all.ToJsonString());
+					LongText.Set(key, all.ToJsonString());
 					changed?.Invoke(planId);
 				}
 			}
@@ -66,5 +66,5 @@ public sealed class PlanStore(string key, string what, Action<string>? changed =
 	}
 
 	private JsonObject Read() =>
-		Preferences.Default.Get(key, string.Empty) is { Length: > 0 } text && JsonNode.Parse(text) is JsonObject root ? root : [];
+		LongText.Get(key) is { Length: > 0 } text && JsonNode.Parse(text) is JsonObject root ? root : [];
 }

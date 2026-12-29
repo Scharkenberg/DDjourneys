@@ -87,7 +87,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		NoRun = "No stops available",
 		VehicleHere = "Vehicle is here",
 
-		// B1 — line-centric departures
+		// Line-centric departures
 		ShowCancelled = "Show cancelled",
 		AllLines = "All lines",
 		OnlyThisLine = "Only this line",
@@ -95,7 +95,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		NowShort = "now",
 		MoreDepartures = "Show more departures",
 
-		// B7 — offline comfort
+		// Offline comfort
 		NoneOfLines = "No departures on these lines",
 		AllCancelled = "All cancelled",
 		CachedBoard = "Offline · as of {0}",
@@ -186,7 +186,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		RunsOn = "Runs {0}",
 		VehicleReported = "Vehicle",
 
-		// B5 — ride companion (the "you are probably here" marker)
+		// Ride companion (the "you are probably here" marker)
 		YouAreHere = "You are about here",
 		ShowMyPosition = "Show my position",
 		ShowMyPositionDescription = "An estimate while the vehicle reports nothing",
@@ -297,14 +297,14 @@ public sealed class EnglishUiStrings : IUiStrings
 		HomeTitle = "Home",
 		HomeNotSet = "Set home",
 
-		// B7 — offline comfort
+		// Offline comfort
 		MapOfflineTiles = "Offline map",
 		MapLocate = "Show my location",
 		ContractReplyTitle = "Answer another app?",
 		ContractReplyText = "Send the answer to \"{0}\"?",
 		ContractReplyOpen = "Open",
 
-		// B8 — share a stop
+		// Share a stop
 		ShareStop = "Share this stop",
 		ShareStopMeetAt = "Meet me at {0}.",
 		ShareStopQrCaption = "Opens the stop on a map",
@@ -323,7 +323,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		NoPlacesFound = "Nothing found",
 		SearchForPlace = "Search for a place",
 
-		// B1 — line-centric departures
+		// Line-centric departures
 		LineCourse = "Line {0} on the map",
 		LineSeenAt = "Stops at {0}"
 	};
@@ -449,10 +449,10 @@ public sealed class EnglishUiStrings : IUiStrings
 		OccupancyFull = "Full",
 		OccupancyOverloaded = "Overcrowded",
 
-		// B5 — ride companion
+		// Ride companion
 		PaceTight = "Tight at your pace · walk ~{0}",
 
-		// B9 — bike feeder
+		// Bike feeder
 		BikeSummary = "{0:0.0} km · +{1} m ↑ · −{2} m ↓ · {3}",
 		BikeFeederHint = "No bike route to a stop"
 	};
@@ -488,7 +488,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		DensityCompact = "Compact",
 		DensityNormal = "Normal",
 		DensityTouch = "Roomy",
-		// B11 — accessibility & language
+		// Accessibility & language
 		TextSizeHeader = "Text size",
 		TextSizeNormal = "Normal",
 		TextSizeLarge = "Large",
@@ -549,13 +549,13 @@ public sealed class EnglishUiStrings : IUiStrings
 		InterfaceVersions = "Interface versions",
 		CopyInterfaces = "Copy versions",
 
-		// B5 — ride companion (the get-off alarm)
+		// Ride companion (the get-off alarm)
 		GetOffAlarmTitle = "Get-off alarm",
 		GetOffAlarmLead = "{0} min before your stop",
 		GetOffAlarmOff = "Off",
 		GetOffAlarmSound = "Get-off alarm with sound",
 
-		// B7 — offline comfort
+		// Offline comfort
 		OfflineSection = "Offline",
 		OfflineCityMap = "City map for offline use",
 		OfflineCityMapDescription = "The map of Dresden and the DVB network maps",
@@ -618,7 +618,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		ExtraChargeNone = "Without supplement",
 		ExtraChargeLocal = "Local transport only",
 
-		// B9 — bike feeder
+		// Bike feeder
 		SectionBike = "Cycling",
 		BikeFeeder = "Bike to the stop",
 		BikeFeederPrivacy = "brouter.de plans the way and receives start and stop",
@@ -730,7 +730,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		NotifChangeAlertTitle = "Change soon",
 		NotifProblemAlertTitle = "Problem on your journey",
 
-		// B5 — ride companion
+		// Ride companion
 		StayInVehicle = "Stay on: goes to {0}",
 		StayInVehicleAt = "Stay on: {0} at {1}",
 		NotifGetOffAlertTitle = "Get off soon"
@@ -750,7 +750,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		Taxi = "Taxi",
 		OnDemand = "On-demand bus",
 
-		// B9 — bike feeder
+		// Bike feeder
 		Bike = "Bike"
 	};
 
@@ -828,7 +828,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		DiagCopied = "Copied"
 	};
 
-	// B2 — phone navigation
+	// Phone navigation
 	public ShellStrings Shell { get; } = new()
 	{
 		TabPlan = "Plan",
@@ -836,7 +836,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		StartScreenPlanner = "Planner",
 	};
 
-	// B3 — ticketing advice
+	// Ticketing advice
 	public TicketStrings Ticket { get; } = new()
 	{
 		DayWins = "Day ticket pays off from {0} rides",
@@ -848,7 +848,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		OnDemandLink = "Book"
 	};
 
-	// B4 — disruption intelligence
+	// Disruption intelligence
 	public WatchedLineStrings WatchedLines { get; } = new()
 	{
 			YourLinesTitle = "Your lines",

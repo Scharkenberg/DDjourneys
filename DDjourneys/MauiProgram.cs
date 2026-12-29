@@ -116,7 +116,7 @@ public static class MauiProgram
 		builder.Services.AddSingleton(TriasProviderInfo.Value);
 		builder.Services.AddSingleton(
 			services => new TriasClient(services.GetRequiredService<ApiClient>(),
-				new PreferencesKeyValueStore()));
+				new DeviceKeyValueStore()));
 		builder.Services.AddSingleton<TriasProvider>();
 		builder.Services.AddSingleton<IJourneyProvider>(
 			services => services.GetRequiredService<TriasProvider>());
@@ -243,7 +243,7 @@ public static class MauiProgram
 #endif
 
 		builder.Services.AddSingleton(
-			services => new PlaceStore(new PreferencesKeyValueStore(),
+			services => new PlaceStore(new DeviceKeyValueStore(),
 				services.GetRequiredService<ProviderRegistry>()));
 
 		// Pages are transient; view models are added with their pages.

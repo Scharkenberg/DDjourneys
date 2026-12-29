@@ -585,7 +585,7 @@ public static class MapScenes
 
 	/// <summary>
 	/// The runs of a followed journey together: every itinerary faintly, its stops, and each matched vehicle.
-	/// The optional <paramref name="you"/> (B5) adds the "you are probably here" dot - the caller's snapped
+	/// The optional <paramref name="you"/> adds the "you are probably here" dot - the caller's snapped
 	/// device position, drawn only where no fresh vehicle position says where the run is. <paramref name="drawn"/> are the
 	/// lines of an earlier scene of the same runs: the map then leaves them as they are.
 	/// </summary>

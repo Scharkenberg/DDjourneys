@@ -108,7 +108,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		SaveMapKeyCommand.ChangeCanExecute();
 	}
 
-	// B7 — offline: the city map download (Settings, Offline) and the boards kept per stop.
+	// Offline: the city map download (Settings, Offline) and the boards kept per stop.
 
 	private CancellationTokenSource? _cityTilesCancellation;
 
@@ -296,7 +296,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	public string LeadText => string.Format(_localization.CurrentStrings.Settings.LeadMinutesDescription,
 		_settings.DefaultLeadMinutes);
 
-	// B5 — ride companion: the get-off alarm (0/1/2/3 minutes, off at 0; a sound choice beside it).
+	// Ride companion: the get-off alarm (0/1/2/3 minutes, off at 0; a sound choice beside it).
 
 	public const int GetOffAlarmFloor = 0;
 	public const int GetOffAlarmCeiling = 3;

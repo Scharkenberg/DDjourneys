@@ -207,7 +207,6 @@
 						Text="{localization:Tr Journey.Cancelled}" />
 
 					<Label
-						support:Motion.Breathe="True"
 						FontFamily="{DynamicResource FontSemibold}"
 						FontSize="{DynamicResource FontCaption}"
 						IsVisible="{Binding IsActive}"

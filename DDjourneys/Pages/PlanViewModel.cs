@@ -106,7 +106,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 		_providers.Supports(ProviderCapabilities.Tracking)
 		&& (!_tracker.IsValueCreated || _tracker.Value.IsAvailable);
 
-	/// <summary>How many watched lines are affected: the badge on the disruptions icon, empty without any (B4).</summary>
+	/// <summary>How many watched lines are affected: the badge on the disruptions icon, empty without any.</summary>
 	public string DisruptionBadge
 	{
 		get;
@@ -653,7 +653,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 					Notify(nameof(IsTrackingAvailable), nameof(HasDisruptions));
 				}
 
-				// The disruptions badge follows the provider switch (B4).
+				// The disruptions badge follows the provider switch.
 				_ = RefreshWatchedBannerAsync();
 
 				// A chosen time in the past is a deliberate choice and stays; only a date the

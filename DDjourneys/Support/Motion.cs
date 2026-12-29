@@ -1,5 +1,4 @@
 using DDjourneys.Core.Diagnostics;
-using DDjourneys.Core.Services;
 using System.Runtime.CompilerServices;
 
 namespace DDjourneys.Support;
@@ -7,14 +6,14 @@ namespace DDjourneys.Support;
 /// <summary>
 /// Central switch and helpers for animations. <see cref="Enabled"/> is the one decision; what plays an animation asks it:
 /// MAUI's ticker (<see cref="MotionTicker"/>: every FadeTo, RotateTo and Animation jumps to its end while it is off), UIKit
-/// (iOS) and the maps and plans (<c>MapTheme.Motion</c>). So an animation needs no check of its own; only what loops for
-/// ever, scrolls or prepares a hidden start asks <see cref="Enabled"/>. The pressed state and what a finger moves always show.
+/// (iOS) and the maps and plans (<c>MapTheme.Motion</c>). So an animation needs no check of its own; only what loops
+/// (<see cref="Controls.Skeleton"/>), scrolls or prepares a hidden start asks <see cref="Enabled"/>. The pressed state and what a finger moves always show.
 /// Rules: never block interaction, never leave a view invisible, never throw.
 /// <para>
 /// Budget (owner, latency round 2026-12-19): nothing delays content and no animation runs longer than 120 ms. A page
 /// appears complete, its body fading in within 80 ms (never on iOS; no exit, no cascade, no card entrance); the pressed state is
 /// native and starts on touch-down (<see cref="PressFeedback"/>). What is left: <c>Motion.OnShow</c> (late content fades
-/// in), <c>Motion.Pulse</c> (a changed value dips), <c>Breathe</c>, <c>Turn</c>, <see cref="SpinAsync"/> and the panes.
+/// in), <c>Motion.Pulse</c> (a changed value dips), <c>Turn</c>, <see cref="SpinAsync"/> and the panes.
 /// </para>
 /// </summary>
 public static class Motion
@@ -27,7 +26,6 @@ public static class Motion
 	/// <summary>Views that are being animated in right now: a second entrance on the same view is skipped.</summary>
 	private static readonly ConditionalWeakTable<VisualElement, object> Playing = [];
 
-	private static readonly ConditionalWeakTable<VisualElement, object> Breathing = [];
 	private static readonly ConditionalWeakTable<VisualElement, Quiet> Quiets = [];
 
 	/// <summary>The app setting, and the OS: "remove animations" always wins.</summary>
@@ -52,69 +50,6 @@ public static class Motion
 
 	/// <summary><see cref="Enabled"/> has changed.</summary>
 	public static event EventHandler? Changed;
-
-	/// <summary>
-	/// Waits until a looping animation may have a reason to run again: animations were switched on, the view was
-	/// shown, hidden, loaded or unloaded, the shell navigated (its page may be in front again) - or half a minute
-	/// passed, so a view that went away quietly is not held for ever. No polling: a hidden skeleton or "in progress"
-	/// label used to wake the app every 1.5 s for as long as its page existed, in the background too.
-	/// </summary>
-	internal static async Task WaitUntilWorthAnimatingAsync(VisualElement view)
-	{
-		var wake = new CancellationTokenSource();
-		Shell? shell = Shell.Current;
-
-		void Woke(object? sender, EventArgs e) => wake.Cancel();
-
-		void Changed(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-		{
-			if (e.PropertyName == VisualElement.IsVisibleProperty.PropertyName) wake.Cancel();
-		}
-
-		view.PropertyChanged += Changed;
-
-		// Never Loaded: MAUI calls a new Loaded subscriber AT ONCE on a view whose Loaded was raised before
-		// (VisualElement.Loaded's add accessor goes by its own flag, which can differ from IsLoaded - a collapsed
-		// label on Windows), which ended this wait before it began and let the caller's loop spin on the UI thread
-		// (results page, then journey page frozen). A view that comes back is seen through the shell's navigation.
-		view.Unloaded += Woke;
-		shell?.Navigated += Woke;
-		AppVisibility.Changed += Woke;
-		Motion.Changed += Woke;
-
-		try
-		{
-			await Quietly.DelayAsync(TimeSpan.FromSeconds(30), wake.Token);
-		}
-		finally
-		{
-			view.PropertyChanged -= Changed;
-			view.Unloaded -= Woke;
-			shell?.Navigated -= Woke;
-			AppVisibility.Changed -= Woke;
-			Motion.Changed -= Woke;
-		}
-
-		// Whatever woke it: the caller's loop always gives the UI thread back before it looks again.
-		await Task.Delay(250);
-	}
-
-	/// <summary>False for a view that is hidden, not loaded, or on a page that is not the one the user sees.</summary>
-	internal static bool IsShowing(VisualElement view)
-	{
-		if (!view.IsVisible || !view.IsLoaded || !AppVisibility.IsShown) return false;
-
-		Element? parent = view;
-
-		while (parent is not null and not Page)
-		{
-			parent = parent.Parent;
-		}
-
-		return parent is not Page page
-			|| Shell.Current is not { } shell
-			|| ReferenceEquals(shell.CurrentPage, page);
-	}
 
 	public static void Bind(AppSettings settings)
 	{
@@ -158,10 +93,6 @@ public static class Motion
 	public static readonly BindableProperty PulseProperty =
 		BindableProperty.CreateAttached("Pulse", typeof(bool), typeof(Motion), false, propertyChanged: OnPulseChanged);
 
-	/// <summary>A slow fade in and out, for things that are live ("in progress").</summary>
-	public static readonly BindableProperty BreatheProperty =
-		BindableProperty.CreateAttached("Breathe", typeof(bool), typeof(Motion), false, propertyChanged: OnBreatheChanged);
-
 	/// <summary>Rotation that is animated to instead of jumped to (an expand chevron). Bind it instead of Rotation.</summary>
 	public static readonly BindableProperty TurnProperty =
 		BindableProperty.CreateAttached("Turn", typeof(double), typeof(Motion), 0.0, propertyChanged: OnTurnChanged);
@@ -177,10 +108,6 @@ public static class Motion
 	public static bool GetPulse(BindableObject b) => (bool)b.GetValue(PulseProperty);
 
 	public static void SetPulse(BindableObject b, bool v) => b.SetValue(PulseProperty, v);
-
-	public static bool GetBreathe(BindableObject b) => (bool)b.GetValue(BreatheProperty);
-
-	public static void SetBreathe(BindableObject b, bool v) => b.SetValue(BreatheProperty, v);
 
 	public static double GetTurn(BindableObject b) => (double)b.GetValue(TurnProperty);
 
@@ -242,26 +169,6 @@ public static class Motion
 
 			_ = TickAsync(label);
 		};
-	}
-
-	private static void OnBreatheChanged(BindableObject bindable, object oldValue, object newValue)
-	{
-		if (bindable is not VisualElement view) return;
-
-		view.Loaded -= BreatheLoaded;
-
-		if (newValue is true)
-		{
-			view.Loaded += BreatheLoaded;
-		}
-	}
-
-	private static void BreatheLoaded(object? sender, EventArgs e)
-	{
-		if (sender is VisualElement view && Breathing.TryAdd(view, Marker))
-		{
-			_ = BreatheAsync(view);
-		}
 	}
 
 	private static void OnTurnChanged(BindableObject bindable, object oldValue, object newValue)
@@ -358,38 +265,6 @@ public static class Motion
 		{
 			view.Opacity = rest;
 			Playing.Remove(view);
-		}
-	}
-
-	private static async Task BreatheAsync(VisualElement view)
-	{
-		try
-		{
-			while (view.Handler is not null)
-			{
-				if (!Enabled || !IsShowing(view))
-				{
-					await WaitUntilWorthAnimatingAsync(view);
-					continue;
-				}
-
-				long started = Environment.TickCount64;
-
-				await view.FadeToAsync(0.45, 1000, Curves.Emphasized);
-				await view.FadeToAsync(1, 1000, Curves.Emphasized);
-
-				// With system animations off (accessibility, battery saver) MAUI finishes them at once: do not spin.
-				if (Environment.TickCount64 - started < 1500)
-				{
-					await Task.Delay(2000);
-				}
-			}
-		}
-		catch (Exception ex) { DiagnosticLog.Write($"Breathe stopped: {ex.Message}"); }
-		finally
-		{
-			view.Opacity = 1;
-			Breathing.Remove(view);
 		}
 	}
 

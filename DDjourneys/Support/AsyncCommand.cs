@@ -10,49 +10,40 @@ namespace DDjourneys.Support;
 /// runs until the next page is built) reads as a sticky tap, and a row command made every row's button flash. A page that
 /// wants a busy look shows its own (spinner, skeleton).
 /// </summary>
-public sealed partial class AsyncCommand : ICommand
+public abstract partial class AsyncCommandBase(Action<Exception>? onError) : ICommand
 {
-	private readonly Func<Task> _execute;
-	private readonly Func<bool>? _canExecute;
-	private readonly Action<Exception>? _onError;
 	private bool _running;
-
-	public AsyncCommand(Func<Task> execute, Func<bool>? canExecute = null, Action<Exception>? onError = null)
-	{
-		_execute = execute;
-		_canExecute = canExecute;
-		_onError = onError;
-	}
 
 	public event EventHandler? CanExecuteChanged;
 
-	public bool CanExecute(object? parameter) => _canExecute?.Invoke() ?? true;
+	public abstract bool CanExecute(object? parameter);
 
 	public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
 
-	// Total try/catch: async void is safe here because nothing can escape.
-	public async void Execute(object? parameter) => await ExecuteAsync();
-
-	public async Task ExecuteAsync()
+	// async void is safe here: nothing escapes RunAsync.
+	public async void Execute(object? parameter)
 	{
-		if (_running || !CanExecute(null)) return;
+		if (CanExecute(parameter)) await RunAsync(() => InvokeAsync(parameter));
+	}
+
+	protected abstract Task InvokeAsync(object? parameter);
+
+	protected async Task RunAsync(Func<Task> work)
+	{
+		if (_running) return;
 
 		_running = true;
 
 		try
 		{
-			await _execute();
+			await work();
 		}
 		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"Command failed:\n{ex}");
 
-			try
-			{
-				_onError?.Invoke(ex);
-			}
-			catch (Exception inner) { DiagnosticLog.Write($"Command error handler failed: {inner.Message}"); }
+			onError?.Invoke(ex);
 		}
 		finally
 		{
@@ -61,56 +52,25 @@ public sealed partial class AsyncCommand : ICommand
 	}
 }
 
+/// <summary>A command without a parameter.</summary>
+public sealed partial class AsyncCommand(Func<Task> execute, Func<bool>? canExecute = null, Action<Exception>? onError = null)
+	: AsyncCommandBase(onError)
+{
+	public override bool CanExecute(object? parameter) => canExecute?.Invoke() ?? true;
+
+	public Task ExecuteAsync() => CanExecute(null) ? RunAsync(execute) : Task.CompletedTask;
+
+	protected override Task InvokeAsync(object? parameter) => execute();
+}
+
 /// <summary>
 /// Typed variant. A parameter of the wrong type is ignored, never cast blindly. One command serves many buttons (the
-/// rows of a list), each with its own parameter, so the parameter travels with the call: it is never kept in the command
-/// (the buttons ask <see cref="CanExecute"/> with their own parameters).
+/// rows of a list), each with its own parameter, so the parameter travels with the call: it is never kept in the command.
 /// </summary>
-public sealed partial class AsyncCommand<T> : ICommand
+public sealed partial class AsyncCommand<T>(Func<T, Task> execute, Action<Exception>? onError = null)
+	: AsyncCommandBase(onError)
 {
-	private readonly Func<T, Task> _execute;
-	private readonly Func<T, bool>? _canExecute;
-	private readonly Action<Exception>? _onError;
-	private bool _running;
+	public override bool CanExecute(object? parameter) => parameter is T;
 
-	public AsyncCommand(Func<T, Task> execute, Func<T, bool>? canExecute = null, Action<Exception>? onError = null)
-	{
-		_execute = execute;
-		_canExecute = canExecute;
-		_onError = onError;
-	}
-
-	public event EventHandler? CanExecuteChanged;
-
-	public bool CanExecute(object? parameter) => parameter is T value && (_canExecute?.Invoke(value) ?? true);
-
-	public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
-
-	// Total try/catch: async void is safe here because nothing can escape.
-	public async void Execute(object? parameter)
-	{
-		if (_running || !CanExecute(parameter) || parameter is not T value) return;
-
-		_running = true;
-
-		try
-		{
-			await _execute(value);
-		}
-		catch (OperationCanceledException) { }
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"Command failed:\n{ex}");
-
-			try
-			{
-				_onError?.Invoke(ex);
-			}
-			catch (Exception inner) { DiagnosticLog.Write($"Command error handler failed: {inner.Message}"); }
-		}
-		finally
-		{
-			_running = false;
-		}
-	}
+	protected override Task InvokeAsync(object? parameter) => execute((T)parameter!);
 }

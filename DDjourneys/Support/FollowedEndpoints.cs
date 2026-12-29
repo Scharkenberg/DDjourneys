@@ -31,7 +31,7 @@ public static class FollowedEndpoints
 			{
 				IReadOnlyList<FollowedEndpoint> all = FollowedEndpointList.Without(Load(), planId);
 
-				Preferences.Default.Set(
+				LongText.Set(
 					Key,
 					FollowedEndpointList.Write(
 						(List<FollowedEndpoint>)[.. all, new FollowedEndpoint(planId, from, to, Ahead: ahead.Count > 0 ? ahead : null, Goal: goal, PassedAfter: passedAfter)]));
@@ -57,7 +57,7 @@ public static class FollowedEndpoints
 
 				if (all.All(endpoint => !string.Equals(endpoint.PlanId, planId, StringComparison.Ordinal))) return;
 
-				Preferences.Default.Set(Key, FollowedEndpointList.Write((List<FollowedEndpoint>)[.. FollowedEndpointList.Without(all, planId)]));
+				LongText.Set(Key, FollowedEndpointList.Write((List<FollowedEndpoint>)[.. FollowedEndpointList.Without(all, planId)]));
 			}
 		}
 		catch (Exception ex)
@@ -70,7 +70,7 @@ public static class FollowedEndpoints
 	{
 		try
 		{
-			return FollowedEndpointList.Parse(Preferences.Default.Get(Key, string.Empty));
+			return FollowedEndpointList.Parse(LongText.Get(Key) ?? string.Empty);
 		}
 		catch (Exception ex)
 		{

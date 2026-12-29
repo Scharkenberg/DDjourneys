@@ -6,14 +6,13 @@ using Location = DDjourneys.Core.Models.Location;
 namespace DDjourneys.Support;
 
 /// <summary>
-/// The last boards of the stops on the device (key <c>boards.cache</c>): the departures page shows them with an
+/// The last boards of the stops on the device (a file): the departures page shows them with an
 /// as-of stamp when a fetch fails, and a widget board pass writes the same snapshots, so the stops a person
 /// looks at answer offline. The list itself is <see cref="BoardCacheList"/> (pure, unit-tested); this is only the
 /// storage access, provider-scoped like the place store.
 /// </summary>
 public static class BoardCache
 {
-	private const string Key = "boards.cache";
 
 	/// <summary>A file, not a setting: Windows refuses a setting value above a few KB, and 30 boards are more than that.</summary>
 	private static string FilePath => Path.Combine(FileSystem.AppDataDirectory, "boards.cache.json");
@@ -88,19 +87,7 @@ public static class BoardCache
 	{
 		try
 		{
-			if (File.Exists(FilePath)) return BoardCacheList.Parse(File.ReadAllText(FilePath));
-
-			// Older builds kept the list in the preferences, which Windows limits to a few KB: it moves to the file.
-			string old = Preferences.Default.Get(Key, string.Empty);
-
-			if (old.Length == 0) return [];
-
-			IReadOnlyList<CachedBoard> migrated = BoardCacheList.Parse(old);
-
-			Save(BoardCacheList.Write(migrated));
-			Preferences.Default.Remove(Key);
-
-			return migrated;
+			return File.Exists(FilePath) ? BoardCacheList.Parse(File.ReadAllText(FilePath)) : [];
 		}
 		catch (Exception ex)
 		{

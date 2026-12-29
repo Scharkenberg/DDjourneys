@@ -107,7 +107,7 @@ public sealed class DeparturesStrings
 	public required string NoRun { get; init; }
 	public required string VehicleHere { get; init; }
 
-	// B1 — line-centric departures
+	// Line-centric departures
 	public required string ShowCancelled { get; init; }
 	public required string AllLines { get; init; }
 	public required string OnlyThisLine { get; init; }
@@ -115,7 +115,7 @@ public sealed class DeparturesStrings
 	public required string NowShort { get; init; }
 	public required string MoreDepartures { get; init; }
 
-	// B7 — offline comfort
+	// Offline comfort
 	public required string NoneOfLines { get; init; }
 	public required string AllCancelled { get; init; }
 	public required string CachedBoard { get; init; }
@@ -149,7 +149,7 @@ public sealed class PlaceSearchStrings
 	public required string TypeAtLeastThreeCharacters { get; init; }
 	public required string NoPlacesFound { get; init; }
 
-	// B1 — line-centric departures
+	// Line-centric departures
 	public required string LineCourse { get; init; }
 	public required string LineSeenAt { get; init; }
 }
@@ -277,10 +277,10 @@ public sealed class JourneyStrings
 	public required string OccupancyFull { get; init; }
 	public required string OccupancyOverloaded { get; init; }
 
-	// B5 — ride companion
+	// Ride companion
 	public required string PaceTight { get; init; }
 
-	// B9 — bike feeder
+	// Bike feeder
 	public required string BikeSummary { get; init; }
 	public required string BikeFeederHint { get; init; }
 }
@@ -317,7 +317,7 @@ public sealed class SettingsStrings
 	public required string DensityNormal { get; init; }
 	public required string DensityTouch { get; init; }
 
-	// B11 — accessibility & language
+	// Accessibility & language
 	public required string TextSizeHeader { get; init; }
 	public required string TextSizeNormal { get; init; }
 	public required string TextSizeLarge { get; init; }
@@ -378,13 +378,13 @@ public sealed class SettingsStrings
 	public required string InterfaceVersions { get; init; }
 	public required string CopyInterfaces { get; init; }
 
-	// B5 — ride companion (the get-off alarm)
+	// Ride companion (the get-off alarm)
 	public required string GetOffAlarmTitle { get; init; }
 	public required string GetOffAlarmLead { get; init; }
 	public required string GetOffAlarmOff { get; init; }
 	public required string GetOffAlarmSound { get; init; }
 
-	// B7 — offline comfort
+	// Offline comfort
 	public required string OfflineSection { get; init; }
 	public required string OfflineCityMap { get; init; }
 	public required string OfflineCityMapDescription { get; init; }
@@ -418,7 +418,7 @@ public sealed class TransportStrings
 	public required string Taxi { get; init; }
 	public required string OnDemand { get; init; }
 
-	// B9 — bike feeder
+	// Bike feeder
 	public required string Bike { get; init; }
 }
 
@@ -465,7 +465,7 @@ public sealed class RoutingStrings
 	public required string ExtraChargeNone { get; init; }
 	public required string ExtraChargeLocal { get; init; }
 
-	// B9 — bike feeder
+	// Bike feeder
 	public required string SectionBike { get; init; }
 	public required string BikeFeeder { get; init; }
 	public required string BikeFeederPrivacy { get; init; }
@@ -577,7 +577,7 @@ public sealed class TrackingStrings
 	public required string NotifChangeAlertTitle { get; init; }
 	public required string NotifProblemAlertTitle { get; init; }
 
-	// B5 — ride companion
+	// Ride companion
 	public required string StayInVehicle { get; init; }
 	public required string StayInVehicleAt { get; init; }
 	public required string NotifGetOffAlertTitle { get; init; }
@@ -649,7 +649,7 @@ public sealed class ExtrasStrings
 	public required string RunsOn { get; init; }
 	public required string VehicleReported { get; init; }
 
-	// B5 — ride companion (the "you are probably here" marker)
+	// Ride companion (the "you are probably here" marker)
 	public required string YouAreHere { get; init; }
 	public required string ShowMyPosition { get; init; }
 	public required string ShowMyPositionDescription { get; init; }
@@ -722,7 +722,7 @@ public sealed class ExtrasStrings
 	public required string NetworkMapNotPublished { get; init; }
 	public required string NetworkMapZoomIn { get; init; }
 	public required string NetworkMapZoomOut { get; init; }
-	// B6 — night and barrier-free plans
+	// Night and barrier-free plans
 	public required string NetworkMapPlanNight { get; init; }
 	public required string NetworkMapPlanBarrierFree { get; init; }
 	public required string NetworkMapPlanCityMap { get; init; }
@@ -761,14 +761,14 @@ public sealed class ExtrasStrings
 	public required string HomeTitle { get; init; }
 	public required string HomeNotSet { get; init; }
 
-	// B7 — offline comfort
+	// Offline comfort
 	public required string MapOfflineTiles { get; init; }
 	public required string MapLocate { get; init; }
 	public required string ContractReplyTitle { get; init; }
 	public required string ContractReplyText { get; init; }
 	public required string ContractReplyOpen { get; init; }
 
-	// B8 — share a stop
+	// Share a stop
 	public required string ShareStop { get; init; }
 	public required string ShareStopMeetAt { get; init; }
 	public required string ShareStopQrCaption { get; init; }
@@ -853,7 +853,7 @@ public sealed class WidgetStrings
 	public required string DiagCopied { get; init; }
 }
 
-// B2 — phone navigation
+// Phone navigation
 
 /// <summary>The tab bar and the start screen choice (see AppShell).</summary>
 public sealed class ShellStrings
@@ -863,7 +863,7 @@ public sealed class ShellStrings
 	public required string StartScreenPlanner { get; init; }
 }
 
-// B3 — ticketing advice
+// Ticketing advice
 
 /// <summary>The ticket advice of a journey, the Deutschlandticket setting and the on-demand booking card (see TicketAdvisor).</summary>
 public sealed class TicketStrings
@@ -877,7 +877,7 @@ public sealed class TicketStrings
 	public required string OnDemandLink { get; init; }
 }
 
-// B4 — disruption intelligence
+// Disruption intelligence
 
 /// <summary>The watched lines: the stars, the planner's badge, the "Your lines" section and the disruption notifications.</summary>
 public sealed class WatchedLineStrings

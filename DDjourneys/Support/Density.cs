@@ -14,7 +14,7 @@ namespace DDjourneys.Support;
 /// </summary>
 public static class Density
 {
-	private static readonly ConditionalWeakTable<Page, StampBox> Stamps = [];
+	private static readonly ConditionalWeakTable<Page, StrongBox<int>> Stamps = [];
 	private static readonly Dictionary<string, object> Current = [];
 
 	private static Application? _app;
@@ -58,10 +58,7 @@ public static class Density
 	/// <summary>A page that was just built stands on the tokens of this moment (see <c>Theme.Born</c>).</summary>
 	public static void Born(Page page)
 	{
-		if (!Stamps.TryGetValue(page, out _))
-		{
-			Stamps.Add(page, new StampBox(_version));
-		}
+		Stamps.TryAdd(page, new StrongBox<int>(_version));
 	}
 
 	/// <summary>
@@ -70,28 +67,11 @@ public static class Density
 	/// </summary>
 	public static void Revalidate(Page page)
 	{
-		if (Stamps.TryGetValue(page, out StampBox? box) && box.Version == _version) return;
+		if (Stamps.TryGetValue(page, out StrongBox<int>? box) && box.Value == _version) return;
 
-		Stamps.Remove(page);
-		Stamps.Add(page, new StampBox(_version));
+		Stamps.AddOrUpdate(page, new StrongBox<int>(_version));
 
-		if (_version == 0 || Current.Count == 0) return;
-
-		try
-		{
-			ResourceDictionary resources = page.Resources;
-
-			foreach ((string key, object value) in Current)
-			{
-				resources[key] = value;
-			}
-
-			foreach (string key in Current.Keys)
-			{
-				resources.Remove(key);
-			}
-		}
-		catch (Exception ex) { DiagnosticLog.Write($"Density revalidate failed: {ex.Message}"); }
+		if (_version > 0) Theme.Announce(page, Current);
 	}
 
 	private static void WriteTokens()
@@ -124,10 +104,5 @@ public static class Density
 		yield return ("PadHeader", new Thickness(headerSide, 0, headerSide, 0));
 		yield return ("PadField", new Thickness(p.FieldPaddingHorizontal, p.FieldPaddingVertical));
 		yield return ("SectionGap", new Thickness(0, p.SectionGap, 0, 0));
-	}
-
-	private sealed class StampBox(int version)
-	{
-		public int Version { get; } = version;
 	}
 }

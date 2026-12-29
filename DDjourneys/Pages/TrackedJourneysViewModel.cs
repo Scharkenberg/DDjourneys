@@ -202,15 +202,15 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		RefreshCommand = new AsyncCommand(RefreshAsync, null, ShowError);
 		DeleteAllCommand = new AsyncCommand(DeleteAllAsync, () => HasItems, ShowError);
 		OpenPlannerCommand = new AsyncCommand(() => TabRoots.OpenAsync(Routes.Plan));
-		MapCommand = new AsyncCommand<TrackedRow>(OpenMapAsync, null, ShowError);
+		MapCommand = new AsyncCommand<TrackedRow>(OpenMapAsync, ShowError);
 		ReplanCommand = new AsyncCommand<TrackedRow>(
-			row => _bridge.HandleActionAsync(TrackingActions.Replan, row.PlanId), null, ShowError);
+			row => _bridge.HandleActionAsync(TrackingActions.Replan, row.PlanId), ShowError);
 		DismissNoticeCommand =
-			new AsyncCommand<TrackedRow>(row => _tracker.DismissNoticeAsync(row.PlanId), null, ShowError);
+			new AsyncCommand<TrackedRow>(row => _tracker.DismissNoticeAsync(row.PlanId), ShowError);
 		ToggleCourseCommand = new Command<TrackedRow>(row => ToggleCourse(row.PlanId));
 		ToggleExpandedCommand = new Command<TrackedRow>(row => ToggleExpanded(row.PlanId));
-		PauseResumeCommand = new AsyncCommand<TrackedRow>(row => PauseResumeAsync(row.Journey), null, ShowError);
-		StopCommand = new AsyncCommand<TrackedRow>(row => StopAsync(row.Journey), null, ShowError);
+		PauseResumeCommand = new AsyncCommand<TrackedRow>(row => PauseResumeAsync(row.Journey), ShowError);
+		StopCommand = new AsyncCommand<TrackedRow>(row => StopAsync(row.Journey), ShowError);
 		ToggleStartAlertCommand = OptionCommand(o => o with { StartAlert = !o.StartAlert });
 		CycleLeadCommand = OptionCommand(o => o with { StartLeadMinutes = NextLead(o.StartLeadMinutes) });
 		ToggleChangeAlertCommand = OptionCommand(o => o with { ChangeAlert = !o.ChangeAlert });
@@ -590,7 +590,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 	}
 
 	private AsyncCommand<TrackedRow> OptionCommand(Func<WatchOptions, WatchOptions> change) =>
-		new(row => ChangeOptionsAsync(row.Journey, change), null, ShowError);
+		new(row => ChangeOptionsAsync(row.Journey, change), ShowError);
 
 	private Task ChangeOptionsAsync(WatchedJourney journey, Func<WatchOptions, WatchOptions> change)
 	{

@@ -77,9 +77,7 @@ public static class Material
 	/// </summary>
 	internal static void Resolve(bool dark, bool pureBlack, bool opaque = false)
 	{
-		bool active = Id != MaterialProfile.None && IsSupported(Id) && !(dark && pureBlack) && !opaque;
-
-		Active = active;
+		Active = Id != MaterialProfile.None && IsSupported(Id) && !(dark && pureBlack) && !opaque;
 	}
 
 	/// <summary>The palette colour with the opacity its role gets under the current material.</summary>

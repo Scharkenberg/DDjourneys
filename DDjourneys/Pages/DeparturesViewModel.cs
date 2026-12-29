@@ -556,7 +556,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 			RebuildRows();
 			RebuildLineChips();
 
-			// The board of now is what the page can still answer offline (B7); a board for a chosen
+			// The board of now is what the page can still answer offline; a board for a chosen
 			// other time is not. The widget board passes write the same cache from their own side.
 			if (IsNow)
 			{
@@ -588,7 +588,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 			}
 
 			// Offline, or the provider is down: the last board of this stop still answers, stamped with
-			// when it was fetched (B7). Only when nothing is on screen — a silent pass keeps the rows it
+			// when it was fetched. Only when nothing is on screen — a silent pass keeps the rows it
 			// has, and those are at least as fresh as the cache. A cache miss is today's error path.
 			if (IsNow
 				&& (Rows.Count == 0 || ReferenceEquals(_previewFor, cts))
@@ -644,7 +644,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	}
 
 	/// <summary>
-	/// Shows the stop's kept board (B7) while <paramref name="fetch"/> is still under way, without its departed rows.
+	/// Shows the stop's kept board while <paramref name="fetch"/> is still under way, without its departed rows.
 	/// Read off the UI thread; dropped when the answer, another request or a row came first.
 	/// </summary>
 	private async Task PreviewKeptBoardAsync(string stopId, CancellationTokenSource fetch)

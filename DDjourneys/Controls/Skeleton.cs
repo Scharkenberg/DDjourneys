@@ -12,10 +12,40 @@ public sealed partial class Skeleton : ContentView
 	public static readonly BindableProperty CountProperty = BindableProperty.Create(nameof(Count),
 		typeof(int), typeof(Skeleton), 3, propertyChanged: (bindable, _, _) => ((Skeleton)bindable).Build());
 
+	private bool _breathing;
+
 	public Skeleton()
 	{
 		Build();
-		Motion.SetBreathe(this, true);
+		Loaded += (_, _) => _ = BreatheAsync();
+	}
+
+	protected override void OnPropertyChanged([System.Runtime.CompilerServices.CallerMemberName] string? propertyName = null)
+	{
+		base.OnPropertyChanged(propertyName);
+
+		if (propertyName == nameof(IsVisible)) _ = BreatheAsync();
+	}
+
+	/// <summary>Only while someone waits and looks: hidden, unloaded or minimised it ends.</summary>
+	private async Task BreatheAsync()
+	{
+		if (_breathing) return;
+
+		_breathing = true;
+
+		while (IsVisible && IsLoaded && Motion.Enabled && AppVisibility.IsShown)
+		{
+			long started = Environment.TickCount64;
+
+			await this.FadeToAsync(0.45, 1000, Curves.Emphasized);
+			await this.FadeToAsync(1, 1000, Curves.Emphasized);
+
+			// MAUI jumps to the end while the system allows no animations (battery saver): do not spin.
+			if (Environment.TickCount64 - started < 1500) break;
+		}
+
+		_breathing = false;
 	}
 
 	/// <summary>Number of placeholder cards.</summary>

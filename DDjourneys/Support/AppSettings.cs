@@ -22,19 +22,8 @@ public sealed class AppSettings
 
 	// One copy of the stored text per key for the whole process (null: not stored): cards, rows and pages ask the
 	// settings on every build, and each stored read is a platform call (a WinRT settings container, SharedPreferences
-	// over JNI). Only the app's own store is shared this way; every write goes through Write, which keeps it current.
+	// over JNI). Every write goes through Write, which keeps it current.
 	private static readonly ConcurrentDictionary<string, string?> Stored = new(StringComparer.Ordinal);
-
-	private readonly IPreferences _prefs;
-	private readonly bool _shared;
-
-	public AppSettings() : this(Preferences.Default) { }
-
-	public AppSettings(IPreferences prefs)
-	{
-		_prefs = prefs;
-		_shared = ReferenceEquals(prefs, Preferences.Default);
-	}
 
 	public event EventHandler<string>? Changed;
 
@@ -59,21 +48,21 @@ public sealed class AppSettings
 	/// <summary>UI density id: "compact", "normal" or "touch" (see DensityProfile).</summary>
 	public string UiDensity { get => Read("uiDensity", "normal"); set => Write("uiDensity", value); }
 
-	/// <summary>App-side text size id: "normal", "large" or "largest" (B11; scales the type-scale tokens).</summary>
+	/// <summary>App-side text size id: "normal", "large" or "largest" (scales the type-scale tokens).</summary>
 	public string TextSize
 	{
 		get => Read("textSize", Core.Theming.TextSizeProfile.NormalId);
 		set => Write("textSize", value);
 	}
 
-	/// <summary>Id of the line-colour set: "standard", "deuteranopia", "protanopia" or "tritanopia" (B11).</summary>
+	/// <summary>Id of the line-colour set: "standard", "deuteranopia", "protanopia" or "tritanopia".</summary>
 	public string ModeColourSet
 	{
 		get => Read("modeColourSet", Core.Theming.ModeColorSets.StandardId);
 		set => Write("modeColourSet", value);
 	}
 
-	/// <summary>Journey cards reduced to the time and the next step, in huge type (B11).</summary>
+	/// <summary>Journey cards reduced to the time and the next step, in huge type.</summary>
 	public bool SimpleCards { get => Read("simpleCards", false); set => Write("simpleCards", value); }
 
 	/// <summary>The text size from before simple mode was switched on; empty while it is off.</summary>
@@ -107,7 +96,7 @@ public sealed class AppSettings
 	{
 		try
 		{
-			if (_prefs.ContainsKey("themeMode")) return;
+			if (Preferences.Default.ContainsKey("themeMode")) return;
 
 			string legacy = Read("themeId", string.Empty);
 
@@ -119,16 +108,13 @@ public sealed class AppSettings
 			(string mode, string color, bool black) = ColorCatalog.FromLegacy(legacy);
 
 			// Settings are stored as text (see Write); a typed value here made every later read fail.
-			_prefs.Set("themeMode", mode);
-			_prefs.Set("themeColor", color);
-			_prefs.Set("themePureBlack", Convert.ToString(black, CultureInfo.InvariantCulture) ?? string.Empty);
-			_prefs.Remove("themeId");
-			_prefs.Remove("theme");
+			Preferences.Default.Set("themeMode", mode);
+			Preferences.Default.Set("themeColor", color);
+			Preferences.Default.Set("themePureBlack", Convert.ToString(black, CultureInfo.InvariantCulture) ?? string.Empty);
+			Preferences.Default.Remove("themeId");
+			Preferences.Default.Remove("theme");
 
-			if (_shared)
-			{
-				Stored.Clear();
-			}
+			Stored.Clear();
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Appearance migration skipped: {ex.Message}"); }
 	}
@@ -178,7 +164,7 @@ public sealed class AppSettings
 		set => Write("leadMinutes", Math.Clamp(value, 1, 60));
 	}
 
-	// B5 — ride companion: the get-off alarm (a preference, not a stored or wire format - no schema bump).
+	// Ride companion: the get-off alarm (a preference, not a stored or wire format - no schema bump).
 
 	/// <summary>Minutes before the get-off stop the alarm rings while a followed journey is under way (0 = off, 1..3; the default is the alarm the notification alone could not give).</summary>
 	public int GetOffAlarmLeadMinutes
@@ -552,51 +538,26 @@ public sealed class AppSettings
 
 	// ----- plumbing -----
 
-	private T Read<T>(string key, T fallback)
+	private static T Read<T>(string key, T fallback)
 	{
 		try
 		{
-			string raw = StoredText(key) ?? Convert.ToString(fallback, CultureInfo.InvariantCulture) ?? string.Empty;
+			if (StoredText(key) is not { } raw) return fallback;
 
 			object? parsed = typeof(T) switch
 			{
-				var t when t == typeof(bool) => bool.TryParse(raw, out bool b) ? b : (object?)fallback,
-				var t when t == typeof(int) => int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out int i) ? i : (object?)fallback,
 				var t when t == typeof(string) => raw,
-				var t when t.IsEnum => Enum.TryParse(t, raw, out object? e) && Enum.IsDefined(t, e!) ? e : (object?)fallback,
-				_ => (object?)fallback
+				var t when t == typeof(bool) => bool.TryParse(raw, out bool b) ? b : null,
+				var t when t == typeof(int) => int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out int i) ? i : null,
+				var t => Enum.TryParse(t, raw, out object? e) && Enum.IsDefined(t, e!) ? e : null
 			};
 
-			return (T)parsed!;
-		}
-		catch (InvalidCastException) when (typeof(T) == typeof(bool))
-		{
-			// Written as a real boolean by an earlier build: read it as one and store it as text from now on.
-			try
-			{
-				bool stored = _prefs.Get(key, Convert.ToBoolean(fallback, CultureInfo.InvariantCulture));
-
-				string text = Convert.ToString(stored, CultureInfo.InvariantCulture) ?? string.Empty;
-
-				_prefs.Remove(key);
-				_prefs.Set(key, text);
-
-				if (_shared)
-				{
-					Stored[key] = text;
-				}
-
-				return (T)(object)stored;
-			}
-			catch (Exception ex)
-			{
-				DiagnosticLog.Write($"Settings read '{key}' failed: {ex.Message}");
-				return fallback;
-			}
+			return parsed is T value ? value : fallback;
 		}
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"Settings read '{key}' failed: {ex.Message}");
+
 			return fallback;
 		}
 	}
@@ -608,37 +569,25 @@ public sealed class AppSettings
 			string text = Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty;
 
 			// An unchanged value is neither stored again nor announced (sliders write on every drag step).
-			if (_shared && Stored.TryGetValue(key, out string? stored) && stored == text) return;
+			if (Stored.TryGetValue(key, out string? stored) && stored == text) return;
 
-			_prefs.Set(key, text);
-
-			if (_shared)
-			{
-				Stored[key] = text;
-			}
+			Preferences.Default.Set(key, text);
+			Stored[key] = text;
 
 			Changed?.Invoke(this, name ?? key);
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Settings write '{key}' failed: {ex.Message}"); }
 	}
 
-	/// <summary>The stored text of a key, null when nothing is stored (a legacy typed value throws, see Read).</summary>
-	private string? StoredText(string key)
+	/// <summary>The stored text of a key, null when nothing is stored.</summary>
+	private static string? StoredText(string key)
 	{
-		if (_shared && Stored.TryGetValue(key, out string? cached)) return cached;
+		if (Stored.TryGetValue(key, out string? cached)) return cached;
 
-		string? raw = _prefs.ContainsKey(key) ? _prefs.Get(key, string.Empty) : null;
-
-		if (_shared)
-		{
-			Stored[key] = raw;
-		}
-
-		return raw;
+		return Stored[key] = Preferences.Default.ContainsKey(key) ? Preferences.Default.Get(key, string.Empty) : null;
 	}
 
-	private static string NormalizeCulture(string languageCode) =>
-	CultureInfo.GetCultureInfo(languageCode).Name;
+	private static string NormalizeCulture(string languageCode) => CultureInfo.GetCultureInfo(languageCode).Name;
 }
 
 /// <summary>The screen the app opens on.</summary>

@@ -238,7 +238,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 
 	public ObservableCollection<DisruptionRow> Rows { get; } = [];
 
-	/// <summary>The watched lines' own active disruptions, pinned above the list (B4). Their state feeds the
+	/// <summary>The watched lines' own active disruptions, pinned above the list. Their state feeds the
 	/// planner's badge as a side effect (<see cref="WatchedLineStatus.Adopt"/>).</summary>
 	public IReadOnlyList<DisruptionRow> YourLines
 	{

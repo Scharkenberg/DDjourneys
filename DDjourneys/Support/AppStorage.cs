@@ -3,17 +3,52 @@ using DDjourneys.Core.Storage;
 
 namespace DDjourneys.Support;
 
-/// <summary>MAUI Preferences as the key-value store of <see cref="StorageMigrator"/> and <see cref="PlaceStore"/>.</summary>
-public sealed class PreferencesKeyValueStore(IPreferences? preferences = null) : IKeyValueStore
+/// <summary>
+/// Lists and other text that can grow, by key: in the preferences, on Windows in a file each. A setting holds 8 KB there and
+/// refuses more, so the searched connections were no longer kept from about the fifteenth on.
+/// </summary>
+internal static class LongText
 {
-	private readonly IPreferences _preferences = preferences ?? Preferences.Default;
+#if WINDOWS
+	private static string PathOf(string key) => Path.Combine(FileSystem.AppDataDirectory, "lists", Uri.EscapeDataString(key) + ".json");
 
-	public string? Get(string key) =>
-		_preferences.ContainsKey(key) ? _preferences.Get(key, string.Empty) : null;
+	/// <summary>The file, else the setting an earlier version kept.</summary>
+	public static string? Get(string key) =>
+		File.Exists(PathOf(key)) ? File.ReadAllText(PathOf(key)) : Preferences.Default.Get<string?>(key, null);
 
-	public void Set(string key, string value) => _preferences.Set(key, value);
+	/// <summary>Written aside and moved over: a write that is cut off never replaces a good file.</summary>
+	public static void Set(string key, string value)
+	{
+		string path = PathOf(key);
 
-	public void Remove(string key) => _preferences.Remove(key);
+		Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+		File.WriteAllText(path + ".part", value);
+		File.Move(path + ".part", path, overwrite: true);
+		Preferences.Default.Remove(key);
+	}
+
+	public static void Remove(string key)
+	{
+		File.Delete(PathOf(key));
+		Preferences.Default.Remove(key);
+	}
+#else
+	public static string? Get(string key) => Preferences.Default.Get<string?>(key, null);
+
+	public static void Set(string key, string value) => Preferences.Default.Set(key, value);
+
+	public static void Remove(string key) => Preferences.Default.Remove(key);
+#endif
+}
+
+/// <summary>The device as the key-value store of <see cref="StorageMigrator"/> and <see cref="PlaceStore"/>.</summary>
+public sealed class DeviceKeyValueStore : IKeyValueStore
+{
+	public string? Get(string key) => LongText.Get(key);
+
+	public void Set(string key, string value) => LongText.Set(key, value);
+
+	public void Remove(string key) => LongText.Remove(key);
 }
 
 /// <summary>
@@ -36,13 +71,7 @@ public static class AppStorage
 		new(
 			1,
 			"appearance",
-			store =>
-			{
-				if (store is PreferencesKeyValueStore)
-				{
-					new AppSettings().MigrateAppearance();
-				}
-			}),
+			_ => new AppSettings().MigrateAppearance()),
 		new(2, "place lists", store => new PlaceStore(store).Normalize())];
 
 	/// <summary>Runs the pending migrations; never throws.</summary>
@@ -50,7 +79,7 @@ public static class AppStorage
 	{
 		try
 		{
-			IReadOnlyList<string> ran = new StorageMigrator(new PreferencesKeyValueStore(), Migrations).Run();
+			IReadOnlyList<string> ran = new StorageMigrator(new DeviceKeyValueStore(), Migrations).Run();
 
 			if (ran.Count > 0)
 			{

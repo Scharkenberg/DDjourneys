@@ -87,7 +87,7 @@ public sealed class CzechUiStrings : IUiStrings
 		NoRun = "Průběh jízdy není k dispozici",
 		VehicleHere = "Vozidlo je zde",
 
-		// B1 — line-centric departures
+		// Line-centric departures
 		ShowCancelled = "Zobrazit zrušené",
 		AllLines = "Všechny linky",
 		OnlyThisLine = "Jen tato linka",
@@ -95,7 +95,7 @@ public sealed class CzechUiStrings : IUiStrings
 		NowShort = "nyní",
 		MoreDepartures = "Zobrazit další odjezdy",
 
-		// B7 — offline comfort
+		// Offline comfort
 		NoneOfLines = "Žádné odjezdy těchto linek",
 		AllCancelled = "Vše zrušeno",
 		CachedBoard = "Offline · stav z {0}",
@@ -186,7 +186,7 @@ public sealed class CzechUiStrings : IUiStrings
 		RunsOn = "Jede {0}",
 		VehicleReported = "Vozidlo",
 
-		// B5 — ride companion (the "you are probably here" marker)
+		// Ride companion (the "you are probably here" marker)
 		YouAreHere = "Jsi přibližně zde",
 		ShowMyPosition = "Zobrazit mou polohu",
 		ShowMyPositionDescription = "Odhad, dokud vozidlo nic nehlásí",
@@ -297,14 +297,14 @@ public sealed class CzechUiStrings : IUiStrings
 		HomeTitle = "Domov",
 		HomeNotSet = "Nastavit domov",
 
-		// B7 — offline comfort
+		// Offline comfort
 		MapOfflineTiles = "Offline mapa",
 		MapLocate = "Ukázat mou polohu",
 		ContractReplyTitle = "Odpovědět jiné aplikaci?",
 		ContractReplyText = "Odeslat odpověď do „{0}“?",
 		ContractReplyOpen = "Otevřít",
 
-		// B8 — share a stop
+		// Share a stop
 		ShareStop = "Sdílet tuto zastávku",
 		ShareStopMeetAt = "Sejdeme se u {0}.",
 		ShareStopQrCaption = "Otevře zastávku na mapě",
@@ -323,7 +323,7 @@ public sealed class CzechUiStrings : IUiStrings
 		NoPlacesFound = "Nic nenalezeno",
 		SearchForPlace = "Hledat místo",
 
-		// B1 — line-centric departures
+		// Line-centric departures
 		LineCourse = "Linka {0} na mapě",
 		LineSeenAt = "Staví v {0}"
 	};
@@ -448,10 +448,10 @@ public sealed class CzechUiStrings : IUiStrings
 		OccupancyFull = "Plné",
 		OccupancyOverloaded = "Přeplněné",
 
-		// B5 — ride companion
+		// Ride companion
 		PaceTight = "Těsné pro tvé tempo · chůze ~{0}",
 
-		// B9 — bike feeder
+		// Bike feeder
 		BikeSummary = "{0:0.0} km · +{1} m ↑ · −{2} m ↓ · {3}",
 		BikeFeederHint = "Žádná cyklotrasa na zastávku"
 	};
@@ -487,7 +487,7 @@ public sealed class CzechUiStrings : IUiStrings
 		DensityCompact = "Těsné",
 		DensityNormal = "Normální",
 		DensityTouch = "Vzdušné",
-		// B11 — accessibility & language
+		// Accessibility & language
 		TextSizeHeader = "Velikost textu",
 		TextSizeNormal = "Normální",
 		TextSizeLarge = "Velký",
@@ -548,13 +548,13 @@ public sealed class CzechUiStrings : IUiStrings
 		InterfaceVersions = "Verze rozhraní",
 		CopyInterfaces = "Zkopírovat verze",
 
-		// B5 — ride companion (the get-off alarm)
+		// Ride companion (the get-off alarm)
 		GetOffAlarmTitle = "Budík na vystoupení",
 		GetOffAlarmLead = "{0} min před tvou zastávkou",
 		GetOffAlarmOff = "Vypnuto",
 		GetOffAlarmSound = "Budík na vystoupení se zvukem",
 
-		// B7 — offline comfort
+		// Offline comfort
 		OfflineSection = "Offline",
 		OfflineCityMap = "Mapa města offline",
 		OfflineCityMapDescription = "Mapa Drážďan a mapy sítě DVB",
@@ -617,7 +617,7 @@ public sealed class CzechUiStrings : IUiStrings
 		ExtraChargeNone = "Bez příplatku",
 		ExtraChargeLocal = "Jen místní doprava",
 
-		// B9 — bike feeder
+		// Bike feeder
 		SectionBike = "Na kole",
 		BikeFeeder = "Na kole k zastávce",
 		BikeFeederPrivacy = "Cestu plánuje brouter.de, dostane start a zastávku",
@@ -729,7 +729,7 @@ public sealed class CzechUiStrings : IUiStrings
 		NotifChangeAlertTitle = "Brzy přestup",
 		NotifProblemAlertTitle = "Problém na tvé cestě",
 
-		// B5 — ride companion
+		// Ride companion
 		StayInVehicle = "Zůstaň sedět: jede až do {0}",
 		StayInVehicleAt = "Zůstaň sedět: {0} v {1}",
 		NotifGetOffAlertTitle = "Brzy vystupuješ"
@@ -749,7 +749,7 @@ public sealed class CzechUiStrings : IUiStrings
 		Taxi = "Taxi",
 		OnDemand = "Autobus na zavolání",
 
-		// B9 — bike feeder
+		// Bike feeder
 		Bike = "Kolo"
 	};
 
@@ -827,7 +827,7 @@ public sealed class CzechUiStrings : IUiStrings
 		DiagCopied = "Zkopírováno"
 	};
 
-	// B2 — phone navigation
+	// Phone navigation
 	public ShellStrings Shell { get; } = new()
 	{
 		TabPlan = "Plán",
@@ -835,7 +835,7 @@ public sealed class CzechUiStrings : IUiStrings
 		StartScreenPlanner = "Plánovač",
 	};
 
-	// B3 — ticketing advice
+	// Ticketing advice
 	public TicketStrings Ticket { get; } = new()
 	{
 		DayWins = "Jednodenní se vyplatí od {0} jízd",
@@ -847,7 +847,7 @@ public sealed class CzechUiStrings : IUiStrings
 		OnDemandLink = "Rezervovat"
 	};
 
-	// B4 — disruption intelligence
+	// Disruption intelligence
 	public WatchedLineStrings WatchedLines { get; } = new()
 	{
 			YourLinesTitle = "Tvé linky",
