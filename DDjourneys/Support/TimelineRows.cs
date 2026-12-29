@@ -433,6 +433,7 @@ public sealed record WalkStepRow(Controls.IconGlyph Glyph, double Rotation, stri
 		WalkWay.Ramp => journey.Ramp,
 		WalkWay.Passage => journey.Passage,
 		WalkWay.Access => journey.AccessRoad,
+		WalkWay.OffRoad => journey.OffRoad,
 		_ => step.Name
 	};
 }

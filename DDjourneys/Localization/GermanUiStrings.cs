@@ -420,6 +420,7 @@ public sealed class GermanUiStrings : IUiStrings
 		Ramp = "Rampe",
 		Passage = "Durchgang",
 		AccessRoad = "Zufahrt",
+		OffRoad = "Abseits der Straße",
 		StartAhead = "in Fahrtrichtung",
 		StartBack = "gegen die Fahrtrichtung",
 		StartLeft = "in Fahrtrichtung links",

@@ -420,6 +420,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		Ramp = "Ramp",
 		Passage = "Passage",
 		AccessRoad = "Access road",
+		OffRoad = "Off the road",
 		StartAhead = "in the direction of travel",
 		StartBack = "against the direction of travel",
 		StartLeft = "left of the direction of travel",

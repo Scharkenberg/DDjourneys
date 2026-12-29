@@ -245,6 +245,7 @@ public sealed class JourneyStrings
 	public required string Ramp { get; init; }
 	public required string Passage { get; init; }
 	public required string AccessRoad { get; init; }
+	public required string OffRoad { get; init; }
 	public required string StartAhead { get; init; }
 	public required string StartBack { get; init; }
 	public required string StartLeft { get; init; }

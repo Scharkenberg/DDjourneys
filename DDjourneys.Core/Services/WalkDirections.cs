@@ -36,7 +36,10 @@ public enum WalkWay
 	Lift,
 	Ramp,
 	Zebra,
-	Rails
+	Rails,
+
+	/// <summary>Between the road and an end of the walk that lies far from it: no way on the map.</summary>
+	OffRoad
 }
 
 /// <summary>A side, seen by the walker: where a walk sets off after a vehicle or out of a house, where its goal lies.</summary>
@@ -355,7 +358,7 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 
 			offRoad += meters;
 
-			return new Part(0, string.Empty, (int)Math.Round(meters), WalkWay.Street, (int)Math.Round(Bearing(start, end) + 360) % 360) { Way = [start, end], IsFootpath = true };
+			return new Part(0, string.Empty, (int)Math.Round(meters), WalkWay.OffRoad, (int)Math.Round(Bearing(start, end) + 360) % 360) { Way = [start, end] };
 		}
 	}
 
@@ -677,7 +680,7 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 		same |= flight || (piece.Kind == WalkWay.Crossing && before.Kind == WalkWay.Crossing);
 
 		if (piece.Degrees != 0 && !bend && !flight) return;
-		if (piece.Kind == WalkWay.Lift) return;
+		if (piece.Kind is WalkWay.Lift or WalkWay.OffRoad || before.Kind == WalkWay.OffRoad) return;
 
 		// A platform ends where it ends.
 		if (before.Kind == WalkWay.Platform && !same && piece.Reach >= ShortestStep) return;

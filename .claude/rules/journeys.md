@@ -47,7 +47,7 @@ paths:
 - Names are what a sign says: no kind of way ("Wirtschaftsweg"), stop, road number or Sorbian half; two streets in one part are joined with " / ". "Cross X" without lights only over a road with a number, or when the same street comes again at a right angle.
 - Search options count: `imparedOptionsActive=1&noSolidStairs=1` avoids stairs, `wheelchair=1` is step-free. Without such a way the ordinary one is shown and says that it may have stairs. Escalators, inclines and `useProxFootSearch` change nothing there.
 - No answer for more than half an hour at the pace asked for: from 1 km as the crow flies it is asked at double speed and the time reckoned back.
-- It begins and ends on the road. An end more than 60 m off it gets a straight step of its own, counted in metres and time; nearer, only the side is said (`OutOfHouse`, `Goal`).
+- It begins and ends on the road. An end more than 60 m off it gets a straight step of its own (`WalkWay.OffRoad`, joined with nothing), counted in metres and time; nearer, only the side is said (`OutOfHouse`, `Goal`).
 
 ## Timeline and journey page
 - Three looks: a colour chip for a line (dashed for a walk), plain text for facts, accent for what can be tapped.

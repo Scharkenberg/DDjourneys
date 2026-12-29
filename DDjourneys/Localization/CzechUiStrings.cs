@@ -419,6 +419,7 @@ public sealed class CzechUiStrings : IUiStrings
 		Ramp = "Rampa",
 		Passage = "Průchod",
 		AccessRoad = "Příjezdová cesta",
+		OffRoad = "Mimo cestu",
 		StartAhead = "ve směru jízdy",
 		StartBack = "proti směru jízdy",
 		StartLeft = "ve směru jízdy vlevo",
