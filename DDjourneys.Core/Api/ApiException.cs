@@ -21,6 +21,10 @@ public class ApiException(string message, int? statusCode = null, bool isTransie
 	/// <summary>Indicates whether retrying the request may succeed.</summary>
 	public bool IsTransient { get; } = isTransient;
 
+	/// <summary>The service gave no answer at all (no connection, time limit): asking it another way is of no use.</summary>
+	public bool IsUnreachable =>
+		StatusCode is null && InnerException is HttpRequestException or IOException or OperationCanceledException;
+
 	/// <summary>Complete response body returned by the server, if available.</summary>
 	public string? ResponseBody { get; } = responseBody;
 

@@ -59,7 +59,7 @@ public sealed class DepartureService
 	/// current time" and the board of now (seen in the log, whatever the form of the time). The EFA server behind it
 	/// can - through its TRIAS interface, which has the same stops under their DHIDs. So a board for a time in the
 	/// past is asked there (timetable times; the real-time state of a departure that has gone is not kept anyway).
-	/// Null: not this case, or TRIAS has nothing to say - the provider's own answer stands.
+	/// A board without rows says that nothing is known; the board of now never stands in for it. Null: not this case.
 	/// </summary>
 	private async Task<DepartureBoard?> PastBoardAsync(IDepartureProvider provider, DepartureQuery query,
 		CancellationToken cancellationToken)
@@ -67,69 +67,67 @@ public sealed class DepartureService
 		if (query.Time is not { } at
 			|| at >= DateTimeOffset.Now - TimeSpan.FromMinutes(2)
 			|| provider is not IProviderDescriptor { Info.Id: VvoProviderInfo.Id }
-			|| TriasProvider() is not { } trias
-			|| DhidOf(query.Stop.Id) is not { } dhid)
+			|| TriasProvider() is not { } trias)
 		{
 			return null;
 		}
 
-		try
-		{
-			DepartureBoard board =
-				await trias.GetDeparturesAsync(
-					new DepartureQuery
-					{
-						Stop =
-							new Location
-							{
-								Id = dhid,
-								ProviderId = TriasProviderInfo.Id,
-								Name = query.Stop.Name,
-								Place = query.Stop.Place,
-								Kind = PlaceKind.Stop
-							},
-						Time = at,
-						IsArrival = query.IsArrival,
-						Limit = query.Limit,
-						Modes = query.Modes,
-						TimeoutSeconds = query.TimeoutSeconds
-					},
-					cancellationToken).ConfigureAwait(false);
+		if (await DhidOfAsync(trias, query.Stop, query.TimeoutSeconds, cancellationToken).ConfigureAwait(false) is not { } dhid) return DepartureBoard.Empty;
 
-			DiagnosticLog.Write($"[Departures] {query.Stop.Name} at {at:dd.MM. HH:mm} is in the past: the TRIAS server answered {board.Departures.Count} rows");
+		DepartureBoard board =
+			await trias.GetDeparturesAsync(
+				new DepartureQuery
+				{
+					Stop =
+						new Location
+						{
+							Id = dhid,
+							ProviderId = TriasProviderInfo.Id,
+							Name = query.Stop.Name,
+							Place = query.Stop.Place,
+							Kind = PlaceKind.Stop
+						},
+					Time = at,
+					IsArrival = query.IsArrival,
+					Limit = query.Limit,
+					Modes = query.Modes,
+					TimeoutSeconds = query.TimeoutSeconds
+				},
+				cancellationToken).ConfigureAwait(false);
 
-			return board.Departures.Count > 0 ? board : null;
-		}
-		catch (Exception ex) when (ex is not OperationCanceledException)
-		{
-			DiagnosticLog.Write($"[Departures] the past board via TRIAS failed: {ex.Message}");
+		DiagnosticLog.Write($"[Departures] {query.Stop.Name} at {at:dd.MM. HH:mm} is in the past: the TRIAS server answered {board.Departures.Count} rows");
 
-			return null;
-		}
+		return board;
 	}
 
 	private IDepartureProvider? TriasProvider() =>
 		_providers.FirstOrDefault(candidate => candidate is IProviderDescriptor { Info.Id: TriasProviderInfo.Id });
 
-	/// <summary>"33000013" is the stop "de:14612:13" (Dresden); a DHID stays as it is, a platform part is dropped.</summary>
-	private static string? DhidOf(string? stopId)
+	/// <summary>
+	/// The stop's DHID. The number of a VVO id is the DHID's last part, the district in the middle is not in it: TRIAS
+	/// names it, asked for the stops around (by name when the stop has no position). A stop it does not name is taken as one
+	/// of Dresden ("33000013" is "de:14612:13").
+	/// </summary>
+	private static async Task<string?> DhidOfAsync(IDepartureProvider trias, Location stop, int timeoutSeconds, CancellationToken cancellationToken)
 	{
-		if (string.IsNullOrWhiteSpace(stopId)) return null;
+		static string? Plain(string? id) =>
+			id?.Trim().Split(':') is { Length: >= 3 } parts && parts[0].Equals("de", StringComparison.OrdinalIgnoreCase) ? string.Join(':', parts.Take(3)) : null;
 
-		string id = stopId.Trim();
+		if (Plain(stop.Id) is { } known) return known;
+		if (VvoZonePlans.VvoIdOf(stop.Id) is not { } wanted) return null;
 
-		if (id.Length == 8 && id.StartsWith("33", StringComparison.Ordinal) && id.All(char.IsAsciiDigit))
+		if (trias is ILocationProvider places)
 		{
-			string number = id[2..].TrimStart('0');
+			TimeSpan timeout = TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 5, 60));
 
-			return number.Length > 0 ? "de:14612:" + number : null;
+			IReadOnlyList<Location> found = stop is { Latitude: { } latitude, Longitude: { } longitude }
+				? await places.SearchByCoordinatesAsync(latitude, longitude, timeout, cancellationToken).ConfigureAwait(false)
+				: await places.SearchAsync(stop.ToString(), PlaceKinds.Stops, timeout, cancellationToken).ConfigureAwait(false);
+
+			if (found.FirstOrDefault(place => VvoZonePlans.VvoIdOf(place.Id) == wanted) is { } named) return Plain(named.Id);
 		}
 
-		string[] parts = id.Split(':');
-
-		return parts.Length >= 3 && parts[0].Equals("de", StringComparison.OrdinalIgnoreCase)
-			? string.Join(':', parts.Take(3))
-			: null;
+		return wanted[2..].TrimStart('0') is { Length: > 0 } number ? "de:14612:" + number : null;
 	}
 
 	/// <summary>A run belongs to the provider that made the departure (a past board comes from TRIAS).</summary>

@@ -124,6 +124,13 @@ public static class VvoZonePlans
 	}
 
 	/// <summary>
+	/// The one id a stop is kept and compared by: the map names stops by DHID, everything else by number. Dresden's are
+	/// turned into the number; the districts around keep what they came with (the rule is not proven there).
+	/// </summary>
+	public static string OneId(string id) =>
+		id.StartsWith("de:14612:", StringComparison.OrdinalIgnoreCase) ? VvoIdOf(id) ?? id : id;
+
+	/// <summary>
 	/// A stop name reduced for comparison: lower case, umlauts and accents folded, "straße"/"strasse" as "str",
 	/// nothing but letters and digits ("Dr.-Külz-Ring" and "Dr Kuelz Ring" meet).
 	/// </summary>

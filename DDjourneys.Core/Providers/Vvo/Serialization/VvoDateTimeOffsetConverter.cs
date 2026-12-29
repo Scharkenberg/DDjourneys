@@ -1,12 +1,13 @@
 ﻿using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using DDjourneys.Core.Diagnostics;
 
 namespace DDjourneys.Core.Providers.Vvo.Serialization;
 
 /// <summary>
 /// Converts Microsoft JSON dates used by the VVO WebAPI
-/// into DateTimeOffset values.
+/// into DateTimeOffset values. One that cannot be read is left out: it must not cost the whole answer.
 ///
 /// Example:
 /// /Date(1512770460000+0100)/
@@ -23,7 +24,9 @@ public sealed class VvoDateTimeOffsetConverter
 
 		if (reader.TokenType != JsonTokenType.String)
 		{
-			throw new JsonException("Expected a JSON string containing a VVO date.");
+			reader.Skip();
+
+			return null;
 		}
 
 		string? value = reader.GetString();
@@ -33,7 +36,7 @@ public sealed class VvoDateTimeOffsetConverter
 		if (!value.StartsWith(Prefix, StringComparison.Ordinal) ||
 			!value.EndsWith(")/", StringComparison.Ordinal))
 		{
-			throw new JsonException($"Invalid VVO date format: {value}");
+			return Unreadable(value);
 		}
 
 		string inner = value[6..^2];
@@ -42,15 +45,17 @@ public sealed class VvoDateTimeOffsetConverter
 
 		string millisecondsPart = timezoneIndex >= 0 ? inner[..timezoneIndex] : inner;
 
-		if (!long.TryParse(millisecondsPart, NumberStyles.Integer, CultureInfo.InvariantCulture,
-			out long milliseconds))
-		{
-			throw new JsonException($"Invalid VVO timestamp: {value}");
-		}
+		return long.TryParse(millisecondsPart, NumberStyles.Integer, CultureInfo.InvariantCulture, out long milliseconds)
+			&& milliseconds is > -62_135_596_800_000 and < 253_402_300_800_000
+				? DateTimeOffset.FromUnixTimeMilliseconds(milliseconds)
+				: Unreadable(value);
+	}
 
-		DateTimeOffset result = DateTimeOffset.FromUnixTimeMilliseconds(milliseconds);
+	private static DateTimeOffset? Unreadable(string value)
+	{
+		DiagnosticLog.Write($"[VVO] unreadable date left out: {value}");
 
-		return result;
+		return null;
 	}
 
 	public override void Write(Utf8JsonWriter writer, DateTimeOffset? value, JsonSerializerOptions options)

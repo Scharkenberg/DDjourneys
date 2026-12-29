@@ -22,7 +22,7 @@ paths:
 - A joined journey has no PDF and no paging by the provider. It is said once per place that several searches were combined (`StopoverText`).
 
 ## Bike to the stop (`BikeFeeder`)
-- Opt-in per provider, only from an address and without stopovers. BRouter tracks (volunteer server, cached), the flattest among comparable rides, then an ordinary search from there with the bike as a real first leg (`TransitMode.Bike`, not a ride). It is one journey, never `Parts`; whoever asks a provider about it takes the bike off and puts it back (`WithoutBike`, `InFront`). No track: the ordinary search with a marker notice.
+- Opt-in per provider, only from an address and without stopovers. BRouter tracks (volunteer server, cached) to the four nearest stops and the three nearest stations of the radius (by name: no provider says what calls there); the flattest among comparable rides, and the best station when that is none, then an ordinary search from each, merged, with the bike as a real first leg (`TransitMode.Bike`, not a ride). It is one journey, never `Parts`; whoever asks a provider about it takes the bike off and puts it back (`WithoutBike`, `InFront`). No track: the ordinary search with a marker notice.
 - `JsonNode`'s indexer does not check bounds: `[0]` on an empty array throws.
 
 ## Refresh and swapping a ride

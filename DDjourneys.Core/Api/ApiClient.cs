@@ -38,12 +38,19 @@ public sealed class ApiClient : IDisposable
 	public async Task<string> GetAsync(string requestUri, TimeSpan? timeout = null,
 		CancellationToken cancellationToken = default)
 	{
-		using var timeoutCts = new CancellationTokenSource(timeout ?? DefaultTimeout);
+		TimeSpan budget = timeout ?? DefaultTimeout;
+		long begun = Stopwatch.GetTimestamp();
+
+		using var timeoutCts = new CancellationTokenSource(budget);
 
 		using var linkedCts =
 			CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token);
 
 		CancellationToken requestToken = linkedCts.Token;
+
+		// A wait that does not fit into what is left of the time is not begun: the failure counts at once, with its reason.
+		bool Retries(int attempt, TimeSpan? retryAfter) =>
+			attempt < MaxRetries && RetryDelay(retryAfter, attempt) < budget - Stopwatch.GetElapsedTime(begun);
 
 		for (int attempt = 1; ; attempt++)
 		{
@@ -62,7 +69,7 @@ public sealed class ApiClient : IDisposable
 				// retry); the last attempt throws through EnsureSuccess like every other failure.
 				if (!response.IsSuccessStatusCode
 					&& IsTransient((int)response.StatusCode)
-					&& attempt < MaxRetries)
+					&& Retries(attempt, ReadRetryAfter(response)))
 				{
 					DiagnosticLog.Write($"[HTTP] GET {requestUri} transient status {(int)response.StatusCode}, retry {attempt}");
 
@@ -77,7 +84,7 @@ public sealed class ApiClient : IDisposable
 				return content;
 			}
 			catch (ApiException ex)
-				when (ex.IsTransient && attempt < MaxRetries)
+				when (ex.IsTransient && Retries(attempt, ex.RetryAfter))
 			{
 				DiagnosticLog.Write($"[HTTP] GET {requestUri} transient failure, retry {attempt}: {ex.Message}");
 
@@ -85,7 +92,7 @@ public sealed class ApiClient : IDisposable
 					.ConfigureAwait(false);
 			}
 			catch (Exception ex)
-				when (ex is HttpRequestException or IOException && attempt < MaxRetries)
+				when (ex is HttpRequestException or IOException && Retries(attempt, null))
 			{
 				// IOException: the connection broke while the BODY was read (HttpIOException), which is not an
 				// HttpRequestException.
@@ -311,31 +318,19 @@ public sealed class ApiClient : IDisposable
 		DiagnosticLog.Api("HTTP", "response body:", responseBody);
 	}
 
+	private static TimeSpan RetryDelay(TimeSpan? retryAfter, int attempt)
+	{
+		TimeSpan delay = retryAfter ?? attempt switch { 1 => TimeSpan.FromMilliseconds(500), 2 => TimeSpan.FromSeconds(2), _ => TimeSpan.FromSeconds(4) };
+
+		return delay < TimeSpan.Zero ? TimeSpan.Zero : delay;
+	}
+
 	private static async Task DelayRetryAsync(TimeSpan? retryAfter, int attempt,
 		CancellationToken callerToken, CancellationToken cancellationToken)
 	{
-		TimeSpan delay =
-			retryAfter ?? attempt switch
-			{
-				1 => TimeSpan.FromMilliseconds(500),
-				2 => TimeSpan.FromSeconds(2),
-				_ => TimeSpan.FromSeconds(4)
-			};
-
-		// A broken server can return an arbitrarily long Retry-After value.
-		if (delay < TimeSpan.Zero)
-		{
-			delay = TimeSpan.Zero;
-		}
-
-		if (delay > TimeSpan.FromSeconds(30))
-		{
-			delay = TimeSpan.FromSeconds(30);
-		}
-
 		try
 		{
-			await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
+			await Task.Delay(RetryDelay(retryAfter, attempt), cancellationToken).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException ex)
 			when (!callerToken.IsCancellationRequested)

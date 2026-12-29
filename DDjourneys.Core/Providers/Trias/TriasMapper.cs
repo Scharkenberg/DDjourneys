@@ -476,7 +476,14 @@ internal static partial class TriasMapper
 			}
 		}
 
-		if (legs.Count == 0) return null;
+		if (legs.Count == 0)
+		{
+			// Two places a short walk apart: the walk is the journey.
+			if (pending.Count == 0) return null;
+
+			legs.Add(MapWalk(trip, pending, origin, destination));
+			pending.Clear();
+		}
 
 		foreach (XElement walk in pending)
 		{
@@ -501,6 +508,27 @@ internal static partial class TriasMapper
 			PlannedDuration = trip.Child("Duration").Duration(),
 			Fares = MapFares(result),
 			Notices = SituationsOf(trip.Children("SituationFullRef"), situations)
+		};
+	}
+
+	private static XElement? WalkOf(XElement tripLeg) =>
+		tripLeg.Child("ContinuousLeg") ?? tripLeg.Child("InterchangeLeg") ?? tripLeg.Child("TransferLeg");
+
+	/// <summary>A trip without a ride: one walk from door to door.</summary>
+	private static JourneyLeg MapWalk(XElement trip, List<XElement> walks, Station origin, Station destination)
+	{
+		TimeSpan? duration = trip.Child("Duration").Duration();
+		DateTimeOffset? start = trip.Child("StartTime").Time() ?? WalkOf(walks[0]).Child("TimeWindowStart").Time();
+		DateTimeOffset? end = trip.Child("EndTime").Time() ?? WalkOf(walks[^1]).Child("TimeWindowEnd").Time();
+
+		return new JourneyLeg
+		{
+			Mode = TransitMode.Walk,
+			From = origin,
+			To = destination,
+			Path = [.. walks.SelectMany(walk => MapPath(WalkOf(walk)))],
+			ScheduledDeparture = start ?? end - duration,
+			ScheduledArrival = end ?? start + duration
 		};
 	}
 
@@ -569,8 +597,7 @@ internal static partial class TriasMapper
 
 	private static JourneyTransfer MapTransfer(XElement tripLeg, List<JourneyLeg> legs, int? previous, int? next)
 	{
-		XElement? walk =
-			tripLeg.Child("ContinuousLeg") ?? tripLeg.Child("InterchangeLeg") ?? tripLeg.Child("TransferLeg");
+		XElement? walk = WalkOf(tripLeg);
 
 		Station? location =
 			(previous is { } before ? legs[before].To : null)
@@ -624,7 +651,8 @@ internal static partial class TriasMapper
 			Duration = duration < TimeSpan.Zero ? TimeSpan.Zero : duration,
 			Kind = kind,
 			Path = MapPath(walk),
-			IsGuaranteed = guaranteed,
+			// TRIAS flags no change as endangered: whether one is tight, the times tell.
+			IsGuaranteed = true,
 			IsEnsured = guaranteed,
 			From = start,
 			To = end,
@@ -943,12 +971,28 @@ internal static partial class TriasMapper
 		return (error.ChildText("Code"), error.ChildLabel("Text") ?? error.Label());
 	}
 
+	/// <summary>
+	/// "Nothing found", in the words of TRIAS or as the EFA server's own number: no connection, no departures, no
+	/// arrivals, no lines.
+	/// </summary>
 	public static bool IsNoResult(string? code) =>
 		code is { } value
-		&& (value.Contains("NOTRIP", StringComparison.OrdinalIgnoreCase)
+		&& (value.Trim() is "-4000" or "-4030" or "-4040" or "-4050"
+			|| value.Contains("NOTRIP", StringComparison.OrdinalIgnoreCase)
+			|| value.Contains("NOEVENT", StringComparison.OrdinalIgnoreCase)
+			|| value.Contains("NO_EVENT", StringComparison.OrdinalIgnoreCase)
 			|| value.Contains("NO_TRIP", StringComparison.OrdinalIgnoreCase)
 			|| value.Contains("NORESULT", StringComparison.OrdinalIgnoreCase)
 			|| value.Contains("NO_RESULT", StringComparison.OrdinalIgnoreCase)
 			|| value.Contains("NOTFOUND", StringComparison.OrdinalIgnoreCase)
 			|| value.Contains("NOT_FOUND", StringComparison.OrdinalIgnoreCase));
+
+	/// <summary>An error about what was asked (a place, a trip, a board), not about the form of the request.</summary>
+	public static bool IsUnderstood(string? code) =>
+		IsNoResult(code)
+		|| (code?.Trim() is { } value
+			&& (value.StartsWith("-4", StringComparison.Ordinal)
+				|| value.StartsWith("TRIP_", StringComparison.OrdinalIgnoreCase)
+				|| value.StartsWith("STOPEVENT_", StringComparison.OrdinalIgnoreCase)
+				|| value.StartsWith("LOCATION_", StringComparison.OrdinalIgnoreCase)));
 }

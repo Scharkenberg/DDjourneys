@@ -31,6 +31,9 @@ public sealed class JourneyService
 	private readonly IEnumerable<IJourneyProvider> _all;
 	private readonly ProviderRegistry? _registry;
 	private readonly StopAreaService? _stops;
+
+	// The stops around a start by bike: every page of a search needs the same ones.
+	private readonly TtlCache<IReadOnlyList<NearbyStop>> _bikeStops = new(TimeSpan.FromMinutes(10), 16);
 	private readonly BrouterClient? _brouter;
 
 	/// <summary>Creates a new journey service.</summary>
@@ -156,7 +159,8 @@ public sealed class JourneyService
 			if (provider is IJourneyContinuationProvider continuation
 				&& shown.Count > 0
 				&& query.Stopovers.Count == 0
-				&& !shown.Any(BikeFeeder.IsFeeder))
+				&& !shown.Any(BikeFeeder.IsFeeder)
+				&& shown.Count(journey => JourneyWindow.SortKey(journey, query.SearchMode) < query.DateTime == previous) < continuation.MostAdjacent)
 			{
 				List<Journey> orderedShown = JourneyWindow.Order(shown, query.SearchMode);
 				Journey edge = previous ? orderedShown[0] : orderedShown[^1];
@@ -344,7 +348,11 @@ public sealed class JourneyService
 
 		BikeFeederResult feeder =
 			await BikeFeeder
-				.ComposeAsync(provider.SearchAsync, _stops.GetStopsAsync, _brouter.RouteAsync, query,
+				.ComposeAsync(provider.SearchAsync,
+					(latitude, longitude, radius, token) => _bikeStops.GetOrFetchAsync(
+						string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{provider.GetType().FullName}|{latitude:F4}|{longitude:F4}|{radius}"),
+						() => _stops.GetStopsAsync(latitude, longitude, radius, token), stops => stops.Count > 0),
+					_brouter.RouteAsync, query,
 					cancellationToken).ConfigureAwait(false);
 
 		if (feeder.Journeys.Count > 0)

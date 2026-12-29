@@ -138,7 +138,7 @@ public sealed class VvoApiClient(ApiClient apiClient)
 
 	/// <summary>
 	/// Tries the attempts until one returns a run that <paramref name="accept"/> takes, logging every
-	/// request and what came back.
+	/// request and what came back. A service that cannot be reached is a failure at once, not a run that does not exist.
 	/// </summary>
 	public async Task<VvoRunResponse?> GetDepartureRunAsync(IReadOnlyList<VvoRunAttempt> attempts,
 		Func<VvoRunResponse, bool> accept, TimeSpan? timeout = null,
@@ -186,7 +186,7 @@ public sealed class VvoApiClient(ApiClient apiClient)
 			{
 				throw;
 			}
-			catch (Exception ex) when (ex is ApiException or InvalidOperationException or System.Text.Json.JsonException)
+			catch (Exception ex) when (ex is ApiException { IsUnreachable: false } or InvalidOperationException or System.Text.Json.JsonException)
 			{
 				string body = ex is ApiException api ? api.ResponseBody ?? string.Empty : ex.Message;
 
@@ -396,7 +396,7 @@ public sealed class VvoApiClient(ApiClient apiClient)
 			{
 				throw;
 			}
-			catch (ApiException ex)
+			catch (ApiException ex) when (!ex.IsUnreachable)
 			{
 				string body = (ex.ResponseBody ?? string.Empty).ReplaceLineEndings(" ");
 

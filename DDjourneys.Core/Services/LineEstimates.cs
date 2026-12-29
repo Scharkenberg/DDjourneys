@@ -1,3 +1,4 @@
+using DDjourneys.Core.Api;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Models;
 using DDjourneys.Core.Providers;
@@ -427,9 +428,10 @@ public sealed class LineEstimates(DepartureService departures, NetworkService ne
 			board = await departures.GetDeparturesAsync(
 				new DepartureQuery { Stop = stop, Limit = 60, Modes = ModesOf(mode), TimeoutSeconds = Timeout }, cancellationToken).ConfigureAwait(false);
 		}
-		catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+		catch (Exception ex) when (ex is not ApiException { IsUnreachable: true } && !cancellationToken.IsCancellationRequested)
 		{
-			// A stop without departures (a depot) is an error to the service: the next one may know the line.
+			// A stop without departures (a depot) is an error to the service: the next one may know the line. A service that
+			// cannot be reached has not said that nobody knows it: the next pass asks again.
 			DiagnosticLog.Write($"[Estimate] line {line.Name}, departures at {stop.Name} failed: {ex.GetType().Name} {ex.Message}");
 
 			return false;

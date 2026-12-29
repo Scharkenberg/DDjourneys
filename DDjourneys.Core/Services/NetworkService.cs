@@ -31,6 +31,9 @@ public sealed class NetworkService
 	{
 		if (Provider is not { } provider) return DisruptionReport.Empty;
 
+		// The exact answer is the same list, better told apart: it serves both.
+		if (!exactShortTerm && _disruptions.TryGet($"{provider.GetType().FullName}|{true}", out DisruptionReport exact)) return exact;
+
 		return await _disruptions.GetOrFetchAsync($"{provider.GetType().FullName}|{exactShortTerm}",
 			() => provider.GetDisruptionsAsync(exactShortTerm, cancellationToken), report => report.Changes.Count > 0)
 			.ConfigureAwait(false);

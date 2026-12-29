@@ -19,7 +19,7 @@ paths:
 - Line search in the place search knows only lines a board or stop has shown (`LineIndex`, memory only). Arrival boards are kept out of it.
 
 ## The past
-- The VVO WebAPI cannot show the past: it answers with the board of now ("time was expired"). `PastBoardAsync` asks TRIAS instead. Timetable times only.
+- The VVO WebAPI cannot show the past: it answers with the board of now ("time was expired"). `PastBoardAsync` asks TRIAS instead, which names the district the VVO id lacks. Timetable times only. Nothing found is an empty board, never the board of now.
 
 ## Disruptions
 - The VVO's route changes name lines, periods and free text, no stops and no path: no diversion is ever drawn or guessed. The stops a run does not serve come from the run itself.

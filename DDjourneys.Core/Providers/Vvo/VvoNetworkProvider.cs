@@ -109,9 +109,10 @@ public sealed class VvoNetworkProvider :
 
 			closest.Add(board);
 
-			DateTimeOffset first = board.Departures[0].Scheduled;
+			// The expected time: a board may start with a vehicle that was due long before the wanted time.
+			DateTimeOffset first = board.Departures[0].Effective;
 
-			// Read: the board starts at the wanted time (a little before it, for the delayed ones). Not read: it starts
+			// Read: the board starts at the wanted time (a little before it). Not read: it starts
 			// long before, or - for a time in the past - at "now", which is what the service answers for a time it
 			// does not understand (the departures of the past are served only when the time is read).
 			bool read = first >= at - TimeSpan.FromMinutes(10) && (!past || first <= at + TimeSpan.FromMinutes(45));
@@ -129,7 +130,7 @@ public sealed class VvoNetworkProvider :
 		// Nothing read: the board that comes closest to the wanted time.
 		if (!found && query.Time is { } target && closest.Count > 0)
 		{
-			best = closest.OrderBy(board => (board.Departures[0].Scheduled - target).Duration()).First();
+			best = closest.OrderBy(board => (board.Departures[0].Effective - target).Duration()).First();
 		}
 
 		return best;
@@ -392,7 +393,7 @@ public sealed class VvoNetworkProvider :
 
 		return new Location
 		{
-			Id = fields[0],
+			Id = VvoZonePlans.OneId(fields[0]),
 			ProviderId = VvoProviderInfo.Id,
 			Name = name,
 			Kind = PlaceKind.Stop,

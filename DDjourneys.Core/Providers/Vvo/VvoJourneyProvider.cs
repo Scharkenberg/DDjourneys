@@ -4,6 +4,7 @@ using DDjourneys.Core.Providers.Abstractions;
 using DDjourneys.Core.Providers.Vvo.Mapping;
 using DDjourneys.Core.Providers.Vvo.Models;
 using DDjourneys.Core.Providers.Vvo.Requests;
+using DDjourneys.Core.Services;
 
 namespace DDjourneys.Core.Providers.Vvo;
 
@@ -15,6 +16,9 @@ public sealed partial class VvoJourneyProvider :
 	IProviderDescriptor
 {
 	private const int MaxContinuationResults = 10;
+
+	/// <inheritdoc />
+	public int MostAdjacent => MaxContinuationResults;
 
 	private readonly VvoApiClient _apiClient;
 
@@ -138,9 +142,8 @@ public sealed partial class VvoJourneyProvider :
 			stale = (remembered.Route, remembered.SessionId, remembered.Status);
 		}
 
-		DateTimeOffset requestedTime =
-			target.Departure ?? (target.Legs.Count > 0 ? target.Legs[0].ScheduledDeparture : null)
-			?? DateTimeOffset.UtcNow;
+		// The planned time: a delayed journey's expected one may lie after the planned connection.
+		DateTimeOffset requestedTime = JourneyWindow.PlannedStart(target) ?? target.Departure ?? DateTimeOffset.UtcNow;
 
 		var request =
 			new VvoTripRequest

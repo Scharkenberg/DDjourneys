@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Models;
 
@@ -27,13 +28,16 @@ public sealed record BikeFeederResult(IReadOnlyList<Journey> Journeys, BikeFeede
 /// "Bike to the stop": the leg in front of a journey that the passenger rides by bike, from the searched
 /// start (an address, a point of interest, a position) to a boarding stop within the chosen radius, planned
 /// as a real track by the BRouter service. The stop is chosen to avoid pushing: among the candidates whose
-/// ride is comparable, the one with the least ascent. The transit part is an ordinary provider search from
-/// the boarding stop with the bike leg put in front (<see cref="InFront"/>): one journey, not a joined one.
+/// ride is comparable, the one with the least ascent, and the same among the stations. The transit part is an ordinary
+/// provider search from each with the bike leg put in front (<see cref="InFront"/>): one journey, not a joined one.
 /// </summary>
-public static class BikeFeeder
+public static partial class BikeFeeder
 {
-	/// <summary>How many stops around the start are asked for a bike track (the nearest first).</summary>
-	public const int MaxCandidates = 6;
+	/// <summary>How many of the nearest stops around the start are asked for a bike track.</summary>
+	private const int MaxNearest = 4;
+
+	/// <summary>How many of the nearest stations within the radius are asked as well.</summary>
+	private const int MaxStations = 3;
 
 	/// <summary>
 	/// The time at the stop after arriving by bike, for parking and locking it before boarding. The transit
@@ -81,9 +85,8 @@ public static class BikeFeeder
 		journey.Legs.Count > 0 && journey.Legs[0].Mode == TransitMode.Bike;
 
 	/// <summary>
-	/// The feeder journeys of one provider: the boarding stop is chosen from the stops within the radius (the
-	/// <paramref name="stopsNear"/> delegate, nearest first, at most <see cref="MaxCandidates"/>), each with
-	/// its bike track (<paramref name="route"/>, cached by the client); the transit part is the provider's own
+	/// The feeder journeys of one provider: the boarding stops are chosen from the stops within the radius (the
+	/// <paramref name="stopsNear"/> delegate; the nearest ones and the nearest stations), each with its bike track (<paramref name="route"/>, cached by the client); the transit part is the provider's own
 	/// search (<paramref name="search"/>) from the boarding stop, asked without the feeder, and every answer
 	/// gets the bike leg fitted in front of it. Without a boarding stop or without transit the feeder does not
 	/// run; the caller answers with the ordinary search.
@@ -118,9 +121,11 @@ public static class BikeFeeder
 			return new BikeFeederResult([], BikeFeederOutcome.NoBikeRoute, null);
 		}
 
-		NearbyStop[] asked =
-			[.. stops.Where(stop => stop.Stop.Latitude is not null && stop.Stop.Longitude is not null)
-				.OrderBy(stop => stop.DistanceMeters).Take(MaxCandidates)];
+		NearbyStop[] placed =
+			[.. stops.Where(stop => stop.Stop.Latitude is not null && stop.Stop.Longitude is not null).OrderBy(stop => stop.DistanceMeters)];
+
+		// The nearest stops alone would never reach the station a few kilometres away, which is what the bike is for.
+		NearbyStop[] asked = [.. placed.Take(MaxNearest).Union(placed.Where(stop => IsRail(stop.Stop)).Take(MaxStations))];
 
 		if (asked.Length == 0)
 		{
@@ -145,20 +150,46 @@ public static class BikeFeeder
 			return new BikeFeederResult([], BikeFeederOutcome.NoBikeRoute, null);
 		}
 
-		(Location Stop, BikeRoute Route) boarding = Board(reachable);
+		// The best stop close by and, when that is none, the best station: which one is quicker, the timetable tells.
+		List<(Location Stop, BikeRoute Route)> boardings = [Board(reachable)];
 
-		bool arrival = query.SearchMode == JourneySearchMode.Arrival;
+		if (!IsRail(boardings[0].Stop) && reachable.Where(stop => IsRail(stop.Stop)).ToArray() is { Length: > 0 } stations)
+		{
+			boardings.Add(Board(stations));
+		}
 
+		List<Journey>[] found =
+			await Task.WhenAll(boardings.Select(boarding => FromAsync(search, query, boarding.Stop, boarding.Route, cancellationToken)))
+			.ConfigureAwait(false);
+
+		List<Journey> composed = Merge([.. found.Where(list => list.Count > 0)], query.SearchMode);
+		string names = string.Join("' and '", boardings.Select(boarding => boarding.Stop.Name));
+
+		if (composed.Count == 0)
+		{
+			DiagnosticLog.Write($"[Bike] no transit from '{names}' that fits the bike ride; the ordinary search answers");
+
+			return new BikeFeederResult([], BikeFeederOutcome.NoTransit, boardings[0].Stop.Name);
+		}
+
+		DiagnosticLog.Write(
+			$"[Bike] {composed.Count} journey(s) with a bike leg to '{names}' ({string.Join(", ", boardings.Select(boarding => $"{boarding.Route.Duration.TotalMinutes:0.#} min +{boarding.Route.AscentMeters} m"))}), {reachable.Length} of {asked.Length} stop(s) reachable");
+
+		return new BikeFeederResult(composed, BikeFeederOutcome.Composed, boardings[0].Stop.Name);
+	}
+
+	/// <summary>The journeys from one boarding stop with the bike leg in front; empty when there are none.</summary>
+	private static async Task<List<Journey>> FromAsync(Func<JourneyQuery, CancellationToken, Task<JourneyResult>> search,
+		JourneyQuery query, Location boarding, BikeRoute track, CancellationToken cancellationToken)
+	{
 		// Departure: the first vehicle may leave once the bike is there and parked. Arrival: the transit part
 		// has to reach the destination by the asked time, and the bike is fitted in front of whatever it found.
 		JourneyQuery transit =
 			new()
 			{
-				From = boarding.Stop,
+				From = boarding,
 				To = query.To,
-				DateTime = arrival
-					? query.DateTime
-					: query.DateTime + boarding.Route.Duration + BoardingBuffer,
+				DateTime = query.SearchMode == JourneySearchMode.Arrival ? query.DateTime : query.DateTime + track.Duration + BoardingBuffer,
 				SearchMode = query.SearchMode,
 				MaxResults = Math.Max(1, query.MaxResults),
 				TimeoutSeconds = query.TimeoutSeconds,
@@ -167,35 +198,44 @@ public static class BikeFeeder
 
 		JourneyResult part = await search(transit, cancellationToken).ConfigureAwait(false);
 
-		if (part.Outcome != JourneyOutcome.Found || part.Journeys.Count == 0)
-		{
-			DiagnosticLog.Write($"[Bike] no transit from the boarding stop '{boarding.Stop.Name}'; the ordinary search answers");
-
-			return new BikeFeederResult([], BikeFeederOutcome.NoTransit, boarding.Stop.Name);
-		}
-
-		List<Journey> composed = [with(capacity: part.Journeys.Count)];
-
-		foreach (Journey journey in part.Journeys)
-		{
-			if (Compose(query, from, boarding.Stop, boarding.Route, journey) is { } withBike)
-			{
-				composed.Add(withBike);
-			}
-		}
-
-		if (composed.Count == 0)
-		{
-			DiagnosticLog.Write($"[Bike] {part.Journeys.Count} transit journey(s) from '{boarding.Stop.Name}', none fits the bike ride; the ordinary search answers");
-
-			return new BikeFeederResult([], BikeFeederOutcome.NoTransit, boarding.Stop.Name);
-		}
-
-		DiagnosticLog.Write(
-			$"[Bike] {composed.Count} journey(s) with a bike leg to '{boarding.Stop.Name}' ({boarding.Route.Duration.TotalMinutes:0.#} min, +{boarding.Route.AscentMeters} m up), {reachable.Length} of {asked.Length} stop(s) reachable");
-
-		return new BikeFeederResult(composed, BikeFeederOutcome.Composed, boarding.Stop.Name);
+		return part.Outcome == JourneyOutcome.Found
+			? [.. part.Journeys.Select(journey => Compose(query, query.From, boarding, track, journey)).OfType<Journey>()]
+			: [];
 	}
+
+	/// <summary>
+	/// The answers from several boarding stops as one list. It reaches only as far as the shortest of them (what follows
+	/// would lack that stop's journeys), and leaves out what a journey from another stop beats: it leaves no earlier,
+	/// arrives no later and has no more rides.
+	/// </summary>
+	private static List<Journey> Merge(List<Journey>[] lists, JourneySearchMode mode)
+	{
+		if (lists.Length < 2) return lists.Length == 0 ? [] : lists[0];
+
+		bool arrival = mode == JourneySearchMode.Arrival;
+		DateTimeOffset? Key(Journey journey) => JourneyWindow.SortKey(journey, mode);
+		DateTimeOffset? reach = arrival ? lists.Max(list => list.Min(Key)) : lists.Min(list => list.Max(Key));
+
+		bool Beaten(Journey journey, int own) => lists.Index().Any(list => list.Index != own && list.Item.Exists(other =>
+		{
+			TimeSpan? later = JourneyWindow.PlannedStart(other) - JourneyWindow.PlannedStart(journey);
+			TimeSpan? sooner = JourneyWindow.PlannedEnd(journey) - JourneyWindow.PlannedEnd(other);
+			int fewer = journey.Rides.Count() - other.Rides.Count();
+
+			return later >= TimeSpan.Zero && sooner >= TimeSpan.Zero && fewer >= 0
+				&& (later > TimeSpan.Zero || sooner > TimeSpan.Zero || fewer > 0 || list.Index < own);
+		}));
+
+		return JourneyWindow.Order(
+			lists.Index().SelectMany(list => list.Item.Where(journey => (arrival ? Key(journey) >= reach : Key(journey) <= reach) && !Beaten(journey, list.Index))),
+			mode);
+	}
+
+	/// <summary>A stop of trains, by its name: no provider says what calls at the stops of an area.</summary>
+	private static bool IsRail(Location stop) => RailName().IsMatch(stop.Name);
+
+	[GeneratedRegex(@"\b(?:Hauptbahnhof|Bahnhof|Hbf|Bf|Haltepunkt|Hp|S-Bahn|S-Bahnhof)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+	private static partial Regex RailName();
 
 	/// <summary>
 	/// The boarding stop: among the candidates whose ride is comparable (at most

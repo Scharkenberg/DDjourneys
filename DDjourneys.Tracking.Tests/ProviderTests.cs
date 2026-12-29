@@ -81,6 +81,18 @@ public sealed class TriasVersioningTests
 	}
 
 	[Fact]
+	public void A_trip_that_is_only_a_walk_is_a_journey()
+	{
+		XDocument answer = XDocument.Parse(
+			"<Trias><TripResponse><TripResult><Trip><TripId>1</TripId><Duration>PT4M</Duration><StartTime>2026-10-05T08:00:00Z</StartTime>"
+			+ "<TripLeg><ContinuousLeg><Duration>PT4M</Duration></ContinuousLeg></TripLeg></Trip></TripResult></TripResponse></Trias>");
+
+		JourneyLeg walk = Assert.Single(Assert.Single(TriasMapper.MapJourneys(answer, Stop("de:14612:28", "A"), Stop("de:14612:5", "B"))).Legs);
+
+		Assert.Equal((TransitMode.Walk, "A", "B", TimeSpan.FromMinutes(4)), (walk.Mode, walk.From.Name, walk.To.Name, walk.ScheduledArrival - walk.ScheduledDeparture));
+	}
+
+	[Fact]
 	public async Task A_rejected_request_steps_down_one_version_at_a_time()
 	{
 		List<string> seen = [];

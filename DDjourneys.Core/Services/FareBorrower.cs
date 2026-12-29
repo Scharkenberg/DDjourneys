@@ -19,6 +19,9 @@ public sealed class FareBorrower(JourneyService journeys, LocationService locati
 	/// <summary>The planned start of the first ride may differ by this much between the interfaces.</summary>
 	private static readonly TimeSpan StartTolerance = TimeSpan.FromMinutes(2);
 
+	/// <summary>A place of the same name farther away than this is another town's.</summary>
+	private const double SamePlaceMetres = 500;
+
 	/// <summary>Whether looking for fares elsewhere is worth a request (a joined journey is asked part by part).</summary>
 	public bool Wants(Journey journey)
 	{
@@ -130,7 +133,7 @@ public sealed class FareBorrower(JourneyService journeys, LocationService locati
 			kinds: station ? PlaceKinds.Stops : PlaceKinds.All,
 			cancellationToken: cancellationToken).ConfigureAwait(false);
 
-		List<Location> fitting = [.. found.Where(place => !station || place.IsStation)];
+		List<Location> fitting = [.. found.Where(place => (!station || place.IsStation) && Metres(place, source) is <= SamePlaceMetres or double.MaxValue)];
 
 		if (fitting.Count == 0)
 		{

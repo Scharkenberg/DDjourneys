@@ -272,6 +272,29 @@ public sealed class StopoverTests
 		Assert.Equal((At(8, 18), At(8, 28), At(8, 30)), (moved.Legs[0].ScheduledDeparture, moved.Legs[0].ScheduledArrival, moved.Legs[1].ScheduledDeparture));
 	}
 
+	/// <summary>The bike reaches the station behind the nearest stops; of two boarding stops the better journeys stay.</summary>
+	[Theory]
+	[InlineData("a>b", "s")]
+	[InlineData(null, "a")]
+	public async Task The_bike_also_goes_to_the_station(string? closed, string boarding)
+	{
+		Location home = new() { Name = "Home", Kind = PlaceKind.Address, Latitude = 51, Longitude = 13.7 };
+		NearbyStop[] stops =
+			[.. Enumerable.Range(0, 7).Select(i => new NearbyStop
+			{
+				Stop = new() { Id = i == 6 ? "s" : "a", Name = i == 6 ? "Bahnhof S" : $"Stop {i}", Kind = PlaceKind.Stop, Latitude = 51 + (i * 0.003), Longitude = 13.7 },
+				DistanceMeters = i * 330
+			})];
+
+		BikeFeederResult result = await BikeFeeder.ComposeAsync(new Timetable(closed).SearchAsync,
+			(_, _, _, _) => Task.FromResult<IReadOnlyList<NearbyStop>>(stops),
+			(_, _, latitude, _, _) => Task.FromResult<BikeRoute?>(new(0, TimeSpan.FromMinutes((latitude - 51) * 700), 0, 0, [])),
+			Query(home, B) with { Routing = new() { BikeFeeder = true } }, TestContext.Current.CancellationToken);
+
+		Assert.NotEmpty(result.Journeys);
+		Assert.All(result.Journeys, journey => Assert.Equal(boarding, journey.Legs[1].From.Id));
+	}
+
 	private static Task<JourneyResult> Compose(Timetable timetable, JourneyQuery query) =>
 		ViaRouting.ComposeAsync(timetable.SearchAsync, query, cancellationToken: TestContext.Current.CancellationToken);
 

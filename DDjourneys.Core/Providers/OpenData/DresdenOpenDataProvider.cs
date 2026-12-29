@@ -135,7 +135,7 @@ public sealed class DresdenOpenDataProvider(ApiClient apiClient) : IOpenDataProv
 			if (!document.RootElement.TryGetProperty("features", out JsonElement features)
 				|| features.ValueKind != JsonValueKind.Array)
 			{
-				return found;
+				throw new ApiException(string.Empty, isTransient: true, responseBody: json);
 			}
 
 			foreach (JsonElement feature in features.EnumerateArray())
@@ -174,9 +174,10 @@ public sealed class DresdenOpenDataProvider(ApiClient apiClient) : IOpenDataProv
 				found.Add(new Feature(properties, point?.Latitude, point?.Longitude));
 			}
 		}
-		catch (JsonException)
+		catch (JsonException ex)
 		{
-			// Not a feature collection: nothing to show.
+			// Not a feature collection (a maintenance page): a failure, not "nothing there".
+			throw new ApiException(string.Empty, isTransient: true, responseBody: json, innerException: ex);
 		}
 
 		return found;

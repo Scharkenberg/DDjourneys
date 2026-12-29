@@ -420,6 +420,9 @@ public static partial class ContractParser
 
 		if (text.Equals("now", StringComparison.OrdinalIgnoreCase)) return new ContractTime(true, null, null);
 
+		// An offset's plus that the sender did not escape arrives as a space ("...T08:30 02:00").
+		if (text.Contains('T') && text.LastIndexOf(' ') is > 0 and var space) text = $"{text[..space]}+{text[(space + 1)..]}";
+
 		if (DateTimeOffset.TryParseExact(text, OffsetFormats, CultureInfo.InvariantCulture,
 			DateTimeStyles.AssumeUniversal, out DateTimeOffset absolute))
 		{

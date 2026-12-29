@@ -31,19 +31,22 @@ public sealed class LegRunResolver(DepartureService departures)
 
 		if (planned < DateTimeOffset.UtcNow && await ResolveByArrivalAsync(leg, line, timeoutSeconds, cancellationToken).ConfigureAwait(false) is { } riding) return riding;
 
-		DepartureBoard board =
-			await departures
-				.GetDeparturesAsync(
-					new DepartureQuery
-					{
-						Stop = leg.From.ToLocation(),
-						Time = planned - TimeSpan.FromMinutes(2),
-						Limit = 30,
-						TimeoutSeconds = timeoutSeconds
-					},
-					cancellationToken).ConfigureAwait(false);
+		// A late vehicle whose planned time has gone is still on the board of now; the board of its own time comes after it.
+		DateTimeOffset?[] times = planned < DateTimeOffset.UtcNow ? [null, planned - TimeSpan.FromMinutes(2)] : [planned - TimeSpan.FromMinutes(2)];
+		Departure? departure = null;
 
-		if (Pick(board.Departures, leg, line) is not { } departure) return null;
+		foreach (DateTimeOffset? time in times)
+		{
+			DepartureBoard board = await departures.GetDeparturesAsync(
+				new DepartureQuery { Stop = leg.From.ToLocation(), Time = time, Limit = 30, TimeoutSeconds = timeoutSeconds },
+				cancellationToken).ConfigureAwait(false);
+
+			departure = Pick(board.Departures, leg, line);
+
+			if (departure is not null) break;
+		}
+
+		if (departure is null) return null;
 
 		RunDetail detail =
 			await departures.GetRunDetailAsync(departure, timeoutSeconds, cancellationToken)

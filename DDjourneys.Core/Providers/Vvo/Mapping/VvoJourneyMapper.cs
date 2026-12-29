@@ -100,8 +100,11 @@ public static class VvoJourneyMapper
 
 			var path = VvoPathMapper.MapPath(route, partialRoute);
 
-			JourneyLeg leg = VvoLegMapper.MapLeg(partialRoute, legs.LastOrDefault()?.To,
-				VvoStopMapper.GetFirstStation(partialRoute), route.RouteCancelled, path);
+			// Where a ride without stops begins and ends, its neighbours or the searched places say.
+			Station? follows = route.PartialRoutes.SkipWhile(part => !ReferenceEquals(part, partialRoute)).Skip(1)
+				.Select(VvoStopMapper.GetFirstStation).FirstOrDefault(station => station is not null) ?? destination;
+
+			JourneyLeg leg = VvoLegMapper.MapLeg(partialRoute, legs.LastOrDefault()?.To ?? origin, follows, route.RouteCancelled, path);
 
 			int legIndex = legs.Count;
 

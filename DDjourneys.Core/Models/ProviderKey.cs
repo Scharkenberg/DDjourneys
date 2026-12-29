@@ -1,3 +1,5 @@
+using DDjourneys.Core.Providers.Vvo;
+
 namespace DDjourneys.Core.Models;
 
 /// <summary>
@@ -17,7 +19,8 @@ public static class ProviderKey
 		string provider =
 			string.IsNullOrWhiteSpace(providerId) ? UnknownProvider : providerId.Trim().ToLowerInvariant();
 
-		return $"{provider}:{id.Trim()}";
+		// Places stored before the map's stops got the search's ids still carry the map's.
+		return $"{provider}:{(provider == VvoProviderInfo.Id ? VvoZonePlans.OneId(id.Trim()) : id.Trim())}";
 	}
 
 	/// <summary>True when both sides name the same stop of the same provider.</summary>

@@ -158,9 +158,13 @@ public static partial class VvoNetworkMapper
 		return
 			[.. names.Select(name => name.Replace(" ", string.Empty, StringComparison.Ordinal))
 				.Distinct(StringComparer.OrdinalIgnoreCase)
-				.Select(name => known.FirstOrDefault(line => LineCourseService.SameLine(line.Name, name))
-					?? new DisruptionLine { Id = $"name:{name}", Name = name, Mode = ModeGuess.OfLine(name) })];
+				.Select(name => known.FirstOrDefault(line => LineCourseService.SameLine(line.Name, name)) ?? (IsRoad(name) ? null
+					: new DisruptionLine { Id = $"name:{name}", Name = name, Mode = ModeGuess.OfLine(name) }))
+				.OfType<DisruptionLine>()];
 	}
+
+	/// <summary>"S 81" is a state road unless the VVO knows such a line; the S-Bahn here has one digit.</summary>
+	private static bool IsRoad(string name) => name.Length > 2 && name[0] is 'S' or 's' && char.IsAsciiDigit(name[1]);
 
 	[GeneratedRegex(@"\b(?:RB|RE|TL|S|U) ?\d{1,2}\b", RegexOptions.CultureInvariant)]
 	private static partial Regex LineWithPrefix();

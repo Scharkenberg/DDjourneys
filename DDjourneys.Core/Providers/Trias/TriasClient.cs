@@ -197,7 +197,7 @@ public sealed class TriasClient
 
 		if (TriasMapper.Error(response) is not { } error) return true;
 
-		if (TriasMapper.IsNoResult(error.Code)) return true;
+		if (TriasMapper.IsUnderstood(error.Code)) return true;
 
 		reason = $"{error.Code}: {error.Text}";
 
