@@ -417,7 +417,8 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 	{
 		bool gone = departure.Effective <= DateTimeOffset.UtcNow;
 
-		if (_shown is not { } shown || (!quiet && !gone)) return await _departures.GetRunDetailAsync(departure, _settings.TimeoutSeconds, cancellationToken);
+		// The stops of a TRIAS board come without positions: the map needs the whole answer once.
+		if (_shown is not { } shown || (!quiet && !gone) || (departure.ProviderData is not null && !CanShowMap)) return await _departures.GetRunDetailAsync(departure, _settings.TimeoutSeconds, cancellationToken);
 
 		Departure run = gone ? LegRunResolver.Again(departure, RunCourse.Isolate(shown.Stops, departure)) : departure;
 
@@ -440,6 +441,8 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 		_load = cts;
 		_askedAt = DateTimeOffset.UtcNow;
 
+		bool elsewhere = false;
+
 		if (!quiet)
 		{
 			_loading = true;
@@ -455,6 +458,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 				&& await _departures.FindElsewhereAsync(departure, _settings.TimeoutSeconds, cts.Token) is { } found)
 			{
 				(departure, detail) = found;
+				elsewhere = true;
 			}
 
 			if (cts.IsCancellationRequested || IsDisposed) return;
@@ -501,6 +505,8 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 				IsBusy = false;
 			}
 		}
+
+		if (elsewhere && ReferenceEquals(_load, cts)) await LoadAsync(quiet: true);
 	}
 
 	// The last courses, for the session: what the page shows when it cannot ask.
