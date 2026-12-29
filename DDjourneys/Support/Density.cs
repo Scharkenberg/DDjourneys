@@ -98,30 +98,32 @@ public static class Density
 	{
 		if (_app is null) return;
 
-		DensityProfile p = Profile;
 		ResourceDictionary resources = _app.Resources;
 
-		Write(resources, "SpaceXS", p.SpaceXS);
-		Write(resources, "SpaceS", p.SpaceS);
-		Write(resources, "SpaceM", p.SpaceM);
-		Write(resources, "SpaceL", p.SpaceL);
-		Write(resources, "SpaceXL", p.SpaceXL);
-		Write(resources, "PadCard", new Thickness(p.CardPadding));
-		Write(resources, "PadPage", new Thickness(p.PagePaddingHorizontal, p.PagePaddingVertical));
-		Write(resources, "PadPageSides", new Thickness(p.PagePaddingHorizontal, 0));
-		Write(resources, "PadPinned",
-			new Thickness(p.PagePaddingHorizontal, p.PagePaddingVertical, p.PagePaddingHorizontal, 0));
-		// The header's icons (24 dp glyphs in 40 dp targets) line up with the page's content edge: 8 dp less at each side.
-		double headerSide = Math.Max(0, p.PagePaddingHorizontal - 8);
-		Write(resources, "PadHeader", new Thickness(headerSide, 0, headerSide, 0));
-		Write(resources, "PadField", new Thickness(p.FieldPaddingHorizontal, p.FieldPaddingVertical));
-		Write(resources, "SectionGap", new Thickness(0, p.SectionGap, 0, 0));
+		foreach ((string key, object value) in TokensOf(Profile))
+		{
+			Current[key] = value;
+			resources[key] = value;
+		}
 	}
 
-	private static void Write(ResourceDictionary resources, string key, object value)
+	/// <summary>The spacing tokens of a density.</summary>
+	internal static IEnumerable<(string Key, object Value)> TokensOf(DensityProfile p)
 	{
-		Current[key] = value;
-		resources[key] = value;
+		yield return ("SpaceXS", p.SpaceXS);
+		yield return ("SpaceS", p.SpaceS);
+		yield return ("SpaceM", p.SpaceM);
+		yield return ("SpaceL", p.SpaceL);
+		yield return ("SpaceXL", p.SpaceXL);
+		yield return ("PadCard", new Thickness(p.CardPadding));
+		yield return ("PadPage", new Thickness(p.PagePaddingHorizontal, p.PagePaddingVertical));
+		yield return ("PadPageSides", new Thickness(p.PagePaddingHorizontal, 0));
+		yield return ("PadPinned", new Thickness(p.PagePaddingHorizontal, p.PagePaddingVertical, p.PagePaddingHorizontal, 0));
+		// The header's icons (24 dp glyphs in 40 dp targets) line up with the page's content edge: 8 dp less at each side.
+		double headerSide = Math.Max(0, p.PagePaddingHorizontal - 8);
+		yield return ("PadHeader", new Thickness(headerSide, 0, headerSide, 0));
+		yield return ("PadField", new Thickness(p.FieldPaddingHorizontal, p.FieldPaddingVertical));
+		yield return ("SectionGap", new Thickness(0, p.SectionGap, 0, 0));
 	}
 
 	private sealed class StampBox(int version)

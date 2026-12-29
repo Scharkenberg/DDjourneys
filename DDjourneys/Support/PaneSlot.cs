@@ -40,6 +40,7 @@ internal sealed partial class PaneSlot : Grid
 				VerticalOptions = LayoutOptions.Center,
 				LineBreakMode = LineBreakMode.TailTruncation,
 				MaxLines = 1,
+				Margin = new Thickness(8, 0, 0, 0),
 				StyleClass = ["Subtitle"]
 			};
 		SemanticProperties.SetHeadingLevel(_title, SemanticHeadingLevel.Level1);
@@ -58,9 +59,10 @@ internal sealed partial class PaneSlot : Grid
 			new Grid
 			{
 				ColumnSpacing = 4,
-				Padding = new Thickness(16, 0, 8, 0),
 				SafeAreaEdges = SafeAreaEdges.None
 			};
+		// Title and cross on the content's edges, as in the page header.
+		_header.SetDynamicResource(PaddingProperty, "PadHeader");
 		_header.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
 		_header.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
 		// One fixed height for every pane header, with or without the close button.

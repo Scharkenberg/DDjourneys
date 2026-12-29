@@ -171,7 +171,7 @@
 
 						<controls:LineChip
 							Look="{Binding Look}"
-							MaximumWidthRequest="204"
+							MaximumWidthRequest="{DynamicResource ChipLineMax}"
 							MinimumWidthRequest="{StaticResource ChipLineMin}"
 							Text="{Binding LineText}"
 							VerticalOptions="Center" />
@@ -217,7 +217,7 @@
 					<!--  One row: the stops on the left; on the right what one can do with the ride - where the vehicle is,
 					      and the ride before or after it, said in words between two arrows that point along the time
 					      ("‹ Earlier", "Later ›": two clock icons were told apart by nobody). Everything tappable is accent
-					      text or an accent icon. The largest text on a narrow phone wraps the right part.  -->
+					      text or an accent icon. What a narrow pane or large text has no room for wraps: the pin stays beside the stops.  -->
 					<FlexLayout
 						AlignContent="Start"
 						AlignItems="Center"
@@ -235,43 +235,40 @@
 							Text="{Binding StopsText}"
 							Turn="{Binding ChevronRotation}" />
 
-						<HorizontalStackLayout IsVisible="{Binding HasActions}">
+						<controls:IconButton
+							Color="{DynamicResource Accent}"
+							Command="{Binding Owner.ShowLiveCommand}"
+							CommandParameter="{Binding .}"
+							Glyph="MapPin"
+							IsVisible="{Binding CanShowLive}"
+							SemanticProperties.Description="{localization:Tr Extras.LiveShow}"
+							Size="{StaticResource IconRow}"
+							TargetSize="{StaticResource HitButton}"
+							ToolTipProperties.Text="{localization:Tr Extras.LiveShow}" />
 
-							<controls:IconButton
-								Color="{DynamicResource Accent}"
-								Command="{Binding Owner.ShowLiveCommand}"
+						<!--  Earlier/later step aside in simple mode (the live pin stays)  -->
+						<HorizontalStackLayout IsVisible="{Binding Off, Source={x:Static support:SimpleMode.Current}, x:DataType=support:SimpleMode}">
+
+							<controls:LinkButton
+								Padding="4,0"
+								Command="{Binding Owner.LegEarlierCommand}"
 								CommandParameter="{Binding .}"
-								Glyph="MapPin"
-								IsVisible="{Binding CanShowLive}"
-								SemanticProperties.Description="{localization:Tr Extras.LiveShow}"
-								Size="{StaticResource IconRow}"
-								TargetSize="{StaticResource HitButton}"
-								ToolTipProperties.Text="{localization:Tr Extras.LiveShow}" />
+								IsVisible="{Binding CanSwapRide}"
+								Lead="ChevronLeft"
+								SemanticProperties.Description="{localization:Tr Journey.LegEarlierHint}"
+								Text="{localization:Tr Results.Previous}"
+								ToolTipProperties.Text="{localization:Tr Journey.LegEarlierHint}" />
 
-							<!--  Earlier/later step aside in simple mode (the live pin stays)  -->
-							<HorizontalStackLayout IsVisible="{Binding Off, Source={x:Static support:SimpleMode.Current}, x:DataType=support:SimpleMode}">
-
-								<controls:LinkButton
-									Padding="6,0"
-									Command="{Binding Owner.LegEarlierCommand}"
-									CommandParameter="{Binding .}"
-									IsVisible="{Binding CanSwapRide}"
-									Lead="ChevronLeft"
-									SemanticProperties.Description="{localization:Tr Journey.LegEarlierHint}"
-									Text="{localization:Tr Results.Previous}"
-									ToolTipProperties.Text="{localization:Tr Journey.LegEarlierHint}" />
-
-								<!--  Ends with the card's content, under the ride's minutes  -->
-								<controls:LinkButton
-									Padding="6,0,0,0"
-									Command="{Binding Owner.LegLaterCommand}"
-									CommandParameter="{Binding .}"
-									Glyph="ChevronRight"
-									IsVisible="{Binding CanSwapRide}"
-									SemanticProperties.Description="{localization:Tr Journey.LegLaterHint}"
-									Text="{localization:Tr Results.Next}"
-									ToolTipProperties.Text="{localization:Tr Journey.LegLaterHint}" />
-							</HorizontalStackLayout>
+							<!--  Ends with the card's content, under the ride's minutes  -->
+							<controls:LinkButton
+								Padding="4,0,0,0"
+								Command="{Binding Owner.LegLaterCommand}"
+								CommandParameter="{Binding .}"
+								Glyph="ChevronRight"
+								IsVisible="{Binding CanSwapRide}"
+								SemanticProperties.Description="{localization:Tr Journey.LegLaterHint}"
+								Text="{localization:Tr Results.Next}"
+								ToolTipProperties.Text="{localization:Tr Journey.LegLaterHint}" />
 						</HorizontalStackLayout>
 					</FlexLayout>
 

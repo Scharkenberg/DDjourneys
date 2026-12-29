@@ -78,6 +78,7 @@
 				ColumnSpacing="{DynamicResource SpaceS}"
 				IsEnabled="{Binding HasStop}">
 				<Button
+					Padding="4,0"
 					Command="{Binding DepartCommand}"
 					StyleClass="Tonal"
 					support:Themed.IsOn="{Binding IsDeparture}"
@@ -86,6 +87,7 @@
 					Text="{localization:Tr Departures.Title}" />
 				<Button
 					Grid.Column="1"
+					Padding="4,0"
 					Command="{Binding ArriveCommand}"
 					StyleClass="Tonal"
 					support:Themed.IsOn="{Binding IsArrival}"
@@ -171,7 +173,7 @@
 										support:Dense.Padding="12,8"
 										support:Dense.MinHeight="{StaticResource HitRow}"
 										support:Motion.Feedback="True"
-										ColumnDefinitions="80,Auto,*,Auto,Auto"
+										ColumnDefinitions="Auto,Auto,*,Auto,Auto"
 										RowDefinitions="*,Auto,Auto,*"
 										RowSpacing="0"
 										SemanticProperties.Description="{Binding Description}">
@@ -179,11 +181,12 @@
 										<!--  Two lines of text between two equal rests: one grid, no stacks in it  -->
 										<controls:LineChip
 											Grid.RowSpan="4"
+											Margin="0,0,10,0"
 											HorizontalOptions="Start"
 											Look="{Binding Look}"
 											Text="{Binding LineText}"
 											VerticalOptions="Center"
-											WidthRequest="{StaticResource ChipLineWidth}" />
+											WidthRequest="{DynamicResource ChipLineWidth}" />
 
 										<Label
 											Grid.Row="1"
@@ -297,24 +300,27 @@
 															CommandParameter="{Binding .}" />
 													</Grid.GestureRecognizers>
 												</Grid>
-												<!--  Next departures of this stop: one line chip with its minutes; tap the strip for up to three  -->
-												<HorizontalStackLayout
+												<!--  Next departures of this stop: one line chip with its minutes; tap the strip for up to three
+												      (a narrow pane wraps the third; FlexLayout counts an item's margin twice, MAUI 11.0.20)  -->
+												<FlexLayout
 													Grid.Row="1"
-													Margin="12,0,12,6"
+													Margin="12,0,12,2"
+													AlignContent="Start"
+													AlignItems="Start"
 													BindableLayout.ItemsSource="{Binding ShownPreview}"
 													IsVisible="{Binding HasPreview}"
 													SemanticProperties.Description="{localization:Tr Departures.MoreDepartures}"
-													Spacing="{DynamicResource SpaceS}"
+													Wrap="Wrap"
 													support:Motion.Feedback="True">
 														<BindableLayout.ItemTemplate>
 															<DataTemplate x:DataType="local:NearbyPreview">
-																<HorizontalStackLayout Margin="0,0,10,0" Spacing="4">
+																<HorizontalStackLayout Margin="0,0,8,2" Spacing="4">
 																	<controls:LineChip
 																		HorizontalOptions="Start"
 																		Look="{Binding Look}"
 																		Text="{Binding LineText}"
 																		VerticalOptions="Center"
-																		WidthRequest="{StaticResource ChipLineWidth}" />
+																		WidthRequest="{DynamicResource ChipLineWidth}" />
 																	<Label
 																		StyleClass="Caption"
 																		Text="{Binding TimeText}"
@@ -322,12 +328,12 @@
 																</HorizontalStackLayout>
 															</DataTemplate>
 														</BindableLayout.ItemTemplate>
-													<HorizontalStackLayout.GestureRecognizers>
+													<FlexLayout.GestureRecognizers>
 														<TapGestureRecognizer
 															Command="{Binding Owner.ExpandNearbyCommand}"
 															CommandParameter="{Binding .}" />
-													</HorizontalStackLayout.GestureRecognizers>
-												</HorizontalStackLayout>
+													</FlexLayout.GestureRecognizers>
+												</FlexLayout>
 												<BoxView Grid.Row="2" StyleClass="Divider" />
 											</Grid>
 										</DataTemplate>
@@ -370,14 +376,14 @@
 											<Grid
 												Grid.Row="1"
 												support:Dense.Padding="12,8"
-												ColumnDefinitions="68,*,Auto,Auto"
+												ColumnDefinitions="Auto,*,Auto,Auto"
 												ColumnSpacing="{DynamicResource SpaceM}">
 												<controls:LineChip
 													HorizontalOptions="Start"
 													Look="{Binding Look}"
 													Text="{Binding LineText}"
 													VerticalOptions="Start"
-													WidthRequest="{StaticResource ChipLineWidth}" />
+													WidthRequest="{DynamicResource ChipLineWidth}" />
 												<Label
 													Grid.Column="1"
 													StyleClass="Caption"

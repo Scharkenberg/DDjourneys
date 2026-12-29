@@ -14,6 +14,7 @@
 				<Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="{DynamicResource SpaceM}">
 					<controls:LineChip
 						Look="{Binding Look}"
+						MaximumWidthRequest="{DynamicResource ChipLineMax}"
 						Text="{Binding Title}"
 						VerticalOptions="Center" />
 

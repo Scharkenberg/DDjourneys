@@ -39,10 +39,13 @@
 	<x:Double x:Key="HitButton">36</x:Double>
 	<x:Double x:Key="HitRowTight">44</x:Double>
 	<x:Double x:Key="HitRow">52</x:Double>
-	<!-- Fixed width of line chips in lists (board, nearby previews, line search): one width, so columns line up -->
+	<!-- Fixed width of line chips in lists (board, nearby previews, line search): one width, so columns line up. Read as DynamicResource
+	     like ChipLineMax: both are smaller in a narrow pane (Narrow) -->
 	<x:Double x:Key="ChipLineWidth">68</x:Double>
 	<!-- A line chip on a journey: "2" as wide as "12" -->
 	<x:Double x:Key="ChipLineMin">44</x:Double>
+	<!-- The longest line name a chip beside other text shows before it is cut -->
+	<x:Double x:Key="ChipLineMax">204</x:Double>
 
 	<!-- Icon sizes, three for the whole app (Icon/IconButton Size; the OS text scale still grows them):
 	     IconInline beside caption text, IconRow in rows and fields, IconAction for actions -->

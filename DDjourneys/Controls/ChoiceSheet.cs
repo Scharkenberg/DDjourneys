@@ -22,7 +22,7 @@ public sealed partial class ChoiceSheet : Sheet
 		Title = title;
 		Subtitle = detail ?? string.Empty;
 
-		// One width for every question, all a phone has beside the popup's own rim (margin 30 and padding 15 a side):
+		// One width for every question, all a small phone has:
 		// a sheet that hugs its title measured it a fraction too narrow, and an empty second line stood under it.
 		Follow(this, EventArgs.Empty);
 	}
@@ -30,7 +30,7 @@ public sealed partial class ChoiceSheet : Sheet
 	/// <summary>The width again when the window is resized or turned while the question stands.</summary>
 	private void Follow(object? sender, EventArgs e)
 	{
-		if (_host.Width > 0) Widen(Math.Min(_host.Width - 90, 360));
+		if (_host.Width > 0) Widen(Math.Min(_host.Width, 360));
 	}
 
 	/// <summary>Asks with one row per action; answers the chosen text, or null.</summary>
@@ -54,7 +54,7 @@ public sealed partial class ChoiceSheet : Sheet
 		ChoiceSheet sheet = new(host, glyph, title, detail);
 		// A grid, not a FlexLayout: that one takes the margins off the width twice, and the last chip of a full line came out too narrow.
 		Grid chips = new() { ColumnSpacing = 8, RowSpacing = 8, Padding = 12 };
-		// Three to a line; two where the phone's own large font comes on top of the app's (a sheet is about 290 dp wide).
+		// Three to a line; two where the phone's own large font comes on top of the app's (a sheet is 288 dp wide at the least).
 		int columns = SystemAccessibility.TextScale * Theme.TextFactor > 1.5 ? 2 : 3;
 
 		for (int i = 0; i < columns; i++) chips.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));

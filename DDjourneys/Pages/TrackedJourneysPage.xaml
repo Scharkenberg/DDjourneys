@@ -33,7 +33,7 @@
 					<controls:LineChip
 						IsWalk="{Binding IsWalk}"
 						Look="{Binding Look}"
-						MaximumWidthRequest="204"
+						MaximumWidthRequest="{DynamicResource ChipLineMax}"
 						MinimumWidthRequest="{StaticResource ChipLineMin}"
 						Text="{Binding Text}"
 						VerticalOptions="Center" />
@@ -214,85 +214,52 @@
 
 												<VerticalStackLayout Spacing="{DynamicResource SpaceM}">
 
-													<!--  Header: the route, and the card's actions (alternatives, map, expand) in one row of equal icon targets  -->
-													<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceM}">
+													<!--  Times with their ends right under them, the day between (as on the journey card)  -->
+													<Grid
+														support:Motion.Feedback="True"
+														ColumnDefinitions="*,Auto,*"
+														ColumnSpacing="{DynamicResource SpaceM}"
+														VerticalOptions="Center">
 
-														<!--  Times with their ends right under them, the day between (as on the journey card)  -->
-														<Grid
-															support:Motion.Feedback="True"
-															ColumnDefinitions="*,Auto,*"
-															ColumnSpacing="{DynamicResource SpaceM}"
-															VerticalOptions="Center">
+														<VerticalStackLayout Spacing="2">
+															<Label LineBreakMode="NoWrap" StyleClass="Time" Text="{Binding DepartureTime}" />
+															<controls:StopNameView
+																Compact="True"
+																Place="{Binding FromPlace}"
+																SingleLine="True"
+																Stop="{Binding FromName}" />
+														</VerticalStackLayout>
 
-															<VerticalStackLayout Spacing="2">
-																<Label LineBreakMode="NoWrap" StyleClass="Time" Text="{Binding DepartureTime}" />
-																<controls:StopNameView
-																	Compact="True"
-																	Place="{Binding FromPlace}"
-																	SingleLine="True"
-																	Stop="{Binding FromName}" />
-															</VerticalStackLayout>
-
-															<Label
-																Grid.Column="1"
-																Margin="0,4,0,0"
-																HorizontalTextAlignment="Center"
-																StyleClass="Caption"
-																Text="{Binding DayText}"
-																VerticalOptions="Start" />
-
-															<VerticalStackLayout Grid.Column="2" Spacing="2">
-																<Label
-																	HorizontalTextAlignment="End"
-																	LineBreakMode="NoWrap"
-																	StyleClass="Time"
-																	Text="{Binding ArrivalTime}" />
-																<controls:StopNameView
-																	Alignment="End"
-																	Compact="True"
-																	Place="{Binding ToPlace}"
-																	SingleLine="True"
-																	Stop="{Binding ToName}" />
-															</VerticalStackLayout>
-
-															<Grid.GestureRecognizers>
-																<TapGestureRecognizer Command="{Binding Owner.ToggleExpandedCommand}" CommandParameter="{Binding .}" />
-															</Grid.GestureRecognizers>
-														</Grid>
-
-														<HorizontalStackLayout
+														<Label
 															Grid.Column="1"
-															Spacing="0"
-															VerticalOptions="Start">
+															Margin="0,4,0,0"
+															HorizontalTextAlignment="Center"
+															StyleClass="Caption"
+															Text="{Binding DayText}"
+															VerticalOptions="Start" />
 
-															<!--  The connection is broken: find alternatives, like the notification button  -->
-															<controls:IconButton
-																Command="{Binding Owner.ReplanCommand}"
-																CommandParameter="{Binding .}"
-																Glyph="Detour"
-																IsVisible="{Binding ShowReplan}"
-																SemanticProperties.Description="{localization:Tr Tracking.Replan}"
-																TargetSize="{StaticResource HitIconTight}" />
+														<VerticalStackLayout Grid.Column="2" Spacing="2">
+															<Label
+																HorizontalTextAlignment="End"
+																LineBreakMode="NoWrap"
+																StyleClass="Time"
+																Text="{Binding ArrivalTime}" />
+															<controls:StopNameView
+																Alignment="End"
+																Compact="True"
+																Place="{Binding ToPlace}"
+																SingleLine="True"
+																Stop="{Binding ToName}" />
+														</VerticalStackLayout>
 
-															<controls:IconButton
-																Command="{Binding Owner.MapCommand}"
-																CommandParameter="{Binding .}"
-																Glyph="MapPin"
-																IsVisible="{Binding HasMap}"
-																SemanticProperties.Description="{localization:Tr Tracking.ShowOnMap}"
-																TargetSize="{StaticResource HitIconTight}" />
-
-															<controls:IconButton
-																Command="{Binding Owner.ToggleExpandedCommand}"
-																CommandParameter="{Binding .}"
-																Glyph="{Binding ExpandIcon}"
-																SemanticProperties.Description="{localization:Tr Tracking.ToggleDetails}"
-																TargetSize="{StaticResource HitIconTight}" />
-														</HorizontalStackLayout>
+														<Grid.GestureRecognizers>
+															<TapGestureRecognizer Command="{Binding Owner.ToggleExpandedCommand}" CommandParameter="{Binding .}" />
+														</Grid.GestureRecognizers>
 													</Grid>
 
-													<!--  The rides: one line, swipeable when it is longer than the card; the line under way is filled  -->
-													<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceM}">
+													<!--  The rides: one line, swipeable when it is longer than its room; the line under way is filled.
+													      The card's actions (alternatives, map, expand) beside it, as on the journey card: the times keep the full width  -->
+													<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceS}">
 														<ScrollView
 															support:Dense.MinHeight="{StaticResource HitIconTight}"
 															HorizontalScrollBarVisibility="Never"
@@ -340,6 +307,36 @@
 																Text="{localization:Tr Tracking.LiveBadge}"
 																TextColor="{DynamicResource OnAccent}" />
 														</Border>
+
+														<HorizontalStackLayout
+															Grid.Column="2"
+															Spacing="0"
+															VerticalOptions="Center">
+
+															<!--  The connection is broken: find alternatives, like the notification button  -->
+															<controls:IconButton
+																Command="{Binding Owner.ReplanCommand}"
+																CommandParameter="{Binding .}"
+																Glyph="Detour"
+																IsVisible="{Binding ShowReplan}"
+																SemanticProperties.Description="{localization:Tr Tracking.Replan}"
+																TargetSize="{StaticResource HitIconTight}" />
+
+															<controls:IconButton
+																Command="{Binding Owner.MapCommand}"
+																CommandParameter="{Binding .}"
+																Glyph="MapPin"
+																IsVisible="{Binding HasMap}"
+																SemanticProperties.Description="{localization:Tr Tracking.ShowOnMap}"
+																TargetSize="{StaticResource HitIconTight}" />
+
+															<controls:IconButton
+																Command="{Binding Owner.ToggleExpandedCommand}"
+																CommandParameter="{Binding .}"
+																Glyph="{Binding ExpandIcon}"
+																SemanticProperties.Description="{localization:Tr Tracking.ToggleDetails}"
+																TargetSize="{StaticResource HitIconTight}" />
+														</HorizontalStackLayout>
 													</Grid>
 
 													<Label

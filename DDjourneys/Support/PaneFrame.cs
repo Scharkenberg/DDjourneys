@@ -53,9 +53,19 @@ internal sealed partial class PaneFrame : Grid
 		{
 			Folds.Changed -= OnFoldsChanged;
 			Folds.Changed += OnFoldsChanged;
+			Theme.Changed -= OnTokensChanged;
+			Theme.Changed += OnTokensChanged;
+			Density.Changed -= OnTokensChanged;
+			Density.Changed += OnTokensChanged;
 			LookForFold();
+			FitTokens();
 		};
-		Unloaded += (_, _) => Folds.Changed -= OnFoldsChanged;
+		Unloaded += (_, _) =>
+		{
+			Folds.Changed -= OnFoldsChanged;
+			Theme.Changed -= OnTokensChanged;
+			Density.Changed -= OnTokensChanged;
+		};
 	}
 
 	/// <summary>The one parent of every pane of the page: the frame itself.</summary>
@@ -130,12 +140,39 @@ internal sealed partial class PaneFrame : Grid
 		FoldChanged?.Invoke(this, EventArgs.Empty);
 	}
 
+	private void OnTokensChanged(object? sender, EventArgs e) => FitTokens();
+
+	/// <summary>Every pane gets the tokens its own width asks for; a page without panes is the only child.</summary>
+	private void FitTokens()
+	{
+		double width = Width;
+
+		if (width <= 0) return;
+
+		if (_visible.Count == 0)
+		{
+			if (Count > 0 && this[0] is View alone) Narrow.Fit(alone, width);
+			return;
+		}
+
+		for (int i = 0; i < _visible.Count && i < _lefts.Length; i++)
+		{
+			// Up to the next pane, or to the frame's edge (the last one, and the pane above a fold).
+			double end = i + 1 < _lefts.Length && _lefts[i + 1] > _lefts[i] ? LeftOf(i + 1) : width;
+			Narrow.Fit(_visible[i], end - LeftOf(i));
+		}
+	}
+
 	/// <summary>Rows, columns, cells and hairlines for the visible panes; definitions are replaced only when the shape changes.</summary>
 	private void Relayout()
 	{
 		int count = _visible.Count;
 
-		if (count == 0) return;
+		if (count == 0)
+		{
+			FitTokens();
+			return;
+		}
 
 		double width = Width;
 		FoldLayout fold = Fold;
@@ -176,6 +213,8 @@ internal sealed partial class PaneFrame : Grid
 				Grid.SetColumnSpan(view, span);
 			}
 		}
+
+		FitTokens();
 	}
 
 	/// <summary>Definitions, cells, cell positions and hairlines of one shape (pane count, fold, width on a fold).</summary>

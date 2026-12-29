@@ -22,8 +22,8 @@
 
 			<Image
 				x:Name="QrImage"
-				WidthRequest="280"
-				HeightRequest="280"
+				WidthRequest="240"
+				HeightRequest="240"
 				Aspect="AspectFit"
 				SemanticProperties.Description="{localization:Tr Extras.ShareStopQrCaption}" />
 		</Border>

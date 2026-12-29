@@ -129,14 +129,14 @@
 											support:Dense.Padding="12,8"
 											support:Dense.MinHeight="{StaticResource HitRow}"
 											support:Motion.Feedback="True"
-											ColumnDefinitions="68,*,Auto"
+											ColumnDefinitions="Auto,*,Auto"
 											ColumnSpacing="{DynamicResource SpaceM}">
 												<controls:LineChip
 													HorizontalOptions="Start"
 													Look="{Binding Look}"
 													Text="{Binding Name}"
 													VerticalOptions="Center"
-													WidthRequest="{StaticResource ChipLineWidth}" />
+													WidthRequest="{DynamicResource ChipLineWidth}" />
 												<VerticalStackLayout
 													Grid.Column="1"
 													Spacing="1"

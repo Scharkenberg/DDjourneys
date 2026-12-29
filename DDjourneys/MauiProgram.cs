@@ -28,7 +28,9 @@ public static class MauiProgram
 
 		var builder = MauiApp.CreateBuilder();
 
-		builder.UseMauiApp<App>().UseMauiCommunityToolkit()
+		builder.UseMauiApp<App>()
+			// A sheet has a rim of its own (16): the popup's 45 a side on top of it left 198 of a window 320 wide.
+			.UseMauiCommunityToolkit(options => options.SetPopupDefaults(new DefaultPopupSettings { Margin = 0, Padding = 0 }))
 			// Icon is a Shape of its own: MAUI registers handlers per shape type (Path, Rectangle ...), not for Shape.
 			.ConfigureMauiHandlers(handlers =>
 			{
@@ -44,6 +46,7 @@ public static class MauiProgram
 #endif
 #if WINDOWS
 				handlers.AddHandler<ShellSection, Platforms.Windows.QuietShellSectionHandler>();
+				handlers.AddHandler<ShellItem, WinUI.TabBarHandler>();
 #endif
 #if ANDROID
 				handlers.AddHandler<Platforms.Android.NativeMapView, Platforms.Android.NativeMapHandler>();

@@ -1,3 +1,5 @@
+using DDjourneys.Core.Theming;
+
 namespace DDjourneys.Support;
 
 /// <summary>
@@ -17,16 +19,14 @@ public static class PageSides
 	public static void Widen(VisualElement area) =>
 		area.SizeChanged += (_, _) =>
 		{
-			if (Application.Current?.Resources is not { } shared || !shared.TryGetValue("PadPageSides", out object? value) || value is not Thickness sides) return;
-
-			double side = Math.Max(sides.Left, Math.Floor((area.Width - ContentWidth) / 2));
+			DensityProfile spacing = Narrow.Spacing(area.Width);
+			double side = Math.Max(spacing.PagePaddingHorizontal, Math.Floor((area.Width - ContentWidth) / 2));
 
 			// Nothing of its own while the shared value does: a new density then reaches the page as everywhere.
-			if (side == sides.Left && !area.Resources.ContainsKey("PadPageSides")) return;
+			if (side == spacing.PagePaddingHorizontal && !area.Resources.ContainsKey("PadPageSides")) return;
 
 			Set("PadPageSides", new Thickness(side, 0));
-
-			if (shared.TryGetValue("PadPinned", out value) && value is Thickness pinned) Set("PadPinned", new Thickness(side, pinned.Top, side, pinned.Bottom));
+			Set("PadPinned", new Thickness(side, spacing.PagePaddingVertical, side, 0));
 
 			void Set(string key, Thickness margin)
 			{

@@ -275,13 +275,10 @@ public sealed partial class LegRow : TimelineRow
 	public bool HasDirection => Direction is not null;
 
 	/// <summary>The provider can swap this ride for an earlier or later one (set by the journey page).</summary>
-	public bool CanSwapRide { get; set => SetProperty(ref field, value, [nameof(HasActions), nameof(HasTools)]); }
-
-	/// <summary>Anything to show in the action row below the line.</summary>
-	public bool HasActions => CanShowLive || CanSwapRide;
+	public bool CanSwapRide { get; set => SetProperty(ref field, value, [nameof(HasTools)]); }
 
 	/// <summary>The row under the line: its stops on the left, what one can do with the ride on the right.</summary>
-	public bool HasTools => HasIntermediates || HasActions;
+	public bool HasTools => HasIntermediates || CanShowLive || CanSwapRide;
 
 	/// <summary>The ride has a line, so its vehicle can be followed (by its own position, else by its times).</summary>
 	public bool CanShowLive => LineNumber.Length > 0 && Source is { } leg && leg.Mode.IsRide();

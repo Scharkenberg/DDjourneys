@@ -112,6 +112,10 @@ public abstract partial class PanePage : FramedPage
 	protected override void Place(View body)
 	{
 		_own = body;
+
+		// A narrow window: the page is made with its tokens, not corrected after its first layout.
+		if (Shell.Current?.CurrentPage?.Width is double width and > 0) Narrow.Fit(body, width);
+
 		_frame.Strip.Insert(0, body);
 	}
 
