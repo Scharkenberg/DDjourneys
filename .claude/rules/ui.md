@@ -48,6 +48,7 @@ paths:
 - Refresh in place: `CollectionSync.Show` (same order) or `CollectionSync.Merge`; never `Clear` and `Add` (blinks, loses the scroll position). A replaced item keeps its views and only swaps the binding context, so a control in a row must cope with a second one.
 - What moves with the clock is a property of the row, not part of what is compared. A list inside such a row stays the same object.
 - Buttons in rows bind `{Binding Owner.XCommand}`; no ancestor lookups. A binding with a `Source` names its `x:DataType` (they are compiled). Commands never report "busy" through `CanExecute` (every row greyed out).
+- A distance that differs on iOS goes into `Support/Nudge.cs`, no `{OnPlatform}` (reflection on Windows).
 - Lists in folded sections stay unbound until opened. A `CollectionView` inside a `ScrollView` does not virtualise. A card in a list never gets children while it is bound.
 - Toggles are optimistic: they flip at the tap, the truth follows.
 

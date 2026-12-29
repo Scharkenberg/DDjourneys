@@ -49,7 +49,7 @@
 				Ring, dots and arrows stand higher on iOS, whose lines of text are lower.  -->
 				<controls:Rail
 					Grid.Column="1"
-					HeightRequest="{OnPlatform 7, iOS=4}"
+					HeightRequest="{x:Static support:Nudge.RailToRing}"
 					HorizontalOptions="Center"
 					IsDotted="{Binding TopOnFoot}"
 					VerticalOptions="Start"
@@ -58,7 +58,7 @@
 
 				<Border
 					Grid.Column="1"
-					Margin="{OnPlatform '0,7,0,0', iOS='0,4,0,0'}"
+					Margin="{x:Static support:Nudge.Ring}"
 					HorizontalOptions="Center"
 					VerticalOptions="Start"
 					BackgroundColor="Transparent"
@@ -70,7 +70,7 @@
 
 				<controls:Rail
 					Grid.Column="1"
-					Margin="{OnPlatform '0,25,0,0', iOS='0,22,0,0'}"
+					Margin="{x:Static support:Nudge.RailFromRing}"
 					HorizontalOptions="Center"
 					IsDotted="{Binding BottomOnFoot}"
 					WidthRequest="4"
@@ -123,7 +123,7 @@
 					Color="{Binding RailBottom}" />
 				<BoxView
 					Grid.Column="1"
-					Margin="{OnPlatform '0,8,0,0', iOS='0,7,0,0'}"
+					Margin="{x:Static support:Nudge.Dot}"
 					CornerRadius="5"
 					HeightRequest="10"
 					HorizontalOptions="Center"
@@ -133,7 +133,7 @@
 				<!--  A stopover of the search the ride goes through: an open dot  -->
 				<BoxView
 					Grid.Column="1"
-					Margin="{OnPlatform '0,10,0,0', iOS='0,9,0,0'}"
+					Margin="{x:Static support:Nudge.OpenDot}"
 					CornerRadius="3"
 					HeightRequest="6"
 					HorizontalOptions="Center"
@@ -360,7 +360,7 @@
 
 							<!--  The arrow's middle on the middle of the first line  -->
 							<controls:Icon
-								Margin="{OnPlatform '0,2,0,0', iOS='0'}"
+								Margin="{x:Static support:Nudge.StepIcon}"
 								Glyph="{Binding Glyph}"
 								Rotation="{Binding Rotation}"
 								Size="{StaticResource IconInline}"
@@ -529,7 +529,7 @@
 					Grid.Row="1"
 					Grid.RowSpan="2"
 					Grid.Column="2"
-					Margin="{OnPlatform '0,-2,0,0', iOS='0'}"
+					Margin="{x:Static support:Nudge.StopText}"
 					Padding="0,0,0,8"
 					Spacing="6">
 
