@@ -18,12 +18,14 @@ public partial class PlanPage : PanePage, IQueryAttributable
 		InitializeComponent();
 		Motion.Prepare(this);
 
-		// Where, when and the search button first: the places and routes under them come after the first frame.
-		HoldBackAfter(3);
-
 		_settings = settings;
 		_localization = LocalizationService.Current;
-		BindingContext = _vm = vm;
+		_vm = vm;
+
+		// Where, when and the search button first: the places and routes under them come after the first frame. In input mode
+		// on a phone all of it waits: the search covers the planner then and must not wait for it.
+		HoldBackAfter(!_startHandled && DeviceInfo.Idiom == DeviceIdiom.Phone && WantsInputMode() ? 0 : 3);
+		BindingContext = vm;
 
 		vm.OpenPlaceSearch = isFrom => NavigateAsync(Routes.PlaceSearch, Routes.Pick(null, isFrom));
 		vm.OpenViaSearch = () => NavigateAsync(Routes.PlaceSearch, Routes.Pick(Routes.TargetVia));

@@ -11,13 +11,13 @@ The owner tests on an iPhone SE, an iPad mini and a virtual iPhone, all iOS 27. 
 `net11.0-ios` is a target only on macOS or when named. Compile check on the PC: `-f net11.0-ios -r iossimulator-arm64`, Debug. The app and its Swift are built on GitHub only (`ci.md`).
 
 ## Requests
-- They go through `NSUrlSessionHandler` (`ApiClient.SystemHandler`, set in `Program.Main`): in the Native AOT builds 358 and 361 every name lookup through .NET's sockets failed on the virtual iPhone while the web view worked (cause unknown). The session's cache stays off. App Transport Security applies: all our hosts pass (TLS 1.3), a plain `http://` notice link opens in the browser.
+- They go through `NSUrlSessionHandler` (`ApiClient.SystemHandler`, set in `Program.Main`): in the Native AOT builds 358 and 361 every name lookup through .NET's sockets failed on the virtual iPhone while the web view worked (cause unknown). The session's cache and cookies stay off. App Transport Security applies: all our hosts pass (TLS 1.3), a plain `http://` notice link opens in the browser.
 - `ClientWebSocket` (TLMS) still uses sockets.
 
 ## Native AOT (Release, owner)
 - Only `dotnet publish` makes it, on GitHub. Everything is trimmed fully: **nothing may be found by reflection**. A type or member looked up by name needs `DynamicallyAccessedMembers` (`LocalizedText`) or its assembly kept whole (`TrimmerRootAssembly`: ProjNET, without which no VVO coordinate converts).
 - An Objective-C class of a framework loaded at run time needs a `ReferenceNativeSymbol` with `SymbolMode="Ignore"`, else the link fails (`DDLiveBridge`).
-- Some calls of the iOS SDK throw "not supported when using NativeAOT" without a warning at compile time (`BlockLiteral` with a type and a method name: give the signature instead). Only a start on a device shows them.
+- Some calls of the iOS SDK throw "not supported when using NativeAOT" without a warning at compile time (`BlockLiteral` with a type and a method name: give the signature instead). Only a start on a device shows them. Checked in the compiled code on 2026-12-29: `SpokenGroup` was the app's only such call.
 - Markup extensions of ours carry `[AcceptEmptyServiceProvider]`, bindings in code are lambdas. Check in the cloud: the type check with `-p:PublishAot=true -p:IsAotCompatible=true` shows no IL warning.
 
 ## Look (owner)
@@ -33,7 +33,7 @@ The owner tests on an iPhone SE, an iPad mini and a virtual iPhone, all iOS 27. 
 - `SetNavBarVisibilityAnimationEnabled` is off and Shell's bar hidden before the first layout, else a page slides up on a tab's first opening.
 - No page fade of ours: iOS blends tabs itself, and `Loaded` comes up to 230 ms late.
 - `[UI] ... does not settle` in the log is a layout loop.
-- Open: in landscape the tab bar stands 19 points higher than in Apple's apps, cause unproven (`[UI] tab bar` in the log).
+- Open: in landscape the tab bar stood 19 points higher than in Apple's apps on the virtual iPhone, cause unproven. On the iPhone SE it has exactly the height it asks for (83 upright, 64 sideways, `[UI] tab bar` in the log).
 
 ## Native details
 - **A view with a spoken description and buttons in it**: MAUI makes it one element, which hides the buttons from VoiceOver. `SpokenGroup` turns every described layout, border and content view into a group (description first, then its buttons); nothing to do per page.
