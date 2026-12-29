@@ -6,7 +6,6 @@ namespace DDjourneys;
 
 public partial class App : Application
 {
-	private readonly Func<AppShell> _shellFactory;
 	private readonly AppSettings _settings;
 	private bool _uiStarted;
 
@@ -18,12 +17,10 @@ public partial class App : Application
 	public App(AppSettings settings)
 	{
 		_settings = settings;
-		_shellFactory = () => new AppShell(_settings);
 
 		AppDomain.CurrentDomain.UnhandledException += (_, e) =>
 			DiagnosticLog.Write($"Unhandled exception (terminating={e.IsTerminating}): {e.ExceptionObject}");
 
-		// Last line of defence: log instead of dying on unobserved task faults.
 		TaskScheduler.UnobservedTaskException += (_, e) =>
 		{
 			DiagnosticLog.Write($"Unobserved task exception: {e.Exception}");
@@ -46,7 +43,6 @@ public partial class App : Application
 
 		if (StartupGuard.FailedStarts > 0)
 		{
-			// The last line of the log before this one is the last thing that happened before the process ended.
 			DiagnosticLog.Write($"[Start] the previous {StartupGuard.FailedStarts} start(s) did not finish (a crash while starting, or the system ended the app){(StartupGuard.IsSafeStart ? ": safe start" : string.Empty)}");
 		}
 
@@ -56,8 +52,7 @@ public partial class App : Application
 		Motion.Bind(_settings);
 		Theme.Initialize(this, _settings);
 
-		// The app's own text size rides on the theme pass: rows and touch targets follow it at once, not
-		// only after a restart or a density change.
+		// The app's own text size comes with the theme: rows and touch targets follow it.
 		Theme.Changed += (_, _) => Dense.Refresh();
 		Density.Initialize(this, _settings);
 
@@ -90,7 +85,10 @@ public partial class App : Application
 
 	private static bool _upkeepScheduled;
 
-	/// <summary>The DVB plans are part of the offline set: once a week, a while after the start, on the connection the offline switch allows.</summary>
+	/// <summary>
+	/// The DVB plans are part of the offline set: once a week, a while after the start, on the connection the offline switch
+	/// allows. An app put away by then leaves it to its next window.
+	/// </summary>
 	private void ScheduleNetworkMapUpkeep()
 	{
 		if (_upkeepScheduled || StartupGuard.IsSafeStart) return;
@@ -103,6 +101,13 @@ public partial class App : Application
 				try
 				{
 					await Task.Delay(TimeSpan.FromSeconds(45)).ConfigureAwait(false);
+
+					if (!AppVisibility.IsShown)
+					{
+						_upkeepScheduled = false;
+
+						return;
+					}
 
 					CityTilesStore.RemoveOldTiles();
 
@@ -143,9 +148,8 @@ public partial class App : Application
 		WarmUpConnections();
 		ScheduleNetworkMapUpkeep();
 
-		var window = new Window(_shellFactory());
+		var window = new Window(new AppShell(_settings));
 
-		// The OS accent colour can change while the app is in the background.
 		window.Resumed += (_, _) => RefreshSystemSettings();
 		window.Activated += (_, _) => RefreshSystemSettings();
 

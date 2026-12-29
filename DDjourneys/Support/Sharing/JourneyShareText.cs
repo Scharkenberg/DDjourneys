@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 using DDjourneys.Core.Models;
 using DDjourneys.Localization;
@@ -59,39 +58,23 @@ public static class JourneyShareText
 					break;
 
 				case ShareStepKind.Walk:
-					{
-						string walk = $"{text.Walk} {Duration(step.Duration)} {text.To} {step.To}".Replace("  ", " ");
+					string walk = $"{text.Walk} {Duration(step.Duration)} {text.To} {step.To}".Replace("  ", " ");
 
-						string wait =
-							step.WaitTime is { } left && left >= TimeSpan.FromMinutes(1)
-								? $" · {Format.Wait(left, step.IsSpare, text)}"
-								: string.Empty;
+					string wait =
+						step.WaitTime is { } left && left >= TimeSpan.FromMinutes(1) ? $" · {Format.Wait(left, step.IsSpare, text)}" : string.Empty;
 
-						string risk =
-							step.IsEndangered ? $" ⚠ {text.ConnectionMayBeMissed}" : step.IsGuaranteed
-									? $" ✓ {text.ConnectionGuaranteed}"
-									: string.Empty;
-
-						builder.AppendLine($"{Symbol(TransitMode.Walk)} {Time(step.Time)}  {walk}{wait}{risk}");
-						break;
-					}
+					builder.AppendLine($"{Symbol(TransitMode.Walk)} {Time(step.Time)}  {walk}{wait}{Risk(step, text)}");
+					break;
 
 				case ShareStepKind.Ride:
 					AppendRide(builder, step, text);
 					break;
 
 				case ShareStepKind.Change:
-					{
-						string wait = $" · {Format.Wait(step.Duration ?? TimeSpan.Zero, step.IsSpare, text)}";
+					string spare = Format.Wait(step.Duration ?? TimeSpan.Zero, step.IsSpare, text);
 
-						string risk =
-							step.IsEndangered ? $" ⚠ {text.ConnectionMayBeMissed}" : step.IsGuaranteed
-									? $" ✓ {text.ConnectionGuaranteed}"
-									: string.Empty;
-
-						builder.AppendLine($"⇄       {text.ChangeAt} {step.From}{wait}{risk}");
-						break;
-					}
+					builder.AppendLine($"⇄       {text.ChangeAt} {step.From} · {spare}{Risk(step, text)}");
+					break;
 
 				case ShareStepKind.Stay:
 					builder.AppendLine($"\u23F8 {Time(step.Time)}  {step.From} · {step.StayText(text)}".TrimEnd(' ', '·'));
@@ -134,6 +117,9 @@ public static class JourneyShareText
 			$"{(step.EndsJourney ? "\U0001F3C1      " : Indent)}{Time(step.EndTime)}{Live(step.EndTime, step.EndLiveTime)} " +
 			$"{text.Arrive} {step.To}{Bracketed(step.ToPlatform)}{stops}");
 	}
+
+	private static string Risk(ShareStep step, JourneyStrings text) =>
+		step.IsEndangered ? $" ⚠ {text.ConnectionMayBeMissed}" : step.IsGuaranteed ? $" ✓ {text.ConnectionGuaranteed}" : string.Empty;
 
 	private static string Time(DateTimeOffset? value) => Format.TimeOrDash(value);
 

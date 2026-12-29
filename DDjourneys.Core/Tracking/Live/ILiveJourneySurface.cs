@@ -2,8 +2,7 @@ namespace DDjourneys.Core.Tracking.Live;
 
 /// <summary>
 /// Where a platform shows the live state of a followed journey and its alerts. The tracker only
-/// decides what to show; a surface decides how. Platforms without a native presentation use
-/// <see cref="NoLiveJourneySurface"/>: tracking keeps working, the in-app pages show the state.
+/// decides what to show; a surface decides how.
 /// </summary>
 /// <remarks>Calls arrive on arbitrary threads and must never throw.</remarks>
 public interface ILiveJourneySurface
@@ -40,18 +39,4 @@ public interface ILiveJourneySurface
 
 	/// <summary>Removes every alert of one plan (it was deleted).</summary>
 	void ClearAlerts(string planId);
-}
-
-/// <summary>For platforms without a live presentation: everything is a no-op.</summary>
-public sealed class NoLiveJourneySurface : ILiveJourneySurface
-{
-	public bool IsSupported => false;
-
-	public void Show(LiveJourneyContent content) { }
-
-	public void Dismiss() { }
-
-	public void ShowAlert(JourneyAlert alert) { }
-
-	public void ClearAlerts(string planId) { }
 }

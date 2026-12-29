@@ -1,9 +1,9 @@
 using Android.Content;
 
-namespace DDjourneys.Platforms.Android.Widgets;
+namespace DDjourneys.Platforms.Android;
 
-/// <summary>Resource ids by name (the app reads its resources by name elsewhere too), cached.</summary>
-internal static class WidgetResources
+/// <summary>Resource ids by name (nothing here uses the generated resource class), cached.</summary>
+internal static class AndroidResources
 {
 	private static readonly Dictionary<string, int> Cache = [];
 	private static readonly Lock Gate = new();

@@ -30,14 +30,11 @@
     <Compile Include="..\DDjourneys\Tracking\Schutzengel\SchutzengelPlanTranslator.cs" Link="Schutzengel\SchutzengelPlanTranslator.cs" />
     <Compile Include="..\DDjourneys\Tracking\Schutzengel\SchutzengelPlans.cs" Link="Schutzengel\SchutzengelPlans.cs" />
     <Compile Include="..\DDjourneys\Tracking\Schutzengel\SchutzengelTripProgress.cs" Link="Schutzengel\SchutzengelTripProgress.cs" />
-    <Compile Include="..\DDjourneys\Platforms\Windows\NoOpJourneyTracker.cs" Link="Platforms\Windows\NoOpJourneyTracker.cs" />
     <Compile Include="..\DDjourneys\Support\TimelineBuilder.cs" Link="Support\TimelineBuilder.cs" />
     <Compile Include="..\DDjourneys\Support\CollectionSync.cs" Link="Support\CollectionSync.cs" />
     <Compile Include="..\DDjourneys\Support\FareLinks.cs" Link="Support\FareLinks.cs" />
     <Compile Include="..\DDjourneys\Support\OnDemandBooking.cs" Link="Support\OnDemandBooking.cs" />
     <Compile Include="..\DDjourneys\Support\Sharing\StopShareText.cs" Link="Support\Sharing\StopShareText.cs" />
-    <Compile Include="..\DDjourneys\Support\Widgets\IWidgetStore.cs" Link="Support\Widgets\IWidgetStore.cs" />
-    <Compile Include="..\DDjourneys\Support\Widgets\KeyValueWidgetStore.cs" Link="Support\Widgets\KeyValueWidgetStore.cs" />
     <Compile Include="..\DDjourneys\Localization\IUiStrings.cs" Link="Localization\IUiStrings.cs" />
     <Compile Include="..\DDjourneys\Localization\EnglishUiStrings.cs" Link="Localization\EnglishUiStrings.cs" />
     <Compile Include="..\DDjourneys\Localization\GermanUiStrings.cs" Link="Localization\GermanUiStrings.cs" />

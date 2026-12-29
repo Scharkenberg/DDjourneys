@@ -2,58 +2,25 @@
 
 namespace DDjourneys.Core.Providers.Vvo.Models;
 
-/// <summary>
-/// Represents one raw point returned by the VVO PointFinder API.
-///
-/// This is a provider DTO and must not leak into the application layer.
-/// </summary>
+/// <summary>One entry of a PointFinder answer: "id|type|place|name|coordinate|coordinate|...".</summary>
 public sealed class VvoPoint
 {
-	/// <summary>
-	/// Provider identifier.
-	///
-	/// Usually a numeric stop ID.
-	/// </summary>
+	/// <summary>A stop number, or a prefixed id of another kind of place.</summary>
 	public string Id { get; init; } = string.Empty;
 
-	/// <summary>
-	/// Optional point type information.
-	///
-	/// Examples:
-	/// stop
-	/// POI
-	/// coordinate
-	/// </summary>
+	/// <summary>"stop", "POI", "coordinate", or empty.</summary>
 	public string Type { get; init; } = string.Empty;
 
 	/// <summary>City or locality.</summary>
 	public string Place { get; init; } = string.Empty;
 
-	/// <summary>Human-readable name.</summary>
 	public string? Name { get; init; }
 
-	/// <summary>
-	/// Raw first coordinate value returned by VVO.
-	///
-	/// Usually GK4 latitude.
-	/// </summary>
+	/// <summary>Usually the GK4 northing.</summary>
 	public string? Coordinate1 { get; init; }
 
-	/// <summary>
-	/// Raw second coordinate value returned by VVO.
-	///
-	/// Usually GK4 longitude.
-	/// </summary>
+	/// <summary>Usually the GK4 easting.</summary>
 	public string? Coordinate2 { get; init; }
-
-	/// <summary>Remaining provider-specific fields.</summary>
-	public IReadOnlyList<string> AdditionalData { get; init; } = [];
-
-	/// <summary>
-	/// Original unmodified response string.
-	/// Useful for diagnostics.
-	/// </summary>
-	public required string Raw { get; init; }
 
 	public bool IsStop => int.TryParse(Id, out _);
 
@@ -94,29 +61,18 @@ public sealed class VvoPoint
 		}
 	}
 
-	/// <summary>Parses a raw pipe-delimited PointFinder response entry into a VVO point.</summary>
-	/// <param name="raw">
-	/// The original VVO PointFinder string.
-	/// </param>
-	/// <returns>
-	/// A parsed <see cref="VvoPoint"/> instance.
-	/// </returns>
 	public static VvoPoint Parse(string? raw)
 	{
-		raw ??= string.Empty;
-
-		string[] fields = raw.Split('|');
+		string[] fields = (raw ?? string.Empty).Split('|');
 
 		return new VvoPoint
 		{
-			Raw = raw,
-			Id = fields.ElementAtOrDefault(0) ?? string.Empty,
+			Id = fields[0],
 			Type = fields.ElementAtOrDefault(1) ?? string.Empty,
 			Place = fields.ElementAtOrDefault(2) ?? string.Empty,
 			Name = fields.ElementAtOrDefault(3),
 			Coordinate1 = fields.ElementAtOrDefault(4),
-			Coordinate2 = fields.ElementAtOrDefault(5),
-			AdditionalData = fields.Length > 6 ? fields[6..] : []
+			Coordinate2 = fields.ElementAtOrDefault(5)
 		};
 	}
 }

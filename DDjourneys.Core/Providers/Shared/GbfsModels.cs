@@ -5,19 +5,11 @@ namespace DDjourneys.Core.Providers.Shared;
 
 /// <summary>
 /// The GBFS 2.x shapes the app reads (MOBIbike Dresden 2.3 and Lime Dresden 2.2, checked against the live feeds,
-/// October 2026). Every field optional; feeds an operator does not carry are simply absent. Yes/no fields read
-/// booleans and integers alike (2.3 writes true/false, older feeds 1/0: typed as int, the 2.3 status feed failed
-/// whole and every station showed 0 bikes). The language buckets of a discovery file (data.de.feeds,
-/// data.en.feeds) are a dictionary: the first bucket with feeds wins.
+/// October 2026). Every field is optional; yes/no fields read booleans (2.3) and integers (older feeds) alike. The
+/// language buckets of a discovery file (data.de.feeds, data.en.feeds) are a dictionary: the first bucket with the feed wins.
 /// </summary>
 public sealed class GbfsDiscovery
 {
-	[JsonPropertyName("last_updated")]
-	public long? LastUpdated { get; init; }
-
-	[JsonPropertyName("ttl")]
-	public int? Ttl { get; init; }
-
 	[JsonPropertyName("data")]
 	public Dictionary<string, GbfsLanguage>? Data { get; init; }
 }
@@ -42,9 +34,6 @@ public sealed class GbfsFeed
 /// <summary>The station_information feed: the near-static skeleton (name, position, rental links).</summary>
 public sealed class GbfsStationInformation
 {
-	[JsonPropertyName("last_updated")]
-	public long? LastUpdated { get; init; }
-
 	[JsonPropertyName("ttl")]
 	public int? Ttl { get; init; }
 
@@ -82,10 +71,6 @@ public sealed class GbfsStation
 	[JsonConverter(typeof(LenientFlagConverter))]
 	public bool? IsVirtualStation { get; init; }
 
-	/// <summary>Docks of a physical station.</summary>
-	[JsonPropertyName("capacity")]
-	public int? Capacity { get; init; }
-
 	[JsonPropertyName("rental_uris")]
 	public GbfsRentalUris? RentalUris { get; init; }
 }
@@ -110,9 +95,6 @@ public sealed class GbfsRentalUris
 /// <summary>The station_status feed: the minute-scale counts.</summary>
 public sealed class GbfsStationStatus
 {
-	[JsonPropertyName("last_updated")]
-	public long? LastUpdated { get; init; }
-
 	[JsonPropertyName("ttl")]
 	public int? Ttl { get; init; }
 
@@ -168,9 +150,6 @@ public sealed class GbfsVehicleType
 /// <summary>The free_bike_status feed: vehicles not at a station (and, at MOBIbike, also those at one: <c>station_id</c> set).</summary>
 public sealed class GbfsFreeBikeStatus
 {
-	[JsonPropertyName("last_updated")]
-	public long? LastUpdated { get; init; }
-
 	[JsonPropertyName("ttl")]
 	public int? Ttl { get; init; }
 
@@ -223,9 +202,6 @@ public sealed class GbfsBike
 	[JsonConverter(typeof(LenientNumberConverter))]
 	public double? RangeMeters { get; init; }
 
-	[JsonPropertyName("last_reported")]
-	public long? LastReported { get; init; }
-
 	[JsonPropertyName("rental_uris")]
 	public GbfsRentalUris? RentalUris { get; init; }
 }
@@ -233,9 +209,6 @@ public sealed class GbfsBike
 /// <summary>The vehicle_types feed: what a type id means.</summary>
 public sealed class GbfsVehicleTypes
 {
-	[JsonPropertyName("ttl")]
-	public int? Ttl { get; init; }
-
 	[JsonPropertyName("data")]
 	public GbfsVehicleTypeData? Data { get; init; }
 }
@@ -258,7 +231,4 @@ public sealed class GbfsVehicleTypeInfo
 
 	[JsonPropertyName("propulsion_type")]
 	public string? PropulsionType { get; init; }
-
-	[JsonPropertyName("name")]
-	public string? Name { get; init; }
 }

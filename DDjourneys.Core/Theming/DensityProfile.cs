@@ -2,11 +2,10 @@ namespace DDjourneys.Core.Theming;
 
 /// <summary>
 /// One UI density: how much room controls, rows and pages take. The values written in the XAML are the reference; every profile
-/// derives from them by factor (Normal is a little tighter than authored), so the XAML stays the one source of truth.
+/// derives from them by factor (Normal is a little tighter than authored).
 /// <para>
 /// Two kinds of numbers: factors (applied to values written in XAML through <c>Dense.*</c>) and a token table
-/// (the shared spacing and padding resources). Font sizes are deliberately not part of a density; text size
-/// is its own axis.
+/// (the shared spacing and padding resources). Text size is separate (<see cref="TextSizeProfile"/>).
 /// </para>
 /// </summary>
 public sealed record DensityProfile

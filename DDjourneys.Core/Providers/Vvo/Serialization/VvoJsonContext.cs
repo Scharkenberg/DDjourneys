@@ -7,9 +7,7 @@ using DDjourneys.Core.Providers.Vvo.Requests;
 namespace DDjourneys.Core.Providers.Vvo.Serialization;
 
 /// <summary>
-/// Source-generated JSON metadata for every VVO request and response (and the park &amp; ride
-/// and GBFS roots): no runtime reflection,
-/// so it survives trimming and AOT on Android.
+/// Source-generated JSON metadata for every VVO request and response, the park &amp; ride file and the GBFS feeds.
 /// </summary>
 [JsonSourceGenerationOptions(
 	PropertyNameCaseInsensitive = true,
@@ -21,7 +19,6 @@ namespace DDjourneys.Core.Providers.Vvo.Serialization;
 [JsonSerializable(typeof(VvoDepartureResponse))]
 [JsonSerializable(typeof(VvoRunResponse))]
 [JsonSerializable(typeof(VvoRouteChangesResponse))]
-[JsonSerializable(typeof(VvoChangedLinesResponse))]
 [JsonSerializable(typeof(VvoStopLinesResponse))]
 [JsonSerializable(typeof(VvoMapPinsResponse))]
 [JsonSerializable(typeof(VvoMapPolygonsResponse))]
@@ -36,15 +33,12 @@ namespace DDjourneys.Core.Providers.Vvo.Serialization;
 [JsonSerializable(typeof(VvoStandardSettings))]
 [JsonSerializable(typeof(VvoMobilitySettings))]
 [JsonSerializable(typeof(VvoDepartureRequest))]
-[JsonSerializable(typeof(VvoDepartureRunRequest))]
 [JsonSerializable(typeof(VvoPrevNextMoveRequest))]
 [JsonSerializable(typeof(VvoRouteChangesRequest))]
-[JsonSerializable(typeof(VvoChangedLinesRequest))]
 [JsonSerializable(typeof(VvoStopLinesRequest))]
 [JsonSerializable(typeof(VvoMapPinsRequest))]
 [JsonSerializable(typeof(VvoMapPolygonsRequest))]
 [JsonSerializable(typeof(VvoParkingSite[]))]
-[JsonSerializable(typeof(VvoParkingSiteLive[]))]
 [JsonSerializable(typeof(GbfsDiscovery))]
 [JsonSerializable(typeof(GbfsStationInformation))]
 [JsonSerializable(typeof(GbfsStationStatus))]
@@ -56,10 +50,5 @@ internal sealed partial class VvoJsonContext : JsonSerializerContext;
 public static class VvoJson
 {
 	/// <summary>Metadata of a VVO DTO type; null for any other type.</summary>
-	public static JsonTypeInfo? TypeInfo(Type type)
-	{
-		ArgumentNullException.ThrowIfNull(type);
-
-		return VvoJsonContext.Default.GetTypeInfo(type);
-	}
+	public static JsonTypeInfo? TypeInfo(Type type) => VvoJsonContext.Default.GetTypeInfo(type);
 }

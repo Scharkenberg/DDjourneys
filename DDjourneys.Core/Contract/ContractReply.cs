@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 
 namespace DDjourneys.Core.Contract;
@@ -62,7 +63,7 @@ public sealed class ContractReply
 	/// <summary>All pairs in wire order.</summary>
 	public IEnumerable<KeyValuePair<string, string>> Pairs()
 	{
-		yield return new("contract", ContractVersion.Current.ToString(System.Globalization.CultureInfo.InvariantCulture));
+		yield return new("contract", ContractVersion.Current.ToString(CultureInfo.InvariantCulture));
 		yield return new("status", IsSuccess ? "ok" : "error");
 
 		if (Command is { } command)
@@ -155,9 +156,9 @@ public static class ContractCapabilities
 			new("app", "DDjourneys"),
 			new("app.version", appVersion),
 			new("scheme", ContractVersion.Scheme),
-			new("contract", ContractVersion.Current.ToString(System.Globalization.CultureInfo.InvariantCulture)),
-			new("journey.schema", JourneyPayload.SchemaVersion.ToString(System.Globalization.CultureInfo.InvariantCulture)),
-			new("oldest", ContractVersion.Oldest.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+			new("contract", ContractVersion.Current.ToString(CultureInfo.InvariantCulture)),
+			new("journey.schema", JourneyPayload.SchemaVersion.ToString(CultureInfo.InvariantCulture)),
+			new("oldest", ContractVersion.Oldest.ToString(CultureInfo.InvariantCulture)),
 			new("commands", string.Join(',', Enum.GetValues<ContractCommand>().Select(command => command.Name()))),
 			new("android.action", ContractVersion.AndroidAction),
 			new("keywords", string.Join(',', ContractKeywords.Here, ContractKeywords.Home, ContractKeywords.Start)),

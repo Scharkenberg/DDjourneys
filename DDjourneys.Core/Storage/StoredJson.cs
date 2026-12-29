@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -121,10 +122,15 @@ public static class StoredJson
 		}
 
 		return value.ValueKind == JsonValueKind.String
-			&& double.TryParse(value.GetString(), System.Globalization.NumberStyles.Float,
-				System.Globalization.CultureInfo.InvariantCulture,
-				out double parsed) && double.IsFinite(parsed) ? parsed : null;
+			&& double.TryParse(value.GetString(), NumberStyles.Float, CultureInfo.InvariantCulture, out double parsed) && double.IsFinite(parsed) ? parsed : null;
 	}
+
+	/// <summary>A moment written with "O"; null when there is none.</summary>
+	public static DateTimeOffset? Time(JsonElement element, string name) => DateTimeOffset.TryParse(String(element, name),
+		CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTimeOffset at) ? at : null;
+
+	public static bool Flag(JsonElement element, string name) =>
+		TryGet(element, name, out JsonElement value) && value.ValueKind == JsonValueKind.True;
 
 	public static bool TryGet(JsonElement element, string name, out JsonElement value)
 	{

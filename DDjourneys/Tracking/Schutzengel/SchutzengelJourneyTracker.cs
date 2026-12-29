@@ -1,9 +1,9 @@
 using DDjourneys.Core.Api;
 using DDjourneys.Core.Diagnostics;
-using System.Net;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Collections.Concurrent;
 using DDjourneys.Core.Models;
-using DDjourneys.Core.Providers.Abstractions;
 using DDjourneys.Core.Providers;
 using DDjourneys.Core.Providers.Vvo;
 using DDjourneys.Core.Tracking;
@@ -17,22 +17,15 @@ using Location = DDjourneys.Core.Models.Location;
 namespace DDjourneys.Tracking.Schutzengel;
 
 /// <summary>
-/// Keeps the watchlist of followed journeys in sync with the Schutzengel service and turns it into
-/// a live presentation and alerts.
-///
-/// The class is platform-agnostic. What a platform contributes comes in through three seams:
-/// <see cref="ILiveJourneySurface"/> (how live state and alerts are shown),
-/// <see cref="ITrackingRuntime"/> (keeping polling alive, e.g. an Android foreground service) and
-/// <see cref="INotificationAccess"/> (notification permission). Platform components that DI does
-/// not create reach it through <see cref="TrackingCallbackBridge"/>.
-///
-/// The service owns the plans (<c>plansMinimal</c>, <c>planRawData</c>); this class only caches
-/// what it needs, so the overview survives process death without any local persistence besides the
-/// anonymous account token. Like the reference client it polls <c>planRealtime</c> and
-/// <c>notifications</c> with the last <c>data_version</c> / <c>notification_count</c>, keeps a server
-/// clock offset and derives progress from the clock between polls.
-///
-/// All state is guarded by <see cref="_gate"/>. Events, notifications and the foreground service are
+/// Keeps the followed journeys in sync with the Schutzengel service and turns them into a live presentation and alerts.
+/// Platforms contribute <see cref="ILiveJourneySurface"/>, <see cref="ITrackingRuntime"/> and
+/// <see cref="INotificationAccess"/>; components that DI does not create reach it through <see cref="TrackingCallbackBridge"/>.
+/// <para>
+/// The service owns the plans; this class only caches them. Like the reference client it polls <c>planRealtime</c> and
+/// <c>notifications</c> with the last <c>data_version</c> / <c>notification_count</c>, keeps a server clock offset and
+/// derives progress from the clock between polls.
+/// </para>
+/// All state is guarded by <see cref="_gate"/>. Notifications, <see cref="WatchedChanged"/> and the foreground service are
 /// only touched after the gate has been released.
 /// </summary>
 internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrackingCallbacks, IDisposable
@@ -66,16 +59,12 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	private static readonly TimeSpan PlanListInterval = TimeSpan.FromMinutes(5);
 	private static readonly TimeSpan ClockInterval = TimeSpan.FromMinutes(10);
 
-	/// <summary>
-	/// How often the ride lines of the live journey are checked while it is under way (the loop syncs every
-	/// minute; the auto-watch piggybacks at most this often - no second loop).
-	/// </summary>
+	/// <summary>How often the disruptions of the live journey's lines are looked up, along with a periodic sync.</summary>
 	private static readonly TimeSpan WatchedLinesInterval = TimeSpan.FromMinutes(5);
+
 	/// <summary>
-	/// A plan that the list of the service no longer shows is forgotten only after this many lists in a row have missed
-	/// it, at least <see cref="VanishGrace"/> after it was last listed, and while a direct question about it is answered
-	/// with "no such plan". The list alone is not trusted: a plan that is still being watched (and notified) must never
-	/// vanish from the overview because one answer was incomplete.
+	/// A plan is forgotten only after this many lists in a row have missed it, at least <see cref="VanishGrace"/> after it
+	/// was last listed, and while a direct question is answered with "no such plan": the lists are at times incomplete.
 	/// </summary>
 	private const int MissingPlanConfirmations = 3;
 
@@ -91,13 +80,13 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	/// <summary>With no answer for this long, the live presentation says how old its times are.</summary>
 	private static readonly TimeSpan StaleAfter = TimeSpan.FromMinutes(10);
 
-	private readonly IJourneyProvider _provider;
+	private readonly VvoJourneyProvider _provider;
+	private readonly HttpClient _http = new(ApiClient.CreateHandler());
 	private readonly SchutzengelApi _api;
 	private readonly TrackingCallbackBridge _bridge;
 	private readonly ILiveJourneySurface _surface;
 	private readonly ITrackingRuntime _runtime;
 	private readonly INotificationAccess _access;
-	private readonly HttpClient? _ownedHttp;
 
 	private readonly SemaphoreSlim _gate = new(1, 1);
 	private readonly Dictionary<string, WatchEntry> _entries = new(StringComparer.Ordinal);
@@ -105,15 +94,13 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	private readonly Dictionary<string, DateTimeOffset> _lastListed = new(StringComparer.Ordinal);
 	private readonly Dictionary<string, string> _dismissed = new(StringComparer.Ordinal);
 
-	/// <summary>Per plan: the notice (time and text) the user swiped away.</summary>
+	/// <summary>Per plan: the notice (time and text) the user swiped away; empty for none.</summary>
 	private readonly Dictionary<string, string> _dismissedNotices = new(StringComparer.Ordinal);
 
-	// B4: the disruption line of the live journey's ride lines (the auto-watch of W1-B4b) - one line of
-	// the live notification, from the change until the journey is forgotten.
-	private readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _trackedDisruptions = new(StringComparer.Ordinal);
+	/// <summary>Per plan: the live notification's line about disruptions, from the change until the journey is forgotten.</summary>
+	private readonly ConcurrentDictionary<string, string> _trackedDisruptions = new(StringComparer.Ordinal);
 
 	private DateTimeOffset _watchedLinesCheckedAt;
-	private readonly TrackingEventBroadcaster<JourneyTrackingEvent> _events = new();
 
 	private readonly List<string> _pendingForgotten = [];
 
@@ -143,21 +130,14 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	// Immutable copy of the cached trips for readers outside the gate (GetTrip).
 	private volatile Dictionary<string, TripTimeline> _timelines = new(StringComparer.Ordinal);
 
-	private readonly Func<int>? _defaultLeadMinutes;
-
-	// The recovery search of a missed connection (null on the test setup: the fallback opens the overview).
-	private readonly LocationService? _locations;
-	private readonly PlannerLauncher? _planner;
-	private readonly TrackedJourneyNavigator? _navigator;
-
-	// B4: the auto-watch of the live journey's ride lines (null in the test setup) - the network the check
-	// fetches through and the registry that scopes the fetch to the VVO.
-	private readonly NetworkService? _network;
-	private readonly ProviderRegistry? _providers;
-
-	// B5: the get-off alarm (null in the test setup: the default lead applies, the alarm sounds).
-	private readonly Func<int>? _getOffLeadMinutes;
-	private readonly Func<bool>? _getOffAlarmSound;
+	private readonly LocationService _locations;
+	private readonly PlannerLauncher _planner;
+	private readonly TrackedJourneyNavigator _navigator;
+	private readonly NetworkService _network;
+	private readonly ProviderRegistry _providers;
+	private readonly Func<int> _defaultLeadMinutes;
+	private readonly Func<int> _getOffLeadMinutes;
+	private readonly Func<bool> _getOffAlarmSound;
 
 	private static readonly TimeSpan RecoveryLookupTimeout = TimeSpan.FromSeconds(8);
 
@@ -171,12 +151,10 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	private bool _serviceStoppedBySystem;
 	private bool _disposed;
 
-	public SchutzengelJourneyTracker(IJourneyProvider journeyProvider, TrackingCallbackBridge bridge,
-		ILiveJourneySurface surface, ITrackingRuntime runtime, INotificationAccess access,
-		HttpClient? http = null, Func<int>? defaultLeadMinutes = null, LocationService? locations = null,
-		PlannerLauncher? planner = null, TrackedJourneyNavigator? navigator = null,
-		NetworkService? network = null, ProviderRegistry? providers = null,
-		Func<int>? getOffLeadMinutes = null, Func<bool>? getOffAlarmSound = null)
+	public SchutzengelJourneyTracker(VvoJourneyProvider provider, TrackingCallbackBridge bridge, ILiveJourneySurface surface,
+		ITrackingRuntime runtime, INotificationAccess access, Func<int> defaultLeadMinutes, LocationService locations,
+		PlannerLauncher planner, TrackedJourneyNavigator navigator, NetworkService network, ProviderRegistry providers,
+		Func<int> getOffLeadMinutes, Func<bool> getOffAlarmSound)
 	{
 		_defaultLeadMinutes = defaultLeadMinutes;
 		_getOffLeadMinutes = getOffLeadMinutes;
@@ -186,18 +164,13 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		_navigator = navigator;
 		_network = network;
 		_providers = providers;
-		_provider = journeyProvider;
-		_bridge = bridge ?? throw new ArgumentNullException(nameof(bridge));
+		_provider = provider;
+		_bridge = bridge;
 		_surface = surface;
 		_runtime = runtime;
 		_access = access;
 
-		// A client this class created is also this class's to dispose.
-		_ownedHttp = http is null ? new HttpClient(ApiClient.CreateHandler(), disposeHandler: true) : null;
-
-		_api = new SchutzengelApi(http ?? _ownedHttp!, SchutzengelTokenStore.GetAsync, SchutzengelTokenStore.SetAsync);
-
-		// Platform components that DI does not create reach the tracker through the bridge.
+		_api = new SchutzengelApi(_http, SchutzengelTokenStore.GetAsync, SchutzengelTokenStore.SetAsync);
 		_bridge.Attach(this);
 	}
 
@@ -208,8 +181,6 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	public string? LivePlanId => _livePlanId;
 
 	public string? PreferredLivePlanId => _preferredLive;
-
-	public IAsyncEnumerable<JourneyTrackingEvent> Events => _events.SubscribeAsync();
 
 	public IReadOnlyList<WatchedJourney> Watched => _watched;
 
@@ -229,7 +200,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 			return found.All(item => item is not null) ? found[0] : null;
 		}
 
-		string? key = JourneyFingerprint.Of(journey);
+		string? key = JourneyIdentity.Of(journey);
 
 		return key is null
 			? null
@@ -254,13 +225,8 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 	public TrackedTrip? GetTrip(string planId)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(planId);
-
-		// No gate: the snapshot is replaced as a whole after every recomputation, and a trip is
-		// immutable, so the course moves on with the clock between polls.
-		return _timelines.TryGetValue(planId, out TripTimeline? timeline)
-			? timeline.Describe(planId, Now)
-			: null;
+		// No gate: the dictionary is replaced as a whole after every recomputation.
+		return _timelines.TryGetValue(planId, out TripTimeline? timeline) ? timeline.Describe(Now) : null;
 	}
 
 	public Task SetPreferredLivePlanAsync(string? planId, CancellationToken cancellationToken = default) =>
@@ -275,7 +241,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 				}
 
 				_preferredLive = choice;
-				SavePreferredLive(choice);
+				Keep(PreferredLiveKey, choice);
 
 				PendingEffects effects = Recompute();
 
@@ -329,7 +295,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 		await RequestNotificationPermissionAsync().ConfigureAwait(false);
 
-		string? key = JourneyFingerprint.Of(journey);
+		string? key = JourneyIdentity.Of(journey);
 		string planId;
 
 		List<PendingEffects> effects = [with(capacity: 2)];
@@ -413,8 +379,6 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 	public Task SetActiveAsync(string planId, bool active, CancellationToken cancellationToken = default)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(planId);
-
 		return ApplyThenSendAsync(planId, active ? TrackingActions.Resume : TrackingActions.Pause, cancellationToken);
 	}
 
@@ -456,8 +420,6 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 	public Task SetOptionsAsync(string planId, WatchOptions options, CancellationToken cancellationToken = default)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(planId);
-
 		return RunAsync(
 			async () =>
 			{
@@ -475,12 +437,8 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 			cancellationToken);
 	}
 
-	public Task DeleteAsync(string planId, CancellationToken cancellationToken = default)
-	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(planId);
-
-		return ApplyThenSendAsync(planId, TrackingActions.Stop, cancellationToken);
-	}
+	public Task DeleteAsync(string planId, CancellationToken cancellationToken = default) =>
+		ApplyThenSendAsync(planId, TrackingActions.Stop, cancellationToken);
 
 	public Task DeleteAllAsync(CancellationToken cancellationToken = default) =>
 		RunAsync(
@@ -545,8 +503,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		// The system may have taken the live presentation with the service: the next pass shows it again.
 		if (stoppedBySystem) _showAgain = true;
 
-		// Every return to the app resumes (switching apps back and forth too): within a minute of a full sync the clock and
-		// the plan list are known, the trips are enough - the forced pass asked all of it again each time.
+		// Switching apps back and forth resumes each time: within a minute of the last plan list the trips are enough.
 		await LookAsync(stoppedBySystem || DateTimeOffset.UtcNow - _planListSyncedAt >= TimeSpan.FromMinutes(1), cancellationToken).ConfigureAwait(false);
 	}
 
@@ -582,11 +539,9 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	// ----- Recovery search of a missed connection -----
 
 	/// <summary>
-	/// "Find alternatives" for a followed journey whose connection is endangered or lost: the planner is filled
-	/// from the interchange stop where the connection broke (the risk station), or the stored start, or where the
-	/// passenger is; the destination is the stored one, or the journey's destination name. Everything is quiet and
-	/// logged - one fallback that fails never blocks the next. Without a destination there is nothing to search
-	/// for: the overview opens instead.
+	/// "Find alternatives" for a followed journey whose connection is endangered or lost: from the stop where it broke,
+	/// else from the stored start or where the passenger is, to the stored destination, else to the stop of that name.
+	/// Without a destination the overview opens instead.
 	/// </summary>
 	private async Task RecoverAsync(string planId)
 	{
@@ -594,7 +549,6 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		{
 			string? riskStation = null;
 			int rides = 0;
-			string? destinationName = null;
 
 			// The finished copy, not the gate: running requests hold that for up to 20 seconds each. Only a process that
 			// the tap has just started waits for its first pass.
@@ -606,32 +560,27 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 			if (_timelines.TryGetValue(planId, out TripTimeline? timeline)) (riskStation, rides) = timeline.RecoveryPoint(timeline.Calculate(Now));
 
-			destinationName = _watched.FirstOrDefault(item => item.PlanId == planId)?.Destination;
+			string? destinationName = _watched.FirstOrDefault(item => item.PlanId == planId)?.Destination;
 
 			FollowedEndpoint? endpoints = FollowedEndpoints.Find(planId);
 
-			Location? from =
-				await ResolveStopAsync(riskStation).ConfigureAwait(false);
+			Location? from = await ResolveStopAsync(riskStation).ConfigureAwait(false);
 
 			// From the start again: every stopover lies ahead.
 			if (from is null) rides = 0;
 
-			from ??= endpoints?.From ?? await (_planner?.NearMeAsync() ?? Task.FromResult<Location?>(null)).ConfigureAwait(false);
+			from ??= endpoints?.From ?? await _planner.NearMeAsync().ConfigureAwait(false);
 
 			// The destination of the whole journey, not of the part that broke: a journey joined at its stopovers
 			// is followed as one plan per part.
 			Location? to = endpoints?.Destination ?? await ResolveStopAsync(destinationName).ConfigureAwait(false);
 
-			if (to is null || _planner is null)
+			if (to is null)
 			{
 				DiagnosticLog.Write($"[SCHUTZENGEL] Recovery of plan {planId} without a destination: opening the overview instead");
 
-				_navigator?.Request(planId);
-
-				if (_navigator is { } navigator)
-				{
-					await navigator.DeliverAsync().ConfigureAwait(false);
-				}
+				_navigator.Request(planId);
+				await _navigator.DeliverAsync().ConfigureAwait(false);
 
 				return;
 			}
@@ -654,10 +603,10 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	private static bool SamePlace(Location place, Location? other) =>
 		other is not null && LegAlternatives.SameStop(place.ToStation(), other.ToStation());
 
-	/// <summary>A stop by its name, the exact station first, then any station (the tolerant matching of the contract).</summary>
+	/// <summary>A stop by its name: the exact station first, then any station.</summary>
 	private async Task<Location?> ResolveStopAsync(string? name)
 	{
-		if (_locations is null || string.IsNullOrWhiteSpace(name)) return null;
+		if (string.IsNullOrWhiteSpace(name)) return null;
 
 		try
 		{
@@ -679,17 +628,12 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 	private async Task<string> CreatePlanAsync(Journey journey, string? tripReference, CancellationToken cancellationToken)
 	{
-		if (_provider is not VvoJourneyProvider vvo)
-		{
-			throw new InvalidOperationException("Journey tracking requires the VVO journey provider.");
-		}
-
 		(VvoRoute Route, string? SessionId, VvoStatus? Status)? connection =
-			await vvo.GetSchutzengelConnectionAsync(journey, cancellationToken).ConfigureAwait(false)
+			await _provider.GetSchutzengelConnectionAsync(journey, cancellationToken).ConfigureAwait(false)
 			?? throw new InvalidOperationException(
 				"The selected connection is no longer offered by the timetable service.");
 
-		System.Text.Json.Nodes.JsonObject rawData =
+		JsonObject rawData =
 			SchutzengelRawDataTranslator.Translate(connection.Value.Route, journey,
 				connection.Value.SessionId, connection.Value.Status);
 
@@ -699,7 +643,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 				rawData,
 				SchutzengelOptions.Default with
 				{
-					StartLeadSeconds = Math.Clamp(_defaultLeadMinutes?.Invoke() ?? 5, 1, 60) * 60
+					StartLeadSeconds = Math.Clamp(_defaultLeadMinutes(), 1, 60) * 60
 				},
 				tripReference);
 
@@ -727,45 +671,35 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 	private const string PreferredLiveKey = "tracking.live_plan";
 
-	private static string? LoadPreferredLive()
-	{
-		try
-		{
-			string value = Preferences.Default.Get(PreferredLiveKey, string.Empty);
+	private static string? LoadPreferredLive() => Kept(PreferredLiveKey) is { Length: > 0 } planId ? planId : null;
 
-			return value.Length == 0 ? null : value;
-		}
+	// ----- Kept on the device -----
+
+	private static string Kept(string key)
+	{
+		try { return Preferences.Default.Get(key, string.Empty); }
 		catch (Exception ex)
 		{
-			DiagnosticLog.Write($"[SCHUTZENGEL] Live preference unreadable: {ex.Message}");
+			DiagnosticLog.Write($"[SCHUTZENGEL] {key} unreadable: {ex.Message}");
 
-			return null;
+			return string.Empty;
 		}
 	}
 
-	private static void SavePreferredLive(string? planId)
+	private static void Keep(string key, string? value)
 	{
 		try
 		{
-			if (planId is null)
-			{
-				Preferences.Default.Remove(PreferredLiveKey);
-			}
-			else
-			{
-				Preferences.Default.Set(PreferredLiveKey, planId);
-			}
+			if (string.IsNullOrEmpty(value)) Preferences.Default.Remove(key);
+			else Preferences.Default.Set(key, value);
 		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[SCHUTZENGEL] Live preference not saved: {ex.Message}");
-		}
+		catch (Exception ex) { DiagnosticLog.Write($"[SCHUTZENGEL] {key} not kept: {ex.Message}"); }
 	}
 
 	// ----- Effects (always called without the gate) -----
 
 	/// <summary>What each recompute decided, in that order: two passes at once must not show the older one last.</summary>
-	private readonly System.Collections.Concurrent.ConcurrentQueue<PendingEffects> _presentable = new();
+	private readonly ConcurrentQueue<PendingEffects> _presentable = new();
 
 	private readonly Lock _presenting = new();
 
@@ -787,11 +721,6 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 				UpdateRuntime(next.ShouldRun);
 			}
-		}
-
-		foreach (JourneyTrackingEvent trackingEvent in effects.Events)
-		{
-			_events.Publish(trackingEvent);
 		}
 
 		if (effects.WatchlistChanged)
@@ -829,7 +758,21 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 		public bool WalksLoaded { get; set; }
 
-		public List<SchutzengelNotice> Notices { get; set; } = [];
+		public IReadOnlyList<SchutzengelNotice> Notices
+		{
+			get;
+			set
+			{
+				field = value;
+				NoticeViews =
+					(List<WatchedNotice>)
+					[.. value.OrderByDescending(item => item.Time ?? DateTimeOffset.MinValue)
+						.Select(item => new WatchedNotice(item.Time, item.Text, item.Severity != SchutzengelNoticeSeverity.Information))];
+			}
+		} = [];
+
+		/// <summary>The notices for the pages, newest first.</summary>
+		public IReadOnlyList<WatchedNotice> NoticeViews { get; private set; } = [];
 
 		public int NoticeCount { get; set; }
 
@@ -857,8 +800,6 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 		public TrackingPhase LastPhase { get; set; }
 
-		public int LastEpisode { get; set; } = -1;
-
 		/// <summary>Followed when its start alert was already due: a surface that plans alerts reminds shortly before the start.</summary>
 		public bool JoinedLate { get; set; }
 
@@ -878,8 +819,6 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	private sealed class PendingEffects
 	{
 		public List<Action> Actions { get; } = [];
-
-		public List<JourneyTrackingEvent> Events { get; } = [];
 
 		public List<string> Forgotten { get; set; } = [];
 

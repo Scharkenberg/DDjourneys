@@ -21,8 +21,6 @@ public readonly record struct Rgb(byte R, byte G, byte B)
 			byte.Parse(span[4..6], NumberStyles.HexNumber, CultureInfo.InvariantCulture));
 	}
 
-	public string ToHex() => $"#{R:X2}{G:X2}{B:X2}";
-
 	/// <summary>Relative luminance, 0 (black) to 1 (white).</summary>
 	public double Luminance => (0.2126 * Linear(R)) + (0.7152 * Linear(G)) + (0.0722 * Linear(B));
 
@@ -45,6 +43,17 @@ public readonly record struct Rgb(byte R, byte G, byte B)
 
 	private static byte Lerp(byte a, byte b, double t) =>
 		(byte)Math.Clamp((int)Math.Round(a + ((b - a) * t), MidpointRounding.AwayFromZero), 0, 255);
+
+	/// <summary>The same colour with its light scaled: times <paramref name="scale"/> in linear sRGB.</summary>
+	public Rgb Lit(double scale) => new(Scaled(R, scale), Scaled(G, scale), Scaled(B, scale));
+
+	private static byte Scaled(byte channel, double scale)
+	{
+		double linear = Math.Clamp(Linear(channel) * scale, 0, 1);
+		double encoded = linear <= 0.0031308 ? linear * 12.92 : (1.055 * Math.Pow(linear, 1 / 2.4)) - 0.055;
+
+		return (byte)Math.Round(encoded * 255, MidpointRounding.AwayFromZero);
+	}
 
 	private static double Linear(byte channel)
 	{

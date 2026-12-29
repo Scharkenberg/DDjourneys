@@ -21,8 +21,7 @@ public enum BikeFeederOutcome
 }
 
 /// <summary>The feeder answer: the composed journeys, and why there are none when there are none.</summary>
-public sealed record BikeFeederResult(IReadOnlyList<Journey> Journeys, BikeFeederOutcome Outcome,
-	string? BoardingStop);
+public sealed record BikeFeederResult(IReadOnlyList<Journey> Journeys, BikeFeederOutcome Outcome);
 
 /// <summary>
 /// "Bike to the stop": the leg in front of a journey that the passenger rides by bike, from the searched
@@ -46,22 +45,17 @@ public static partial class BikeFeeder
 	public static readonly TimeSpan BoardingBuffer = TimeSpan.FromMinutes(2);
 
 	/// <summary>
-	/// What makes two rides to different stops comparable: at most this much slower than the fastest one.
-	/// Only among comparable rides does the least ascent win (a stop that needs ten more minutes is not the
-	/// same journey, however flat).
+	/// What makes two rides to different stops comparable: at most this much slower than the fastest one. Among those the
+	/// least ascent wins.
 	/// </summary>
 	public static readonly TimeSpan ComparableRide = TimeSpan.FromMinutes(5);
 
-	/// <summary>The radius preference's range, kilometres.</summary>
 	public const int MinRadiusKm = 1;
 
-	/// <summary>The radius preference's range, kilometres.</summary>
 	public const int MaxRadiusKm = 5;
 
 	/// <summary>
-	/// The notice the ordinary journeys carry when the feeder could not run: a stable marker the app words in
-	/// the user's language when it shows it (the core library has no strings); the technical view shows it as
-	/// it is.
+	/// The notice the ordinary journeys carry when the feeder could not run: a marker the app words when it shows it.
 	/// </summary>
 	public const string UnavailableNotice = "dd: bike-feeder-unavailable";
 
@@ -71,8 +65,7 @@ public static partial class BikeFeeder
 
 	/// <summary>
 	/// True when the query asks for the feeder and it can apply: the start is an address, a point of interest
-	/// or a position with coordinates — a stop needs no bike leg, the passenger boards there. A stop-over is
-	/// composed separately (see <c>JourneyService</c>): the two special modes are not stacked on one query.
+	/// or a position with coordinates. <c>JourneyService</c> leaves it out of a search with stopovers.
 	/// </summary>
 	public static bool Applies(JourneyQuery query) =>
 		query.Routing.BikeFeeder
@@ -85,11 +78,9 @@ public static partial class BikeFeeder
 		journey.Legs.Count > 0 && journey.Legs[0].Mode == TransitMode.Bike;
 
 	/// <summary>
-	/// The feeder journeys of one provider: the boarding stops are chosen from the stops within the radius (the
-	/// <paramref name="stopsNear"/> delegate; the nearest ones and the nearest stations), each with its bike track (<paramref name="route"/>, cached by the client); the transit part is the provider's own
-	/// search (<paramref name="search"/>) from the boarding stop, asked without the feeder, and every answer
-	/// gets the bike leg fitted in front of it. Without a boarding stop or without transit the feeder does not
-	/// run; the caller answers with the ordinary search.
+	/// The feeder journeys of one provider: boarding stops from <paramref name="stopsNear"/>, each with its bike track
+	/// (<paramref name="route"/>), and the provider's own <paramref name="search"/> from there with the bike leg in front.
+	/// Without a boarding stop or without transit the caller answers with the ordinary search.
 	/// </summary>
 	public static async Task<BikeFeederResult> ComposeAsync(
 		Func<JourneyQuery, CancellationToken, Task<JourneyResult>> search,
@@ -98,7 +89,7 @@ public static partial class BikeFeeder
 		JourneyQuery query,
 		CancellationToken cancellationToken = default)
 	{
-		if (!Applies(query)) return new BikeFeederResult([], BikeFeederOutcome.NotApplicable, null);
+		if (!Applies(query)) return new BikeFeederResult([], BikeFeederOutcome.NotApplicable);
 
 		Location from = query.From;
 		int radius = RadiusMeters(query.Routing);
@@ -110,15 +101,11 @@ public static partial class BikeFeeder
 			stops = await stopsNear(from.Latitude!.Value, from.Longitude!.Value, radius,
 				cancellationToken).ConfigureAwait(false);
 		}
-		catch (OperationCanceledException)
-		{
-			throw;
-		}
-		catch (Exception ex)
+		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
 			DiagnosticLog.Write($"[Bike] the stops around the start failed ({ex.Message}); no feeder");
 
-			return new BikeFeederResult([], BikeFeederOutcome.NoBikeRoute, null);
+			return new BikeFeederResult([], BikeFeederOutcome.NoBikeRoute);
 		}
 
 		NearbyStop[] placed =
@@ -131,11 +118,10 @@ public static partial class BikeFeeder
 		{
 			DiagnosticLog.Write($"[Bike] no stop within {radius} m of '{from.Name}'; no feeder");
 
-			return new BikeFeederResult([], BikeFeederOutcome.NoBikeRoute, null);
+			return new BikeFeederResult([], BikeFeederOutcome.NoBikeRoute);
 		}
 
-		// The tracks are asked in parallel: offline, every candidate would otherwise hold the search for its
-		// own timeout.
+		// In parallel: offline, every candidate would otherwise hold the search for its own time limit.
 		(NearbyStop Stop, BikeRoute? Route)[] tracks =
 			await Task.WhenAll(asked.Select(stop => AskAsync(route, from, stop, cancellationToken)))
 			.ConfigureAwait(false);
@@ -147,7 +133,7 @@ public static partial class BikeFeeder
 		{
 			DiagnosticLog.Write($"[Bike] no bike track from '{from.Name}' to any of {asked.Length} stop(s); no feeder");
 
-			return new BikeFeederResult([], BikeFeederOutcome.NoBikeRoute, null);
+			return new BikeFeederResult([], BikeFeederOutcome.NoBikeRoute);
 		}
 
 		// The best stop close by and, when that is none, the best station: which one is quicker, the timetable tells.
@@ -169,13 +155,13 @@ public static partial class BikeFeeder
 		{
 			DiagnosticLog.Write($"[Bike] no transit from '{names}' that fits the bike ride; the ordinary search answers");
 
-			return new BikeFeederResult([], BikeFeederOutcome.NoTransit, boardings[0].Stop.Name);
+			return new BikeFeederResult([], BikeFeederOutcome.NoTransit);
 		}
 
 		DiagnosticLog.Write(
 			$"[Bike] {composed.Count} journey(s) with a bike leg to '{names}' ({string.Join(", ", boardings.Select(boarding => $"{boarding.Route.Duration.TotalMinutes:0.#} min +{boarding.Route.AscentMeters} m"))}), {reachable.Length} of {asked.Length} stop(s) reachable");
 
-		return new BikeFeederResult(composed, BikeFeederOutcome.Composed, boardings[0].Stop.Name);
+		return new BikeFeederResult(composed, BikeFeederOutcome.Composed);
 	}
 
 	/// <summary>The journeys from one boarding stop with the bike leg in front; empty when there are none.</summary>
@@ -272,9 +258,7 @@ public static partial class BikeFeeder
 
 	/// <summary>
 	/// One journey with the bike leg in front: the leg arrives at the boarding stop one boarding buffer before
-	/// the transit part leaves, and starts one bike ride earlier. A "leave at" search never starts before the
-	/// asked time — a transit journey that would need that is dropped, not shown as an impossible connection.
-	/// An "arrive by" search fits the bike in front of whatever the transit part offered.
+	/// the transit part leaves. Null when a "leave at" search would have to start before the asked time.
 	/// </summary>
 	private static Journey? Compose(JourneyQuery query, Location from, Location boarding, BikeRoute track,
 		Journey transit)
@@ -287,8 +271,8 @@ public static partial class BikeFeeder
 			new()
 			{
 				Mode = TransitMode.Bike,
-				From = StationOf(from),
-				To = StationOf(boarding),
+				From = from.ToStation(),
+				To = boarding.ToStation(),
 				Path = track.Path,
 				ScheduledDeparture = boards - BoardingBuffer - track.Duration,
 				ScheduledArrival = boards - BoardingBuffer,
@@ -334,26 +318,11 @@ public static partial class BikeFeeder
 
 			return (stop, track);
 		}
-		catch (OperationCanceledException)
-		{
-			throw;
-		}
-		catch (Exception ex)
+		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
 			DiagnosticLog.Write($"[Bike] the track to '{stop.Stop.Name}' failed ({ex.Message})");
 
 			return (stop, null);
 		}
 	}
-
-	private static Station StationOf(Location place) =>
-		new()
-		{
-			Id = place.Id ?? string.Empty,
-			ProviderId = place.ProviderId,
-			Name = place.Name,
-			Place = place.Place,
-			Latitude = place.Latitude,
-			Longitude = place.Longitude
-		};
 }

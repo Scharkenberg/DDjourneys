@@ -7,9 +7,6 @@ public sealed class StopAccessibility
 
 	public string? Platform { get; init; }
 
-	/// <summary>Global stop id ("de:14612:28").</summary>
-	public string? GlobalId { get; init; }
-
 	/// <summary>How best to board (level, ramp, ...), as the city words it.</summary>
 	public string? Boarding { get; init; }
 
@@ -22,10 +19,6 @@ public sealed class StopAccessibility
 
 	/// <summary>Audio announcements.</summary>
 	public string? AudioAnnouncements { get; init; }
-
-	public double? Latitude { get; init; }
-
-	public double? Longitude { get; init; }
 }
 
 /// <summary>A DVB service point (customer centre, ticket sales).</summary>

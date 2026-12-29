@@ -28,10 +28,9 @@ public sealed record WidgetLayout(int Rows, WidgetDetail Detail, bool ShowUpdate
 	/// <summary>One launcher cell (the smallest height a widget can be given).</summary>
 	public const double MinHeight = 54;
 
-	// What the layout really is (widget_main.xml), in dp at the normal text size; text grows with the system's text scale,
-	// the icon of the header and the paddings do not. An estimate that is too generous leaves an empty strip under the last
-	// row (it was 6 dp for the header and 1.5 dp for every row), one that is too small clips the last row: so the numbers
-	// are the measured ones plus half a dp, and what is left over is spread over the rows (see <see cref="RowPadding"/>).
+	// Measured from widget_main.xml, in dp at the normal text size; the text grows with the system's text scale, the header's
+	// icon and the paddings do not. Too much leaves an empty strip under the last row, too little clips it: hence only half a
+	// dp of safety, and the rest spread over the rows (RowPadding).
 	private const double HeaderIcon = 16;
 	private const double HeaderText = 14.1;
 	private const double Padding = 6;
@@ -56,9 +55,8 @@ public sealed record WidgetLayout(int Rows, WidgetDetail Detail, bool ShowUpdate
 
 	/// <summary>
 	/// The padding (dp, above and below each row together) that spreads the space the widget has left under its
-	/// <paramref name="shownRows"/> over the rows, so the rows fill the widget instead of sitting at the top of an empty
-	/// strip. Never negative, never more than <see cref="MaxExtraPerRow"/> a row, and 15 % of the space stays unused
-	/// as a margin for the estimate.
+	/// <paramref name="shownRows"/> over them: at most <see cref="MaxExtraPerRow"/> a row, 15 % of the space stays free
+	/// because the heights are estimates.
 	/// </summary>
 	public static double RowPadding(double heightDp, int shownRows, WidgetDetail detail, double fontScale = 1, bool message = false)
 	{

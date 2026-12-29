@@ -1,8 +1,8 @@
-using DDjourneys.Core.Diagnostics;
 using Android.App;
 using Android.Content;
 using Android.Graphics.Drawables;
 using Android.Service.Notification;
+using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Tracking;
 using DDjourneys.Core.Tracking.Live;
 using DDjourneys.Localization;
@@ -22,35 +22,22 @@ internal static class LiveJourneyNotification
 	/// <summary>Id of the foreground service notification, which is also the live notification.</summary>
 	public const int LiveNotificationId = 7314;
 
-	// The platform-neutral action names; their values are baked into pending intents.
-	internal const string ActionPause = TrackingActions.Pause;
-	internal const string ActionStop = TrackingActions.Stop;
-	internal const string ActionDismissed = TrackingActions.Dismissed;
-	internal const string ActionOpen = TrackingActions.Open;
-	internal const string ActionReplan = TrackingActions.Replan;
-	internal const string ExtraPlanId = TrackingActions.PlanIdKey;
-
 	/// <summary>
-	/// Group of the alerts only. The live notification is deliberately in no group: a group child can
-	/// be folded into a collapsed stack behind its summary, and the live notification must always stand
-	/// on its own (alerts and their stack can never hide, collapse or bundle it).
+	/// Group of the alerts only: in a group the live notification could be folded away behind the summary.
 	/// </summary>
 	private const string GroupKey = "dd.journey.alerts";
 
 	/// <summary>Id of the alert stack summary; only posted while two or more alerts are visible.</summary>
 	private const int SummaryNotificationId = 7315;
 
-	/// <summary>More alerts than this are pointless for a traveller; the oldest are removed.</summary>
+	/// <summary>With more the oldest are removed.</summary>
 	private const int MaxAlerts = 8;
 
 	private const string StatusIconName = "ic_stat_journey";
-	private const string StopIconName = "ic_live_stop";
 
 	// The app's accent (colors.xml), so the notification reads as part of the app.
 	private static readonly global::Android.Graphics.Color AccentColor =
 		global::Android.Graphics.Color.Rgb(11, 110, 138);
-
-	private static readonly global::Android.Graphics.Color RideColor = AccentColor;
 
 	private static readonly global::Android.Graphics.Color ChangeColor =
 		global::Android.Graphics.Color.Rgb(217, 119, 6);
@@ -110,8 +97,7 @@ internal static class LiveJourneyNotification
 
 			Manager?.Notify(LiveNotificationId, notification);
 
-			// The live notification is no alert: the stack is only looked at again while a summary stands
-			// (alerts swiped away since may have left it without children).
+			// Alerts swiped away since may have left the summary without children.
 			if (_summaryShown)
 			{
 				RefreshSummary();
@@ -168,42 +154,31 @@ internal static class LiveJourneyNotification
 				? new Notification.Builder(context, LiveChannelId)
 				: new Notification.Builder(context);
 
-		builder.SetSmallIcon(ResourceId(StatusIconName, global::Android.Resource.Drawable.IcMenuDirections))!
+		builder.SetSmallIcon(AndroidResources.Drawable(context, StatusIconName))!
 			.SetColor(PhaseColor(content.Phase))!.SetContentTitle(content.Title)!
 			.SetContentText(content.Text)!.SetOngoing(content.Ongoing)!.SetOnlyAlertOnce(true)!
 			.SetAutoCancel(!content.Ongoing)!.SetCategory(Notification.CategoryProgress)!
-			.SetVisibility(NotificationVisibility.Public)!.SetSortKey("0")!.SetShowWhen(false);
+			.SetVisibility(NotificationVisibility.Public)!.SetSortKey("0")!.SetShowWhen(false)!
+			.SetContentIntent(OpenAppIntent(context, content.PlanId));
 
 		if (content.SubText is { Length: > 0 } sub)
 		{
 			builder.SetSubText(sub);
 		}
 
-		// A tap on the body opens the followed journey on the overview page.
-		if (OpenAppIntent(context, content.PlanId) is { } open)
-		{
-			builder.SetContentIntent(open);
-		}
-
 		if (content.PlanId.Length > 0)
 		{
-			builder.SetDeleteIntent(ActionIntent(context, ActionDismissed, content.PlanId));
+			builder.SetDeleteIntent(BroadcastIntent(context, TrackingActions.Dismissed, content.PlanId));
 
 			if (content.Ongoing)
 			{
-				builder.AddAction(
-					CreateAction(context, Strings.Pause, ActionPause, content.PlanId, global::Android.Resource.Drawable.IcMediaPause));
+				builder.AddAction(CreateAction(context, Strings.Pause, global::Android.Resource.Drawable.IcMediaPause,
+					BroadcastIntent(context, TrackingActions.Pause, content.PlanId)));
 
-				builder.AddAction(
-					CreateAction(context, Strings.NotifActionStop, ActionStop, content.PlanId, global::Android.Resource.Drawable.IcMenuCloseClearCancel));
+				builder.AddAction(CreateAction(context, Strings.NotifActionStop, global::Android.Resource.Drawable.IcMenuCloseClearCancel,
+					BroadcastIntent(context, TrackingActions.Stop, content.PlanId)));
 
-					// Android 12+ forbids starting an activity from a notification-triggered receiver: this button
-					// goes to the activity directly (the trampoline rule), like the tap on the notification itself.
-					if (content.Phase == TrackingPhase.AtRisk)
-					{
-						builder.AddAction(
-							CreateActivityAction(context, Strings.Replan, ActionReplan, content.PlanId, global::Android.Resource.Drawable.IcMenuSearch));
-					}
+				if (content.Phase == TrackingPhase.AtRisk) builder.AddAction(ReplanAction(context, content.PlanId));
 			}
 		}
 
@@ -272,16 +247,6 @@ internal static class LiveJourneyNotification
 			_ => AccentColor
 		};
 
-	/// <summary>Drawable by name, so the code builds without the generated resource class.</summary>
-	private static int ResourceId(string name, int fallback)
-	{
-		Context context = Context;
-
-		int id = context.Resources?.GetIdentifier(name, "drawable", context.PackageName) ?? 0;
-
-		return id != 0 ? id : fallback;
-	}
-
 	[System.Runtime.Versioning.SupportedOSPlatform("android36.0")]
 	private static void ApplyLiveUpdate(Notification.Builder builder, Context context, LiveJourneyContent content)
 	{
@@ -328,7 +293,7 @@ internal static class LiveJourneyNotification
 
 			style.AddProgressSegment(
 				new Notification.ProgressStyle.Segment(content.Segments[i])
-					.SetColor(individual ? WalkColor : risk ? RiskColor : RideColor));
+					.SetColor(individual ? WalkColor : risk ? RiskColor : AccentColor));
 
 			boundary += content.Segments[i];
 
@@ -340,13 +305,9 @@ internal static class LiveJourneyNotification
 
 		style.SetProgress(Math.Clamp(content.Position, 0, total));
 
-		Icon vehicle = Icon.CreateWithResource(context,
-			ResourceId(StatusIconName, global::Android.Resource.Drawable.IcMenuDirections));
+		Icon stop = Icon.CreateWithResource(context, AndroidResources.Drawable(context, "ic_live_stop"));
 
-		Icon stop = Icon.CreateWithResource(context,
-			ResourceId(StopIconName, global::Android.Resource.Drawable.IcMenuDirections));
-
-		style.SetProgressTrackerIcon(vehicle);
+		style.SetProgressTrackerIcon(Icon.CreateWithResource(context, AndroidResources.Drawable(context, StatusIconName)));
 		style.SetProgressStartIcon(stop);
 		style.SetProgressEndIcon(stop);
 
@@ -364,8 +325,7 @@ internal static class LiveJourneyNotification
 
 			EnsureChannels();
 
-			// B5: a gentle alert goes to the quiet live channel (low importance, no sound); the alarm
-			// channel keeps its high importance and its sound.
+			// The live channel has low importance and no sound.
 			bool silent = kind is JourneyAlertKind.Arrived || gentle;
 
 			Notification.Builder builder =
@@ -378,35 +338,25 @@ internal static class LiveJourneyNotification
 				{
 					JourneyAlertKind.Problem => RiskColor,
 					JourneyAlertKind.Change => ChangeColor,
-					JourneyAlertKind.Arrived => ArrivedColor,
-					JourneyAlertKind.GetOff => ArrivedColor,
+					JourneyAlertKind.Arrived or JourneyAlertKind.GetOff => ArrivedColor,
 					_ => AccentColor
 				};
 
 			builder
-				.SetSmallIcon(ResourceId(StatusIconName, global::Android.Resource.Drawable.IcMenuDirections))!
+				.SetSmallIcon(AndroidResources.Drawable(context, StatusIconName))!
 				.SetColor(color)!.SetContentTitle(title)!.SetContentText(text)!
 				.SetStyle(new Notification.BigTextStyle().BigText(text))!.SetAutoCancel(true)!
 				.SetShowWhen(true)!.SetWhen(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())!
 				.SetVisibility(NotificationVisibility.Public)!
 				.SetSortKey(kind is JourneyAlertKind.Problem ? "1" : "2")!
-				.SetCategory(silent ? Notification.CategoryStatus : Notification.CategoryEvent);
+				.SetCategory(silent ? Notification.CategoryStatus : Notification.CategoryEvent)!
+				.SetContentIntent(OpenAppIntent(context, planId));
 
 			ApplyGroup(builder);
 
-			if (OpenAppIntent(context, planId) is { } open)
-			{
-				builder.SetContentIntent(open);
-			}
+			if (kind == JourneyAlertKind.Problem) builder.AddAction(ReplanAction(context, planId));
 
-		// The recovery search on a problem alert: straight to the activity (the trampoline rule again).
-		if (kind == JourneyAlertKind.Problem)
-		{
-			builder.AddAction(
-				CreateActivityAction(context, Strings.Replan, ActionReplan, planId, global::Android.Resource.Drawable.IcMenuSearch));
-		}
-
-		Manager?.Notify(AlertId(planId, kind), builder.Build());
+			Manager?.Notify(AlertId(planId, kind), builder.Build());
 
 			RefreshSummary();
 		}
@@ -416,9 +366,7 @@ internal static class LiveJourneyNotification
 	/// <summary>Removes the alerts of a plan, or only those of one kind.</summary>
 	public static void ClearAlerts(string planId, JourneyAlertKind? only = null)
 	{
-		NotificationManager? manager = Manager;
-
-		if (manager is null) return;
+		if (Manager is not { } manager) return;
 
 		foreach (JourneyAlertKind kind in Enum.GetValues<JourneyAlertKind>())
 		{
@@ -440,9 +388,7 @@ internal static class LiveJourneyNotification
 
 			List<StatusBarNotification> alerts = [];
 
-			StatusBarNotification[]? active = manager.GetActiveNotifications();
-
-			foreach (StatusBarNotification item in active ?? [])
+			foreach (StatusBarNotification item in manager.GetActiveNotifications() ?? [])
 			{
 				if (item.Id != SummaryNotificationId && item.Notification?.Group == GroupKey)
 				{
@@ -457,9 +403,7 @@ internal static class LiveJourneyNotification
 				alerts.Remove(stale);
 			}
 
-			int children = alerts.Count;
-
-			if (children < 2)
+			if (alerts.Count < 2)
 			{
 				manager.Cancel(SummaryNotificationId);
 				_summaryShown = false;
@@ -469,25 +413,18 @@ internal static class LiveJourneyNotification
 
 			Context context = Context;
 
-			string appName =
-				context.PackageManager?.GetApplicationLabel(context.ApplicationInfo!)?.ToString() ?? "DDjourneys";
-
 			Notification.Builder builder =
 				OperatingSystem.IsAndroidVersionAtLeast(26)
 					? new Notification.Builder(context, AlertChannelId)
 					: new Notification.Builder(context);
 
 			builder
-				.SetSmallIcon(ResourceId(StatusIconName, global::Android.Resource.Drawable.IcMenuDirections))!
-				.SetColor(AccentColor)!.SetContentTitle(appName)!.SetContentText(Strings.ChannelAlerts)!
-				.SetOnlyAlertOnce(true)!.SetAutoCancel(true)!.SetShowWhen(false);
+				.SetSmallIcon(AndroidResources.Drawable(context, StatusIconName))!
+				.SetColor(AccentColor)!.SetContentTitle(AppInfo.Current.Name)!.SetContentText(Strings.ChannelAlerts)!
+				.SetOnlyAlertOnce(true)!.SetAutoCancel(true)!.SetShowWhen(false)!
+				.SetContentIntent(OpenAppIntent(context, string.Empty));
 
 			ApplyGroup(builder, summary: true);
-
-			if (OpenAppIntent(context) is { } open)
-			{
-				builder.SetContentIntent(open);
-			}
 
 			manager.Notify(SummaryNotificationId, builder.Build());
 			_summaryShown = true;
@@ -498,18 +435,17 @@ internal static class LiveJourneyNotification
 		}
 	}
 
-	private static int AlertId(string planId, JourneyAlertKind kind)
+	/// <summary>Eight ids per plan: one per alert kind, with room for more.</summary>
+	private static int AlertId(string planId, JourneyAlertKind kind) => 20000 + (int)((Hash(planId) & 0xFFFFu) * 8u + (uint)kind);
+
+	/// <summary>FNV-1a: the same in every process, unlike string.GetHashCode.</summary>
+	private static uint Hash(string text)
 	{
-		// Stable across processes (string.GetHashCode is randomised per process).
 		uint hash = 2166136261;
 
-		foreach (char c in planId)
-		{
-			hash = (hash ^ c) * 16777619;
-		}
+		foreach (char c in text) hash = (hash ^ c) * 16777619;
 
-		// Eight ids per plan: one per alert kind (there are five), with room for more.
-		return 20000 + (int)((hash & 0xFFFFu) * 8u + (uint)kind);
+		return hash;
 	}
 
 	// ----- Plumbing -----
@@ -527,86 +463,49 @@ internal static class LiveJourneyNotification
 			new NotificationChannel(AlertChannelId, strings.ChannelAlerts, NotificationImportance.High));
 	}
 
-	/// <summary>
-	/// Opens the app; with a plan id, on that followed journey. The intent is explicit (MainActivity)
-	/// and carries <see cref="ActionOpen"/> and the plan id; MainActivity hands it to the app's
-	/// navigation. SingleTop + ClearTop make a running instance receive it in OnNewIntent instead of
-	/// merely being brought to the front.
-	/// </summary>
-	private static PendingIntent? OpenAppIntent(Context context, string? planId)
+	/// <summary>Opens the app on the followed journey; without a plan just the app.</summary>
+	private static PendingIntent? OpenAppIntent(Context context, string planId)
 	{
-		if (!string.IsNullOrEmpty(planId))
-		{
-			Intent target =
-				new Intent(context, typeof(global::DDjourneys.Platforms.Android.MainActivity))
-					.SetAction(ActionOpen)!.PutExtra(ExtraPlanId, planId)!
-					.SetFlags(ActivityFlags.NewTask | ActivityFlags.SingleTop | ActivityFlags.ClearTop)!;
+		if (planId.Length > 0) return ActivityIntent(context, TrackingActions.Open, planId);
 
-			return PendingIntent.GetActivity(context, RequestCode(ActionOpen, planId), target,
-				PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable);
-		}
-
-		return OpenAppIntent(context);
-	}
-
-	private static PendingIntent? OpenAppIntent(Context context)
-	{
-		Intent? launch = context.PackageManager?.GetLaunchIntentForPackage(context.PackageName ?? string.Empty);
-
-		if (launch is null) return null;
+		if (context.PackageManager?.GetLaunchIntentForPackage(context.PackageName!) is not { } launch) return null;
 
 		launch.SetFlags(ActivityFlags.NewTask | ActivityFlags.ResetTaskIfNeeded);
 
-		return PendingIntent.GetActivity(context, 0, launch,
-			PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable);
+		return PendingIntent.GetActivity(context, 0, launch, PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable);
 	}
 
 	/// <summary>
-	/// An action whose tap starts the activity instead of a broadcast, like <see cref="OpenAppIntent(Context, string?)"/>:
-	/// actions that open the app's own navigation must never go through the receiver (Android 12+ forbids
-	/// notification receivers that start activities - the trampoline rule).
+	/// Starts the activity itself: Android 12+ lets no notification receiver start one. SingleTop + ClearTop: a running
+	/// instance gets it in OnNewIntent.
 	/// </summary>
 	private static PendingIntent ActivityIntent(Context context, string action, string planId)
 	{
 		Intent target =
-				new Intent(context, typeof(global::DDjourneys.Platforms.Android.MainActivity))
-						.SetAction(action)!.PutExtra(ExtraPlanId, planId)!
-						.SetFlags(ActivityFlags.NewTask | ActivityFlags.SingleTop | ActivityFlags.ClearTop)!;
+			new Intent(context, typeof(MainActivity)).SetAction(action)!.PutExtra(TrackingActions.PlanIdKey, planId)!
+				.SetFlags(ActivityFlags.NewTask | ActivityFlags.SingleTop | ActivityFlags.ClearTop)!;
 
 		return PendingIntent.GetActivity(context, RequestCode(action, planId), target,
 			PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable)!;
 	}
 
-	/// <summary>Like <see cref="CreateAction"/>, but the intent starts the activity instead of a broadcast.</summary>
-	private static Notification.Action CreateActivityAction(Context context, string label, string action,
-		string planId, int iconResource) =>
-		new Notification.Action.Builder(Icon.CreateWithResource(context, iconResource), label,
-			ActivityIntent(context, action, planId)).Build()!;
-
-	private static PendingIntent? ActionIntent(Context context, string action, string planId)
+	private static PendingIntent BroadcastIntent(Context context, string action, string planId)
 	{
 		Intent intent =
 			new Intent(context, typeof(JourneyNotificationActionReceiver)).SetAction(action)!
-				.SetPackage(context.PackageName)!.PutExtra(ExtraPlanId, planId)!;
+				.SetPackage(context.PackageName)!.PutExtra(TrackingActions.PlanIdKey, planId)!;
 
 		return PendingIntent.GetBroadcast(context, RequestCode(action, planId), intent,
-			PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable);
+			PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable)!;
 	}
 
-	private static Notification.Action CreateAction(Context context, string label, string action,
-		string planId, int iconResource) =>
-		new Notification.Action.Builder(Icon.CreateWithResource(context, iconResource), label,
-			ActionIntent(context, action, planId)).Build()!;
+	/// <summary>The search for another way.</summary>
+	private static Notification.Action ReplanAction(Context context, string planId) =>
+		CreateAction(context, Strings.Replan, global::Android.Resource.Drawable.IcMenuSearch,
+			ActivityIntent(context, TrackingActions.Replan, planId));
 
-	private static int RequestCode(string action, string planId)
-	{
-		uint hash = 2166136261;
+	private static Notification.Action CreateAction(Context context, string label, int icon, PendingIntent intent) =>
+		new Notification.Action.Builder(Icon.CreateWithResource(context, icon), label, intent).Build()!;
 
-		foreach (char c in action + "|" + planId)
-		{
-			hash = (hash ^ c) * 16777619;
-		}
-
-		return (int)(hash & 0x7FFFFFFF);
-	}
+	private static int RequestCode(string action, string planId) => (int)(Hash(action + "|" + planId) & 0x7FFFFFFF);
 }

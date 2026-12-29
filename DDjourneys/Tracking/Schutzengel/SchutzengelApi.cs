@@ -47,9 +47,6 @@ internal sealed class SchutzengelApi
 
 	private DateTimeOffset? _refusedSince;
 
-	internal SchutzengelApi(HttpClient http)
-		: this(http, static _ => Task.FromResult<string?>(null), static (_, _) => Task.CompletedTask) { }
-
 	internal SchutzengelApi(HttpClient http, Func<CancellationToken, Task<string?>> loadToken,
 		Func<string, CancellationToken, Task> saveToken)
 	{
@@ -105,15 +102,6 @@ internal sealed class SchutzengelApi
 		_token = stored.Trim();
 		return true;
 	}
-
-	public void Authenticate(string token)
-	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(token);
-		_token = token.Trim();
-	}
-
-	public Task<string> CreateAccountAsync(CancellationToken cancellationToken) =>
-		CreateAccountCoreAsync(cancellationToken);
 
 	// ----- Plans -----
 
@@ -193,29 +181,13 @@ internal sealed class SchutzengelApi
 		return query;
 	}
 
-	public Task<JsonDocument> GetRealtimeAsync(string tripId, CancellationToken cancellationToken) =>
-		GetRealtimeAsync(tripId, null, null, cancellationToken);
-
-	public async Task<JsonDocument> GetRealtimeAsync(string tripId, string? dataVersion,
-		int? notificationCount, CancellationToken cancellationToken) =>
-		(await FetchRealtimeAsync(tripId, dataVersion, notificationCount, cancellationToken)
-			.ConfigureAwait(false)).Json;
-
-	public Task<JsonDocument> GetNotificationsAsync(string tripId, CancellationToken cancellationToken) =>
-		GetNotificationsAsync(tripId, null, null, cancellationToken);
-
-	public async Task<JsonDocument> GetNotificationsAsync(string tripId, string? dataVersion,
-		int? notificationCount, CancellationToken cancellationToken) =>
-		(await FetchNotificationsAsync(tripId, dataVersion, notificationCount, cancellationToken)
-			.ConfigureAwait(false)).Json;
-
 	/// <summary>The service answers with the bare epoch milliseconds, which is valid JSON.</summary>
 	public Task<JsonDocument> GetServerTimeAsync(CancellationToken cancellationToken) =>
 		SendJsonAsync(HttpMethod.Get, "serverTime", null, cancellationToken);
 
 	// ----- Transport -----
 
-	private async Task<string> CreateAccountCoreAsync(CancellationToken cancellationToken)
+	public async Task<string> CreateAccountAsync(CancellationToken cancellationToken)
 	{
 		using HttpRequestMessage request = CreateRequest(HttpMethod.Post, "api/create-account");
 

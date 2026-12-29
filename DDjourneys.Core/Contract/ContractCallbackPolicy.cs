@@ -32,10 +32,7 @@ public static partial class ContractCallbackPolicy
 		new[] { "dddepartures" }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
 	/// <summary>Whether the callback belongs to a companion app of the project (see <see cref="Companions"/>).</summary>
-	public static bool IsCompanion(Uri uri)
-	{
-		return Companions.Contains(uri.Scheme);
-	}
+	public static bool IsCompanion(Uri uri) => Companions.Contains(uri.Scheme);
 
 	[GeneratedRegex("^[a-z][a-z0-9+.-]{1,31}$")]
 	private static partial Regex CustomScheme();

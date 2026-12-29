@@ -1,3 +1,5 @@
+using DDjourneys.Core.Models;
+
 namespace DDjourneys.Core.Mapping;
 
 /// <summary>Small signs on a map (the platforms of a stop) that do not cover each other.</summary>
@@ -8,8 +10,6 @@ public static class MapSigns
 
 	/// <summary>Seen from further away than this (metres per unit) the signs may touch: moved apart they would stand in other streets.</summary>
 	private const double Farthest = 1.5;
-
-	private const double MetersPerDegree = 111_320;
 
 	/// <summary>
 	/// The markers, each pair moved apart just as far as their signs overlap at this scale; whoever has room stays at its
@@ -22,8 +22,8 @@ public static class MapSigns
 		if (markers.Count < 2 || metersPerUnit <= 0) return markers;
 
 		double scale = Math.Min(metersPerUnit, Farthest) * textFactor;
-		double north = MetersPerDegree;
-		double east = MetersPerDegree * Math.Cos(markers[0].Latitude * Math.PI / 180);
+		double north = GeoMath.MetersPerDegree;
+		double east = north * Math.Cos(markers[0].Latitude * Math.PI / 180);
 		(double X, double Y)[] at = [.. markers.Select(marker => (marker.Longitude * east, marker.Latitude * north))];
 		double[] widths = [.. markers.Select(marker => Math.Max(Height, (marker.Label.Length * Letter) + Rim) * scale)];
 		bool moved = true;

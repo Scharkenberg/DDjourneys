@@ -1,3 +1,4 @@
+using System.Globalization;
 using DDjourneys.Core.Models;
 using DDjourneys.Core.Providers.Vvo.Models;
 using DDjourneys.Core.Providers.Vvo.Parsing;
@@ -12,29 +13,14 @@ public static class VvoLegMapper
 	{
 		StopTime[] stops = [.. route.RegularStops.Select(VvoStopMapper.MapStop)];
 
-		Station from;
-		Station to;
-
-		if (stops.Length > 0)
-		{
-			from = stops[0].Station;
-
-			to = stops[^1].Station;
-		}
-		else
-		{
-			Station fallback =
-				previousDestination ?? nextOrigin
-				?? throw new InvalidOperationException("Cannot determine location of VVO non-stop leg.");
-
-			from = fallback;
-
-			to = nextOrigin ?? fallback;
-		}
-
 		StopTime? firstStop = stops.FirstOrDefault();
-
 		StopTime? lastStop = stops.LastOrDefault();
+
+		Station from =
+			firstStop?.Station ?? previousDestination ?? nextOrigin
+			?? throw new InvalidOperationException("Cannot determine location of VVO non-stop leg.");
+
+		Station to = lastStop?.Station ?? nextOrigin ?? from;
 
 		return new JourneyLeg
 		{
@@ -55,7 +41,7 @@ public static class VvoLegMapper
 			ArrivalPlatformKind = lastStop?.PlatformKind ?? PlatformKind.Unknown,
 			IsCancelled = route.TripCancelled || routeCancelled,
 			Path = path,
-			Id = route.PartialRouteId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+			Id = route.PartialRouteId.ToString(CultureInfo.InvariantCulture),
 			BookingContact = string.IsNullOrWhiteSpace(route.BookingLink) ? null : route.BookingLink.Trim(),
 			Notices = VvoNoticeParser.Parse(route.Infos)
 		};

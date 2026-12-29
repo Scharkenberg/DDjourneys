@@ -99,7 +99,7 @@ public static class WatchedLines
 
 		if (watchSet.Count == 0 || !await CheckGate.WaitAsync(0, cancellationToken).ConfigureAwait(false))
 		{
-			return new WatchedLineCheckResult([], []);
+			return new WatchedLineCheckResult([]);
 		}
 
 		try
@@ -213,9 +213,7 @@ public static class WatchedLines
 
 		WatchedLineStatus.Adopt(providerId, report);
 
-		return new WatchedLineCheckResult(
-			(List<LineDisruptionReport>)[.. lines.Where(line => line.HasActive)],
-			changed);
+		return new WatchedLineCheckResult(changed);
 	}
 
 	private static IReadOnlyList<WatchedLineState> ReadState()

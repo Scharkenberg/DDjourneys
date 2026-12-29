@@ -1,15 +1,14 @@
 using Android.Content;
+using AndroidX.Work;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Support;
-using AndroidX.Work;
 using WorkResult = AndroidX.Work.ListenableWorker.Result;
 
 namespace DDjourneys.Platforms.Android.Disruptions;
 
 /// <summary>
 /// The periodic background check of the watched lines (<see cref="WatchedLinesCheck"/>); what changed becomes one
-/// notification (<see cref="WatchedLineNotification"/>). A failure lets WorkManager retry with its own backoff. Scheduled
-/// and cancelled by <see cref="WatchedLinesScheduling"/>, which also drops the work when the list is empty.
+/// notification (<see cref="WatchedLineNotification"/>). A failure lets WorkManager retry with its own backoff.
 /// </summary>
 internal sealed class WatchedLinesWorker(Context context,
 	WorkerParameters parameters) : Worker(context, parameters)
@@ -32,10 +31,6 @@ internal sealed class WatchedLinesWorker(Context context,
 			if (WatchedLinesCheck.RunAsync(_stopped.Token).GetAwaiter().GetResult() is { } news) WatchedLineNotification.Show(news);
 
 			return WorkResult.InvokeSuccess()!;
-		}
-		catch (OperationCanceledException)
-		{
-			return WorkResult.InvokeRetry()!;
 		}
 		catch (Exception ex)
 		{

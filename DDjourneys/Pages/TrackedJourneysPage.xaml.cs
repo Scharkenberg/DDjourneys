@@ -7,7 +7,7 @@ namespace DDjourneys.Pages;
 public partial class TrackedJourneysPage : PanePage
 {
 	private static readonly TimeSpan ScrollDelay = TimeSpan.FromMilliseconds(350);
-	private static readonly int MaxScrollAttempts = 20;
+	private const int MaxScrollAttempts = 20;
 
 	private readonly TrackedJourneysViewModel _vm;
 

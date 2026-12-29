@@ -1,3 +1,6 @@
+using System.Buffers;
+using System.Text;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace DDjourneys.Core.Serialization;
@@ -34,6 +37,19 @@ public static class Wire
 		}
 
 		return node;
+	}
+
+	/// <summary>JSON text written straight into a buffer: for payloads too large or too frequent for a tree.</summary>
+	public static string Text(Action<Utf8JsonWriter> write)
+	{
+		var buffer = new ArrayBufferWriter<byte>();
+
+		using (var writer = new Utf8JsonWriter(buffer))
+		{
+			write(writer);
+		}
+
+		return Encoding.UTF8.GetString(buffer.WrittenSpan);
 	}
 
 	/// <summary>{"name": value}</summary>

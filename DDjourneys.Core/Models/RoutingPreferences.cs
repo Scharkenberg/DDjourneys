@@ -27,7 +27,6 @@ public enum AccessibilityNeed
 	High
 }
 
-/// <summary>Modes of transport a journey may use.</summary>
 /// <summary>Step height at the vehicle entrance a passenger can manage.</summary>
 public enum EntranceNeed
 {
@@ -58,6 +57,7 @@ public enum RouteOptimisation
 	LowestFare
 }
 
+/// <summary>Modes of transport a journey may use.</summary>
 [Flags]
 public enum ModeFilter
 {
@@ -74,9 +74,7 @@ public enum ModeFilter
 }
 
 /// <summary>
-/// What the user wants the planner to respect. Provider-neutral; each provider translates it
-/// into its own request. <see cref="Default"/> reproduces the planner's behaviour before these
-/// options existed.
+/// What the user wants the planner to respect. Provider-neutral; each provider translates it into its own request.
 /// </summary>
 public sealed record RoutingPreferences
 {

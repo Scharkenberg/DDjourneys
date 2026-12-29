@@ -42,5 +42,5 @@ public static class VvoProviderInfo
 			| ProviderCapabilities.WalkToStops
 			| ProviderCapabilities.SupplementFilter
 			| ProviderCapabilities.OpenData,
-			Center: new MapCenter("Dresden", 51.0504, 13.7373));
+			Center: new MapCenter( 51.0504, 13.7373));
 }

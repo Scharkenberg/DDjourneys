@@ -2,8 +2,8 @@ using System.Text.Json.Nodes;
 using Android.App;
 using Android.Content;
 using DDjourneys.Core.Diagnostics;
-using DDjourneys.Core.Tracking;
 using DDjourneys.Core.Tracking.Live;
+using DDjourneys.Tracking;
 
 namespace DDjourneys.Platforms.Android.LiveJourney;
 
@@ -75,7 +75,7 @@ internal sealed class JourneyAlarms : BroadcastReceiver
 
 		if (!wake) return;
 
-		// First of all: only while the alarm is being delivered may the service start from the background.
+		// At once: only while the alarm is being delivered may the service start from the background.
 		JourneyTrackingForegroundService.TryStart();
 
 		PendingResult? pending = GoAsync();
@@ -100,12 +100,7 @@ internal sealed class JourneyAlarms : BroadcastReceiver
 	{
 		try
 		{
-			IServiceProvider? services = IPlatformApplication.Current?.Services;
-
-			// A fresh process has no tracker yet: resolving it attaches it to the bridge.
-			_ = services?.GetService<IJourneyTracker>();
-
-			if (services?.GetService<TrackingCallbackBridge>() is { } bridge) await bridge.WokenAsync().ConfigureAwait(false);
+			await TrackingEntry.Bridge().WokenAsync().ConfigureAwait(false);
 		}
 		finally
 		{

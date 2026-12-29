@@ -13,7 +13,7 @@ public static class OnDemandBooking
 	// The VVO quotes no booking page of its own, and its site has no page about on-demand runs that a
 	// public search finds. The on-demand lines of the region are the DVB's alita lines, and the DVB -
 	// the authority that runs them - explains their booking on its Anruflinientaxi page (what to have
-	// ready when you call). The same honest hand-off as FareLinks makes for tickets.
+	// ready when you call).
 	private static readonly Uri InfoUrl =
 		new("https://www.dvb.de/de-de/fahrplan/nachtverkehr/anruflinientaxi");
 

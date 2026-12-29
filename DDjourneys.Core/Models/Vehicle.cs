@@ -26,57 +26,23 @@ public enum OccupancyLevel
 }
 
 /// <summary>
-/// Represents a physical or operational transport vehicle.
-///
-/// Many transport providers do not expose this information.
-/// In that case a JourneyLeg simply has no Vehicle assigned.
+/// A physical vehicle or the run it is on, as far as the provider names it.
 /// </summary>
 public sealed class Vehicle
 {
-	/// <summary>
-	/// Provider-specific vehicle identifier.
-	///
-	/// Examples:
-	/// "ET442-123"
-	/// "ICE-728"
-	/// "BUS-4815"
-	/// </summary>
+	/// <summary>Provider-specific vehicle identifier.</summary>
 	public string? Id { get; init; }
 
-	/// <summary>
-	/// Human-readable vehicle name or number.
-	///
-	/// Examples:
-	/// "442 123"
-	/// "ICE 4"
-	/// </summary>
+	/// <summary>Human-readable vehicle name or number.</summary>
 	public string? Name { get; init; }
 
-	/// <summary>
-	/// Operator owning or operating the vehicle.
-	///
-	/// Examples:
-	/// DB Regio
-	/// DVB
-	/// </summary>
+	/// <summary>Operator owning or operating the vehicle.</summary>
 	public string? Operator { get; init; }
 
-	/// <summary>
-	/// Operator code identifier.
-	///
-	/// Examples:
-	/// "8004"
-	/// "LD"
-	/// </summary>
+	/// <summary>Operator code identifier.</summary>
 	public string? OperatorCode { get; init; }
 
-	/// <summary>
-	/// Product name or category.
-	///
-	/// Examples:
-	/// "S-Bahn"
-	/// "Zug"
-	/// </summary>
+	/// <summary>Product name or category.</summary>
 	public string? ProductName { get; init; }
 
 	/// <summary>VVO data link identifier.</summary>
@@ -90,13 +56,6 @@ public sealed class Vehicle
 
 	/// <summary>Optional vehicle accessibility information.</summary>
 	public AccessibilityInfo? Accessibility { get; init; }
-
-	/// <summary>
-	/// Current geographic position, if available.
-	///
-	/// Usually only provided by realtime APIs.
-	/// </summary>
-	public GeoPosition? Position { get; init; }
 }
 
 /// <summary>Accessibility properties of a vehicle.</summary>
@@ -112,7 +71,7 @@ public sealed class AccessibilityInfo
 	public bool? LowFloor { get; init; }
 }
 
-/// <summary>Geographic vehicle position.</summary>
+/// <summary>A WGS84 position.</summary>
 public sealed class GeoPosition
 {
 	public double Latitude { get; init; }

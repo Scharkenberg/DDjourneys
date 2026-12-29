@@ -2,7 +2,7 @@
 
 namespace DDjourneys.Core.Providers.Vvo.Requests;
 
-/// <summary>Represents a VVO trip planning request.</summary>
+/// <summary>Trip planning (POST tr/trips).</summary>
 public class VvoTripRequest
 {
 	/// <summary>Origin stop or location ID.</summary>
@@ -13,14 +13,10 @@ public class VvoTripRequest
 	[JsonPropertyName("destination")]
 	public required string Destination { get; init; }
 
-	/// <summary>Requested date and time.</summary>
 	[JsonPropertyName("time")]
 	public DateTimeOffset Time { get; init; }
 
-	/// <summary>
-	/// false = depart after this time.
-	/// true = arrive before this time.
-	/// </summary>
+	/// <summary>true: arrive before the time; false: depart after it.</summary>
 	[JsonPropertyName("isarrivaltime")]
 	public bool IsArrivalTime { get; init; }
 
@@ -32,11 +28,9 @@ public class VvoTripRequest
 	[JsonPropertyName("via")]
 	public string? Via { get; init; }
 
-	/// <summary>General routing preferences.</summary>
 	[JsonPropertyName("standardSettings")]
 	public VvoStandardSettings StandardSettings { get; init; } = new();
 
-	/// <summary>Accessibility-related routing preferences.</summary>
 	[JsonPropertyName("mobilitySettings")]
 	public VvoMobilitySettings MobilitySettings { get; init; } = new();
 }
@@ -44,17 +38,11 @@ public class VvoTripRequest
 /// <summary>General VVO journey preferences.</summary>
 public sealed class VvoStandardSettings
 {
-	/// <summary>
-	/// Maximum number of transfers.
-	/// VVO values: Unlimited, Two, One, None.
-	/// </summary>
+	/// <summary>Unlimited, Two, One, None.</summary>
 	[JsonPropertyName("maxChanges")]
 	public string MaxChanges { get; init; } = "Unlimited";
 
-	/// <summary>
-	/// Preferred walking speed.
-	/// VVO values: VerySlow, Slow, Normal, Fast, VeryFast.
-	/// </summary>
+	/// <summary>VerySlow, Slow, Normal, Fast, VeryFast.</summary>
 	[JsonPropertyName("walkingSpeed")]
 	public string WalkingSpeed { get; init; } = "Normal";
 
@@ -62,14 +50,10 @@ public sealed class VvoStandardSettings
 	[JsonPropertyName("footpathToStop")]
 	public int FootpathToStop { get; init; } = 5;
 
-	/// <summary>Allow nearby alternative stops when planning.</summary>
 	[JsonPropertyName("includeAlternativeStops")]
 	public bool IncludeAlternativeStops { get; init; } = true;
 
-	/// <summary>
-	/// Additional fare restriction.
-	/// Empty means no additional restriction.
-	/// </summary>
+	/// <summary>None, LocalTraffic, or empty for no restriction.</summary>
 	[JsonPropertyName("extraCharge")]
 	public string ExtraCharge { get; init; } = string.Empty;
 
@@ -84,35 +68,27 @@ public sealed class VvoStandardSettings
 		"Train",
 		"Cableway",
 		"Ferry",
-		"HailedSharedTaxi"];
+		"HailedSharedTaxi"
+	];
 }
 
 /// <summary>VVO accessibility-related journey preferences.</summary>
 public sealed class VvoMobilitySettings
 {
-	/// <summary>
-	/// Accessibility restriction.
-	/// VVO values: None, Medium, High, Individual.
-	/// </summary>
+	/// <summary>None, Medium, High, Individual; the switches below count only with Individual.</summary>
 	[JsonPropertyName("mobilityRestriction")]
 	public string MobilityRestriction { get; init; } = "None";
 
-	/// <summary>Allow stair movement when using Individual accessibility settings.</summary>
 	[JsonPropertyName("solidStairs")]
 	public bool SolidStairs { get; init; } = true;
 
-	/// <summary>Allow escalators when using Individual accessibility settings.</summary>
 	[JsonPropertyName("escalators")]
 	public bool Escalators { get; init; } = true;
 
-	/// <summary>Prefer the route with the fewest transfers when using Individual settings.</summary>
 	[JsonPropertyName("leastChange")]
-	public bool LeastChange { get; init; } = false;
+	public bool LeastChange { get; init; }
 
-	/// <summary>
-	/// Required vehicle entrance.
-	/// VVO values: Any, SmallStep, NoStep.
-	/// </summary>
+	/// <summary>Any, SmallStep, NoStep.</summary>
 	[JsonPropertyName("entrance")]
 	public string Entrance { get; init; } = "Any";
 }

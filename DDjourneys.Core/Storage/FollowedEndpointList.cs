@@ -22,19 +22,10 @@ public sealed record FollowedEndpoint(string PlanId, Location? From, Location? T
 	public Location? Destination => Goal ?? To;
 }
 
-/// <summary>
-/// The endpoints of followed journeys as a stored list (versioned envelope, one entry per plan id): what a
-/// recovery search needs after a missed connection. Reading is entry by entry like every stored list, so one
-/// entry that does not fit costs that entry, never the whole list.
-/// </summary>
+/// <summary>The endpoints of followed journeys as a stored list: what a recovery search needs after a missed connection.</summary>
 public static class FollowedEndpointList
 {
-	public static IReadOnlyList<FollowedEndpoint> Parse(string? json)
-	{
-		StoredRead<FollowedEndpoint> read = StoredJson.Read(json, ReadEntry);
-
-		return read.Items;
-	}
+	public static IReadOnlyList<FollowedEndpoint> Parse(string? json) => StoredJson.Read(json, ReadEntry).Items;
 
 	public static string Write(IReadOnlyList<FollowedEndpoint> endpoints) =>
 		StoredJson.Write(endpoints, ToNode);
@@ -115,7 +106,6 @@ public static class FollowedEndpointList
 			}
 		}
 
-		// An entry without any end says nothing (the writer never writes one; a foreign or older one is skipped).
 		return from is null && to is null && via is null
 			? null
 			: new FollowedEndpoint(planId, from, to, via, ahead, LocationJson.FromElement(Property(element, "Goal")),

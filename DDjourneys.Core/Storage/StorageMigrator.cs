@@ -1,3 +1,4 @@
+using System.Globalization;
 using DDjourneys.Core.Diagnostics;
 
 namespace DDjourneys.Core.Storage;
@@ -18,33 +19,27 @@ public sealed record StorageMigration(int Version, string Name, Action<IKeyValue
 /// <summary>
 /// Brings everything the app keeps on the device to the current schema, step by step, once per version.
 /// A step that fails is skipped without raising the version, so it runs again on the next start and the data
-/// it could not convert stays as it was; later steps still run. Data of a NEWER version (after a downgrade) is
-/// never touched. The tolerant readers cope with it.
+/// it could not convert stays as it was; later steps still run. Data of a newer version (after a downgrade) is
+/// not touched.
 /// </summary>
 public sealed class StorageMigrator(IKeyValueStore store, IReadOnlyList<StorageMigration> migrations)
 {
 	public const string VersionKey = "storage.version";
-
-	private readonly IKeyValueStore _store = store;
-	private readonly IReadOnlyList<StorageMigration> _migrations = migrations;
 
 	/// <returns>The names of the steps that ran.</returns>
 	public IReadOnlyList<string> Run()
 	{
 		List<string> ran = [];
 		int stored = ReadVersion();
-		int newest = _migrations.Count == 0 ? 0 : _migrations.Max(item => item.Version);
-
-		if (stored >= newest) return ran;
 
 		int reached = stored;
 		bool failed = false;
 
-		foreach (StorageMigration step in _migrations.Where(item => item.Version > stored).OrderBy(item => item.Version))
+		foreach (StorageMigration step in migrations.Where(item => item.Version > stored).OrderBy(item => item.Version))
 		{
 			try
 			{
-				step.Apply(_store);
+				step.Apply(store);
 				ran.Add(step.Name);
 
 				if (!failed)
@@ -63,7 +58,7 @@ public sealed class StorageMigrator(IKeyValueStore store, IReadOnlyList<StorageM
 		{
 			try
 			{
-				_store.Set(VersionKey, reached.ToString(System.Globalization.CultureInfo.InvariantCulture));
+				store.Set(VersionKey, reached.ToString(CultureInfo.InvariantCulture));
 			}
 			catch (Exception ex) { DiagnosticLog.Write($"Storage version not saved: {ex.Message}"); }
 		}
@@ -75,7 +70,7 @@ public sealed class StorageMigrator(IKeyValueStore store, IReadOnlyList<StorageM
 	{
 		try
 		{
-			return int.TryParse(_store.Get(VersionKey), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int version)
+			return int.TryParse(store.Get(VersionKey), NumberStyles.Integer, CultureInfo.InvariantCulture, out int version)
 				&& version >= 0 ? version : 0;
 		}
 		catch

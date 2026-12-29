@@ -29,5 +29,5 @@ public static class TriasProviderInfo
 			| ProviderCapabilities.LiveVehicles
 			| ProviderCapabilities.OpenData,
 			IsExperimental: true,
-			Center: new MapCenter("Dresden", 51.0504, 13.7373));
+			Center: new MapCenter( 51.0504, 13.7373));
 }

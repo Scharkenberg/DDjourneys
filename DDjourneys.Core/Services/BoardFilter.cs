@@ -2,21 +2,13 @@ using DDjourneys.Core.Models;
 
 namespace DDjourneys.Core.Services;
 
-/// <summary>
-/// The client-side filter of a fetched departure board: which rows are shown when the passenger picked
-/// lines and/or wants cancelled ones. Pure logic over the board the page already has — nothing is asked
-/// of the provider again, and without a pick the board is shown exactly as it came.
-/// </summary>
+/// <summary>The filter of a fetched board: the lines somebody chose, and whether cancelled departures are shown.</summary>
 public static class BoardFilter
 {
-	/// <summary>
-	/// One key per line: names that differ only in spaces or case are the same line ("S 1", "s1") — the
-	/// same rule the line course uses to find its line on a board.
-	/// </summary>
+	/// <summary>One key per line: names that differ only in spaces or case are the same line ("S 1", "s1").</summary>
 	public static string LineKey(string? name) =>
-		name is null
-			? string.Empty
-			: name.Replace(" ", string.Empty, StringComparison.Ordinal).Trim().ToUpperInvariant();
+		name is null ? string.Empty
+		: (name.Any(char.IsWhiteSpace) ? string.Concat(name.Where(character => !char.IsWhiteSpace(character))) : name).ToUpperInvariant();
 
 	/// <summary>
 	/// Keeps the departures of <paramref name="lines"/> (all of them when none is picked, matched by

@@ -6,8 +6,7 @@ namespace DDjourneys.Platforms.Android;
 /// The first frame of a page stands where the page stays. MAUI skips a view without a size when it hands out the system
 /// bars' insets (<c>SafeAreaExtensions.ApplyAdjustedSafeAreaInsetsPx</c>, 11.0.20) and asks again after its first layout:
 /// every new page was laid out and drawn once with its header under the status bar and then jumped down by its height.
-/// So the frame gets the bars' insets before it is measured for the first time; MAUI's own pass follows and has the last
-/// word (it sets the same values again).
+/// So the frame gets the bars' insets before it is measured for the first time; MAUI's own pass sets the same again.
 /// </summary>
 internal static class FirstFrame
 {

@@ -2,6 +2,7 @@ using Android.App;
 using Android.Appwidget;
 using Android.Content;
 using DDjourneys.Core.Diagnostics;
+using DDjourneys.Support.Widgets;
 
 namespace DDjourneys.Platforms.Android.Widgets;
 
@@ -20,10 +21,7 @@ public abstract class DdWidgetProvider : AppWidgetProvider
 
 	public override void OnDeleted(Context? context, int[]? appWidgetIds)
 	{
-		foreach (int id in appWidgetIds ?? [])
-		{
-			WidgetStore.Remove(id);
-		}
+		foreach (int id in appWidgetIds ?? []) WidgetStore.Remove(id);
 	}
 
 	public override void OnReceive(Context? context, Intent? intent)

@@ -1,6 +1,5 @@
 using DDjourneys.Contract;
 using DDjourneys.Core.Diagnostics;
-using DDjourneys.Core.Tracking;
 using DDjourneys.Core.Tracking.Live;
 using DDjourneys.Localization;
 using DDjourneys.Tracking;
@@ -175,17 +174,7 @@ internal static class NotificationHost
 		{
 			try
 			{
-				await Task.Run(
-					async () =>
-					{
-						// Resolving the tracker creates it (and attaches it to the bridge) when the tap started the app.
-						_ = IosLifecycle.Service<IJourneyTracker>();
-
-						if (IosLifecycle.Service<TrackingCallbackBridge>() is { } bridge)
-						{
-							await bridge.HandleActionAsync(action, planId).WaitAsync(TimeSpan.FromSeconds(8)).ConfigureAwait(false);
-						}
-					});
+				await Task.Run(() => TrackingEntry.Bridge().HandleActionAsync(action, planId).WaitAsync(TimeSpan.FromSeconds(8)));
 			}
 			catch (Exception ex) { DiagnosticLog.Write($"[NOTIFY] '{action}' failed: {ex.Message}"); }
 			finally

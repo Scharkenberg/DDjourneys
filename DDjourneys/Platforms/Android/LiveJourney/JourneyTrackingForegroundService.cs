@@ -1,8 +1,7 @@
-using DDjourneys.Core.Diagnostics;
 using Android.App;
 using Android.Content;
 using Android.OS;
-
+using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Tracking.Live;
 
 namespace DDjourneys.Platforms.Android.LiveJourney;

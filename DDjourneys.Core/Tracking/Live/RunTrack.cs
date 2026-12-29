@@ -38,7 +38,7 @@ public sealed class RunTrack
 	{
 		Stops = stops;
 		_at = at;
-		_east = 111_320 * Math.Cos(way[0].Latitude * Math.PI / 180);
+		_east = GeoMath.MetersPerDegree * Math.Cos(way[0].Latitude * Math.PI / 180);
 		_x = [.. way.Select(point => point.Longitude * _east)];
 		_y = [.. way.Select(point => point.Latitude * North)];
 		_along = new double[way.Length];
@@ -56,9 +56,6 @@ public sealed class RunTrack
 	public DateTimeOffset Start => Stamp(_at[0]);
 
 	public DateTimeOffset End => Stamp(_at[^1]);
-
-	/// <summary>When the run is at the stop with this index.</summary>
-	public DateTimeOffset TimeAt(int stop) => Stamp(_at[stop]);
 
 	/// <summary>
 	/// The way of a run, or null when fewer than two stops have a time. <paramref name="now"/>: the service forgets the

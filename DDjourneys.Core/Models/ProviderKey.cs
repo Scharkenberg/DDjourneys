@@ -22,13 +22,4 @@ public static class ProviderKey
 		// Places stored before the map's stops got the search's ids still carry the map's.
 		return $"{provider}:{(provider == VvoProviderInfo.Id ? VvoZonePlans.OneId(id.Trim()) : id.Trim())}";
 	}
-
-	/// <summary>True when both sides name the same stop of the same provider.</summary>
-	public static bool Same(string? providerA, string? idA, string? providerB, string? idB)
-	{
-		string? a = Compose(providerA, idA);
-		string? b = Compose(providerB, idB);
-
-		return a is not null && string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
-	}
 }

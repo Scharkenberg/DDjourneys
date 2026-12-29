@@ -1,10 +1,10 @@
-using DDjourneys.Core.Diagnostics;
 using Android.App;
 using Android.Graphics.Drawables;
 using Android.Views;
 using AndroidX.Core.View;
 using CommunityToolkit.Maui.Core;
 using CommunityToolkit.Maui.Core.Platform;
+using DDjourneys.Core.Diagnostics;
 using Microsoft.Maui.Platform;
 
 namespace DDjourneys.Platforms.Android;
@@ -41,19 +41,11 @@ internal static class SystemBars
 		try
 		{
 			window.SetBackgroundDrawable(new ColorDrawable(native));
-			window.DecorView?.SetBackgroundColor(native);
-		}
-		catch (Exception ex) { DiagnosticLog.Write($"Window background styling failed: {ex.Message}"); }
+			window.DecorView.SetBackgroundColor(native);
 
-		try
-		{
 			StatusBar.SetColor(color);
 			StatusBar.SetStyle(isDark ? StatusBarStyle.LightContent : StatusBarStyle.DarkContent);
-		}
-		catch (Exception ex) { DiagnosticLog.Write($"Status bar styling failed: {ex.Message}"); }
 
-		try
-		{
 #pragma warning disable CA1422, CS0618 // set*BarColor is deprecated from API 35 (edge-to-edge) but still needed below it
 			window.SetStatusBarColor(native);
 			window.SetNavigationBarColor(native);
@@ -67,8 +59,7 @@ internal static class SystemBars
 #pragma warning restore CA1422
 			}
 
-			if (window.DecorView is { } decor
-				&& WindowCompat.GetInsetsController(window, decor) is { } controller)
+			if (WindowCompat.GetInsetsController(window, window.DecorView) is { } controller)
 			{
 				controller.AppearanceLightStatusBars = !isDark;
 				controller.AppearanceLightNavigationBars = !isDark;

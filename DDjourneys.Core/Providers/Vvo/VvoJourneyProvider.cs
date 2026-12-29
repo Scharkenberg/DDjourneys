@@ -1,4 +1,6 @@
-﻿using DDjourneys.Core.Diagnostics;
+﻿using System.Runtime.CompilerServices;
+using DDjourneys.Core.Api;
+using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Models;
 using DDjourneys.Core.Providers.Abstractions;
 using DDjourneys.Core.Providers.Vvo.Mapping;
@@ -9,7 +11,7 @@ using DDjourneys.Core.Services;
 namespace DDjourneys.Core.Providers.Vvo;
 
 /// <summary>Provides journey planning using the VVO WebAPI.</summary>
-public sealed partial class VvoJourneyProvider :
+public sealed class VvoJourneyProvider(VvoApiClient apiClient) :
 	IJourneyProvider,
 	IJourneyContinuationProvider,
 	IJourneyExtrasProvider,
@@ -20,15 +22,8 @@ public sealed partial class VvoJourneyProvider :
 	/// <inheritdoc />
 	public int MostAdjacent => MaxContinuationResults;
 
-	private readonly VvoApiClient _apiClient;
-
 	/// <inheritdoc />
 	public ProviderInfo Info => VvoProviderInfo.Value;
-
-	public VvoJourneyProvider(VvoApiClient apiClient)
-	{
-		_apiClient = apiClient;
-	}
 
 	/// <inheritdoc />
 	public async Task<JourneyResult> SearchAsync(JourneyQuery query,
@@ -55,7 +50,7 @@ public sealed partial class VvoJourneyProvider :
 				MobilitySettings = CreateMobilitySettings(query.Routing)
 			};
 
-		return await TripsAsync(query, timeout => _apiClient.GetTripsAsync(request, timeout, cancellationToken), "journey request")
+		return await TripsAsync(query, timeout => apiClient.GetTripsAsync(request, timeout, cancellationToken), "journey request")
 			.ConfigureAwait(false);
 	}
 
@@ -73,22 +68,19 @@ public sealed partial class VvoJourneyProvider :
 
 		try
 		{
-			VvoPointResponse? points = await _apiClient.FindPointsByCoordinatesAsync(
+			VvoPointResponse? points = await apiClient.FindPointsByCoordinatesAsync(
 				gk4.Easting, gk4.Northing,
-				TimeSpan.FromSeconds(Math.Clamp(query.TimeoutSeconds, 5, 60)),
+				ApiClient.TimeLimit(query.TimeoutSeconds),
 				cancellationToken).ConfigureAwait(false);
 
 			return points?.Points
-				.Where(point => point.Kind == PlaceKind.Stop && point.IsStop && !string.IsNullOrWhiteSpace(point.Id))
+				.Where(point => point.IsStop)
 				.Select(VvoLocationProvider.Map).FirstOrDefault();
 		}
-		catch (OperationCanceledException)
-		{
-			throw;
-		}
-		catch (Exception ex)
+		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
 			DiagnosticLog.Write($"VVO via stop lookup failed: {ex.Message}");
+
 			return null;
 		}
 	}
@@ -110,27 +102,19 @@ public sealed partial class VvoJourneyProvider :
 	private static readonly TimeSpan RememberedConnectionAge = TimeSpan.FromMinutes(10);
 
 	/// <summary>
-	/// Returns the provider-native route corresponding to a normalized DDjourneys journey.
-	///
-	/// Schutzengel requires the original VVO Connection object as rawData. The normalized Journey
-	/// intentionally does not retain provider-specific state: the mapper remembers the route each
-	/// journey came from, so a journey of a search of this process is answered from that memory;
-	/// anything else (a restart, a spliced journey) is rehydrated by requerying VVO.
+	/// The VVO's own route of a journey, which the Schutzengel service takes as raw data. The mapper remembers it for the
+	/// journeys of this process; any other (a restart, a spliced journey) is found by asking the VVO again.
 	/// </summary>
 	public async Task<
 		(VvoRoute Route, string? SessionId, VvoStatus? Status)?>
 		GetSchutzengelConnectionAsync(Journey target, CancellationToken cancellationToken = default)
 	{
-		if (string.IsNullOrWhiteSpace(target.From.Id)) return null;
+		if (string.IsNullOrWhiteSpace(target.From.Id) || string.IsNullOrWhiteSpace(target.To.Id)) return null;
 
-		if (string.IsNullOrWhiteSpace(target.To.Id)) return null;
-
-		// A journey this process mapped from a VVO route: that route is what the service needs, no requery.
 		// Only a recent one: an old search's session and real-time state are not what a new follow should hand over.
 		(VvoRoute Route, string? SessionId, VvoStatus? Status)? stale = null;
 
-		if (VvoJourneyMapper.TryGetConnection(target, out VvoJourneyMapper.VvoConnection? remembered)
-			&& remembered is not null)
+		if (VvoJourneyMapper.TryGetConnection(target, out VvoJourneyMapper.VvoConnection? remembered))
 		{
 			if (DateTimeOffset.UtcNow - remembered.MappedAt < RememberedConnectionAge)
 			{
@@ -158,71 +142,52 @@ public sealed partial class VvoJourneyProvider :
 			};
 
 		VvoTripResponse? response =
-			await _apiClient.GetTripsAsync(request, TimeSpan.FromSeconds(15), cancellationToken)
+			await apiClient.GetTripsAsync(request, TimeSpan.FromSeconds(15), cancellationToken)
 			.ConfigureAwait(false);
 
 		if (response is null || response.Routes.Count == 0) return Stale(stale, "the service lists no route");
 
 		IReadOnlyList<Journey> journeys = VvoJourneyMapper.Map(response,
-			target.Origin is { } o ? ToLocation(o) : null,
-			target.Destination is { } d ? ToLocation(d) : null);
+			target.Origin?.ToLocation(), target.Destination?.ToLocation());
 
-		int count = Math.Min(response.Routes.Count, journeys.Count);
-
-		var candidates =
-			new List<
-				(int Index, int Score, double TimeDeltaSeconds)>();
+		List<(Journey Journey, int Score, double TimeDeltaSeconds)> candidates = [];
 
 		// Strict first (same stops); then lenient (same legs and times, stops may have changed in real time).
 		for (int pass = 0; pass < 2 && candidates.Count == 0; pass++)
 		{
 			bool strict = pass == 0;
 
-			for (int i = 0; i < count; i++)
+			foreach (Journey candidate in journeys)
 			{
-				Journey candidate = journeys[i];
-
 				int score = GetTrackingMatchScore(target, candidate, strict);
 
 				double delta = GetScheduledTimeDeltaSeconds(target, candidate);
 
 				if (score <= 0 || (!strict && delta > 300 * Math.Max(1, target.Legs.Count))) continue;
 
-				candidates.Add((Index: i, Score: score, TimeDeltaSeconds: delta));
+				candidates.Add((candidate, score, delta));
 			}
 		}
 
 		if (candidates.Count == 0)
 		{
 			DiagnosticLog.Write(
-				$"[VVO SCHUTZENGEL] No match among {count} routes for {target.From.Id}->{target.To.Id} at {requestedTime:u} (legs={target.Legs.Count}).");
+				$"[VVO SCHUTZENGEL] No match among {journeys.Count} routes for {target.From.Id}->{target.To.Id} at {requestedTime:u} (legs={target.Legs.Count}).");
 
 			return Stale(stale, "no route matches");
 		}
 
-		var best =
+		(Journey journey, int bestScore, double bestDelta) =
 			candidates.OrderByDescending(item => item.Score).ThenBy(item => item.TimeDeltaSeconds).First();
 
-		// The route of the matched journey by its own remembered pairing: the mapper may drop routes,
-		// which would shift the list index against the response.
-		if (!VvoJourneyMapper.TryGetConnection(journeys[best.Index], out VvoJourneyMapper.VvoConnection? matched)
-			|| matched is null)
+		if (!VvoJourneyMapper.TryGetConnection(journey, out VvoJourneyMapper.VvoConnection? matched))
 		{
 			return Stale(stale, "the matched route has no remembered connection");
 		}
 
-		VvoRoute route = matched.Route;
+		DiagnosticLog.Write($"[VVO SCHUTZENGEL] matched route {matched.Route.RouteId}, score {bestScore}, {bestDelta:F0} s apart, session {response.SessionId}");
 
-		DiagnosticLog.Write(
-			$"""
-			[VVO SCHUTZENGEL]
-			Matched RouteId={route.RouteId}
-			Score={best.Score}
-			TimeDeltaSeconds={best.TimeDeltaSeconds:F0}
-			SessionId={response.SessionId}
-			""");
-
-		return (Route: route, response.SessionId, response.Status);
+		return (matched.Route, response.SessionId, response.Status);
 	}
 
 	/// <inheritdoc />
@@ -237,9 +202,7 @@ public sealed partial class VvoJourneyProvider :
 
 		// The session id of the original search is the only way to continue it; a journey from
 		// another provider (or one without a session) cannot be continued here.
-		if (!string.IsNullOrWhiteSpace(currentJourney.ProviderId)
-			&& !string.Equals(currentJourney.ProviderId, VvoProviderInfo.Id,
-				StringComparison.OrdinalIgnoreCase))
+		if (!IsOurs(currentJourney.ProviderId))
 		{
 			return JourneyResult.NotSuitable("vvo_continuation_other_provider");
 		}
@@ -268,7 +231,7 @@ public sealed partial class VvoJourneyProvider :
 				NumberNext = previous ? 0 : count
 			};
 
-		return await TripsAsync(query, timeout => _apiClient.GetPreviousNextTripsAsync(request, timeout, cancellationToken), "continuation request", count)
+		return await TripsAsync(query, timeout => apiClient.GetPreviousNextTripsAsync(request, timeout, cancellationToken), "continuation request", count)
 			.ConfigureAwait(false);
 	}
 
@@ -278,7 +241,7 @@ public sealed partial class VvoJourneyProvider :
 	{
 		if (CheckEndpoints(query.From, query.To, query.Via) is { } unsuitable) return unsuitable;
 
-		if (!IsVvoJourney(journey)
+		if (!IsOurs(journey.ProviderId)
 			|| string.IsNullOrWhiteSpace(journey.Context)
 			|| string.IsNullOrWhiteSpace(journey.Id))
 		{
@@ -307,120 +270,77 @@ public sealed partial class VvoJourneyProvider :
 				Previous = previous
 			};
 
-		return await TripsAsync(query, timeout => _apiClient.GetLegAlternativeAsync(request, timeout, cancellationToken), "leg alternative request")
+		return await TripsAsync(query, timeout => apiClient.GetLegAlternativeAsync(request, timeout, cancellationToken), "leg alternative request")
 			.ConfigureAwait(false);
 	}
 
 	/// <inheritdoc />
-	public Uri? GetJourneyDocumentUri(JourneyQuery query, Journey journey)
+	public Uri? GetJourneyDocumentUri(JourneyQuery query, Journey journey) => PdfAttempts(query, journey)?[0].Uri;
+
+	/// <summary>The addresses of the PDF of a journey, the most complete one first; null when the VVO cannot have it.</summary>
+	private static IReadOnlyList<VvoApiClient.VvoPdfAttempt>? PdfAttempts(JourneyQuery query, Journey journey)
 	{
-		if (CheckEndpoints(
-			query.From,
-			query.To,
-			query.Via) is not null
-			|| !IsVvoJourney(journey)
+		if (CheckEndpoints(query.From, query.To, query.Via) is not null
+			|| !IsOurs(journey.ProviderId)
 			|| string.IsNullOrWhiteSpace(journey.Context)
 			|| string.IsNullOrWhiteSpace(journey.Id))
 		{
 			return null;
 		}
 
-		return VvoApiClient.BuildTripPdfUri(journey.Id, journey.Context, query.From.Id!, query.To.Id!,
+		return VvoApiClient.BuildTripPdfAttempts(journey.Id, journey.Context, query.From.Id!, query.To.Id!,
 			query.DateTime, query.SearchMode == JourneySearchMode.Arrival, query.Via?.Id,
 			CreateStandardSettings(query.Routing, query.Via is not null), CreateMobilitySettings(query.Routing));
 	}
-
-	// A VVO session id looks like "367417461:efa4".
-	[System.Text.RegularExpressions.GeneratedRegex(@"^\d+:[A-Za-z0-9]+$")]
-	private static partial System.Text.RegularExpressions.Regex SessionShape();
 
 	/// <inheritdoc />
 	public async Task<JourneyDocument?> GetJourneyDocumentAsync(JourneyQuery query, Journey journey,
 		CancellationToken cancellationToken = default)
 	{
 		DiagnosticLog.Write(
-			$"[VVO PDF] journey Id={journey.Id} SessionId={journey.Context} provider={journey.ProviderId} " +
-			$"from={query.From.Id} to={query.To.Id} via={query.Via?.Id} time={query.DateTime:O} arrival={query.SearchMode == JourneySearchMode.Arrival}");
+			$"[VVO PDF] journey Id={journey.Id} SessionId={journey.Context} provider={journey.ProviderId} "
+			+ $"from={query.From.Id} to={query.To.Id} via={query.Via?.Id} time={query.DateTime:O} arrival={query.SearchMode == JourneySearchMode.Arrival}");
 
-		if (string.IsNullOrWhiteSpace(journey.Context) || !SessionShape().IsMatch(journey.Context))
-		{
-			DiagnosticLog.Write(
-				$"[VVO PDF] the session id '{journey.Context}' does not look like a VVO session id (digits, colon, letters); asking anyway");
-		}
-
-		if (CheckEndpoints(
-			query.From,
-			query.To,
-			query.Via) is not null
-			|| !IsVvoJourney(journey)
-			|| string.IsNullOrWhiteSpace(journey.Context)
-			|| string.IsNullOrWhiteSpace(journey.Id))
+		if (PdfAttempts(query, journey) is not { } attempts)
 		{
 			DiagnosticLog.Write("[VVO PDF] not asked: endpoints, provider, session or route id missing");
 
 			return null;
 		}
 
-		var attempts = VvoApiClient.BuildTripPdfAttempts(journey.Id, journey.Context, query.From.Id!,
-			query.To.Id!, query.DateTime, query.SearchMode == JourneySearchMode.Arrival, query.Via?.Id,
-			CreateStandardSettings(query.Routing, query.Via is not null), CreateMobilitySettings(query.Routing));
-
 		byte[]? pdf =
-			await _apiClient
-				.DownloadTripPdfAsync(attempts, TimeSpan.FromSeconds(Math.Clamp(query.TimeoutSeconds, 5, 60)),
+			await apiClient
+				.DownloadTripPdfAsync(attempts, ApiClient.TimeLimit(query.TimeoutSeconds),
 					cancellationToken).ConfigureAwait(false);
 
 		return pdf is null ? null : new JourneyDocument(pdf, $"journey-{journey.Id}.pdf");
 	}
 
-	private static bool IsVvoJourney(Journey journey) =>
-		string.IsNullOrWhiteSpace(journey.ProviderId)
-		|| string.Equals(journey.ProviderId, VvoProviderInfo.Id, StringComparison.OrdinalIgnoreCase);
+	/// <summary>Issued by the VVO, or by nobody in particular (stored before provider ids existed).</summary>
+	private static bool IsOurs(string? providerId) =>
+		string.IsNullOrWhiteSpace(providerId) || string.Equals(providerId, VvoProviderInfo.Id, StringComparison.OrdinalIgnoreCase);
 
 	/// <summary>
-	/// The provider only answers for places it issued. A place without a provider id (stored before
-	/// ids existed, or built by hand) is not held against it. VVO's PointFinder ids can identify
-	/// stops, addresses, POIs or coordinate points.
+	/// The provider only answers for places it issued; its PointFinder ids name stops, addresses, points of interest and
+	/// coordinates.
 	/// </summary>
 	private static JourneyResult? CheckEndpoints(Location from, Location to, Location? via = null)
 	{
-		if (via is not null)
-		{
-			if (!IsIssuedByVvo(via)) return JourneyResult.NotSuitable("vvo_endpoint_other_provider");
-
-			if (!via.IsRoutable || string.IsNullOrWhiteSpace(via.Id))
-			{
-				return JourneyResult.NotSuitable("vvo_via_missing_id");
-			}
-		}
-
-		if (!IsIssuedByVvo(from) || !IsIssuedByVvo(to))
+		if (!IsOurs(from.ProviderId) || !IsOurs(to.ProviderId) || !IsOurs(via?.ProviderId))
 		{
 			return JourneyResult.NotSuitable("vvo_endpoint_other_provider");
 		}
 
-		if (!from.IsRoutable || string.IsNullOrWhiteSpace(from.Id))
-		{
-			return JourneyResult.NotSuitable("vvo_origin_missing_id");
-		}
-
-		if (!to.IsRoutable || string.IsNullOrWhiteSpace(to.Id))
-		{
-			return JourneyResult.NotSuitable("vvo_destination_missing_id");
-		}
-
-		return null;
+		return via is { IsRoutable: false } ? JourneyResult.NotSuitable("vvo_via_missing_id")
+			: !from.IsRoutable ? JourneyResult.NotSuitable("vvo_origin_missing_id")
+			: !to.IsRoutable ? JourneyResult.NotSuitable("vvo_destination_missing_id")
+			: null;
 	}
 
-	private static bool IsIssuedByVvo(Location location) =>
-		string.IsNullOrWhiteSpace(location.ProviderId)
-		|| string.Equals(location.ProviderId, VvoProviderInfo.Id, StringComparison.OrdinalIgnoreCase);
-
 	/// <summary>
-	/// One trip request and its answer, shared by the search, the continuation and the leg alternative: no answer is a
-	/// failure, an answer without routes is an empty result (the service was reached and has nothing for the query),
-	/// otherwise the mapped journeys (everything offered unless <paramref name="limit"/> is given: the journey service
-	/// trims from the right end for the search mode).
+	/// One trip request and its answer: no answer is a failure, an answer without routes an empty result, otherwise the
+	/// mapped journeys, all of them unless <paramref name="limit"/> is given (the journey service trims from the right
+	/// end for the search mode).
 	/// </summary>
 	private static async Task<JourneyResult> TripsAsync(JourneyQuery query,
 		Func<TimeSpan, Task<VvoTripResponse?>> request, string what, int? limit = null)
@@ -428,7 +348,7 @@ public sealed partial class VvoJourneyProvider :
 		try
 		{
 			VvoTripResponse? response =
-				await request(TimeSpan.FromSeconds(Math.Clamp(query.TimeoutSeconds, 5, 60))).ConfigureAwait(false);
+				await request(ApiClient.TimeLimit(query.TimeoutSeconds)).ConfigureAwait(false);
 
 			if (response is null) return JourneyResult.Failure("vvo_no_response");
 
@@ -439,17 +359,17 @@ public sealed partial class VvoJourneyProvider :
 
 			RememberRouting(journeys, query.Routing);
 
-			return JourneyResult.Success(limit is { } maximum ? LimitResults(journeys, maximum) : journeys);
+			return JourneyResult.Success(limit is { } maximum && journeys.Count > maximum ? [.. journeys.Take(maximum)] : journeys);
 		}
-		catch (OperationCanceledException)
+		catch (ApiException ex)
 		{
-			throw;
+			DiagnosticLog.Write($"VVO {what} failed: {ex}");
+
+			// The detail says what the service answered, or the cause when there was no answer.
+			return JourneyResult.Failure(
+				string.IsNullOrWhiteSpace(ex.Message) ? "vvo_service_unreachable" : "vvo_service_error", ex.Detail);
 		}
-		catch (DDjourneys.Core.Api.ApiException ex)
-		{
-			return Failed(ex);
-		}
-		catch (Exception ex)
+		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
 			DiagnosticLog.Write($"VVO {what} failed: {ex}");
 
@@ -457,20 +377,7 @@ public sealed partial class VvoJourneyProvider :
 		}
 	}
 
-	/// <summary>
-	/// A failed request. The code says what kind of failure it was; the detail carries what the
-	/// service answered (status line and start of the body), or the cause when there was no answer.
-	/// </summary>
-	private static JourneyResult Failed(DDjourneys.Core.Api.ApiException ex)
-	{
-		DiagnosticLog.Write($"VVO request failed: {ex}");
-
-		return JourneyResult.Failure(
-			string.IsNullOrWhiteSpace(ex.Message) ? "vvo_service_unreachable" : "vvo_service_error",
-			ex.Detail);
-	}
-
-	private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, RoutingPreferences> RoutingByRoute = [];
+	private static readonly ConditionalWeakTable<object, RoutingPreferences> RoutingByRoute = [];
 
 	private static void RememberRouting(IReadOnlyList<Journey> journeys, RoutingPreferences routing)
 	{
@@ -487,7 +394,7 @@ public sealed partial class VvoJourneyProvider :
 	private static RoutingPreferences? RoutingOf(Journey journey) =>
 		journey.ProviderData is { } route && RoutingByRoute.TryGetValue(route, out RoutingPreferences? routing) ? routing : null;
 
-	private static int GetTrackingMatchScore(Journey expected, Journey actual, bool strictStops = true)
+	private static int GetTrackingMatchScore(Journey expected, Journey actual, bool strictStops)
 	{
 		if (!string.Equals(expected.From.Id, actual.From.Id,
 			StringComparison.OrdinalIgnoreCase) || !string.Equals(expected.To.Id, actual.To.Id,
@@ -498,12 +405,9 @@ public sealed partial class VvoJourneyProvider :
 
 		int score = 10;
 
-		for (int i = 0;
-			i < expected.Legs.Count;
-			i++)
+		for (int i = 0; i < expected.Legs.Count; i++)
 		{
 			JourneyLeg expectedLeg = expected.Legs[i];
-
 			JourneyLeg actualLeg = actual.Legs[i];
 
 			if (expectedLeg.Mode != actualLeg.Mode
@@ -517,31 +421,14 @@ public sealed partial class VvoJourneyProvider :
 
 			score += 10;
 
-			if (!string.IsNullOrWhiteSpace(
-				expectedLeg.Id)
-				&& !string.IsNullOrWhiteSpace(actualLeg.Id)
-				&& string.Equals(expectedLeg.Id, actualLeg.Id, StringComparison.Ordinal))
-			{
-				score += 2;
-			}
+			if (!string.IsNullOrWhiteSpace(expectedLeg.Id) && expectedLeg.Id == actualLeg.Id) score += 2;
 
 			if (strictStops && expectedLeg.Stops.Count > 0 && actualLeg.Stops.Count > 0)
 			{
-				if (expectedLeg.Stops.Count
-					!= actualLeg.Stops.Count)
+				if (!expectedLeg.Stops.Select(stop => stop.Station.Id)
+					.SequenceEqual(actualLeg.Stops.Select(stop => stop.Station.Id), StringComparer.OrdinalIgnoreCase))
 				{
 					return 0;
-				}
-
-				for (int stopIndex = 0;
-					stopIndex < expectedLeg.Stops.Count;
-					stopIndex++)
-				{
-					if (!string.Equals(expectedLeg.Stops[stopIndex].Station.Id,
-						actualLeg.Stops[stopIndex].Station.Id, StringComparison.OrdinalIgnoreCase))
-					{
-						return 0;
-					}
 				}
 
 				score += 5;
@@ -579,18 +466,6 @@ public sealed partial class VvoJourneyProvider :
 		return totalSeconds;
 	}
 
-	private static Location ToLocation(Station station) =>
-		new()
-		{
-			Id = string.IsNullOrWhiteSpace(station.Id) ? null : station.Id,
-			ProviderId =
-				string.IsNullOrWhiteSpace(station.ProviderId) ? VvoProviderInfo.Id : station.ProviderId,
-			Name = station.Name,
-			Place = station.Place,
-			Latitude = station.Latitude,
-			Longitude = station.Longitude
-		};
-
 	/// <summary>
 	/// With alternative stops allowed the VVO takes a stop five minutes away for the stopover itself and answers with a
 	/// journey that never gets there, so a search through one goes without them.
@@ -614,14 +489,11 @@ public sealed partial class VvoJourneyProvider :
 					ExtraChargeFilter.LocalTraffic => "LocalTraffic",
 					_ => string.Empty
 				},
-			ModesOfTransport =
-				[.. Enum.GetValues<ModeFilter>()
-					.Where(mode => mode is not ModeFilter.None and not ModeFilter.All && modes.HasFlag(mode))
-					.Select(mode => mode.ToString())]
+			ModesOfTransport = VvoModeMapper.Names(modes)
 		};
 	}
 
-	private static VvoMobilitySettings CreateMobilitySettings(RoutingPreferences? routing = null)
+	private static VvoMobilitySettings CreateMobilitySettings(RoutingPreferences? routing)
 	{
 		routing ??= RoutingPreferences.Default;
 
@@ -642,12 +514,5 @@ public sealed partial class VvoJourneyProvider :
 			LeastChange = routing.FewestTransfers,
 			Entrance = routing.Entrance.ToString()
 		};
-	}
-
-	private static IReadOnlyList<Journey> LimitResults(IReadOnlyList<Journey> journeys, int maximum)
-	{
-		if (maximum <= 0 || journeys.Count <= maximum) return journeys;
-
-		return [.. journeys.Take(maximum)];
 	}
 }

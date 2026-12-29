@@ -1,3 +1,4 @@
+using DDjourneys.Core.Diagnostics;
 using DDjourneys.Pages;
 using DDjourneys.Support;
 
@@ -39,58 +40,50 @@ public sealed class TrackedJourneyNavigator
 			_delivering = true;
 		}
 
-		try
+		// Bounded: a start that never gets a window (a headless start) must not wait for ever.
+		for (int attempt = 0; ; attempt++)
 		{
-			// Bounded: a start that never gets a window (a headless start) must not wait for ever.
-			for (int attempt = 0; attempt < MaxAttempts; attempt++)
+			string? planId;
+
+			lock (_gate)
 			{
-				string? planId;
+				planId = _pending;
 
-				lock (_gate)
+				// Given up under the lock that decides who delivers, so that a request made meanwhile is not left behind.
+				if (planId is null || attempt == MaxAttempts)
 				{
-					planId = _pending;
-				}
-
-				if (planId is null) return;
-
-				bool delivered;
-
-				try
-				{
-					delivered = await MainThread.InvokeOnMainThreadAsync(() => TryNavigateAsync(planId));
-				}
-				catch (Exception ex)
-				{
-					// The shell was busy with another navigation: tried again like a shell that is not there yet.
-					DDjourneys.Core.Diagnostics.DiagnosticLog.Write($"Opening the followed journeys failed, trying again: {ex.Message}");
-
-					delivered = false;
-				}
-
-				if (delivered)
-				{
-					lock (_gate)
-					{
-						if (_pending == planId)
-						{
-							_pending = null;
-						}
-					}
+					_delivering = false;
 
 					return;
 				}
-
-				await Task.Delay(RetryDelay);
 			}
-		}
-		finally
-		{
+
+			bool delivered = false;
+
+			try
+			{
+				delivered = await MainThread.InvokeOnMainThreadAsync(() => TryNavigateAsync(planId));
+			}
+			catch (Exception ex)
+			{
+				// The shell was busy with another navigation: tried again like a shell that is not there yet.
+				DiagnosticLog.Write($"Opening the followed journeys failed, trying again: {ex.Message}");
+			}
+
+			if (!delivered)
+			{
+				await Task.Delay(RetryDelay);
+
+				continue;
+			}
+
 			lock (_gate)
 			{
-				_delivering = false;
+				if (_pending == planId) _pending = null;
 			}
 		}
 	}
+
 	private static async Task<bool> TryNavigateAsync(string planId)
 	{
 		if (Shell.Current is not { CurrentPage: PanePage front }) return false;

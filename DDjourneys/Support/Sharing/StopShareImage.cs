@@ -1,15 +1,11 @@
-using System.Security.Cryptography;
-using System.Text;
 using DDjourneys.Core.Contract;
 using SkiaSharp;
 
 namespace DDjourneys.Support.Sharing;
 
 /// <summary>
-/// Draws a QR code as a PNG: black modules on white, whatever the theme is - a QR code is a printed
-/// thing, like the plan pages that stay light paper in dark mode. The quiet zone comes with the matrix
-/// (the engine adds four white modules on every side); the modules are painted as whole pixels, the
-/// module size a whole number, so every module is equally wide and the code stays crisp at any zoom.
+/// Draws a QR code as a PNG: black on white in every theme, a module a whole number of pixels. The quiet zone is
+/// part of the matrix.
 /// </summary>
 public static class StopShareImage
 {
@@ -19,10 +15,7 @@ public static class StopShareImage
 	/// <summary>Renders the code and writes it to a PNG in the cache directory; returns its path.</summary>
 	public static string Render(QrMatrix qr)
 	{
-		string folder = Path.Combine(FileSystem.CacheDirectory, "share");
-		Directory.CreateDirectory(folder);
-
-		string path = Path.Combine(folder, $"stop-qr-{Fingerprint(qr)}.png");
+		string path = FileSharing.NewPicture("stop-qr");
 		int module = Math.Max(1, TargetPixels / qr.Size);
 		int side = module * qr.Size;
 
@@ -53,22 +46,5 @@ public static class StopShareImage
 		data.SaveTo(stream);
 
 		return path;
-	}
-
-	private static string Fingerprint(QrMatrix qr)
-	{
-		var builder = new StringBuilder(qr.Size * qr.Size + 16);
-		builder.Append(qr.Version).Append(':').Append(qr.Size).Append(':');
-
-		for (int y = 0; y < qr.Size; y++)
-		{
-			for (int x = 0; x < qr.Size; x++)
-			{
-				builder.Append(qr.Modules[y, x] ? '1' : '0');
-			}
-		}
-
-		byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(builder.ToString()));
-		return Convert.ToHexString(hash, 0, 12).ToLowerInvariant();
 	}
 }

@@ -1,12 +1,8 @@
 ﻿namespace DDjourneys.Core.Models;
 
-/// <summary>
-/// Describes the nature of a non-transit movement or interruption
-/// between journey legs.
-/// </summary>
+/// <summary>What a passenger does between two rides.</summary>
 public enum TransferKind
 {
-	/// <summary>Unknown transfer type.</summary>
 	Unknown,
 
 	/// <summary>Same platform or immediate interchange.</summary>
@@ -21,12 +17,6 @@ public enum TransferKind
 	/// <summary>Walk between locations, platforms, stops, or stations.</summary>
 	Walk,
 
-	/// <summary>Remaining inside the same vehicle while the route continues.</summary>
-	StayInVehicle,
-
-	/// <summary>
-	/// Accessibility-related movement such as elevators,
-	/// ramps, or assistance paths.
-	/// </summary>
+	/// <summary>Stairs, a lift, a ramp.</summary>
 	Accessibility
 }

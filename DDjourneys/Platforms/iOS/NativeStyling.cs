@@ -112,9 +112,9 @@ internal static class NativeStyling
 	{
 		field.BorderStyle = UITextBorderStyle.None;
 		field.Layer.CornerRadius = (nfloat)Support.Corners.Control;
-		field.LeftView = new UIView(new CoreGraphics.CGRect(0, 0, 10, 1));
+		field.LeftView = new UIView(new CGRect(0, 0, 10, 1));
 		field.LeftViewMode = UITextFieldViewMode.Always;
-		field.RightView = new UIView(new CoreGraphics.CGRect(0, 0, 10, 1));
+		field.RightView = new UIView(new CGRect(0, 0, 10, 1));
 		field.RightViewMode = UITextFieldViewMode.Always;
 	}
 }

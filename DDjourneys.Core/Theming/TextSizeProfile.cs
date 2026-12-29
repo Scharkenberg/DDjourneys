@@ -1,18 +1,14 @@
 namespace DDjourneys.Core.Theming;
 
 /// <summary>
-/// The app's own text-size axis (B11): a multiplier on the seven type-scale tokens of Tokens.xaml. The tokens
-/// themselves stay the designed values; the applier writes the scaled numbers into the resources, and the style
-/// setters read them as DynamicResource so a change reaches every styled label at once. Min sizes and rows scale
-/// with the same factor (through the density applier), so bigger text never gets clipped.
+/// The app's own text size: a factor on the type-scale tokens of Tokens.xaml, and on minimum sizes and rows, so that
+/// larger text is not clipped.
 /// </summary>
 public static class TextSizeProfile
 {
 	public const string NormalId = "normal";
 	public const string LargeId = "large";
 	public const string LargestId = "largest";
-
-	public static IReadOnlyList<string> Ids { get; } = [NormalId, LargeId, LargestId];
 
 	public static string Normalize(string? id) =>
 		id switch

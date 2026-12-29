@@ -1,7 +1,5 @@
 ﻿using System.Globalization;
 using System.Text.RegularExpressions;
-using DDjourneys.Core.Providers.Vvo.Models;
-using static DDjourneys.Tracking.Schutzengel.SchutzengelWireCodes;
 
 namespace DDjourneys.Tracking.Schutzengel;
 
@@ -16,25 +14,14 @@ internal static partial class SchutzengelTariffMapper
 			CultureInfo.InvariantCulture, out int value) ? value : 0;
 	}
 
+	/// <summary>The first two zones, empty where there is none.</summary>
 	internal static string[] ZoneStrings(string? value)
 	{
-		if (string.IsNullOrWhiteSpace(value))
-		{
-			return
-			[
-				string.Empty,
-				string.Empty];
-		}
+		string[] parts = (value ?? string.Empty).Split(',');
 
-		string[] parts = value.Split(',', StringSplitOptions.None);
+		string At(int index) => index < parts.Length ? ZoneNoiseRx().Replace(parts[index], string.Empty).Trim() : string.Empty;
 
-		string First(int index) =>
-			index < parts.Length ? ZoneNoiseRx().Replace(parts[index], string.Empty).Trim() : string.Empty;
-
-		return
-		[
-			First(0),
-			First(1)];
+		return [At(0), At(1)];
 	}
 
 	[GeneratedRegex(@"TZ\s|\(\d+\)")]

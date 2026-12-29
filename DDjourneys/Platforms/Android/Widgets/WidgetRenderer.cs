@@ -8,6 +8,7 @@ using DDjourneys.Core.Models;
 using DDjourneys.Core.Widgets;
 using DDjourneys.Localization;
 using DDjourneys.Support;
+using DDjourneys.Support.Widgets;
 
 namespace DDjourneys.Platforms.Android.Widgets;
 
@@ -22,18 +23,20 @@ internal static class WidgetRenderer
 	{
 		WidgetStrings strings = LocalizationService.Current.CurrentStrings.Widgets;
 
-		var views = new RemoteViews(context.PackageName, WidgetResources.Layout(context, "widget_main"));
+		var views = new RemoteViews(context.PackageName, AndroidResources.Layout(context, "widget_main"));
 
-		int root = WidgetResources.Id(context, "w_root");
+		int root = AndroidResources.Id(context, "w_root");
 
 		// The whole surface refreshes; before the widget is set up it opens its settings instead.
 		views.SetOnClickPendingIntent(root, needsSetup ? ConfigureIntent(context, widgetId) : RefreshIntent(context, widgetId, kind));
-		views.SetOnClickPendingIntent(WidgetResources.Id(context, "w_open"), OpenAppIntent(context, widgetId));
-		views.SetInt(WidgetResources.Id(context, "w_open"), "setColorFilter", WidgetResources.ColorValue(context, "widget_accent"));
+		views.SetOnClickPendingIntent(AndroidResources.Id(context, "w_open"), OpenAppIntent(context, widgetId));
+		views.SetInt(AndroidResources.Id(context, "w_open"), "setColorFilter", AndroidResources.ColorValue(context, "widget_accent"));
+		views.SetContentDescription(AndroidResources.Id(context, "w_open"), strings.CardOpen);
 
 		WidgetLayout layout = WidgetLayout.For(widthDp, heightDp, config?.MaxRows ?? 0, context.Resources?.Configuration?.FontScale ?? 1);
 
-		views.SetTextViewText(WidgetResources.Id(context, "w_title"), config is { Title.Length: > 0 } ? config.Title : Title(kind, snapshot, strings));
+		views.SetTextViewText(AndroidResources.Id(context, "w_title"), config is { Title.Length: > 0 } ? config.Title
+			: snapshot is { Title.Length: > 0 } ? snapshot.Title : WidgetSnapshots.NameOf(kind, strings));
 
 		Header(context, views, layout, snapshot, refreshing, strings);
 
@@ -47,7 +50,7 @@ internal static class WidgetRenderer
 								: strings.TapToRefresh
 						: string.Empty;
 
-		int messageId = WidgetResources.Id(context, "w_message");
+		int messageId = AndroidResources.Id(context, "w_message");
 
 		views.SetTextViewText(messageId, message);
 		views.SetViewVisibility(messageId, message.Length > 0 ? ViewStates.Visible : ViewStates.Gone);
@@ -61,15 +64,11 @@ internal static class WidgetRenderer
 		// One row with a note keeps its room in every row: the times stay in one column.
 		bool notes = rows.Any(row => row.Delay.Length > 0 && row.DelayLevel != WidgetDelay.Cancelled);
 
-		for (int slot = 0; slot < WidgetLayout.MaxRows; slot++)
-		{
-			Row(context, views, slot, slot < rows.Count ? rows[slot] : null, layout.Detail, notes);
+		int list = AndroidResources.Id(context, "w_rows");
 
-			if (slot < rows.Count)
-			{
-				views.SetViewPadding(WidgetResources.Id(context, $"w_row_{slot}"), 0, vertical, 0, vertical);
-			}
-		}
+		views.RemoveAllViews(list);
+
+		foreach (WidgetRow row in rows) views.AddView(list, Row(context, row, layout.Detail, notes, vertical));
 
 		return views;
 	}
@@ -87,20 +86,10 @@ internal static class WidgetRenderer
 		return fitted;
 	}
 
-	private static string Title(WidgetKind kind, WidgetSnapshot? snapshot, WidgetStrings strings) =>
-		snapshot is { Title.Length: > 0 } ? snapshot.Title : kind switch
-			{
-				WidgetKind.Route => strings.NameRoute,
-				WidgetKind.Departures => strings.NameDepartures,
-				WidgetKind.Arrivals => strings.NameArrivals,
-				WidgetKind.NearbyStops => strings.NameNearby,
-				_ => strings.NameNearbyDepartures
-			};
-
 	private static void Header(Context context, RemoteViews views, WidgetLayout layout,
 		WidgetSnapshot? snapshot, bool refreshing, WidgetStrings strings)
 	{
-		int updated = WidgetResources.Id(context, "w_updated");
+		int updated = AndroidResources.Id(context, "w_updated");
 
 		string text = string.Empty;
 		string color = "widget_muted";
@@ -120,28 +109,21 @@ internal static class WidgetRenderer
 		}
 
 		views.SetTextViewText(updated, text);
-		views.SetTextColor(updated, WidgetResources.ColorOf(context, color));
+		views.SetTextColor(updated, AndroidResources.ColorOf(context, color));
 		views.SetViewVisibility(updated, text.Length > 0 ? ViewStates.Visible : ViewStates.Gone);
 	}
 
-	private static void Row(Context context, RemoteViews views, int slot, WidgetRow? row, WidgetDetail detail, bool notes)
+	private static RemoteViews Row(Context context, WidgetRow row, WidgetDetail detail, bool notes, int padding)
 	{
-		int container = WidgetResources.Id(context, $"w_row_{slot}");
+		var views = new RemoteViews(context.PackageName, AndroidResources.Layout(context, "widget_row"));
 
-		if (row is null)
-		{
-			views.SetViewVisibility(container, ViewStates.Gone);
+		views.SetViewPadding(AndroidResources.Id(context, "w_row"), 0, padding, 0, padding);
 
-			return;
-		}
-
-		views.SetViewVisibility(container, ViewStates.Visible);
-
-		int chip = WidgetResources.Id(context, $"w_chip_{slot}");
-		int main = WidgetResources.Id(context, $"w_main_{slot}");
-		int sub = WidgetResources.Id(context, $"w_sub_{slot}");
-		int delay = WidgetResources.Id(context, $"w_delay_{slot}");
-		int time = WidgetResources.Id(context, $"w_time_{slot}");
+		int chip = AndroidResources.Id(context, "w_chip");
+		int main = AndroidResources.Id(context, "w_main");
+		int sub = AndroidResources.Id(context, "w_sub");
+		int delay = AndroidResources.Id(context, "w_delay");
+		int time = AndroidResources.Id(context, "w_time");
 
 		bool header = row.Kind == WidgetRowKind.Header;
 
@@ -153,7 +135,7 @@ internal static class WidgetRenderer
 		if (showChip)
 		{
 			views.SetTextViewText(chip, row.Chip);
-			views.SetInt(chip, "setBackgroundResource", WidgetResources.Drawable(context, ChipDrawable(row.Mode)));
+			views.SetInt(chip, "setBackgroundResource", AndroidResources.Drawable(context, ChipDrawable(row.Mode)));
 		}
 
 		// Main text always shows: it takes what the chip and the time leave and is cut with an ellipsis, never dropped.
@@ -164,7 +146,7 @@ internal static class WidgetRenderer
 		if (showMain)
 		{
 			views.SetTextViewText(main, row.Main);
-			views.SetTextColor(main, WidgetResources.ColorOf(context, header ? "widget_accent" : "widget_ink"));
+			views.SetTextColor(main, AndroidResources.ColorOf(context, header ? "widget_accent" : "widget_ink"));
 		}
 
 		bool showSub = detail == WidgetDetail.Full && row.Sub.Length > 0;
@@ -190,7 +172,7 @@ internal static class WidgetRenderer
 		if (showDelay)
 		{
 			views.SetTextViewText(delay, row.Delay);
-			views.SetTextColor(delay, WidgetResources.ColorOf(context, row.DelayLevel == WidgetDelay.Cancelled ? "widget_cancelled" : "widget_late"));
+			views.SetTextColor(delay, AndroidResources.ColorOf(context, row.DelayLevel == WidgetDelay.Cancelled ? "widget_cancelled" : "widget_late"));
 		}
 
 		views.SetViewVisibility(time, row.Time.Length > 0 ? ViewStates.Visible : ViewStates.Gone);
@@ -199,7 +181,7 @@ internal static class WidgetRenderer
 		// A late or cancelled departure shows it in the time too, so even the smallest widget says so.
 		views.SetTextColor(
 			time,
-			WidgetResources.ColorOf(
+			AndroidResources.ColorOf(
 				context,
 				header ? "widget_muted" : row.DelayLevel switch
 					{
@@ -207,6 +189,8 @@ internal static class WidgetRenderer
 						WidgetDelay.Late => "widget_late",
 						_ => "widget_ink"
 					}));
+
+		return views;
 	}
 
 	private static string ChipDrawable(TransitMode mode) =>

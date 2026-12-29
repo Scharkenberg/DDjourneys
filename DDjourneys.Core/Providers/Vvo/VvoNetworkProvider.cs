@@ -1,5 +1,7 @@
-using DDjourneys.Core.Diagnostics;
 using System.Globalization;
+using System.Text.Json;
+using DDjourneys.Core.Api;
+using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Models;
 using DDjourneys.Core.Providers.Abstractions;
 using DDjourneys.Core.Providers.Vvo.Mapping;
@@ -10,10 +12,10 @@ namespace DDjourneys.Core.Providers.Vvo;
 
 /// <summary>
 /// Departure monitor, route changes, stop lines, nearby stops and tariff zones of the VVO WebAPI
-/// (<c>dm</c>, <c>dm/trip</c>, <c>rc</c>, <c>rc/lines</c>, <c>stt/lines</c>, <c>map/pins</c>, <c>map/polygons</c>).
-/// Failures are thrown (<see cref="Api.ApiException"/>); a service that answers "no data" gives an empty result.
+/// (<c>dm</c>, <c>dm/trip</c>, <c>rc</c>, <c>stt/lines</c>, <c>map/pins</c>, <c>map/polygons</c>).
+/// Failures are thrown (<see cref="ApiException"/>); a service that answers "no data" gives an empty result.
 /// </summary>
-public sealed class VvoNetworkProvider :
+public sealed class VvoNetworkProvider(VvoApiClient apiClient) :
 	IDepartureProvider,
 	INetworkInfoProvider,
 	IStopAreaProvider,
@@ -26,15 +28,9 @@ public sealed class VvoNetworkProvider :
 
 	private static readonly TimeSpan ZoneTimeout = TimeSpan.FromSeconds(60);
 
-	private readonly VvoApiClient _apiClient;
 	private readonly SemaphoreSlim _zoneGate = new(1, 1);
 	private IReadOnlyList<ZonePolygon>? _zones;
 	private DateTimeOffset _zonesExpire;
-
-	public VvoNetworkProvider(VvoApiClient apiClient)
-	{
-		_apiClient = apiClient;
-	}
 
 	/// <summary>Where the tariff zone answer is kept between starts (null: memory only).</summary>
 	public string? ZoneFile { get; init; }
@@ -48,99 +44,34 @@ public sealed class VvoNetworkProvider :
 	{
 		if (string.IsNullOrWhiteSpace(query.Stop.Id)) return DepartureBoard.Empty;
 
-		// The time of the board, in the forms the service reads: ISO in UTC first, the Microsoft date second.
-		// A board that starts long before the wanted time means the service ignored the time (it answers for
-		// now when it cannot read it): then the other form is tried, once. A time that has gone is asked once:
-		// the service never shows the past ("time was expired and corrected to current time", in every form),
-		// so the other forms only added round trips (DepartureService asks TRIAS for past boards first).
-		string?[] forms =
-			query.Time is { } wanted
-				? wanted < DateTimeOffset.Now - TimeSpan.FromMinutes(2)
-					? [wanted.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture)]
-					:
-				[
-					wanted.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture),
-					$"/Date({wanted.ToUnixTimeMilliseconds()}+0000)/",
-					wanted.ToString("yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture),
-					$"/Date({wanted.ToUnixTimeMilliseconds()}{(wanted.Offset < TimeSpan.Zero ? '-' : '+')}{Math.Abs(wanted.Offset.Hours):00}{Math.Abs(wanted.Offset.Minutes):00})/",
-					wanted.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture)]
-				: [null];
+		VvoDepartureResponse? response =
+			await apiClient.GetDeparturesAsync(
+				new VvoDepartureRequest
+				{
+					StopId = query.Stop.Id,
+					Limit = Math.Clamp(query.Limit, 1, 60),
+					Time = query.Time is { } wanted ? VvoApiClient.IsoUtc(wanted) : null,
+					IsArrival = query.IsArrival,
+					ModesOfTransport = query.Modes is ModeFilter.None or ModeFilter.All ? null : VvoModeMapper.Names(query.Modes)
+				},
+				ApiClient.TimeLimit(query.TimeoutSeconds),
+				cancellationToken).ConfigureAwait(false);
 
-		DepartureBoard best = DepartureBoard.Empty;
-		List<DepartureBoard> closest = [];
-		bool found = false;
+		DepartureBoard board =
+			response is null ? DepartureBoard.Empty : VvoNetworkMapper.MapBoard(response, query.Stop, query.IsArrival);
 
-		foreach (string? form in forms)
+		if (query.Time is { } at)
 		{
-			VvoDepartureResponse? response =
-				await _apiClient.GetDeparturesAsync(
-					new VvoDepartureRequest
-					{
-						StopId = query.Stop.Id,
-						Limit = Math.Clamp(query.Limit, 1, 60),
-						Time = form,
-						IsArrival = query.IsArrival,
-						ModesOfTransport = ModesOf(query.Modes)
-					},
-					Timeout(query.TimeoutSeconds),
-					cancellationToken).ConfigureAwait(false);
-
-			DepartureBoard board =
-				response is null
-					? DepartureBoard.Empty
-					: VvoNetworkMapper.MapBoard(response, query.Stop, query.IsArrival);
-
-			best = board;
-
-			if (query.Time is not { } at) break;
-
-			bool past = at < DateTimeOffset.Now - TimeSpan.FromMinutes(2);
-
-			// An empty board for a time in the past is the service not reading the time, not a quiet stop: the other
-			// forms are tried. An empty board for a time to come is a quiet stop.
-			if (board.Departures.Count == 0)
-			{
-				DiagnosticLog.Write($"[VVO] board for {at:dd.MM. HH:mm} asked as '{form}': empty{(past ? ", trying the other form" : string.Empty)}");
-
-				if (!past) break;
-
-				continue;
-			}
-
-			closest.Add(board);
-
-			// The expected time: a board may start with a vehicle that was due long before the wanted time.
-			DateTimeOffset first = board.Departures[0].Effective;
-
-			// Read: the board starts at the wanted time (a little before it). Not read: it starts
-			// long before, or - for a time in the past - at "now", which is what the service answers for a time it
-			// does not understand (the departures of the past are served only when the time is read).
-			bool read = first >= at - TimeSpan.FromMinutes(10) && (!past || first <= at + TimeSpan.FromMinutes(45));
-
-			DiagnosticLog.Write($"[VVO] board for {at:dd.MM. HH:mm} asked as '{form}': {board.Departures.Count} rows from {first:dd.MM. HH:mm} to {board.Departures[^1].Scheduled:HH:mm}, {(read ? "read" : "not read")}");
-
-			if (read)
-			{
-				found = true;
-
-				break;
-			}
+			DiagnosticLog.Write($"[VVO] board for {at:dd.MM. HH:mm}: {board.Departures.Count} rows from {board.Departures.FirstOrDefault()?.Effective:dd.MM. HH:mm}");
 		}
 
-		// Nothing read: the board that comes closest to the wanted time.
-		if (!found && query.Time is { } target && closest.Count > 0)
-		{
-			best = closest.OrderBy(board => (board.Departures[0].Effective - target).Duration()).First();
-		}
-
-		return best;
+		return board;
 	}
 
 	/// <inheritdoc />
 	public async Task<IReadOnlyList<RunStop>> GetRunAsync(Departure departure, int timeoutSeconds = 15,
 		CancellationToken cancellationToken = default)
 	{
-		// Without the course's geometry (about 40 % of the answer): nobody draws it from here.
 		VvoRunResponse? response =
 			await GetRunResponseAsync(departure, timeoutSeconds, mapData: false, cancellationToken).ConfigureAwait(false);
 
@@ -160,7 +91,7 @@ public sealed class VvoNetworkProvider :
 			};
 	}
 
-	/// <summary>The run answer behind a departure, whichever of the request forms the service takes.</summary>
+	/// <summary>The run answer behind a departure; <paramref name="mapData"/> is about 40 % of it.</summary>
 	private async Task<VvoRunResponse?> GetRunResponseAsync(Departure departure, int timeoutSeconds, bool mapData,
 		CancellationToken cancellationToken)
 	{
@@ -197,18 +128,15 @@ public sealed class VvoNetworkProvider :
 			return same;
 		}
 
-		VvoRunResponse? response = await _apiClient.GetDepartureRunAsync(
-			_apiClient.BuildRunAttempts(departure.Id, departure.StopId, departure.IsArrival, token, mapData), Matches,
-			Timeout(timeoutSeconds), cancellationToken).ConfigureAwait(false);
-
-		return response;
+		return await apiClient.GetDepartureRunAsync(departure.Id, departure.StopId, departure.IsArrival, token, mapData,
+			Matches, ApiClient.TimeLimit(timeoutSeconds), cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc />
 	public async Task<DisruptionReport> GetDisruptionsAsync(bool exactShortTerm = false,
 		CancellationToken cancellationToken = default)
 	{
-		// "shortterm" means "include short-term changes" (kiliankoe/vvo docs), so the full list always asks for them.
+		// "shortterm" means "include short-term changes": the full list always asks for them.
 		Task<VvoRouteChangesResponse?> full = AskRouteChangesAsync(true, cancellationToken);
 
 		if (!exactShortTerm)
@@ -218,8 +146,7 @@ public sealed class VvoNetworkProvider :
 			return response is null ? DisruptionReport.Empty : VvoNetworkMapper.MapDisruptions(response);
 		}
 
-		// Short-term = what the full list has beyond the list without short-term changes; the Type field cannot be relied on for it
-		// (the page's short-term switch kept nothing).
+		// Short-term = what the full list has beyond the list without short-term changes: the Type field does not tell.
 		Task<VvoRouteChangesResponse?> plannedOnly = AskRouteChangesAsync(false, cancellationToken);
 		await Task.WhenAll(full, plannedOnly).ConfigureAwait(false);
 
@@ -240,19 +167,8 @@ public sealed class VvoNetworkProvider :
 	}
 
 	private Task<VvoRouteChangesResponse?> AskRouteChangesAsync(bool shortTerm, CancellationToken cancellationToken) =>
-		_apiClient.GetRouteChangesAsync(new VvoRouteChangesRequest { ShortTerm = shortTerm },
+		apiClient.GetRouteChangesAsync(new VvoRouteChangesRequest { ShortTerm = shortTerm },
 			cancellationToken: cancellationToken);
-
-	/// <inheritdoc />
-	public async Task<IReadOnlyList<DisruptionLine>> GetDisruptedLinesAsync(
-		CancellationToken cancellationToken = default)
-	{
-		VvoChangedLinesResponse? response =
-			await _apiClient.GetChangedLinesAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
-
-		return response is null ? [] : [.. response.Lines.Select(VvoNetworkMapper.MapLine)
-				.OfType<DisruptionLine>()];
-	}
 
 	/// <inheritdoc />
 	public async Task<IReadOnlyList<StopLine>> GetStopLinesAsync(Location stop,
@@ -261,7 +177,7 @@ public sealed class VvoNetworkProvider :
 		if (string.IsNullOrWhiteSpace(stop.Id)) return [];
 
 		VvoStopLinesResponse? response =
-			await _apiClient.GetStopLinesAsync(stop.Id, cancellationToken: cancellationToken)
+			await apiClient.GetStopLinesAsync(stop.Id, cancellationToken: cancellationToken)
 				.ConfigureAwait(false);
 
 		return response is null ? [] : VvoNetworkMapper.MapStopLines(response);
@@ -282,15 +198,14 @@ public sealed class VvoNetworkProvider :
 			return [];
 		}
 
-		// The whole view, not a kilometre-capped circle around its centre: a box of the view's own size keeps
-		// every stop that is on screen, and the same stop stays in the answer while only the view's edge moves.
+		// A box of the view's own size: every stop that is on screen.
 		int radius = Math.Clamp(radiusMeters, 100, 10_000);
 
 		// GK4 is metric (scale 1 on the central meridian, about 1.0001 in Saxony): a box in metres is a box here.
 		static string Metres(double value) => Math.Round(value).ToString("F0", CultureInfo.InvariantCulture);
 
 		VvoMapPinsResponse? response =
-			await _apiClient.GetMapPinsAsync(
+			await apiClient.GetMapPinsAsync(
 				new VvoMapPinsRequest
 				{
 					SouthWestLatitude = Metres(centre.Northing - radius),
@@ -310,23 +225,9 @@ public sealed class VvoNetworkProvider :
 
 		DiagnosticLog.Write($"[Stops] VVO map/pins: {response.Pins.Count} pins for the box around {latitude:F5},{longitude:F5} ({radius} m), status {response.Status?.Code ?? "none"}");
 
-		List<Location> stops = [];
-		int unreadable = 0;
+		Location[] stops = [.. response.Pins.Select(PinToStop).OfType<Location>()];
 
-		foreach (string pin in response.Pins)
-		{
-			if (PinToStop(pin) is { } stop)
-			{
-				stops.Add(stop);
-			}
-			else
-			{
-				unreadable++;
-			}
-		}
-
-		// The 1.45 factor: the farthest corner of the box is sqrt(2) * radius from its centre (a circle of 1.25 cut
-		// the corners off, which looked like stops missing at the edges of the view).
+		// The farthest corner of the box is sqrt(2) * radius from its centre.
 		List<NearbyStop> result =
 			[.. stops
 				.Select(
@@ -338,7 +239,7 @@ public sealed class VvoNetworkProvider :
 						}).Where(nearby => nearby.DistanceMeters <= radius * 1.45)
 				.OrderBy(nearby => nearby.DistanceMeters)];
 
-		DiagnosticLog.Write($"[Stops] VVO map/pins read: {stops.Count} stops of {response.Pins.Count} pins ({unreadable} not stops), {result.Count} inside the box");
+		DiagnosticLog.Write($"[Stops] VVO map/pins read: {stops.Length} stops of {response.Pins.Count} pins, {result.Count} inside the box");
 
 		if (result.Count == 0 && response.Pins.Count > 0)
 		{
@@ -353,51 +254,36 @@ public sealed class VvoNetworkProvider :
 		int.TryParse(id, out _) || id.StartsWith("de:", StringComparison.OrdinalIgnoreCase);
 
 	/// <summary>
-	/// A map pin as a stop. The layout of a pin is not documented: the name is the first text field that is neither
-	/// the id nor a number, the position the first two numbers in the GK4 range (either order), a stop has a DHID
-	/// id and a type that is empty or says stop.
+	/// A map pin as a stop: "id|type|place|name|coordinate|coordinate|...", the place empty in Dresden. Not documented, so
+	/// a pin with one text only is read too (that is the name), and the position is the first two numbers of GK4 size.
 	/// </summary>
-	private static Location? PinToStop(string? pin)
+	internal static Location? PinToStop(string? pin)
 	{
-		if (pin is null) return null;
+		string[] fields = (pin ?? string.Empty).Split('|', StringSplitOptions.TrimEntries);
 
-		string[] fields = pin.Split('|');
+		if (fields.Length < 6 || !IsStopId(fields[0]) || fields[1].ToLowerInvariant() is not ("" or "stop" or "s")) return null;
 
-		if (fields.Length < 6 || !IsStopId(fields[0])) return null;
+		string[] texts = [.. fields.Skip(2).Take(2).Where(field => field.Length > 0 && !double.TryParse(field, NumberStyles.Float, CultureInfo.InvariantCulture, out _))];
 
-		string type = fields[1].Trim();
+		double[] numbers =
+			[.. fields.Skip(2)
+				.Select(field => double.TryParse(field, NumberStyles.Float, CultureInfo.InvariantCulture, out double value) ? value : 0)
+				.Where(value => value >= 100_000).Take(2)];
 
-		if (type.Length > 0 && !type.Equals("stop", StringComparison.OrdinalIgnoreCase) && !type.Equals("s", StringComparison.OrdinalIgnoreCase))
+		if (texts.Length == 0
+			|| numbers.Length < 2
+			|| !VvoCoordinateConverter.TryFromPair(numbers[0], numbers[1], out (double Latitude, double Longitude) position))
 		{
 			return null;
 		}
-
-		string? name =
-			fields.Skip(2).Select(field => field.Trim())
-				.FirstOrDefault(field => field.Length > 0 && !double.TryParse(field, NumberStyles.Float, CultureInfo.InvariantCulture, out _));
-
-		string? place = fields.Length > 3 && fields[2].Trim() is { Length: > 0 } p && p != name ? p : null;
-
-		List<string> numbers =
-			[.. fields.Skip(2).Where(field => double.TryParse(field, NumberStyles.Float, CultureInfo.InvariantCulture, out double v) && v >= 100_000)];
-
-		if (string.IsNullOrWhiteSpace(name)
-			|| numbers.Count < 2
-			|| !VvoCoordinateConverter.TryFromPointFields(numbers[0], numbers[1], out (double Latitude, double Longitude) position))
-		{
-			return null;
-		}
-
-		// The place column comes before the name in a PointFinder entry; when it is the name's field, none.
-		int nameIndex = Array.IndexOf(fields, name);
 
 		return new Location
 		{
 			Id = VvoZonePlans.OneId(fields[0]),
 			ProviderId = VvoProviderInfo.Id,
-			Name = name,
+			Name = texts[^1],
 			Kind = PlaceKind.Stop,
-			Place = nameIndex > 2 ? VvoPlaces.Resolve(fields[2], PlaceKind.Stop) : place ?? string.Empty,
+			Place = fields[2].Length == 0 ? VvoPlaces.ImplicitCity : texts.Length > 1 ? texts[0] : string.Empty,
 			Latitude = position.Latitude,
 			Longitude = position.Longitude
 		};
@@ -409,10 +295,7 @@ public sealed class VvoNetworkProvider :
 	{
 		IReadOnlyList<ZonePolygon> zones = await LoadZonesAsync(cancellationToken).ConfigureAwait(false);
 
-		// Zone-number order: the same picture on every load, whatever the wire order was.
-		return
-			(IReadOnlyList<TariffZoneShape>)[.. zones.Select(ToShape).OfType<TariffZoneShape>()
-					.OrderBy(shape => shape.Number)];
+		return [.. zones.Select(ToShape).OfType<TariffZoneShape>().OrderBy(shape => shape.Number)];
 	}
 
 	public async Task<IReadOnlyList<TariffZone>> FindTariffZonesAsync(double latitude, double longitude,
@@ -441,9 +324,8 @@ public sealed class VvoNetworkProvider :
 		{
 			if (_zones is { } again && DateTimeOffset.UtcNow < _zonesExpire) return again;
 
-			// The answer is about 430 KB and the service never compresses it: asked on every first stop of a start it
-			// cost seconds on a slow connection, beside the board. The zones change about once a year, so a copy on disk
-			// serves for a week, and an older copy still serves whenever the service cannot be reached.
+			// About 430 KB, never compressed, and the zones change about once a year: a copy on disk serves for a week, and
+			// an older one whenever the service cannot be reached.
 			(IReadOnlyList<ZonePolygon> Zones, DateTimeOffset Written)? kept =
 				await Task.Run(ReadKeptZones, cancellationToken).ConfigureAwait(false);
 
@@ -455,14 +337,14 @@ public sealed class VvoNetworkProvider :
 				return fresh.Zones;
 			}
 
+			VvoMapPolygonsResponse? response;
 			string json;
 
 			try
 			{
-				// 430 KB do not fit the 15 s default at 30 KB/s (measured: every try ran out of time and was paid again
-				// at the next stop): a minute, and not cancelled by a caller who moved on - the copy serves everyone after.
-				json = await _apiClient.GetTariffPolygonsJsonAsync(ZoneTimeout, CancellationToken.None)
-					.ConfigureAwait(false);
+				// 430 KB do not fit the 15 s default at 30 KB/s; not cancelled by a caller who moved on: the copy serves
+				// everyone after.
+				(response, json) = await apiClient.GetTariffPolygonsAsync(ZoneTimeout, CancellationToken.None).ConfigureAwait(false);
 			}
 			catch (Exception ex) when (kept is { } stale && ex is not OperationCanceledException)
 			{
@@ -474,13 +356,9 @@ public sealed class VvoNetworkProvider :
 				return stale.Zones;
 			}
 
-			VvoMapPolygonsResponse? response = VvoApiClient.ParseTariffPolygons(json);
+			IReadOnlyList<ZonePolygon> zones = ReadZones(response);
 
-			IReadOnlyList<ZonePolygon> zones =
-				[.. (response?.Polygons ?? []).Select(ZonePolygon.Parse).OfType<ZonePolygon>()];
-
-			// An answer without zones is a bad answer, not a network without zones: it is not kept, so the next
-			// ask tries again (the rule of every cache here - empty answers and failures are never cached).
+			// An answer without zones is a bad answer, not a network without zones: not kept.
 			if (zones.Count == 0) return kept?.Zones ?? zones;
 
 			DateTimeOffset now = DateTimeOffset.UtcNow;
@@ -506,19 +384,20 @@ public sealed class VvoNetworkProvider :
 		try
 		{
 			DateTimeOffset written = File.GetLastWriteTimeUtc(file);
-			IReadOnlyList<ZonePolygon> zones =
-				[.. (VvoApiClient.ParseTariffPolygons(File.ReadAllText(file))?.Polygons ?? [])
-					.Select(ZonePolygon.Parse).OfType<ZonePolygon>()];
+			IReadOnlyList<ZonePolygon> zones = ReadZones(VvoApiClient.ParseTariffPolygons(File.ReadAllText(file)));
 
 			return zones.Count > 0 ? (zones, written) : null;
 		}
-		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
 		{
 			DiagnosticLog.Write($"[Zones] the kept copy is unreadable: {ex.Message}");
 
 			return null;
 		}
 	}
+
+	private static IReadOnlyList<ZonePolygon> ReadZones(VvoMapPolygonsResponse? response) =>
+		[.. (response?.Polygons ?? []).Select(ZonePolygon.Parse).OfType<ZonePolygon>()];
 
 	private void KeepZones(string json)
 	{
@@ -536,13 +415,6 @@ public sealed class VvoNetworkProvider :
 		}
 	}
 
-	private static IReadOnlyList<string>? ModesOf(ModeFilter modes) =>
-		modes is ModeFilter.None or ModeFilter.All ? null : [.. Enum.GetValues<ModeFilter>()
-				.Where(mode => mode is not ModeFilter.None and not ModeFilter.All && modes.HasFlag(mode))
-				.Select(mode => mode.ToString())];
-
-	private static TimeSpan Timeout(int seconds) => TimeSpan.FromSeconds(Math.Clamp(seconds, 5, 60));
-
 	/// <summary>A zone polygon as a map shape: the rings in WGS84, the centre as the label position.</summary>
 	private static TariffZoneShape? ToShape(ZonePolygon zone)
 	{
@@ -557,8 +429,6 @@ public sealed class VvoNetworkProvider :
 
 		return new TariffZoneShape(
 			number,
-			zone.Zone.Name,
-			zone.Zone.Color,
 			centre.Latitude,
 			centre.Longitude,
 			(List<List<(double Latitude, double Longitude)>>)[.. zone.Rings.Select(
@@ -579,28 +449,12 @@ public sealed class VvoNetworkProvider :
 		return VvoCoordinateConverter.FromGk4(x / ring.Length, y / ring.Length);
 	}
 
-	/// <summary>A tariff zone with its outline in GK4 (easting, northing).</summary>
-	private sealed class ZonePolygon
+	/// <summary>A tariff zone with its closed outlines in GK4 (easting, northing), one for every part of it.</summary>
+	private sealed record ZonePolygon(TariffZone Zone, IReadOnlyList<(double X, double Y)[]> Rings, (double X, double Y)? Centre)
 	{
-		private ZonePolygon(TariffZone zone, IReadOnlyList<(double X, double Y)[]> rings, (double X, double Y)? centre)
-		{
-			Zone = zone;
-			Rings = rings;
-			Centre = centre;
-		}
-
-		public TariffZone Zone { get; }
-
-		/// <summary>The label position, when the wire names one.</summary>
-		public (double X, double Y)? Centre { get; }
-
-		/// <summary>The closed outlines in GK4 (easting, northing), one for every part of the zone.</summary>
-		public IReadOnlyList<(double X, double Y)[]> Rings { get; }
-
 		/// <summary>
 		/// "zone|name|#colour|centreN|centreE|n|e|n|e|..."; values with decimals are WGS84 degrees. A zone of several
-		/// parts has their outlines one after the other, each back at its own first point (read as one, a wedge ran
-		/// from Bischofswerda to its next part).
+		/// parts has their outlines one after the other, each back at its own first point.
 		/// </summary>
 		public static ZonePolygon? Parse(string? raw)
 		{
@@ -610,70 +464,37 @@ public sealed class VvoNetworkProvider :
 
 			if (fields.Length < 11 || string.IsNullOrWhiteSpace(fields[0])) return null;
 
-			double[] numbers =
-				[.. fields.Skip(3)
-					.Select(
-						field => double.TryParse(field, NumberStyles.Float, CultureInfo.InvariantCulture,
-							out double value) ? value : double.NaN)];
-
-			// The first pair is the centre of the zone; the rest are the outlines.
 			List<(double X, double Y)[]> rings = [];
 			List<(double X, double Y)> ring = [];
 
-			for (int i = 2; i + 1 < numbers.Length; i += 2)
+			// The first pair is the centre of the zone; the rest are the outlines.
+			(double X, double Y)? centre = PointAt(3);
+
+			for (int i = 5; i + 1 < fields.Length; i += 2)
 			{
-				double first = numbers[i];
-				double second = numbers[i + 1];
-
-				if (double.IsNaN(first) || double.IsNaN(second)) continue;
-
-				if (first < 1000)
-				{
-					if (!VvoCoordinateConverter.TryToGk4(first, second, out (double Easting, double Northing) converted))
-					{
-						continue;
-					}
-
-					Add((converted.Easting, converted.Northing));
-				}
-				else
-				{
-					Add((second, first));
-				}
+				if (PointAt(i) is { } point) Add(point);
 			}
 
 			// The last outline may be left open.
 			if (ring.Count > 0) Add(ring[0]);
 
-			// The centre (the first pair) goes the same way as a ring point, so the label lands inside the zone.
-			(double X, double Y)? centre = null;
-
-			if (numbers.Length >= 2 && !double.IsNaN(numbers[0]) && !double.IsNaN(numbers[1]))
-			{
-				if (numbers[0] < 1000)
-				{
-					if (VvoCoordinateConverter.TryToGk4(numbers[0], numbers[1], out (double Easting, double Northing) at))
-					{
-						centre = (at.Easting, at.Northing);
-					}
-				}
-				else
-				{
-					centre = (numbers[1], numbers[0]);
-				}
-			}
-
 			if (rings.Count == 0) return null;
 
 			return new ZonePolygon(
-				new TariffZone
+				new TariffZone { Number = fields[0].Trim(), Name = fields[1].Trim() }, rings, centre);
+
+			(double X, double Y)? PointAt(int index)
+			{
+				if (!double.TryParse(fields[index], NumberStyles.Float, CultureInfo.InvariantCulture, out double first)
+					|| !double.TryParse(fields[index + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out double second))
 				{
-					Number = fields[0].Trim(),
-					Name = fields[1].Trim(),
-					Color = string.IsNullOrWhiteSpace(fields[2]) ? null : fields[2].Trim()
-				},
-				rings,
-				centre);
+					return null;
+				}
+
+				if (first >= 1000) return (second, first);
+
+				return VvoCoordinateConverter.TryToGk4(first, second, out (double Easting, double Northing) converted) ? converted : null;
+			}
 
 			// Points come twice in a row here and there; back at the first one, the outline is complete.
 			void Add((double X, double Y) point)

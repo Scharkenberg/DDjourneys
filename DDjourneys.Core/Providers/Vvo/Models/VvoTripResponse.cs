@@ -3,7 +3,7 @@
 namespace DDjourneys.Core.Providers.Vvo.Models;
 
 /// <summary>Represents a VVO trip planning response.</summary>
-public sealed class VvoTripResponse
+public sealed class VvoTripResponse : IVvoAnswer
 {
 	[JsonPropertyName("Status")]
 	public VvoStatus? Status { get; init; }

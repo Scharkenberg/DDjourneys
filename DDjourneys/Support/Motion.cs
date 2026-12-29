@@ -1,4 +1,5 @@
 using DDjourneys.Core.Diagnostics;
+using DDjourneys.Core.Services;
 using System.Runtime.CompilerServices;
 
 namespace DDjourneys.Support;
@@ -60,17 +61,14 @@ public static class Motion
 	/// </summary>
 	internal static async Task WaitUntilWorthAnimatingAsync(VisualElement view)
 	{
-		var wake = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var wake = new CancellationTokenSource();
 		Shell? shell = Shell.Current;
 
-		void Woke(object? sender, EventArgs e) => wake.TrySetResult();
+		void Woke(object? sender, EventArgs e) => wake.Cancel();
 
 		void Changed(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
 		{
-			if (e.PropertyName == VisualElement.IsVisibleProperty.PropertyName)
-			{
-				wake.TrySetResult();
-			}
+			if (e.PropertyName == VisualElement.IsVisibleProperty.PropertyName) wake.Cancel();
 		}
 
 		view.PropertyChanged += Changed;
@@ -86,7 +84,7 @@ public static class Motion
 
 		try
 		{
-			await Task.WhenAny(wake.Task, Task.Delay(TimeSpan.FromSeconds(30)));
+			await Quietly.DelayAsync(TimeSpan.FromSeconds(30), wake.Token);
 		}
 		finally
 		{

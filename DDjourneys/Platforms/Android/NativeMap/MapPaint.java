@@ -282,24 +282,24 @@ final class MapPaint {
 			case "shared":
 				return shared(hasColor ? color : 0xFF607D8B, "s".equals(label));
 			case "knot":
-				return ring(8, 2, alpha(surface, 0.9), alpha(outline, 0.9), 0, 0, 0);
+				return ring(8, 2, alpha(surface, 0.9), alpha(outline, 0.9), 0, 0);
 			case "start":
 				return disc(20, accent);
 			case "end":
 				return disc(20, ink);
 			case "current":
-				return ring(18, 5, surface, hasColor ? color : accent, 4, alpha(accent, 0.28), 0);
+				return ring(18, 5, surface, hasColor ? color : accent, 4, alpha(accent, 0.28));
 			case "me":
-				return ring(16, 3, accent, surface, 6, alpha(accent, 0.28), 0);
+				return ring(16, 3, accent, surface, 6, alpha(accent, 0.28));
 			case "poi":
 				return poi();
 			default:
-				return ring(12, 3, surface, hasColor ? color : accent, 1, surface, 0);
+				return ring(12, 3, surface, hasColor ? color : accent, 1, surface);
 		}
 	}
 
 	/** A circle of this outer size: fill, border, and a ring around it (box-shadow 0 0 0 Npx). */
-	private Bitmap ring(float sizeDp, float borderDp, int fillColor, int borderColor, float haloDp, int haloColor, int unused) {
+	private Bitmap ring(float sizeDp, float borderDp, int fillColor, int borderColor, float haloDp, int haloColor) {
 		float total = sizeDp + 2 * haloDp + 2;
 		Bitmap b = bitmap(total, total);
 		Canvas c = new Canvas(b);
@@ -400,7 +400,7 @@ final class MapPaint {
 
 	private void bikeGlyph(Canvas c, float left, float top, float sizeDp, int color, boolean scooter) {
 		float k = sizeDp / 24f;
-		Paint p = stroke(color, 2.2f * k * (scooter ? 1 : 1));
+		Paint p = stroke(color, 2.2f * k);
 
 		p.setStrokeCap(Paint.Cap.ROUND);
 		p.setStrokeJoin(Paint.Join.ROUND);

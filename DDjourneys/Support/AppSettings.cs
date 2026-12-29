@@ -473,8 +473,8 @@ public sealed class AppSettings
 
 	/// <summary>
 	/// The passenger rides a bike to the first stop: the planner puts a real bike track in front of the
-	/// transit part (BRouter, see <c>DDjourneys.Core.Services.BikeFeeder</c>). Off by default; the app is
-	/// honest when the feeder cannot run and shows the ordinary journey.
+	/// transit part (BRouter, see <c>DDjourneys.Core.Services.BikeFeeder</c>). Off by default; when the
+	/// feeder cannot run, the ordinary journey is shown.
 	/// </summary>
 	public bool BikeFeeder
 	{

@@ -6,9 +6,7 @@ namespace DDjourneys.Platforms.Windows.LiveJourney;
 /// Windows keeps no process alive for us (no foreground service) and desktop apps are not suspended
 /// when hidden. So while a journey is monitored, closing the window only hides it; the process goes on
 /// polling and updating the notification. A process started only to run a notification button stays
-/// invisible and ends as soon as nothing is monitored. (Windows services and background tasks do not
-/// fit: services run in session 0 without UI and need a restricted capability, time-triggered
-/// background tasks run at most every 15 minutes.)
+/// invisible and ends as soon as nothing is monitored.
 /// </summary>
 internal static class WindowsBackground
 {
@@ -18,15 +16,13 @@ internal static class WindowsBackground
 	private static readonly Lock Gate = new();
 
 	private static Microsoft.UI.Xaml.Window? _window;
-	// Who wants the process kept: the followed journey and the widgets ask independently, and one of them
-	// letting go must not end the process under the other.
 	private static KeepAliveReason _keep;
-
-	private static bool KeepsAlive => _keep != KeepAliveReason.None;
 	private static bool _stealth;
 	private static bool _activationSeen;
 	private static bool _quitting;
 	private static int _exitToken;
+
+	private static bool KeepsAlive => _keep != KeepAliveReason.None;
 
 	/// <summary>True while the process runs without a window the user asked for.</summary>
 	public static bool Stealth

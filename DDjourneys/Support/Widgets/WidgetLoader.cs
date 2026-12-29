@@ -10,13 +10,14 @@ namespace DDjourneys.Support.Widgets;
 
 /// <summary>
 /// Fetches what a widget shows. It uses the provider the widget was made for, not the one the app shows now
-/// (<see cref="ProviderRegistry.Override"/>). The device position comes from the platform's last known one;
-/// a widget cannot ask for a fresh fix in the background.
+/// (<see cref="ProviderRegistry.Override"/>). A widget cannot ask for
+/// a fresh fix in the background: it works with the last known position.
 /// </summary>
 public sealed class WidgetLoader(JourneyService journeys, DepartureService departures,
 	LocationService locations, NetworkService network, ProviderRegistry providers)
 {
-	private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
+	/// <summary>One request; the callers end the whole fetch after eight seconds, too.</summary>
+	private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(8);
 
 	/// <summary>
 	/// How many rows to ask the providers for: the number the user chose, or (as many as fit) what the widget's size
@@ -152,14 +153,9 @@ public sealed class WidgetLoader(JourneyService journeys, DepartureService depar
 			wanted + NearbyBoards.Spare, config.LineFilter, config.Modes, (int)Timeout.TotalSeconds,
 			cancellationToken).ConfigureAwait(false);
 
-			// The same cache the departures page reads (B7): a widget's successful board pass keeps this stop
-			// answering offline. A failed pass keeps the widget's own snapshot, as before.
-			// Only a whole board: one a line or mode filter has thinned out would later be shown offline as if
-			// it were everything that stops there (and would hold the page's full board out of the cache).
-			if (config.LineFilter.Count == 0 && config.Modes == ModeFilter.All)
-			{
-				BoardCache.Store(config.ProviderId, stop, arrival, list);
-			}
+		// The departures page reads this offline: only a whole board, one that a line or mode filter has thinned out would
+		// look like everything that stops there.
+		if (config.LineFilter.Count == 0 && config.Modes == ModeFilter.All) BoardCache.Store(config.ProviderId, stop, arrival, list);
 
 		return new WidgetSnapshot
 		{
@@ -218,7 +214,6 @@ public sealed class WidgetLoader(JourneyService journeys, DepartureService depar
 			};
 		}
 
-		// The nearest stops, each with its next departures (a few at a time: the provider is polite to its own servers).
 		NearbyStop[] chosen = [.. stops.Take(config.StopCount)];
 
 		IReadOnlyList<Departure>[] boards = await NearbyBoards.LoadAsync(departures,

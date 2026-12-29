@@ -11,8 +11,6 @@ namespace DDjourneys.Core.Providers.Vvo;
 /// <summary>Provides location search using the VVO WebAPI.</summary>
 public sealed class VvoLocationProvider(VvoApiClient apiClient) : ILocationProvider, IProviderDescriptor
 {
-	private readonly VvoApiClient _apiClient = apiClient;
-
 	/// <inheritdoc />
 	public ProviderInfo Info => VvoProviderInfo.Value;
 
@@ -32,21 +30,16 @@ public sealed class VvoLocationProvider(VvoApiClient apiClient) : ILocationProvi
 
 		kinds |= PlaceKinds.Stops;
 
-		bool places = kinds.HasFlag(PlaceKinds.Addresses) || kinds.HasFlag(PlaceKinds.Pois);
+		bool places = (kinds & (PlaceKinds.Addresses | PlaceKinds.Pois)) != 0;
 
-		VvoPointResponse? response = await _apiClient.FindPointsAsync(query,
+		VvoPointResponse? response = await apiClient.FindPointsAsync(query,
 			new VvoPointFinderOptions { StopsOnly = !places }, timeout,
 			cancellationToken).ConfigureAwait(false);
 
 		if (response is null) return [];
 
-		cancellationToken.ThrowIfCancellationRequested();
-
-		// Points parses its raw entries on every access.
-		IReadOnlyList<VvoPoint> points = response.Points;
-
 		return
-			[.. points
+			[.. response.Points
 				.Where(point => !string.IsNullOrWhiteSpace(point.Id) && !string.IsNullOrWhiteSpace(point.Name))
 				.Where(point => kinds.HasFlag(point.Kind.ToFlag())).Select(Map)];
 	}
@@ -60,12 +53,10 @@ public sealed class VvoLocationProvider(VvoApiClient apiClient) : ILocationProvi
 			return [];
 		}
 
-		VvoPointResponse? response = await _apiClient.FindPointsByCoordinatesAsync(gk4.Easting, gk4.Northing,
+		VvoPointResponse? response = await apiClient.FindPointsByCoordinatesAsync(gk4.Easting, gk4.Northing,
 			timeout, cancellationToken).ConfigureAwait(false);
 
 		if (response is null) return [];
-
-		cancellationToken.ThrowIfCancellationRequested();
 
 		// Stops only (the VVO router has no use for a bare coordinate), nearest first; a stop
 		// without coordinates cannot be ranked and goes last.
@@ -83,10 +74,8 @@ public sealed class VvoLocationProvider(VvoApiClient apiClient) : ILocationProvi
 			return null;
 		}
 
-		VvoPointResponse? response = await _apiClient.FindPointsByCoordinatesAsync(gk4.Easting, gk4.Northing,
+		VvoPointResponse? response = await apiClient.FindPointsByCoordinatesAsync(gk4.Easting, gk4.Northing,
 			timeout, cancellationToken).ConfigureAwait(false);
-
-		cancellationToken.ThrowIfCancellationRequested();
 
 		if (response is null)
 		{

@@ -138,8 +138,11 @@ public static class AppShortcuts
 				}
 			}
 		}
-		finally
+		catch (Exception ex)
 		{
+			// Only here, not in a finally: after the return above another delivery may already be running.
+			DiagnosticLog.Write($"Quick action failed: {ex.Message}");
+
 			lock (Gate)
 			{
 				_delivering = false;

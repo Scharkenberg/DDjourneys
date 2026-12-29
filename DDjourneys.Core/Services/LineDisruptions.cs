@@ -24,22 +24,18 @@ public enum LineDisruptionChangeKind
 public sealed record LineDisruptionChange(string LineName, LineDisruptionChangeKind Kind,
 	IReadOnlyList<Disruption> Active);
 
-/// <summary>What a check of the watched lines answered: the lines with active disruptions and the ones that changed.</summary>
-public sealed record WatchedLineCheckResult(IReadOnlyList<LineDisruptionReport> Affected,
-	IReadOnlyList<LineDisruptionChange> Changed);
+/// <summary>What a check of the watched lines answered: the ones that changed.</summary>
+public sealed record WatchedLineCheckResult(IReadOnlyList<LineDisruptionChange> Changed);
 
 /// <summary>
-/// The disruption state of watched lines, pure: which disruptions of a set of changes are active for which
-/// line, the fingerprint that summarizes them, how that differs from the last stored state, and what the union
-/// of stored watched lines and ephemeral lines (a followed journey under way) is. Nothing here fetches or stores.
+/// The disruption state of watched lines: which disruptions are active for which line, the fingerprint that summarizes
+/// them, and how that differs from the last stored state. Nothing here fetches or stores.
 /// </summary>
 public static class LineDisruptions
 {
 	/// <summary>
-	/// The report of every named line: the disruptions that are active now and name the line (the same-line
-	/// rule of <see cref="LineCourseService.SameLine"/> — a disruption of "S 1" is a disruption of "s1").
-	/// Lines without any active disruption are reported too (with their empty fingerprint): a line that goes
-	/// quiet is a change like any other.
+	/// The report of every named line: the disruptions that are active now and name it. Lines without any are reported
+	/// too: a line that goes quiet is a change like any other.
 	/// </summary>
 	public static IReadOnlyList<LineDisruptionReport> Report(IReadOnlyList<string> lineNames,
 		IReadOnlyList<Disruption> changes, DateTimeOffset now)
@@ -64,9 +60,8 @@ public static class LineDisruptions
 	}
 
 	/// <summary>
-	/// The fingerprint of a line's active disruptions: a stable hash over the change ids and their publish
-	/// stamps, sorted, so neither the provider's order nor a re-published text with a new stamp slips
-	/// through. FNV-1a (deterministic, unlike <c>string.GetHashCode</c>) as sixteen hex digits.
+	/// The fingerprint of a line's active disruptions: a hash over the change ids and their publish stamps, whatever their
+	/// order. It is stored, so FNV-1a: <c>string.GetHashCode</c> differs from start to start.
 	/// </summary>
 	public static string Fingerprint(IReadOnlyList<Disruption> active)
 	{
@@ -75,7 +70,6 @@ public static class LineDisruptions
 			active.Select(change => $"{change.Id}|{change.Published?.ToUnixTimeSeconds() ?? 0}")
 				.OrderBy(entry => entry, StringComparer.Ordinal));
 
-		// FNV-1a over the joined entries (the same stable hash the alert ids of the live notification use).
 		ulong hash = 14695981039346656037;
 
 		foreach (char c in joined)
@@ -87,17 +81,12 @@ public static class LineDisruptions
 	}
 
 	/// <summary>
-	/// How the current reports differ from the stored states of <paramref name="providerId"/>: a line with no
-	/// stored state is a baseline (<see cref="LineDisruptionChangeKind.FirstSeen"/> — the passenger just
-	/// started watching; the current state is not news), a line whose fingerprint differs has changed, and a
-	/// line whose fingerprint is the same produces nothing. States of lines that are no longer watched are not
-	/// reported either: forgetting a line is not disruption news.
+	/// How the current reports differ from the stored states of <paramref name="providerId"/>; a line with the same
+	/// fingerprint, or one that is no longer watched, produces nothing.
 	/// </summary>
 	public static IReadOnlyList<LineDisruptionChange> Diff(IReadOnlyList<WatchedLineState> previous,
 		string providerId, IReadOnlyList<LineDisruptionReport> current)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(providerId);
-
 		List<LineDisruptionChange> changes = [];
 
 		foreach (LineDisruptionReport report in current)
@@ -123,14 +112,12 @@ public static class LineDisruptions
 	}
 
 	/// <summary>
-	/// The union of the stored watched lines of one provider and the ephemeral lines (the rides of a followed
-	/// journey under way — watched for the check, never stored): normalized once, without doubles, ordered.
+	/// The stored watched lines of one provider and the ephemeral ones (the rides of a followed journey under way, never
+	/// stored), without doubles, ordered.
 	/// </summary>
 	public static IReadOnlyList<string> WatchSet(IReadOnlyList<WatchedLine> watched, string providerId,
 		IReadOnlyList<string> ephemeralLines)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(providerId);
-
 		HashSet<string> seen = [with(StringComparer.Ordinal)];
 
 		foreach (string name in watched

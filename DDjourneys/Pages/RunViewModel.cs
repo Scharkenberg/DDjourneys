@@ -368,13 +368,11 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 
 			List<CourseStop> run =
 				[.. Rows.Select(
-					row => new CourseStop(row.Stop.Station.Id, row.Stop.Station.Name, row.Stop.Effective))];
+					row => new CourseStop(row.Stop.Station.Name, row.Stop.Effective))];
 
 			if (StayInVehicle.After(
 					run,
-					transferId: null,
 					transferName: ride.Stops[^1].Name,
-					destinationId: null,
 					destinationName: journey.Destination ?? string.Empty)
 					is not { } hint)
 			{

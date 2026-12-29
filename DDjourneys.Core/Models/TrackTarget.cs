@@ -1,3 +1,4 @@
+using System.Globalization;
 namespace DDjourneys.Core.Models;
 
 /// <summary>One point of a course: where a vehicle should be, and when.</summary>
@@ -55,8 +56,7 @@ public sealed record TrackTarget
 	public Departure? Run { get; init; }
 
 	/// <summary>The line number the live positions use, when the line is a plain number.</summary>
-	public int? LineNumber => int.TryParse(Line.Trim(), System.Globalization.NumberStyles.None,
-		System.Globalization.CultureInfo.InvariantCulture, out int number) ? number : null;
+	public int? LineNumber => int.TryParse(Line.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out int number) ? number : null;
 
 	/// <summary>
 	/// Usable as soon as the course has two positioned points: the map draws the line and its stops from that alone.

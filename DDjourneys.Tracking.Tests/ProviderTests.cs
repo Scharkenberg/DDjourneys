@@ -1,6 +1,8 @@
 using DDjourneys.Core.Api;
 using DDjourneys.Core.Models;
+using DDjourneys.Core.Providers.Parking;
 using DDjourneys.Core.Providers.Trias;
+using DDjourneys.Core.Providers.Vvo;
 using DDjourneys.Core.Providers.Vvo.Mapping;
 using DDjourneys.Core.Providers.Vvo.Models;
 using DDjourneys.Core.Providers.Vvo.Parsing;
@@ -345,6 +347,34 @@ public sealed class VvoPartialAnswerTests
 		Assert.Equal(2, response.Points.Count);
 		Assert.Equal("Postplatz", response.Points[1].Name);
 		Assert.Equal(string.Empty, response.Points[0].Id);
+	}
+
+	[Theory]
+	[InlineData("33000001|||Name|5657516|4621304|0||", "Dresden")]
+	[InlineData("33000001||Radebeul|Name|5657516|4621304|0||", "Radebeul")]
+	public void A_map_pin_is_named_by_its_stop_not_its_town(string pin, string place)
+	{
+		Location? stop = VvoNetworkProvider.PinToStop(pin);
+
+		Assert.Equal("Name", stop?.Name);
+		Assert.Equal(place, stop?.Place);
+	}
+
+	[Fact]
+	public void A_car_park_without_a_count_is_counted_by_its_sensors()
+	{
+		ParkingSite? site = VvoParkingProvider.MapSite(
+			new VvoParkingSite
+			{
+				Id = "1",
+				Latitude = 51,
+				Longitude = 13,
+				Total = 3,
+				FreeNow = -1,
+				LiveData = [new() { Status = 0 }, new() { Status = 1 }, new() { Status = -1 }]
+			});
+
+		Assert.Equal((3, 1), (site?.Total, site?.Free));
 	}
 }
 

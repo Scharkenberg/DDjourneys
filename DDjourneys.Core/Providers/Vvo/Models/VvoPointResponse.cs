@@ -2,35 +2,29 @@
 
 namespace DDjourneys.Core.Providers.Vvo.Models;
 
-/// <summary>Represents a VVO PointFinder API response.</summary>
-public sealed class VvoPointResponse
+/// <summary>Any answer of the VVO WebAPI: it says in the body whether the request worked.</summary>
+public interface IVvoAnswer
 {
-	/// <summary>Response status returned by VVO.</summary>
+	VvoStatus? Status { get; }
+}
+
+public sealed class VvoPointResponse : IVvoAnswer
+{
 	public VvoStatus? Status { get; init; }
 
-	/// <summary>
-	/// Raw point entries returned by the provider.
-	///
-	/// Each entry is a pipe-delimited string.
-	/// </summary>
+	/// <summary>The entries as pipe-delimited strings.</summary>
 	[JsonPropertyName("Points")]
 	public IReadOnlyList<string> RawPoints { get; init; } = [];
 
-	/// <summary>
-	/// Parsed points returned by the provider.
-	///
-	/// These objects are created from the raw pipe-delimited entries.
-	/// </summary>
+	/// <summary>The entries read; done anew on every access.</summary>
 	[JsonIgnore]
 	public IReadOnlyList<VvoPoint> Points => [.. RawPoints.Select(VvoPoint.Parse)];
 }
 
-/// <summary>Represents a VVO API status object.</summary>
 public sealed class VvoStatus
 {
-	/// <summary>Numeric provider status code.</summary>
+	/// <summary>"Ok", "NoData", "ServerError", ...</summary>
 	public string? Code { get; init; }
 
-	/// <summary>Provider message.</summary>
 	public string? Message { get; init; }
 }

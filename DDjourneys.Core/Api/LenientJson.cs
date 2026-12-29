@@ -6,8 +6,7 @@ namespace DDjourneys.Core.Api;
 
 /// <summary>
 /// A text field that some publishers write as a number ("ppid": 3663 where "3663" was assumed): any scalar is read
-/// as its text, objects and arrays as nothing. A field typed too strictly made the whole document unreadable before
-/// (the P+R file failed on its first site).
+/// as its text, objects and arrays as nothing. A field typed too strictly makes the whole document unreadable.
 /// </summary>
 public sealed class LenientStringConverter : JsonConverter<string?>
 {
@@ -49,8 +48,7 @@ public sealed class LenientStringConverter : JsonConverter<string?>
 
 /// <summary>
 /// A yes/no field: JSON booleans (GBFS 2.1 and later: "is_renting": true), the integers of GBFS 1.x/2.0 (1, 0) and
-/// their texts ("true", "1"). Anything else is unknown. Typed as int before, the boolean feeds failed whole and every
-/// station showed zero bikes.
+/// their texts ("true", "1"). Anything else is unknown.
 /// </summary>
 public sealed class LenientFlagConverter : JsonConverter<bool?>
 {

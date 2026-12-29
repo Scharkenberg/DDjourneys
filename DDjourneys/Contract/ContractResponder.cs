@@ -10,26 +10,20 @@ public interface ICallbackLauncher
 	Task<bool> OpenAsync(Uri uri);
 }
 
-/// <summary>Sends replies to callers: builds the callback URI, re-checks it, opens it. Never throws.</summary>
-public sealed class ContractResponder(ICallbackLauncher launcher, Func<Uri, Task<bool>>? confirmation = null)
+/// <summary>Sends replies to callers: builds the callback URI and opens it. Never throws.</summary>
+public sealed class ContractResponder(ICallbackLauncher launcher)
 {
-	private readonly Func<Uri, Task<bool>> confirm = confirmation ?? AskAsync;
-
 	/// <summary>
-	/// A reply nobody tapped for: the answer to <c>capabilities</c>, or a refusal. It opens whatever the
-	/// caller named as its callback, and the caller may be nothing but a link on a web page - so the app
-	/// would start another app (or a web page) by itself. A companion app of the project is answered at
-	/// once; for anything else the person is asked first, and without an answer nothing is opened.
+	/// A reply nobody tapped for: the answer to <c>capabilities</c>, or a refusal. The caller may be a link on a web page and
+	/// names what is opened, so only a companion app is answered at once; for anything else the person is asked first.
 	/// </summary>
 	public async Task<bool> SendAutomaticAsync(ContractReply reply, ContractCallbacks callbacks)
 	{
 		try
 		{
-			Uri? uri = reply.ToCallbackUri(callbacks, []);
+			if (reply.ToCallbackUri(callbacks) is not { } uri) return false;
 
-			if (uri is null || !ContractCallbackPolicy.IsAllowed(uri)) return false;
-
-			if (!ContractCallbackPolicy.IsCompanion(uri) && !await confirm(uri).ConfigureAwait(false))
+			if (!ContractCallbackPolicy.IsCompanion(uri) && !await AskAsync(uri).ConfigureAwait(false))
 			{
 				DiagnosticLog.Write($"[Contract v{ContractVersion.Current}] reply to '{uri.Scheme}' not sent: not confirmed");
 
@@ -71,10 +65,8 @@ public sealed class ContractResponder(ICallbackLauncher launcher, Func<Uri, Task
 	{
 		try
 		{
-			Uri? uri = reply.ToCallbackUri(callbacks, droppable);
-
-			// The policy ran at parse time; running it again costs nothing and guards the boundary.
-			if (uri is null || !ContractCallbackPolicy.IsAllowed(uri)) return false;
+			// ContractCallbackPolicy has checked the addresses while the request was read.
+			if (reply.ToCallbackUri(callbacks, droppable) is not { } uri) return false;
 
 			return await MainThread.InvokeOnMainThreadAsync(() => launcher.OpenAsync(uri));
 		}

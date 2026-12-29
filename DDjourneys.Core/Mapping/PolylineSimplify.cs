@@ -1,17 +1,16 @@
+using DDjourneys.Core.Models;
+
 namespace DDjourneys.Core.Mapping;
 
-/// <summary>
-/// Douglas-Peucker in metres, on the equirectangular approximation: at the latitude of the VVO area
-/// (about 51 degrees) a degree of longitude is the cosine of it, about 0.63, of a degree of latitude in
-/// width. Good enough for simplifying outlines; the exact distance is never promised.
-/// </summary>
+/// <summary>Douglas-Peucker in metres, on a flat map of the VVO area.</summary>
 public static class PolylineSimplify
 {
+	/// <summary>How wide a degree of longitude is against one of latitude at 51 degrees north.</summary>
 	internal const double LongitudeScale = 0.63;
 
 	/// <summary>
-	/// Douglas-Peucker: every point further than <paramref name="toleranceMeters"/> from the line through its
-	/// neighbours survives; the first and the last point always do. An open polyline (a route) stays open.
+	/// Every point further than <paramref name="toleranceMeters"/> from the line through its neighbours survives; the
+	/// first and the last point always do.
 	/// </summary>
 	public static IReadOnlyList<(double Latitude, double Longitude)> Simplify(
 		IReadOnlyList<(double Latitude, double Longitude)> points,
@@ -37,10 +36,8 @@ public static class PolylineSimplify
 		(double latA, double lonA) = points[first];
 		(double latB, double lonB) = points[last];
 
-		// Metres per degree: a degree of longitude is the cosine of the latitude wide - at the latitude of
-		// the VVO area (about 51 degrees) that is LongitudeScale, which is why it is a constant here.
-		double metresLat = 111320;
-		double metresLon = 111320 * LongitudeScale;
+		const double metresLat = GeoMath.MetersPerDegree;
+		const double metresLon = GeoMath.MetersPerDegree * LongitudeScale;
 
 		double ax = lonA * metresLon;
 		double ay = latA * metresLat;
@@ -61,8 +58,7 @@ public static class PolylineSimplify
 			double px = (lon * metresLon) - ax;
 			double py = (lat * metresLat) - ay;
 
-			// Distance of the point from the line through the anchors; a degenerate segment (the anchors
-			// coincide) falls back to the plain distance from the first anchor.
+			// From the line through both ends; from the first end when they coincide (a closed ring).
 			double distanceSquared =
 				lengthSquared > 0
 					? ((px * dy) - (py * dx)) * ((px * dy) - (py * dx)) / lengthSquared

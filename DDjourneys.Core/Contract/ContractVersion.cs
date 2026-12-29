@@ -146,19 +146,7 @@ public static class ContractWire
 		};
 
 	private static readonly FrozenDictionary<string, ContractCommand> Commands =
-		new Dictionary<string, ContractCommand>(StringComparer.OrdinalIgnoreCase)
-		{
-			["plan"] = ContractCommand.Plan,
-			["pick"] = ContractCommand.Pick,
-			["tracked"] = ContractCommand.Tracked,
-			["capabilities"] = ContractCommand.Capabilities,
-			["go"] = ContractCommand.Go,
-			["departures"] = ContractCommand.Departures,
-			["home"] = ContractCommand.Home,
-			["map"] = ContractCommand.Map,
-			["disruptions"] = ContractCommand.Disruptions,
-			["live"] = ContractCommand.Live
-		}.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
+		Enum.GetValues<ContractCommand>().ToFrozenDictionary(command => command.Name(), StringComparer.OrdinalIgnoreCase);
 
 	public static bool TryParseCommand(string? text, out ContractCommand command) =>
 		Commands.TryGetValue(text?.Trim() ?? string.Empty, out command);

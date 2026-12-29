@@ -5,15 +5,15 @@ namespace DDjourneys.Support.Sharing;
 
 /// <summary>
 /// The typefaces of the share picture: the font face chosen under Appearance, loaded from the app package
-/// (the same files the UI uses), or the platform's own sans-serif for "System". Characters a face lacks
-/// are drawn with a fallback face found per character, so nothing turns into a blank box.
+/// (the same files the UI uses), or the platform's own sans-serif for "System". A character the face lacks
+/// gets a system face that has it.
 /// </summary>
 internal sealed class ShareFonts
 {
 	private static readonly Dictionary<string, SKTypeface> Loaded = new(StringComparer.Ordinal);
 	private static readonly SemaphoreSlim Gate = new(1, 1);
 
-	private readonly Dictionary<(SKTypeface, int), SKTypeface> _fallbacks = [];
+	private readonly Dictionary<(SKTypeface, int), SKTypeface> _known = [];
 
 	private ShareFonts(SKTypeface regular, SKTypeface semibold)
 	{
@@ -46,28 +46,14 @@ internal sealed class ShareFonts
 	{
 		if (codepoint < 0x80) return preferred;
 
-		using SKFont preferredFont = new(preferred);
+		if (_known.TryGetValue((preferred, codepoint), out SKTypeface? known)) return known;
 
-if (preferredFont.ContainsGlyph(codepoint))
-		{
-			return preferred;
-		}
+		using SKFont font = new(preferred);
 
-		if (_fallbacks.TryGetValue((preferred, codepoint), out SKTypeface? known)) return known;
-
-		SKTypeface? match = null;
-
-		try
-		{
-			match = SKFontManager.Default.MatchCharacter(preferred.FamilyName, preferred.FontStyle, null,
-				codepoint);
-		}
-		catch (Exception ex) { DiagnosticLog.Write($"No fallback face for U+{codepoint:X4}: {ex.Message}"); }
-
-		SKTypeface result = match ?? preferred;
-		_fallbacks[(preferred, codepoint)] = result;
-
-		return result;
+		return _known[(preferred, codepoint)] =
+			font.ContainsGlyph(codepoint)
+				? preferred
+				: SKFontManager.Default.MatchCharacter(preferred.FamilyName, preferred.FontStyle, null, codepoint) ?? preferred;
 	}
 
 	private static async Task<SKTypeface?> FromPackageAsync(string? file)

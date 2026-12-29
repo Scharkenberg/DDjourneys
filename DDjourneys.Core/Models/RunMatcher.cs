@@ -18,19 +18,17 @@ public static class RunMatcher
 	/// <summary>Smaller is better; null when the vehicle cannot be this run.</summary>
 	public static double? Score(TrackTarget target, LiveVehicle vehicle, LiveVehicle? previous = null)
 	{
-		ArgumentNullException.ThrowIfNull(target);
-
 		if (target.LineNumber != vehicle.Line) return null;
 
-		CoursePoint[] course = [.. target.Course];
+		IReadOnlyList<CoursePoint> course = target.Course;
 
-		if (course.Length < 2) return null;
+		if (course.Count < 2) return null;
 
 		double bestDistance = double.MaxValue;
 		double bestSeconds = double.MaxValue;
 		double bestBearing = double.NaN;
 
-		for (int i = 0; i + 1 < course.Length; i++)
+		for (int i = 0; i + 1 < course.Count; i++)
 		{
 			CoursePoint a = course[i];
 			CoursePoint b = course[i + 1];
@@ -73,7 +71,7 @@ public static class RunMatcher
 	// ----- geometry (equirectangular approximation: exact enough over a few hundred metres) -----
 
 	private static (double X, double Y) Local(double latitude, double longitude, double originLatitude) =>
-		((longitude) * 111_320 * Math.Cos(originLatitude * Math.PI / 180), latitude * 110_540);
+		(longitude * GeoMath.MetersPerDegree * Math.Cos(originLatitude * Math.PI / 180), latitude * 110_540);
 
 	private static (double Distance, double Fraction) Project(double latitude, double longitude,
 		CoursePoint a, CoursePoint b)

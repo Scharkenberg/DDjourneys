@@ -31,7 +31,6 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 		To
 	}
 
-	private readonly IWidgetStore _store;
 	private readonly LocationService _locations;
 	private readonly ProviderRegistry _providers;
 
@@ -47,12 +46,11 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 	private CancellationTokenSource? _search;
 	private CancellationTokenSource? _save;
 
-	public WidgetSetupPage(IWidgetStore store, LocationService locations, ProviderRegistry providers)
+	public WidgetSetupPage(LocationService locations, ProviderRegistry providers)
 	{
 		InitializeComponent();
 		Motion.Prepare(this);
 
-		_store = store;
 		_locations = locations;
 		_providers = providers;
 	}
@@ -80,7 +78,7 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 		// One widget that still needs its settings: no need to ask which one.
 		if (_id is null
 			&& PinnedIds() is { Length: 1 } only
-			&& _store.LoadConfig(only[0]) is not { IsComplete: true })
+			&& WidgetStore.LoadConfig(only[0]) is not { IsComplete: true })
 		{
 			Open(only[0]);
 		}
@@ -108,7 +106,7 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 		{
 			string id = ids[index];
 
-			Pinned.Add(BuildRow(id, _store.LoadConfig(id), index + 1, string.Equals(id, _id, StringComparison.Ordinal)));
+			Pinned.Add(BuildRow(id, WidgetStore.LoadConfig(id), index + 1, string.Equals(id, _id, StringComparison.Ordinal)));
 
 			if (index < ids.Length - 1)
 			{
@@ -269,7 +267,7 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 		_id = id;
 
 		// The editor starts from what the widget has, not from what the last one left in the fields.
-		WidgetConfig? config = _store.LoadConfig(id);
+		WidgetConfig? config = WidgetStore.LoadConfig(id);
 
 		_loading = true;
 
@@ -621,7 +619,7 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 				? owner
 				: _providers.Selected?.Id ?? string.Empty;
 
-		WidgetConfig existing = _store.LoadConfig(id) ?? new WidgetConfig { ProviderId = provider };
+		WidgetConfig existing = WidgetStore.LoadConfig(id) ?? new WidgetConfig { ProviderId = provider };
 
 		WidgetConfig config =
 			_kind is WidgetKind.Route
@@ -646,8 +644,8 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 						To = null
 					};
 
-		_store.SaveConfig(id, config);
-		_store.ClearSnapshot(id);
+		WidgetStore.SaveConfig(id, config);
+		WidgetStore.ClearSnapshot(id);
 
 		RefreshStatus(saved: true);
 		Reload();

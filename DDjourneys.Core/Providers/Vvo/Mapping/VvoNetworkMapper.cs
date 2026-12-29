@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
 using DDjourneys.Core.Models;
@@ -16,8 +15,6 @@ public static partial class VvoNetworkMapper
 
 		return new DepartureBoard
 		{
-			StopName = response.Name ?? stop.Name,
-			StopPlace = VvoPlaces.Resolve(response.Place ?? stop.Place),
 			Departures =
 				[.. response.Departures.Select(departure => MapDeparture(departure, stopId, isArrival))
 					.OfType<Departure>()]
@@ -58,7 +55,8 @@ public static partial class VvoNetworkMapper
 			.Select(
 				stop =>
 				{
-					(double Latitude, double Longitude)? position = Position(stop.Latitude, stop.Longitude);
+					bool hasPosition = VvoCoordinateConverter.TryFromPair(stop.Latitude, stop.Longitude,
+						out (double Latitude, double Longitude) position);
 
 					return new RunStop
 					{
@@ -69,8 +67,8 @@ public static partial class VvoNetworkMapper
 								ProviderId = VvoProviderInfo.Id,
 								Name = stop.Name ?? string.Empty,
 								Place = VvoPlaces.OfRunStop(stop.Place, stop.Name),
-								Latitude = position?.Latitude,
-								Longitude = position?.Longitude,
+								Latitude = hasPosition ? position.Latitude : null,
+								Longitude = hasPosition ? position.Longitude : null,
 								Platform = stop.Platform?.Name,
 								PlatformKind = StopLabel.KindOf(stop.Platform?.Type)
 							},
@@ -92,9 +90,10 @@ public static partial class VvoNetworkMapper
 
 		// A notice that names a line in its title ("Streckenstörung RB33") is a disruption of that line: as a general
 		// notice the line filter, the watched lines and their badge would never see it.
-		ILookup<bool, (VvoBanner Banner, IReadOnlyList<DisruptionLine> Lines)> notices =
-			response.Banners.Where(banner => !string.IsNullOrWhiteSpace(banner.Title))
-				.Select(banner => (Banner: banner, Lines: LinesNamed(PlainText(banner.Title), lines.Values)))
+		ILookup<bool, (VvoBanner Banner, string Title, IReadOnlyList<DisruptionLine> Lines)> notices =
+			response.Banners.Select(banner => (Banner: banner, Title: PlainText(banner.Title)))
+				.Where(notice => notice.Title.Length > 0)
+				.Select(notice => (notice.Banner, notice.Title, Lines: LinesNamed(notice.Title, lines.Values)))
 				.ToLookup(notice => notice.Lines.Count > 0);
 
 		return new DisruptionReport
@@ -102,8 +101,8 @@ public static partial class VvoNetworkMapper
 			Changes =
 				[.. notices[true].Select(notice => new Disruption
 					{
-						Id = $"notice:{PlainText(notice.Banner.Title)}",
-						Title = PlainText(notice.Banner.Title),
+						Id = $"notice:{notice.Title}",
+						Title = notice.Title,
 						Description = PlainText(notice.Banner.Description),
 						DescriptionHtml = notice.Banner.Description ?? string.Empty,
 						Published = notice.Banner.ModifiedTime,
@@ -137,10 +136,9 @@ public static partial class VvoNetworkMapper
 			Banners =
 				[.. notices[false].Select(notice => new NetworkBanner
 					{
-						Title = PlainText(notice.Banner.Title),
+						Title = notice.Title,
 						Description = PlainText(notice.Banner.Description),
-						DescriptionHtml = notice.Banner.Description ?? string.Empty,
-						Modified = notice.Banner.ModifiedTime
+						DescriptionHtml = notice.Banner.Description ?? string.Empty
 					})]
 		};
 	}
@@ -183,8 +181,7 @@ public static partial class VvoNetworkMapper
 		{
 			Id = line.Id,
 			Name = line.Name,
-			Mode = ModeOf(line.Mot, line.Name),
-			Operator = line.TransportationCompany
+			Mode = ModeOf(line.Mot, line.Name)
 		};
 	}
 
@@ -203,17 +200,13 @@ public static partial class VvoNetworkMapper
 									direction =>
 										new StopLineDirection
 										{
-											Name = direction.Name!.Trim(),
-											Timetables =
-												[.. direction.TimeTables.Select(table => table.Name)
-													.Where(name => !string.IsNullOrWhiteSpace(name))
-													.Select(name => name!)]
+											Name = direction.Name!.Trim()
 										})]
 					})];
 
 	/// <summary>The name only tells the kind of train; every other mode comes from the type alone.</summary>
 	public static TransitMode ModeOf(string? mot, string? name) =>
-		VvoModeMapper.MapMode(new VvoMot { Type = mot }) is var mode && mode == TransitMode.RegionalTrain && ModeGuess.IsLongDistance(name)
+		VvoModeMapper.MapMode(mot, null) is var mode && mode == TransitMode.RegionalTrain && ModeGuess.IsLongDistance(name)
 			? TransitMode.LongDistanceTrain
 			: mode;
 
@@ -235,12 +228,6 @@ public static partial class VvoNetworkMapper
 			"onward" => RunPosition.Onward,
 			_ => RunPosition.Unknown
 		};
-
-	/// <summary>A GK4 pair as the API names it (first "latitude", second "longitude") to WGS84.</summary>
-	public static (double Latitude, double Longitude)? Position(double first, double second) =>
-		VvoCoordinateConverter.TryFromPointFields(first.ToString("F0", CultureInfo.InvariantCulture),
-			second.ToString("F0", CultureInfo.InvariantCulture),
-			out (double Latitude, double Longitude) result) ? result : null;
 
 	/// <summary>The provider sends HTML in titles and descriptions; the app shows text.</summary>
 	public static string PlainText(string? html)

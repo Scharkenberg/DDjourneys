@@ -12,16 +12,10 @@ public sealed record JourneySegment(IReadOnlyList<JourneyLeg> Legs, IReadOnlyLis
 	public static JourneySegment Empty { get; } = new([], []);
 
 	/// <summary>The whole of a journey as one run.</summary>
-	public static JourneySegment Of(Journey journey)
-	{
-		return new(journey.Legs, journey.Transfers);
-	}
+	public static JourneySegment Of(Journey journey) => new(journey.Legs, journey.Transfers);
 
 	/// <summary>One leg and nothing else.</summary>
-	public static JourneySegment Of(JourneyLeg leg)
-	{
-		return new([leg], []);
-	}
+	public static JourneySegment Of(JourneyLeg leg) => new([leg], []);
 }
 
 /// <summary>
@@ -107,12 +101,8 @@ public static class JourneySplice
 			Transfers = transfers,
 			Notices = notices ?? template.Notices,
 			Fares = keepFares ? template.Fares : [],
-			Id = null,
-			Context = null,
-			ProviderData = null,
 			Parts = parts,
-			Stays = stays ?? [],
-			PlannedDuration = null
+			Stays = stays ?? []
 		};
 	}
 

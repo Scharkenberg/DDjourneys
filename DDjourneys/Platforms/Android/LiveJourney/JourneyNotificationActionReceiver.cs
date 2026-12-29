@@ -1,14 +1,13 @@
-using DDjourneys.Core.Diagnostics;
 using Android.Content;
-using DDjourneys.Core.Tracking;
+using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Tracking.Live;
+using DDjourneys.Tracking;
 
 namespace DDjourneys.Platforms.Android.LiveJourney;
 
 /// <summary>
-/// Handles the buttons and the swipe of the live notification. The broadcast may start a fresh
-/// process, so the tracker is created through the application's service provider when needed, and the
-/// work runs under <see cref="BroadcastReceiver.GoAsync"/> so the system does not end it early.
+/// The buttons and the swipe of the live notification. The broadcast may start a fresh process;
+/// <see cref="BroadcastReceiver.GoAsync"/> keeps the system from ending it early.
 /// </summary>
 [BroadcastReceiver(Enabled = true, Exported = false)]
 internal sealed class JourneyNotificationActionReceiver : BroadcastReceiver
@@ -18,7 +17,7 @@ internal sealed class JourneyNotificationActionReceiver : BroadcastReceiver
 	public override void OnReceive(Context? context, Intent? intent)
 	{
 		string? action = intent?.Action;
-		string? planId = intent?.GetStringExtra(LiveJourneyNotification.ExtraPlanId);
+		string? planId = intent?.GetStringExtra(TrackingActions.PlanIdKey);
 
 		if (string.IsNullOrEmpty(action) || string.IsNullOrEmpty(planId)) return;
 
@@ -29,17 +28,9 @@ internal sealed class JourneyNotificationActionReceiver : BroadcastReceiver
 			{
 				try
 				{
-					IServiceProvider? services = IPlatformApplication.Current?.Services;
-
-					// A fresh process has no tracker yet: resolving it attaches it to the bridge.
-					_ = services?.GetService<IJourneyTracker>();
-
-					if (services?.GetService<TrackingCallbackBridge>() is { } bridge)
-					{
-						// A broadcast has about ten seconds: the answer to the system is given in time, the work
-						// itself (several calls on a slow network) goes on in the app process.
-						await bridge.HandleActionAsync(action, planId).WaitAsync(Deadline).ConfigureAwait(false);
-					}
+					// A broadcast has about ten seconds: the answer to the system is given in time, the work
+					// itself (several calls on a slow network) goes on in the app process.
+					await TrackingEntry.Bridge().HandleActionAsync(action, planId).WaitAsync(Deadline).ConfigureAwait(false);
 				}
 				catch (TimeoutException)
 				{

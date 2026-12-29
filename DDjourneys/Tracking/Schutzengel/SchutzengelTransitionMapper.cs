@@ -1,7 +1,8 @@
-﻿using System.Text.Json;
-using System.Text.Json.Nodes;
+﻿using System.Text.Json.Nodes;
 using DDjourneys.Core.Models;
+using DDjourneys.Core.Providers.Vvo.Mapping;
 using DDjourneys.Core.Providers.Vvo.Models;
+using DDjourneys.Core.Serialization;
 using static DDjourneys.Tracking.Schutzengel.SchutzengelWireCodes;
 using static DDjourneys.Tracking.Schutzengel.SchutzengelNodeMapper;
 
@@ -17,40 +18,25 @@ internal static class SchutzengelTransitionMapper
 
 		if (nextRawIndex is { } nextIndex)
 		{
-			for (int i = rawIndex + 1;
-				i < nextIndex;
-				i++)
+			// The next movement ends the range: nothing in between is one.
+			for (int i = rawIndex + 1; i < nextIndex; i++)
 			{
-				VvoPartialRoute candidate = route.PartialRoutes[i];
-
-				if (IsMovement(candidate)) break;
-
-				transferParts.Add(candidate);
+				transferParts.Add(route.PartialRoutes[i]);
 			}
 		}
 
 		JourneyTransfer[] journeyTransfers =
-			[.. journey.Transfers
-				.Where(
-					transfer =>
-						transfer.PreviousLegIndex >= legIndex && transfer.NextLegIndex <= nextLegIndex)];
+			[.. journey.Transfers.Where(transfer => transfer.PreviousLegIndex >= legIndex && transfer.NextLegIndex <= nextLegIndex)];
 
 		List<JsonObject> result = [];
 
-		for (int index = 0;
-			index < transferParts.Count;
-			index++)
+		for (int index = 0; index < transferParts.Count; index++)
 		{
 			VvoPartialRoute transferPart = transferParts[index];
 
-			JourneyTransfer? journeyTransfer =
-				index < journeyTransfers.Length ? journeyTransfers[index] : null;
-
 			JsonArray path =
-				journeyTransfer is not null
-				&& journeyTransfer.Path.Count > 0
-					? DDjourneys.Core.Serialization.Wire.Array(
-						journeyTransfer.Path.Select(point => (JsonNode?)PointObject(point)))
+				index < journeyTransfers.Length
+					? Wire.Array(journeyTransfers[index].Path.Select(point => (JsonNode?)PointObject(point)))
 					: [];
 
 			result.Add(
@@ -76,12 +62,10 @@ internal static class SchutzengelTransitionMapper
 
 			if (string.Equals(previous.To.Id, next.From.Id, StringComparison.OrdinalIgnoreCase))
 			{
-				int syntheticDuration = SyntheticVehicleChangeDuration(previous, next);
-
 				result.Add(
 					new JsonObject
 					{
-						["duration"] = syntheticDuration,
+						["duration"] = SyntheticVehicleChangeDuration(previous, next),
 						["sections"] =
 							new JsonArray(
 								new JsonObject
@@ -99,26 +83,21 @@ internal static class SchutzengelTransitionMapper
 
 	internal static int SyntheticVehicleChangeDuration(JourneyLeg previous, JourneyLeg next)
 	{
-		DateTimeOffset? previousTime =
-			(previous.Stops.Count > 0 ? previous.Stops[^1] : null)?.RealtimeArrival
-			?? (previous.Stops.Count > 0 ? previous.Stops[^1] : null)?.ScheduledArrival
-			?? previous.EffectiveArrival;
+		StopTime? alighting = previous.Stops.Count > 0 ? previous.Stops[^1] : null;
+		StopTime? boarding = next.Stops.Count > 0 ? next.Stops[0] : null;
 
-		DateTimeOffset? nextTime =
-			(next.Stops.Count > 0 ? next.Stops[0] : null)?.RealtimeDeparture
-			?? (next.Stops.Count > 0 ? next.Stops[0] : null)?.ScheduledDeparture ?? next.EffectiveDeparture;
+		TimeSpan? change =
+			(boarding?.RealtimeDeparture ?? boarding?.ScheduledDeparture ?? next.EffectiveDeparture)
+			- (alighting?.RealtimeArrival ?? alighting?.ScheduledArrival ?? previous.EffectiveArrival);
 
-		if (previousTime is not { } previousValue || nextTime is not { } nextValue) return 0;
-
-		return Math.Max(0, (int) Math.Truncate((nextValue - previousValue).TotalMinutes));
+		return Math.Max(0, (int)(change?.TotalMinutes ?? 0));
 	}
 
 	/// <summary>
-	/// A ride. Classified exactly like the journey mapper does (transfer instructions first): a "StayForConnection"
-	/// part may list stops, but it is the guarantee of the change, not a vehicle. Counting it as a ride shifted the
-	/// legs (the second ride vanished and the plan showed "gesicherter Anschluss" as a line).
+	/// A ride, told apart as the journey mapper does (transfer instructions first): a "StayForConnection" part may
+	/// list stops, but it is the guarantee of the change, not a vehicle.
 	/// </summary>
 	internal static bool IsMovement(VvoPartialRoute route) =>
 		route.RegularStops.Count > 0
-		&& !DDjourneys.Core.Providers.Vvo.Mapping.VvoTransferMapper.IsTransfer(route);
+		&& !VvoTransferMapper.IsTransfer(route);
 }

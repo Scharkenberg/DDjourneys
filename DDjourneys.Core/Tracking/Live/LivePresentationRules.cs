@@ -1,6 +1,6 @@
 ﻿namespace DDjourneys.Core.Tracking.Live;
 
-/// <summary>Platform-neutral decisions of surfaces that must refresh their own countdown (unit-testable).</summary>
+/// <summary>Platform-neutral decisions of surfaces that must refresh their own countdown.</summary>
 public static class LivePresentationRules
 {
 	private static readonly TimeSpan MinDelay = TimeSpan.FromSeconds(1);
@@ -41,9 +41,8 @@ public static class LivePresentationRules
 			delay = TimeSpan.FromMinutes(next) - elapsed;
 		}
 
-		return Clamp(delay + Margin);
-	}
+		delay += Margin;
 
-	private static TimeSpan Clamp(TimeSpan value) =>
-		value < MinDelay ? MinDelay : value > MaxDelay ? MaxDelay : value;
+		return delay < MinDelay ? MinDelay : delay > MaxDelay ? MaxDelay : delay;
+	}
 }

@@ -26,13 +26,7 @@ public sealed class Station
 	/// <summary>Geographic longitude in WGS84 coordinates.</summary>
 	public double? Longitude { get; init; }
 
-	/// <summary>
-	/// Optional platform or stop section identifier.
-	///
-	/// Example:
-	/// "Gleis 3"
-	/// "Platform 5"
-	/// </summary>
+	/// <summary>Optional platform or stop section identifier.</summary>
 	public string? Platform { get; init; }
 
 	/// <summary>Whether <see cref="Platform"/> is a platform (Steig) or a track (Gleis).</summary>
@@ -49,8 +43,5 @@ public sealed class Station
 	public Location ToLocation() =>
 		new() { Id = Id, ProviderId = ProviderId, Name = Name, Place = Place, Latitude = Latitude, Longitude = Longitude };
 
-	public override string ToString()
-	{
-		return string.IsNullOrWhiteSpace(Place) ? Name : $"{Name}, {Place}";
-	}
+	public override string ToString() => string.IsNullOrWhiteSpace(Place) ? Name : $"{Name}, {Place}";
 }

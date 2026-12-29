@@ -1,5 +1,5 @@
-using System.Text;
 using System.Text.Json;
+using DDjourneys.Core.Serialization;
 
 namespace DDjourneys.Core.Mapping;
 
@@ -15,39 +15,18 @@ public sealed record MapTheme(bool Dark, string Bg, string Surface, string Raise
 	double FontScale = 1, bool Motion = true)
 {
 	/// <summary>The JSON for <c>ddMapCall('theme', ...)</c>.</summary>
-	public string ToJson()
+	public string ToJson() => Wire.Text(Write);
+
+	/// <summary>The JSON for <c>ddMapCall('init', ...)</c>: the CARTO key (may be empty), whether the view follows the scene, and the theme.</summary>
+	public string ToInitJson(string cartoKey, bool autoFit) => Wire.Text(writer =>
 	{
-		using var stream = new MemoryStream();
-
-		using (var writer = new Utf8JsonWriter(stream))
-		{
-			Write(writer);
-		}
-
-		return Encoding.UTF8.GetString(stream.ToArray());
-	}
-
-	/// <summary>
-	/// The JSON for <c>ddMapCall('init', ...)</c>: the CARTO key (may be empty), the theme, whether the view
-	/// follows the scene, and the texts of the map's own controls (the last one names the note the Leaflet
-	/// engine shows while it serves the offline city tiles).
-	/// </summary>
-	public string ToInitJson(string cartoKey, bool autoFit)
-	{
-		using var stream = new MemoryStream();
-
-		using (var writer = new Utf8JsonWriter(stream))
-		{
-			writer.WriteStartObject();
-			writer.WriteString("key", cartoKey);
-			writer.WriteBoolean("autoFit", autoFit);
-			writer.WritePropertyName("theme");
-			Write(writer);
-			writer.WriteEndObject();
-		}
-
-		return Encoding.UTF8.GetString(stream.ToArray());
-	}
+		writer.WriteStartObject();
+		writer.WriteString("key", cartoKey);
+		writer.WriteBoolean("autoFit", autoFit);
+		writer.WritePropertyName("theme");
+		Write(writer);
+		writer.WriteEndObject();
+	});
 
 	private void Write(Utf8JsonWriter writer)
 	{

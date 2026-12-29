@@ -106,20 +106,14 @@ public static class LegAlternatives
 		TimeSpan stayBefore = ViaRouting.StayAt(query.Stopovers, ride.From);
 		TimeSpan stayAfter = ViaRouting.StayAt(query.Stopovers, ride.To);
 
-		// What the swapped ride needs to reach the leg after it (a later ride) or to be reached from the leg before it
-		// (an earlier ride): the walk the provider planned between them plus a minute.
-		// An earlier ride that is so much slower (another line) that it misses the leg after it is no
-		// alternative: the journey would be impossible, and "earlier" has nothing later to re-plan into.
-		if (previous
-			&& index + 1 < journey.Legs.Count
-			&& !Reaches(newArrival, journey, index, index + 1, journey.Legs[index + 1].EffectiveDeparture, stayAfter))
-		{
-			return null;
-		}
+		bool missesNext =
+			index + 1 < journey.Legs.Count
+			&& !Reaches(newArrival, journey, index, index + 1, journey.Legs[index + 1].EffectiveDeparture, stayAfter);
 
-		if (!previous
-			&& index + 1 < journey.Legs.Count
-			&& !Reaches(newArrival, journey, index, index + 1, journey.Legs[index + 1].EffectiveDeparture, stayAfter))
+		// An earlier ride that is so much slower (another line) that it misses the leg after it is no alternative.
+		if (previous && missesNext) return null;
+
+		if (missesNext)
 		{
 			JourneyQuery rest = Remaining(query, journey with { Legs = [.. journey.Legs.Take(index + 1)], To = ride.To, Transfers = [] });
 
@@ -304,10 +298,10 @@ public static class LegAlternatives
 	private static TimeSpan Longer(TimeSpan a, TimeSpan b) => a > b ? a : b;
 
 	private static DateTimeOffset? PlannedDeparture(JourneyLeg leg) =>
-		leg.ScheduledDeparture is { } planned && planned != default ? planned : leg.EffectiveDeparture;
+		leg.ScheduledDeparture ?? leg.EffectiveDeparture;
 
 	private static DateTimeOffset? PlannedArrival(JourneyLeg leg) =>
-		leg.ScheduledArrival is { } planned && planned != default ? planned : leg.EffectiveArrival;
+		leg.ScheduledArrival ?? leg.EffectiveArrival;
 
 	/// <summary>The same line: name and kind of vehicle; the direction too when both ride names say one.</summary>
 	public static bool SameService(JourneyLeg a, JourneyLeg b) =>

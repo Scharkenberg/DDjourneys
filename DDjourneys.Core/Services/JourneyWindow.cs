@@ -52,13 +52,13 @@ public static class JourneyWindow
 
 	/// <summary>Stable key for duplicate detection, including journeys with incomplete timetable data.</summary>
 	public static string IdentityOf(Journey journey) =>
-		JourneyIdentity.Of(journey)?.Key
+		JourneyIdentity.Of(journey)
 		?? $"{PlannedStart(journey)?.ToUnixTimeMilliseconds()}>{PlannedEnd(journey)?.ToUnixTimeMilliseconds()}#"
 			+ string.Join("|", journey.Legs.Select(leg =>
 				$"{leg.Mode}:{JourneyIdentity.Normalize(leg.Line?.Name)}:{leg.From.StopKey}:{leg.To.StopKey}:"
 				+ $"{(leg.ScheduledDeparture ?? leg.EffectiveDeparture)?.ToUnixTimeMilliseconds()}:"
 				+ $"{(leg.ScheduledArrival ?? leg.EffectiveArrival)?.ToUnixTimeMilliseconds()}"))
-			+ "#" + (journey.ProviderId ?? string.Empty) + ":" + (journey.Id ?? string.Empty);
+			+ "#" + journey.ProviderId + ":" + journey.Id;
 
 	/// <summary>Orders by the mode's key; journeys without a key go last; equal keys keep their order.</summary>
 	public static List<Journey> Order(IEnumerable<Journey> journeys, JourneySearchMode mode) =>
@@ -193,10 +193,10 @@ public static class JourneyWindow
 		HashSet<string> seen = [with(StringComparer.Ordinal), .. shown.Select(IdentityOf)];
 
 		return Order(
-			Distinct(candidates).Where(
+			candidates.Where(
 				journey => SortKey(journey, mode) is { } key
 					&& (boundary is not { } edge || (previous ? key <= edge : key >= edge))
-					&& !seen.Contains(IdentityOf(journey))),
+					&& seen.Add(IdentityOf(journey))),
 			mode);
 	}
 

@@ -4,7 +4,6 @@ using DDjourneys.Core.Api;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Models;
 using DDjourneys.Core.Providers.Abstractions;
-using Location = DDjourneys.Core.Models.Location;
 
 namespace DDjourneys.Core.Providers.OpenData;
 
@@ -19,8 +18,6 @@ public sealed class DresdenOpenDataProvider(ApiClient apiClient) : IOpenDataProv
 	private const string AccessibilityLayer = "L1233";
 
 	private const string ServicePointLayer = "L1087";
-
-	private readonly ApiClient _apiClient = apiClient;
 
 	/// <inheritdoc />
 	public async Task<IReadOnlyList<StopAccessibility>> GetStopAccessibilityAsync(Location stop,
@@ -76,28 +73,18 @@ public sealed class DresdenOpenDataProvider(ApiClient apiClient) : IOpenDataProv
 		{
 			StopName = FirstText(feature.Properties, "hst_name") ?? string.Empty,
 			Platform = FirstText(feature.Properties, "steig"),
-			GlobalId = FirstText(feature.Properties, "globale_id"),
 			Boarding = FirstText(feature.Properties, "best_einstieg"),
 			KerbHeight = FirstText(feature.Properties, "bordhoehe"),
 			Width = FirstText(feature.Properties, "breite"),
 			TactileGuidance = FirstText(feature.Properties, "ls_txt"),
-			AudioAnnouncements = FirstText(feature.Properties, "afs_txt"),
-			Latitude = feature.Latitude,
-			Longitude = feature.Longitude
+			AudioAnnouncements = FirstText(feature.Properties, "afs_txt")
 		};
 
-	private static string? FirstText(IReadOnlyDictionary<string, string> properties, params string[] names)
+	private static string? FirstText(Dictionary<string, string> properties, params ReadOnlySpan<string> names)
 	{
 		foreach (string name in names)
 		{
-			foreach (KeyValuePair<string, string> property in properties)
-			{
-				if (string.Equals(property.Key, name, StringComparison.OrdinalIgnoreCase)
-					&& property.Value.Length > 0)
-				{
-					return property.Value;
-				}
-			}
+			if (properties.TryGetValue(name, out string? text)) return text;
 		}
 
 		return null;
@@ -110,15 +97,15 @@ public sealed class DresdenOpenDataProvider(ApiClient apiClient) : IOpenDataProv
 	private async Task<IReadOnlyList<Feature>> QueryAsync(string layer, double latitude, double longitude,
 		int radiusMeters, TimeSpan? timeout, CancellationToken cancellationToken)
 	{
-		double dLatitude = radiusMeters / 111_320.0;
-		double dLongitude = radiusMeters / (111_320.0 * Math.Cos(latitude * Math.PI / 180));
+		double dLatitude = radiusMeters / GeoMath.MetersPerDegree;
+		double dLongitude = radiusMeters / (GeoMath.MetersPerDegree * Math.Cos(latitude * Math.PI / 180));
 
 		string uri =
 			string.Create(
 				CultureInfo.InvariantCulture,
 				$"{Base}/{layer}/items?limit=200&bbox={longitude - dLongitude:F6},{latitude - dLatitude:F6},{longitude + dLongitude:F6},{latitude + dLatitude:F6}");
 
-		string json = await _apiClient.GetAsync(uri, timeout, cancellationToken).ConfigureAwait(false);
+		string json = await apiClient.GetAsync(uri, timeout, cancellationToken).ConfigureAwait(false);
 
 		return ParseFeatures(json);
 	}
@@ -203,6 +190,6 @@ public sealed class DresdenOpenDataProvider(ApiClient apiClient) : IOpenDataProv
 		return null;
 	}
 
-	internal sealed record Feature(IReadOnlyDictionary<string, string> Properties, double? Latitude,
-		double? Longitude);
+	/// <param name="Properties">Trimmed texts; empty ones are left out.</param>
+	internal sealed record Feature(Dictionary<string, string> Properties, double? Latitude, double? Longitude);
 }

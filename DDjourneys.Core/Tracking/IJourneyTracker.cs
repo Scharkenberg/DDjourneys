@@ -11,10 +11,7 @@ public interface IJourneyTracker
 	/// <summary>False where no tracking service can be used.</summary>
 	bool IsAvailable { get; }
 
-	/// <summary>Broadcast of tracking events. Every enumeration is an independent subscription.</summary>
-	IAsyncEnumerable<JourneyTrackingEvent> Events { get; }
-
-	/// <summary>Immutable snapshot of all followed journeys, never null.</summary>
+	/// <summary>Immutable snapshot of all followed journeys.</summary>
 	IReadOnlyList<WatchedJourney> Watched { get; }
 
 	/// <summary>Raised (on an arbitrary thread) whenever <see cref="Watched"/> was replaced.</summary>
@@ -96,18 +93,3 @@ public enum TrackingPhase
 	Arrived,
 	Paused
 }
-
-public sealed record LiveJourneyState(string JourneyId, TrackingPhase Phase, int CurrentLegIndex,
-	int LegCount, DateTimeOffset? PlannedArrival, DateTimeOffset? EstimatedArrival, string? Message,
-	DateTimeOffset UpdatedAt);
-
-public enum JourneyTrackingEventKind
-{
-	Started,
-	Updated,
-	RiskChanged,
-	Cancelled,
-	Arrived
-}
-
-public sealed record JourneyTrackingEvent(JourneyTrackingEventKind Kind, LiveJourneyState State);

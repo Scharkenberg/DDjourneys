@@ -15,12 +15,11 @@ namespace DDjourneys.Core.Providers.Trias;
 /// <remarks>
 /// Every request is written for TRIAS 1.4 first. When the server rejects it (HTTP error, unreadable answer or
 /// a TRIAS error message without any result) it is written again for 1.3, then 1.2, then 1.1. The version
-/// that worked is remembered per kind of request, and 1.4 is tried again after <see cref="Reprobe"/>.
-/// Unreachable servers and timeouts never trigger a downgrade: a different version cannot fix them.
-/// Only a version that brought results is remembered: the VVO's server answers an empty board in 1.2 with an
-/// internal error (-100) and names it (-4030) only in 1.1, which must not become the version for all boards.
-/// The versions are kept across starts (<see cref="StoreKey"/>): the VVO's server refuses 1.4 and 1.3 with an
-/// HTTP error, so without it the first request of each kind paid two rejected round trips on every start.
+/// that worked is remembered per kind of request, also across starts (the VVO's server refuses 1.4 and 1.3 with
+/// an HTTP error), and 1.4 is tried again after <see cref="Reprobe"/>. Unreachable servers and timeouts never
+/// trigger a downgrade. Only a version that brought results is remembered: the VVO's server answers an empty
+/// board in 1.2 with an internal error (-100) and names it (-4030) only in 1.1, which must not become the
+/// version for all boards.
 /// </remarks>
 public sealed class TriasClient
 {
@@ -36,7 +35,8 @@ public sealed class TriasClient
 		"TripResult",
 		"StopEventResult",
 		"LocationResult",
-		"TripInfoResult"];
+		"TripInfoResult"
+	];
 
 	private readonly ApiClient _apiClient;
 	private readonly ConcurrentDictionary<TriasRequestKind, (int Minor, DateTimeOffset Since)> _working = new();
@@ -113,9 +113,9 @@ public sealed class TriasClient
 				XDocument response =
 					await PostAsync(build(dialect), timeout, cancellationToken).ConfigureAwait(false);
 
-				bool results = ResultElements.Any(name => response.Deep(name).Any());
+				bool results = response.Descendants().Any(element => ResultElements.Contains(element.Name.LocalName));
 
-				if (results | IsAccepted(response, out string? reason))
+				if (results || IsAccepted(response, out string? reason))
 				{
 					if (results) Remember(kind, dialect);
 
@@ -170,23 +170,11 @@ public sealed class TriasClient
 			return;
 		}
 
-		(int Minor, DateTimeOffset Since)? before =
-			_working.TryGetValue(kind, out (int Minor, DateTimeOffset Since) was) ? was : null;
+		// A success on the known version keeps the moment of the downgrade: it must not put the next try of 1.4 off.
+		if (Current(kind).Minor == dialect.Minor) return;
 
-		// Keep the moment of the downgrade: a success on the same version must not push the re-probe of 1.4 out
-		// (after a re-probe failed again, the clock starts anew).
-		_working.AddOrUpdate(
-			kind,
-			(dialect.Minor, DateTimeOffset.UtcNow),
-			(_, known) => known.Minor == dialect.Minor && DateTimeOffset.UtcNow - known.Since < Reprobe
-				? known
-				: (dialect.Minor, DateTimeOffset.UtcNow));
-
-		// Written only when the remembered version or its moment changed: not on every request.
-		if (_working.TryGetValue(kind, out (int Minor, DateTimeOffset Since) now) && now != before)
-		{
-			Save();
-		}
+		_working[kind] = (dialect.Minor, DateTimeOffset.UtcNow);
+		Save();
 	}
 
 	/// <summary>
@@ -211,7 +199,7 @@ public sealed class TriasClient
 	{
 		string response =
 			await _apiClient
-				.PostXmlAsync(Endpoint, request.Declaration + Environment.NewLine + request.Root, timeout,
+				.PostXmlAsync(Endpoint, request.Declaration + request.ToString(SaveOptions.DisableFormatting), timeout,
 					cancellationToken).ConfigureAwait(false);
 
 		try

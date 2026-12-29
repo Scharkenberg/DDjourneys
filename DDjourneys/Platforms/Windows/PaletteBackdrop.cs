@@ -11,17 +11,9 @@ using WinColor = global::Windows.UI.Color;
 namespace DDjourneys.Platforms.Windows;
 
 /// <summary>
-/// Mica, Mica Alt or desktop Acrylic with the app's own settings. The built-in <c>MicaBackdrop</c> and
-/// <c>DesktopAcrylicBackdrop</c> follow the system defaults, which are tuned to be hardly noticeable and know nothing of
-/// the colour set; a custom <see cref="SystemBackdrop"/> over the same controllers can set the tint (here: the palette's
-/// background with a share of its accent), how much of it is laid over the wallpaper (<c>TintOpacity</c>), how much the
-/// luminosity layer (<c>LuminosityOpacity</c>) and the colour shown where the system cannot draw the material
-/// (<c>FallbackColor</c>: transparency off, battery saver, inactive window). The strength comes from
-/// <see cref="MaterialProfile.Look"/>, so the three levels of reach also change the backdrop and not only the cards above it.
-/// <para>
-/// Customised properties switch the controllers' automatic light/dark handling off; the palette is the theme here, and
-/// <see cref="Restyle"/> is called whenever it changes (https://learn.microsoft.com/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.media.systembackdrop).
-/// </para>
+/// Mica, Mica Alt or desktop Acrylic with the palette's tint and the strength of <see cref="MaterialProfile.Look"/>; the
+/// built-in backdrops know neither. Set properties switch the controllers' own light/dark handling off, so
+/// <see cref="Restyle"/> follows every change of the palette.
 /// </summary>
 internal sealed partial class PaletteBackdrop(string material) : SystemBackdrop
 {
@@ -53,12 +45,7 @@ internal sealed partial class PaletteBackdrop(string material) : SystemBackdrop
 		}
 	}
 
-	/// <summary>
-	/// Only a notification ("override this method to be called when the object returned by
-	/// GetDefaultSystemBackdropConfiguration changes"); the controllers hold that very object. Not passed on: the base
-	/// call failed with E_UNEXPECTED on every activation and theme change (a first-chance exception each time, which
-	/// made debugging with "break when thrown" useless).
-	/// </summary>
+	/// <summary>Not passed on: the base call fails with E_UNEXPECTED on every activation. The controllers hold the object that changed.</summary>
 	protected override void OnDefaultSystemBackdropConfigurationChanged(ICompositionSupportsSystemBackdrop target, XamlRoot xamlRoot)
 	{
 	}

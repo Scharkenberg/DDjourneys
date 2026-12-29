@@ -11,29 +11,22 @@ namespace DDjourneys.Core.Storage;
 public sealed record WatchedLine(string ProviderId, string Name);
 
 /// <summary>
-/// The watched lines as a stored list (versioned envelope, one entry per provider and line). Two lines are
-/// the same line when their names differ only in spaces or case ("S 1" and "s1" — the rule
-/// <see cref="LineCourseService.SameLine"/> uses, like the board filter). Reading is entry by entry like
-/// every stored list, so one entry that does not fit costs that entry, never the whole list.
+/// The watched lines as a stored list, one entry per provider and line; names that differ only in spaces or case are
+/// the same line (<see cref="LineCourseService.SameLine"/>).
 /// </summary>
 public static class WatchedLineList
 {
-	public static IReadOnlyList<WatchedLine> Parse(string? json)
-	{
-		StoredRead<WatchedLine> read = StoredJson.Read(json, ReadEntry);
-
-		return read.Items;
-	}
+	public static IReadOnlyList<WatchedLine> Parse(string? json) => StoredJson.Read(json, ReadEntry).Items;
 
 	public static string Write(IReadOnlyList<WatchedLine> lines) => StoredJson.Write(lines, ToNode);
 
-	/// <summary>Whether <paramref name="providerId"/>'s list knows this line (the same-line rule applies).</summary>
+	/// <summary>Whether <paramref name="providerId"/>'s list knows this line.</summary>
 	public static bool Contains(IReadOnlyList<WatchedLine> lines, string providerId, string? name) =>
 		name is { Length: > 0 } && lines.Any(line =>
 				string.Equals(line.ProviderId, providerId, StringComparison.OrdinalIgnoreCase)
 					&& LineCourseService.SameLine(line.Name, name));
 
-	/// <summary>The list with this line watched or forgotten (the same-line rule applies); never null.</summary>
+	/// <summary>The list with this line watched or forgotten .</summary>
 	public static IReadOnlyList<WatchedLine> With(IReadOnlyList<WatchedLine> lines, string providerId,
 		string name, bool watched)
 	{

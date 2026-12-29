@@ -42,12 +42,6 @@ public sealed class NetworkService
 	/// <summary>The next ask for the route changes goes to the provider (a person pulled to refresh).</summary>
 	public void ForgetDisruptions() => _disruptions.Clear();
 
-	public Task<IReadOnlyList<DisruptionLine>> GetDisruptedLinesAsync(
-		CancellationToken cancellationToken = default) =>
-		Provider is { } provider
-			? provider.GetDisruptedLinesAsync(cancellationToken)
-			: Task.FromResult<IReadOnlyList<DisruptionLine>>([]);
-
 	// The lines of a stop change with the timetable, not while somebody reads: ten minutes are plenty.
 	private readonly TtlCache<IReadOnlyList<StopLine>> _stopLines = new(TimeSpan.FromMinutes(10));
 
@@ -66,7 +60,7 @@ public sealed class NetworkService
 		// The lines of a stop are the line search's candidates too (a side effect, never a request of its own).
 		if (_lineIndex is not null && provider is IProviderDescriptor described && lines.Count > 0)
 		{
-			Station seenAt = LineIndex.StopOf(stop);
+			Station seenAt = stop.ToStation();
 
 			foreach (StopLine line in lines)
 			{

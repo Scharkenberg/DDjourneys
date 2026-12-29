@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Models;
@@ -135,22 +136,7 @@ internal static partial class TriasMapper
 
 			if (name.EndsWith("Submode", StringComparison.Ordinal))
 			{
-				result = FromPtMode(name[..^"Submode".Length].ToLowerInvariant() switch
-				{
-					"bus" => "bus",
-					"trolleybus" => "trolleyBus",
-					"coach" => "coach",
-					"tram" => "tram",
-					"metro" => "metro",
-					"rail" => "rail",
-					"urbanrail" => "urbanRail",
-					"water" => "water",
-					"telecabin" or "cableway" => "cableway",
-					"funicular" => "funicular",
-					"taxi" => "taxi",
-					"air" => "air",
-					_ => null
-				}, child.Value.Trim());
+				result = FromPtMode(name[..^"Submode".Length], child.Value);
 
 				if (result != TransitMode.Unknown) return result;
 			}
@@ -175,33 +161,22 @@ internal static partial class TriasMapper
 
 	private static TransitMode FromPtMode(string? pt, string submode)
 	{
-		if (string.IsNullOrWhiteSpace(pt)) return TransitMode.Unknown;
+		bool Has(string part) => submode.Contains(part, StringComparison.OrdinalIgnoreCase);
 
-		return pt.Trim() switch
+		return pt?.Trim().ToLowerInvariant() switch
 		{
-			var value when value.Equals("bus", StringComparison.OrdinalIgnoreCase)
-				|| value.Equals("trolleyBus", StringComparison.OrdinalIgnoreCase)
-				|| value.Equals("coach", StringComparison.OrdinalIgnoreCase) => TransitMode.Bus,
-			var value when value.Equals("tram", StringComparison.OrdinalIgnoreCase) => TransitMode.Tram,
-			var value when value.Equals("metro", StringComparison.OrdinalIgnoreCase) => TransitMode.Subway,
-			var value when value.Equals("urbanRail", StringComparison.OrdinalIgnoreCase) => TransitMode.SuburbanRail,
-			var value when value.Equals("intercityRail", StringComparison.OrdinalIgnoreCase) => TransitMode.LongDistanceTrain,
-			var value when value.Equals("rail", StringComparison.OrdinalIgnoreCase)
-				=> submode.Contains("urban", StringComparison.OrdinalIgnoreCase)
-					|| submode.Contains("suburban", StringComparison.OrdinalIgnoreCase)
-					? TransitMode.SuburbanRail
-					: submode.Contains("longDistance", StringComparison.OrdinalIgnoreCase)
-						|| submode.Contains("highSpeed", StringComparison.OrdinalIgnoreCase)
-						|| submode.Contains("interRegional", StringComparison.OrdinalIgnoreCase)
-						|| submode.Contains("international", StringComparison.OrdinalIgnoreCase)
-						? TransitMode.LongDistanceTrain
-						: TransitMode.RegionalTrain,
-			var value when value.Equals("water", StringComparison.OrdinalIgnoreCase) => TransitMode.Ferry,
-			var value when value.Equals("cableway", StringComparison.OrdinalIgnoreCase)
-				|| value.Equals("funicular", StringComparison.OrdinalIgnoreCase)
-				|| value.Equals("telecabin", StringComparison.OrdinalIgnoreCase)
-				|| value.Equals("lift", StringComparison.OrdinalIgnoreCase) => TransitMode.CableCar,
-			var value when value.Equals("taxi", StringComparison.OrdinalIgnoreCase) => TransitMode.Taxi,
+			"bus" or "trolleybus" or "coach" => TransitMode.Bus,
+			"tram" => TransitMode.Tram,
+			"metro" => TransitMode.Subway,
+			"urbanrail" => TransitMode.SuburbanRail,
+			"intercityrail" => TransitMode.LongDistanceTrain,
+			"rail" when Has("urban") => TransitMode.SuburbanRail,
+			"rail" when Has("longDistance") || Has("highSpeed") || Has("interRegional") || Has("international") =>
+				TransitMode.LongDistanceTrain,
+			"rail" => TransitMode.RegionalTrain,
+			"water" => TransitMode.Ferry,
+			"cableway" or "funicular" or "telecabin" or "lift" => TransitMode.CableCar,
+			"taxi" => TransitMode.Taxi,
 			_ => TransitMode.Unknown
 		};
 	}
@@ -239,8 +214,7 @@ internal static partial class TriasMapper
 		}
 
 		if (value.Contains("schwebebahn", StringComparison.OrdinalIgnoreCase)
-			|| value.Contains("seilbahn", StringComparison.OrdinalIgnoreCase)
-			|| value.Contains("standseilbahn", StringComparison.OrdinalIgnoreCase))
+			|| value.Contains("seilbahn", StringComparison.OrdinalIgnoreCase))
 		{
 			return TransitMode.CableCar;
 		}
@@ -257,24 +231,26 @@ internal static partial class TriasMapper
 		return TransitMode.Unknown;
 	}
 
-	[System.Text.RegularExpressions.GeneratedRegex(@"^S\s?\d{1,2}\b", System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
-	private static partial System.Text.RegularExpressions.Regex SuburbanLine();
+	[GeneratedRegex(@"^S\s?\d{1,2}\b", RegexOptions.CultureInvariant)]
+	private static partial Regex SuburbanLine();
 
-	[System.Text.RegularExpressions.GeneratedRegex(@"^(ICE|IC|EC|ECE|RJ|RJX|NJ|FLX|TGV)\b", System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
-	private static partial System.Text.RegularExpressions.Regex LongDistanceLine();
+	[GeneratedRegex(@"^(ICE|IC|EC|ECE|RJ|RJX|NJ|FLX|TGV)\b", RegexOptions.CultureInvariant)]
+	private static partial Regex LongDistanceLine();
 
-	[System.Text.RegularExpressions.GeneratedRegex(@"^(RE|RB|IRE|MRB|OE|U\d|VIA|TLX|ODEG|SB)\s?\d*", System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
-	private static partial System.Text.RegularExpressions.Regex RegionalLine();
+	[GeneratedRegex(@"^(RE|RB|IRE|MRB|OE|U\d|VIA|TLX|ODEG|SB)\s?\d*", RegexOptions.CultureInvariant)]
+	private static partial Regex RegionalLine();
 
-	private static PlatformKind KindFor(TransitMode mode) =>
-		mode is TransitMode.RegionalTrain or TransitMode.LongDistanceTrain or TransitMode.SuburbanRail
-			? PlatformKind.Railtrack
-			: PlatformKind.Platform;
+	/// <summary>The platform of a call as it is known now, and what it is called at this kind of stop.</summary>
+	private static (string? Platform, PlatformKind Kind) Bay(XElement? call, TransitMode mode)
+	{
+		string? bay = call.ChildLabel("EstimatedBay") ?? call.ChildLabel("PlannedBay");
 
-	/// <summary>
-	/// The visible line name. TRIAS 1.2 calls it <c>PublishedServiceName</c> (1.1: <c>PublishedLineName</c>); the
-	/// product category and the mode text are the fallbacks, never the word "Unknown".
-	/// </summary>
+		return (bay, bay is null
+			? PlatformKind.Unknown
+			: mode is TransitMode.RegionalTrain or TransitMode.LongDistanceTrain or TransitMode.SuburbanRail
+				? PlatformKind.Railtrack
+				: PlatformKind.Platform);
+	}
 	/// <summary>
 	/// TRIAS 1.4 puts the line properties (LineRef, DirectionRef, Mode, PublishedLineName, OperatorRef) into the
 	/// <c>ServiceSection</c>s of a service; a service can have several (the line name changes along the journey).
@@ -282,9 +258,11 @@ internal static partial class TriasMapper
 	/// </summary>
 	private static XElement? Properties(XElement? service) => service.Child("ServiceSection") ?? service;
 
-	private static string LineName(XElement? owner) => LineNameOf(Properties(owner));
-
-	private static string LineNameOf(XElement? service) =>
+	/// <summary>
+	/// The visible line name. TRIAS 1.2 calls it <c>PublishedServiceName</c> (1.1: <c>PublishedLineName</c>); the
+	/// product category and the mode text are the fallbacks.
+	/// </summary>
+	private static string LineName(XElement? service) =>
 		service.ChildLabel("PublishedServiceName") ?? service.ChildLabel("PublishedLineName")
 		?? service.Child("ProductCategory").ChildText("ShortName")
 		?? service.Child("ProductCategory").ChildLabel("Name") ?? ShortRef(service.ChildText("LineRef"))
@@ -297,7 +275,7 @@ internal static partial class TriasMapper
 
 		string[] parts = reference.Split(':', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
-		return parts.Length > 0 ? parts.Length > 1 ? parts[1] : parts[0] : null;
+		return parts.Length > 1 ? parts[1] : parts.FirstOrDefault();
 	}
 
 	private static TransitLine MapService(XElement? service, TransitMode mode)
@@ -306,7 +284,7 @@ internal static partial class TriasMapper
 
 		return new()
 		{
-			Name = LineName(service),
+			Name = LineName(section),
 			Mode = mode,
 			Operator = section.ChildText("OperatorRef"),
 			Destination = service.ChildLabel("DestinationText"),
@@ -366,20 +344,11 @@ internal static partial class TriasMapper
 			: DepartureState.InTime;
 	}
 
-	private static (string? Name, PlatformKind Kind, string? Platform) Bay(XElement? call, TransitMode mode)
-	{
-		string? bay = call.ChildLabel("EstimatedBay") ?? call.ChildLabel("PlannedBay");
-
-		return (bay, KindFor(mode), bay);
-	}
-
 	private static StopTime MapStopTime(XElement call, TransitMode mode)
 	{
 		(DateTimeOffset? plannedArrival, DateTimeOffset? estimatedArrival) = Times(call, "ServiceArrival");
 		(DateTimeOffset? plannedDeparture, DateTimeOffset? estimatedDeparture) = Times(call, "ServiceDeparture");
-		string? platform = call.ChildLabel("EstimatedBay") ?? call.ChildLabel("PlannedBay");
-		PlatformKind kind = platform is null ? PlatformKind.Unknown : KindFor(mode);
-		bool skipped = call.Child("NotServicedStop").Flag();
+		(string? platform, PlatformKind kind) = Bay(call, mode);
 
 		return new StopTime
 		{
@@ -390,7 +359,7 @@ internal static partial class TriasMapper
 			RealtimeDeparture = estimatedDeparture,
 			Platform = platform,
 			PlatformKind = kind,
-			IsCancelled = skipped
+			IsCancelled = call.Child("NotServicedStop").Flag()
 		};
 	}
 
@@ -465,7 +434,7 @@ internal static partial class TriasMapper
 
 				foreach (XElement walk in pending)
 				{
-					transfers.Add(MapTransfer(walk, legs, index - 1 >= 0 ? index - 1 : null, index));
+					transfers.Add(MapTransfer(walk, legs, index > 0 ? index - 1 : null, index));
 				}
 
 				pending.Clear();
@@ -482,17 +451,16 @@ internal static partial class TriasMapper
 			if (pending.Count == 0) return null;
 
 			legs.Add(MapWalk(trip, pending, origin, destination));
-			pending.Clear();
 		}
-
-		foreach (XElement walk in pending)
+		else
 		{
-			transfers.Add(MapTransfer(walk, legs, legs.Count - 1, null));
+			foreach (XElement walk in pending)
+			{
+				transfers.Add(MapTransfer(walk, legs, legs.Count - 1, null));
+			}
 		}
 
 		AddWaiting(legs, transfers);
-
-		string? id = trip.ChildText("TripId") ?? result.ChildText("ResultId");
 
 		return new Journey
 		{
@@ -502,7 +470,7 @@ internal static partial class TriasMapper
 			Destination = destination,
 			Legs = legs,
 			Transfers = transfers,
-			Id = id,
+			Id = trip.ChildText("TripId") ?? result.ChildText("ResultId"),
 			ProviderId = TriasProviderInfo.Id,
 			ProviderData = result,
 			PlannedDuration = trip.Child("Duration").Duration(),
@@ -540,34 +508,22 @@ internal static partial class TriasMapper
 		XElement? board = timed.Child("LegBoard");
 		XElement? alight = timed.Child("LegAlight");
 
-		List<XElement> calls = [];
-
-		if (board is not null)
-		{
-			calls.Add(board);
-		}
-
-		calls.AddRange(timed.Children("LegIntermediates"));
-
-		if (alight is not null)
-		{
-			calls.Add(alight);
-		}
-
 		(DateTimeOffset? plannedDeparture, DateTimeOffset? estimatedDeparture) = Times(board, "ServiceDeparture");
 		(DateTimeOffset? plannedArrival, DateTimeOffset? estimatedArrival) = Times(alight, "ServiceArrival");
 
-		(string? fromBay, PlatformKind fromKind, _) = Bay(board, mode);
-		(string? toBay, PlatformKind toKind, _) = Bay(alight, mode);
+		(string? fromBay, PlatformKind fromKind) = Bay(board, mode);
+		(string? toBay, PlatformKind toKind) = Bay(alight, mode);
 
 		TransitLine line = MapService(service, mode);
 
 		return new JourneyLeg
 		{
 			Mode = mode,
-			From = MapStop(board, "StopPointRef", "StopPointName", fromBay, fromBay is null ? PlatformKind.Unknown : fromKind),
-			To = MapStop(alight, "StopPointRef", "StopPointName", toBay, toBay is null ? PlatformKind.Unknown : toKind),
-			Stops = [.. calls.Select(call => MapStopTime(call, mode))],
+			From = MapStop(board, "StopPointRef", "StopPointName", fromBay, fromKind),
+			To = MapStop(alight, "StopPointRef", "StopPointName", toBay, toKind),
+			Stops =
+				[.. timed.Children("LegIntermediates").Prepend(board).Append(alight).OfType<XElement>()
+					.Select(call => MapStopTime(call, mode))],
 			Path = MapPath(timed.Child("LegTrack")),
 			Line = line,
 			ScheduledDeparture = plannedDeparture,
@@ -575,9 +531,9 @@ internal static partial class TriasMapper
 			ScheduledArrival = plannedArrival,
 			RealtimeArrival = estimatedArrival,
 			DeparturePlatform = fromBay,
-			DeparturePlatformKind = fromBay is null ? PlatformKind.Unknown : fromKind,
+			DeparturePlatformKind = fromKind,
 			ArrivalPlatform = toBay,
-			ArrivalPlatformKind = toBay is null ? PlatformKind.Unknown : toKind,
+			ArrivalPlatformKind = toKind,
 			IsCancelled = IsCancelled(service),
 			Vehicle = MapVehicle(service, line),
 			OperatingDays = MapOperatingDays(timed) ?? MapOperatingDays(service),
@@ -677,21 +633,7 @@ internal static partial class TriasMapper
 
 			TimeSpan wait = departure - arrival - transfer.Duration;
 
-			transfers[i] = new JourneyTransfer
-			{
-				Location = transfer.Location,
-				PreviousLegIndex = transfer.PreviousLegIndex,
-				NextLegIndex = transfer.NextLegIndex,
-				Duration = transfer.Duration,
-				WaitingTime = wait < TimeSpan.Zero ? TimeSpan.Zero : wait,
-				Kind = transfer.Kind,
-				Path = transfer.Path,
-				IsGuaranteed = transfer.IsGuaranteed,
-				IsEnsured = transfer.IsEnsured,
-				From = transfer.From,
-				To = transfer.To,
-				ProviderData = transfer.ProviderData
-			};
+			transfers[i] = transfer with { WaitingTime = wait < TimeSpan.Zero ? TimeSpan.Zero : wait };
 		}
 	}
 
@@ -787,16 +729,12 @@ internal static partial class TriasMapper
 	public static DepartureBoard MapBoard(XDocument document, Location stop, bool arrival)
 	{
 		List<Departure> departures = [];
-		string? name = null;
-
 		foreach (XElement result in document.Deep("StopEventResult"))
 		{
 			XElement? stopEvent = result.Child("StopEvent") ?? result;
 			XElement? thisCall = stopEvent.Child("ThisCall")?.Child("CallAtStop") ?? stopEvent.Child("ThisCall");
 
 			if (thisCall is null) continue;
-
-			name ??= thisCall.ChildLabel("StopPointName");
 
 			XElement? service = stopEvent.Child("Service");
 			TransitMode mode = MapMode(Properties(service).Child("Mode"), Properties(service));
@@ -806,7 +744,7 @@ internal static partial class TriasMapper
 
 			if (planned is not { } scheduled) continue;
 
-			string? bay = thisCall.ChildLabel("EstimatedBay") ?? thisCall.ChildLabel("PlannedBay");
+			(string? bay, PlatformKind bayKind) = Bay(thisCall, mode);
 			bool cancelled = IsCancelled(service) || thisCall.Child("NotServicedStop").Flag();
 
 			List<RunStop> runStops = [];
@@ -835,7 +773,7 @@ internal static partial class TriasMapper
 					IsArrival = arrival,
 					Realtime = estimated,
 					Platform = bay,
-					PlatformKind = bay is null ? PlatformKind.Unknown : KindFor(mode),
+					PlatformKind = bayKind,
 					State = StateOf(planned, estimated, cancelled),
 					ProviderData = new TriasRunData(runStops, service.ChildText("JourneyRef"),
 						service.ChildText("OperatingDayRef"), MapOperatingDays(stopEvent))
@@ -844,8 +782,6 @@ internal static partial class TriasMapper
 
 		return new DepartureBoard
 		{
-			StopName = name ?? stop.Name,
-			StopPlace = stop.Place,
 			Departures = [.. departures.OrderBy(departure => departure.Effective)]
 		};
 	}
@@ -857,17 +793,15 @@ internal static partial class TriasMapper
 
 		DateTimeOffset? planned = plannedDeparture ?? plannedArrival;
 		DateTimeOffset? estimated = estimatedDeparture ?? estimatedArrival;
-		string? bay = call.ChildLabel("EstimatedBay") ?? call.ChildLabel("PlannedBay");
-
-		bool cancelled = call.Child("NotServicedStop").Flag();
+		(string? bay, PlatformKind kind) = Bay(call, mode);
 
 		return new RunStop
 		{
-			Station = MapStop(call, "StopPointRef", "StopPointName", bay, bay is null ? PlatformKind.Unknown : KindFor(mode)),
+			Station = MapStop(call, "StopPointRef", "StopPointName", bay, kind),
 			Position = position,
 			Scheduled = planned,
 			Realtime = estimated,
-			State = StateOf(planned, estimated, cancelled),
+			State = StateOf(planned, estimated, call.Child("NotServicedStop").Flag()),
 			Occupancy = MapOccupancy(call.ChildText("Occupancy"))
 		};
 	}
@@ -931,25 +865,20 @@ internal static partial class TriasMapper
 			if (position is not { } kind) continue;
 
 			XElement call = element.Child("CallAtStop") ?? element;
-			RunStop stop = MapRunStop(call, kind, mode);
 
-			stops.Add(
-				string.Equals(stop.Station.Id, currentStopId, StringComparison.Ordinal)
-					? MapRunStop(call, RunPosition.Current, mode)
-					: stop);
+			stops.Add(MapRunStop(call, StationId(call.ChildText("StopPointRef")) == currentStopId ? RunPosition.Current : kind, mode));
 		}
 
 		GeoPosition? vehicle = null;
 
 		if (result.Child("CurrentPosition") is { } current
 			&& current.Child("GeoPosition") is { } point
-			&& point.Child("Latitude").Decimal() is { } latitude
-			&& point.Child("Longitude").Decimal() is { } longitude)
+			&& point.Child("Latitude").Number() is { } latitude
+			&& point.Child("Longitude").Number() is { } longitude)
 		{
-			vehicle = new GeoPosition { Latitude = (double)latitude, Longitude = (double)longitude };
+			vehicle = new GeoPosition { Latitude = latitude, Longitude = longitude };
 
-			DiagnosticLog.Write(
-				$"[TRIAS] vehicle at {latitude}, {longitude}, progress {current.ChildText("Progress")}");
+			DiagnosticLog.Write($"[TRIAS] vehicle at {latitude}, {longitude}, progress {current.ChildText("Progress")}");
 		}
 
 		return new RunDetail(stops)

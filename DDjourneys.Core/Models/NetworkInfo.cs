@@ -8,8 +8,6 @@ public sealed class DisruptionLine
 	public required string Name { get; init; }
 
 	public TransitMode Mode { get; init; }
-
-	public string? Operator { get; init; }
 }
 
 public sealed class DisruptionPeriod
@@ -66,8 +64,6 @@ public sealed class NetworkBanner
 	public string Description { get; init; } = string.Empty;
 
 	public string DescriptionHtml { get; init; } = string.Empty;
-
-	public DateTimeOffset? Modified { get; init; }
 }
 
 public sealed class DisruptionReport
@@ -82,9 +78,6 @@ public sealed class DisruptionReport
 public sealed class StopLineDirection
 {
 	public required string Name { get; init; }
-
-	/// <summary>Names of the timetables (e.g. holiday schedules).</summary>
-	public IReadOnlyList<string> Timetables { get; init; } = [];
 }
 
 /// <summary>A line that serves a stop.</summary>
@@ -109,12 +102,11 @@ public sealed class NearbyStop
 }
 
 /// <summary>
-/// A tariff zone as a shape on the map: number, name, colour, a point inside it (for the label) and its
-/// outline in WGS84, one closed ring for every part of the zone. Only providers that publish zone outlines fill
-/// this (VVO <c>map/polygons</c>).
+/// A tariff zone as a shape on the map: number, a point inside it (for the label) and its outline in WGS84, one
+/// closed ring for every part of the zone.
 /// </summary>
-public sealed record TariffZoneShape(int Number, string Name, string? Color, double CenterLat,
-	double CenterLon, IReadOnlyList<IReadOnlyList<(double Latitude, double Longitude)>> Rings);
+public sealed record TariffZoneShape(int Number, double CenterLat, double CenterLon,
+	IReadOnlyList<IReadOnlyList<(double Latitude, double Longitude)>> Rings);
 
 /// <summary>A tariff zone (fare area) of the network.</summary>
 public sealed class TariffZone
@@ -123,9 +115,6 @@ public sealed class TariffZone
 
 	public required string Name { get; init; }
 
-	/// <summary>Display colour as "#RRGGBB", when the provider names one.</summary>
-	public string? Color { get; init; }
-
 	public override string ToString() => string.IsNullOrWhiteSpace(Name) ? Number : $"{Number} · {Name}";
 }
 
@@ -133,6 +122,9 @@ public sealed class TariffZone
 public static class GeoMath
 {
 	private const double EarthRadiusMeters = 6_371_000;
+
+	/// <summary>One degree of latitude; a degree of longitude is this times the cosine of the latitude.</summary>
+	public const double MetersPerDegree = 111_320;
 
 	public static double DistanceMeters(double latitude1, double longitude1, double latitude2,
 		double longitude2)

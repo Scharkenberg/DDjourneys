@@ -1,10 +1,12 @@
+using System.Text.RegularExpressions;
+
 namespace DDjourneys.Core.Models;
 
 /// <summary>Composes the display label of a stop: the name always followed by its city/region.</summary>
 public static partial class StopLabel
 {
-	[System.Text.RegularExpressions.GeneratedRegex(@"^(?<name>.*\S)\s*\((?<place>[^\d()]{3,40})\)$")]
-	private static partial System.Text.RegularExpressions.Regex TrailingParenthesis();
+	[GeneratedRegex(@"^(?<name>.*\S)\s*\((?<place>[^\d()]{3,40})\)$")]
+	private static partial Regex TrailingParenthesis();
 
 	/// <summary>
 	/// The one presentation of a stop, address or place of interest: the name without the city and the city on its own
@@ -19,15 +21,12 @@ public static partial class StopLabel
 
 		if (city is null)
 		{
-			System.Text.RegularExpressions.Match match = TrailingParenthesis().Match(text);
-
-			if (match.Success)
-			{
-				return (match.Groups["name"].Value.TrimEnd(',', ' '), match.Groups["place"].Value.Trim());
-			}
-
-			return (text, null);
+			return TrailingParenthesis().Match(text) is { Success: true } match
+				? (match.Groups["name"].Value.TrimEnd(',', ' '), match.Groups["place"].Value.Trim())
+				: (text, null);
 		}
+
+		if (!text.Contains(city, StringComparison.OrdinalIgnoreCase)) return (text, city);
 
 		bool changed = true;
 
@@ -46,8 +45,7 @@ public static partial class StopLabel
 
 			foreach (string prefix in new[] { city + ", ", city + " - ", city + " " })
 			{
-				if (text.Length > prefix.Length
-					&& text.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+				if (text.Length > prefix.Length && text.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
 				{
 					text = text[prefix.Length..].TrimStart(',', ' ', '-');
 					changed = true;

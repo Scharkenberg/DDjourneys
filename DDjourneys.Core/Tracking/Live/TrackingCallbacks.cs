@@ -44,8 +44,6 @@ public sealed class TrackingCallbackBridge
 {
 	private volatile ITrackingCallbacks? _target;
 
-	public bool IsAttached => _target is not null;
-
 	public void Attach(ITrackingCallbacks target)
 	{
 		_target = target;

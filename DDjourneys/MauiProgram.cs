@@ -65,21 +65,13 @@ public static class MauiProgram
 				fonts.AddFont("InterTight-SemiBold.ttf", "InterTightSemiBold");
 			});
 
-#if WINDOWS && DEBUG
-		InstallLabelContainerDiagnostics();
-#endif
-
 		Support.Digits.Install();
 
 #if ANDROID
 		Platforms.Android.NativeStyling.Install();
-#endif
-
-#if WINDOWS
+#elif WINDOWS
 		Platforms.Windows.NativeStyling.Install();
-#endif
-
-#if IOS
+#elif IOS
 		Platforms.iOS.NativeStyling.Install();
 #endif
 
@@ -89,15 +81,7 @@ public static class MauiProgram
 		var settings = new AppSettings();
 		ApiClient.DefaultTimeout = TimeSpan.FromSeconds(settings.TimeoutSeconds);
 
-		try
-		{
-			DiagnosticLog.FilePath = System.IO.Path.Combine(FileSystem.AppDataDirectory, "diagnostics.log");
-		}
-		catch (Exception)
-		{
-			DiagnosticLog.FilePath = null;
-		}
-
+		DiagnosticLog.FilePath = Path.Combine(FileSystem.AppDataDirectory, "diagnostics.log");
 		DiagnosticLog.StartInfo = AppInterfaces.Report;
 #if ANDROID
 		Platforms.Android.WebViewDiagnostics.Install();
@@ -111,8 +95,7 @@ public static class MauiProgram
 			DiagnosticLog.Write(
 				$"[App] {AppInfo.Current.Name} {AppInfo.Current.VersionString} on {DeviceInfo.Current.Platform} {DeviceInfo.Current.VersionString}, provider '{settings.ProviderId}'");
 		}
-
-		if (!DiagnosticLog.Enabled)
+		else
 		{
 			DiagnosticLog.Delete();
 		}
@@ -186,11 +169,7 @@ public static class MauiProgram
 		builder.Services.AddSingleton<StopPlatforms>();
 		builder.Services.AddSingleton<Support.Widgets.WidgetLoader>();
 #if WINDOWS
-		builder.Services.AddSingleton<Support.Widgets.IWidgetStore>(
-			services => new Support.Widgets.KeyValueWidgetStore(new PreferencesKeyValueStore()));
 		builder.Services.AddTransient<Pages.WidgetSetupPage>();
-#elif ANDROID
-		builder.Services.AddSingleton<Support.Widgets.IWidgetStore, Platforms.Android.Widgets.AndroidWidgetStore>();
 #endif
 		builder.Services.AddSingleton<NetworkService>();
 
@@ -206,9 +185,8 @@ public static class MauiProgram
 		builder.Services.AddSingleton<LocationService>();
 		builder.Services.AddSingleton<DeviceLocator>();
 
-		// Journey tracking is platform-agnostic; a platform only contributes how live state is shown,
-		// how polling is kept alive and how notification permission works. Platforms without their
-		// own implementations track in-app (the overview page shows everything).
+		// Following journeys: a platform only contributes how the live state is shown, how polling is kept alive and how
+		// the notification permission works.
 #if ANDROID
 		builder.Services.AddSingleton<ILiveJourneySurface, Platforms.Android.LiveJourney.AndroidLiveJourneySurface>();
 		builder.Services.AddSingleton<ITrackingRuntime, Platforms.Android.LiveJourney.AndroidTrackingRuntime>();
@@ -221,16 +199,11 @@ public static class MauiProgram
 		builder.Services.AddSingleton<ILiveJourneySurface, Platforms.iOS.LiveJourney.IosLiveJourneySurface>();
 		builder.Services.AddSingleton<ITrackingRuntime, Platforms.iOS.LiveJourney.IosTrackingRuntime>();
 		builder.Services.AddSingleton<INotificationAccess, Platforms.iOS.LiveJourney.IosNotificationAccess>();
-#else
-		builder.Services.AddSingleton<ILiveJourneySurface, NoLiveJourneySurface>();
-		builder.Services.AddSingleton<ITrackingRuntime, InProcessTrackingRuntime>();
-		builder.Services.AddSingleton<INotificationAccess, UnrestrictedNotificationAccess>();
 #endif
 		builder.Services.AddSingleton<TrackingCallbackBridge>();
 		builder.Services.AddSingleton<Tracking.TrackedJourneyNavigator>();
 
 		// Schutzengel is the DVB/VVO service, so it always requeries through the VVO provider.
-		// (Platforms.Windows.NoOpJourneyTracker remains available to switch tracking off.)
 		builder.Services.AddSingleton<IJourneyTracker>(
 			services => new Tracking.Schutzengel.SchutzengelJourneyTracker(
 				services.GetRequiredService<VvoJourneyProvider>(),
@@ -342,33 +315,4 @@ public static class MauiProgram
 
 		return provider;
 	}
-
-#if WINDOWS && DEBUG
-	private static void InstallLabelContainerDiagnostics()
-	{
-		foreach (string key in new[]
-		{
-			nameof(IView.Background),
-			nameof(IView.Clip),
-			nameof(IView.Shadow)
-		})
-		{
-			Microsoft.Maui.Handlers.LabelHandler.Mapper.PrependToMapping(
-				key,
-				(handler, view) =>
-				{
-					if (handler.PlatformView is Microsoft.UI.Xaml.FrameworkElement
-						{
-							Parent: { } parent
-						}
-						&& parent is not Microsoft.UI.Xaml.Controls.Panel)
-					{
-						DiagnosticLog.Write(
-							$"[DIAG] Label '{(view as Label)?.Text}': " +
-							$"{key} mapped while its TextBlock is parented by " + $"{parent.GetType().Name}");
-					}
-				});
-		}
-	}
-#endif
 }

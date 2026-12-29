@@ -1,6 +1,5 @@
 using DDjourneys.Contract;
 using DDjourneys.Core.Diagnostics;
-using DDjourneys.Core.Tracking;
 using DDjourneys.Core.Tracking.Live;
 using DDjourneys.Localization;
 using DDjourneys.Platforms.iOS.LiveJourney;
@@ -61,7 +60,7 @@ internal static class IosLifecycle
 		// iOS also reports it several times for its pictures of an app that goes to the background: only a new size counts.
 		CoreGraphics.CGSize size = SpaceOf(scene).Size;
 
-		if (size == _size) return;
+		if (size == _size || !DiagnosticLog.Enabled) return;
 
 		_size = size;
 		LogNow("resized");
@@ -179,21 +178,9 @@ internal static class IosLifecycle
 	internal static T? Service<T>()
 		where T : class => IPlatformApplication.Current?.Services.GetService<T>();
 
-	/// <summary>Reloads the followed journeys and restarts monitoring (iOS may have suspended the app meanwhile).</summary>
 	private static async Task ResumeTrackingAsync()
 	{
-		try
-		{
-			// After starts that did not finish the first screen comes first: tracking resumes later.
-			await Task.Delay(StartupGuard.IsSafeStart ? TimeSpan.FromSeconds(20) : TimeSpan.FromMilliseconds(400)).ConfigureAwait(false);
-
-			// Resolving the tracker creates it (and attaches it to the bridge) on a cold start.
-			_ = Service<IJourneyTracker>();
-
-			if (Service<TrackingCallbackBridge>() is { } bridge) await bridge.ResumeAsync().ConfigureAwait(false);
-
-			(Service<ILiveJourneySurface>() as IosLiveJourneySurface)?.OnForeground();
-		}
-		catch (Exception ex) { DiagnosticLog.Write($"Journey tracking resume failed: {ex.Message}"); }
+		await TrackingEntry.ResumeAsync().ConfigureAwait(false);
+		(Service<ILiveJourneySurface>() as IosLiveJourneySurface)?.OnForeground();
 	}
 }

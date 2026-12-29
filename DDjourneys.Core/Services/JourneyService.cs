@@ -1,3 +1,4 @@
+using System.Globalization;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Models;
 using DDjourneys.Core.Providers;
@@ -5,26 +6,11 @@ using DDjourneys.Core.Providers.Abstractions;
 
 namespace DDjourneys.Core.Services;
 
-/// <summary>Provides journey search functionality.</summary>
+/// <summary>Journey search with the providers of the current selection.</summary>
 /// <remarks>
-/// This service acts as the application-facing entry point for journey
-/// planning. It delegates the actual search to registered journey providers.
-///
-/// Providers are responsible for:
-/// - creating provider-specific requests,
-/// - communicating with external APIs,
-/// - parsing provider responses,
-/// - mapping results into DDjourneys domain models.
-///
-/// Earlier and later journeys use a provider's native session continuation when available, and
-/// fall back to bounded time-window searches for providers without that capability.
-///
-/// When several providers are eligible they are asked in order. Only an answer with journeys ends
-/// the search; an empty answer, a failure and a provider that is not suitable for the request all
-/// fall through to the next one. When nobody finds anything, a failure is reported before an empty
-/// answer, and an empty answer before "not suitable" (see the private Outcomes helper).
-///
-/// This keeps the application independent from individual transport APIs.
+/// Several providers are asked in order; only an answer with journeys ends the search (see <see cref="Outcomes"/> for
+/// what is reported when there is none). Earlier and later journeys use a provider's session continuation when it has
+/// one, else searches over time windows.
 /// </remarks>
 public sealed class JourneyService
 {
@@ -36,8 +22,6 @@ public sealed class JourneyService
 	private readonly TtlCache<IReadOnlyList<NearbyStop>> _bikeStops = new(TimeSpan.FromMinutes(10), 16);
 	private readonly BrouterClient? _brouter;
 
-	/// <summary>Creates a new journey service.</summary>
-	/// <param name="providers">All registered journey providers.</param>
 	/// <param name="registry">When given, only the provider the user selected is asked.</param>
 	public JourneyService(IEnumerable<IJourneyProvider> providers, ProviderRegistry? registry = null,
 		StopAreaService? stops = null, BrouterClient? brouter = null)
@@ -274,11 +258,7 @@ public sealed class JourneyService
 					await extras.GetLegAlternativeAsync(query, journey, legIndex, previous, cancellationToken)
 						.ConfigureAwait(false);
 			}
-			catch (OperationCanceledException)
-			{
-				throw;
-			}
-			catch (Exception ex)
+			catch (Exception ex) when (ex is not OperationCanceledException)
 			{
 				DiagnosticLog.Write($"[Leg alternative] the provider failed: {ex.Message}");
 			}
@@ -308,35 +288,23 @@ public sealed class JourneyService
 	public async Task<JourneyDocument?> GetJourneyDocumentAsync(JourneyQuery query, Journey journey,
 		CancellationToken cancellationToken = default)
 	{
-		IJourneyExtrasProvider? provider =
-			_all.OfType<IJourneyExtrasProvider>()
-				.FirstOrDefault(
-					candidate => candidate is IJourneyProvider journeyProvider
-						&& (_registry?.IsSelected(journeyProvider) ?? true)
-						&& IsSuitable(journeyProvider, journey));
-
-		return provider is null ? null : await provider
-				.GetJourneyDocumentAsync(query, journey, cancellationToken).ConfigureAwait(false);
+		return Extras(journey).FirstOrDefault() is { } provider
+			? await provider.GetJourneyDocumentAsync(query, journey, cancellationToken).ConfigureAwait(false)
+			: null;
 	}
 
 	/// <summary>Address of a printable version of the journey, or null when its provider has none.</summary>
-	public Uri? GetJourneyDocumentUri(JourneyQuery query, Journey journey)
-	{
-		return _all.OfType<IJourneyExtrasProvider>()
-			.Where(
-				candidate => candidate is IJourneyProvider journeyProvider
-					&& (_registry?.IsSelected(journeyProvider) ?? true)
-					&& IsSuitable(journeyProvider, journey))
-			.Select(provider => provider.GetJourneyDocumentUri(query, journey))
-			.FirstOrDefault(uri => uri is not null);
-	}
+	public Uri? GetJourneyDocumentUri(JourneyQuery query, Journey journey) =>
+		Extras(journey).Select(provider => provider.GetJourneyDocumentUri(query, journey)).FirstOrDefault(uri => uri is not null);
+
+	private IEnumerable<IJourneyExtrasProvider> Extras(Journey journey) =>
+		Providers.Where(provider => IsSuitable(provider, journey)).OfType<IJourneyExtrasProvider>();
 
 	/// <summary>
 	/// A search of one provider with the bike feeder applied when the query asks for it (see <see cref="BikeFeeder"/>):
 	/// the feeder composes the journeys (a real bike leg in front of the transit part); when it cannot run, the ordinary
 	/// search of this provider answers, and when no bike track led to any stop its journeys carry the feeder's notice
-	/// (a marker the app words in the user's language - the core library has no strings). A stop-over query skips the
-	/// feeder: the two special modes are not stacked on one search.
+	/// (a marker the app words). A search with stopovers has no feeder.
 	/// </summary>
 	private async Task<JourneyResult> SearchWithFeederAsync(IJourneyProvider provider, JourneyQuery query,
 		CancellationToken cancellationToken)
@@ -350,24 +318,19 @@ public sealed class JourneyService
 			await BikeFeeder
 				.ComposeAsync(provider.SearchAsync,
 					(latitude, longitude, radius, token) => _bikeStops.GetOrFetchAsync(
-						string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{provider.GetType().FullName}|{latitude:F4}|{longitude:F4}|{radius}"),
+						string.Create(CultureInfo.InvariantCulture, $"{provider.GetType().FullName}|{latitude:F4}|{longitude:F4}|{radius}"),
 						() => _stops.GetStopsAsync(latitude, longitude, radius, token), stops => stops.Count > 0),
 					_brouter.RouteAsync, query,
 					cancellationToken).ConfigureAwait(false);
 
 		if (feeder.Journeys.Count > 0)
 		{
-			// Not topped up here: the caller fills the window, and its steps run through this same method (so
-			// the feeder applies to every one of them). Filling here as well made every step fill itself
-			// through further steps - a recursion without a bottom whenever a step found fewer than asked for.
+			// Not topped up here: the caller fills the window through this same method, which would never end.
 			return JourneyResult.Success(feeder.Journeys);
 		}
 
 		JourneyResult ordinary = await SearchAsync(provider, query, cancellationToken).ConfigureAwait(false);
 
-		// No bike track led to any stop: the ordinary journeys carry the honest hint (the marker is replaced by the
-		// localized sentence where the app shows notices). When the feeder found no transit, it stays quiet: nothing
-		// was wrong with the bike, the ordinary search simply answers more.
 		return feeder.Outcome == BikeFeederOutcome.NoBikeRoute
 			&& ordinary.Outcome == JourneyOutcome.Found
 			? JourneyResult.Success(
@@ -403,11 +366,7 @@ public sealed class JourneyService
 
 				DiagnosticLog.Write($"[Via] the provider answered {direct.Outcome} ({direct.ErrorMessage}) with {direct.Journeys.Count} journey(s), none stops at {stop.Place.Name}; combining searches");
 			}
-			catch (OperationCanceledException)
-			{
-				throw;
-			}
-			catch (Exception ex)
+			catch (Exception ex) when (ex is not OperationCanceledException)
 			{
 				DiagnosticLog.Write($"[Via] the provider failed with the stopover: {ex.Message}");
 			}
@@ -445,10 +404,8 @@ public sealed class JourneyService
 	/// Collects what the providers that did not find anything answered, and picks what to report.
 	/// </summary>
 	/// <remarks>
-	/// Priority: a failure, then an empty answer, then "not suitable".
-	/// A failure wins over an empty answer on purpose: if a provider that could have answered did not,
-	/// "no journeys" would present an unknown as a fact and the user would not try again.
-	/// "Not suitable" comes last because it says nothing about the timetable at all.
+	/// A failure comes before an empty answer: when a provider that could have answered did not, "no journeys" would be
+	/// a guess. "Not suitable" comes last, it says nothing about the timetable.
 	/// </remarks>
 	private sealed class Outcomes
 	{

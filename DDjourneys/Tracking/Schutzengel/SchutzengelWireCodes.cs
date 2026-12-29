@@ -1,6 +1,4 @@
-﻿using System.Text.Json;
-using System.Text.RegularExpressions;
-using DDjourneys.Core.Models;
+﻿using DDjourneys.Core.Models;
 
 namespace DDjourneys.Tracking.Schutzengel;
 
@@ -24,9 +22,6 @@ internal static class SchutzengelWireCodes
 	internal const int MotTypeTram = 1;
 	internal const int MotTypeSubway = 3;
 	internal const int MotTypeBus = 4;
-	internal const int MotTypeBusRegional = 7;
-	internal const int MotTypeBusIntercity = 8;
-	internal const int MotTypeBusNightline = 9;
 	internal const int MotTypeTrain = 11;
 	internal const int MotTypeTrainUrban = 12;
 	internal const int MotTypeHailedSharedTaxi = 16;

@@ -15,20 +15,14 @@ public sealed record BikeRoute(int DistanceMeters, TimeSpan Duration, int Ascent
 	IReadOnlyList<(double Latitude, double Longitude)> Path);
 
 /// <summary>
-/// The public BRouter web service (brouter.de) that plans bike tracks between two points. No key, no
-/// authentication; one GET per track. A track that cannot be asked or read answers null — the feeder above
-/// this client decides what that means for the journey. Only tracks that were read are cached (the
-/// <see cref="TtlCache{T}"/> contract: answers, never failures).
+/// The public BRouter web service (brouter.de) for bike tracks: no key, one GET per track. Null for a track that cannot
+/// be asked or read; only tracks that were read are cached.
 /// </summary>
 public sealed class BrouterClient(ApiClient apiClient)
 {
-	/// <summary>The budget of one track request: the host answers fast; this guards the search against a silent one.</summary>
-	public const int TimeoutSeconds = 10;
+	private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
-	private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(TimeoutSeconds);
-
-	// A bike track changes with the OSM data under it, not while somebody plans a journey; paging a
-	// result list asks the same tracks again within minutes.
+	// Paging a result list asks the same tracks again within minutes.
 	private readonly TtlCache<BikeRoute> _routes = new(TimeSpan.FromMinutes(10));
 
 	/// <summary>
@@ -42,10 +36,8 @@ public sealed class BrouterClient(ApiClient apiClient)
 	/// <summary>
 	/// Reads one GeoJSON track answer. The properties carry their numbers as strings: "track-length" (metres),
 	/// "filtered ascend" (metres, the ascent) and "total-time" (seconds); the coordinates are
-	/// [lon, lat, elevation] triples. The descent is derived, in one fixed way: the filtered ascent minus the
-	/// height difference of the track's ends (ascent − descent = end − start, so the two figures stay
-	/// consistent with the track), never below zero (rounding in the filtered figure may tip a flat track).
-	/// Null when the answer does not carry all of that.
+	/// [lon, lat, elevation] triples. The descent is the ascent minus the height difference of the track's ends, never
+	/// below zero. Null when the answer does not carry all of that.
 	/// </summary>
 	public static BikeRoute? Parse(string json)
 	{
@@ -84,8 +76,6 @@ public sealed class BrouterClient(ApiClient apiClient)
 
 				path.Add((latitude, longitude));
 
-				// The hills are read from the ends of the track itself, not from the first point that
-				// happens to carry a height.
 				if (path.Count == 1)
 				{
 					firstElevation = Elevation(triple);
@@ -94,7 +84,6 @@ public sealed class BrouterClient(ApiClient apiClient)
 				lastElevation = Elevation(triple);
 			}
 
-			// The hills need the height of both ends; a track without them cannot say what it climbs.
 			if (firstElevation is not { } from || lastElevation is not { } to) return null;
 
 			int descent = Math.Max(0, ascent - (int)Math.Round(to - from));
@@ -158,15 +147,13 @@ public sealed class BrouterClient(ApiClient apiClient)
 	private static double? Elevation(JsonArray triple) =>
 		triple.Count >= 3 && Value(triple[2], out double elevation) ? elevation : null;
 
-	/// <summary>A property value that comes as a string ("1102") or, defensively, as a number.</summary>
 	private static bool Number(JsonObject properties, string name, out int value)
 	{
-		value = 0;
+		bool usable = Value(properties[name], out double parsed) && parsed is >= 0 and < int.MaxValue;
 
-		return Value(properties[name], out double parsed)
-			&& parsed is >= 0 and < int.MaxValue
-			&& int.TryParse(Math.Round(parsed).ToString(CultureInfo.InvariantCulture), NumberStyles.Integer,
-				CultureInfo.InvariantCulture, out value);
+		value = usable ? (int)Math.Round(parsed) : 0;
+
+		return usable;
 	}
 
 	/// <summary>A JSON value that is a number, or a string that names one ("1102").</summary>

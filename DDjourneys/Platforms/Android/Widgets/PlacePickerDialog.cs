@@ -30,9 +30,9 @@ internal sealed class PlacePickerDialog
 	private readonly WidgetStrings _strings;
 	private readonly List<(string Text, WidgetPlace Place)> _entries = [];
 	private readonly ArrayAdapter<string> _adapter;
-	private readonly LocationService? _locations;
-	private readonly ProviderRegistry? _registry;
-	private readonly PlaceStore? _store;
+	private readonly LocationService _locations;
+	private readonly ProviderRegistry _registry;
+	private readonly PlaceStore _store;
 
 	private CancellationTokenSource? _search;
 	private AlertDialog? _dialog;
@@ -46,11 +46,11 @@ internal sealed class PlacePickerDialog
 		_kinds = wide ? PlaceKinds.Stops | PlaceKinds.Addresses | PlaceKinds.Pois : PlaceKinds.Stops;
 		_strings = LocalizationService.Current.CurrentStrings.Widgets;
 
-		IServiceProvider? services = IPlatformApplication.Current?.Services;
+		IServiceProvider services = IPlatformApplication.Current!.Services;
 
-		_locations = services?.GetService<LocationService>();
-		_registry = services?.GetService<ProviderRegistry>();
-		_store = services?.GetService<PlaceStore>();
+		_locations = services.GetRequiredService<LocationService>();
+		_registry = services.GetRequiredService<ProviderRegistry>();
+		_store = services.GetRequiredService<PlaceStore>();
 
 		_adapter = new ArrayAdapter<string>(activity, global::Android.Resource.Layout.SimpleListItem1, new List<string>());
 	}
@@ -119,9 +119,7 @@ internal sealed class PlacePickerDialog
 		}
 
 		// The passenger's places belong to the provider the app shows; for another provider they would be wrong ids.
-		if (_store is not null
-			&& _registry is not null
-			&& string.Equals(_registry.SelectedId, _providerId, StringComparison.OrdinalIgnoreCase))
+		if (string.Equals(_registry.SelectedId, _providerId, StringComparison.OrdinalIgnoreCase))
 		{
 			IEnumerable<Location> own =
 				(_store.Home is { } home ? new[] { home } : []).Concat(_store.Favourites)
@@ -161,14 +159,11 @@ internal sealed class PlacePickerDialog
 	{
 		try
 		{
-			if (!await Quietly.DelayAsync(Debounce, token).ConfigureAwait(false) || _locations is null)
-			{
-				return;
-			}
+			if (!await Quietly.DelayAsync(Debounce, token).ConfigureAwait(false)) return;
 
 			IReadOnlyList<Location> found;
 
-			using (_registry?.Override(_providerId))
+			using (_registry.Override(_providerId))
 			{
 				found =
 					await _locations.SearchAsync(query, TimeSpan.FromSeconds(8), _kinds, token)
@@ -190,7 +185,7 @@ internal sealed class PlacePickerDialog
 					}
 				});
 		}
-		catch (OperationCanceledException) { }
+		catch (OperationCanceledException) when (token.IsCancellationRequested) { }
 		catch (Exception ex)
 		{
 			Core.Diagnostics.DiagnosticLog.Write($"Widget place search failed: {ex.Message}");

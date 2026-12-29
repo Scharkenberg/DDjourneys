@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using DDjourneys.Core.Api;
 using DDjourneys.Core.Diagnostics;
@@ -12,10 +11,9 @@ using DDjourneys.Core.Providers.Vvo.Serialization;
 namespace DDjourneys.Core.Providers.Parking;
 
 /// <summary>
-/// The park &amp; ride occupancy of the VVO, as its open-data file publishes it. The list is small (about fifty
-/// sites), so it is fetched whole. Sites that carry no count of their own ("number_free_now": -1, or none) are
-/// counted from their per-space sensors instead (a second pass over the same bytes); a site whose sensors are all
-/// defect or out of service shows its capacity but no live numbers rather than wrong ones.
+/// The park &amp; ride occupancy of the VVO, an open-data file of about fifty sites. Sites without a count of their own
+/// ("number_free_now": -1, or none) are counted from their per-space sensors; one whose sensors are all defect or out of
+/// service shows its capacity but no live numbers.
 /// </summary>
 public sealed partial class VvoParkingProvider(ApiClient apiClient) : IParkingProvider
 {
@@ -29,41 +27,11 @@ public sealed partial class VvoParkingProvider(ApiClient apiClient) : IParkingPr
 			await apiClient.GetRevalidatedAsync(InterfaceSchemas.VvoPurUrl, timeout ?? FileTimeout, cancellationToken)
 				.ConfigureAwait(false);
 
-		VvoParkingSite[]? sites =
-			VvoApiClient.Read(json, VvoJsonContext.Default.VvoParkingSiteArray);
-
-		if (sites is null || sites.Length == 0) return [];
-
-		// Only when a site has no count of its own does the sensor list have to be read.
-		VvoParkingSiteLive[]? live = null;
-
-		if (Array.Exists(sites, static site => site.FreeNow is null))
-		{
-			live = VvoApiClient.Read(json, VvoJsonContext.Default.VvoParkingSiteLiveArray);
-		}
-
-		return MapSites(sites, live);
-	}
-
-	/// <summary>The observed sites: numbers where the file has them, sensor counts where it has sensors, nothing where neither can be trusted.</summary>
-	internal static IReadOnlyList<ParkingSite> MapSites(VvoParkingSite[] sites, VvoParkingSiteLive[]? live)
-	{
-		List<ParkingSite> mapped = new(sites.Length);
-
-		for (int index = 0; index < sites.Length; index++)
-		{
-			if (MapSite(sites[index],
-				live is { Length: > 0 } list && index < list.Length ? list[index] : null) is { } site)
-			{
-				mapped.Add(site);
-			}
-		}
-
-		return mapped;
+		return [.. (VvoApiClient.Read(json, VvoJsonContext.Default.VvoParkingSiteArray) ?? []).Select(MapSite).OfType<ParkingSite>()];
 	}
 
 	/// <summary>One site: skipped when it cannot be placed or named at all.</summary>
-	internal static ParkingSite? MapSite(VvoParkingSite site, VvoParkingSiteLive? live)
+	internal static ParkingSite? MapSite(VvoParkingSite site)
 	{
 		string id = First(site.Id, site.Ppid) ?? string.Empty;
 
@@ -83,15 +51,8 @@ public sealed partial class VvoParkingProvider(ApiClient apiClient) : IParkingPr
 			return new ParkingSite(id, name, latitude, longitude, total, total > 0 ? Math.Min(free, total) : free, at);
 		}
 
-		// No count of its own: usable sensors only. A site whose sensors are all defect or out of service has
-		// no live data (its capacity stays: "47 spaces" is still worth knowing); wrong numbers are worse than none.
-		if (live?.LiveData is not { Count: > 0 } sensors)
-		{
-			return new ParkingSite(id, name, latitude, longitude, total, 0, null);
-		}
-
 		List<VvoParkingSensor> usable =
-			[.. sensors.Where(sensor =>
+			[.. site.LiveData.Where(sensor =>
 				!string.Equals(sensor.Tag, "disabled", StringComparison.OrdinalIgnoreCase)
 				&& sensor.Status != -1)];
 
@@ -113,9 +74,7 @@ public sealed partial class VvoParkingProvider(ApiClient apiClient) : IParkingPr
 		if (DateTime.TryParseExact(dtg.Trim(), GermanFormats, CultureInfo.InvariantCulture,
 			DateTimeStyles.None, out DateTime local))
 		{
-			TimeZoneInfo zone = ProviderTime.Zone;
-
-			return new DateTimeOffset(local, zone.GetUtcOffset(local));
+			return new DateTimeOffset(local, ProviderTime.Zone.GetUtcOffset(local));
 		}
 
 		if (DateTimeOffset.TryParse(dtg, CultureInfo.InvariantCulture, DateTimeStyles.None,

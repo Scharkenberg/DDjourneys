@@ -6,11 +6,9 @@ using SkiaSharp;
 namespace DDjourneys.Platforms.Windows.Widgets;
 
 /// <summary>
-/// The line chips of the widget cards. An Adaptive Card cannot colour or shape a container, so a chip is drawn
-/// once as a small PNG and embedded as a data URI (the Image element accepts one from card version 1.2): the
-/// fill, the shape and the white lettering of the chips in the app (Tokens.xaml, <c>ModeChips</c>), at three
-/// times the size so it stays sharp on every display scale. The colours are written here and not read from the
-/// app's resources: a widget start never builds the UI, so there are no resources to read.
+/// The line chips of the widget cards. An Adaptive Card cannot colour or shape a container, so a chip is a small PNG as a
+/// data URI (card 1.2 and later), three times its size to stay sharp. Its shapes are <c>ModeChips</c>'; its colours stand
+/// here, because a widget start loads no UI resources.
 /// </summary>
 internal static class WidgetChipImages
 {

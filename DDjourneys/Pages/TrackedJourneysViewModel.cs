@@ -1085,10 +1085,8 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 				&& !string.IsNullOrWhiteSpace(journey.Destination)
 				&& trip.Segments.SkipWhile(other => !ReferenceEquals(other, segment)).Skip(1).FirstOrDefault(other => other.From is not null)?.From?.Name is { Length: > 0 } transfer
 				&& StayInVehicle.After(
-					(List<CourseStop>)[.. segment.Stops.Select(stop => new CourseStop(null, stop.Name, stop.Effective))],
-					transferId: null,
+					(List<CourseStop>)[.. segment.Stops.Select(stop => new CourseStop(stop.Name, stop.Effective))],
 					transferName: transfer,
-					destinationId: null,
 					destinationName: journey.Destination)
 					is { } hint)
 			{

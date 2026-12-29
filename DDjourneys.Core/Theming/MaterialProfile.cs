@@ -3,9 +3,8 @@ namespace DDjourneys.Core.Theming;
 /// <summary>
 /// Windows 11 window material (Mica, Mica Alt, desktop Acrylic) and how far it reaches into the app.
 /// <para>
-/// Following the Fluent layering guidance, the material is the base layer of the window and everything that
-/// should show it must be transparent; surfaces on top of it are low-opacity layers of the palette, not opaque
-/// fills. This table decides how transparent each palette role becomes. Roles: <c>Bg</c> (page background),
+/// The material is the base layer of the window; what lies over it is a low-opacity layer of the palette (Fluent
+/// layering). This table says how transparent each palette role becomes: <c>Bg</c> (page background),
 /// <c>Surface</c> (cards, panels), <c>Raised</c> (chips, fields, buttons at rest).
 /// </para>
 /// </summary>
@@ -44,8 +43,7 @@ public static class MaterialProfile
 
 		bool acrylic = NormalizeMaterial(material) == Acrylic;
 
-		// Thin layers: the first release (0.56-0.90) hid the material behind nearly opaque cards. A card is a sheet of
-		// tinted glass now, chips and fields on it a little denser so that text on them stays easy to read.
+		// Chips and fields are denser than the card under them: their text has to stay readable.
 		double opacity =
 			(NormalizeCoverage(coverage), role) switch
 			{
@@ -63,8 +61,7 @@ public static class MaterialProfile
 	/// <summary>
 	/// How the backdrop itself is rendered: the opacity of its tint and of its luminosity layer (both 0..1: lower
 	/// lets more of the wallpaper or the windows behind through) and how much of the accent colour is mixed into the tint.
-	/// The system's own defaults are tuned to be hardly noticeable; the app asks for more, and more the further the
-	/// material reaches into the app (<see cref="Backdrop"/> calm, <see cref="Immersive"/> pronounced).
+	/// The system's own defaults are hardly noticeable; the app asks for more the further the material reaches into it.
 	/// </summary>
 	public static BackdropLook Look(string material, string coverage, bool dark)
 	{
@@ -82,10 +79,7 @@ public static class MaterialProfile
 				_ => new(dark ? 0.22 : 0.14, 0.38, 0.26)
 			};
 
-		// Mica and Mica Alt are two different strengths of the same idea, and the names say which: Mica is the calm base
-		// (the palette's own colour, only a hint of the accent and of the wallpaper), Mica Alt the pronounced one (more
-		// of the accent in the tint, the tint thinner so that the wallpaper's colour reaches further). The steps are
-		// small on purpose: the coverage level stays the main control, this is the finer one.
+		// Mica Alt is the stronger of the two: more accent, a thinner tint. The coverage level stays the main control.
 		return kind switch
 		{
 			Mica => new(Clamp(look.TintOpacity * 1.10), look.LuminosityOpacity, look.AccentMix * 0.60),
@@ -95,9 +89,9 @@ public static class MaterialProfile
 	}
 
 	/// <summary>
-	/// The backdrop tint: the page background with a share of the accent's HUE. The mix keeps the background's
-	/// lightness (a pale accent no longer lifts a dark tint into grey, a dark one no longer dims a light tint), and a
-	/// vivid accent (neon lime, hot pink) is mixed in at up to half the share, so the glass is coloured, never painted.
+	/// The backdrop tint: the page background with a share of the accent's hue. The mix keeps the background's
+	/// lightness (a pale accent would lift a dark tint into grey), and a vivid accent (neon lime, hot pink) is mixed in at
+	/// down to half the share.
 	/// </summary>
 	public static Rgb Tint(Rgb background, Rgb accent, double mix)
 	{
@@ -108,19 +102,7 @@ public static class MaterialProfile
 
 		if (have < 1e-6) return mixed;
 
-		double scale = background.Luminance / have;
-
-		return new(Scaled(mixed.R, scale), Scaled(mixed.G, scale), Scaled(mixed.B, scale));
-	}
-
-	private static byte Scaled(byte channel, double scale)
-	{
-		double c = channel / 255.0;
-		double linear = (c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4)) * scale;
-		linear = Math.Clamp(linear, 0, 1);
-		double encoded = linear <= 0.0031308 ? linear * 12.92 : (1.055 * Math.Pow(linear, 1 / 2.4)) - 0.055;
-
-		return (byte)Math.Round(encoded * 255, MidpointRounding.AwayFromZero);
+		return mixed.Lit(background.Luminance / have);
 	}
 
 	private static double Clamp(double value) => Math.Clamp(value, 0, 1);

@@ -1,6 +1,6 @@
-using DDjourneys.Core.Diagnostics;
 using Android.App;
 using Android.Content;
+using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Tracking.Live;
 
 namespace DDjourneys.Platforms.Android.LiveJourney;
@@ -65,20 +65,9 @@ internal sealed class AndroidNotificationAccess : INotificationAccess
 {
 	public Task<bool> CanNotifyAsync(CancellationToken cancellationToken = default)
 	{
-		try
-		{
-			var manager =
-				global::Android.App.Application.Context.GetSystemService(Context.NotificationService)
-					as NotificationManager;
+		var manager = global::Android.App.Application.Context.GetSystemService(Context.NotificationService) as NotificationManager;
 
-			return Task.FromResult(manager?.AreNotificationsEnabled() ?? false);
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[TRACKING] Notification state unreadable: {ex.Message}");
-
-			return Task.FromResult(false);
-		}
+		return Task.FromResult(manager?.AreNotificationsEnabled() == true);
 	}
 
 	public async Task RequestAsync()

@@ -23,14 +23,9 @@ public sealed record WidgetChipImage(string DataUri, int Width, int Height);
 public sealed record WidgetCardPayload(string Template, string Data);
 
 /// <summary>
-/// Builds the Adaptive Card JSON of a Windows widget from a snapshot and the size the board shows it in - a
-/// JsonObject tree via Wire, no DTO, no anonymous types. The design follows "Widget design fundamentals": the
-/// type ramp (caption = small + subtle, body = default, body strong = default + bolder), the host's default
-/// and subtle colours for text (the provider is not told the theme), the host's semantic colours for the
-/// statuses (good / warning / attention), and the board's own header, whose text the card overrides with
-/// the stop or the route. The line chips are drawn images in the colours and shapes of the app's chips (the
-/// card cannot colour a container); without an image renderer a chip is a rounded emphasis container.
-/// The rows are literal, like the weather example in the docs: the values are baked in when the card is sent.
+/// Builds the Adaptive Card of a Windows widget from a snapshot and the size the board shows it in, by "Widget design
+/// fundamentals": its type ramp, and only the host's own colours, since a provider is not told the theme. The line chips
+/// are images because a card cannot colour a container.
 /// </summary>
 public static class WidgetCard
 {
@@ -42,7 +37,7 @@ public static class WidgetCard
 	/// <summary>A departure further away than this shows no countdown.</summary>
 	private static readonly TimeSpan CountdownLimit = TimeSpan.FromMinutes(60);
 
-	/// <summary>How many rows a widget of this size has: always as many as fit (2, 6 and 10), never fewer by choice.</summary>
+	/// <summary>How many rows fit a widget of this size.</summary>
 	public static int RowsFor(WidgetCardSize size) =>
 		size switch
 		{
@@ -52,9 +47,8 @@ public static class WidgetCard
 		};
 
 	/// <summary>
-	/// The card for a snapshot: the board's header, the rows that fit the size (every row with all it has to say, on
-	/// every size), and on every size one footer line - the time of the last update and the link into the app.
-	/// A tap on the card refreshes it; there are no buttons.
+	/// The rows that fit the size, and a footer with the time of the last update and the link into the app. A tap on the
+	/// card refreshes it.
 	/// </summary>
 	public static WidgetCardPayload For(WidgetSnapshot snapshot, WidgetCardSize size,
 		WidgetCardStrings strings, string? titleOverride = null,

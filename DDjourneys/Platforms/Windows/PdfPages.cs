@@ -29,9 +29,8 @@ public static partial class PdfPages
 		public double Aspect => _box.Height > 0 ? _box.Width / _box.Height : 1;
 
 		/// <summary>
-		/// What the renderer makes of a destination size: it came back 1.5 times larger than asked on a 150 % display
-		/// (seen in the log: 768x768 for 512x512), so the size asked for is divided by the factor measured on the first
-		/// answer, and what still differs by a pixel is resampled to the exact size.
+		/// The renderer answers 1.5 times larger than asked on a 150 % display (768x768 for 512x512): the size asked for is
+		/// divided by the factor of the first answer, and what still differs by a pixel is resampled.
 		/// </summary>
 		private static double s_scale = 1;
 

@@ -1,7 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using DDjourneys.Core.Models;
-using Location = DDjourneys.Core.Models.Location;
 
 namespace DDjourneys.Core.Storage;
 
@@ -19,11 +18,6 @@ public static class LocationJson
 				["ProviderId"] = place.ProviderId,
 				["Kind"] = place.Kind.ToString()
 			};
-
-	public static string ToJson(Location place)
-	{
-		return ToNode(place)!.ToJsonString();
-	}
 
 	/// <summary>The place in <paramref name="element"/>; null when it is not one (no name).</summary>
 	public static Location? FromElement(JsonElement element)
@@ -44,21 +38,5 @@ public static class LocationJson
 			ProviderId = StoredJson.String(element, "ProviderId") ?? string.Empty,
 			Kind = Enum.TryParse(StoredJson.String(element, "Kind"), out PlaceKind kind) ? kind : PlaceKind.Stop
 		};
-	}
-
-	public static Location? FromJson(string? json)
-	{
-		if (string.IsNullOrWhiteSpace(json)) return null;
-
-		try
-		{
-			using JsonDocument document = JsonDocument.Parse(json);
-
-			return FromElement(document.RootElement);
-		}
-		catch (JsonException)
-		{
-			return null;
-		}
 	}
 }

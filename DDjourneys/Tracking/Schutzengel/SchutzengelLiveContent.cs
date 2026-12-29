@@ -14,20 +14,14 @@ namespace DDjourneys.Tracking.Schutzengel;
 internal static class SchutzengelLiveContent
 {
 	/// <summary>
-	/// What the notification says is what the traveller has to DO next: board, get off, change, walk. It therefore
-	/// only changes when that changes (new ride or walk, a different time or platform, a delay, a notice, a risk),
-	/// never with the passing of intermediate stops. Countdowns run natively via <c>When</c> and need no updates.
-	/// The optional <paramref name="disruptionLine"/> (B4, the auto-watch of W1-B4b) is appended as a second
-	/// line while the journey is still going. No line that counts stops or minutes: it changed the content at
-	/// every stop and every minute, and each change is a notification update.
+	/// What the traveller has to do next: board, get off, change, walk. Every change of the content is a notification
+	/// update, so no line counts stops or minutes; countdowns run natively via <c>When</c>. The optional
+	/// <paramref name="disruptionLine"/> is appended while the journey is still going.
 	/// <paramref name="asOf"/>: the last answer of the service, when it is old enough to be worth saying.
 	/// </summary>
 	public static LiveJourneyContent Create(string planId, TripSnapshot snapshot, TrackingPhase phase,
 		string? notice, DateTimeOffset now, TrackingStrings strings, string? disruptionLine = null, DateTimeOffset? asOf = null)
 	{
-		ArgumentNullException.ThrowIfNull(snapshot);
-		ArgumentNullException.ThrowIfNull(strings);
-
 		string origin = snapshot.Origin ?? string.Empty;
 		string destination = snapshot.Destination ?? string.Empty;
 		string route = string.Format(CultureInfo.CurrentCulture, strings.NotifRoute, origin, destination);
@@ -149,14 +143,7 @@ internal static class SchutzengelLiveContent
 				break;
 		}
 
-		// B4: the auto-watch's line, one extra line while the journey is still going (the ended states say
-		// their own last word).
-		if (disruptionLine is { Length: > 0 }
-			&& phase is not TrackingPhase.Arrived
-			&& phase is not TrackingPhase.Cancelled)
-		{
-			text = $"{text}\n{disruptionLine}";
-		}
+		if (disruptionLine is not null && ongoing) text = $"{text}\n{disruptionLine}";
 
 		if (asOf is { } answered)
 		{
@@ -165,11 +152,8 @@ internal static class SchutzengelLiveContent
 			delay = delay is null ? age : $"{age} \u00b7 {delay}";
 		}
 
-		int[] segments = [.. snapshot.SegmentLengths.Select(length => Math.Max(1, length))];
-		int total = segments.Sum();
-
-		return new LiveJourneyContent(planId, title, text, delay, shortText, segments,
-			snapshot.SegmentIndividual, Math.Clamp(position, 0, total), phase, ongoing, when, positionAt);
+		return new LiveJourneyContent(planId, title, text, delay, shortText, snapshot.SegmentLengths,
+			snapshot.SegmentIndividual, position, phase, ongoing, when, positionAt);
 	}
 
 	/// <summary>The start alert: when to go, the first step and the whole way with the walks at its ends.</summary>
@@ -204,8 +188,6 @@ internal static class SchutzengelLiveContent
 	/// <summary>Content for the service notification while journeys wait for their start.</summary>
 	public static LiveJourneyContent Waiting(WatchedJourney journey, TrackingStrings strings)
 	{
-		ArgumentNullException.ThrowIfNull(strings);
-
 		return new LiveJourneyContent(
 			journey.PlanId,
 			string.Format(CultureInfo.CurrentCulture, strings.NotifStartsAt,
@@ -225,8 +207,6 @@ internal static class SchutzengelLiveContent
 	/// <summary>Content for a paused journey: it is not monitored; the surface offers to resume it.</summary>
 	public static LiveJourneyContent Paused(WatchedJourney journey, TrackingStrings strings)
 	{
-		ArgumentNullException.ThrowIfNull(strings);
-
 		return new LiveJourneyContent(
 			journey.PlanId,
 			strings.SectionPaused,

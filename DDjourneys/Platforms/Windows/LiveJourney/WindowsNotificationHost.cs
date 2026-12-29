@@ -1,4 +1,3 @@
-using DDjourneys.Core.Tracking;
 using DDjourneys.Core.Tracking.Live;
 using DDjourneys.Tracking;
 using Microsoft.Windows.AppNotifications;
@@ -26,8 +25,6 @@ internal static class WindowsNotificationHost
 	private static readonly Lock Gate = new();
 
 	private static IServiceProvider? _services;
-	private static int _initialized;
-	private static int _registered;
 	private static string _lastKey = string.Empty;
 	private static DateTimeOffset _lastAt;
 
@@ -40,8 +37,6 @@ internal static class WindowsNotificationHost
 	/// <summary>Called first thing in the process: a notification click must find a registered app.</summary>
 	public static void Register()
 	{
-		if (Interlocked.Exchange(ref _registered, 1) == 1) return;
-
 		Embedded =
 			Environment.GetCommandLineArgs().Any(
 				arg => arg.Contains("-Embedding", StringComparison.OrdinalIgnoreCase)
@@ -65,23 +60,21 @@ internal static class WindowsNotificationHost
 	/// <summary>Called when the services exist.</summary>
 	public static void Initialize(IServiceProvider services)
 	{
-		if (Interlocked.Exchange(ref _initialized, 1) == 1) return;
-
 		_services = services;
 
 		// A click that started this process must not lose its notification; otherwise a leftover from a
 		// dead process is cleared (the tracker shows a fresh one as soon as it knows what is going on).
 		if (!Embedded)
 		{
-			_ = RemoveLeftoversAsync(AppNotificationManager.Default);
+			_ = RemoveLeftoversAsync();
 		}
 	}
 
-	private static async Task RemoveLeftoversAsync(AppNotificationManager manager)
+	private static async Task RemoveLeftoversAsync()
 	{
 		try
 		{
-			await manager.RemoveByGroupAsync(LiveGroup);
+			await AppNotificationManager.Default.RemoveByGroupAsync(LiveGroup);
 		}
 		catch (Exception ex)
 		{
@@ -167,19 +160,14 @@ internal static class WindowsNotificationHost
 				return;
 			}
 
-			// Resolving the tracker creates it and attaches it to the bridge.
-			_ = services.GetService<IJourneyTracker>();
-
 			if (action == TrackingActions.Open)
 			{
-				services.GetService<TrackedJourneyNavigator>()?.Request(planId);
+				TrackedJourneyNavigator navigator = services.GetRequiredService<TrackedJourneyNavigator>();
+
+				navigator.Request(planId);
 
 				await WindowsBackground.RevealAsync();
-
-				if (services.GetService<TrackedJourneyNavigator>() is { } navigator)
-				{
-					await navigator.DeliverAsync();
-				}
+				await navigator.DeliverAsync();
 
 				WindowsTrace.Write("Open delivered");
 
@@ -192,37 +180,23 @@ internal static class WindowsNotificationHost
 				await WindowsBackground.RevealAsync();
 			}
 
-			if (services.GetService<TrackingCallbackBridge>() is { } bridge)
-			{
-				WindowsTrace.Write($"Bridge attached: {bridge.IsAttached}");
+			TrackingCallbackBridge bridge = TrackingEntry.Bridge(services);
 
-				if (Embedded)
-				{
-					// Cold start: the followed journeys are not loaded yet.
-					await bridge.ResumeAsync();
+			// Cold start: the followed journeys are not loaded yet.
+			if (Embedded) await bridge.ResumeAsync();
 
-					WindowsTrace.Write("Followed journeys loaded");
-				}
-
-				await bridge.HandleActionAsync(action, planId);
-			}
+			await bridge.HandleActionAsync(action, planId);
 
 			WindowsTrace.Write($"{action} handled");
-
-			// A process that was started just for this button ends when nothing is monitored.
-			if (WindowsBackground.Stealth)
-			{
-				WindowsBackground.ScheduleExitCheck();
-			}
 		}
 		catch (Exception ex)
 		{
 			WindowsTrace.Write("Dispatching the activation failed", ex);
-
-			if (WindowsBackground.Stealth)
-			{
-				WindowsBackground.ScheduleExitCheck();
-			}
+		}
+		finally
+		{
+			// A process that was started just for this button ends when nothing is monitored.
+			if (WindowsBackground.Stealth) WindowsBackground.ScheduleExitCheck();
 		}
 	}
 }

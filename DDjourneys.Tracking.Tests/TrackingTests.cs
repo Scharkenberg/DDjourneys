@@ -4,7 +4,6 @@ using DDjourneys.Core.Services;
 using DDjourneys.Core.Storage;
 using DDjourneys.Core.Tracking;
 using DDjourneys.Core.Tracking.Live;
-using DDjourneys.Platforms.Windows;
 using DDjourneys.Tracking.Schutzengel;
 using System.Net;
 using System.Text.Json;
@@ -13,8 +12,6 @@ namespace DDjourneys.Tracking.Tests;
 
 public sealed class SchutzengelWatchlistTests
 {
-	private static readonly int[] OneAndTwo = [1, 2];
-
 	private static readonly DateTimeOffset Base = new(2026, 10, 2, 8, 0, 0, TimeSpan.Zero);
 
 	// ----- Walks at both ends -----
@@ -25,7 +22,7 @@ public sealed class SchutzengelWatchlistTests
 		TripTimeline timeline = Parse(Trip(rideOneArrival: 10, secondDeparture: 15, realtimeArrival: null));
 		int episodes = timeline.Episodes.Count;
 
-		timeline.SetWalks(new TripWalks(300, "Home", 51.0, 13.7, 0, null, null, null));
+		timeline.SetWalks(new TripWalks(300, "Home", 0, null));
 
 		Assert.Equal(episodes + 1, timeline.Episodes.Count);
 		Assert.True(timeline.Episodes[0].IsIndividual);
@@ -51,7 +48,7 @@ public sealed class SchutzengelWatchlistTests
 		TripTimeline timeline = Parse(Trip(rideOneArrival: 10, secondDeparture: 15, realtimeArrival: null));
 		DateTimeOffset ridesEnd = timeline.End!.Value;
 
-		timeline.SetWalks(new TripWalks(0, null, null, null, 240, "Office", 51.1, 13.8));
+		timeline.SetWalks(new TripWalks(0, null, 240, "Office"));
 
 		Assert.Equal(ridesEnd.AddMinutes(4), timeline.End);
 
@@ -84,7 +81,7 @@ public sealed class SchutzengelWatchlistTests
 	{
 		TripTimeline timeline = Parse(Trip(rideOneArrival: 10, secondDeparture: 15, realtimeArrival: null));
 		int episodes = timeline.Episodes.Count;
-		var walks = new TripWalks(120, "A", null, null, 120, "B", null, null);
+		var walks = new TripWalks(120, "A", 120, "B");
 
 		timeline.SetWalks(walks);
 		timeline.SetWalks(walks with { });
@@ -157,7 +154,7 @@ public sealed class SchutzengelWatchlistTests
 			Assert.True(later.Risk!.Missed);
 		}
 
-		Assert.False(timeline.Describe("p", Base.AddMinutes(40)).Segments[2].IsPassed);
+		Assert.False(timeline.Describe( Base.AddMinutes(40)).Segments[2].IsPassed);
 	}
 
 	[Fact]
@@ -169,32 +166,6 @@ public sealed class SchutzengelWatchlistTests
 
 		Assert.Null(snapshot.Risk);
 		Assert.Equal(TrackingPhase.AtInterchange, snapshot.Phase);
-	}
-
-	[Fact]
-	public void Updates_without_polyline_keep_the_known_one()
-	{
-		string withLine =
-			"""
-			{"data_version":1,"episodes":[{"type":"public","mot":{"name":"1","direction":"X"},
-			"from":{"name":"A","scheduledTime":1000,"coords":{"lat":51.0,"lon":13.7}},
-			"to":{"name":"B","scheduledTime":2000,"coords":{"lat":51.1,"lon":13.8}},
-			"polyline":[{"lat":51.0,"lon":13.7},{"lat":51.1,"lon":13.8}]}]}
-			""";
-
-		string without =
-			"""
-			{"data_version":2,"episodes":[{"type":"public","mot":{"name":"1","direction":"X"},
-			"from":{"name":"A","scheduledTime":1000},"to":{"name":"B","scheduledTime":2000}}]}
-			""";
-
-		TripTimeline first = Parse(withLine);
-
-		using JsonDocument document = JsonDocument.Parse(without);
-
-		Assert.True(TripTimeline.TryParse(document.RootElement, first, out TripTimeline second));
-		Assert.Equal(2, second.DataVersion);
-		Assert.Equal(2, second.Episodes[0].Polyline.Count);
 	}
 
 	// ----- Plan list, options, notices, time -----
@@ -245,7 +216,7 @@ public sealed class SchutzengelWatchlistTests
 	[Fact]
 	public void A_repeating_journey_round_trips_and_goes_back_to_once()
 	{
-		WatchOptions repeating = WatchOptions.Default.Toggle(DayOfWeek.Friday).Toggle(DayOfWeek.Monday);
+		WatchOptions repeating = new WatchOptions().Toggle(DayOfWeek.Friday).Toggle(DayOfWeek.Monday);
 		SchutzengelOptions sent = SchutzengelOptions.Default.With(repeating);
 
 		Assert.Equal("periodic", sent.Type);
@@ -312,12 +283,12 @@ public sealed class SchutzengelWatchlistTests
 		Journey journey = BuildJourney(departure, arrival, realtimeDelay: TimeSpan.FromMinutes(4));
 		Journey delayed = BuildJourney(departure, arrival, realtimeDelay: TimeSpan.FromMinutes(9));
 
-		string? key = JourneyFingerprint.Of(journey);
+		string? key = JourneyIdentity.Of(journey);
 
 		Assert.NotNull(key);
-		Assert.Equal(key, JourneyFingerprint.Of(delayed));
+		Assert.Equal(key, JourneyIdentity.Of(delayed));
 		Assert.Equal(
-			JourneyFingerprint.Compose(departure.ToUnixTimeMilliseconds(), arrival.ToUnixTimeMilliseconds(),
+			JourneyIdentity.Compose(departure.ToUnixTimeMilliseconds(), arrival.ToUnixTimeMilliseconds(),
 				["11"]),
 			key);
 	}
@@ -335,42 +306,7 @@ public sealed class SchutzengelWatchlistTests
 					new JourneyLeg { Mode = TransitMode.Walk, From = Station("a"), To = Station("b") }]
 			};
 
-		Assert.Null(JourneyFingerprint.Of(journey));
-	}
-
-	// ----- Broadcaster -----
-
-	[Fact]
-	public async Task Every_subscriber_receives_every_event()
-	{
-		var broadcaster = new TrackingEventBroadcaster<int>();
-		using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-
-		async Task<List<int>> Collect()
-		{
-			List<int> items = [];
-
-			await foreach (int item in broadcaster.SubscribeAsync(cancellation.Token))
-			{
-				items.Add(item);
-
-				if (items.Count == 2) break;
-			}
-
-			return items;
-		}
-
-		Task<List<int>> first = Collect();
-		Task<List<int>> second = Collect();
-
-		// Subscriptions register when enumeration starts.
-		await Task.Delay(100, cancellation.Token);
-
-		broadcaster.Publish(1);
-		broadcaster.Publish(2);
-
-		Assert.Equal(OneAndTwo, await first);
-		Assert.Equal(OneAndTwo, await second);
+		Assert.Null(JourneyIdentity.Of(journey));
 	}
 
 	// ----- Transport -----
@@ -382,15 +318,13 @@ public sealed class SchutzengelWatchlistTests
 		List<HttpRequestMessage> requests = [];
 
 		var api =
-			new SchutzengelApi(
-				new HttpClient(new StubHandler(request =>
+			Api(
+				new StubHandler(request =>
 				{
 					requests.Add(request);
 
 					return new HttpResponseMessage(statuses.Dequeue());
-				})));
-
-		api.Authenticate("token");
+				}));
 
 		using SchutzengelResponse realtime = await api.FetchRealtimeAsync("trip", "7", 2, TestContext.Current.CancellationToken);
 		using SchutzengelResponse notifications = await api.FetchNotificationsAsync("trip", "7", 2, TestContext.Current.CancellationToken);
@@ -412,14 +346,12 @@ public sealed class SchutzengelWatchlistTests
 	public async Task Server_time_is_read_as_a_bare_number()
 	{
 		var api =
-			new SchutzengelApi(
-				new HttpClient(new StubHandler(_ =>
+			Api(
+				new StubHandler(_ =>
 					new HttpResponseMessage(HttpStatusCode.OK)
 					{
 						Content = new StringContent(Base.ToUnixTimeMilliseconds().ToString())
-					})));
-
-		api.Authenticate("token");
+					}));
 
 		using JsonDocument time = await api.GetServerTimeAsync(TestContext.Current.CancellationToken);
 
@@ -429,6 +361,9 @@ public sealed class SchutzengelWatchlistTests
 	}
 
 	// ----- Helpers -----
+
+	internal static SchutzengelApi Api(HttpMessageHandler handler, string? token = "token") =>
+		new(new HttpClient(handler), _ => Task.FromResult(token), (_, _) => Task.CompletedTask);
 
 	private static TripTimeline Parse(string json)
 	{
@@ -530,7 +465,7 @@ public sealed class SchutzengelTrackerContractTests
 						Content = new StringContent("anonymous-token")
 					});
 
-		var api = new SchutzengelApi(new HttpClient(handler));
+		var api = SchutzengelWatchlistTests.Api(handler);
 
 		string token = await api.CreateAccountAsync(CancellationToken.None);
 
@@ -554,9 +489,7 @@ public sealed class SchutzengelTrackerContractTests
 						Content = new StringContent("{\"plan_id\":\"p-42\",\"trip_id\":\"t-42\"}")
 					});
 
-		var api = new SchutzengelApi(new HttpClient(handler));
-
-		api.Authenticate("anonymous-token");
+		var api = SchutzengelWatchlistTests.Api(handler, "anonymous-token");
 
 		using var result = await api.CreatePlanAsync("{\"legs\":[]}", CancellationToken.None);
 
@@ -775,9 +708,7 @@ public sealed class SchutzengelTrackerContractTests
 			new RecordingHandler(
 				_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{}") });
 
-		var api = new SchutzengelApi(new HttpClient(handler));
-
-		api.Authenticate("token");
+		var api = SchutzengelWatchlistTests.Api(handler, "token");
 
 		using var paused = await api.DeactivateAsync("p-1", CancellationToken.None);
 
@@ -807,18 +738,16 @@ public sealed class SchutzengelTrackerContractTests
 			new RecordingHandler(
 				_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{}") });
 
-		var api = new SchutzengelApi(new HttpClient(handler));
-
-		api.Authenticate("token-9");
+		var api = SchutzengelWatchlistTests.Api(handler, "token-9");
 
 		using var time = await api.GetServerTimeAsync(TestContext.Current.CancellationToken);
 
 		using var all = await api.GetAllPlansAsync(TestContext.Current.CancellationToken);
 
-		using var realtime = await api.GetRealtimeAsync("trip 9", TestContext.Current.CancellationToken);
+		using var realtime = await api.FetchRealtimeAsync("trip 9", null, null, TestContext.Current.CancellationToken);
 
 		using var notifications =
-			await api.GetNotificationsAsync("trip 9", TestContext.Current.CancellationToken);
+			await api.FetchNotificationsAsync("trip 9", null, null, TestContext.Current.CancellationToken);
 
 		using var options = await api.SetOptionsAsync("plan-9", SchutzengelOptions.Default,
 			TestContext.Current.CancellationToken);
@@ -831,42 +760,6 @@ public sealed class SchutzengelTrackerContractTests
 				.Select(request => new Uri(request.Uri).PathAndQuery.Split('/').Last()).ToArray());
 
 		Assert.All(handler.Requests, request => Assert.Equal("Bearer token-9", request.Authentication));
-	}
-
-	[Fact]
-	public async Task Windows_tracker_is_a_noop_and_reports_unavailable()
-	{
-		var tracker = new NoOpJourneyTracker();
-
-		var journey =
-			new Journey
-			{
-				From = Station("from", "Start"),
-				To = Station("to", "End"),
-				Legs =
-					[]
-			};
-
-		Assert.False(tracker.IsAvailable);
-
-		Assert.Empty(tracker.Watched);
-
-		Assert.Null(tracker.Find(journey));
-
-		Assert.False(await tracker.CanNotifyAsync(TestContext.Current.CancellationToken));
-
-		await Assert.ThrowsAsync<NotSupportedException>(
-			() => tracker.FollowAsync(journey, cancellationToken: TestContext.Current.CancellationToken));
-
-		await tracker.RefreshAsync(TestContext.Current.CancellationToken);
-
-		await tracker.DeleteAllAsync(TestContext.Current.CancellationToken);
-
-		await foreach (JourneyTrackingEvent _ in
-			tracker.Events)
-		{
-			Assert.Fail("No-op tracker must not emit updates.");
-		}
 	}
 
 	private static Station Station(string id, string name, double? latitude = null, double? longitude = null)

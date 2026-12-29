@@ -48,8 +48,8 @@ public sealed class QuietShellRenderer : ShellRenderer
 		private UIUserInterfaceSizeClass _height;
 
 		/// <summary>
-		/// After a turn the bar stood 19 points too high sideways (measured against Apple's Files, 2026-12-28): its frame seems
-		/// to keep the height it had upright. It is measured again once per turn; the log says what came of it.
+		/// After a turn the bar stood 19 points too high sideways (measured against Apple's Files): its frame seems to keep the
+		/// height it had upright. It is measured again once per turn; the log says what came of it.
 		/// </summary>
 		public override void UpdateLayout(UITabBarController controller)
 		{
@@ -66,7 +66,7 @@ public sealed class QuietShellRenderer : ShellRenderer
 			controller.TabBar.SetNeedsLayout();
 			controller.View!.SetNeedsLayout();
 
-			Application.Current?.Dispatcher.DispatchDelayed(TimeSpan.FromSeconds(1), () => Log("1 s later"));
+			if (DiagnosticLog.Enabled) Application.Current?.Dispatcher.DispatchDelayed(TimeSpan.FromSeconds(1), () => Log("1 s later"));
 
 			void Log(string when)
 			{

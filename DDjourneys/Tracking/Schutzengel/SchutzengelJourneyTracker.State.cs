@@ -1,13 +1,5 @@
-using DDjourneys.Core.Diagnostics;
 using System.Globalization;
-using System.Text.Json;
-using DDjourneys.Core.Models;
-using DDjourneys.Core.Providers.Abstractions;
-using DDjourneys.Core.Providers;
-using DDjourneys.Core.Providers.Vvo;
 using DDjourneys.Core.Tracking;
-using DDjourneys.Core.Services;
-using DDjourneys.Core.Storage;
 using DDjourneys.Core.Tracking.Live;
 using DDjourneys.Localization;
 using DDjourneys.Support;
@@ -34,8 +26,7 @@ internal sealed partial class SchutzengelJourneyTracker
 		bool run = false;
 
 		// The reference client lists a plan only while no other plan replaces it (trip_reference); finished
-		// plans always stay in the history.
-		// A plan counts as replaced only by ANOTHER plan that names its trip, never by itself.
+		// plans always stay in the history. A plan that names its own trip does not replace itself.
 		Dictionary<string, List<string>> replacedBy = [with(StringComparer.Ordinal)];
 
 		foreach (WatchEntry candidate in _entries.Values)
@@ -80,8 +71,8 @@ internal sealed partial class SchutzengelJourneyTracker
 			}
 		}
 
-		underway.Sort((left, right) => Before(left.View.Departure, right.View.Departure) ? -1 : Before(right.View.Departure, left.View.Departure) ? 1 : 0);
-		upcoming.Sort((left, right) => Before(left.Departure, right.Departure) ? -1 : Before(right.Departure, left.Departure) ? 1 : 0);
+		underway.Sort((left, right) => CompareDepartures(left.View, right.View));
+		upcoming.Sort(CompareDepartures);
 
 		_calmUntil =
 			underway.Count == 0 && upcoming.Count > 0 && upcoming[0].Departure is { } next
@@ -151,7 +142,7 @@ internal sealed partial class SchutzengelJourneyTracker
 	/// <summary>The last moment behind and the first one ahead at which something shown or alerted changes by the clock alone.</summary>
 	private void FindMoments(IEnumerable<WatchEntry> entries, DateTimeOffset now)
 	{
-		TimeSpan getOff = TimeSpan.FromMinutes(GetOffAlarm.Lead(_getOffLeadMinutes?.Invoke() ?? GetOffAlarm.DefaultLead));
+		TimeSpan getOff = TimeSpan.FromMinutes(GetOffAlarm.Lead(_getOffLeadMinutes()));
 
 		_lastMoment = DateTimeOffset.MinValue;
 		_nextMoment = DateTimeOffset.MaxValue;
@@ -223,66 +214,35 @@ internal sealed partial class SchutzengelJourneyTracker
 			&& issued <= rideStart;
 	}
 
-	private static string NoticeKey(SchutzengelNotice notice) =>
-		string.Create(CultureInfo.InvariantCulture, $"{notice.Time?.ToUnixTimeMilliseconds()}|{notice.Text}");
-
 	private const string DismissedNoticePrefix = "tracking.dismissed_notice.";
 
-	private string? DismissedNoticeKey(string planId)
+	private string DismissedNoticeKey(string planId)
 	{
-		if (_dismissedNotices.TryGetValue(planId, out string? key)) return key;
-
-		try
+		if (!_dismissedNotices.TryGetValue(planId, out string? key))
 		{
-			string stored = Preferences.Default.Get(DismissedNoticePrefix + planId, string.Empty);
-
-			if (stored.Length > 0)
-			{
-				_dismissedNotices[planId] = stored;
-
-				return stored;
-			}
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[SCHUTZENGEL] Dismissed notice unreadable: {ex.Message}");
+			_dismissedNotices[planId] = key = Kept(DismissedNoticePrefix + planId);
 		}
 
-		return null;
+		return key;
 	}
 
-	public Task DismissNoticeAsync(string planId, CancellationToken cancellationToken = default)
-	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(planId);
-
-		return RunAsync(
+	public Task DismissNoticeAsync(string planId, CancellationToken cancellationToken = default) =>
+		RunAsync(
 			() =>
 			{
-				if (_entries.TryGetValue(planId, out WatchEntry? entry) && entry.Notices.Count > 0)
+				if (_entries.TryGetValue(planId, out WatchEntry? entry) && entry.Notices is [.., var newest])
 				{
-					string key = NoticeKey(entry.Notices[^1]);
-
-					_dismissedNotices[planId] = key;
-
-					try
-					{
-						Preferences.Default.Set(DismissedNoticePrefix + planId, key);
-					}
-					catch (Exception ex)
-					{
-						DiagnosticLog.Write($"[SCHUTZENGEL] Dismissed notice not saved: {ex.Message}");
-					}
+					_dismissedNotices[planId] = newest.Key;
+					Keep(DismissedNoticePrefix + planId, newest.Key);
 				}
 
 				return Task.FromResult(Recompute());
 			},
 			cancellationToken);
-	}
 
 	private static TripWalks? ToTripWalks(FollowedWalk? walk) =>
 		walk is { IsEmpty: false }
-			? new TripWalks(walk.LeadSeconds, walk.From, walk.FromLatitude, walk.FromLongitude,
-				walk.TrailSeconds, walk.To, walk.ToLatitude, walk.ToLongitude)
+			? new TripWalks(walk.LeadSeconds, walk.From, walk.TrailSeconds, walk.To)
 			: null;
 
 	private WatchedJourney Evaluate(WatchEntry entry, DateTimeOffset now, TrackingStrings strings,
@@ -309,7 +269,7 @@ internal sealed partial class SchutzengelJourneyTracker
 		}
 
 		// Swiped away by the user: gone until a newer notice arrives.
-		if (newest is not null && DismissedNoticeKey(info.PlanId) == NoticeKey(newest))
+		if (newest is not null && DismissedNoticeKey(info.PlanId) == newest.Key)
 		{
 			newest = null;
 		}
@@ -347,13 +307,12 @@ internal sealed partial class SchutzengelJourneyTracker
 			status = WatchStatus.Planned;
 		}
 
-		// Only the newest notice counts, and only while it is still relevant (see NoticePolicy);
-		// this runs on every render pass, so an outdated notice disappears within seconds.
+		// Only the newest notice counts, and only while it is still relevant (see NoticePolicy).
 		bool journeyOver = status is WatchStatus.Recent or WatchStatus.Deactivated;
 
 		SchutzengelNotice? latest =
 			newest is not null
-			&& NoticePolicy.Evaluate(
+			&& NoticePolicy.IsCurrent(
 				newest.Severity switch
 				{
 					SchutzengelNoticeSeverity.Cancellation => NoticeKind.Cancellation,
@@ -363,7 +322,7 @@ internal sealed partial class SchutzengelJourneyTracker
 				newest.Time,
 				journeyOver,
 				snapshot.Risk is not null,
-				now).IsVisible && !IsBoardingDone(entry, newest, snapshot) ? newest : null;
+				now) && !IsBoardingDone(entry, newest, snapshot) ? newest : null;
 
 		bool freshRisk = latest is { Severity: SchutzengelNoticeSeverity.ConnectionRisk };
 
@@ -403,7 +362,6 @@ internal sealed partial class SchutzengelJourneyTracker
 
 		entry.LastStatus = status;
 		entry.LastPhase = phase;
-		entry.LastEpisode = snapshot.EpisodeIndex;
 		entry.Seen = true;
 
 		bool riding = status == WatchStatus.Active && snapshot.Stage != TripStage.NotStarted;
@@ -426,9 +384,7 @@ internal sealed partial class SchutzengelJourneyTracker
 			info.Options.ToWatchOptions(),
 			periodic,
 			entry.Summary?.EnsuredChanges,
-			(List<WatchedNotice>)
-			[.. entry.Notices.OrderByDescending(item => item.Time ?? DateTimeOffset.MinValue)
-				.Select(item => new WatchedNotice(item.Time, item.Text, item.Severity != SchutzengelNoticeSeverity.Information))]);
+			entry.NoticeViews);
 	}
 
 	private void RaiseTransitions(WatchEntry entry, WatchStatus status, TrackingPhase phase,
@@ -439,9 +395,6 @@ internal sealed partial class SchutzengelJourneyTracker
 		SchutzengelOptions options = entry.Info.Options;
 		bool alertable = status is WatchStatus.Planned or WatchStatus.Active;
 		bool problemAlerted = false;
-
-		LiveJourneyState State(string? message) => new(planId, phase, snapshot.LegIndex, snapshot.LegCount,
-			snapshot.PlannedArrival, snapshot.Arrival, message, now);
 
 		// On the way: "time to go" is over, and in the next ride so is getting off the one before.
 		if (status == WatchStatus.Active && snapshot.Stage != TripStage.NotStarted && !entry.StartAlertCleared)
@@ -461,14 +414,14 @@ internal sealed partial class SchutzengelJourneyTracker
 		{
 			if (!entry.NoticesSeeded)
 			{
-				entry.AlertedNotices.UnionWith(entry.Notices.Select(NoticeKey));
+				entry.AlertedNotices.UnionWith(entry.Notices.Select(notice => notice.Key));
 				entry.NoticesSeeded = true;
 			}
 			else
 			{
 				foreach (SchutzengelNotice notice in entry.Notices)
 				{
-					if (!entry.AlertedNotices.Add(NoticeKey(notice)) || IsOutrankedByGuarantee(entry, notice)) continue;
+					if (!entry.AlertedNotices.Add(notice.Key) || IsOutrankedByGuarantee(entry, notice)) continue;
 
 					bool problem = notice.Severity != SchutzengelNoticeSeverity.Information;
 
@@ -479,13 +432,11 @@ internal sealed partial class SchutzengelJourneyTracker
 					effects.Actions.Add(
 						() => _surface.ShowAlert(
 							new JourneyAlert(
-							planId,
-							problem ? JourneyAlertKind.Problem : JourneyAlertKind.Change,
-							problem ? strings.NotifProblemAlertTitle : strings.NotifChangeAlertTitle,
-							notice.Text,
-							// The service's "change" notices announce exits and changes; the get-off alarm is the one
-							// with a sound, these arrive quietly. Problems keep the alert channel.
-							Gentle: !problem)));
+								planId,
+								problem ? JourneyAlertKind.Problem : JourneyAlertKind.Change,
+								problem ? strings.NotifProblemAlertTitle : strings.NotifChangeAlertTitle,
+								notice.Text,
+								Gentle: !problem)));
 				}
 			}
 		}
@@ -503,40 +454,27 @@ internal sealed partial class SchutzengelJourneyTracker
 			return;
 		}
 
-		if (entry.LastStatus == WatchStatus.Planned && status == WatchStatus.Active)
+		if (entry.LastStatus == WatchStatus.Planned && status == WatchStatus.Active
+			&& options.StartActive && !IsGiven(entry, StartPart, now))
 		{
-			if (options.StartActive && !IsGiven(entry, StartPart, now))
-			{
-				JourneyAlert alert = SchutzengelLiveContent.StartAlert(planId, snapshot, entry.Summary, start, strings);
+			JourneyAlert alert = SchutzengelLiveContent.StartAlert(planId, snapshot, entry.Summary, start, strings);
 
-				MarkGiven(entry, StartPart, now);
-				effects.Actions.Add(() => _surface.ShowAlert(alert));
-			}
-
-			effects.Events.Add(new JourneyTrackingEvent(JourneyTrackingEventKind.Started, State(null)));
-		}
-		else if (status == WatchStatus.Active
-			&& phase == entry.LastPhase
-			&& snapshot.EpisodeIndex != entry.LastEpisode)
-		{
-			effects.Events.Add(new JourneyTrackingEvent(JourneyTrackingEventKind.Updated, State(null)));
+			MarkGiven(entry, StartPart, now);
+			effects.Actions.Add(() => _surface.ShowAlert(alert));
 		}
 
-		// B5: the get-off alarm. Once per ride, at the lead time the settings say - it rides the render
-		// pass like every other presentation decision, so it never adds a fetch of its own.
-		if (alertable
-			&& status == WatchStatus.Active
+		// The get-off alarm: once per ride.
+		if (status == WatchStatus.Active
 			&& snapshot.Stage == TripStage.Riding
 			&& snapshot.EpisodeEnd is { Name.Length: > 0 } end
-			&& GetOffAlarm.Due(end.Effective,
-				GetOffAlarm.Lead(_getOffLeadMinutes?.Invoke() ?? GetOffAlarm.DefaultLead),
-				now) && !IsGiven(entry, snapshot.EpisodeIndex, now))
+			&& GetOffAlarm.Due(end.Effective, GetOffAlarm.Lead(_getOffLeadMinutes()), now)
+			&& !IsGiven(entry, snapshot.EpisodeIndex, now))
 		{
 			MarkGiven(entry, snapshot.EpisodeIndex, now);
 
 			string alighting = SchutzengelLiveContent.GetOffText(entry.Timeline?.Episodes ?? [], snapshot.EpisodeIndex, end, strings);
 
-			bool gentle = _getOffAlarmSound is { } sound ? !sound() : false;
+			bool gentle = !_getOffAlarmSound();
 
 			effects.Actions.Add(
 				() => _surface.ShowAlert(
@@ -544,52 +482,29 @@ internal sealed partial class SchutzengelJourneyTracker
 						alighting, gentle)));
 		}
 
-		if (newRisk && alertable)
+		if (newRisk && alertable && options.Problem)
 		{
-			string text =
-				snapshot.Risk is { } risk
-					? string.Format(CultureInfo.CurrentCulture, risk.Missed ? strings.NotifMissedText : strings.NotifTightText, risk.Station)
-					: latest?.Text ?? string.Empty;
-
 			// The service may have told of the same tight change before the times showed it.
 			bool told = problemAlerted
 				|| snapshot.Risk is { Missed: false, Station: { Length: > 0 } station }
 					&& entry.Notices.Any(notice => notice.Severity == SchutzengelNoticeSeverity.ConnectionRisk && notice.Text.Contains(station, StringComparison.OrdinalIgnoreCase));
 
-			if (options.Problem && !told)
+			if (!told)
 			{
+				string text =
+					snapshot.Risk is { } risk
+						? string.Format(CultureInfo.CurrentCulture, risk.Missed ? strings.NotifMissedText : strings.NotifTightText, risk.Station)
+						: latest?.Text ?? string.Empty;
+
 				effects.Actions.Add(() => _surface.ShowAlert(new JourneyAlert(planId, JourneyAlertKind.Problem, strings.PhaseAtRisk, text)));
 			}
-
-			effects.Events.Add(new JourneyTrackingEvent(JourneyTrackingEventKind.RiskChanged, State(text)));
 		}
 
-		if (phase == entry.LastPhase) return;
-
-		switch (phase)
+		if (phase == TrackingPhase.Arrived && phase != entry.LastPhase && entry.LastStatus == WatchStatus.Active)
 		{
-			case TrackingPhase.Cancelled:
-				effects.Events.Add(
-					new JourneyTrackingEvent(JourneyTrackingEventKind.Cancelled, State(latest?.Text)));
-				break;
+			string destination = snapshot.Destination ?? entry.Summary?.Destination ?? string.Empty;
 
-			case TrackingPhase.Arrived when entry.LastStatus == WatchStatus.Active:
-			{
-				string destination = snapshot.Destination ?? entry.Summary?.Destination ?? string.Empty;
-
-				effects.Actions.Add(
-					() => _surface.ShowAlert(
-						new JourneyAlert(planId, JourneyAlertKind.Arrived, strings.NotifArrivedTitle,
-							destination)));
-
-				effects.Events.Add(new JourneyTrackingEvent(JourneyTrackingEventKind.Arrived, State(destination)));
-				break;
-			}
-
-			case TrackingPhase.InProgress or TrackingPhase.AtInterchange
-				when entry.LastPhase is TrackingPhase.AtRisk:
-				effects.Events.Add(new JourneyTrackingEvent(JourneyTrackingEventKind.RiskChanged, State(null)));
-				break;
+			effects.Actions.Add(() => _surface.ShowAlert(new JourneyAlert(planId, JourneyAlertKind.Arrived, strings.NotifArrivedTitle, destination)));
 		}
 	}
 
@@ -611,37 +526,28 @@ internal sealed partial class SchutzengelJourneyTracker
 
 		Dictionary<int, DateTimeOffset> alerts = entry.AlertsAt = [];
 
-		try
+		string[] stored = Kept(AlertsPrefix + entry.Info.PlanId).Split('|');
+
+		if (stored is not [var trip, var moments] || trip != (entry.Info.ActiveTripId ?? string.Empty)) return alerts;
+
+		foreach (string item in moments.Split(','))
 		{
-			string[] stored = Preferences.Default.Get(AlertsPrefix + entry.Info.PlanId, string.Empty).Split('|');
-
-			if (stored is not [var trip, var moments] || trip != (entry.Info.ActiveTripId ?? string.Empty)) return alerts;
-
-			foreach (string item in moments.Split(','))
+			if (item.Split(':') is [var part, var at]
+				&& int.TryParse(part, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int number)
+				&& long.TryParse(at, NumberStyles.None, CultureInfo.InvariantCulture, out long seconds))
 			{
-				if (item.Split(':') is [var part, var at]
-					&& int.TryParse(part, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int number)
-					&& long.TryParse(at, NumberStyles.None, CultureInfo.InvariantCulture, out long seconds))
-				{
-					alerts[number] = DateTimeOffset.FromUnixTimeSeconds(seconds);
-				}
+				alerts[number] = DateTimeOffset.FromUnixTimeSeconds(seconds);
 			}
 		}
-		catch (Exception ex) { DiagnosticLog.Write($"[SCHUTZENGEL] Alerts of a journey unreadable: {ex.Message}"); }
 
 		return alerts;
 	}
 
 	private static void KeepAlerts(WatchEntry entry)
 	{
-		try
-		{
-			string moments = string.Join(',', AlertsOf(entry).Select(item => string.Create(CultureInfo.InvariantCulture, $"{item.Key}:{item.Value.ToUnixTimeSeconds()}")));
+		string moments = string.Join(',', AlertsOf(entry).Select(item => string.Create(CultureInfo.InvariantCulture, $"{item.Key}:{item.Value.ToUnixTimeSeconds()}")));
 
-			if (moments.Length == 0) Preferences.Default.Remove(AlertsPrefix + entry.Info.PlanId);
-			else Preferences.Default.Set(AlertsPrefix + entry.Info.PlanId, $"{entry.Info.ActiveTripId}|{moments}");
-		}
-		catch (Exception ex) { DiagnosticLog.Write($"[SCHUTZENGEL] Alerts of a journey not kept: {ex.Message}"); }
+		Keep(AlertsPrefix + entry.Info.PlanId, moments.Length == 0 ? null : $"{entry.Info.ActiveTripId}|{moments}");
 	}
 
 	private static void MarkGiven(WatchEntry entry, int part, DateTimeOffset now)
@@ -663,8 +569,8 @@ internal sealed partial class SchutzengelJourneyTracker
 		// Before the first list nothing is known, and "none" would call off what an earlier run planned.
 		if (!_surface.PlansAlerts || _planListSyncedAt == DateTimeOffset.MinValue) return;
 
-		int lead = GetOffAlarm.Lead(_getOffLeadMinutes?.Invoke() ?? GetOffAlarm.DefaultLead);
-		bool gentle = _getOffAlarmSound is { } sound && !sound();
+		int lead = GetOffAlarm.Lead(_getOffLeadMinutes());
+		bool gentle = !_getOffAlarmSound();
 		List<PlannedAlert> planned = [];
 
 		foreach (WatchEntry entry in _entries.Values)
@@ -769,27 +675,36 @@ internal sealed partial class SchutzengelJourneyTracker
 	{
 		LiveJourneyContent? content = null;
 
+		void Dismiss()
+		{
+			_livePlanId = null;
+
+			if (_liveKey is null) return;
+
+			_liveKey = null;
+			effects.Actions.Add(_surface.Dismiss);
+		}
+
+		// Swiped away: it returns when the situation changes.
+		bool IsDismissed(WatchEntry entry)
+		{
+			if (!_dismissed.TryGetValue(entry.Info.PlanId, out string? state)) return false;
+			if (state == StateKey(entry)) return true;
+
+			_dismissed.Remove(entry.Info.PlanId);
+
+			return false;
+		}
+
 		if (focus is not null && focusView is not null)
 		{
 			string planId = focus.Info.PlanId;
 
-			if (_dismissed.TryGetValue(planId, out string? dismissedState))
+			if (IsDismissed(focus))
 			{
-				if (dismissedState == StateKey(focus))
-				{
-					// The user swiped it away; it returns when the situation changes.
-					if (_liveKey is not null)
-					{
-						_liveKey = null;
-						effects.Actions.Add(_surface.Dismiss);
-					}
+				Dismiss();
 
-					_livePlanId = null;
-
-					return;
-				}
-
-				_dismissed.Remove(planId);
+				return;
 			}
 
 			content =
@@ -816,39 +731,25 @@ internal sealed partial class SchutzengelJourneyTracker
 		{
 			// Nothing is monitored, but a surface that can resume from outside the app keeps the
 			// paused journey in view (with its Resume button).
-			if (_dismissed.TryGetValue(paused.PlanId, out string? pausedDismissed)
-				&& pausedDismissed == StateKey(pausedEntry))
+			if (IsDismissed(pausedEntry))
 			{
-				if (_liveKey is not null)
-				{
-					_liveKey = null;
-					effects.Actions.Add(_surface.Dismiss);
-				}
-
-				_livePlanId = null;
+				Dismiss();
 
 				return;
 			}
 
-			_dismissed.Remove(paused.PlanId);
-
 			content = SchutzengelLiveContent.Paused(paused, strings);
 		}
 
-		// A paused journey is shown, but it is not "the live journey" of the overview.
-		_livePlanId =
-			content is { PlanId.Length: > 0, Phase: not TrackingPhase.Paused } ? content.PlanId : null;
-
 		if (content is null)
 		{
-			if (_liveKey is not null)
-			{
-				_liveKey = null;
-				effects.Actions.Add(_surface.Dismiss);
-			}
+			Dismiss();
 
 			return;
 		}
+
+		// A paused journey is shown, but it is not "the live journey" of the overview.
+		_livePlanId = content is { PlanId.Length: > 0, Phase: not TrackingPhase.Paused } ? content.PlanId : null;
 
 		string key = content.Key;
 
@@ -881,8 +782,8 @@ internal sealed partial class SchutzengelJourneyTracker
 
 	private static string StateKey(WatchEntry entry) => $"{entry.Phase}|{entry.Snapshot.EpisodeIndex}";
 
-	private static bool Before(DateTimeOffset? left, DateTimeOffset? right) =>
-		(left ?? DateTimeOffset.MaxValue) < (right ?? DateTimeOffset.MaxValue);
+	private static int CompareDepartures(WatchedJourney left, WatchedJourney right) =>
+		(left.Departure ?? DateTimeOffset.MaxValue).CompareTo(right.Departure ?? DateTimeOffset.MaxValue);
 
 	private static int CompareViews(WatchedJourney left, WatchedJourney right)
 	{
@@ -890,8 +791,7 @@ internal sealed partial class SchutzengelJourneyTracker
 
 		if (byStatus != 0) return byStatus;
 
-		int byTime =
-			(left.Departure ?? DateTimeOffset.MaxValue).CompareTo(right.Departure ?? DateTimeOffset.MaxValue);
+		int byTime = CompareDepartures(left, right);
 
 		// Finished journeys: most recent first.
 		return left.Status == WatchStatus.Recent ? -byTime : byTime;

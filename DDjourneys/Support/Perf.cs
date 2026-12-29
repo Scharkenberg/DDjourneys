@@ -84,7 +84,7 @@ public static class Perf
 
 		body.SizeChanged += Sized;
 
-		// The size the page had before (returning to it) raises nothing: the next frame is the honest end then.
+		// The size the page had before (returning to it) raises nothing: the next frame is the end then.
 		body.Dispatcher.Dispatch(() => Mark($"{name} next loop pass"));
 	}
 }

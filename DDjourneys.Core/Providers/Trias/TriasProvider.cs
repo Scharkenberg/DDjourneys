@@ -14,28 +14,17 @@ namespace DDjourneys.Core.Providers.Trias;
 /// The VVO TRIAS interface as a provider: journeys (with fares and a choice of optimisation),
 /// stops, addresses and points of interest, and the departure monitor.
 /// </summary>
-public sealed class TriasProvider :
+public sealed class TriasProvider(TriasClient client) :
 	IJourneyProvider,
 	ILocationProvider,
 	IDepartureProvider,
 	IStopAreaProvider,
 	IProviderDescriptor
 {
-	private readonly TriasClient _client;
-
 	/// <summary>Stop positions looked up so far by stop place (null: asked, no position known).</summary>
 	private readonly ConcurrentDictionary<string, GeoPosition?> _positions = new(StringComparer.Ordinal);
 
 	public ProviderInfo Info => TriasProviderInfo.Value;
-
-	public TriasProvider(TriasClient client)
-	{
-		ArgumentNullException.ThrowIfNull(client);
-
-		_client = client;
-	}
-
-	private static TimeSpan Timeout(int seconds) => TimeSpan.FromSeconds(Math.Clamp(seconds, 5, 60));
 
 	private static bool IsOurs(Location place) =>
 		string.IsNullOrWhiteSpace(place.ProviderId)
@@ -62,9 +51,9 @@ public sealed class TriasProvider :
 		try
 		{
 			XDocument response =
-				await _client
+				await client
 					.SendAsync(TriasRequestKind.Trip, dialect => TriasRequests.Trip(query, dialect),
-						cancellationToken, Timeout(query.TimeoutSeconds)).ConfigureAwait(false);
+						cancellationToken, ApiClient.TimeLimit(query.TimeoutSeconds)).ConfigureAwait(false);
 
 			IReadOnlyList<Journey> journeys = TriasMapper.MapJourneys(response, query.From, query.To);
 
@@ -108,7 +97,7 @@ public sealed class TriasProvider :
 		kinds |= PlaceKinds.Stops;
 
 		XDocument response =
-			await _client
+			await client
 				.SendAsync(TriasRequestKind.Locations,
 					dialect => TriasRequests.LocationByName(query, kinds, 12, dialect), cancellationToken,
 					timeout).ConfigureAwait(false);
@@ -120,7 +109,7 @@ public sealed class TriasProvider :
 		TimeSpan? timeout = null, CancellationToken cancellationToken = default)
 	{
 		XDocument response =
-			await _client
+			await client
 				.SendAsync(
 					TriasRequestKind.Locations,
 					dialect => TriasRequests.LocationByPosition(latitude, longitude, PlaceKinds.Stops, 10, dialect),
@@ -134,7 +123,7 @@ public sealed class TriasProvider :
 		TimeSpan? timeout = null, CancellationToken cancellationToken = default)
 	{
 		XDocument response =
-			await _client
+			await client
 				.SendAsync(
 					TriasRequestKind.Locations,
 					dialect => TriasRequests.LocationByPosition(latitude, longitude, PlaceKinds.Addresses, 3, dialect),
@@ -160,10 +149,9 @@ public sealed class TriasProvider :
 	private static readonly TimeSpan CircleRetry = TimeSpan.FromMinutes(10);
 
 	/// <summary>
-	/// The stops of the area a map shows. The primary way is the area restriction of the location request (a circle,
-	/// TRIAS takes up to 2000 m); a server that answers it with nothing is remembered for ten minutes and, like a view
-	/// wider than the circle, is covered by position queries on a grid over the view (each the nearest 40 stops of its
-	/// cell), merged by stop. The answer is the whole view, never just the few stops around its centre.
+	/// The stops of the area a map shows: by the area restriction of the location request (a circle, TRIAS takes up to
+	/// 2000 m). A server that answers it with nothing is remembered for ten minutes and, like a view wider than the
+	/// circle, is covered by position queries on a grid (each the nearest 40 stops of its cell).
 	/// </summary>
 	public async Task<IReadOnlyList<NearbyStop>> GetStopsAroundAsync(double latitude, double longitude,
 		int radiusMeters, int limit, CancellationToken cancellationToken = default)
@@ -196,12 +184,12 @@ public sealed class TriasProvider :
 			try
 			{
 				XDocument response =
-					await _client
+					await client
 						.SendAsync(
 							TriasRequestKind.Locations,
 							dialect => TriasRequests.LocationByArea(latitude, longitude, Math.Min(radius, 2000), Math.Min(limit, 100), dialect),
 							cancellationToken,
-							Timeout(10)).ConfigureAwait(false);
+							ApiClient.TimeLimit(10)).ConfigureAwait(false);
 
 				Add(TriasMapper.MapLocations(response));
 
@@ -213,7 +201,6 @@ public sealed class TriasProvider :
 				DiagnosticLog.Write($"[Stops] TRIAS area request failed: {ex.Message}");
 			}
 
-			// Only an empty ANSWER marks the restriction as useless; a failed request is not the server's verdict.
 			if (answered && circle == 0)
 			{
 				Interlocked.Exchange(ref _circleUselessUntil, DateTime.UtcNow.Add(CircleRetry).Ticks);
@@ -251,15 +238,13 @@ public sealed class TriasProvider :
 	private async Task<int> AddGridAsync(double latitude, double longitude, int radius,
 		Action<IEnumerable<Location>> add, CancellationToken cancellationToken)
 	{
-		const double MetresPerDegreeLatitude = 111_320d;
-
-		double stepLatitude = GridSpacingMeters / MetresPerDegreeLatitude;
+		double stepLatitude = GridSpacingMeters / GeoMath.MetersPerDegree;
 
 		// The longitude step follows the latitude band (whole degrees), so the grid does not shift while the view moves.
-		double stepLongitude = GridSpacingMeters / (MetresPerDegreeLatitude * Math.Cos(Math.Round(latitude) * Math.PI / 180));
+		double stepLongitude = GridSpacingMeters / (GeoMath.MetersPerDegree * Math.Cos(Math.Round(latitude) * Math.PI / 180));
 
-		double spanLatitude = radius / MetresPerDegreeLatitude;
-		double spanLongitude = radius / (MetresPerDegreeLatitude * Math.Cos(latitude * Math.PI / 180));
+		double spanLatitude = radius / GeoMath.MetersPerDegree;
+		double spanLongitude = radius / (GeoMath.MetersPerDegree * Math.Cos(latitude * Math.PI / 180));
 
 		int firstRow = (int)Math.Floor((latitude - spanLatitude) / stepLatitude);
 		int lastRow = (int)Math.Floor((latitude + spanLatitude) / stepLatitude);
@@ -304,12 +289,12 @@ public sealed class TriasProvider :
 					try
 					{
 						XDocument response =
-							await _client
+							await client
 								.SendAsync(
 									TriasRequestKind.Locations,
 									dialect => TriasRequests.LocationByPosition(cell.Latitude, cell.Longitude, PlaceKinds.Stops, 40, dialect),
 									cancellationToken,
-									Timeout(10)).ConfigureAwait(false);
+									ApiClient.TimeLimit(10)).ConfigureAwait(false);
 
 						List<Location> places = [.. TriasMapper.MapLocations(response)];
 
@@ -351,9 +336,9 @@ public sealed class TriasProvider :
 		if (!IsOurs(query.Stop) || !IsUsable(query.Stop)) return DepartureBoard.Empty;
 
 		XDocument response =
-			await _client
+			await client
 				.SendAsync(TriasRequestKind.StopEvent, dialect => TriasRequests.StopEvents(query, dialect),
-					cancellationToken, Timeout(query.TimeoutSeconds)).ConfigureAwait(false);
+					cancellationToken, ApiClient.TimeLimit(query.TimeoutSeconds)).ConfigureAwait(false);
 
 		return TriasMapper.MapBoard(response, query.Stop, query.IsArrival);
 	}
@@ -375,8 +360,8 @@ public sealed class TriasProvider :
 	}
 
 	/// <summary>
-	/// TRIAS calls name their stops without coordinates, so the map and the live matching had nothing to work with.
-	/// The positions are looked up once per stop place (a few at a time) and kept for the session.
+	/// TRIAS calls name their stops without coordinates; the map and the live matching need them. Looked up once per
+	/// stop place and kept for the session.
 	/// </summary>
 	private async Task<IReadOnlyList<RunStop>> WithPositionsAsync(IReadOnlyList<RunStop> stops,
 		CancellationToken cancellationToken)
@@ -444,9 +429,9 @@ public sealed class TriasProvider :
 	private async Task<GeoPosition?> LookupPositionAsync(string id, CancellationToken cancellationToken)
 	{
 		XDocument response =
-			await _client
+			await client
 				.SendAsync(TriasRequestKind.Locations, dialect => TriasRequests.LocationByRef(id, dialect),
-					cancellationToken, Timeout(8)).ConfigureAwait(false);
+					cancellationToken, ApiClient.TimeLimit(8)).ConfigureAwait(false);
 
 		Location? place =
 			TriasMapper.MapLocations(response)
@@ -488,10 +473,10 @@ public sealed class TriasProvider :
 		try
 		{
 			XDocument response =
-				await _client
+				await client
 					.SendAsync(TriasRequestKind.TripInfo,
 						dialect => TriasRequests.TripInfo(journeyRef, day, dialect), cancellationToken,
-						Timeout(timeoutSeconds)).ConfigureAwait(false);
+						ApiClient.TimeLimit(timeoutSeconds)).ConfigureAwait(false);
 
 			RunDetail detail = TriasMapper.MapRun(response, TriasMapper.StationId(departure.StopId));
 

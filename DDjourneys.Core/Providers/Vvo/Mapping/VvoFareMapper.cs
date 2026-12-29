@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System.Globalization;
 using DDjourneys.Core.Models;
 using DDjourneys.Core.Providers.Vvo.Models;
@@ -99,8 +100,8 @@ public static partial class VvoFareMapper
 		string.IsNullOrWhiteSpace(text) ? null : text.ReplaceLineEndings(" ").Trim();
 
 	/// <summary>"TZ Dresden (1), TZ Radebeul (2)" -> "Dresden, Radebeul".</summary>
-	[System.Text.RegularExpressions.GeneratedRegex(@"^TZ\s|\s*\(\d+\)")]
-	private static partial System.Text.RegularExpressions.Regex ZoneNoise();
+	[GeneratedRegex(@"^TZ\s|\s*\(\d+\)")]
+	private static partial Regex ZoneNoise();
 
 	private static string? CleanZones(string? text)
 	{

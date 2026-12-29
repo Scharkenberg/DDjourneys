@@ -1,5 +1,4 @@
 using DDjourneys.Core.Models;
-using Location = DDjourneys.Core.Models.Location;
 
 namespace DDjourneys.Core.Services;
 
@@ -14,8 +13,7 @@ public sealed class LegRunResolver(DepartureService departures)
 	/// <summary>How far the scheduled time of the departure may be from the leg's.</summary>
 	public static readonly TimeSpan TimeTolerance = TimeSpan.FromSeconds(90);
 
-	/// <summary>How far the time of an occurrence may be from the leg's: the pick and the anchor each
-	/// allow 90 seconds, and their compounding is this.</summary>
+	/// <summary>How far the time of an occurrence may be from the leg's: twice the tolerance of the departure.</summary>
 	private static readonly TimeSpan SpanTolerance = TimeSpan.FromSeconds(180);
 
 	/// <returns>The target with the full run, or null when no matching departure or no usable run was found.</returns>
@@ -71,10 +69,10 @@ public sealed class LegRunResolver(DepartureService departures)
 			new DepartureQuery { Stop = leg.To.ToLocation(), Time = from > DateTimeOffset.UtcNow ? from : null, IsArrival = true, Limit = 40, TimeoutSeconds = timeoutSeconds },
 			cancellationToken).ConfigureAwait(false);
 
-		string wanted = Normalize(line);
+		string wanted = BoardFilter.LineKey(line);
 
 		foreach (Departure arrival in board.Departures
-			.Where(row => row.IsArrival && Normalize(row.Line.Name) == wanted && (row.Scheduled - planned).Duration() <= TimeTolerance)
+			.Where(row => row.IsArrival && BoardFilter.LineKey(row.Line.Name) == wanted && (row.Scheduled - planned).Duration() <= TimeTolerance)
 			.OrderBy(row => (row.Scheduled - planned).Duration()).Take(3))
 		{
 			RunDetail detail = await departures.GetRunDetailAsync(arrival, timeoutSeconds, cancellationToken).ConfigureAwait(false);
@@ -97,13 +95,13 @@ public sealed class LegRunResolver(DepartureService departures)
 	{
 		if (leg.ScheduledDeparture is not { } planned) return null;
 
-		string wanted = Normalize(line);
+		string wanted = BoardFilter.LineKey(line);
 		string? destination = leg.Line?.Destination;
 
 		return candidates
 			.Where(
 				departure => !departure.IsArrival
-					&& Normalize(departure.Line.Name) == wanted
+					&& BoardFilter.LineKey(departure.Line.Name) == wanted
 					&& (departure.Scheduled - planned).Duration() <= TimeTolerance)
 			.OrderBy(departure => SameDestination(departure.Line.Destination, destination) ? 0 : 1)
 			.ThenBy(departure => (departure.Scheduled - planned).Duration()).FirstOrDefault();
@@ -201,16 +199,15 @@ public sealed class LegRunResolver(DepartureService departures)
 	}
 
 	/// <summary>
-	/// The occurrence of the stop from <paramref name="start"/> whose time is the wanted one — the
-	/// anchor's own minute. Without a time to compare, or when none matches, the first occurrence at all
-	/// (a loop may pass a stop twice).
+	/// The occurrence of the stop from <paramref name="start"/> at the wanted time (a loop passes a stop twice), else the
+	/// first at all.
 	/// </summary>
 	private static int Occurrence(IReadOnlyList<CoursePoint> points, Station stop, DateTimeOffset? time,
 		int start)
 	{
 		int first = -1;
 
-		for (int index = Math.Max(0, start); index < points.Count; index++)
+		for (int index = start; index < points.Count; index++)
 		{
 			CoursePoint point = points[index];
 
@@ -220,7 +217,7 @@ public sealed class LegRunResolver(DepartureService departures)
 
 			if (point.Time is { } at
 				&& time is { } wanted
-				&& Math.Abs((at - wanted).TotalSeconds) <= SpanTolerance.TotalSeconds)
+				&& (at - wanted).Duration() <= SpanTolerance)
 			{
 				return index;
 			}
@@ -234,9 +231,6 @@ public sealed class LegRunResolver(DepartureService departures)
 		!string.IsNullOrEmpty(point.Id) && !string.IsNullOrEmpty(stop.Id)
 			? string.Equals(point.Id, stop.Id, StringComparison.OrdinalIgnoreCase)
 			: string.Equals(point.Name, stop.Name, StringComparison.OrdinalIgnoreCase);
-
-	private static string Normalize(string? text) =>
-		string.Concat((text ?? string.Empty).Where(character => !char.IsWhiteSpace(character))).ToUpperInvariant();
 
 	private static bool SameDestination(string? a, string? b) =>
 		!string.IsNullOrWhiteSpace(a)

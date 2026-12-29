@@ -1,28 +1,38 @@
 namespace DDjourneys.Support.Sharing;
 
 /// <summary>
-/// Shares one file through the system share sheet. On Android the intent is built here: MAUI's own file share sets
-/// the intent's ClipData with <c>ClipData.newRawUri</c>, whose description says <c>text/uri-list</c>, and targets
-/// that read the ClipData (WhatsApp among them) take the picture for something that is not an image - generic
-/// thumbnail, and its preview crashed. Here the ClipData carries the file's real type, the stream extra and the
-/// read grant, from the app's own FileProvider (<c>{package}.share</c>, named in AndroidManifest.xml, the cache folder <c>share/</c>).
-/// Elsewhere MAUI's share is used; on an iPad its sheet hangs at what was touched last.
+/// Shares files and texts through the system's sheet. On Android the intent is built here: MAUI labels its ClipData
+/// <c>text/uri-list</c>, and WhatsApp then took a picture for something else. On an iPad the sheet hangs at the last touch.
 /// </summary>
 public static class FileSharing
 {
-	/// <summary>The cache folder the Android provider serves (res/xml/share_paths.xml names it).</summary>
-	private const string Folder = "share";
+	/// <summary>The cache folder of what is shared; Android's provider serves it (res/xml/share_paths.xml).</summary>
+	private static string Folder => Path.Combine(FileSystem.CacheDirectory, "share");
+
+	/// <summary>A path of its own for a new picture (picture caches go by the name); earlier ones of its kind are deleted.</summary>
+	public static string NewPicture(string kind)
+	{
+		Directory.CreateDirectory(Folder);
+
+		foreach (string old in Directory.EnumerateFiles(Folder, $"{kind}-*.png"))
+		{
+			try
+			{
+				File.Delete(old);
+			}
+			catch (IOException) { }
+		}
+
+		return Path.Combine(Folder, $"{kind}-{DateTime.UtcNow:yyyyMMdd-HHmmssfff}.png");
+	}
 
 	public static Task ShareAsync(string path, string contentType, string title)
 	{
-		ArgumentException.ThrowIfNullOrEmpty(path);
-		ArgumentException.ThrowIfNullOrEmpty(contentType);
-
 #if ANDROID
-		string folder = Path.Combine(FileSystem.CacheDirectory, Folder);
+		string folder = Folder;
 		Directory.CreateDirectory(folder);
 
-		// Only files in the served folder can get a content address: anything else is copied there first.
+		// Only files in the served folder can get a content address.
 		string shared = path;
 
 		if (!string.Equals(Path.GetDirectoryName(Path.GetFullPath(path)), Path.GetFullPath(folder), StringComparison.Ordinal))
@@ -31,8 +41,7 @@ public static class FileSharing
 			File.Copy(path, shared, overwrite: true);
 		}
 
-		global::Android.Content.Context context =
-			Platform.CurrentActivity ?? global::Android.App.Application.Context;
+		global::Android.Content.Context context = Platform.CurrentActivity ?? global::Android.App.Application.Context;
 
 		global::Android.Net.Uri uri = AndroidX.Core.Content.FileProvider.GetUriForFile(context,
 			$"{context.PackageName}.share", new Java.IO.File(shared))!;

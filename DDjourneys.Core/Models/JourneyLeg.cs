@@ -1,14 +1,6 @@
 namespace DDjourneys.Core.Models;
 
-/// <summary>
-/// Represents one segment of a complete journey.
-///
-/// Examples:
-/// - walking to a stop
-/// - riding a tram
-/// - riding a train
-/// - transfer movement
-/// </summary>
+/// <summary>Represents one segment of a complete journey.</summary>
 public sealed record JourneyLeg
 {
 	/// <summary>Type of movement performed during this leg.</summary>
@@ -21,21 +13,14 @@ public sealed record JourneyLeg
 	public required Station To { get; init; }
 
 	/// <summary>
-	/// Stops visited during this leg.
-	///
-	/// Empty for walking legs.
-	/// Usually contains intermediate stops for public transport.
+	/// Stops visited during this leg. Empty for walking legs. Usually contains intermediate stops for public transport.
 	/// </summary>
 	public IReadOnlyList<StopTime> Stops { get; init; } = [];
 
 	/// <summary>Geometry of this movement segment in WGS84 coordinates.</summary>
 	public IReadOnlyList<(double Latitude, double Longitude)> Path { get; init; } = [];
 
-	/// <summary>
-	/// Passenger-visible line information.
-	///
-	/// Null for walking.
-	/// </summary>
+	/// <summary>Passenger-visible line information. Null for walking.</summary>
 	public TransitLine? Line { get; init; }
 
 	/// <summary>The days the service runs on, when the provider says (TRIAS <c>OperatingDays</c>).</summary>
@@ -47,21 +32,13 @@ public sealed record JourneyLeg
 	/// <summary>Scheduled departure time.</summary>
 	public DateTimeOffset? ScheduledDeparture { get; init; }
 
-	/// <summary>
-	/// Realtime departure time.
-	///
-	/// Null means no realtime update was supplied.
-	/// </summary>
+	/// <summary>Realtime departure time. Null means no realtime update was supplied.</summary>
 	public DateTimeOffset? RealtimeDeparture { get; init; }
 
 	/// <summary>Scheduled arrival time.</summary>
 	public DateTimeOffset? ScheduledArrival { get; init; }
 
-	/// <summary>
-	/// Realtime arrival time.
-	///
-	/// Null means no realtime update was supplied.
-	/// </summary>
+	/// <summary>Realtime arrival time. Null means no realtime update was supplied.</summary>
 	public DateTimeOffset? RealtimeArrival { get; init; }
 
 	/// <summary>Platform information at departure.</summary>
@@ -79,13 +56,7 @@ public sealed record JourneyLeg
 	/// <summary>Whether this leg has been cancelled.</summary>
 	public bool IsCancelled { get; init; }
 
-	/// <summary>
-	/// Additional provider messages.
-	///
-	/// Examples:
-	/// "construction work"
-	/// "replacement bus service"
-	/// </summary>
+	/// <summary>Additional provider messages.</summary>
 	public IReadOnlyList<string> Notices { get; init; } = [];
 
 	/// <summary>
@@ -95,13 +66,7 @@ public sealed record JourneyLeg
 	public bool IsRide => Mode.IsRide();
 
 	/// <summary>Effective departure time using realtime data when available.</summary>
-	public DateTimeOffset? EffectiveDeparture
-	{
-		get
-		{
-			return RealtimeDeparture ?? (ScheduledDeparture != default ? ScheduledDeparture : null);
-		}
-	}
+	public DateTimeOffset? EffectiveDeparture => RealtimeDeparture ?? ScheduledDeparture;
 
 	/// <summary>Provider-independent identifier of this movement segment.</summary>
 	public string? Id { get; init; }
@@ -128,19 +93,11 @@ public sealed record JourneyLeg
 	public object? ProviderData { get; init; }
 
 	/// <summary>Effective arrival time using realtime data when available.</summary>
-	public DateTimeOffset? EffectiveArrival
-	{
-		get
-		{
-			return RealtimeArrival ?? (ScheduledArrival != default ? ScheduledArrival : null);
-		}
-	}
+	public DateTimeOffset? EffectiveArrival => RealtimeArrival ?? ScheduledArrival;
 
-	/// <summary>Gets the delay compared with the timetable.</summary>
-	public TimeSpan? DepartureDelay =>
-		RealtimeDeparture.HasValue ? RealtimeDeparture.Value - ScheduledDeparture : null;
+	/// <summary>Null without real time.</summary>
+	public TimeSpan? DepartureDelay => RealtimeDeparture - ScheduledDeparture;
 
-	/// <summary>Gets the delay compared with the timetable.</summary>
-	public TimeSpan? ArrivalDelay =>
-		RealtimeArrival.HasValue ? RealtimeArrival.Value - ScheduledArrival : null;
+	/// <summary>Null without real time.</summary>
+	public TimeSpan? ArrivalDelay => RealtimeArrival - ScheduledArrival;
 }

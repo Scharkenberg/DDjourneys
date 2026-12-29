@@ -14,26 +14,12 @@ using WinColor = global::Windows.UI.Color;
 namespace DDjourneys.Platforms.Windows;
 
 /// <summary>
-/// Windows 11 materials for the app window, following the Fluent layering guidance
-/// (https://learn.microsoft.com/windows/apps/develop/ui/system-backdrops):
-/// <list type="bullet">
-/// <item>The window gets ONE backdrop (<see cref="Window.SystemBackdrop"/>): Mica, Mica Alt or desktop Acrylic. It sits
-/// behind everything and only shows where every layer above it is transparent, which is what the theme does
-/// with <see cref="Material"/> (page background transparent, surfaces thin layers of the palette).</item>
-/// <item>The title bar belongs to the same surface: caption buttons are transparent and wear the palette's ink, so
-/// the material continues under them, in light, dark and every colour set, independent of the OS theme.</item>
-/// <item>WinUI's own layers that would hide the backdrop (page and navigation view backgrounds) are transparent.</item>
-/// <item>Transient surfaces (menus, drop-downs, date pickers) keep the OS's own acrylic.</item>
-/// </list>
-/// The OS falls back to a solid colour by itself (transparency off, battery saver, remote sessions, inactive window).
+/// Windows 11 materials for the app window (https://learn.microsoft.com/windows/apps/develop/ui/system-backdrops): one
+/// backdrop behind everything, visible where the layers above it are transparent (<see cref="Material"/>), the title bar
+/// on the same surface. The system falls back to a solid colour by itself (transparency off, battery saver).
 /// </summary>
 internal static class WindowsMaterial
 {
-	private static readonly List<WeakReference<Window>> Tracked = [];
-	private static readonly Lock Gate = new();
-
-	private static int _wired;
-
 	public static bool IsSupported(string id)
 	{
 		try
@@ -54,8 +40,8 @@ internal static class WindowsMaterial
 	}
 
 	/// <summary>
-	/// Once, early: WinUI's default page and navigation backgrounds are opaque theme brushes; they would hide the
-	/// backdrop behind them. MAUI pages paint their own (palette) background, so nothing is lost without a material.
+	/// Once, early: WinUI's page and navigation backgrounds are opaque brushes that would hide the backdrop. MAUI pages
+	/// paint their own, so nothing is lost without a material.
 	/// </summary>
 	public static void Prepare()
 	{
@@ -85,31 +71,22 @@ internal static class WindowsMaterial
 		}
 	}
 
-	/// <summary>Tracks a MAUI window and gives it the material (and again whenever theme or material change).</summary>
+	/// <summary>Gives a new window the material, and again whenever theme or material change, until it closes.</summary>
 	public static void Attach(Window window)
 	{
-		lock (Gate)
+		EventHandler refresh = (_, _) =>
 		{
-			if (Tracked.Any(item => item.TryGetTarget(out Window? known) && ReferenceEquals(known, window)))
-			{
-				return;
-			}
+			if (window.DispatcherQueue.HasThreadAccess) Apply(window);
+			else window.DispatcherQueue.TryEnqueue(() => Apply(window));
+		};
 
-			Tracked.Add(new WeakReference<Window>(window));
-		}
-
-		if (Interlocked.Exchange(ref _wired, 1) == 0)
-		{
-			Theme.Changed += (_, _) => Refresh();
-			Support.Material.Changed += (_, _) => Refresh();
-		}
+		Theme.Changed += refresh;
+		Support.Material.Changed += refresh;
 
 		window.Closed += (_, _) =>
 		{
-			lock (Gate)
-			{
-				Tracked.RemoveAll(item => !item.TryGetTarget(out Window? known) || ReferenceEquals(known, window));
-			}
+			Theme.Changed -= refresh;
+			Support.Material.Changed -= refresh;
 		};
 
 		// The content may not exist yet when MAUI attaches the handler.
@@ -118,40 +95,9 @@ internal static class WindowsMaterial
 		Apply(window);
 	}
 
-	/// <summary>Applies material, title bar and theme to every window (any thread).</summary>
-	public static void Refresh()
-	{
-		List<Window> windows = [];
-
-		lock (Gate)
-		{
-			foreach (WeakReference<Window> item in Tracked)
-			{
-				if (item.TryGetTarget(out Window? window))
-				{
-					windows.Add(window);
-				}
-			}
-		}
-
-		foreach (Window window in windows)
-		{
-			Window target = window;
-
-			if (target.DispatcherQueue is { } queue && !queue.HasThreadAccess)
-			{
-				queue.TryEnqueue(() => Apply(target));
-			}
-			else
-			{
-				Apply(target);
-			}
-		}
-	}
-
 	private static void OnFirstActivated(object sender, WindowActivatedEventArgs args)
 	{
-		if (sender is not Window window) return;
+		var window = (Window)sender;
 
 		window.Activated -= OnFirstActivated;
 		Apply(window);
@@ -163,8 +109,7 @@ internal static class WindowsMaterial
 		{
 			string material = Support.Material.Effective;
 
-			// Same kind again: the running backdrop is styled again with the new palette and reach (no flicker, no new
-			// controller on every change); another kind replaces it.
+			// The same kind is only styled again: a new controller flickers.
 			if (material == MaterialProfile.None)
 			{
 				if (window.SystemBackdrop is not null)

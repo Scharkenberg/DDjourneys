@@ -64,10 +64,7 @@ public sealed class ContractInbox
 		{
 			_queue.Enqueue(result);
 
-			while (_queue.Count > MaxQueued)
-			{
-				_queue.Dequeue();
-			}
+			if (_queue.Count > MaxQueued) _queue.Dequeue();
 		}
 	}
 
@@ -103,9 +100,11 @@ public sealed class ContractInbox
 				await ProcessAsync(next).ConfigureAwait(false);
 			}
 		}
-		catch (Exception ex) { DiagnosticLog.Write($"Contract delivery failed: {ex}"); }
-		finally
+		catch (Exception ex)
 		{
+			// Only here, not in a finally: after the return above another delivery may already be running.
+			DiagnosticLog.Write($"Contract delivery failed: {ex}");
+
 			lock (_gate)
 			{
 				_delivering = false;
@@ -225,9 +224,7 @@ public sealed class ContractInbox
 
 	/// <summary>
 	/// Resolving places asks the network and, for the keywords, the device's position: all of it within
-	/// <see cref="ResolveTimeout"/>. Past it the request fails as "took too long" (an
-	/// <see cref="OperationCanceledException"/>), also for a step that takes no token (locating) - a hanging
-	/// one would otherwise block every later request.
+	/// <see cref="ResolveTimeout"/>, also a step that takes no token (locating): a hanging one would block every later request.
 	/// </summary>
 	private static async Task<T> WithinAsync<T>(Func<CancellationToken, Task<T>> resolve)
 	{
@@ -261,7 +258,7 @@ public sealed class ContractInbox
 		Location? stop =
 			await WithinAsync(token => _resolver.ResolveAtAsync(request, token)).ConfigureAwait(false);
 
-		// A place that is not a stop has no departures; the nearest stop of the device is the next best thing.
+		// A place that is not a stop has no departures: the stop nearest to the device then.
 		if (stop is null || !stop.IsStation)
 		{
 			AppShortcuts.Submit(AppShortcut.DeparturesHere);

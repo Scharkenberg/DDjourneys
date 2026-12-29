@@ -56,34 +56,13 @@ public sealed record Journey
 	/// Effective time at which the passenger starts the journey,
 	/// including any provider-described transfer before the first leg.
 	/// </summary>
-	public DateTimeOffset? Departure
-	{
-		get
-		{
-			if (Legs.Count == 0 || Legs[0].EffectiveDeparture is not { } departure) return null;
-
-			TimeSpan accessDuration = TerminalTransferDuration(previousLegIndex: null, nextLegIndex: 0);
-
-			return departure - accessDuration;
-		}
-	}
+	public DateTimeOffset? Departure => Legs.Count == 0 ? null : Legs[0].EffectiveDeparture - AccessDuration;
 
 	/// <summary>
 	/// Effective time at which the passenger reaches the destination,
 	/// including any provider-described transfer after the final leg.
 	/// </summary>
-	public DateTimeOffset? Arrival
-	{
-		get
-		{
-			if (Legs.Count == 0 || FinalLegArrival() is not { } arrival) return null;
-
-			TimeSpan accessDuration =
-				TerminalTransferDuration(previousLegIndex: Legs.Count - 1, nextLegIndex: null);
-
-			return arrival + accessDuration;
-		}
-	}
+	public DateTimeOffset? Arrival => FinalLegArrival() + EgressDuration;
 
 	/// <summary>
 	/// Total journey duration, consistent with the displayed departure and
@@ -128,8 +107,7 @@ public sealed record Journey
 	/// <summary>
 	/// Arrival of the last leg. Walking legs carry no realtime data, so a
 	/// walk that follows a delayed ride is moved later by that delay (it keeps
-	/// its planned duration). Without this a final walk would show its
-	/// timetable arrival even when the ride before it is late.
+	/// its planned duration).
 	/// </summary>
 	private DateTimeOffset? FinalLegArrival()
 	{
@@ -159,20 +137,14 @@ public sealed record Journey
 
 	private TimeSpan TerminalTransferDuration(int? previousLegIndex, int? nextLegIndex)
 	{
-		if (Transfers.Count == 0) return TimeSpan.Zero;
-
 		TimeSpan total = TimeSpan.Zero;
 
 		foreach (JourneyTransfer transfer in Transfers)
 		{
-			if (transfer.PreviousLegIndex != previousLegIndex
-				|| transfer.NextLegIndex != nextLegIndex
-				|| transfer.Duration <= TimeSpan.Zero)
+			if (transfer.PreviousLegIndex == previousLegIndex && transfer.NextLegIndex == nextLegIndex && transfer.Duration > TimeSpan.Zero)
 			{
-				continue;
+				total += transfer.Duration;
 			}
-
-			total += transfer.Duration;
 		}
 
 		return total;

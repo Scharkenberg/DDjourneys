@@ -1,25 +1,24 @@
 using System.Collections.Concurrent;
 using DDjourneys.Core.Diagnostics;
-using DDjourneys.Core.Services;
 using DDjourneys.Core.Widgets;
 using DDjourneys.Localization;
 using DDjourneys.Platforms.Windows.LiveJourney;
 using DDjourneys.Support;
+using DDjourneys.Support.Widgets;
 using Microsoft.Windows.Widgets.Providers;
 
 namespace DDjourneys.Platforms.Windows.Widgets;
 
 /// <summary>
-/// Fetches widget rows and hands the board a card: on demand when a widget becomes visible or is tapped, and in a
-/// slow shared cycle while the app runs (the parity of Android's 30-minute update interval). One flight per widget
-/// at a time; a failed fetch keeps the old snapshot, marked stale - the same honest degradation as the Android
-/// updater. While a widget is on screen a minute tick draws its card again from the cached rows (no network: the
-/// countdowns move, departed rows drop out), and asks for new rows when too few are left.
+/// Fetches widget rows and hands the board a card: when a widget becomes visible or is tapped, and while it is on screen.
+/// There a minute tick draws the card again from the kept rows (the countdowns move, departed rows drop out) and asks for
+/// new ones when too few are left or they are old. While the board is closed nothing runs. A failed fetch keeps the old
+/// rows, marked as not updated.
 /// </summary>
 public static class WidgetUpdaterWin
 {
-	/// <summary>Android's minimum update interval; the shared cycle of the running app.</summary>
-	private static readonly TimeSpan Cycle = TimeSpan.FromMinutes(30);
+	/// <summary>How old the rows of a widget on screen may get.</summary>
+	private static readonly TimeSpan MaxAge = TimeSpan.FromMinutes(30);
 
 	private static readonly TimeSpan FetchLimit = TimeSpan.FromSeconds(8);
 
@@ -27,85 +26,90 @@ public static class WidgetUpdaterWin
 	private static readonly TimeSpan RefillEvery = TimeSpan.FromMinutes(2);
 
 	private static readonly Lock Gate = new();
-	private static readonly Dictionary<string, bool> InFlight = new(StringComparer.Ordinal);
 
 	/// <summary>The widgets the board shows right now.</summary>
-	private static readonly ConcurrentDictionary<string, bool> Visible = new(StringComparer.Ordinal);
+	private static readonly HashSet<string> Visible = new(StringComparer.Ordinal);
+
+	private static readonly ConcurrentDictionary<string, bool> InFlight = new(StringComparer.Ordinal);
 
 	/// <summary>The card last sent per widget: an unchanged card is not sent again.</summary>
 	private static readonly ConcurrentDictionary<string, string> LastSent = new(StringComparer.Ordinal);
 
 	private static readonly ConcurrentDictionary<string, DateTimeOffset> LastFetch = new(StringComparer.Ordinal);
 
-	private static CancellationTokenSource? _cycleSource;
+	private static bool _ticking;
 
-	/// <summary>Starts the shared refresh cycle and the minute tick (called once the app is running).</summary>
-	public static void StartCycle()
-	{
-		CancellationToken token;
-
-		lock (Gate)
-		{
-			if (_cycleSource is not null) return;
-
-			_cycleSource = new CancellationTokenSource();
-			token = _cycleSource.Token;
-		}
-
-		_ = CycleAsync(token);
-		_ = TickAsync(token);
-	}
-
-	/// <summary>The board shows the widget (or stops showing it): only shown widgets are drawn again every minute.</summary>
+	/// <summary>The board shows the widget (or stops showing it): the process is kept and the clock runs while it shows any.</summary>
 	public static void SetVisible(string id, bool visible)
 	{
-		if (visible)
+		lock (Gate)
 		{
-			Visible[id] = true;
+			if (!(visible ? Visible.Add(id) : Visible.Remove(id))) return;
+
+			WindowsBackground.SetKeepAlive(KeepAliveReason.Widgets, Visible.Count > 0);
+
+			if (Visible.Count == 0 || _ticking) return;
+
+			_ticking = true;
 		}
-		else
-		{
-			Visible.TryRemove(id, out _);
-		}
+
+		_ = TickAsync();
 	}
 
 	/// <summary>Forgets what is kept for a widget the board removed.</summary>
 	public static void Forget(string id)
 	{
-		Visible.TryRemove(id, out _);
+		SetVisible(id, false);
 		LastSent.TryRemove(id, out _);
 		LastFetch.TryRemove(id, out _);
+		WidgetStore.Remove(id);
 	}
 
-	/// <summary>Serves the widget from the cache at once (sent even when unchanged: the board may have lost it); asks for newer rows in the background.</summary>
+	/// <summary>
+	/// The app is built: every widget gets its card, sent even when unchanged. Fresh rows only for the ones on screen, and
+	/// for one that has none yet; the others are asked for when the board opens.
+	/// </summary>
+	internal static void Start()
+	{
+		foreach (string id in WindowsWidgets.PinnedIds())
+		{
+			bool visible;
+
+			lock (Gate) { visible = Visible.Contains(id); }
+
+			if (visible || WidgetStore.LoadSnapshot(id) is null) Serve(id);
+			else Render(id, WidgetStore.LoadConfig(id), force: true);
+		}
+	}
+
+	/// <summary>
+	/// Serves the widget from the cache at once (sent even when unchanged: the board may have lost it); asks for newer rows in
+	/// the background. Before the app is built there are neither words nor services: <see cref="Start"/> makes up for it.
+	/// </summary>
 	public static void Serve(string id)
 	{
-		WidgetConfig? config = WindowsWidgets.Store?.LoadConfig(id);
+		if (WindowsWidgets.Loader is null) return;
+
+		WidgetConfig? config = WidgetStore.LoadConfig(id);
 
 		Render(id, config, force: true);
 
-		if (config is { IsComplete: true })
-		{
-			_ = RefreshAsync(id);
-		}
+		if (config is { IsComplete: true }) _ = RefreshAsync(id);
 	}
 
 	/// <summary>Fetches the rows for one widget (single flight) and sends the card.</summary>
 	public static async Task RefreshAsync(string id)
 	{
-		if (WindowsWidgets.Store?.LoadConfig(id) is not { IsComplete: true } config)
+		if (WindowsWidgets.Loader is not { } loader) return;
+
+		if (WidgetStore.LoadConfig(id) is not { IsComplete: true } config)
 		{
-			RenderSetUp(id, force: true);
+			Send(id, WidgetCard.SetUp(Strings()), force: true);
 
 			return;
 		}
 
-		lock (Gate)
-		{
-			if (InFlight.TryGetValue(id, out bool busy) && busy) return;
-
-			InFlight[id] = true;
-		}
+		if (!InFlight.TryAdd(id, true)) return;
 
 		LastFetch[id] = DateTimeOffset.UtcNow;
 
@@ -113,69 +117,42 @@ public static class WidgetUpdaterWin
 		{
 			using var limit = new CancellationTokenSource(FetchLimit);
 
-			// A widget cannot ask for a position in the background: it works with the last fix, like Android's.
-			if (WindowsWidgets.Loader is { } loader)
-			{
-				WidgetSnapshot? snapshot =
-					await loader.LoadAsync(
-						// The widget shows as many rows as its size has; the row cap of the Android settings does not apply.
-						config with { MaxRows = 0 },
-						WidgetCard.RowsFor(WindowsWidgets.SizeOf(id)),
-						DeviceLocator.LastFix,
-						limit.Token).ConfigureAwait(false);
-
-				if (snapshot is not null)
-				{
-					WindowsWidgets.Store?.SaveSnapshot(id, snapshot);
-				}
-			}
-
-			Render(id, config, force: false);
+			// The widget shows as many rows as its size has; the row cap of the Android settings does not apply. The position is
+			// the last fix: a widget cannot ask for one.
+			WidgetStore.SaveSnapshot(id, await loader.LoadAsync(config with { MaxRows = 0 }, WidgetCard.RowsFor(WindowsWidgets.SizeOf(id)),
+				DeviceLocator.LastFix, limit.Token).ConfigureAwait(false));
 		}
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"Widget {id} refresh failed: {ex.Message}");
 
-			// What was there stays for the next round; this card says so (not persisted, like Android's).
-			WidgetSnapshot? previous = WindowsWidgets.Store?.LoadSnapshot(id);
-
-			RenderSnapshot(id, config, previous is null ? null : previous with { IsStale = true }, force: false);
+			WidgetStore.SaveSnapshot(id, (WidgetStore.LoadSnapshot(id) ?? new WidgetSnapshot()) with { IsStale = true });
 		}
 		finally
 		{
-			lock (Gate)
-			{
-				InFlight[id] = false;
-			}
+			InFlight.TryRemove(id, out _);
 		}
-	}
 
-	/// <summary>The card for the cached snapshot, whatever it says; the set-up card when there are no settings.</summary>
-	private static void Render(string id, WidgetConfig? config, bool force)
-	{
-		if (config is null || WindowsWidgets.Store is not { } store)
+		// The set-up page saves with every choice: one made meanwhile is about other rows.
+		if (WidgetStore.LoadConfig(id)?.ToJson() != config.ToJson())
 		{
-			RenderSetUp(id, force);
+			WidgetStore.ClearSnapshot(id);
+			await RefreshAsync(id).ConfigureAwait(false);
 
 			return;
 		}
 
-		RenderSnapshot(id, config, store.LoadSnapshot(id), force);
+		Render(id, config, force: false);
 	}
 
-	/// <summary>One card from a snapshot as it stands (the stale flag included); the set-up card without one.</summary>
-	private static void RenderSnapshot(string id, WidgetConfig config, WidgetSnapshot? snapshot, bool force)
-	{
-		WidgetCardPayload card =
-			snapshot is null
+	/// <summary>The card for the kept rows; the set-up card without settings or before the first rows.</summary>
+	private static void Render(string id, WidgetConfig? config, bool force) =>
+		Send(
+			id,
+			config is null || WidgetStore.LoadSnapshot(id) is not { } snapshot
 				? WidgetCard.SetUp(Strings())
-				: WidgetCard.For(snapshot, WindowsWidgets.SizeOf(id), Strings(), config.Title,
-					WidgetChipImages.For);
-
-		Send(id, card, force);
-	}
-
-	private static void RenderSetUp(string id, bool force) => Send(id, WidgetCard.SetUp(Strings()), force);
+				: WidgetCard.For(snapshot, WindowsWidgets.SizeOf(id), Strings(), config.Title, WidgetChipImages.For),
+			force);
 
 	private static void Send(string id, WidgetCardPayload card, bool force)
 	{
@@ -199,38 +176,28 @@ public static class WidgetUpdaterWin
 		}
 	}
 
-	private static async Task CycleAsync(CancellationToken cancellation)
+	/// <summary>Just after every full minute, as long as the board shows a widget.</summary>
+	private static async Task TickAsync()
 	{
-		while (!cancellation.IsCancellationRequested)
+		while (true)
 		{
-			if (!await Quietly.DelayAsync(Cycle, cancellation).ConfigureAwait(false)) return;
+			await Task.Delay(TimeSpan.FromSeconds(61 - DateTimeOffset.Now.Second)).ConfigureAwait(false);
 
-			string[] pinned = WindowsWidgets.PinnedIds();
+			string[] shown;
 
-			// One shared loop, round-robin: not five timers for five widgets.
-			foreach (string id in pinned)
+			lock (Gate)
 			{
-				await RefreshAsync(id).ConfigureAwait(false);
-
-				if (!await Quietly.DelayAsync(TimeSpan.FromSeconds(1), cancellation).ConfigureAwait(false))
+				if (Visible.Count == 0)
 				{
+					_ticking = false;
+
 					return;
 				}
-			}
-		}
-	}
 
-	/// <summary>On the minute, for the widgets on screen: the card again from the cache, and new rows when the cache runs low.</summary>
-	private static async Task TickAsync(CancellationToken cancellation)
-	{
-		while (!cancellation.IsCancellationRequested)
-		{
-			if (!await Quietly.DelayAsync(TimeSpan.FromSeconds(61 - DateTimeOffset.Now.Second), cancellation).ConfigureAwait(false))
-			{
-				return;
+				shown = [.. Visible];
 			}
 
-			foreach (string id in Visible.Keys)
+			foreach (string id in shown)
 			{
 				try
 				{
@@ -246,19 +213,16 @@ public static class WidgetUpdaterWin
 
 	private static void Tick(string id)
 	{
-		if (WindowsWidgets.Store is not { } store || store.LoadConfig(id) is not { } config) return;
+		if (WindowsWidgets.Loader is null || WidgetStore.LoadConfig(id) is not { } config) return;
 
-		WidgetSnapshot? snapshot = store.LoadSnapshot(id);
+		Render(id, config, force: false);
 
-		RenderSnapshot(id, config, snapshot, force: false);
+		if (!config.IsComplete || WidgetStore.LoadSnapshot(id) is not { } snapshot) return;
 
-		if (config.IsComplete
-			&& snapshot is not null
-			&& snapshot.Upcoming(DateTimeOffset.UtcNow).Count < WidgetCard.RowsFor(WindowsWidgets.SizeOf(id))
-			&& (!LastFetch.TryGetValue(id, out DateTimeOffset last) || DateTimeOffset.UtcNow - last >= RefillEvery))
-		{
-			_ = RefreshAsync(id);
-		}
+		TimeSpan age = LastFetch.TryGetValue(id, out DateTimeOffset last) ? DateTimeOffset.UtcNow - last : TimeSpan.MaxValue;
+		bool runsOut = snapshot.IsStale || snapshot.Upcoming(DateTimeOffset.UtcNow).Count < WidgetCard.RowsFor(WindowsWidgets.SizeOf(id));
+
+		if (age >= (runsOut ? RefillEvery : MaxAge)) _ = RefreshAsync(id);
 	}
 
 	private static WidgetCardStrings Strings()

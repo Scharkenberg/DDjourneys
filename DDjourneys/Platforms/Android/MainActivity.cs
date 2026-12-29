@@ -1,10 +1,9 @@
-using DDjourneys.Core.Diagnostics;
 using Android.App;
 using Android.Content;
 using Android.Content.PM;
 using DDjourneys.Contract;
 using DDjourneys.Core.Contract;
-using DDjourneys.Core.Tracking;
+using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Tracking.Live;
 using DDjourneys.Support;
 using DDjourneys.Tracking;
@@ -59,42 +58,30 @@ public class MainActivity : MauiAppCompatActivity
 		if (savedInstanceState is null)
 		{
 			Accept(Intent);
+			WarmUpWebView();
 		}
-
-		WarmUpWebView();
 	}
 
 	/// <summary>
-	/// The first web view of a process costs a few hundred ms (provider load, renderer start). A throwaway one is
-	/// created once the app is idle and dropped again, so the map page finds the engine warm. Only for the Leaflet
-	/// engine: the vector map is native and needs no web view, so no renderer is started for nothing. Never in a safe start.
+	/// The first web view of a process costs a few hundred ms (provider load, renderer start). A throwaway one is created once
+	/// the app is idle, so the map page finds the engine warm. Only for the Leaflet engine: the vector map is native.
 	/// </summary>
-	private void WarmUpWebView()
+	private static void WarmUpWebView()
 	{
 		if (StartupGuard.IsSafeStart || MapAvailability.Engine != MapEngine.Leaflet) return;
 
-		global::Android.OS.Looper? looper = global::Android.OS.Looper.MainLooper;
-		if (looper is null) return;
+		var handler = new global::Android.OS.Handler(global::Android.OS.Looper.MainLooper!);
 
-		var handler = new global::Android.OS.Handler(looper);
 		handler.PostDelayed(() =>
 		{
+			if (!AppVisibility.IsShown) return;
+
 			try
 			{
-				var probe = new global::Android.Webkit.WebView(ApplicationContext!);
-				handler.PostDelayed(() =>
-				{
-					try
-					{
-						probe.Destroy();
-					}
-					catch (Exception) { }
-				}, 3000);
+				var probe = new global::Android.Webkit.WebView(global::Android.App.Application.Context);
+				handler.PostDelayed(probe.Destroy, 3000);
 			}
-			catch (Exception exception)
-			{
-				DiagnosticLog.Write($"[Start] web view warm-up skipped: {exception.Message}");
-			}
+			catch (Exception ex) { DiagnosticLog.Write($"[Start] web view warm-up skipped: {ex.Message}"); }
 		}, 4000);
 	}
 
@@ -125,7 +112,7 @@ public class MainActivity : MauiAppCompatActivity
 	protected override void OnStart()
 	{
 		base.OnStart();
-		Support.AppVisibility.Set(true);
+		AppVisibility.Set(true);
 
 		if (FoldWatcher.CanFold) (_folds ??= new FoldWatcher(this)).Start(this);
 	}
@@ -133,7 +120,7 @@ public class MainActivity : MauiAppCompatActivity
 	protected override void OnStop()
 	{
 		_folds?.Stop();
-		Support.AppVisibility.Set(false);
+		AppVisibility.Set(false);
 		base.OnStop();
 	}
 
@@ -143,8 +130,7 @@ public class MainActivity : MauiAppCompatActivity
 
 		SystemBars.Apply(this, Support.Theme.IsDark);
 
-		// The whole-window sweep runs on every resume (frames Material put back while away), not per layout pass.
-		NativeStyling.Watch(this);
+		NativeStyling.Refresh();
 
 		if (!StartupGuard.IsSafeStart)
 		{
@@ -152,7 +138,7 @@ public class MainActivity : MauiAppCompatActivity
 		}
 
 		// Off the UI thread and after the first frame: the tracking graph is built here on a cold start.
-		_ = Task.Run(ResumeTrackingAsync);
+		_ = Task.Run(TrackingEntry.ResumeAsync);
 
 		if (Service<TrackedJourneyNavigator>() is { } navigator)
 		{
@@ -190,21 +176,11 @@ public class MainActivity : MauiAppCompatActivity
 		}
 
 		// The recovery search of a missed connection: the planner opens through the tracker, like the
-		// notification buttons of the live surface. Off the UI thread (a cold start resolves the tracker graph).
+		// notification buttons of the live surface.
 		if (intent.Action == TrackingActions.Replan
 			&& intent.GetStringExtra(TrackingActions.PlanIdKey) is { Length: > 0 } replanId)
 		{
-			_ = Task.Run(
-				async () =>
-				{
-					// Resolving the tracker creates it (and attaches it to the bridge) on a cold start.
-					_ = Service<IJourneyTracker>();
-
-					if (Service<TrackingCallbackBridge>() is { } bridge)
-					{
-						await bridge.HandleActionAsync(TrackingActions.Replan, replanId).ConfigureAwait(false);
-					}
-				});
+			_ = Task.Run(() => TrackingEntry.Bridge().HandleActionAsync(TrackingActions.Replan, replanId));
 
 			// Consumed: a recreated activity must not run it again.
 			intent.SetAction(Intent.ActionMain);
@@ -224,26 +200,4 @@ public class MainActivity : MauiAppCompatActivity
 
 	private static T? Service<T>()
 		where T : class => IPlatformApplication.Current?.Services.GetService<T>();
-
-	/// <summary>
-	/// Reloads the followed journeys and restarts monitoring (the foreground service may have
-	/// been stopped by the system while the app was away).
-	/// </summary>
-	private static async Task ResumeTrackingAsync()
-	{
-		try
-		{
-			// After starts that did not finish the first screen comes first: tracking resumes later.
-			await Task.Delay(StartupGuard.IsSafeStart ? TimeSpan.FromSeconds(20) : TimeSpan.FromMilliseconds(400)).ConfigureAwait(false);
-
-			// Resolving the tracker creates it (and attaches it to the bridge) on a cold start.
-			_ = Service<IJourneyTracker>();
-
-			if (Service<TrackingCallbackBridge>() is { } bridge)
-			{
-				await bridge.ResumeAsync().ConfigureAwait(false);
-			}
-		}
-		catch (Exception ex) { DiagnosticLog.Write($"Journey tracking resume failed: {ex.Message}"); }
-	}
 }

@@ -6,12 +6,9 @@ using DDjourneys.Core.Providers.Vvo;
 namespace DDjourneys.Core.Services;
 
 /// <summary>
-/// When a provider quotes no ticket for a journey (the VVO's TRIAS interface does for some, not for all), the app can still
-/// show what the journey costs: the VVO WebAPI quotes a price for the very same ride. The same connection is
-/// searched there (stops by their names, the time of the first ride), recognised by its sequence of lines and
-/// the planned start of its first ride, and its tickets are shown with the journey. Only a borrowed answer
-/// that matches is used - never a price for a different connection - and nothing is borrowed from the
-/// provider the journey came from, or when the journey already carries fares.
+/// When a provider quotes no ticket for a journey (the VVO's TRIAS interface does for some), the same connection is
+/// searched with the VVO WebAPI, recognised by its sequence of lines and the planned start of its first ride, and its
+/// tickets are taken. Never a price of a different connection, unless every candidate quotes the same tickets.
 /// </summary>
 public sealed class FareBorrower(JourneyService journeys, LocationService locations,
 	ProviderRegistry providers)
@@ -23,14 +20,12 @@ public sealed class FareBorrower(JourneyService journeys, LocationService locati
 	private const double SamePlaceMetres = 500;
 
 	/// <summary>Whether looking for fares elsewhere is worth a request (a joined journey is asked part by part).</summary>
-	public bool Wants(Journey journey)
-	{
-		return journey.Fares.Count == 0
+	public bool Wants(Journey journey) =>
+		journey.Fares.Count == 0
 			&& journey.Parts is null
 			&& journey.Legs.Any(leg => leg.IsRide)
 			&& providers.Find(VvoProviderInfo.Id) is not null
 			&& !string.Equals(providers.SelectedId, VvoProviderInfo.Id, StringComparison.OrdinalIgnoreCase);
-	}
 
 	/// <summary>The tickets of the same connection from the VVO WebAPI; empty when it cannot be told or found.</summary>
 	public async Task<IReadOnlyList<JourneyFare>> BorrowAsync(Journey journey, JourneyQuery? asked = null,
@@ -113,11 +108,7 @@ public sealed class FareBorrower(JourneyService journeys, LocationService locati
 
 			return same?.Fares ?? [];
 		}
-		catch (OperationCanceledException)
-		{
-			throw;
-		}
-		catch (Exception ex)
+		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
 			DiagnosticLog.Write($"[Fares] borrowing ticket prices failed: {ex.Message}");
 
@@ -152,24 +143,15 @@ public sealed class FareBorrower(JourneyService journeys, LocationService locati
 		return best;
 	}
 
-	private static double Metres(Location a, Location b)
-	{
-		if (a.Latitude is not { } la || a.Longitude is not { } lo || b.Latitude is not { } lb || b.Longitude is not { } ob)
-		{
-			return double.MaxValue;
-		}
-
-		double dLat = (la - lb) * 111_320;
-		double dLon = (lo - ob) * 111_320 * Math.Cos(la * Math.PI / 180);
-
-		return Math.Sqrt((dLat * dLat) + (dLon * dLon));
-	}
+	private static double Metres(Location a, Location b) =>
+		a.Latitude is { } la && a.Longitude is { } lo && b.Latitude is { } lb && b.Longitude is { } ob
+			? GeoMath.DistanceMeters(la, lo, lb, ob)
+			: double.MaxValue;
 
 	private static string Prices(Journey journey) =>
 		string.Join("|", journey.Fares.Select(fare => $"{fare.Kind}:{fare.Price}"));
 
-	/// <summary>The lines of the rides in order, as written without spaces and case.</summary>
+	/// <summary>The lines of the rides in order.</summary>
 	private static string[] Rides(Journey journey) =>
-		[.. journey.Legs.Where(leg => leg.IsRide)
-			.Select(leg => string.Concat((leg.Line?.Name ?? string.Empty).Where(character => !char.IsWhiteSpace(character))).ToUpperInvariant())];
+		[.. journey.Legs.Where(leg => leg.IsRide).Select(leg => BoardFilter.LineKey(leg.Line?.Name))];
 }

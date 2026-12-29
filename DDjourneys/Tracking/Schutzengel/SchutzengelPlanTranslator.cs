@@ -13,9 +13,7 @@ internal static class SchutzengelPlanTranslator
 
 		List<JsonObject> episodes = [];
 
-		for (int i = 0;
-			i < journey.Legs.Count;
-			i++)
+		for (int i = 0; i < journey.Legs.Count; i++)
 		{
 			JourneyLeg leg = journey.Legs[i];
 
@@ -23,7 +21,7 @@ internal static class SchutzengelPlanTranslator
 
 			if (i < journey.Legs.Count - 1)
 			{
-				AddInterLegTransfer(episodes, journey, i, i + 1);
+				AddInterLegTransfer(episodes, journey, i);
 			}
 		}
 
@@ -54,19 +52,11 @@ internal static class SchutzengelPlanTranslator
 	public static string Serialize(Journey journey, JsonNode rawData, SchutzengelOptions? options = null,
 		string? tripReference = null) => Translate(journey, rawData, options, tripReference).ToJsonString();
 
-	private static JsonObject MovementEpisode(JourneyLeg leg)
-	{
-		return !leg.Mode.IsRide() ? IndividualEpisode(leg) : PublicEpisode(leg);
-	}
+	private static JsonObject MovementEpisode(JourneyLeg leg) => leg.Mode.IsRide() ? PublicEpisode(leg) : IndividualEpisode(leg);
 
 	private static JsonObject PublicEpisode(JourneyLeg leg)
 	{
 		StopTime[] stops = BuildStops(leg);
-
-		if (stops.Length == 0)
-		{
-			throw new InvalidOperationException("Schutzengel public episode has no stops.");
-		}
 
 		return new JsonObject
 		{
@@ -118,72 +108,37 @@ internal static class SchutzengelPlanTranslator
 		};
 	}
 
-	private static void AddInterLegTransfer(List<JsonObject> episodes, Journey journey, int previousLegIndex,
-		int nextLegIndex)
+	private static void AddInterLegTransfer(List<JsonObject> episodes, Journey journey, int legIndex)
 	{
-		JourneyLeg previousLeg = journey.Legs[previousLegIndex];
-
-		JourneyLeg nextLeg = journey.Legs[nextLegIndex];
+		JourneyLeg previous = journey.Legs[legIndex];
+		JourneyLeg next = journey.Legs[legIndex + 1];
+		DateTimeOffset? leaves = GetTransferDepartureTime(previous);
+		DateTimeOffset? boards = GetTransferArrivalTime(next);
 
 		JourneyTransfer[] transfers =
-			[.. journey.Transfers
-				.Where(
-					transfer =>
-						transfer.PreviousLegIndex
-							== previousLegIndex && transfer.NextLegIndex
-							== nextLegIndex)];
+			[.. journey.Transfers.Where(transfer => transfer.PreviousLegIndex == legIndex && transfer.NextLegIndex == legIndex + 1)];
 
 		if (transfers.Length > 0)
 		{
-			Station from = previousLeg.To;
-
-			Station to = nextLeg.From;
-
-			TimeSpan transferDuration =
-				TimeSpan.FromSeconds(transfers.Sum(transfer => Math.Max(0, transfer.Duration.TotalSeconds)));
-
-			var path = transfers.SelectMany(transfer => transfer.Path);
-
 			episodes.Add(
-				WalkingEpisode(from, to, GetTransferDepartureTime(previousLeg),
-					GetTransferArrivalTime(nextLeg), transferDuration, path));
+				WalkingEpisode(previous.To, next.From, leaves, boards,
+					TimeSpan.FromSeconds(transfers.Sum(transfer => Math.Max(0, transfer.Duration.TotalSeconds))),
+					transfers.SelectMany(transfer => transfer.Path)));
 
 			return;
 		}
 
-		// No transfer instruction: the change is whatever fits between alighting and boarding. At the same
-		// stop that is the wait (one episode that stays there); between two stops it is the walk from the
-		// alighting stop to the boarding one, with the whole time as its duration (an instruction would say
-		// how long the walk really is; the risk rule counts a duration that fills the gap as no minimum).
+		// No transfer instruction: the change is whatever fits between alighting and boarding (the risk rule counts a
+		// duration that fills the gap as no minimum).
+		if (boards - leaves is not { } gap) return;
 
-		DateTimeOffset? fromTime = GetTransferDepartureTime(previousLeg);
-
-		DateTimeOffset? toTime = GetTransferArrivalTime(nextLeg);
-
-		if (fromTime is not { }
-			fromValue || toTime is not { }
-			toValue)
-		{
-			return;
-		}
-
-		TimeSpan syntheticDuration = toValue >= fromValue ? toValue - fromValue : TimeSpan.Zero;
-
-		episodes.Add(
-			WalkingEpisode(previousLeg.To, nextLeg.From, fromValue, toValue, syntheticDuration,
-				(List<(double Latitude, double Longitude)>)[]));
+		episodes.Add(WalkingEpisode(previous.To, next.From, leaves, boards, gap, (List<(double Latitude, double Longitude)>)[]));
 	}
 
-	private static JsonObject WalkingEpisode(
-		Station from,
-		Station to,
-		DateTimeOffset? fromTime,
-		DateTimeOffset? toTime,
-		TimeSpan duration,
-		IEnumerable<
-			(double Latitude, double Longitude)> path)
+	private static JsonObject WalkingEpisode(Station from, Station to, DateTimeOffset? fromTime, DateTimeOffset? toTime,
+		TimeSpan duration, IEnumerable<(double Latitude, double Longitude)> path)
 	{
-		int seconds = Math.Max(0, (int) Math.Round(duration.TotalSeconds));
+		int seconds = Math.Max(0, (int)Math.Round(duration.TotalSeconds));
 
 		return new JsonObject
 		{
@@ -226,16 +181,8 @@ internal static class SchutzengelPlanTranslator
 			CreateSyntheticStop(leg.To, leg.ScheduledArrival)];
 	}
 
-	private static StopTime CreateSyntheticStop(Station station, DateTimeOffset? time)
-	{
-		return new StopTime
-		{
-			Station = station,
-			ScheduledArrival = time,
-			ScheduledDeparture = time,
-			Platform = station.Platform
-		};
-	}
+	private static StopTime CreateSyntheticStop(Station station, DateTimeOffset? time) =>
+		new() { Station = station, ScheduledArrival = time, ScheduledDeparture = time, Platform = station.Platform };
 
 	private static JsonObject StopObject(StopTime stop, bool arriving = false)
 	{
@@ -281,7 +228,7 @@ internal static class SchutzengelPlanTranslator
 
 	private static long? ToUnixMilliseconds(DateTimeOffset? value) => value?.ToUnixTimeMilliseconds();
 
-	private static JsonArray BuildPolyline(IEnumerable< (double Latitude, double Longitude)> path) =>
+	private static JsonArray BuildPolyline(IEnumerable<(double Latitude, double Longitude)> path) =>
 		Wire.Array(
 			path.Select(
 				point =>
@@ -309,37 +256,20 @@ internal static class SchutzengelPlanTranslator
 			_ => "ANY"
 		};
 
-	private static int PlannedDurationSeconds(JourneyLeg leg)
+	private static int PlannedDurationSeconds(JourneyLeg leg) =>
+		(leg.ScheduledArrival - leg.ScheduledDeparture ?? leg.EffectiveArrival - leg.EffectiveDeparture) is { } duration
+			? Math.Max(0, (int)Math.Round(duration.TotalSeconds))
+			: 0;
+
+	private static DateTimeOffset? GetTransferDepartureTime(JourneyLeg leg)
 	{
-		DateTimeOffset? departure = leg.ScheduledDeparture;
+		StopTime? last = leg.Stops.Count > 0 ? leg.Stops[^1] : null;
 
-		DateTimeOffset? arrival = leg.ScheduledArrival;
-
-		if (departure is not { } || arrival is not { })
-		{
-			departure = leg.EffectiveDeparture;
-
-			arrival = leg.EffectiveArrival;
-		}
-
-		if (departure is not { }
-			departureValue || arrival is not { }
-			arrivalValue || arrivalValue <= departureValue)
-		{
-			return 0;
-		}
-
-		return Math.Max(0, (int) Math.Round((arrivalValue - departureValue).TotalSeconds));
+		return last?.ScheduledArrival ?? last?.ScheduledDeparture ?? leg.ScheduledArrival ?? leg.EffectiveArrival;
 	}
 
-	private static DateTimeOffset? GetTransferDepartureTime(JourneyLeg leg) =>
-		(leg.Stops.Count > 0 ? leg.Stops[^1] : null)?.ScheduledArrival
-			?? (leg.Stops.Count > 0 ? leg.Stops[^1] : null)?.ScheduledDeparture ?? leg.ScheduledArrival
-			?? leg.EffectiveArrival;
-
 	private static DateTimeOffset? GetTransferArrivalTime(JourneyLeg leg) =>
-		(leg.Stops.Count > 0 ? leg.Stops[0] : null)?.ScheduledDeparture ?? leg.ScheduledDeparture
-			?? leg.EffectiveDeparture;
+		(leg.Stops.Count > 0 ? leg.Stops[0].ScheduledDeparture : null) ?? leg.ScheduledDeparture ?? leg.EffectiveDeparture;
 
 	private static bool SameStation(Station left, Station right) =>
 		string.Equals(left.Id, right.Id, StringComparison.OrdinalIgnoreCase);

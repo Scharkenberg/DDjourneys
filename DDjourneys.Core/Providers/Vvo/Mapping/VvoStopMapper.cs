@@ -44,52 +44,43 @@ public static class VvoStopMapper
 		};
 	}
 
-	public static Station? GetFirstStation(VvoPartialRoute route)
-	{
-		return route.RegularStops.Select(MapStop).FirstOrDefault()?.Station;
-	}
+	public static Station? GetFirstStation(VvoPartialRoute route) =>
+		route.RegularStops.Count > 0 ? MapStop(route.RegularStops[0]).Station : null;
 
 	public static StopTime MapStop(VvoStop stop)
 	{
-		(double? latitude, double? longitude) = MapCoordinates(stop);
+		bool hasPosition = VvoCoordinateConverter.TryFromPair(stop.Latitude, stop.Longitude,
+			out (double Latitude, double Longitude) position);
+
+		PlatformKind platformKind = StopLabel.KindOf(stop.Platform?.Type);
+		bool arrivalCancelled = VvoStopStates.IsCancelled(stop.ArrivalState);
+		bool departureCancelled = VvoStopStates.IsCancelled(stop.DepartureState);
 
 		return new StopTime
 		{
 			Station =
-	new Station
-	{
-		Id = stop.DataId ?? string.Empty,
-		ProviderId = VvoProviderInfo.Id,
-		Name = stop.Name ?? string.Empty,
-		Place = VvoPlaces.Resolve(stop.Place),
-		Latitude = latitude,
-		Longitude = longitude,
-		Platform = stop.Platform?.Name,
-		PlatformKind = StopLabel.KindOf(stop.Platform?.Type)
-	},
+				new Station
+				{
+					Id = stop.DataId ?? string.Empty,
+					ProviderId = VvoProviderInfo.Id,
+					Name = stop.Name ?? string.Empty,
+					Place = VvoPlaces.Resolve(stop.Place),
+					Latitude = hasPosition ? position.Latitude : null,
+					Longitude = hasPosition ? position.Longitude : null,
+					Platform = stop.Platform?.Name,
+					PlatformKind = platformKind
+				},
 			ScheduledArrival = stop.ArrivalTime,
 			RealtimeArrival = stop.ArrivalRealTime,
 			ScheduledDeparture = stop.DepartureTime,
 			RealtimeDeparture = stop.DepartureRealTime,
 			Platform = stop.Platform?.Name,
-			PlatformKind = StopLabel.KindOf(stop.Platform?.Type),
+			PlatformKind = platformKind,
 			ProviderData = stop,
-			IsCancelled =
-				VvoStopStates.IsCancelled(stop.ArrivalState)
-				|| VvoStopStates.IsCancelled(stop.DepartureState),
-			IsArrivalCancelled = VvoStopStates.IsCancelled(stop.ArrivalState),
-			IsDepartureCancelled = VvoStopStates.IsCancelled(stop.DepartureState),
+			IsCancelled = arrivalCancelled || departureCancelled,
+			IsArrivalCancelled = arrivalCancelled,
+			IsDepartureCancelled = departureCancelled,
 			Occupancy = VvoModeMapper.MapOccupancy(stop.Occupancy)
 		};
-	}
-
-	public static (double? Latitude, double? Longitude)
-MapCoordinates(VvoStop stop)
-	{
-		if (stop.Latitude <= 0 || stop.Longitude <= 0) return (null, null);
-
-		(double latitude, double longitude) = VvoCoordinateConverter.FromGk4(stop.Longitude, stop.Latitude);
-
-		return (Latitude: latitude, Longitude: longitude);
 	}
 }

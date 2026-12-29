@@ -3,7 +3,6 @@ using System.Text.Json.Nodes;
 using DDjourneys.Core.Models;
 using DDjourneys.Core.Services;
 using DDjourneys.Core.Storage;
-using Location = DDjourneys.Core.Models.Location;
 
 namespace DDjourneys.Core.Widgets;
 
@@ -129,16 +128,17 @@ public sealed record WidgetConfig
 
 			var fallback = new WidgetConfig();
 
+			var kind = (WidgetKind)Int(root, "Kind", 0);
 			ModeFilter modes = (ModeFilter)Int(root, "Modes", (int)ModeFilter.All) & ModeFilter.All;
 
 			return new WidgetConfig
 			{
-				Kind = Enum.IsDefined((WidgetKind)Int(root, "Kind", 0)) ? (WidgetKind)Int(root, "Kind", 0) : WidgetKind.Route,
+				Kind = Enum.IsDefined(kind) ? kind : WidgetKind.Route,
 				Title = StoredJson.String(root, "Title")?.Trim() ?? string.Empty,
 				ProviderId = StoredJson.String(root, "ProviderId") ?? string.Empty,
 				From = ReadPlace(root, "From"),
 				To = ReadPlace(root, "To"),
-				Stop = StoredJson.TryGet(root, "Stop", out JsonElement stop) ? LocationJson.FromElement(stop) : null,
+				Stop = ReadLocation(root, "Stop"),
 				RadiusMeters = Math.Clamp(Int(root, "RadiusMeters", fallback.RadiusMeters), 100, 5000),
 				MaxRows = Math.Clamp(Int(root, "MaxRows", 0), 0, MaxRowsLimit),
 				StopCount = Math.Clamp(Int(root, "StopCount", fallback.StopCount), 1, 6),
@@ -162,6 +162,9 @@ public sealed record WidgetConfig
 		StoredJson.TryGet(root, name, out JsonElement value)
 		&& value.ValueKind is JsonValueKind.True or JsonValueKind.False ? value.GetBoolean() : fallback;
 
+	private static Location? ReadLocation(JsonElement root, string name) =>
+		StoredJson.TryGet(root, name, out JsonElement place) ? LocationJson.FromElement(place) : null;
+
 	private static JsonObject? PlaceNode(WidgetPlace? place) =>
 		place is null ? null : new JsonObject
 			{
@@ -177,12 +180,8 @@ public sealed record WidgetConfig
 			return null;
 		}
 
-		bool here = Bool(element, "Here", false);
-
-		Location? place =
-			StoredJson.TryGet(element, "Place", out JsonElement location)
-				? LocationJson.FromElement(location)
-				: null;
+		bool here = StoredJson.Flag(element, "Here");
+		Location? place = ReadLocation(element, "Place");
 
 		return here || place is not null ? new WidgetPlace(place, here) : null;
 	}

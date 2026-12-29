@@ -6,24 +6,23 @@ namespace DDjourneys.Core.Providers.Vvo.Mapping;
 /// <summary>Transport mode and occupancy vocabulary of VVO.</summary>
 public static class VvoModeMapper
 {
-	public static TransitMode MapMode(VvoMot? mot)
-	{
-		if (mot is null) return TransitMode.Unknown;
+	public static TransitMode MapMode(VvoMot? mot) =>
+		mot is null ? TransitMode.Unknown : MapMode(mot.Type, mot.Name);
 
-		if (string.Equals(mot.Type, "Footpath", StringComparison.OrdinalIgnoreCase)) return TransitMode.Walk;
+	/// <summary>The name counts beside the type only where <paramref name="name"/> is given.</summary>
+	public static TransitMode MapMode(string? type, string? name)
+	{
+		if (string.Equals(type, "Footpath", StringComparison.OrdinalIgnoreCase)) return TransitMode.Walk;
 
 		// An on-demand run (Anruf-Linien-Bus, the DVB brand alita): the VVO marks it by its mot type,
 		// the same marker the other apps of the region read. A taxi said by the line name alone stays a taxi.
-		if (string.Equals(
-			mot.Type,
-			"Alita",
-			StringComparison.OrdinalIgnoreCase)
-			|| string.Equals(mot.Type, "HailedSharedTaxi", StringComparison.OrdinalIgnoreCase))
+		if (string.Equals(type, "Alita", StringComparison.OrdinalIgnoreCase)
+			|| string.Equals(type, "HailedSharedTaxi", StringComparison.OrdinalIgnoreCase))
 		{
 			return TransitMode.OnDemand;
 		}
 
-		string value = $"{mot.Type} {mot.Name}".ToLowerInvariant();
+		string value = $"{type} {name}".ToLowerInvariant();
 
 		if (value.Contains("tram")) return TransitMode.Tram;
 
@@ -31,15 +30,15 @@ public static class VvoModeMapper
 
 		if (value.Contains("s-bahn")
 			|| value.Contains("suburban")
-			|| string.Equals(mot.Type, "RapidTransit", StringComparison.OrdinalIgnoreCase))
+			|| string.Equals(type, "RapidTransit", StringComparison.OrdinalIgnoreCase))
 		{
 			return TransitMode.SuburbanRail;
 		}
 
-		if (string.Equals(mot.Type, "Train", StringComparison.OrdinalIgnoreCase))
+		if (string.Equals(type, "Train", StringComparison.OrdinalIgnoreCase))
 		{
 			// The VVO calls every train a train: an IC is told by its name.
-			return ModeGuess.IsLongDistance(mot.Name) ? TransitMode.LongDistanceTrain : TransitMode.RegionalTrain;
+			return ModeGuess.IsLongDistance(name) ? TransitMode.LongDistanceTrain : TransitMode.RegionalTrain;
 		}
 
 		if (value.Contains("ferry")) return TransitMode.Ferry;
@@ -54,12 +53,17 @@ public static class VvoModeMapper
 		return TransitMode.Unknown;
 	}
 
+	/// <summary>The modes as the API names them.</summary>
+	public static IReadOnlyList<string> Names(ModeFilter modes) =>
+		[.. Enum.GetValues<ModeFilter>()
+			.Where(mode => mode is not ModeFilter.None and not ModeFilter.All && modes.HasFlag(mode))
+			.Select(mode => mode.ToString())];
+
 	public static OccupancyLevel MapOccupancy(string? occupancy)
 	{
 		if (string.IsNullOrWhiteSpace(occupancy)) return OccupancyLevel.Unknown;
 
-		return occupancy.Trim().ToLowerInvariant()
-			switch
+		return occupancy.Trim().ToLowerInvariant() switch
 		{
 			"verylow" or "manyseats" => OccupancyLevel.VeryLow,
 			"low" or "fewseats" => OccupancyLevel.Low,

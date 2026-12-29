@@ -1,20 +1,11 @@
 ﻿using DDjourneys.Platforms.Windows;
 using DDjourneys.Platforms.Windows.LiveJourney;
 using DDjourneys.Platforms.Windows.Widgets;
-using Microsoft.UI.Xaml;
-
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
 
 namespace DDjourneys.WinUI
 {
-	/// <summary>Provides application-specific behavior to supplement the default Application class.</summary>
 	public partial class App : MauiWinUIApplication
 	{
-		/// <summary>
-		/// Initializes the singleton application object.  This is the first line of authored code
-		/// executed, and as such is the logical equivalent of main() or WinMain().
-		/// </summary>
 		public App()
 		{
 			WindowsTrace.Bootstrap();
@@ -23,18 +14,10 @@ namespace DDjourneys.WinUI
 
 			UnhandledException += (_, e) => WindowsTrace.Write("Unhandled UI exception", e.Exception);
 
-			AppDomain.CurrentDomain.UnhandledException +=
-				(_, e) => WindowsTrace.Write("Unhandled exception", e.ExceptionObject as Exception ?? new Exception("unknown"));
-
-			TaskScheduler.UnobservedTaskException +=
-				(_, e) => WindowsTrace.Write("Unobserved task exception", e.Exception);
-
 			// Before anything else: a notification click that started this process needs it registered.
 			WindowsNotificationHost.Register();
 			WindowsBackground.Initialize(WindowsNotificationHost.Embedded);
 
-			// The Widgets Board waits for this class object after it started the app: registered now, not
-			// after the MAUI app has been built (that takes seconds).
 			WindowsWidgets.RegisterClassObject();
 
 			this.InitializeComponent();
@@ -63,10 +46,7 @@ namespace DDjourneys.WinUI
 
 				WindowsNotificationHost.Initialize(app.Services);
 
-				// The Widgets Board: the class object it CoCreates, and the store and loader behind it.
-				WindowsWidgets.Initialize(app.Services.GetRequiredService<Support.Widgets.IWidgetStore>(),
-					app.Services.GetRequiredService<Support.Widgets.WidgetLoader>());
-
+				WindowsWidgets.Initialize(app.Services.GetRequiredService<Support.Widgets.WidgetLoader>());
 				WindowsJumpList.Attach();
 
 				return app;

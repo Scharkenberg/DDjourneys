@@ -1,3 +1,6 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+using System.Runtime.CompilerServices;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Models;
 using DDjourneys.Core.Providers.Vvo.Models;
@@ -18,10 +21,10 @@ public static class VvoJourneyMapper
 	// The journeys a search produced are exactly the ones the user can ask to follow: their routes stay
 	// reachable here (weakly: the table forgets a route once no journey holds it) instead of being requeried. The key is
 	// the route, not the journey: a copy with fresh times (JourneyRefresher) is still the same connection.
-	private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<VvoRoute, VvoConnection> Connections = [];
+	private static readonly ConditionalWeakTable<VvoRoute, VvoConnection> Connections = [];
 
 	/// <summary>The VVO route this journey was mapped from, while the journey (or a copy of it) is alive.</summary>
-	public static bool TryGetConnection(Journey journey, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out VvoConnection? connection)
+	public static bool TryGetConnection(Journey journey, [NotNullWhen(true)] out VvoConnection? connection)
 	{
 		connection = null;
 
@@ -48,7 +51,7 @@ public static class VvoJourneyMapper
 			{
 				// One route the mapper cannot read (a ride without stops and without neighbours) is dropped;
 				// the other journeys of the answer are still good.
-				DDjourneys.Core.Diagnostics.DiagnosticLog.Write($"[VVO] a route of the answer was skipped: {ex.Message}");
+				DiagnosticLog.Write($"[VVO] a route of the answer was skipped: {ex.Message}");
 
 				continue;
 			}
@@ -68,151 +71,50 @@ public static class VvoJourneyMapper
 	private static Journey? MapJourney(VvoRoute route, string? sessionId, Station? origin,
 		Station? destination, DateTimeOffset? requested, bool arrival)
 	{
-		VvoDebug.DumpRoute(route);
-
 		List<JourneyLeg> legs = [];
 
-		List<JourneyTransfer> transfers = [];
+		// The transfers wait until the legs around them are known: the one before and the one after by their count.
+		List<(VvoPartialRoute Route, int Leg)> changes = [];
 
-		var mappedParts =
-			new List<
-				(VvoPartialRoute Route, JourneyLeg? Leg, int? LegIndex)>();
-
-		// First pass: map movement legs only.
-		// Transfer/accessibility instructions remain out of Journey.Legs.
-		foreach (VvoPartialRoute partialRoute in route.PartialRoutes)
+		for (int i = 0; i < route.PartialRoutes.Count; i++)
 		{
-			DiagnosticLog.Write(
-				$"""
-				[VVO PARTIAL]
-				Type={partialRoute.Mot?.Type}
-				Name={partialRoute.Mot?.Name}
-				Duration={partialRoute.Duration}
-				Stops={partialRoute.RegularStops.Count}
-				""");
+			VvoPartialRoute part = route.PartialRoutes[i];
 
-			if (VvoTransferMapper.IsTransfer(partialRoute))
+			if (VvoTransferMapper.IsTransfer(part))
 			{
-				mappedParts.Add((partialRoute, null, null));
+				changes.Add((part, legs.Count));
 
 				continue;
 			}
 
-			var path = VvoPathMapper.MapPath(route, partialRoute);
+			// Where a ride without stops ends, the parts behind it or the searched place say.
+			Station? follows =
+				part.RegularStops.Count > 0 ? null
+				: route.PartialRoutes.Skip(i + 1).Select(VvoStopMapper.GetFirstStation).FirstOrDefault(station => station is not null) ?? destination;
 
-			// Where a ride without stops begins and ends, its neighbours or the searched places say.
-			Station? follows = route.PartialRoutes.SkipWhile(part => !ReferenceEquals(part, partialRoute)).Skip(1)
-				.Select(VvoStopMapper.GetFirstStation).FirstOrDefault(station => station is not null) ?? destination;
-
-			JourneyLeg leg = VvoLegMapper.MapLeg(partialRoute, legs.LastOrDefault()?.To ?? origin, follows, route.RouteCancelled, path);
-
-			int legIndex = legs.Count;
-
-			var firstStop = partialRoute.RegularStops.Count > 0 ? partialRoute.RegularStops[0] : null;
-
-			var lastStop = partialRoute.RegularStops.Count > 0 ? partialRoute.RegularStops[^1] : null;
-
-			DiagnosticLog.Write(
-	$"""
-	[VVO LEG]
-	Index: {legIndex}
-	Type: {partialRoute.Mot?.Type}
-	Name: {partialRoute.Mot?.Name}
-	Duration: {partialRoute.Duration} min
-	Path points:
-	  {path.Count}
-	FirstStop:
-	  {firstStop?.Name}
-	  {firstStop?.DepartureTime}
-	LastStop:
-	  {lastStop?.Name}
-	  {lastStop?.ArrivalTime}
-	""");
-
-			legs.Add(leg);
-
-			mappedParts.Add((partialRoute, leg, legIndex));
+			legs.Add(VvoLegMapper.MapLeg(part, legs.LastOrDefault()?.To ?? origin, follows, route.RouteCancelled,
+				VvoPathMapper.MapPath(route, part)));
 		}
 
-		// Nothing but a footpath (origin and destination are a short walk apart): the walk is the journey.
-		bool walkOnly = false;
+		List<JourneyTransfer> transfers = [];
 
-		if (legs.Count == 0)
+		if (legs.Count > 0)
 		{
-			JourneyLeg? walk = WalkOnly(route, origin, destination, requested, arrival);
-
-			if (walk is null) return null;
-
+			transfers.AddRange(changes.Select(change => VvoTransferMapper.MapTransfer(change.Route, legs,
+				change.Leg > 0 ? change.Leg - 1 : null, change.Leg < legs.Count ? change.Leg : null,
+				VvoPathMapper.MapPath(route, change.Route))));
+		}
+		else if (WalkOnly(route, origin, destination, requested, arrival) is { } walk)
+		{
+			// Nothing but a footpath (origin and destination are a short walk apart): the walk is the journey.
 			legs.Add(walk);
-			walkOnly = true;
 		}
-
-		// Second pass: map transfer instructions with exact
-		// surrounding leg indices.
-		for (int i = 0;
-			!walkOnly && i < mappedParts.Count;
-			i++)
+		else
 		{
-			var (partRoute, _, _) = mappedParts[i];
-
-			if (!VvoTransferMapper.IsTransfer(partRoute)) continue;
-
-			JourneyLeg? previousLeg = null;
-			int? previousLegIndex = null;
-
-			JourneyLeg? nextLeg = null;
-			int? nextLegIndex = null;
-
-			for (int previous = i - 1;
-				previous >= 0;
-				previous--)
-			{
-				if (mappedParts[previous].Leg is { } leg)
-				{
-					previousLeg = leg;
-					previousLegIndex = mappedParts[previous].LegIndex;
-
-					break;
-				}
-			}
-
-			for (int next = i + 1;
-				next < mappedParts.Count;
-				next++)
-			{
-				if (mappedParts[next].Leg is { } leg)
-				{
-					nextLeg = leg;
-					nextLegIndex = mappedParts[next].LegIndex;
-
-					break;
-				}
-			}
-
-			transfers.Add(
-	VvoTransferMapper.MapTransfer(partRoute, previousLeg, previousLegIndex, nextLeg, nextLegIndex,
-		VvoPathMapper.MapPath(route, partRoute)));
+			return null;
 		}
 
-		if (legs.Count == 0) return null;
-
-		DiagnosticLog.Write(
-	$"""
-	[VVO JOURNEY PATHS]
-	Legs:
-	{string.Join(
-		Environment.NewLine,
-		legs.Select(
-			(l, i) =>
-				$"  {i}: {l.Mode} {l.Line?.Name} Path={l.Path.Count}"))}
-
-	Transfers:
-	{string.Join(
-		Environment.NewLine,
-		transfers.Select(
-			(t, i) =>
-				$"  {i}: {t.Kind} Path={t.Path.Count}"))}
-	""");
+		DiagnosticLog.Write($"[VVO] route {route.RouteId}, {route.Duration} min: {string.Join(", ", route.PartialRoutes.Select(part => $"{part.Mot?.Type} {part.Mot?.Name} {part.Duration} min {part.RegularStops.Count} stops"))}; path points {string.Join('/', legs.Select(leg => leg.Path.Count))}");
 
 		return new Journey
 		{
@@ -222,7 +124,7 @@ public static class VvoJourneyMapper
 			Destination = VvoStopMapper.WithPlaceFrom(destination, legs[^1].To),
 			Legs = legs,
 			Transfers = transfers,
-			Id = route.RouteId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+			Id = route.RouteId.ToString(CultureInfo.InvariantCulture),
 			ProviderId = VvoProviderInfo.Id,
 			ProviderData = route,
 			Fares = VvoFareMapper.Map(route),
@@ -239,13 +141,13 @@ public static class VvoJourneyMapper
 	private static JourneyLeg? WalkOnly(VvoRoute route, Station? origin, Station? destination,
 		DateTimeOffset? requested, bool arrival)
 	{
-		VvoPartialRoute[] parts = [.. route.PartialRoutes];
+		IReadOnlyList<VvoPartialRoute> parts = route.PartialRoutes;
 
 		VvoPartialRoute? footpath =
 			parts.FirstOrDefault(
 				part => string.Equals(part.Mot?.Type, "Footpath", StringComparison.OrdinalIgnoreCase));
 
-		if (footpath is null || parts.Any(part => !VvoTransferMapper.IsTransfer(part))) return null;
+		if (footpath is null) return null;
 
 		StopTime[] listed = [.. parts.SelectMany(part => part.RegularStops).Select(VvoStopMapper.MapStop)];
 
@@ -276,22 +178,15 @@ public static class VvoJourneyMapper
 		start ??= end - duration;
 		end ??= start + duration;
 
-		List<(double Latitude, double Longitude)> path = [];
-
-		foreach (VvoPartialRoute part in parts)
-		{
-			path.AddRange(VvoPathMapper.MapPath(route, part));
-		}
-
 		return new JourneyLeg
 		{
 			Mode = TransitMode.Walk,
 			From = from,
 			To = to,
-			Path = path,
+			Path = [.. parts.SelectMany(part => VvoPathMapper.MapPath(route, part))],
 			ScheduledDeparture = start,
 			ScheduledArrival = end,
-			Id = footpath.PartialRouteId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+			Id = footpath.PartialRouteId.ToString(CultureInfo.InvariantCulture),
 			ProviderData = footpath,
 			Notices = VvoNoticeParser.Parse(footpath.Infos)
 		};

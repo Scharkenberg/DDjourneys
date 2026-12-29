@@ -17,10 +17,8 @@ public static class ContractLinks
 
 	/// <summary>A <c>pick</c> link: the user chooses a journey, which comes back to <paramref name="success"/>.</summary>
 	public static Uri Pick(ContractPlace from, ContractPlace to, Uri success, Uri? error = null,
-		DateTimeOffset? at = null, JourneySearchMode? mode = null, string? reference = null)
-	{
-		return Build(ContractCommand.Pick, from, to, at, mode, true, reference, success, error);
-	}
+		DateTimeOffset? at = null, JourneySearchMode? mode = null, string? reference = null) =>
+		Build(ContractCommand.Pick, from, to, at, mode, true, reference, success, error);
 
 	/// <summary>
 	/// The short form: a <c>go</c> link takes the user to <paramref name="to"/> from where they start (the app's start
@@ -28,10 +26,8 @@ public static class ContractLinks
 	/// coordinates; <see cref="ContractKeywords"/> work as names (<c>@home</c>).
 	/// </summary>
 	public static Uri Go(ContractPlace to, ContractPlace? from = null, DateTimeOffset? at = null,
-		JourneySearchMode? mode = null, string? reference = null)
-	{
-		return Build(ContractCommand.Go, from, to, at, mode, true, reference, null, null);
-	}
+		JourneySearchMode? mode = null, string? reference = null) =>
+		Build(ContractCommand.Go, from, to, at, mode, true, reference, null, null);
 
 	/// <summary>
 	/// A <c>departures</c> link: the board of a place (the stop nearest to the device when none is given); with

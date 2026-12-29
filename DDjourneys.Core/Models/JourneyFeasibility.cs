@@ -24,8 +24,7 @@ public sealed record JourneyBlock(JourneyBlockKind Kind, int LegIndex, Station? 
 /// <summary>
 /// Decides whether a journey can still be travelled. The provider marks single facts (a trip cancelled,
 /// a stop's arrival or departure cancelled); this combines them the way a passenger experiences them:
-/// a tram that runs but skips the stop where you wanted to get on makes the journey just as impossible
-/// as a cancelled tram.
+/// a tram that skips the stop where one gets on is as good as cancelled.
 /// </summary>
 public static class JourneyFeasibility
 {
@@ -109,7 +108,7 @@ public static class JourneyFeasibility
 	/// <summary>The time left at a change in whole minutes, rounded down; below zero is what is missing.</summary>
 	public static TimeSpan MinutesLeft(TimeSpan left) => TimeSpan.FromMinutes(Math.Floor(left.TotalMinutes));
 
-	// ----- Walk pace ("tight at your pace") -----
+	// ----- Walk pace -----
 
 	/// <summary>
 	/// How much longer (or shorter) a walk takes at this pace than at <see cref="WalkingPace.Normal"/> - the
@@ -118,25 +117,22 @@ public static class JourneyFeasibility
 	/// quarter: this is the app's own convention, not a published provider factor.
 	/// </summary>
 	public static double PaceFactor(WalkingPace pace) =>
-			pace switch
-			{
-				WalkingPace.VerySlow => 1.5625,
-				WalkingPace.Slow => 1.25,
-				WalkingPace.Normal => 1.0,
-				WalkingPace.Fast => 0.8,
-				WalkingPace.VeryFast => 0.64,
-				_ => 1.0
-			};
+		pace switch
+		{
+			WalkingPace.VerySlow => 1.5625,
+			WalkingPace.Slow => 1.25,
+			WalkingPace.Fast => 0.8,
+			WalkingPace.VeryFast => 0.64,
+			_ => 1.0
+		};
 
 	/// <summary>The quoted walk duration at the user's own pace (rounded up to the second).</summary>
 	public static TimeSpan WalkAtPace(TimeSpan quoted, WalkingPace pace) =>
-			TimeSpan.FromSeconds(Math.Ceiling(quoted.TotalSeconds * PaceFactor(pace)));
+		TimeSpan.FromSeconds(Math.Ceiling(quoted.TotalSeconds * PaceFactor(pace)));
 
 	/// <summary>
 	/// True when the change works only because the passenger walks faster than their own setting: the quoted
-	/// walk still fits the window, but at the user's pace it does not. A pace at or above Normal is never
-	/// tight at the user's pace (a faster pace only makes the change easier); a difference of less than half a
-	/// minute is rounding, not tightness.
+	/// walk still fits the window, but at the user's pace it does not. Less than half a minute is rounding.
 	/// </summary>
 	/// <param name="quotedWalk">The walk duration the data quotes for the change (see <c>TimelineBuilder</c>).</param>
 	/// <param name="wait">The time left to change once the quoted walk is subtracted (the change's own wait).</param>

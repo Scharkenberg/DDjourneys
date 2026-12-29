@@ -633,7 +633,7 @@
 										Grid.Column="3"
 										support:Dense.MinWidth="{StaticResource HitButton}"
 										IsVisible="{Binding KeepsLinkPlace}" />
-									<!--  Where the authority or the provider names a sale page: an honest hand-off, the app sells nothing  -->
+									<!--  Where the authority or the provider names a sale page: the app sells nothing  -->
 									<controls:IconButton
 										Grid.Column="3"
 										Color="{DynamicResource Accent}"

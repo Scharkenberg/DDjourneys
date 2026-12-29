@@ -29,30 +29,6 @@ public sealed class VvoDepartureRequest
 	public string Format { get; init; } = "json";
 }
 
-/// <summary>Course of a run (POST dm/trip).</summary>
-public sealed class VvoDepartureRunRequest
-{
-	/// <summary>Departure id from the monitor.</summary>
-	[JsonPropertyName("tripid")]
-	public required string TripId { get; init; }
-
-	/// <summary>"/Date(milliseconds+0000)/".</summary>
-	[JsonPropertyName("time")]
-	public required string Time { get; init; }
-
-	[JsonPropertyName("stopid")]
-	public required string StopId { get; init; }
-
-	[JsonPropertyName("isarrival")]
-	public bool IsArrival { get; init; }
-
-	[JsonPropertyName("mapdata")]
-	public bool MapData { get; init; }
-
-	[JsonPropertyName("format")]
-	public string Format { get; init; } = "json";
-}
-
 /// <summary>Alternative connection for one leg (POST tr/prevnextmove). Note the lower-case ids, as documented.</summary>
 public sealed class VvoPrevNextMoveRequest
 {
@@ -97,13 +73,6 @@ public sealed class VvoRouteChangesRequest
 	[JsonPropertyName("shortterm")]
 	public bool ShortTerm { get; init; }
 
-	[JsonPropertyName("format")]
-	public string Format { get; init; } = "json";
-}
-
-/// <summary>Lines with route changes (POST rc/lines).</summary>
-public sealed class VvoChangedLinesRequest
-{
 	[JsonPropertyName("format")]
 	public string Format { get; init; } = "json";
 }
@@ -155,15 +124,6 @@ public sealed record VvoPointFinderOptions
 
 	public bool StopsOnly { get; init; } = true;
 
-	/// <summary>Only the VVO area.</summary>
-	public bool RegionalOnly { get; init; }
-
-	/// <summary>Also match stop shortcuts ("Hbf").</summary>
-	public bool StopShortcuts { get; init; }
-
 	/// <summary>Stops assigned to a coordinate (with a <c>coord:</c> query).</summary>
 	public bool AssignedStops { get; init; }
-
-	/// <summary>Include the lines of each stop.</summary>
-	public bool ShowLines { get; init; }
 }

@@ -11,18 +11,10 @@ using AWebView = global::Android.Webkit.WebView;
 namespace DDjourneys.Platforms.Android;
 
 /// <summary>
-/// Everything that helps to find out why a web view (the map, a notice) shows nothing on a device, written to the
-/// log file and mirrored to the system log under the tag <c>DDjourneys</c> (<c>adb logcat -s DDjourneys</c>), only while
-/// "Log to file" is on:
-/// <list type="bullet">
-/// <item>the device, the Android version, the memory, the OpenGL ES version, the web view package and its version;</item>
-/// <item>every console message of the page with file and line (the page's own errors arrive as <c>log:</c> messages);</item>
-/// <item>loading progress, and, when the page has not reported that it is ready after 5, 12 and 30 seconds, a probe run
-/// natively inside it: address, state, what is defined, and everything the page logged so far;</item>
-/// <item>managed exceptions nobody handled.</item>
-/// </list>
-/// Lines are written one by one and at once, so after a crash of the whole process (a web view on Android 7 renders
-/// inside the app's own process) the last line in the file is the last thing that happened.
+/// Why a web view (the map, a notice) shows nothing on a device, while "Log to file" is on; mirrored to the system log
+/// (<c>adb logcat -s DDjourneys</c>): device, web view version, console messages, loading progress, and a probe inside the
+/// page when it is not ready after 5, 12 and 30 seconds. Each line is written at once: a web view on Android 7 takes the
+/// app's process down with it.
 /// </summary>
 internal static class WebViewDiagnostics
 {
@@ -171,33 +163,21 @@ internal static class WebViewDiagnostics
 
 		try
 		{
-			string state = string.Empty;
-
-			await MainThread.InvokeOnMainThreadAsync(
+			string state = await MainThread.InvokeOnMainThreadAsync(
 				() =>
 				{
-					state =
-						$"url={web.Url}, progress={web.Progress}%, contentHeight={web.ContentHeight}, size={web.Width}x{web.Height}, shown={web.IsShown}, visibility={web.Visibility}, attached={web.IsAttachedToWindow}";
-
 					web.EvaluateJavascript(script, new ProbeCallback(answer));
+
+					return $"url={web.Url}, progress={web.Progress}%, contentHeight={web.ContentHeight}, size={web.Width}x{web.Height}, shown={web.IsShown}, visibility={web.Visibility}, attached={web.IsAttachedToWindow}";
 				}).ConfigureAwait(false);
 
 			DiagnosticLog.Write($"[WebView {name}] NOT READY after {seconds} s: {state}");
 
-			using var timeoutCts = new CancellationTokenSource(TimeSpan.FromSeconds(4));
-			Task timeoutTask = Task.Delay(Timeout.InfiniteTimeSpan, timeoutCts.Token);
-
-			Task finished = await Task.WhenAny(answer.Task, timeoutTask).ConfigureAwait(false);
-
-			if (finished == answer.Task)
-			{
-				timeoutCts.Cancel(); // stop the timer immediately
-				DiagnosticLog.Write($"[WebView {name}] probe inside the page: {await answer.Task.ConfigureAwait(false)}");
-			}
-			else
-			{
-				DiagnosticLog.Write($"[WebView {name}] the page did not answer the probe within 4 s: its JavaScript is not running (blocked, crashed or not loaded)");
-			}
+			DiagnosticLog.Write($"[WebView {name}] probe inside the page: {await answer.Task.WaitAsync(TimeSpan.FromSeconds(4)).ConfigureAwait(false)}");
+		}
+		catch (TimeoutException)
+		{
+			DiagnosticLog.Write($"[WebView {name}] the page did not answer the probe within 4 s: its JavaScript is not running (blocked, crashed or not loaded)");
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"[WebView {name}] probe failed: {ex}"); }
 	}

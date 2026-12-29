@@ -18,11 +18,7 @@ public sealed record JourneyQuery
 	/// </summary>
 	public Location? Via => Stopovers.Count == 1 ? Stopovers[0].Place : null;
 
-	/// <summary>
-	/// Requested date and time.
-	///
-	/// Interpretation depends on SearchMode.
-	/// </summary>
+	/// <summary>Requested date and time. Interpretation depends on SearchMode.</summary>
 	public DateTimeOffset DateTime { get; init; } = DateTimeOffset.Now;
 
 	/// <summary>The time was "now": the same search asked again later asks from then on.</summary>
@@ -31,11 +27,7 @@ public sealed record JourneyQuery
 	/// <summary>Whether DateTime represents departure or arrival.</summary>
 	public JourneySearchMode SearchMode { get; init; } = JourneySearchMode.Departure;
 
-	/// <summary>
-	/// Maximum number of journeys requested.
-	///
-	/// Used as a hint for providers that support limiting results.
-	/// </summary>
+	/// <summary>Maximum number of journeys requested. Used as a hint for providers that support limiting results.</summary>
 	public int MaxResults { get; init; } = 5;
 
 	/// <summary>Maximum duration of a provider request, in seconds.</summary>

@@ -244,7 +244,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	private bool _asking;
 	private bool _answered;
 
-	// B5: the opt-in "you are probably here" marker. A per-run choice (off for every newly followed run),
+	// The opt-in "you are probably here" marker. A per-run choice (off for every newly followed run),
 	// foreground only: the loop takes a fix every 20 s while the page tracks a run, and only when the
 	// location permission is already granted - the tracking surface never asks for it.
 	private CancellationTokenSource? _positionLoop;
@@ -325,7 +325,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	public bool IsTracking => _target is not null;
 
 	/// <summary>
-	/// B5: snap the device position onto the stops of the run being followed and show it as "you are probably
+	/// Snap the device position onto the stops of the run being followed and show it as "you are probably
 	/// here" - only while the vehicle's own position is missing or stale (the vehicles layer's 90 s rule).
 	/// </summary>
 	public bool ShowMyPosition
@@ -345,7 +345,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 				}
 			}
 		}
-	} = false;
+	}
 
 	public string TrackText =>
 		_target is { } target
@@ -622,7 +622,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	/// <summary>Sends the picture when something in it moved.</summary>
 	private void PublishScene(List<LiveVehicle> shown, DateTimeOffset now)
 	{
-		// B5: the snapped dot of the device position - only for the run being ridden, and only while the
+		// The snapped dot of the device position - only for the run being ridden, and only while the
 		// live marker of that run is missing or stale (a fresh vehicle position wins, the dot is not drawn).
 		(double Latitude, double Longitude)? you = null;
 
@@ -882,7 +882,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	});
 
 	/// <summary>
-	/// B5: checks the permission the nearby features already use (never asks for it from here), then keeps a
+	/// Checks the permission the nearby features already use (never asks for it from here), then keeps a
 	/// fix coming while the page tracks a run. A failed fix is logged and retried on the next round.
 	/// </summary>
 	private async Task StartMyPositionAsync()

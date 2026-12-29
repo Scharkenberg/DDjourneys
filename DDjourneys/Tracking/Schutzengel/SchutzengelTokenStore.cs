@@ -1,15 +1,11 @@
 using DDjourneys.Core.Diagnostics;
-using Microsoft.Maui.Storage;
 
 namespace DDjourneys.Tracking.Schutzengel;
 
 /// <summary>
-/// Persists the anonymous account token. Only the token lives here; everything else about a
-/// followed journey is stored by the service itself and reloaded from there, so the token IS the user's
-/// followed journeys: losing it (a keystore that cannot be read after a restore, an OS update, a new
-/// lock screen) would lose all of them. The token therefore lives in the secure store AND, as a fallback,
-/// in the app's private preferences (it is an anonymous identifier, not a credential of the person); it is
-/// only replaced when the service has rejected it for a while (see <c>SchutzengelApi</c>).
+/// Keeps the anonymous account token. The service stores the followed journeys under it, so losing the token (a keystore
+/// that cannot be read after a restore, an OS update, a new lock screen) loses them all: it is kept in the secure store
+/// and in the app's private preferences, and replaced only when the service has rejected it for a while.
 /// </summary>
 internal static class SchutzengelTokenStore
 {

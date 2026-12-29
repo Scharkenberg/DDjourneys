@@ -1,21 +1,13 @@
 using System.Globalization;
 using DDjourneys.Core.Models;
 using DDjourneys.Core.Providers.Abstractions;
-using Location = DDjourneys.Core.Models.Location;
 
 namespace DDjourneys.Core.Services;
 
 /// <summary>Open data of the city about the network (accessibility, service points).</summary>
-public sealed class OpenDataService
+public sealed class OpenDataService(IEnumerable<IOpenDataProvider> providers)
 {
-	private readonly IOpenDataProvider? _provider;
-
-	public OpenDataService(IEnumerable<IOpenDataProvider> providers)
-	{
-		_provider = providers.FirstOrDefault();
-	}
-
-	public bool IsAvailable => _provider is not null;
+	private readonly IOpenDataProvider? _provider = providers.FirstOrDefault();
 
 	// City open data changes rarely; ten minutes keep a page that is opened again from asking twice.
 	private readonly TtlCache<IReadOnlyList<StopAccessibility>> _accessibility = new(TimeSpan.FromMinutes(10));

@@ -73,7 +73,7 @@ public sealed class Departure
 
 	public DateTimeOffset Effective => Realtime ?? Scheduled;
 
-	public TimeSpan? Delay => Realtime is { } real ? real - Scheduled : null;
+	public TimeSpan? Delay => Realtime - Scheduled;
 
 	public bool HasRouteChanges => RouteChangeIds.Count > 0;
 }
@@ -81,11 +81,7 @@ public sealed class Departure
 /// <summary>A stop's departures.</summary>
 public sealed class DepartureBoard
 {
-	public static DepartureBoard Empty { get; } = new() { StopName = string.Empty };
-
-	public required string StopName { get; init; }
-
-	public string? StopPlace { get; init; }
+	public static DepartureBoard Empty { get; } = new();
 
 	public IReadOnlyList<Departure> Departures { get; init; } = [];
 }
@@ -109,5 +105,5 @@ public sealed class RunStop
 
 	public DateTimeOffset? Effective => Realtime ?? Scheduled;
 
-	public TimeSpan? Delay => Realtime is { } real && Scheduled is { } plan ? real - plan : null;
+	public TimeSpan? Delay => Realtime - Scheduled;
 }

@@ -7,9 +7,7 @@ namespace DDjourneys.Core.Models;
 public sealed class Location
 {
 	/// <summary>
-	/// Provider-specific identifier.
-	///
-	/// Usually available for stations. Only meaningful together with <see cref="ProviderId"/>.
+	/// Provider-specific identifier, usually there for stations. Only meaningful together with <see cref="ProviderId"/>.
 	/// </summary>
 	public string? Id { get; init; }
 
@@ -19,14 +17,7 @@ public sealed class Location
 	/// </summary>
 	public string ProviderId { get; init; } = string.Empty;
 
-	/// <summary>
-	/// Display name of the location.
-	///
-	/// Examples:
-	/// "Dresden Hbf"
-	/// "Semperoper"
-	/// "Hauptstraße 12"
-	/// </summary>
+	/// <summary>Display name of the location.</summary>
 	public required string Name { get; init; }
 
 	/// <summary>Optional locality or city.</summary>
@@ -56,8 +47,5 @@ public sealed class Location
 	public Station ToStation() =>
 		new() { Id = Id ?? string.Empty, ProviderId = ProviderId, Name = Name, Place = Place, Latitude = Latitude, Longitude = Longitude };
 
-	public override string ToString()
-	{
-		return string.IsNullOrWhiteSpace(Place) ? Name : $"{Name}, {Place}";
-	}
+	public override string ToString() => string.IsNullOrWhiteSpace(Place) ? Name : $"{Name}, {Place}";
 }

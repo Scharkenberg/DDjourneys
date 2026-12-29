@@ -1,17 +1,6 @@
 using DDjourneys.Core.Diagnostics;
-using System.Net;
-using System.Text.Json;
-using DDjourneys.Core.Models;
-using DDjourneys.Core.Providers.Abstractions;
-using DDjourneys.Core.Providers;
-using DDjourneys.Core.Providers.Vvo;
-using DDjourneys.Core.Tracking;
-using DDjourneys.Core.Providers.Vvo.Models;
 using DDjourneys.Core.Services;
-using DDjourneys.Core.Tracking.Live;
-using DDjourneys.Localization;
 using DDjourneys.Support;
-using Location = DDjourneys.Core.Models.Location;
 
 namespace DDjourneys.Tracking.Schutzengel;
 
@@ -190,8 +179,8 @@ internal sealed partial class SchutzengelJourneyTracker
 
 	/// <summary>
 	/// Ends monitoring: detaches from the bridge, stops the polling loop and the foreground
-	/// service, completes every event subscription and releases an owned HTTP client. Idempotent.
-	/// The loop observes the cancellation on its own; the gate is deliberately not disposed so it
+	/// service and releases the HTTP client. Idempotent.
+	/// The loop observes the cancellation on its own; the gate is not disposed so it
 	/// can finish an iteration that is already running.
 	/// </summary>
 	public void Dispose()
@@ -224,7 +213,6 @@ internal sealed partial class SchutzengelJourneyTracker
 			Guarded(_runtime.Release);
 		}
 
-		_events.Dispose();
-		_ownedHttp?.Dispose();
+		_http.Dispose();
 	}
 }

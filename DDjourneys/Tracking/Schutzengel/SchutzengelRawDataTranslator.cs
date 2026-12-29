@@ -2,6 +2,7 @@
 using System.Text.Json.Nodes;
 using DDjourneys.Core.Serialization;
 using DDjourneys.Core.Models;
+using DDjourneys.Core.Providers.Vvo.Mapping;
 using DDjourneys.Core.Providers.Vvo.Models;
 using static DDjourneys.Tracking.Schutzengel.SchutzengelWireCodes;
 using static DDjourneys.Tracking.Schutzengel.SchutzengelTariffMapper;
@@ -19,23 +20,17 @@ internal static class SchutzengelRawDataTranslator
 {
 	public static JsonObject Translate(VvoRoute route, Journey journey, string? sessionId, VvoStatus? status)
 	{
-		var movementParts =
-			new List<
-				(int RawIndex, VvoPartialRoute Route, JourneyLeg Leg, int LegIndex)>();
+		List<(int RawIndex, VvoPartialRoute Route, JourneyLeg Leg, int LegIndex)> movementParts = [];
 
 		int legIndex = 0;
 
-		for (int rawIndex = 0;
-			rawIndex < route.PartialRoutes.Count;
-			rawIndex++)
+		for (int rawIndex = 0; rawIndex < route.PartialRoutes.Count; rawIndex++)
 		{
 			VvoPartialRoute partialRoute = route.PartialRoutes[rawIndex];
 
 			// The legs are counted as the journey mapper made them: one for every part that is not a transfer
-			// instruction - also for a ride without stops (an on-demand run), which is no movement for the
-			// service but still has its leg. Counting only the movements paired every later part with the leg
-			// before its own.
-			if (DDjourneys.Core.Providers.Vvo.Mapping.VvoTransferMapper.IsTransfer(partialRoute)) continue;
+			// instruction, also for a ride without stops (an on-demand run), which is no movement for the service.
+			if (VvoTransferMapper.IsTransfer(partialRoute)) continue;
 
 			if (legIndex >= journey.Legs.Count) break;
 
@@ -50,27 +45,18 @@ internal static class SchutzengelRawDataTranslator
 
 		DateTimeOffset serverTime = DateTimeOffset.UtcNow;
 
-		for (int movementIndex = 0;
-			movementIndex < movementParts.Count;
-			movementIndex++)
+		for (int movementIndex = 0; movementIndex < movementParts.Count; movementIndex++)
 		{
 			(int movementRawIndex, VvoPartialRoute movementRoute, JourneyLeg movementLeg, int movementLegIndex) =
 				movementParts[movementIndex];
 
-			int? nextRawIndex =
-				movementIndex + 1
-				< movementParts.Count ? movementParts[movementIndex + 1].RawIndex : null;
+			(int? nextRawIndex, int nextLegIndex) =
+				movementIndex + 1 < movementParts.Count
+					? (movementParts[movementIndex + 1].RawIndex, movementParts[movementIndex + 1].LegIndex)
+					: ((int?)null, movementLegIndex + 1);
 
 			IReadOnlyList<JsonObject> transitions =
-				BuildTransitions(
-					route,
-					journey,
-					movementLegIndex,
-					movementIndex + 1 < movementParts.Count
-						? movementParts[movementIndex + 1].LegIndex
-						: movementLegIndex + 1,
-					movementRawIndex,
-					nextRawIndex);
+				BuildTransitions(route, journey, movementLegIndex, nextLegIndex, movementRawIndex, nextRawIndex);
 
 			partialConnections.Add(
 				PartialConnectionObject(movementRoute, movementLeg, transitions, serverTime));
@@ -106,9 +92,6 @@ internal static class SchutzengelRawDataTranslator
 			["ticketInformation"] = new JsonArray()
 		};
 	}
-
-	public static string Serialize(VvoRoute route, Journey journey, string? sessionId, VvoStatus? status) =>
-		Translate(route, journey, sessionId, status).ToJsonString();
 
 	private static JsonObject PartialConnectionObject(VvoPartialRoute route, JourneyLeg leg,
 		IReadOnlyList<JsonObject> transitions, DateTimeOffset serverTime)

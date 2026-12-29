@@ -297,10 +297,6 @@ final class MapControls {
 		infoText.setVisibility(View.GONE);
 	}
 
-	boolean isPanelOpen() {
-		return panelOpen;
-	}
-
 	private void setPanelOpen(boolean open) {
 		if (open == panelOpen) {
 			return;
@@ -311,13 +307,8 @@ final class MapControls {
 
 		if (open) {
 			panelScroll.setAlpha(0f);
-			panelScroll.setScaleX(0.98f);
-			panelScroll.setScaleY(0.98f);
-			panelScroll.setTranslationY(-dp(6));
-			panelScroll.setPivotX(panelScroll.getWidth());
-			panelScroll.setPivotY(0);
 			panelScroll.setVisibility(View.VISIBLE);
-			panelScroll.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0).setDuration(paint.motion ? 160 : 0).start();
+			panelScroll.animate().alpha(1f).setDuration(paint.motion ? 120 : 0).start();
 		} else {
 			panelScroll.animate().cancel();
 			panelScroll.setVisibility(View.GONE);

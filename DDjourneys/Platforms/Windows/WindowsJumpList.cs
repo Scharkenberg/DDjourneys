@@ -14,7 +14,9 @@ namespace DDjourneys.Platforms.Windows;
 /// </summary>
 internal static class WindowsJumpList
 {
-	/// <summary>Written now and with every change of the language.</summary>
+	private const string SignatureKey = "jumplist.signature";
+
+	/// <summary>Looks now and with every change of the language.</summary>
 	public static void Attach()
 	{
 		LocalizationService.Current.PropertyChanged += OnLanguageChanged;
@@ -32,17 +34,24 @@ internal static class WindowsJumpList
 		{
 			if (!JumpList.IsSupported()) return;
 
+			ExtrasStrings strings = LocalizationService.Current.CurrentStrings.Extras;
+
+			// Windows keeps the list: written only when the labels or the app changed.
+			string signature = $"{AppInfo.Current.VersionString}|{strings.ShortcutHome}|{strings.ShortcutDepartures}";
+
+			if (Preferences.Default.Get(SignatureKey, string.Empty) == signature) return;
+
 			JumpList list = await JumpList.LoadCurrentAsync();
 
 			list.SystemGroupKind = JumpListSystemGroupKind.None;
 			list.Items.Clear();
 
-			ExtrasStrings strings = LocalizationService.Current.CurrentStrings.Extras;
-
 			list.Items.Add(Entry(AppShortcut.Home, strings.ShortcutHome));
 			list.Items.Add(Entry(AppShortcut.DeparturesHere, strings.ShortcutDepartures));
 
 			await list.SaveAsync();
+
+			Preferences.Default.Set(SignatureKey, signature);
 		}
 		catch (Exception ex)
 		{

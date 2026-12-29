@@ -1,5 +1,5 @@
-using System.Text;
 using System.Text.Json;
+using DDjourneys.Core.Serialization;
 
 namespace DDjourneys.Core.Mapping;
 
@@ -125,98 +125,91 @@ public sealed class MapScene
 	/// after a theme change must not move the view). <paramref name="lines"/> false leaves the lines out: the map keeps
 	/// the ones it has (a moving vehicle sends its scene every two seconds, the way under it stays the same).
 	/// </summary>
-	public string ToJson(bool dark, Func<string, string>? color = null, bool? fit = null, bool lines = true)
+	public string ToJson(bool dark, Func<string, string>? color = null, bool? fit = null, bool lines = true) => Wire.Text(writer =>
 	{
-		using var stream = new MemoryStream();
+		writer.WriteStartObject();
+		writer.WriteBoolean("dark", dark);
+		writer.WriteBoolean("fit", fit ?? Fit);
 
-		using (var writer = new Utf8JsonWriter(stream))
+		if (MinZoom is { } minZoom)
+		{
+			writer.WriteNumber("minZoom", minZoom);
+		}
+
+		writer.WriteStartArray("markers");
+
+		foreach (MapMarker marker in Markers.Where(marker => IsValid(marker.Latitude, marker.Longitude)))
 		{
 			writer.WriteStartObject();
-			writer.WriteBoolean("dark", dark);
-			writer.WriteBoolean("fit", fit ?? Fit);
+			writer.WriteString("id", marker.Id);
+			writer.WriteNumber("lat", marker.Latitude);
+			writer.WriteNumber("lon", marker.Longitude);
+			writer.WriteString("label", marker.Label);
+			writer.WriteString("kind", KindName(marker.Kind));
 
-			if (MinZoom is { } minZoom)
+			if (marker.Color is not null)
 			{
-				writer.WriteNumber("minZoom", minZoom);
+				writer.WriteString("color", color is null ? marker.Color : color(marker.Color));
 			}
 
-			writer.WriteStartArray("markers");
-
-			foreach (MapMarker marker in Markers.Where(marker => IsValid(marker.Latitude, marker.Longitude)))
+			if (marker.Title is not null)
 			{
-				writer.WriteStartObject();
-				writer.WriteString("id", marker.Id);
-				writer.WriteNumber("lat", marker.Latitude);
-				writer.WriteNumber("lon", marker.Longitude);
-				writer.WriteString("label", marker.Label);
-				writer.WriteString("kind", KindName(marker.Kind));
-
-				if (marker.Color is not null)
-				{
-					writer.WriteString("color", color is null ? marker.Color : color(marker.Color));
-				}
-
-				if (marker.Title is not null)
-				{
-					writer.WriteString("title", marker.Title);
-				}
-
-				if (marker.Subtitle is not null)
-				{
-					writer.WriteString("subtitle", marker.Subtitle);
-				}
-
-				writer.WriteEndObject();
+				writer.WriteString("title", marker.Title);
 			}
 
-			writer.WriteEndArray();
-
-			if (lines) WriteLines(writer, color);
-
-			// The same payload serves scenes ("set") and layers ("layer"): polygons ride along with the lines.
-			writer.WriteStartArray("polygons");
-
-			foreach (MapPolygon polygon in Polygons)
+			if (marker.Subtitle is not null)
 			{
-				writer.WriteStartObject();
-				writer.WriteString("color", color is null ? polygon.Color : color(polygon.Color));
-				writer.WriteNumber("opacity", Math.Clamp(polygon.Opacity, 0.02, 0.5));
-
-				if (polygon.Label is { Length: > 0 } label)
-				{
-					writer.WriteString("label", label);
-
-					if (polygon.LabelLat is { } labelLat
-						&& polygon.LabelLon is { } labelLon
-						&& IsValid(labelLat, labelLon))
-					{
-						writer.WriteStartArray("at");
-						writer.WriteNumberValue(labelLat);
-						writer.WriteNumberValue(labelLon);
-						writer.WriteEndArray();
-					}
-				}
-
-				WritePaths(writer, "rings", polygon.Rings);
-				writer.WriteEndObject();
-			}
-
-			writer.WriteEndArray();
-
-			if (Borders is { } borders)
-			{
-				writer.WriteStartObject("borders");
-				writer.WriteString("color", color is null ? borders.Color : color(borders.Color));
-				WritePaths(writer, "solid", borders.Solid);
-				WritePaths(writer, "dashed", borders.Dashed);
-				writer.WriteEndObject();
+				writer.WriteString("subtitle", marker.Subtitle);
 			}
 
 			writer.WriteEndObject();
 		}
 
-		return Encoding.UTF8.GetString(stream.ToArray());
-	}
+		writer.WriteEndArray();
+
+		if (lines) WriteLines(writer, color);
+
+		// The same payload serves scenes ("set") and layers ("layer"): polygons ride along with the lines.
+		writer.WriteStartArray("polygons");
+
+		foreach (MapPolygon polygon in Polygons)
+		{
+			writer.WriteStartObject();
+			writer.WriteString("color", color is null ? polygon.Color : color(polygon.Color));
+			writer.WriteNumber("opacity", Math.Clamp(polygon.Opacity, 0.02, 0.5));
+
+			if (polygon.Label is { Length: > 0 } label)
+			{
+				writer.WriteString("label", label);
+
+				if (polygon.LabelLat is { } labelLat
+					&& polygon.LabelLon is { } labelLon
+					&& IsValid(labelLat, labelLon))
+				{
+					writer.WriteStartArray("at");
+					writer.WriteNumberValue(labelLat);
+					writer.WriteNumberValue(labelLon);
+					writer.WriteEndArray();
+				}
+			}
+
+			WritePaths(writer, "rings", polygon.Rings);
+			writer.WriteEndObject();
+		}
+
+		writer.WriteEndArray();
+
+		if (Borders is { } borders)
+		{
+			writer.WriteStartObject("borders");
+			writer.WriteString("color", color is null ? borders.Color : color(borders.Color));
+			WritePaths(writer, "solid", borders.Solid);
+			WritePaths(writer, "dashed", borders.Dashed);
+			writer.WriteEndObject();
+		}
+
+		writer.WriteEndObject();
+	});
 
 	/// <summary>
 	/// Paths as flat rows of whole 1/100000 degrees (about a metre): the first point, then every point's distance from

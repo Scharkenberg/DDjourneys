@@ -33,14 +33,11 @@ public sealed class VehicleStreamSubscription(ChannelReader<LiveVehicle> reader,
 }
 
 /// <summary>
-/// One TLMS stream for every consumer (the Vehicles page, the map's vehicle layer): each consumer that
-/// opens its own session gets its own WebSocket to the same city, so the hub owns the single unfiltered
-/// session and hands every subscriber a bounded channel - a slow consumer drops the oldest positions
-/// instead of holding the loop back. It starts with the first subscriber and stops, after a short linger
-/// (pane switches do not churn the socket), when the last one leaves. The reconnect ladder, once in the
-/// Vehicles page, lives here now.
+/// One unfiltered TLMS stream for every consumer (the Vehicles page, the map's vehicle layer). Each subscriber has a
+/// bounded channel: a slow one drops the oldest positions instead of holding the loop back. The socket opens with the
+/// first subscriber and closes, after a short linger (pane switches do not churn it), when the last one leaves.
 /// </summary>
-public sealed class VehicleStreamHub : IDisposable
+public sealed class VehicleStreamHub(IEnumerable<ILiveVehicleProvider> providers, TimeSpan? linger = null) : IDisposable
 {
 	private const int ChannelCapacity = 512;
 
@@ -51,8 +48,8 @@ public sealed class VehicleStreamHub : IDisposable
 	private static readonly TimeSpan[] ReconnectPauses =
 		[TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(20)];
 
-	private readonly ILiveVehicleProvider? _provider;
-	private readonly TimeSpan _linger;
+	private readonly ILiveVehicleProvider? _provider = providers.FirstOrDefault();
+	private readonly TimeSpan _linger = linger ?? DefaultLinger;
 	private readonly Lock _gate = new();
 	private readonly List<Channel<LiveVehicle>> _channels = [];
 	private CancellationTokenSource? _session;
@@ -62,14 +59,6 @@ public sealed class VehicleStreamHub : IDisposable
 
 	/// <summary>Where the stream stands; fired on a background thread - consumers marshal before touching views.</summary>
 	public event Action<VehicleStreamState>? StateChanged;
-
-	public VehicleStreamHub(IEnumerable<ILiveVehicleProvider> providers, TimeSpan? linger = null)
-	{
-		_provider = providers.FirstOrDefault();
-		_linger = linger ?? DefaultLinger;
-	}
-
-	public bool IsAvailable => _provider is not null;
 
 	public VehicleStreamState State
 	{
@@ -94,11 +83,8 @@ public sealed class VehicleStreamHub : IDisposable
 		{
 			_channels.Add(channel);
 
-			if (_lingerTimer is not null)
-			{
-				_lingerTimer.Dispose();
-				_lingerTimer = null;
-			}
+			_lingerTimer?.Dispose();
+			_lingerTimer = null;
 
 			// A session that was asked to end (the linger ran out) is as good as gone: a consumer arriving in
 			// the moment before it winds down starts a fresh one instead of being completed with it.
@@ -120,8 +106,6 @@ public sealed class VehicleStreamHub : IDisposable
 
 	private void Unsubscribe(Channel<LiveVehicle> channel)
 	{
-		Timer? arm = null;
-
 		// A detached reader must end: a consumer that pumps the channel would wait on it for ever.
 		channel.Writer.TryComplete();
 
@@ -131,8 +115,7 @@ public sealed class VehicleStreamHub : IDisposable
 
 			if (_channels.Count == 0 && _running && _lingerTimer is null)
 			{
-				arm = new Timer(_ => CloseAfterLinger(), null, _linger, Timeout.InfiniteTimeSpan);
-				_lingerTimer = arm;
+				_lingerTimer = new Timer(_ => CloseAfterLinger(), null, _linger, Timeout.InfiniteTimeSpan);
 			}
 		}
 	}
@@ -141,11 +124,8 @@ public sealed class VehicleStreamHub : IDisposable
 	{
 		lock (_gate)
 		{
-			if (_lingerTimer is not null)
-			{
-				_lingerTimer.Dispose();
-				_lingerTimer = null;
-			}
+			_lingerTimer?.Dispose();
+			_lingerTimer = null;
 
 			if (_channels.Count > 0) return;
 
@@ -171,9 +151,9 @@ public sealed class VehicleStreamHub : IDisposable
 				{
 					if (token.IsCancellationRequested) break;
 
-					delivered = true;
-					SetState(VehicleStreamState.Live);
+					if (!delivered) SetState(VehicleStreamState.Live);
 
+					delivered = true;
 					FanOut(vehicle);
 				}
 			}
@@ -190,8 +170,7 @@ public sealed class VehicleStreamHub : IDisposable
 
 			if (token.IsCancellationRequested) break;
 
-			// The stream ended without anybody asking: reconnect after a pause. A stream that carried
-			// positions gets another go at once; a stream nobody watches keeps trying with a pause.
+			// The stream ended without anybody asking: reconnect, after a longer pause each time it carried nothing.
 			SetState(VehicleStreamState.Degraded);
 
 			failures = delivered ? 0 : failures + 1;
@@ -223,21 +202,15 @@ public sealed class VehicleStreamHub : IDisposable
 
 	private bool CompleteAll(CancellationTokenSource session)
 	{
-		List<Channel<LiveVehicle>> rest;
-
 		lock (_gate)
 		{
 			if (!ReferenceEquals(_session, session)) return false;
 
-			rest = [.. _channels];
+			foreach (Channel<LiveVehicle> channel in _channels) channel.Writer.TryComplete();
+
 			_channels.Clear();
 			_running = false;
 			_session = null;
-		}
-
-		foreach (Channel<LiveVehicle> channel in rest)
-		{
-			channel.Writer.TryComplete();
 		}
 
 		return true;
@@ -269,15 +242,11 @@ public sealed class VehicleStreamHub : IDisposable
 
 	public void Dispose()
 	{
-		Timer? timer;
-
 		lock (_gate)
 		{
-			timer = _lingerTimer;
+			_lingerTimer?.Dispose();
 			_lingerTimer = null;
 			_session?.Cancel();
 		}
-
-		timer?.Dispose();
 	}
 }

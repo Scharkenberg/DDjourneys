@@ -12,7 +12,7 @@ public static class FareLinks
 {
 	// The VVO API quotes no sale page, and the authority sells through several apps (VVO mobil / DVB mobil,
 	// DB Navigator, FAIRTIQ, HandyTicket Deutschland, Moovme). Its page "Handy- und OnlineTickets" lists them
-	// all and says which suits whom (checked on vvo-online.de, tarif-tickets/ticketkauf): the honest hand-off.
+	// all and says which suits whom (checked on vvo-online.de, tarif-tickets/ticketkauf).
 	private static readonly Uri? VvoTicketUrl =
 		new("https://www.vvo-online.de/de/tarif-tickets/ticketkauf/handy-und-onlinetickets-6514.cshtml");
 

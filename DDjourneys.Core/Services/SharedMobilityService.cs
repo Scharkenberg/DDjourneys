@@ -8,16 +8,14 @@ namespace DDjourneys.Core.Services;
 /// Shared bikes and scooters for the map: stations (MOBIbike's MOBIpunkte and virtual stations) and the vehicles
 /// standing free (Lime's e-bikes, MOBIbikes left in the street). Every feed is cached on its own: discovery,
 /// station_information and vehicle_types for an hour, the live feeds (station_status, free_bike_status) at most a
-/// minute - the feed's own ttl when it asks for less. A failed answer is never kept, so the next look asks again;
-/// a dead live feed does not evict the hour-old skeleton. Answers stay the same objects while their feeds do (the
-/// map tells an unchanged answer by reference).
+/// minute - the feed's own ttl when it asks for less. A failed answer is never kept, so the next look asks again.
+/// Answers stay the same objects while their feeds do (the map tells an unchanged answer by reference).
 /// </summary>
 /// <remarks>
 /// Operators with a public feed in Dresden (MobilityData systems list and the operators' own discovery, checked
 /// October 2026): MOBIbike (Nextbike, stations and free bikes) and Lime (free e-bikes; its station_information
 /// holds a single placeholder station "Dresden", so stations are not read). Voi runs e-bikes and e-scooters in
-/// Dresden but publishes no open feed for it (its German GBFS on MobiData BW covers Baden-Württemberg only; its own
-/// feeds need a token); Bolt and RideMovi likewise. An operator joins the list here once a feed exists.
+/// Dresden but publishes no open feed for it (its own feeds need a token); Bolt and RideMovi likewise.
 /// </remarks>
 public sealed class SharedMobilityService(GbfsClient client)
 {
@@ -34,7 +32,6 @@ public sealed class SharedMobilityService(GbfsClient client)
 		new("lime", "Lime", new Uri(InterfaceSchemas.LimeGbfsUrl), new Uri("https://www.li.me/"), "com.limebike", Stations: false, FreeVehicles: true)
 	];
 
-	private readonly GbfsClient _client = client;
 	private readonly SemaphoreSlim _gate = new(1, 1);
 	private readonly Dictionary<string, (DateTimeOffset Until, object Value)> _feeds = new(StringComparer.Ordinal);
 
@@ -114,7 +111,7 @@ public sealed class SharedMobilityService(GbfsClient client)
 		if (GbfsClient.FeedUrl(discovery, "station_information") is not { } informationUrl) return [];
 
 		GbfsStationInformation? information =
-			await FeedAsync(op, "station_information", informationUrl, StaticLife, _client.GetInformationAsync, item => item.Ttl, timeout, cancellationToken).ConfigureAwait(false);
+			await FeedAsync(op, "station_information", informationUrl, StaticLife, client.GetInformationAsync, item => item.Ttl, timeout, cancellationToken).ConfigureAwait(false);
 
 		if (information is null)
 		{
@@ -126,7 +123,7 @@ public sealed class SharedMobilityService(GbfsClient client)
 
 		GbfsStationStatus? status =
 			GbfsClient.FeedUrl(discovery, "station_status") is { } statusUrl
-				? await FeedAsync(op, "station_status", statusUrl, LiveMax, _client.GetStatusAsync, item => item.Ttl, timeout, cancellationToken).ConfigureAwait(false)
+				? await FeedAsync(op, "station_status", statusUrl, LiveMax, client.GetStatusAsync, item => item.Ttl, timeout, cancellationToken).ConfigureAwait(false)
 				: null;
 
 		GbfsVehicleTypes? types = await TypesAsync(op, discovery, timeout, cancellationToken).ConfigureAwait(false);
@@ -153,7 +150,7 @@ public sealed class SharedMobilityService(GbfsClient client)
 		if (GbfsClient.FeedUrl(discovery, "free_bike_status") is not { } freeUrl) return [];
 
 		GbfsFreeBikeStatus? free =
-			await FeedAsync(op, "free_bike_status", freeUrl, LiveMax, _client.GetFreeBikesAsync, item => item.Ttl, timeout, cancellationToken).ConfigureAwait(false);
+			await FeedAsync(op, "free_bike_status", freeUrl, LiveMax, client.GetFreeBikesAsync, item => item.Ttl, timeout, cancellationToken).ConfigureAwait(false);
 
 		if (free is null) return _vehicles.TryGetValue(op.Id, out var stale) ? stale.Value : [];
 
@@ -174,11 +171,11 @@ public sealed class SharedMobilityService(GbfsClient client)
 	}
 
 	private Task<GbfsDiscovery?> DiscoveryAsync(Operator op, TimeSpan? timeout, CancellationToken cancellationToken) =>
-		FeedAsync(op, "discovery", op.Discovery, StaticLife, _client.GetDiscoveryAsync, _ => null, timeout, cancellationToken);
+		FeedAsync(op, "discovery", op.Discovery, StaticLife, client.GetDiscoveryAsync, _ => null, timeout, cancellationToken);
 
 	private async Task<GbfsVehicleTypes?> TypesAsync(Operator op, GbfsDiscovery? discovery, TimeSpan? timeout, CancellationToken cancellationToken) =>
 		GbfsClient.FeedUrl(discovery, "vehicle_types") is { } typesUrl
-			? await FeedAsync(op, "vehicle_types", typesUrl, StaticLife, _client.GetVehicleTypesAsync, _ => null, timeout, cancellationToken).ConfigureAwait(false)
+			? await FeedAsync(op, "vehicle_types", typesUrl, StaticLife, client.GetVehicleTypesAsync, _ => null, timeout, cancellationToken).ConfigureAwait(false)
 			: null;
 
 	/// <summary>

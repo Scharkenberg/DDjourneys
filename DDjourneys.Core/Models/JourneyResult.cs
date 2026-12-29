@@ -28,32 +28,19 @@ public sealed class JourneyResult
 	/// <summary>Journeys returned by the provider.</summary>
 	public IReadOnlyList<Journey> Journeys { get; init; } = [];
 
-	/// <summary>
-	/// Informational or warning messages from the provider.
-	///
-	/// Examples:
-	/// - construction work
-	/// - changed service patterns
-	/// - partial data
-	/// </summary>
+	/// <summary>Informational or warning messages from the provider.</summary>
 	public IReadOnlyList<string> Notices { get; init; } = [];
 
 	/// <summary>How the provider answered; see <see cref="JourneyOutcome"/>.</summary>
 	public JourneyOutcome Outcome { get; init; } = JourneyOutcome.Failed;
 
 	/// <summary>
-	/// Indicates whether the request completed successfully.
-	///
-	/// This does not mean journeys exist.
-	/// A successful search can return zero journeys.
+	/// Indicates whether the request completed successfully. This does not mean journeys exist. A successful search can
+	/// return zero journeys.
 	/// </summary>
 	public bool IsSuccessful => Outcome is JourneyOutcome.Found or JourneyOutcome.Empty;
 
-	/// <summary>
-	/// Short code or message naming what went wrong (not localized).
-	///
-	/// Null when no error occurred.
-	/// </summary>
+	/// <summary>Short code or message naming what went wrong (not localized). Null when no error occurred.</summary>
 	public string? ErrorMessage { get; init; }
 
 	/// <summary>

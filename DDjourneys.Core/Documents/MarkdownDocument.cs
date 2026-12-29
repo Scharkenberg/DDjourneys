@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 
 namespace DDjourneys.Core.Documents;
@@ -26,7 +27,7 @@ public sealed record MarkdownHeading(int Level, IReadOnlyList<MarkdownInline> Co
 public sealed record MarkdownParagraph(IReadOnlyList<MarkdownInline> Content) : MarkdownBlock;
 
 /// <summary>Preformatted text, shown as it is.</summary>
-public sealed record MarkdownCode(string Text, string Language) : MarkdownBlock;
+public sealed record MarkdownCode(string Text) : MarkdownBlock;
 
 /// <summary>A list whose items hold only inline text (no nested lists).</summary>
 public sealed record MarkdownList(bool Ordered, int Start, IReadOnlyList<IReadOnlyList<MarkdownInline>> Items) : MarkdownBlock;
@@ -40,7 +41,7 @@ public sealed record MarkdownRule : MarkdownBlock;
 /// <summary>
 /// A small reader for the part of Markdown the app's own documents use: headings, paragraphs, lists, quotations,
 /// fenced code, rules, and inside the text emphasis, code spans, links and bare web addresses. Anything else is shown as
-/// the text it is. Pure and platform-neutral, so the same file reads the same everywhere.
+/// the text it is.
 /// </summary>
 public static class MarkdownDocument
 {
@@ -55,44 +56,6 @@ public static class MarkdownDocument
 
 		return ParseBlocks(text.Split('\n'));
 	}
-
-	/// <summary>The text of a document without any formatting: for search, tests and screen readers.</summary>
-	public static string PlainText(IEnumerable<MarkdownBlock> blocks)
-	{
-		var text = new StringBuilder();
-
-		foreach (MarkdownBlock block in blocks)
-		{
-			if (text.Length > 0)
-			{
-				text.Append("\n\n");
-			}
-
-			switch (block)
-			{
-				case MarkdownHeading heading:
-					text.Append(Join(heading.Content));
-					break;
-				case MarkdownParagraph paragraph:
-					text.Append(Join(paragraph.Content));
-					break;
-				case MarkdownCode code:
-					text.Append(code.Text);
-					break;
-				case MarkdownList list:
-					text.Append(string.Join("\n", list.Items.Select(item => Join(item))));
-					break;
-				case MarkdownQuote quote:
-					text.Append(PlainText(quote.Blocks));
-					break;
-			}
-		}
-
-		return text.ToString();
-	}
-
-	private static string Join(IEnumerable<MarkdownInline> inlines) =>
-		string.Concat(inlines.Select(item => item.Text));
 
 	// ----- blocks -----
 
@@ -144,14 +107,14 @@ public static class MarkdownDocument
 
 				List<string> code = [];
 
-				while (i < lines.Length && !lines[i].Trim().StartsWith(fence.Marker, StringComparison.Ordinal))
+				while (i < lines.Length && !lines[i].Trim().StartsWith(fence, StringComparison.Ordinal))
 				{
 					code.Add(lines[i]);
 					i++;
 				}
 
 				i++;
-				blocks.Add(new MarkdownCode(string.Join("\n", code), fence.Language));
+				blocks.Add(new MarkdownCode(string.Join("\n", code)));
 				continue;
 			}
 
@@ -261,18 +224,9 @@ public static class MarkdownDocument
 		return text.ToString();
 	}
 
-	private static (string Marker, string Language)? FenceOf(string trimmed)
-	{
-		foreach (string marker in new[] { "```", "~~~" })
-		{
-			if (trimmed.StartsWith(marker, StringComparison.Ordinal))
-			{
-				return (marker, trimmed[marker.Length..].Trim());
-			}
-		}
-
-		return null;
-	}
+	private static string? FenceOf(string trimmed) =>
+		trimmed.StartsWith("```", StringComparison.Ordinal) ? "```"
+			: trimmed.StartsWith("~~~", StringComparison.Ordinal) ? "~~~" : null;
 
 	private static (int Level, string Text)? HeadingOf(string trimmed)
 	{
@@ -330,7 +284,7 @@ public static class MarkdownDocument
 			&& trimmed[digits] is '.' or ')'
 			&& trimmed[digits + 1] == ' ')
 		{
-			return (true, int.Parse(trimmed[..digits], System.Globalization.CultureInfo.InvariantCulture), trimmed[(digits + 2)..].Trim());
+			return (true, int.Parse(trimmed[..digits], CultureInfo.InvariantCulture), trimmed[(digits + 2)..].Trim());
 		}
 
 		return null;
@@ -360,7 +314,7 @@ public static class MarkdownDocument
 		{
 			char c = text[i];
 
-			if (c == '\\' && i + 1 < text.Length && char.IsAsciiLetterOrDigit(text[i + 1]) == false && !char.IsWhiteSpace(text[i + 1]))
+			if (c == '\\' && i + 1 < text.Length && !char.IsAsciiLetterOrDigit(text[i + 1]) && !char.IsWhiteSpace(text[i + 1]))
 			{
 				plain.Append(text[i + 1]);
 				i += 2;
@@ -413,7 +367,7 @@ public static class MarkdownDocument
 				continue;
 			}
 
-			if ((c == 'h') && BareUrlAt(text, i) is { } bare)
+			if (c == 'h' && BareUrlAt(text, i) is { } bare)
 			{
 				Flush();
 				result.Add(new MarkdownInline(bare.Target, style | InlineStyle.Link, bare.Target));

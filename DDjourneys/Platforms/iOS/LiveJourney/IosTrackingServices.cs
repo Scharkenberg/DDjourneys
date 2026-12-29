@@ -188,9 +188,8 @@ internal sealed class IosLiveJourneySurface : ILiveJourneySurface
 /// Since iOS 16.4 that takes an accuracy of 100 m or better without a distance filter, or the location indicator (Apple,
 /// developer.apple.com/forums/thread/726945). The indicator is on, so the coarsest accuracy is asked for: it needs no
 /// satellites and hardly any power. Should the app be suspended all the same during a journey, the rest of this run asks
-/// for 100 m, not in Low Power Mode. While the app is in front nothing is asked for: it runs anyway.
-/// Location off is an ordinary way to use the iPhone: the journey then updates while the app is open, and the alerts
-/// planned with the system come all the same.
+/// for 100 m, not in Low Power Mode. With location off the journey updates while the app is open; the alerts planned
+/// with the system come all the same.
 /// </summary>
 internal sealed class IosTrackingRuntime : CLLocationManagerDelegate, ITrackingRuntime
 {

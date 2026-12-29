@@ -12,7 +12,7 @@ public static class VvoCoordinateConverter
 {
 	// GK4 easting is the zone's false easting (4 500 000) plus/minus the distance from the 12th meridian
 	// (about 4.2 to 4.8 million in Saxony); the northing is the distance from the equator (about 5.5 to
-	// 5.7 million in Saxony). The ranges are generous and exist to reject "0", empty and swapped values.
+	// 5.7 million in Saxony). The ranges are wide: they reject "0", empty and cut-off values.
 	private const double MinEasting = 3_000_000;
 	private const double MaxEasting = 5_000_000;
 	private const double MinNorthing = 5_000_000;
@@ -20,16 +20,15 @@ public static class VvoCoordinateConverter
 
 	private static readonly Lazy<ICoordinateTransformation> Gk4ToWgs84 = new(CreateGk4ToWgs84Transformation);
 
-	// The inverse direction is asked for per coordinate query: built once, like the forward one.
 	private static readonly Lazy<MathTransform> Wgs84ToGk4 =
 		new(() => Gk4ToWgs84.Value.MathTransform.Inverse());
 
 	/// <summary>Converts a GK4 point; <paramref name="easting"/> is the "Rechtswert", <paramref name="northing"/> the "Hochwert".</summary>
 	public static (double Latitude, double Longitude) FromGk4(double easting, double northing)
 	{
-		double[] result = Gk4ToWgs84.Value.MathTransform.Transform([easting, northing]);
+		(double longitude, double latitude) = Gk4ToWgs84.Value.MathTransform.Transform(easting, northing);
 
-		return (Latitude: result[1], Longitude: result[0]);
+		return (latitude, longitude);
 	}
 
 	/// <summary>Converts a WGS84 point to GK4 (the form the PointFinder coordinate query takes).</summary>
@@ -47,53 +46,44 @@ public static class VvoCoordinateConverter
 			return false;
 		}
 
-		double[] gk4 = Wgs84ToGk4.Value.Transform([longitude, latitude]);
+		(double easting, double northing) = Wgs84ToGk4.Value.Transform(longitude, latitude);
 
-		if (gk4[0] is < MinEasting or >= MaxEasting || gk4[1] is < MinNorthing or >= MaxNorthing)
-		{
-			return false;
-		}
+		result = (easting, northing);
 
-		result = (gk4[0], gk4[1]);
-
-		return true;
+		return IsInRange(easting, northing);
 	}
 
 	/// <summary>
-	/// Converts the two raw coordinate fields of a VVO PointFinder entry. The API names the first field
-	/// like a latitude (northing) and the second like a longitude (easting); the values are told apart by
-	/// magnitude anyway, so a swapped pair does not produce a point in the wrong place.
+	/// Converts a coordinate pair of the API, which names the northing like a latitude and the easting like a
+	/// longitude; the two are told apart by their size, so a swapped pair is no other place.
 	/// </summary>
-	/// <returns>False when the fields are empty, "0" or not a plausible GK4 point.</returns>
-	public static bool TryFromPointFields(string? first, string? second,
-		out (double Latitude, double Longitude) result)
+	/// <returns>False when the pair is no plausible GK4 point ("0", cut off).</returns>
+	public static bool TryFromPair(double first, double second, out (double Latitude, double Longitude) result)
+	{
+		(double northing, double easting) = first >= MinNorthing ? (first, second) : (second, first);
+
+		bool plausible = IsInRange(easting, northing);
+
+		result = plausible ? FromGk4(easting, northing) : default;
+
+		return plausible;
+	}
+
+	/// <summary>Same, for the text fields of a PointFinder entry.</summary>
+	public static bool TryFromPointFields(string? first, string? second, out (double Latitude, double Longitude) result)
 	{
 		result = default;
 
-		if (!TryParse(first, out double a) || !TryParse(second, out double b)) return false;
-
-		(double northing, double easting) = a >= MinNorthing ? (a, b) : (b, a);
-
-		if (northing is < MinNorthing or >= MaxNorthing || easting is < MinEasting or >= MaxEasting)
-		{
-			return false;
-		}
-
-		result = FromGk4(easting, northing);
-
-		return true;
+		return double.TryParse(first, NumberStyles.Float, CultureInfo.InvariantCulture, out double a)
+			&& double.TryParse(second, NumberStyles.Float, CultureInfo.InvariantCulture, out double b)
+			&& TryFromPair(a, b, out result);
 	}
 
-	private static bool TryParse(string? text, out double value) =>
-		double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value)
-		&& double.IsFinite(value);
+	private static bool IsInRange(double easting, double northing) =>
+		easting is >= MinEasting and < MaxEasting && northing is >= MinNorthing and < MaxNorthing;
 
 	private static ICoordinateTransformation CreateGk4ToWgs84Transformation()
 	{
-		CoordinateSystemFactory coordinateSystemFactory = new();
-
-		CoordinateTransformationFactory transformationFactory = new();
-
 		const string gk4Wkt =
 			"""
 			PROJCS["DHDN / 3-degree Gauss-Kruger zone 4",
@@ -112,10 +102,7 @@ public static class VvoCoordinateConverter
 				UNIT["metre",1]]
 			""";
 
-		CoordinateSystem source = coordinateSystemFactory.CreateFromWkt(gk4Wkt);
-
-		CoordinateSystem target = GeographicCoordinateSystem.WGS84;
-
-		return transformationFactory.CreateFromCoordinateSystems(source, target);
+		return new CoordinateTransformationFactory().CreateFromCoordinateSystems(
+			new CoordinateSystemFactory().CreateFromWkt(gk4Wkt), GeographicCoordinateSystem.WGS84);
 	}
 }

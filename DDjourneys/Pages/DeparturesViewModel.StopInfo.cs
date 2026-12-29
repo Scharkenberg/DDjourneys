@@ -176,7 +176,7 @@ public sealed partial class DeparturesViewModel
 		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
-			// The zone is a nicety: the departures do not depend on it.
+			// The departures do not depend on the zone.
 			DiagnosticLog.Write($"Tariff zone failed: {ex.Message}");
 		}
 	}

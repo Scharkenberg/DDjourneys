@@ -15,7 +15,7 @@ public sealed record NetworkMapFile(string Path, bool Fresh);
 /// the MOBI city map; see <see cref="VvoNetworkMap"/>) and the file downloaded and kept for a week, exactly as
 /// it comes (nothing is scaled down). The PDF is the plan the app shows - vector, so it keeps its detail at any
 /// zoom (<see cref="PdfPlanTiles"/>) - and the one the system viewer opens; the JPG is only the fallback when
-/// the PDF cannot be had or read (the barrier-free line network plan has no JPG; asking for it is the friendly
+/// the PDF cannot be had or read (the barrier-free line network plan has no JPG; asking for it is the
 /// no-plan error). One download at a time (single flight); a failure keeps the old file, because a stale plan
 /// is better than none. The standard plan keeps its legacy file names, so a saved plan survives an update. All
 /// rights to the plans stay with the DVB.
@@ -41,7 +41,7 @@ public sealed class NetworkMapStore(ApiClient api)
 			GetAsync(kind, pdf: true, force: true, known: null, cancellationToken);
 
 	/// <summary>The JPG, for when the PDF cannot be shown. The barrier-free line network plan publishes none;
-	/// that ask is the friendly no-plan error, like a plan the page does not name.</summary>
+	/// that ask is the no-plan error, like a plan the page does not name.</summary>
 	public Task<NetworkMapFile> GetJpgAsync(VvoNetworkMapKind kind, bool force = false, CancellationToken cancellationToken = default) =>
 			GetAsync(kind, pdf: false, force, known: null, cancellationToken);
 

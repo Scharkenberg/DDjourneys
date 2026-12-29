@@ -74,9 +74,6 @@ public sealed record ShareStep
 	/// <summary>Stay: it was asked for; else one only waits there.</summary>
 	public bool IsAsked { get; init; }
 
-	/// <summary>Change: walking time within the change.</summary>
-	public TimeSpan? WalkTime { get; init; }
-
 	public bool IsCancelled { get; init; }
 
 	/// <summary>Change (or walk between stops of a change): the connection may be missed.</summary>
@@ -131,9 +128,6 @@ public sealed record JourneyShareModel
 	/// <summary>The reason alone ("Schweriner Straße is not served"); empty when the journey is possible.</summary>
 	public string BlockReason { get; init; } = string.Empty;
 
-	/// <summary>Lines in riding order, for chips ("11", "62").</summary>
-	public IEnumerable<ShareStep> Rides => Steps.Where(step => step.Kind == ShareStepKind.Ride);
-
 	public static JourneyShareModel Create(Journey journey, IUiStrings strings,
 		PassengerCategory passenger = PassengerCategory.Adult)
 	{
@@ -174,10 +168,7 @@ public sealed record JourneyShareModel
 		{
 			Origin = StopLabel.Compose(journey.Origin ?? journey.From),
 			Destination = StopLabel.Compose(journey.Destination ?? journey.To),
-			Day =
-				journey.Departure is { } departure
-					? Format.LongDay(departure)
-					: string.Empty,
+			Day = journey.Departure is { } departure ? Format.LongDay(departure) : string.Empty,
 			Departure = journey.Departure,
 			Arrival = journey.Arrival,
 			DurationText = Format.Duration(journey.Duration),
@@ -259,7 +250,6 @@ public sealed record JourneyShareModel
 							From = StopLabel.Compose(change.At),
 							Duration = change.Wait,
 							IsSpare = change.Spare,
-							WalkTime = change.WalkTime,
 							IsEndangered = change.Endangered,
 							IsGuaranteed = change.Ensured
 						});
@@ -298,8 +288,7 @@ public sealed record JourneyShareModel
 		}
 		else
 		{
-			steps.Insert(0,
-				new ShareStep { Kind = ShareStepKind.Depart, Time = journey.Departure, To = startLabel });
+			steps.Insert(0, new ShareStep { Kind = ShareStepKind.Depart, Time = journey.Departure, To = startLabel });
 		}
 
 		// Likewise the destination: a last ride that alights exactly there already shows it (stop, time, platform);

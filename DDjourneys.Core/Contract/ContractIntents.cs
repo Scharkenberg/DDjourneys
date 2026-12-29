@@ -4,8 +4,8 @@ using System.Text.RegularExpressions;
 namespace DDjourneys.Core.Contract;
 
 /// <summary>
-/// The things apps already know how to send, read as the short form <c>go</c> (to a destination, from where the user
-/// starts): a <c>geo:</c> link (maps, browsers, messengers). Shared text is deliberately not read: a share target is matched by MIME type only. Pure, like the parser.
+/// A <c>geo:</c> link (maps, browsers, messengers) read as the short form <c>go</c>. Shared text is not read: a share
+/// target is matched by MIME type only.
 /// </summary>
 public static partial class ContractIntents
 {

@@ -9,8 +9,7 @@ public partial class AppShell : Shell
 	{
 		InitializeComponent();
 
-		// The start screen choice (Settings): which tab the app opens on. Setting the tab bar's current tab is no
-		// navigation: the shell opens right on it, nothing flashes.
+		// Setting the current tab is no navigation: the shell opens right on it, nothing flashes.
 		if (settings.StartScreen == StartScreen.Map) RootTabs.CurrentItem = MapTab;
 
 		// The pages opened from the tabs: beside the page that asks where there is room, else on top of it (Panes).
@@ -47,9 +46,8 @@ public partial class AppShell : Shell
 	}
 
 	/// <summary>
-	/// A navigation starts: the page that comes is built without late-content fades. Nothing is animated here - the
-	/// system's switch is instant and the page left stays as it is until it is covered. Deliberately no navigation
-	/// deferral: the shell throws when a second navigation starts while one is deferred, and a double tap must stay harmless.
+	/// A navigation starts: the page that comes is built without late-content fades. No navigation deferral: the shell
+	/// throws when a second navigation starts while one is deferred (a double tap).
 	/// </summary>
 	private void OnNavigating(object? sender, ShellNavigatingEventArgs e)
 	{

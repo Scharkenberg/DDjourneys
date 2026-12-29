@@ -46,11 +46,3 @@ public interface INotificationAccess
 	/// <summary>Asks for permission where the platform requires it. Never throws.</summary>
 	Task RequestAsync();
 }
-
-/// <summary>Platforms without a notification permission.</summary>
-public sealed class UnrestrictedNotificationAccess : INotificationAccess
-{
-	public Task<bool> CanNotifyAsync(CancellationToken cancellationToken = default) => Task.FromResult(true);
-
-	public Task RequestAsync() => Task.CompletedTask;
-}

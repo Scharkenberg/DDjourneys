@@ -10,7 +10,7 @@ namespace DDjourneys.Platforms.Android;
 
 /// <summary>
 /// The quick actions of the app icon's long-press menu ("take me home", "departures from here"). They are
-/// dynamic shortcuts, so their labels follow the language chosen in the app; publishing again is cheap.
+/// dynamic shortcuts, so their labels follow the language chosen in the app.
 /// </summary>
 internal static class AndroidShortcuts
 {
@@ -52,17 +52,8 @@ internal static class AndroidShortcuts
 		intent.SetAction(AppShortcuts.AndroidAction);
 		intent.PutExtra(AppShortcuts.ExtraKey, AppShortcuts.IdOf(shortcut));
 
-		int resource = activity.Resources?.GetIdentifier(icon, "drawable", activity.PackageName) ?? 0;
-
-		ShortcutInfo.Builder builder =
-			new ShortcutInfo.Builder(activity, "dd." + AppShortcuts.IdOf(shortcut)).SetShortLabel(label)!
-				.SetLongLabel(label)!.SetRank(rank)!.SetIntent(intent)!;
-
-		if (resource != 0)
-		{
-			builder.SetIcon(Icon.CreateWithResource(activity, resource));
-		}
-
-		return builder.Build()!;
+		return new ShortcutInfo.Builder(activity, "dd." + AppShortcuts.IdOf(shortcut)).SetShortLabel(label)!
+			.SetLongLabel(label)!.SetRank(rank)!.SetIntent(intent)!
+			.SetIcon(Icon.CreateWithResource(activity, AndroidResources.Drawable(activity, icon)))!.Build()!;
 	}
 }

@@ -16,20 +16,22 @@ namespace DDjourneys.Platforms.Windows.LiveJourney;
 /// progress are updated in place. Windows removes a notification when it is clicked (body or
 /// button) and also when the user dismisses it; the two are told apart by the activation event.
 /// </summary>
-internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge bridge) : ILiveJourneySurface, IDisposable
+internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge bridge) : ILiveJourneySurface
 {
 	private const string LiveTag = "live";
 
-	private static readonly TimeSpan ProgressTick = TimeSpan.FromSeconds(20);
+	private static readonly TimeSpan ProgressTick = TimeSpan.FromMinutes(1);
+
+	/// <summary>Nothing to do until something wakes the loop.</summary>
+	private static readonly TimeSpan Idle = TimeSpan.FromDays(1);
+
 	private static readonly TimeSpan RestoreDelay = TimeSpan.FromMilliseconds(2500);
 	private static readonly TimeSpan DismissGrace = TimeSpan.FromSeconds(2);
 
 	private const int MaxAlerts = 8;
 
-	private readonly TrackingCallbackBridge _bridge = bridge ?? throw new ArgumentNullException(nameof(bridge));
 	private readonly Lock _gate = new();
 	private readonly SemaphoreSlim _wake = new(0);
-	private readonly CancellationTokenSource _stop = new();
 
 	private LiveJourneyContent? _content;
 	private DateTimeOffset _basis;
@@ -47,7 +49,6 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 	private Task _removal = Task.CompletedTask;
 	private bool _shownBefore;
 	private bool _loopStarted;
-	private bool _disposed;
 
 	public bool IsSupported => true;
 
@@ -63,12 +64,10 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 		{
 			lock (_gate)
 			{
-				if (_disposed) return;
-
 				DateTimeOffset now = DateTimeOffset.UtcNow;
 				string key = LayoutKeyOf(content);
 
-				// A process that was started by a click must not greet the user with another banner.
+				// No second banner in a process that a click on one has started.
 				bool loud =
 					(_content is null
 						|| _content.PlanId != content.PlanId
@@ -206,8 +205,7 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 			notification.Tag = AlertTag(alert.PlanId, alert.Kind);
 			notification.Group = WindowsNotificationHost.AlertGroup;
 			notification.Expiration = DateTimeOffset.Now.AddHours(6);
-			// B5: a gentle alert (the get-off alarm's quiet choice) is placed in the notification centre
-			// without a banner - the honest equivalent of Android's quiet channel.
+			// A gentle alert goes to the notification centre without a banner, like Android's quiet channel.
 			notification.SuppressDisplay = alert.Kind == JourneyAlertKind.Arrived || alert.Gentle;
 
 			AppNotificationManager.Default.Show(notification);
@@ -253,7 +251,7 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 		{
 			lock (_gate)
 			{
-				if (_content is { } content && _live && !_disposed)
+				if (_content is { } content && _live)
 				{
 					TryReplaceLocked(content, LayoutKeyOf(content), DateTimeOffset.UtcNow, loud: false);
 				}
@@ -291,27 +289,6 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 		{
 			ClearAlert(planId, kind);
 		}
-	}
-
-	public void Dispose()
-	{
-		lock (_gate)
-		{
-			if (_disposed) return;
-
-			_disposed = true;
-		}
-
-		try
-		{
-			AppNotificationManager.Default.NotificationInvoked -= OnInvoked;
-		}
-		catch (Exception ex)
-		{
-			WindowsTrace.Write($"Windows notification detach failed: {ex.Message}");
-		}
-
-		_stop.Cancel();
 	}
 
 	// ----- Building -----
@@ -422,18 +399,14 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 				&& shortText != content.Title
 				&& shortText != content.Text ? shortText : string.Empty;
 
-		string status = content.SubText ?? string.Empty;
-
-		return new AppNotificationProgressData(NextSequence())
+		return new AppNotificationProgressData(++_sequence)
 		{
 			Title = title,
 			Value = ProgressOf(content, now),
 			ValueStringOverride = countdown,
-			Status = status
+			Status = content.SubText ?? string.Empty
 		};
 	}
-
-	private uint NextSequence() => ++_sequence;
 
 	/// <summary>Position counts seconds; while the journey runs it advances with the clock.</summary>
 	private double ProgressOf(LiveJourneyContent content, DateTimeOffset now)
@@ -464,6 +437,8 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 
 	private static TimeSpan TickInterval(LiveJourneyContent content, DateTimeOffset now)
 	{
+		if (!HasProgress(content)) return Idle;
+
 		TimeSpan interval =
 			LivePresentationRules.Remaining(content, now) is { } remaining
 				? LivePresentationRules.NextTickDelay(remaining)
@@ -492,7 +467,7 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 			WindowsTrace.Write($"Windows notification attach failed: {ex.Message}");
 		}
 
-		_ = Task.Run(() => RunAsync(_stop.Token));
+		_ = Task.Run(RunAsync);
 	}
 
 	/// <summary>
@@ -520,9 +495,9 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 		_wake.Release();
 	}
 
-	private async Task RunAsync(CancellationToken cancellationToken)
+	private async Task RunAsync()
 	{
-		while (!cancellationToken.IsCancellationRequested)
+		while (true)
 		{
 			TimeSpan wait;
 
@@ -537,28 +512,21 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 				wait = TimeSpan.FromSeconds(10);
 			}
 
-			try
-			{
-				await _wake.WaitAsync(wait, cancellationToken).ConfigureAwait(false);
-			}
-			catch (OperationCanceledException)
-			{
-				return;
-			}
+			await _wake.WaitAsync(wait).ConfigureAwait(false);
 		}
 	}
 
 	private async Task<TimeSpan> StepAsync()
 	{
 		DateTimeOffset now = DateTimeOffset.UtcNow;
-		TimeSpan wait = TimeSpan.FromMinutes(1);
+		TimeSpan wait = Idle;
 		AppNotificationProgressData? data = null;
 		int generation;
 		string? forwardPlan = null;
 
 		lock (_gate)
 		{
-			if (_content is not { } content) return Timeout.InfiniteTimeSpan;
+			if (_content is not { } content) return Idle;
 
 			generation = _generation;
 
@@ -669,7 +637,7 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 			{
 				WindowsTrace.Write("Live notification dismissed by the user; telling the tracker");
 
-				await _bridge.HandleActionAsync(TrackingActions.Dismissed, forwardPlan).ConfigureAwait(false);
+				await bridge.HandleActionAsync(TrackingActions.Dismissed, forwardPlan).ConfigureAwait(false);
 			}
 			catch (Exception ex)
 			{

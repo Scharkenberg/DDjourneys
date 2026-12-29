@@ -11,7 +11,7 @@ public static class RunCourse
 	/// or lays over at a depot.</summary>
 	private static readonly TimeSpan MinSeamWait = TimeSpan.FromMinutes(4);
 
-	private static readonly int SeamMultiple = 4;
+	private const int SeamMultiple = 4;
 
 	/// <summary>A wait this long ends the search for the stop the row names: what comes later is another journey.</summary>
 	private static readonly TimeSpan Layover = TimeSpan.FromMinutes(15);

@@ -25,8 +25,6 @@ public sealed record ZoneMap(IReadOnlyList<ZoneArea> Areas, IReadOnlyList<Path> 
 	/// <summary>A gap up to about this width inside one zone (a railway cut out of it) does not end the zone.</summary>
 	private const double SlitMeters = 120;
 
-	private const double MetersPerDegree = 111320;
-
 	/// <param name="zones">The zones with closed rings.</param>
 	/// <param name="hues">How many hues there are to choose from.</param>
 	public static ZoneMap Build(IReadOnlyList<TariffZoneShape> zones, int hues)
@@ -203,7 +201,7 @@ public sealed record ZoneMap(IReadOnlyList<ZoneArea> Areas, IReadOnlyList<Path> 
 	private static Point Between(Point from, Point to, double share) =>
 		(from.Latitude + ((to.Latitude - from.Latitude) * share), from.Longitude + ((to.Longitude - from.Longitude) * share));
 
-	private static double Meters(Point a, Point b) => MetersPerDegree
+	private static double Meters(Point a, Point b) => GeoMath.MetersPerDegree
 		* Math.Sqrt(Math.Pow(b.Latitude - a.Latitude, 2) + Math.Pow((b.Longitude - a.Longitude) * PolylineSimplify.LongitudeScale, 2));
 
 	/// <summary>The rings of a zone with their bounds, for the many questions whether a point lies inside.</summary>

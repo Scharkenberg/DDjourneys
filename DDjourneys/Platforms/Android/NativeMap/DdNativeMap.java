@@ -402,6 +402,8 @@ public final class DdNativeMap extends FrameLayout {
 			}
 		};
 
+		// Detached while the activity was stopped, the last word heard may be "stopped"; a stopped one is not shown anyway.
+		activityStarted = true;
 		owner.getApplication().registerActivityLifecycleCallbacks(lifecycle);
 	}
 
@@ -745,7 +747,7 @@ public final class DdNativeMap extends FrameLayout {
 
 		recolor();
 		labelAnchor = firstLabelLayer();
-		addImage(NONE, paintNone());
+		addImage(NONE, paint.none());
 		buildLines();
 		drawLines();
 
@@ -766,10 +768,6 @@ public final class DdNativeMap extends FrameLayout {
 		}
 
 		reportView();
-	}
-
-	private Bitmap paintNone() {
-		return paint.none();
 	}
 
 	// ---- recolouring (the page's recolor) ----
@@ -1001,9 +999,7 @@ public final class DdNativeMap extends FrameLayout {
 
 		// Light to dark or back: the style is loaded again for every basemap. The key-less one is only recoloured,
 		// and what the dark pass had painted stayed under the light one (a blue tint a newly opened map never had).
-		boolean newStyle = wasDark != paint.dark;
-
-		if (newStyle) {
+		if (wasDark != paint.dark) {
 			loadStyle(basemap);
 
 			return;
@@ -1014,7 +1010,7 @@ public final class DdNativeMap extends FrameLayout {
 		}
 
 		recolor();
-		addImage(NONE, paintNone());
+		addImage(NONE, paint.none());
 		drawLines();
 
 		for (String id : layers.keySet()) {
@@ -1562,6 +1558,11 @@ public final class DdNativeMap extends FrameLayout {
 
 	/** Pictures nobody shows any more leave the style and the memory (stop names come and go with the view). */
 	private void pruneImages() {
+		// Keep a little: names of the last view are likely to come back on the next pan.
+		if (bitmaps.size() < 600) {
+			return;
+		}
+
 		Set<String> used = new HashSet<>();
 
 		used.add(NONE);
@@ -1572,11 +1573,6 @@ public final class DdNativeMap extends FrameLayout {
 
 		for (Set<String> zone : zoneImages.values()) {
 			used.addAll(zone);
-		}
-
-		// Keep a little: names of the last view are likely to come back on the next pan.
-		if (bitmaps.size() < 600) {
-			return;
 		}
 
 		Iterator<Map.Entry<String, Bitmap>> it = bitmaps.entrySet().iterator();

@@ -267,7 +267,7 @@ public sealed partial class MapView : ContentView, IWebOwner
 	/// <summary>
 	/// One layer of the map: markers on top of the scene (stops in the viewport, later live vehicles), filled
 	/// areas (tariff zones) and lines - sent once per change, never on every viewport change. Layer ids are
-	/// marker-id namespaces ("stops"; Tier 2 adds "parking", "bikes", "vehicles"). An empty scene clears the
+	/// marker-id namespaces ("stops", "parking", "bikes", "vehicles"). An empty scene clears the
 	/// layer. Markers of a layer are tappable: a tap raises <see cref="MarkerTapped"/> instead of a popup.
 	/// </summary>
 	public Task SetLayerAsync(string id, MapScene layer)

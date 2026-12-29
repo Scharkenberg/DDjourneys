@@ -1,44 +1,41 @@
+using AndroidX.Work;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Support;
-using AndroidX.Work;
 
 namespace DDjourneys.Platforms.Android.Disruptions;
 
 /// <summary>
-/// Schedules and cancels the periodic check of the watched lines: unique periodic work, one run per
-/// quarter of an hour (WorkManager's minimum) while the device is connected. Re-scheduling keeps the
-/// running schedule (<c>Keep</c>: the interval never changes, and the next run must not be pushed out by
-/// every app start). Called once per process (<see cref="Attach"/>, after the MAUI app exists) and after
-/// every change of the watch set, so the check runs exactly while at least one line is watched.
+/// The periodic check of the watched lines: unique work every quarter of an hour (WorkManager's minimum) while the device is
+/// connected and at least one line is watched. <c>Keep</c>: an app start must not push the next run out.
 /// </summary>
 internal static class WatchedLinesScheduling
 {
-	internal const string UniqueName = "dd.watchedlines.check";
+	private const string UniqueName = "dd.watchedlines.check";
 
 	/// <summary>WorkManager's minimum periodic interval.</summary>
 	private static readonly TimeSpan Interval = TimeSpan.FromMinutes(15);
 
-	private static bool _attached;
-
-	/// <summary>Subscribes to the watch list (the Support hook, once per process) and syncs right away.</summary>
+	/// <summary>Follows the watch list; once per process.</summary>
 	public static void Attach()
 	{
-		if (_attached) return;
-
-		_attached = true;
+		int watched = WatchedLines.Load().Count;
 
 		WatchedLines.Changed += (_, _) =>
 		{
-			Sync();
+			bool wasEmpty = watched == 0;
+
+			watched = WatchedLines.Load().Count;
+			_ = Task.Run(Sync);
 
 			// A star is asked for so that the phone says something: the first one asks for the permission, no later one.
-			if (WatchedLines.Load().Count == 1) _ = new LiveJourney.AndroidNotificationAccess().RequestAsync();
+			if (wasEmpty) _ = new LiveJourney.AndroidNotificationAccess().RequestAsync();
 		};
-		Sync();
+
+		if (watched > 0) _ = Task.Run(Sync);
 	}
 
 	/// <summary>Schedules the check while the list is non-empty and cancels it when it is empty.</summary>
-	public static void Sync()
+	private static void Sync()
 	{
 		try
 		{

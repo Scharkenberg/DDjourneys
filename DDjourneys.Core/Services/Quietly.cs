@@ -1,8 +1,8 @@
 ﻿namespace DDjourneys.Core.Services;
 
 /// <summary>
-/// Waits that end without an exception when they are cancelled. Stopping a debounce, a poll loop or a page's timer
-/// is normal flow, not a failure: a throwing wait raised a first-chance exception per keystroke and per page leave.
+/// Waits that end without an exception when they are cancelled: stopping a debounce, a poll loop or a page's timer is
+/// normal flow.
 /// </summary>
 public static class Quietly
 {

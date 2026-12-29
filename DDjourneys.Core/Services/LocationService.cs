@@ -1,60 +1,31 @@
 ﻿using DDjourneys.Core.Models;
 using DDjourneys.Core.Providers;
 using DDjourneys.Core.Providers.Abstractions;
-using Location = DDjourneys.Core.Models.Location;
 
 namespace DDjourneys.Core.Services;
 
-/// <summary>Provides location lookup functionality.</summary>
-public sealed class LocationService
+/// <summary>Place search, answered by the provider the user selected.</summary>
+/// <param name="registry">When given, the provider the user selected answers.</param>
+public sealed class LocationService(IEnumerable<ILocationProvider> providers, ProviderRegistry? registry = null)
 {
-	private readonly IEnumerable<ILocationProvider> _providers;
-	private readonly ProviderRegistry? _registry;
-
-	/// <param name="providers">All registered location providers.</param>
-	/// <param name="registry">When given, the provider the user selected answers.</param>
-	public LocationService(IEnumerable<ILocationProvider> providers, ProviderRegistry? registry = null)
-	{
-		_providers = providers;
-		_registry = registry;
-	}
+	private ILocationProvider? Provider =>
+		registry is null ? providers.FirstOrDefault() : providers.FirstOrDefault(registry.IsSelected);
 
 	/// <summary>Searches for locations matching user input.</summary>
 	public Task<IReadOnlyList<Location>> SearchAsync(string query, TimeSpan? timeout = null,
-		PlaceKinds kinds = PlaceKinds.Stops, CancellationToken cancellationToken = default)
-	{
-		ILocationProvider? provider =
-			_registry is null ? _providers.FirstOrDefault() : _providers.FirstOrDefault(_registry.IsSelected);
-
-		return provider is null
-			? Task.FromResult<IReadOnlyList<Location>>([])
-			: provider.SearchAsync(query, kinds, timeout, cancellationToken);
-	}
+		PlaceKinds kinds = PlaceKinds.Stops, CancellationToken cancellationToken = default) =>
+		Provider?.SearchAsync(query, kinds, timeout, cancellationToken) ?? Task.FromResult<IReadOnlyList<Location>>([]);
 
 	/// <summary>
 	/// Finds the stops around a position (e.g. the device's), nearest first. Routing needs a stop, so a
 	/// position is turned into one this way.
 	/// </summary>
 	public Task<IReadOnlyList<Location>> SearchByCoordinatesAsync(double latitude, double longitude,
-		TimeSpan? timeout = null, CancellationToken cancellationToken = default)
-	{
-		ILocationProvider? provider =
-			_registry is null ? _providers.FirstOrDefault() : _providers.FirstOrDefault(_registry.IsSelected);
-
-		return provider is null
-			? Task.FromResult<IReadOnlyList<Location>>([])
-			: provider.SearchByCoordinatesAsync(latitude, longitude, timeout, cancellationToken);
-	}
+		TimeSpan? timeout = null, CancellationToken cancellationToken = default) =>
+		Provider?.SearchByCoordinatesAsync(latitude, longitude, timeout, cancellationToken) ?? Task.FromResult<IReadOnlyList<Location>>([]);
 
 	/// <summary>The address at a position, or null (see <see cref="ILocationProvider.ResolveAddressAsync"/>).</summary>
 	public Task<Location?> ResolveAddressAsync(double latitude, double longitude, TimeSpan? timeout = null,
-		CancellationToken cancellationToken = default)
-	{
-		ILocationProvider? provider =
-			_registry is null ? _providers.FirstOrDefault() : _providers.FirstOrDefault(_registry.IsSelected);
-
-		return provider is null
-			? Task.FromResult<Location?>(null)
-			: provider.ResolveAddressAsync(latitude, longitude, timeout, cancellationToken);
-	}
+		CancellationToken cancellationToken = default) =>
+		Provider?.ResolveAddressAsync(latitude, longitude, timeout, cancellationToken) ?? Task.FromResult<Location?>(null);
 }

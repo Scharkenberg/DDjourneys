@@ -8,10 +8,8 @@ using DDjourneys.Core.Providers.Vvo.Serialization;
 namespace DDjourneys.Core.Providers.Shared;
 
 /// <summary>
-/// Reads GBFS 2.x feeds (discovery first, then the feeds it names). One feed failing never fails the operator:
-/// what loaded is what the join sees. The service above this client owns the per-feed caches, so the client stays
-/// stateless; every fetch degrades to null on a bad answer, and the reason is logged (a feed that silently failed to
-/// parse is how every MOBIbike station came to show 0 bikes).
+/// Reads GBFS 2.x feeds (discovery first, then the feeds it names). A feed that fails is null, with the reason in the
+/// log, and never fails the operator.
 /// </summary>
 public sealed class GbfsClient(ApiClient apiClient)
 {
@@ -40,11 +38,7 @@ public sealed class GbfsClient(ApiClient apiClient)
 
 			return JsonSerializer.Deserialize(json, typeInfo);
 		}
-		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-		{
-			throw;
-		}
-		catch (Exception ex)
+		catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
 		{
 			DiagnosticLog.Write($"[Shared] gbfs {feed} {url.Host}{url.AbsolutePath} failed: {ex.GetType().Name}: {ex.Message}");
 
@@ -75,9 +69,8 @@ public sealed class GbfsClient(ApiClient apiClient)
 
 	/// <summary>
 	/// The stations of one operator: the skeleton from station_information, the counts from station_status (a missing
-	/// or failed status leaves the stations standing, grey, without numbers that could lie). Physical stations (with
-	/// docks) and virtual ones (an area) are told apart; the e-bikes among the bikes are counted where the operator
-	/// says which types are electric.
+	/// or failed status leaves the stations without numbers). Physical stations (with docks) and virtual ones (an area)
+	/// are told apart; the e-bikes are counted where the operator says which types are electric.
 	/// </summary>
 	internal static IReadOnlyList<SharedStation> Join(GbfsStationInformation? information,
 		GbfsStationStatus? status, string operatorName, Uri? website = null, GbfsVehicleTypes? types = null,
@@ -128,7 +121,7 @@ public sealed class GbfsClient(ApiClient apiClient)
 					isVirtual ? null : row?.NumDocksAvailable, row?.IsRenting,
 					AbsoluteLink(station.RentalUris?.App), AbsoluteWeb(station.RentalUris?.Web), website,
 					row?.LastReported is { } reportedAt ? FromPosix(reportedAt) : null,
-					operatorId ?? operatorName, isVirtual, isVirtual ? null : station.Capacity, electric,
+					operatorId ?? operatorName, isVirtual, electric,
 					appPackage, cargo));
 		}
 
@@ -168,7 +161,7 @@ public sealed class GbfsClient(ApiClient apiClient)
 				new SharedVehicle(operatorId, operatorName, id, latitude, longitude, kind,
 					bike.RangeMeters is { } range and > 0 ? (int)Math.Round(range) : null,
 					AbsoluteLink(bike.RentalUris?.App), AbsoluteWeb(bike.RentalUris?.Web), website,
-					appPackage, bike.LastReported is { } reportedAt ? FromPosix(reportedAt) : null));
+					appPackage));
 		}
 
 		return vehicles;
@@ -220,8 +213,10 @@ public sealed class GbfsClient(ApiClient apiClient)
 			_ => SharedKind.Bike
 		};
 
-	/// <summary>GBFS 2.x counts POSIX seconds, newer feeds milliseconds; both are told apart by their size.</summary>
-	/// <summary>A value no calendar holds (a garbage row) is no time at all, never an exception: one bad row must not fail the feed.</summary>
+	/// <summary>
+	/// GBFS 2.x counts POSIX seconds, newer feeds milliseconds; both are told apart by their size. A value no calendar
+	/// holds is no time.
+	/// </summary>
 	internal static DateTimeOffset? FromPosix(long value)
 	{
 		long milliseconds = value > 100_000_000_000L ? value : value * 1000;

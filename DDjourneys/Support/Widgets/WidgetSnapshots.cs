@@ -11,6 +11,17 @@ namespace DDjourneys.Support.Widgets;
 /// </summary>
 public static class WidgetSnapshots
 {
+	/// <summary>What a widget is called while it has no title of its own.</summary>
+	public static string NameOf(WidgetKind kind, WidgetStrings strings) =>
+		kind switch
+		{
+			WidgetKind.Route => strings.NameRoute,
+			WidgetKind.Departures => strings.NameDepartures,
+			WidgetKind.Arrivals => strings.NameArrivals,
+			WidgetKind.NearbyStops => strings.NameNearby,
+			_ => strings.NameNearbyDepartures
+		};
+
 	public static WidgetRow ForDeparture(Departure departure, IUiStrings strings)
 	{
 		string? delay = Format.Delay(departure.Delay);

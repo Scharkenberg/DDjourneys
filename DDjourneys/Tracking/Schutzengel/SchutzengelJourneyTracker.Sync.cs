@@ -2,8 +2,6 @@ using DDjourneys.Core.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Text.Json;
-using DDjourneys.Core.Providers.Abstractions;
-using DDjourneys.Core.Providers;
 using DDjourneys.Core.Providers.Vvo;
 using DDjourneys.Core.Tracking;
 using DDjourneys.Core.Services;
@@ -47,8 +45,7 @@ internal sealed partial class SchutzengelJourneyTracker
 
 		DateTimeOffset localNow = DateTimeOffset.UtcNow;
 
-		// Every journey page that opens polls for its follow state: opening a few results in a row asked every followed
-		// plan's trip each time. A periodic pass this soon after the last one has nothing new to learn.
+		// Every journey page that opens polls for its follow state: a pass this soon after the last one has nothing to learn.
 		if (!force && localNow - _tripsSyncedAt < PollFloor) return Recompute();
 
 		await SendUnsentAsync(cancellationToken).ConfigureAwait(false);
@@ -58,7 +55,7 @@ internal sealed partial class SchutzengelJourneyTracker
 			await SyncClockAsync(localNow, cancellationToken).ConfigureAwait(false);
 		}
 
-		if (force || localNow - _planListSyncedAt >= PlanListInterval || _entries.Count == 0)
+		if (force || localNow - _planListSyncedAt >= PlanListInterval)
 		{
 			try
 			{
@@ -90,34 +87,23 @@ internal sealed partial class SchutzengelJourneyTracker
 			_tripsSyncedAt = localNow;
 		}
 
-		// B4: the periodic pass checks the ride lines of the live journey (the auto-watch of W1-B4b); a forced
-		// refresh stays what it is - no extra work on a person's pull.
-		if (!force)
-		{
-			await CheckWatchedLinesAsync(cancellationToken).ConfigureAwait(false);
-		}
+		if (!force) await CheckWatchedLinesAsync(cancellationToken).ConfigureAwait(false);
 
 		return Recompute();
 	}
 
 	/// <summary>
-	/// The auto-watch of W1-B4b: the ride lines of the journey the live presentation shows join the stored
-	/// watched lines for one check (<see cref="WatchedLines.CheckTrackedAsync"/> answers exactly the CHANGED
-	/// ones; the first sight is a baseline, never news), piggybacked on the periodic sync and throttled to
-	/// <see cref="WatchedLinesInterval"/>. A change adds one line to the live notification; the content key
-	/// changes with it, so the update runs through the live presentation exactly once - no notification storm.
+	/// The lines of the journey the live presentation shows, checked for disruptions along with the starred lines.
+	/// <see cref="WatchedLines.CheckTrackedAsync"/> answers the changed ones only (the first sight is a baseline);
+	/// a change adds one line to the live notification.
 	/// </summary>
 	private async Task CheckWatchedLinesAsync(CancellationToken cancellationToken)
 	{
-		if (_network is null || _providers is null) return;
-
 		DateTimeOffset now = DateTimeOffset.UtcNow;
 
 		if (now - _watchedLinesCheckedAt < WatchedLinesInterval) return;
 
-		string? planId = _livePlanId;
-
-		if (planId is not { Length: > 0 } || !_entries.TryGetValue(planId, out WatchEntry? entry)
+		if (_livePlanId is not { } planId || !_entries.TryGetValue(planId, out WatchEntry? entry)
 			|| entry.Status != WatchStatus.Active // a journey that only waits shows no disruption line
 			|| entry.Summary?.Lines is not { Count: > 0 } lines)
 		{
@@ -159,11 +145,7 @@ internal sealed partial class SchutzengelJourneyTracker
 				}
 			}
 		}
-		catch (OperationCanceledException)
-		{
-			throw;
-		}
-		catch (Exception ex)
+		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
 			_watchedLinesCheckedAt = now;
 			DiagnosticLog.Write($"[SCHUTZENGEL] Watched lines check failed: {ex.Message}");
@@ -175,30 +157,11 @@ internal sealed partial class SchutzengelJourneyTracker
 	/// <summary>Per plan the last pause, resume or stop the service does not know of yet; kept on the device.</summary>
 	private Dictionary<string, string> Unsent => field ??= LoadUnsent();
 
-	private static Dictionary<string, string> LoadUnsent()
-	{
-		try
-		{
-			return Preferences.Default.Get(UnsentKey, string.Empty).Split('\n').Select(line => line.Split('|', 2))
-				.Where(parts => parts.Length == 2).ToDictionary(parts => parts[1], parts => parts[0], StringComparer.Ordinal);
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[SCHUTZENGEL] Unsent actions unreadable: {ex.Message}");
+	private static Dictionary<string, string> LoadUnsent() =>
+		Kept(UnsentKey).Split('\n').Select(line => line.Split('|', 2)).Where(parts => parts.Length == 2)
+			.ToDictionary(parts => parts[1], parts => parts[0], StringComparer.Ordinal);
 
-			return new(StringComparer.Ordinal);
-		}
-	}
-
-	private void KeepUnsent()
-	{
-		try
-		{
-			if (Unsent.Count == 0) Preferences.Default.Remove(UnsentKey);
-			else Preferences.Default.Set(UnsentKey, string.Join('\n', Unsent.Select(item => $"{item.Value}|{item.Key}")));
-		}
-		catch (Exception ex) { DiagnosticLog.Write($"[SCHUTZENGEL] Unsent actions not kept: {ex.Message}"); }
-	}
+	private void KeepUnsent() => Keep(UnsentKey, string.Join('\n', Unsent.Select(item => $"{item.Value}|{item.Key}")));
 
 	/// <summary>Tells the service what was done on the device. A refusal is thrown; what could not be sent waits for the next sync.</summary>
 	private async Task SendUnsentAsync(CancellationToken cancellationToken)
@@ -411,7 +374,6 @@ internal sealed partial class SchutzengelJourneyTracker
 			entry.NoticesSeeded = false;
 			entry.AlertedNotices.Clear();
 			entry.AlertedRisks.Clear();
-			entry.LastEpisode = -1;
 			entry.GetOffCleared = 0;
 			entry.JoinedLate = false;
 			entry.StartAlertCleared = false;
@@ -424,7 +386,7 @@ internal sealed partial class SchutzengelJourneyTracker
 		// Like the reference client: no plans of a later day, once their start is known. A journey that began
 		// yesterday and runs past midnight is still under way and keeps being asked about.
 		if (entry.Timeline?.Start is { } start
-			&& Support.Format.ToWall(start).Date > Support.Format.ToWall(Now).Date)
+			&& Format.ToWall(start).Date > Format.ToWall(Now).Date)
 		{
 			return;
 		}
@@ -459,7 +421,7 @@ internal sealed partial class SchutzengelJourneyTracker
 			if (notices.StatusCode != HttpStatusCode.NoContent
 				&& notices.Root.ValueKind == JsonValueKind.Array)
 			{
-				entry.Notices = [.. SchutzengelNotices.Parse(notices.Root)];
+				entry.Notices = SchutzengelNotices.Parse(notices.Root);
 
 				if (DiagnosticLog.Enabled)
 				{
@@ -488,30 +450,20 @@ internal sealed partial class SchutzengelJourneyTracker
 	{
 		_entries.Remove(planId);
 
-		// The ends of the journey went with it; a recovery search has nothing to add to anymore.
 		FollowedEndpoints.Forget(planId);
-
-		// So did its rides and its walks at both ends: kept per plan on the device, and never dropped before.
 		FollowedRides.Forget(planId);
 		FollowedWalks.Forget(planId);
 		_dismissed.Remove(planId);
 		_dismissedNotices.Remove(planId);
 		_trackedDisruptions.TryRemove(planId, out _);
 
-		try
-		{
-			Preferences.Default.Remove(DismissedNoticePrefix + planId);
-			Preferences.Default.Remove(AlertsPrefix + planId);
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[SCHUTZENGEL] Dismissed notice not cleared: {ex.Message}");
-		}
+		Keep(DismissedNoticePrefix + planId, null);
+		Keep(AlertsPrefix + planId, null);
 
 		if (_preferredLive == planId)
 		{
 			_preferredLive = null;
-			SavePreferredLive(null);
+			Keep(PreferredLiveKey, null);
 		}
 
 		// Notifications are posted by Dispatch; clearing is cheap and idempotent.

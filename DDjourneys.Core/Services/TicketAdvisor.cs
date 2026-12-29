@@ -30,9 +30,6 @@ public sealed record TicketAdvice
 	/// <summary>What the single ticket costs that the passenger would buy.</summary>
 	public decimal? SinglePrice { get; init; }
 
-	/// <summary>The day ticket for the same journey, when the provider quotes one.</summary>
-	public decimal? DayPrice { get; init; }
-
 	/// <summary>
 	/// The ride from which the day ticket is cheaper than single tickets: a day ticket that costs as much
 	/// as two singles wins from the third ride, one that costs less than a single from the first.
@@ -65,23 +62,12 @@ public static partial class TicketAdvisor
 	[
 		(new DateOnly(2025, 1, 1), 58m),
 		(new DateOnly(2026, 1, 1), 63m),
-		(new DateOnly(2027, 1, 1), 66.80m)];
+		(new DateOnly(2027, 1, 1), 66.80m)
+	];
 
 	/// <summary>The monthly price in force on that day (the newest row that has begun; before the first, the first).</summary>
-	public static decimal DeutschlandTicketPriceOn(DateOnly day)
-	{
-		decimal price = DeutschlandTicketPrices[0].Price;
-
-		foreach ((DateOnly from, decimal value) in DeutschlandTicketPrices)
-		{
-			if (day >= from)
-			{
-				price = value;
-			}
-		}
-
-		return price;
-	}
+	public static decimal DeutschlandTicketPriceOn(DateOnly day) =>
+		DeutschlandTicketPrices[Math.Max(0, Array.FindLastIndex(DeutschlandTicketPrices, row => day >= row.From))].Price;
 
 	/// <summary>What the quoted fares say about the zones, the tickets and the Deutschlandticket of one journey.</summary>
 	public static TicketAdvice Advise(Journey journey, IReadOnlyList<JourneyFare> fares,
@@ -110,7 +96,6 @@ public static partial class TicketAdvisor
 		{
 			ZoneCount = zones,
 			SinglePrice = single?.Price,
-			DayPrice = day?.Price,
 			DayWinsFromRide =
 				single?.Price is > 0 and var one && day?.Price is > 0 and var all
 					? (int)Math.Floor(all / one) + 1
@@ -155,8 +140,7 @@ public static partial class TicketAdvisor
 
 		string[] names =
 			[.. (fare.Zones ?? string.Empty)
-				.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-				.Where(zone => zone.Length > 0).Distinct()];
+				.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct()];
 
 		if (names.Length > 0) return names.Length;
 

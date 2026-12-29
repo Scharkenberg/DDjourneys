@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using DDjourneys.Core.Models;
+using DDjourneys.Core.Serialization;
 
 namespace DDjourneys.Core.Contract;
 
@@ -58,67 +59,60 @@ public static class JourneyPayload
 	}
 
 	/// <summary>The complete journey as a JSON document (schema 1).</summary>
-	public static string Json(Journey journey)
+	public static string Json(Journey journey) => Wire.Text(writer =>
 	{
-		using var stream = new MemoryStream();
+		writer.WriteStartObject();
+		writer.WriteNumber("schema", SchemaVersion);
 
-		using (var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = false }))
+		WriteStation(writer, "from", journey.Origin ?? journey.From);
+		WriteStation(writer, "to", journey.Destination ?? journey.To);
+
+		WriteTime(writer, "dep", journey.Departure);
+		WriteTime(writer, "arr", journey.Arrival);
+		writer.WriteNumber("durationMinutes", (int)Math.Round(journey.Duration.TotalMinutes));
+		writer.WriteNumber("transfers", journey.TransferCount);
+		writer.WriteBoolean("cancelled", journey.IsCancelled);
+
+		writer.WriteStartArray("legs");
+
+		foreach (JourneyLeg leg in journey.Legs)
 		{
 			writer.WriteStartObject();
-			writer.WriteNumber("schema", SchemaVersion);
+			writer.WriteString("mode", ModeName(leg.Mode));
 
-			WriteStation(writer, "from", journey.Origin ?? journey.From);
-			WriteStation(writer, "to", journey.Destination ?? journey.To);
-
-			WriteTime(writer, "dep", journey.Departure);
-			WriteTime(writer, "arr", journey.Arrival);
-			writer.WriteNumber("durationMinutes", (int)Math.Round(journey.Duration.TotalMinutes));
-			writer.WriteNumber("transfers", journey.TransferCount);
-			writer.WriteBoolean("cancelled", journey.IsCancelled);
-
-			writer.WriteStartArray("legs");
-
-			foreach (JourneyLeg leg in journey.Legs)
+			if (leg.Line?.Name is { Length: > 0 } line)
 			{
-				writer.WriteStartObject();
-				writer.WriteString("mode", ModeName(leg.Mode));
-
-				if (leg.Line?.Name is { Length: > 0 } line)
-				{
-					writer.WriteString("line", line);
-				}
-
-				if (leg.Line?.Destination is { Length: > 0 } direction)
-				{
-					writer.WriteString("direction", direction);
-				}
-
-				WriteStation(writer, "from", leg.From);
-				WriteTime(writer, "dep", leg.ScheduledDeparture ?? leg.EffectiveDeparture);
-				WriteTime(writer, "depLive", Differs(leg.RealtimeDeparture, leg.ScheduledDeparture));
-				WriteText(writer, "depPlatform", leg.DeparturePlatform);
-
-				WriteStation(writer, "to", leg.To);
-				WriteTime(writer, "arr", leg.ScheduledArrival ?? leg.EffectiveArrival);
-				WriteTime(writer, "arrLive", Differs(leg.RealtimeArrival, leg.ScheduledArrival));
-				WriteText(writer, "arrPlatform", leg.ArrivalPlatform);
-
-				writer.WriteNumber("intermediateStops", Math.Max(0, leg.Stops.Count - 2));
-
-				if (leg.IsCancelled)
-				{
-					writer.WriteBoolean("cancelled", true);
-				}
-
-				writer.WriteEndObject();
+				writer.WriteString("line", line);
 			}
 
-			writer.WriteEndArray();
+			if (leg.Line?.Destination is { Length: > 0 } direction)
+			{
+				writer.WriteString("direction", direction);
+			}
+
+			WriteStation(writer, "from", leg.From);
+			WriteTime(writer, "dep", leg.ScheduledDeparture ?? leg.EffectiveDeparture);
+			WriteTime(writer, "depLive", Differs(leg.RealtimeDeparture, leg.ScheduledDeparture));
+			WriteText(writer, "depPlatform", leg.DeparturePlatform);
+
+			WriteStation(writer, "to", leg.To);
+			WriteTime(writer, "arr", leg.ScheduledArrival ?? leg.EffectiveArrival);
+			WriteTime(writer, "arrLive", Differs(leg.RealtimeArrival, leg.ScheduledArrival));
+			WriteText(writer, "arrPlatform", leg.ArrivalPlatform);
+
+			writer.WriteNumber("intermediateStops", Math.Max(0, leg.Stops.Count - 2));
+
+			if (leg.IsCancelled)
+			{
+				writer.WriteBoolean("cancelled", true);
+			}
+
 			writer.WriteEndObject();
 		}
 
-		return Encoding.UTF8.GetString(stream.ToArray());
-	}
+		writer.WriteEndArray();
+		writer.WriteEndObject();
+	});
 
 	/// <summary>Lower-case snake-case name of a mode ("suburban_rail").</summary>
 	public static string ModeName(TransitMode mode)

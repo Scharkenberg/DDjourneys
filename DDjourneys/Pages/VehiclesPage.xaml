@@ -33,7 +33,7 @@
 						</VerticalStackLayout>
 					</Grid>
 
-					<!--  B5: the opt-in "you are probably here" marker of the followed run  -->
+					<!--  The opt-in "you are probably here" marker of the followed run  -->
 					<Grid
 						support:Dense.MinHeight="{StaticResource HitRow}"
 						ColumnDefinitions="*,Auto"

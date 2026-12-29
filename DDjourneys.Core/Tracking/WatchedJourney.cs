@@ -55,8 +55,6 @@ public sealed record WatchOptions(bool StartAlert = true, int StartLeadMinutes =
 		return this with { Weekdays = days.Count > 0 ? days : null };
 	}
 
-	public static WatchOptions Default { get; } = new();
-
 	/// <summary>The lead times the reference client offers (minutes).</summary>
 	public static IReadOnlyList<int> LeadChoices { get; } = [3, 5, 10, 15, 20, 30, 45, 60];
 }

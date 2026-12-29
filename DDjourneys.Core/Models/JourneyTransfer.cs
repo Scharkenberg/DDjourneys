@@ -1,44 +1,26 @@
-﻿using DDjourneys.Core.Diagnostics;
-
-namespace DDjourneys.Core.Models;
+﻿namespace DDjourneys.Core.Models;
 
 public sealed record JourneyTransfer
 {
 	public required Station Location { get; init; }
 
 	/// <summary>
-	/// Zero-based index of the journey leg immediately before this transfer.
-	///
-	/// Null means the transfer occurs before the first leg.
+	/// Zero-based index of the journey leg immediately before this transfer. Null means the transfer occurs before the
+	/// first leg.
 	/// </summary>
 	public int? PreviousLegIndex { get; init; }
 
 	/// <summary>
-	/// Zero-based index of the journey leg immediately after this transfer.
-	///
-	/// Null means the transfer occurs after the final leg.
+	/// Zero-based index of the journey leg immediately after this transfer. Null means the transfer occurs after the
+	/// final leg.
 	/// </summary>
 	public int? NextLegIndex { get; init; }
 
 	/// <summary>
-	/// Duration represented by this provider transfer instruction.
-	///
-	/// This is the duration of this individual instruction, not necessarily
-	/// the complete time available between the surrounding journey legs.
+	/// Duration represented by this provider transfer instruction. This is the duration of this individual instruction,
+	/// not necessarily the complete time available between the surrounding journey legs.
 	/// </summary>
-	public TimeSpan Duration
-	{
-		get;
-		init
-		{
-			if (value.TotalDays > 1)
-			{
-				DiagnosticLog.Write($"!!! INVALID TRANSFER DURATION {value}");
-			}
-
-			field = value;
-		}
-	}
+	public TimeSpan Duration { get; init; }
 
 	/// <summary>
 	/// Time spent waiting before the next vehicle.

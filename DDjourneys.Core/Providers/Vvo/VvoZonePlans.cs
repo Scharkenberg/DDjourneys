@@ -129,7 +129,7 @@ public static class VvoZonePlans
 	/// with the DHID, nor has the one of a stop with a fourth part (Meißen Altstadt: de:14627:4025:1 is 9008790).
 	/// </summary>
 	public static string OneId(string id) =>
-		id.Split(':') is ["de" or "DE", "14612" or "14625" or "14627" or "14628", _] ? VvoIdOf(id) ?? id : id;
+		id.StartsWith("de:", StringComparison.OrdinalIgnoreCase) && id.Split(':') is ["de" or "DE", "14612" or "14625" or "14627" or "14628", _] ? VvoIdOf(id) ?? id : id;
 
 	/// <summary>
 	/// A stop name reduced for comparison: lower case, umlauts and accents folded, "straße"/"strasse" as "str",

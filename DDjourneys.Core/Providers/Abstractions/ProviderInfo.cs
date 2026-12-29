@@ -62,7 +62,7 @@ public enum ProviderCapabilities
 }
 
 /// <summary>A place a map can start at: the central city of a provider's area.</summary>
-public sealed record MapCenter(string Name, double Latitude, double Longitude, int Zoom = 12);
+public sealed record MapCenter(double Latitude, double Longitude, int Zoom = 12);
 
 /// <summary>
 /// Static description of a data provider (one transport authority or API). Names are proper nouns and

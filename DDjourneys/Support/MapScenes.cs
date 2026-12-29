@@ -600,7 +600,7 @@ public static class MapScenes
 			AddTrack(targets[t], t < vehicles.Count ? vehicles[t] : null, t, markers, lines);
 		}
 
-		// The honest position of the passenger - snapped onto the stops, clearly an estimate.
+		// The position of the passenger, snapped onto the stops: an estimate.
 		if (you is { } here && Position(here.Latitude, here.Longitude) is { } mine)
 		{
 			markers.Add(

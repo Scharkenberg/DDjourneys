@@ -1,3 +1,4 @@
+using DDjourneys.Core.Api;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Models;
 using DDjourneys.Core.Providers;
@@ -43,7 +44,7 @@ public sealed class DepartureService
 
 		if (_lineIndex is not null && !query.IsArrival && provider is IProviderDescriptor described)
 		{
-			Station seenAt = LineIndex.StopOf(query.Stop);
+			Station seenAt = query.Stop.ToStation();
 
 			foreach (Departure departure in board.Departures)
 			{
@@ -118,7 +119,7 @@ public sealed class DepartureService
 
 		if (trias is ILocationProvider places)
 		{
-			TimeSpan timeout = TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 5, 60));
+			TimeSpan timeout = ApiClient.TimeLimit(timeoutSeconds);
 
 			IReadOnlyList<Location> found = stop is { Latitude: { } latitude, Longitude: { } longitude }
 				? await places.SearchByCoordinatesAsync(latitude, longitude, timeout, cancellationToken).ConfigureAwait(false)
@@ -132,9 +133,7 @@ public sealed class DepartureService
 
 	/// <summary>A run belongs to the provider that made the departure (a past board comes from TRIAS).</summary>
 	private IDepartureProvider? ProviderOf(Departure departure) =>
-		departure.ProviderData?.GetType().FullName?.Contains("Providers.Trias", StringComparison.Ordinal) == true
-			? TriasProvider() ?? Provider
-			: Provider;
+		departure.ProviderData is TriasRunData ? TriasProvider() ?? Provider : Provider;
 
 	public Task<IReadOnlyList<RunStop>> GetRunAsync(Departure departure, int timeoutSeconds = 15,
 		CancellationToken cancellationToken = default) =>

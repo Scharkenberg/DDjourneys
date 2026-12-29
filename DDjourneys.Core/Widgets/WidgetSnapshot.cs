@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using DDjourneys.Core.Models;
@@ -83,7 +84,7 @@ public sealed record WidgetSnapshot
 
 	/// <summary>
 	/// The rows still worth showing at <paramref name="now"/>: a departure that left more than a minute ago is dropped,
-	/// and so is a stop header whose departures are all gone. Lets a snapshot age gracefully between refreshes.
+	/// and so is a stop header whose departures are all gone.
 	/// </summary>
 	public IReadOnlyList<WidgetRow> Upcoming(DateTimeOffset now)
 	{
@@ -118,7 +119,7 @@ public sealed record WidgetSnapshot
 		new JsonObject
 		{
 			[nameof(Title)] = Title,
-			[nameof(UpdatedAt)] = UpdatedAt?.ToString("O", System.Globalization.CultureInfo.InvariantCulture),
+			[nameof(UpdatedAt)] = UpdatedAt?.ToString("O", CultureInfo.InvariantCulture),
 			[nameof(Message)] = Message,
 			["Stale"] = IsStale,
 			[nameof(Requested)] = Requested,
@@ -138,7 +139,7 @@ public sealed record WidgetSnapshot
 							["Facts"] = row.Facts,
 							["Lead"] = row.Lead,
 							["Level"] = (int)row.DelayLevel,
-							["At"] = row.At?.ToString("O", System.Globalization.CultureInfo.InvariantCulture)
+							["At"] = row.At?.ToString("O", CultureInfo.InvariantCulture)
 						}))
 		}.ToJsonString();
 
@@ -174,10 +175,7 @@ public sealed record WidgetSnapshot
 							Arrival = StoredJson.String(item, "Arrival") ?? string.Empty,
 							Facts = StoredJson.String(item, "Facts") ?? string.Empty,
 							Lead = StoredJson.String(item, "Lead") ?? string.Empty,
-							At = DateTimeOffset.TryParse(StoredJson.String(item, "At"),
-								System.Globalization.CultureInfo.InvariantCulture,
-								System.Globalization.DateTimeStyles.RoundtripKind,
-								out DateTimeOffset at) ? at : null,
+							At = StoredJson.Time(item, "At"),
 							DelayLevel = StoredJson.Number(item, "Level") switch
 							{
 								1 => WidgetDelay.Late,
@@ -191,14 +189,9 @@ public sealed record WidgetSnapshot
 			return new WidgetSnapshot
 			{
 				Title = StoredJson.String(root, "Title") ?? string.Empty,
-				UpdatedAt = DateTimeOffset.TryParse(StoredJson.String(root, "UpdatedAt"),
-					System.Globalization.CultureInfo.InvariantCulture,
-					System.Globalization.DateTimeStyles.RoundtripKind,
-					out DateTimeOffset updated) ? updated : null,
+				UpdatedAt = StoredJson.Time(root, "UpdatedAt"),
 				Message = StoredJson.String(root, "Message") ?? string.Empty,
-				IsStale =
-					StoredJson.TryGet(root, "Stale", out JsonElement stale)
-					&& stale.ValueKind == JsonValueKind.True,
+				IsStale = StoredJson.Flag(root, "Stale"),
 				Requested = (int)(StoredJson.Number(root, "Requested") ?? 0),
 				Rows = rows
 			};

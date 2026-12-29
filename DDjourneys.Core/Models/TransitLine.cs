@@ -3,44 +3,21 @@
 /// <summary>Represents a passenger-visible public transport service.</summary>
 public sealed class TransitLine
 {
-	/// <summary>
-	/// Public line identifier.
-	///
-	/// Examples:
-	/// "3"
-	/// "S1"
-	/// "RE50"
-	/// </summary>
+	/// <summary>Public line identifier.</summary>
 	public required string Name { get; init; }
 
 	/// <summary>Type of transport used by this line.</summary>
 	public required TransitMode Mode { get; init; }
 
-	/// <summary>
-	/// Transport operator.
-	///
-	/// Examples:
-	/// DVB
-	/// VVO
-	/// DB Regio
-	/// </summary>
+	/// <summary>Transport operator.</summary>
 	public string? Operator { get; init; }
 
-	/// <summary>
-	/// Optional destination shown to passengers.
-	///
-	/// Example:
-	/// "Pirna"
-	/// "Coswig"
-	/// "Dresden Flughafen"
-	/// </summary>
+	/// <summary>Optional destination shown to passengers.</summary>
 	public string? Destination { get; init; }
 
 	/// <summary>
-	/// Optional direction identifier from the provider.
-	///
-	/// Some APIs provide a stable direction ID,
-	/// others only provide a display name.
+	/// Optional direction identifier from the provider. Some APIs provide a stable direction ID, others only provide a
+	/// display name.
 	/// </summary>
 	public string? DirectionId { get; init; }
 

@@ -35,18 +35,6 @@ public static class WatchedLineStatus
 		}
 	}
 
-	/// <summary>The watched lines with active disruptions, as the last answer reported them.</summary>
-	public static IReadOnlyList<LineDisruptionReport> Affected
-	{
-		get
-		{
-			lock (Gate)
-			{
-				return _affected;
-			}
-		}
-	}
-
 	/// <summary>The affected watched lines of this provider (the count on the planner's disruptions icon).</summary>
 	public static IReadOnlyList<LineDisruptionReport> AffectedOf(string providerId)
 	{

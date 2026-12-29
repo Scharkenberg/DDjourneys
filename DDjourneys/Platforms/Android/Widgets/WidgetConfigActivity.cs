@@ -11,9 +11,10 @@ using Android.Views;
 using Android.Widget;
 using DDjourneys.Core.Models;
 using DDjourneys.Core.Providers;
-using ProviderInfo = DDjourneys.Core.Providers.Abstractions.ProviderInfo;
 using DDjourneys.Core.Widgets;
 using DDjourneys.Localization;
+using DDjourneys.Support.Widgets;
+using ProviderInfo = DDjourneys.Core.Providers.Abstractions.ProviderInfo;
 using Uri = Android.Net.Uri;
 using WidgetOrientation = Android.Widget.Orientation;
 using Button = Android.Widget.Button;
@@ -47,7 +48,7 @@ public sealed class WidgetConfigActivity : Activity
 	private LinearLayout _form = null!;
 	private EditText? _lines;
 	private EditText? _title;
-	private bool _built;
+	private ProviderRegistry _registry = null!;
 
 	protected override void OnCreate(Bundle? savedInstanceState)
 	{
@@ -69,58 +70,44 @@ public sealed class WidgetConfigActivity : Activity
 			return;
 		}
 
-		AppWidgetManager manager = AppWidgetManager.GetInstance(this)!;
-
-		WidgetKind kind =
-			WidgetStore.LoadConfig(_widgetId)?.Kind
-			?? WidgetNames.KindOf(manager.GetAppWidgetInfo(_widgetId)?.Provider?.ClassName)
-			?? WidgetKind.Route;
-
-		ProviderRegistry? registry = IPlatformApplication.Current?.Services.GetService<ProviderRegistry>();
+		_registry = IPlatformApplication.Current!.Services.GetRequiredService<ProviderRegistry>();
 
 		_config =
 			WidgetStore.LoadConfig(_widgetId) ?? new WidgetConfig
 			{
-				Kind = kind,
-				ProviderId = registry?.SelectedId ?? string.Empty
+				Kind = WidgetNames.KindOf(AppWidgetManager.GetInstance(this)!.GetAppWidgetInfo(_widgetId)?.Provider?.ClassName) ?? WidgetKind.Route,
+				ProviderId = _registry.SelectedId
 			};
 
-		BuildForm(registry);
+		var scroll = new ScrollView(this);
+
+		scroll.SetFitsSystemWindows(true);
+
+		_form = new LinearLayout(this) { Orientation = WidgetOrientation.Vertical };
+		_form.SetPadding(Dp(20), Dp(16), Dp(20), Dp(24));
+
+		scroll.AddView(_form);
+		SetContentView(scroll);
+
+		BuildForm();
 	}
 
 	// ---------- Layout ----------
 
-	private void BuildForm(ProviderRegistry? registry)
+	private void BuildForm()
 	{
 		WidgetStrings s = _strings;
 		IUiStrings all = LocalizationService.Current.CurrentStrings;
 
-		if (!_built)
-		{
-			var scroll = new ScrollView(this);
+		string name = WidgetSnapshots.NameOf(_config.Kind, s);
 
-			scroll.SetFitsSystemWindows(true);
-
-			_form = new LinearLayout(this) { Orientation = WidgetOrientation.Vertical };
-			_form.SetPadding(Dp(20), Dp(16), Dp(20), Dp(24));
-
-			scroll.AddView(_form);
-			SetContentView(scroll);
-
-			_built = true;
-		}
-		else
-		{
-			_form.RemoveAllViews();
-		}
-
+		_form.RemoveAllViews();
 		_lines = null;
 
-		AddTitle(KindName(_config.Kind));
+		AddTitle(name);
+		AddProvider();
 
-		AddProvider(registry);
-
-		_title = AddEdit(s.ConfigLabelTitle, KindName(_config.Kind), _config.Title);
+		_title = AddEdit(s.ConfigLabelTitle, name, _config.Title);
 		AddHint(s.ConfigTitleHint);
 
 		switch (_config.Kind)
@@ -176,75 +163,36 @@ public sealed class WidgetConfigActivity : Activity
 	/// Any provider the app has, whichever it shows itself. Places belong to one provider (their ids mean nothing to
 	/// another), so changing it clears them and the form is built again.
 	/// </summary>
-	private void AddProvider(ProviderRegistry? registry)
+	private void AddProvider()
 	{
-		IReadOnlyList<ProviderInfo> providers = registry?.Providers ?? [];
+		IReadOnlyList<ProviderInfo> providers = _registry.Providers;
 
 		if (providers.Count < 2)
 		{
-			string name = registry?.Find(_config.ProviderId)?.Name ?? _config.ProviderId;
-
-			if (name.Length > 0)
-			{
-				AddHint($"{_strings.ConfigProvider}: {name}");
-			}
+			AddHint($"{_strings.ConfigProvider}: {_registry.Find(_config.ProviderId)?.Name ?? _config.ProviderId}");
 
 			return;
 		}
 
-		AddLabel(_strings.ConfigProvider);
+		int current = providers.ToList().FindIndex(provider => string.Equals(provider.Id, _config.ProviderId, StringComparison.OrdinalIgnoreCase));
 
-		var spinner = new Spinner(this);
+		AddSpinner(_strings.ConfigProvider, providers.Select(provider => provider.Name), current, position =>
+		{
+			string id = providers[position].Id;
 
-		var adapter = new ArrayAdapter<string>(this, global::Android.Resource.Layout.SimpleSpinnerItem,
-			new List<string>(providers.Select(provider => provider.Name)));
+			if (string.Equals(id, _config.ProviderId, StringComparison.OrdinalIgnoreCase)) return;
 
-		adapter.SetDropDownViewResource(global::Android.Resource.Layout.SimpleSpinnerDropDownItem);
+			KeepTyped();
+			_config = _config with { ProviderId = id, From = null, To = null, Stop = null };
+			BuildForm();
 
-		spinner.Adapter = adapter;
-
-		int index = providers.ToList().FindIndex(provider => string.Equals(provider.Id, _config.ProviderId, StringComparison.OrdinalIgnoreCase));
-
-		spinner.SetSelection(Math.Max(index, 0));
-
-		spinner.ItemSelected +=
-			(_, e) =>
-			{
-				if (e.Position < 0 || e.Position >= providers.Count) return;
-
-				string id = providers[e.Position].Id;
-
-				if (string.Equals(id, _config.ProviderId, StringComparison.OrdinalIgnoreCase)) return;
-
-				// Keep what was typed, drop what belongs to the old provider, and ask again.
-				_config =
-					_config with
-					{
-						ProviderId = id,
-						From = null,
-						To = null,
-						Stop = null,
-						Lines = _lines?.Text?.Trim() ?? _config.Lines,
-						Title = _title?.Text?.Trim() ?? _config.Title
-					};
-
-				BuildForm(registry);
-
-				Toast.MakeText(this, _strings.ConfigProviderChanged, ToastLength.Short)?.Show();
-			};
-
-		_form.AddView(spinner);
+			Toast.MakeText(this, _strings.ConfigProviderChanged, ToastLength.Short)?.Show();
+		});
 	}
 
-	private string KindName(WidgetKind kind) =>
-		kind switch
-		{
-			WidgetKind.Route => _strings.NameRoute,
-			WidgetKind.Departures => _strings.NameDepartures,
-			WidgetKind.Arrivals => _strings.NameArrivals,
-			WidgetKind.NearbyStops => _strings.NameNearby,
-			_ => _strings.NameNearbyDepartures
-		};
+	/// <summary>The two text fields are read when the form is built anew or saved, not with every letter.</summary>
+	private void KeepTyped() =>
+		_config = _config with { Lines = _lines?.Text?.Trim() ?? _config.Lines, Title = _title?.Text?.Trim() ?? _config.Title };
 
 	private void AddRadius() => AddChoice(_strings.ConfigRadius, WidgetConfig.Radii,
 		meters => string.Format(System.Globalization.CultureInfo.CurrentCulture, _strings.Meters, meters),
@@ -349,12 +297,7 @@ public sealed class WidgetConfigActivity : Activity
 		var settings = new Button(this) { Text = _strings.OpenSettings };
 
 		settings.Click +=
-			(_, _) =>
-			{
-				var intent = new Intent(Settings.ActionApplicationDetailsSettings, Uri.FromParts("package", PackageName, null));
-
-				StartActivity(intent);
-			};
+			(_, _) => StartActivity(new Intent(Settings.ActionApplicationDetailsSettings, Uri.FromParts("package", PackageName, null)));
 
 		_form.AddView(settings);
 	}
@@ -400,17 +343,15 @@ public sealed class WidgetConfigActivity : Activity
 
 		if (requestCode != LocationRequest) return;
 
-		// What was typed so far is kept across the rebuild, as the provider choice does it.
-		_config = _config with { Lines = _lines?.Text?.Trim() ?? _config.Lines, Title = _title?.Text?.Trim() ?? _config.Title };
-
-		BuildForm(IPlatformApplication.Current?.Services.GetService<ProviderRegistry>());
+		KeepTyped();
+		BuildForm();
 	}
 
 	// ---------- Save ----------
 
 	private void Save()
 	{
-		_config = _config with { Lines = _lines?.Text?.Trim() ?? _config.Lines, Title = _title?.Text?.Trim() ?? _config.Title };
+		KeepTyped();
 
 		if (!_config.IsComplete)
 		{
@@ -520,31 +461,24 @@ public sealed class WidgetConfigActivity : Activity
 		_form.AddView(button);
 	}
 
-	private Spinner AddChoice(string label, IReadOnlyList<int> values, Func<int, string> text, int current, Action<int> chosen)
+	private Spinner AddChoice(string label, IReadOnlyList<int> values, Func<int, string> text, int current, Action<int> chosen) =>
+		AddSpinner(label, values.Select(text), values.ToList().IndexOf(current), position => chosen(values[position]));
+
+	private Spinner AddSpinner(string label, IEnumerable<string> names, int current, Action<int> chosen)
 	{
 		AddLabel(label);
 
 		var spinner = new Spinner(this);
 
 		var adapter = new ArrayAdapter<string>(this, global::Android.Resource.Layout.SimpleSpinnerItem,
-			new List<string>(values.Select(text)));
+			new List<string>(names));
 
 		adapter.SetDropDownViewResource(global::Android.Resource.Layout.SimpleSpinnerDropDownItem);
 
 		spinner.Adapter = adapter;
 
-		int index = values.ToList().IndexOf(current);
-
-		spinner.SetSelection(index >= 0 ? index : 0);
-
-		spinner.ItemSelected +=
-			(_, e) =>
-			{
-				if (e.Position >= 0 && e.Position < values.Count)
-				{
-					chosen(values[e.Position]);
-				}
-			};
+		spinner.SetSelection(Math.Max(current, 0));
+		spinner.ItemSelected += (_, e) => chosen(e.Position);
 
 		_form.AddView(spinner);
 

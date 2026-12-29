@@ -1,114 +1,174 @@
+using System.Runtime.CompilerServices;
 using Android.Content.Res;
+using Android.Widget;
+using DDjourneys.Core.Diagnostics;
 using Google.Android.Material.TextField;
 using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Platform;
+using AColor = Android.Graphics.Color;
+using AView = Android.Views.View;
+using Drawable = Android.Graphics.Drawables.Drawable;
 
 namespace DDjourneys.Platforms.Android;
 
 /// <summary>
-/// Removes the native Android decorations that would otherwise show up in the framework's default
-/// colour: the underline of entries and pickers. The text fields keep the app's own ink colours.
+/// The app's cards draw the only contour: the outlined box Material 3 puts around entries and date fields goes, their caret,
+/// handles and icons wear the palette's accent. With UseMaterial3 MAUI builds them through its second handler family
+/// (EntryHandler2 ...), whose native views are <see cref="TextInputLayout"/>s.
 /// </summary>
 internal static class NativeStyling
 {
+	private const string Key = "DDjourneysNoFrame";
+
+	/// <summary>The native views of the inputs, for a new accent.</summary>
+	private static readonly List<WeakReference<TextInputLayout>> Inputs = [];
+
+	/// <summary>The accent an input wears; one that is in here has its events hooked.</summary>
+	private static readonly ConditionalWeakTable<TextInputLayout, StrongBox<int>> Accents = [];
+
 	public static void Install()
 	{
-		EntryHandler.Mapper.AppendToMapping("DDjourneysNoUnderline",
-			(handler, _) => ClearFrame(handler.PlatformView));
+		Support.Theme.Changed += (_, _) => MainThread.BeginInvokeOnMainThread(Refresh);
 
-		EditorHandler.Mapper.AppendToMapping("DDjourneysNoUnderline",
-			(handler, _) => ClearFrame(handler.PlatformView));
+		EntryHandler2.Mapper.AppendToMapping(Key, (handler, _) => Dress(handler.PlatformView));
 
-		DatePickerHandler.Mapper.AppendToMapping("DDjourneysNoUnderline",
-			(handler, _) => ClearFrame(handler.PlatformView));
+		// Material 3 shows a placeholder as the layout's floating label, which moves above the text on focus, where the
+		// frameless field has no room: here it is the edit text's own hint. Keyed by the property, so it runs after MAUI's
+		// own mapping.
+		EntryHandler2.Mapper.AppendToMapping(nameof(IEntry.Placeholder), (handler, entry) => InlineHint(handler.PlatformView, entry.Placeholder));
+		EntryHandler2.Mapper.AppendToMapping(nameof(IEntry.PlaceholderColor), (handler, entry) => InlineHint(handler.PlatformView, entry.Placeholder));
 
-		TimePickerHandler.Mapper.AppendToMapping("DDjourneysNoUnderline",
-			(handler, _) => ClearFrame(handler.PlatformView));
+		DatePickerHandler2.Mapper.AppendToMapping(Key, (handler, _) => Compact(handler.PlatformView));
+		TimePickerHandler2.Mapper.AppendToMapping(Key, (handler, _) => Compact(handler.PlatformView));
 
-		PickerHandler.Mapper.AppendToMapping("DDjourneysNoUnderline",
-			(handler, _) => ClearFrame(handler.PlatformView));
-
-		// With UseMaterial3 MAUI builds these controls through its second handler family (EntryHandler2 ...,
-		// Material3Controls): the mappings above never run for them, so the same clean-up is attached there too.
-		EntryHandler2.Mapper.AppendToMapping("DDjourneysNoUnderline",
-			(handler, _) => ClearFrame(handler.PlatformView));
-
-		EditorHandler2.Mapper.AppendToMapping("DDjourneysNoUnderline",
-			(handler, _) => ClearFrame(handler.PlatformView));
-
-		// Material 3 shows a placeholder as the layout's FLOATING label (MAUI: EntryHandler2.MapPlaceholder sets
-		// TextInputLayout.Hint): on focus it shrinks and moves above the text, into room the frameless field does
-		// not have - the place search's "Station, stop or address" stood cut off at the card's top edge, and the
-		// field was taller than its row. The placeholder is the edit text's own hint here: it stays where the text
-		// will be and goes when something is typed. Keyed by the property, so it runs after MAUI's own mapping.
-		EntryHandler2.Mapper.AppendToMapping(nameof(IEntry.Placeholder),
-			(handler, entry) => InlineHint(handler.PlatformView, entry.Placeholder));
-
-		EntryHandler2.Mapper.AppendToMapping(nameof(IEntry.PlaceholderColor),
-			(handler, entry) => InlineHint(handler.PlatformView, entry.Placeholder));
-
-		PickerHandler2.Mapper.AppendToMapping("DDjourneysNoUnderline",
-			(handler, _) => ClearFrame(handler.PlatformView));
-
-		// A horizontal ScrollView is a NestedScrollView (MAUI's MauiScrollView) around a HorizontalScrollView. The
-		// outer view starts a VERTICAL nested scroll on touch-down and stops it only when its intercept sees the
-		// up - which never happens once the inner view claims a sideways drag. The page's ScrollView then
-		// believes a child is still scrolling vertically and stops intercepting drags (any page scroll that
-		// starts on a tappable element did nothing until the strip was touched again). A sideways strip has no
-		// vertical scroll to share, so it takes no part in nested scrolling at all. Its ends fade out where it goes on:
-		// a long stop name or a row of chips no longer looks cut off.
+		// A horizontal ScrollView is a NestedScrollView (MauiScrollView) around a HorizontalScrollView. The outer one starts a
+		// vertical nested scroll on touch-down and never stops it once the inner one claims a sideways drag; the page's
+		// ScrollView then ignores drags that start on a tappable element. A sideways strip shares no vertical scroll, so it
+		// takes no part. Its ends fade out where it goes on: a cut stop name or chip looked like a mistake.
 		ScrollViewHandler.Mapper.AppendToMapping(nameof(IScrollView.Orientation), (handler, view) =>
 		{
 			bool sideways = view.Orientation == ScrollOrientation.Horizontal;
 			handler.PlatformView.NestedScrollingEnabled = !sideways;
 
-			if (sideways && handler.PlatformView.GetChildAt(0) is global::Android.Widget.HorizontalScrollView strip)
+			if (sideways && handler.PlatformView.GetChildAt(0) is HorizontalScrollView strip)
 			{
 				strip.HorizontalFadingEdgeEnabled = true;
 				strip.SetFadingEdgeLength((int)strip.Context!.ToPixels(20));
 			}
 		});
+	}
 
-		DatePickerHandler2.Mapper.AppendToMapping(
-			"DDjourneysNoUnderline",
-			(handler, _) =>
-			{
-				ClearFrame(handler.PlatformView);
-				Compact(handler.PlatformView);
-			});
+	/// <summary>Every input on the window again: a new accent, or a frame Material has put back while the app was away.</summary>
+	public static void Refresh()
+	{
+		for (int i = Inputs.Count - 1; i >= 0; i--)
+		{
+			if (!Inputs[i].TryGetTarget(out TextInputLayout? input) || input.Handle == IntPtr.Zero) Inputs.RemoveAt(i);
+			else if (input.IsAttachedToWindow) Paint(input);
+		}
+	}
 
-		TimePickerHandler2.Mapper.AppendToMapping(
-			"DDjourneysNoUnderline",
-			(handler, _) =>
-			{
-				ClearFrame(handler.PlatformView);
-				Compact(handler.PlatformView);
-			});
+	private static void Dress(TextInputLayout input)
+	{
+		input.BackgroundTintList = ColorStateList.ValueOf(AColor.Transparent);
+		Paint(input);
+
+		// Material finishes the box after the mapping has run.
+		input.Post(() => Strip(input));
+
+		if (Accents.TryGetValue(input, out _)) return;
+
+		Accents.Add(input, new StrongBox<int>());
+		Inputs.Add(new WeakReference<TextInputLayout>(input));
+
+		// A page behind another one when the accent changed gets it when it comes back.
+		input.ViewAttachedToWindow += static (sender, _) => Paint((TextInputLayout)sender!);
+		input.LayoutChange += static (sender, _) => Strip((TextInputLayout)sender!);
+	}
+
+	private static void Paint(TextInputLayout input)
+	{
+		Strip(input);
+
+		int accent = AccentArgb();
+
+		if (!Accents.TryGetValue(input, out StrongBox<int>? worn) || worn.Value == accent) return;
+
+		worn.Value = accent;
+
+		// The trailing calendar or clock.
+		if (input is MauiMaterialDateTimePickerBase) input.SetEndIconTintList(ColorStateList.ValueOf(new AColor(accent)));
+		if (input.EditText is { } edit) Tint(edit, accent);
+	}
+
+	private static void Strip(TextInputLayout layout)
+	{
+		// The layout draws its box as the background of its edit text, and switching the box mode off does not take it away.
+		EditText? edit = layout.EditText;
+
+		// Only when something is left to remove: LayoutChange fires often, and changing a view there asks for a new layout.
+		if (layout.BoxBackgroundMode == TextInputLayout.BoxBackgroundNone && layout.BoxStrokeWidth == 0
+			&& layout.BoxStrokeWidthFocused == 0 && layout.Background is null && edit?.Background is null)
+		{
+			return;
+		}
+
+		DiagnosticLog.Write($"[UI] entry frame removed (box mode {layout.BoxBackgroundMode}, edit text background {edit?.Background?.GetType().Name ?? "none"})");
+
+		layout.BoxBackgroundMode = TextInputLayout.BoxBackgroundNone;
+		layout.BoxStrokeWidth = 0;
+		layout.BoxStrokeWidthFocused = 0;
+		layout.SetBoxStrokeColorStateList(ColorStateList.ValueOf(AColor.Transparent));
+		layout.Background = null;
+
+		edit?.Background = null;
 	}
 
 	/// <summary>
-	/// A Material 3 date or time field (MAUI's <see cref="MauiMaterialDateTimePickerBase"/>) as one slim row in the
-	/// app's terms: no room kept for a floating label it never shows, the edit text's 16 dp of outlined-box padding
-	/// cut to a row's, the trailing calendar/clock icon in the accent like every other icon (Material tints it
-	/// black), and the WHOLE field opens the dialog - MAUI wires only the trailing icon, a tap on the date did nothing.
+	/// The caret, the drop under it and the two selection handles in the accent: copies of the system's drawables, which are
+	/// shared. Android 10 and later (the setters do not exist before).
+	/// </summary>
+	private static void Tint(EditText edit, int accent)
+	{
+		if (!OperatingSystem.IsAndroidVersionAtLeast(29)) return;
+
+		edit.TextCursorDrawable = Tinted(edit.TextCursorDrawable, accent);
+		edit.TextSelectHandle = Tinted(edit.TextSelectHandle, accent);
+		edit.TextSelectHandleLeft = Tinted(edit.TextSelectHandleLeft, accent);
+		edit.TextSelectHandleRight = Tinted(edit.TextSelectHandleRight, accent);
+		edit.SetHighlightColor(AColor.Argb(0x55, (accent >> 16) & 0xFF, (accent >> 8) & 0xFF, accent & 0xFF));
+	}
+
+	private static Drawable? Tinted(Drawable? source, int accent)
+	{
+		if (source is null) return null;
+
+		Drawable copy = source.GetConstantState()?.NewDrawable()?.Mutate() ?? source.Mutate();
+
+		copy.SetTint(accent);
+
+		return copy;
+	}
+
+	private static int AccentArgb() => Support.Theme.ColorOf("Accent", Colors.Gray).ToPlatform().ToArgb();
+
+	/// <summary>
+	/// A date or time field as one slim row: no room for a floating label it never shows, not the outlined box's 16 dp of
+	/// padding, and the whole field opens the dialog (MAUI wires only the trailing icon).
 	/// </summary>
 	private static void Compact(MauiMaterialDateTimePickerBase picker)
 	{
+		Dress(picker);
+
 		picker.HintEnabled = false;
 		picker.SetMinimumHeight(0);
-		TintIcon(picker);
 
 		if (picker.InputEditText is not { } edit) return;
 
-		float density = picker.Resources?.DisplayMetrics?.Density ?? 1f;
-		int vertical = (int)Math.Round(6 * density);
-		int start = (int)Math.Round(4 * density);
+		int vertical = (int)Math.Round(picker.Context!.ToPixels(6));
+		int start = (int)Math.Round(picker.Context!.ToPixels(4));
 
-		if (edit.PaddingTop != vertical || edit.PaddingBottom != vertical || edit.PaddingStart != start)
-		{
-			edit.SetPaddingRelative(start, vertical, edit.PaddingEnd, vertical);
-		}
-
+		edit.SetPaddingRelative(start, vertical, edit.PaddingEnd, vertical);
 		edit.SetMinHeight(0);
 		edit.SetMinimumHeight(0);
 		edit.Clickable = true;
@@ -116,21 +176,21 @@ internal static class NativeStyling
 		edit.Click += OpenPicker;
 	}
 
-	private static void TintIcon(MauiMaterialDateTimePickerBase picker)
+	private static void OpenPicker(object? sender, EventArgs e)
 	{
-		int argb = AccentArgb();
+		for (global::Android.Views.IViewParent? parent = ((AView)sender!).Parent; parent is not null; parent = parent.Parent)
+		{
+			if (parent is not MauiMaterialDateTimePickerBase picker) continue;
 
-		if (Icons.TryGetValue(picker, out object? last) && last is int known && known == argb) return;
+			picker.ShowPicker?.Invoke();
 
-		Icons.AddOrUpdate(picker, argb);
-		picker.SetEndIconTintList(ColorStateList.ValueOf(new global::Android.Graphics.Color(argb)));
+			return;
+		}
 	}
 
-	private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<global::Android.Views.View, object> Icons = [];
-
-	private static void InlineHint(global::Android.Views.View view, string? placeholder)
+	private static void InlineHint(TextInputLayout layout, string? placeholder)
 	{
-		if (view is not TextInputLayout { EditText: { } edit } layout) return;
+		if (layout.EditText is not { } edit) return;
 
 		// Switching the floating label off hands a hint the layout holds back to the edit text; with it off the
 		// layout ignores every later Hint (TextInputLayout.setHint), so the text is set here.
@@ -142,268 +202,10 @@ internal static class NativeStyling
 
 		// One row high, not Material's 56 dp box: 48 dp is also the height of the clear button, so the field does not grow
 		// when that appears with the first letter. Larger text still makes it taller.
-		float density = layout.Resources?.DisplayMetrics?.Density ?? 1f;
-		int vertical = (int)Math.Round(6 * density);
+		int vertical = (int)Math.Round(layout.Context!.ToPixels(6));
 
-		if (edit.PaddingTop != vertical || edit.PaddingBottom != vertical)
-		{
-			edit.SetPaddingRelative(edit.PaddingStart, vertical, edit.PaddingEnd, vertical);
-		}
-
+		edit.SetPaddingRelative(edit.PaddingStart, vertical, edit.PaddingEnd, vertical);
 		layout.SetMinimumHeight(0);
-		edit.SetMinHeight((int)Math.Round(48 * density));
-	}
-
-	private static void OpenPicker(object? sender, EventArgs e)
-	{
-		for (global::Android.Views.IViewParent? parent = (sender as global::Android.Views.View)?.Parent; parent is not null; parent = parent.Parent)
-		{
-			if (parent is MauiMaterialDateTimePickerBase picker)
-			{
-				picker.ShowPicker?.Invoke();
-
-				return;
-			}
-		}
-	}
-
-	private static int AccentArgb()
-	{
-		Color accent = Support.Theme.ColorOf("Accent", Colors.Gray);
-
-		return global::Android.Graphics.Color.Argb(255, (int)Math.Round(accent.Red * 255), (int)Math.Round(accent.Green * 255), (int)Math.Round(accent.Blue * 255));
-	}
-
-	/// <summary>
-	/// Every layout pass of the activity's window looks for text layouts that have a frame again and clears them. The
-	/// handler mappers above can be bypassed (Material 3 builds its fields in its own way and applies its outline after
-	/// them), a pass over the window cannot: nothing the app shows keeps a native frame, whoever created it.
-	/// </summary>
-	public static void Watch(global::Android.App.Activity activity)
-	{
-		global::Android.Views.View? decor = activity.Window?.DecorView;
-
-		if (decor?.ViewTreeObserver is not { IsAlive: true } observer) return;
-
-		_sweeper ??= new FrameSweeper();
-		observer.RemoveOnGlobalLayoutListener(_sweeper);
-		observer.AddOnGlobalLayoutListener(_sweeper);
-		_sweeper.Root = decor;
-
-		if (!_themeHooked)
-		{
-			_themeHooked = true;
-
-			// A theme change need not cause a layout pass: carets and handles are repainted at once.
-			FrameSweeper sweeper = _sweeper;
-
-			Support.Theme.Changed += (_, _) => sweeper.Root?.Post(() => FrameSweeper.Sweep(sweeper.Root));
-		}
-
-		FrameSweeper.Sweep(decor);
-	}
-
-	private static bool _themeHooked;
-
-	// The native views of the app's inputs (Entry, Editor, the pickers), registered by the handler mappers.
-	private static readonly List<WeakReference<global::Android.Views.View>> Inputs = [];
-
-	private static void SweepInputs()
-	{
-		for (int i = Inputs.Count - 1; i >= 0; i--)
-		{
-			if (!Inputs[i].TryGetTarget(out global::Android.Views.View? view) || view.Handle == IntPtr.Zero)
-			{
-				Inputs.RemoveAt(i);
-
-				continue;
-			}
-
-			// Off the window (a page under another one): nothing to see, nothing to do.
-			if (!view.IsAttachedToWindow) continue;
-
-			StripBox(view);
-
-			// Its page may have been behind another one when the theme changed: the window sweep did not meet it.
-			if (view is MauiMaterialDateTimePickerBase picker) TintIcon(picker);
-
-			if ((view as global::Android.Widget.EditText ?? (view as TextInputLayout)?.EditText) is { } edit)
-			{
-				Tint(edit);
-			}
-		}
-	}
-
-	private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<global::Android.Widget.EditText, object> Carets = [];
-
-	/// <summary>
-	/// The caret, the drop under it and the two selection handles wear the palette's accent instead of the system's, and
-	/// follow it when the theme changes. Their drawables are copies (the system's are shared) tinted with the accent; the
-	/// selection highlight is the accent at a third of its strength. Android 10 and later (the setters do not exist before).
-	/// </summary>
-	private static void Tint(global::Android.Widget.EditText edit)
-	{
-		if (!OperatingSystem.IsAndroidVersionAtLeast(29)) return;
-
-		int argb = AccentArgb();
-
-		if (Carets.TryGetValue(edit, out object? last) && last is int known && known == argb) return;
-
-		Carets.Remove(edit);
-		Carets.Add(edit, argb);
-
-		edit.TextCursorDrawable = Tinted(edit.TextCursorDrawable, argb);
-		edit.TextSelectHandle = Tinted(edit.TextSelectHandle, argb);
-		edit.TextSelectHandleLeft = Tinted(edit.TextSelectHandleLeft, argb);
-		edit.TextSelectHandleRight = Tinted(edit.TextSelectHandleRight, argb);
-		edit.SetHighlightColor(global::Android.Graphics.Color.Argb(0x55, (argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF));
-	}
-
-	private static global::Android.Graphics.Drawables.Drawable? Tinted(global::Android.Graphics.Drawables.Drawable? source, int argb)
-	{
-		if (source is null) return null;
-
-		global::Android.Graphics.Drawables.Drawable copy = source.GetConstantState()?.NewDrawable()?.Mutate() ?? source.Mutate();
-
-		copy.SetTint(argb);
-
-		return copy;
-	}
-
-	private static FrameSweeper? _sweeper;
-
-	private sealed class FrameSweeper : Java.Lang.Object, global::Android.Views.ViewTreeObserver.IOnGlobalLayoutListener
-	{
-		public global::Android.Views.View? Root { get; set; }
-
-		// A layout pass happens all the time (every scroll that changes a size, every list update, every text
-		// that changes its width): only the few input views the handlers registered are looked at then. Walking
-		// the whole window here meant one JNI call and one managed wrapper per native view, per layout pass -
-		// thousands on a full page, and the garbage of it; the whole-window sweep is kept for the moments that
-		// can bring in something new (resume, theme change).
-		public void OnGlobalLayout() => SweepInputs();
-
-		public static void Sweep(global::Android.Views.View? view)
-		{
-			if (view is null) return;
-
-			if (view is global::Android.Widget.EditText edit)
-			{
-				Tint(edit);
-			}
-
-			if (view is TextInputLayout layout)
-			{
-				Strip(layout);
-			}
-
-			// The trailing icon follows the accent of the new palette.
-			if (view is MauiMaterialDateTimePickerBase picker)
-			{
-				TintIcon(picker);
-			}
-
-			if (view is global::Android.Views.ViewGroup group)
-			{
-				for (int i = 0; i < group.ChildCount; i++)
-				{
-					if (group.GetChildAt(i) is { } child)
-					{
-						Sweep(child);
-					}
-				}
-			}
-		}
-	}
-
-	/// <summary>
-	/// An entry has no frame of its own here: the card around it draws the only contour. Besides the underline this clears
-	/// the outlined box that Material 3 puts around an entry (a <see cref="TextInputLayout"/>). With Material 3 the native
-	/// view can be the layout itself, sit inside it, or hold it, and the layout may attach after the mapping ran, so every
-	/// case is covered, again when the view attaches to the window and once more after the first layout.
-	/// </summary>
-	private static void ClearFrame(global::Android.Views.View? view)
-	{
-		if (view is null) return;
-
-		ClearUnderline(view);
-		view.Background = null;
-		StripBox(view);
-
-		view.Post(() => StripBox(view));
-
-		if (!Hooked.TryGetValue(view, out _))
-		{
-			Hooked.Add(view, new object());
-			Inputs.Add(new WeakReference<global::Android.Views.View>(view));
-			view.ViewAttachedToWindow += (_, _) => StripBox(view);
-			view.LayoutChange += (_, _) => StripBox(view);
-		}
-	}
-
-	private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<global::Android.Views.View, object> Hooked = [];
-
-	private static void StripBox(global::Android.Views.View view)
-	{
-		if (view is TextInputLayout self)
-		{
-			Strip(self);
-		}
-
-		for (global::Android.Views.IViewParent? parent = view.Parent; parent is not null; parent = parent.Parent)
-		{
-			if (parent is TextInputLayout layout)
-			{
-				Strip(layout);
-			}
-
-			if (parent is not global::Android.Views.View) break;
-		}
-
-		if (view is global::Android.Views.ViewGroup group)
-		{
-			for (int i = 0; i < group.ChildCount; i++)
-			{
-				if (group.GetChildAt(i) is TextInputLayout inner)
-				{
-					Strip(inner);
-				}
-			}
-		}
-	}
-
-	private static void Strip(TextInputLayout layout)
-	{
-		// The text layout draws the box by giving its EditText the box drawable as background (TextInputLayout
-		// assigns it when the box mode is set, and switching the mode to none does not take it away again), so the
-		// frame survives unless the EditText itself is cleared as well.
-		global::Android.Widget.EditText? edit = layout.EditText;
-
-		// Only when something is left to remove: LayoutChange fires often, and changing a view there asks for a new layout.
-		if (layout.BoxBackgroundMode == TextInputLayout.BoxBackgroundNone
-			&& layout.BoxStrokeWidth == 0
-			&& layout.BoxStrokeWidthFocused == 0
-			&& layout.Background is null
-			&& edit?.Background is null)
-		{
-			return;
-		}
-
-		global::DDjourneys.Core.Diagnostics.DiagnosticLog.Write($"[UI] entry frame removed (box mode {layout.BoxBackgroundMode}, edit text background {edit?.Background?.GetType().Name ?? "none"})");
-
-		layout.BoxBackgroundMode = TextInputLayout.BoxBackgroundNone;
-		layout.BoxStrokeWidth = 0;
-		layout.BoxStrokeWidthFocused = 0;
-		layout.SetBoxStrokeColorStateList(ColorStateList.ValueOf(global::Android.Graphics.Color.Transparent));
-		layout.Background = null;
-
-		edit?.Background = null;
-	}
-
-	private static void ClearUnderline(global::Android.Views.View? view)
-	{
-		if (view is null) return;
-
-		view.BackgroundTintList = ColorStateList.ValueOf(global::Android.Graphics.Color.Transparent);
+		edit.SetMinHeight((int)Math.Round(layout.Context!.ToPixels(48)));
 	}
 }

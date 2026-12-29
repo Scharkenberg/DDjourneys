@@ -7,25 +7,10 @@ using SkiaSharp;
 namespace DDjourneys.Support.Sharing;
 
 /// <summary>
-/// Renders a shared journey as a PNG in the visual language of the app: a slim route line with the key figures,
-/// then a card with the timeline (start, coloured rail per ride, line pills, times with real-time deviations,
-/// changes and walks, destination), followed by notices. The surroundings are kept small and quiet.
+/// Draws a shared journey as a PNG with the app's font and colours: route and key figures, then the timeline on a card.
+/// The same code runs twice: once without a canvas to measure the height, once to draw.
 /// </summary>
-/// <remarks>
-/// <para>
-/// Drawn with SkiaSharp directly so the picture is identical on every platform and needs no view on screen.
-/// It uses the font face and the colour palette currently chosen under Appearance, so it looks like the app.
-/// </para>
-/// <para>
-/// Text is placed at an explicit baseline derived from the font's metrics (never fitted into a box, which
-/// silently drops lines that are a pixel too tall), and every character the font lacks is drawn with a
-/// fallback face. Symbols that are not text (warning, change) are drawn as vector icons.
-/// </para>
-/// <para>
-/// Layout runs twice with the same code: a measuring pass computes the height, the drawing pass renders
-/// into a surface of exactly that height.
-/// </para>
-/// </remarks>
+/// <remarks>Text stands on a baseline taken from the font's metrics: fitted into a box, a line a pixel too tall is dropped.</remarks>
 public static class JourneyShareImage
 {
 	private const int Width = 1080;
@@ -53,20 +38,7 @@ public static class JourneyShareImage
 		SharePalette palette = SharePalette.Capture();
 		ShareFonts fonts = await ShareFonts.LoadAsync(Theme.Font);
 
-		string folder = Path.Combine(FileSystem.CacheDirectory, "share");
-		Directory.CreateDirectory(folder);
-
-		// Old pictures are useless once shared; keep the cache from growing.
-		foreach (string old in Directory.EnumerateFiles(folder, "journey-*.png"))
-		{
-			try
-			{
-				File.Delete(old);
-			}
-			catch (IOException) { }
-		}
-
-		string path = Path.Combine(folder, $"journey-{DateTime.UtcNow:yyyyMMdd-HHmmss}.png");
+		string path = FileSharing.NewPicture("journey");
 
 		await Task.Run(
 			() =>
@@ -102,15 +74,13 @@ public static class JourneyShareImage
 	private sealed record Geometry(float Height, float CardTop, float CardBottom);
 
 	/// <summary>The colours of the picture, taken from the palette in effect when sharing.</summary>
-	private sealed record SharePalette(SKColor Page, SKColor Card, SKColor Raised, SKColor Outline,
-		SKColor Ink, SKColor Muted, SKColor Accent, SKColor OnTime, SKColor Delay, SKColor Cancelled,
+	private sealed record SharePalette(SKColor Page, SKColor Card, SKColor Ink, SKColor Muted, SKColor Accent,
+		SKColor OnTime, SKColor Delay, SKColor Cancelled,
 		IReadOnlyDictionary<TransitMode, SKColor> Modes,
 		IReadOnlyDictionary<TransitMode, CornerRadius> Shapes)
 	{
 		public static SharePalette Capture()
 		{
-			Color accent = Theme.ColorOf("Accent", Color.FromArgb("#0B6E8A"));
-
 			Dictionary<TransitMode, SKColor> modes = [];
 			Dictionary<TransitMode, CornerRadius> shapes = [];
 
@@ -122,10 +92,9 @@ public static class JourneyShareImage
 
 			return new SharePalette(Sk(Theme.ColorOf("Bg", Color.FromArgb("#F2F4F5"))),
 				Sk(Theme.ColorOf("Surface", Colors.White)),
-				Sk(Theme.ColorOf("Raised", Color.FromArgb("#DFE6E9"))),
-				Sk(Theme.ColorOf("Outline", Color.FromArgb("#B4C1C7"))),
 				Sk(Theme.ColorOf("Ink", Color.FromArgb("#0F1A1F"))),
-				Sk(Theme.ColorOf("InkMuted", Color.FromArgb("#4A5960"))), Sk(accent),
+				Sk(Theme.ColorOf("InkMuted", Color.FromArgb("#4A5960"))),
+				Sk(Theme.ColorOf("Accent", Color.FromArgb("#0B6E8A"))),
 				Sk(Theme.ColorOf("OnTime", Color.FromArgb("#15803D"))),
 				Sk(Theme.ColorOf("Delay", Color.FromArgb("#9A5B00"))),
 				Sk(Theme.ColorOf("Cancelled", Color.FromArgb("#B91C1C"))), modes, shapes);
@@ -138,8 +107,6 @@ public static class JourneyShareImage
 	/// <summary>One layout pass. Without a canvas it only measures.</summary>
 	private sealed class Painter(SKCanvas? canvas, SharePalette p, ShareFonts fonts)
 	{
-		private bool Draw => canvas is not null;
-
 		public Geometry Paint(JourneyShareModel model, IUiStrings strings, Geometry? known)
 		{
 			JourneyStrings text = strings.Journey;
@@ -153,8 +120,6 @@ public static class JourneyShareImage
 				using var card = new SKPaint { Color = p.Card, IsAntialias = true };
 				canvas.DrawRoundRect(new SKRect(Margin, known.CardTop, Width - Margin, known.CardBottom), CardRadius, CardRadius, card);
 			}
-
-			// ----- Route and figures: one slim block, no banner -----
 
 			y += Text($"{model.Origin} → {model.Destination}", Margin, y, inner, SzTitle, fonts.Semibold, p.Ink, 2) + 6;
 
@@ -195,8 +160,6 @@ public static class JourneyShareImage
 
 			float cardTop = y;
 
-			// ----- Timeline card -----
-
 			y += CardInset;
 
 			float left = Margin + CardInset;
@@ -216,7 +179,7 @@ public static class JourneyShareImage
 					ShareStepKind.Depart => Endpoint(step, text.Depart, left, timeColumn, rail, content, contentWidth, y),
 					ShareStepKind.Ride => Ride(step, text, left, timeColumn, rail, content, contentWidth, y),
 					ShareStepKind.Walk => Walk(step, text, rail, content, contentWidth, y),
-					ShareStepKind.Change => Change(step, text, rail, content, contentWidth, y),
+					ShareStepKind.Change => Change(step, text, content, contentWidth, y),
 					ShareStepKind.Stay => Stay(step, text, rail, content, contentWidth, y, walksOn: i + 1 < model.Steps.Count && model.Steps[i + 1].Kind == ShareStepKind.Walk),
 					_ => Endpoint(step, text.Arrive, left, timeColumn, rail, content, contentWidth, y)
 				};
@@ -226,10 +189,8 @@ public static class JourneyShareImage
 
 			float cardBottom = y;
 
-			// ----- Signature: small and quiet -----
-
 			y += 14;
-			y += Text("DDjourneys", Margin, y, inner, 20, fonts.Regular, p.Muted.WithAlpha(150), 1, align: SKTextAlign.Right);
+			y += Text("DDjourneys", Margin, y, inner, 20, fonts.Regular, p.Muted.WithAlpha(150), 1, alignRight: true);
 			y += 22;
 
 			return new Geometry(y, cardTop, cardBottom);
@@ -364,16 +325,7 @@ public static class JourneyShareImage
 			SKColor color = step.IsEndangered ? p.Cancelled : p.Muted;
 			float height = Text(label, content, y + 4, contentWidth, SzSub, fonts.Regular, color, 3) + 8;
 
-			if (step.IsEndangered)
-			{
-				height += Text(text.ConnectionMayBeMissed, content, y + height, contentWidth, SzSmall, fonts.Semibold, p.Cancelled, 2);
-			}
-			else if (step.IsGuaranteed)
-			{
-				height += Text(text.ConnectionGuaranteed, content, y + height, contentWidth, SzSmall, fonts.Semibold, p.OnTime, 2);
-			}
-
-			height = Math.Max(44, height);
+			height = Math.Max(44, height + Risk(step, text, content, y + height, contentWidth));
 
 			if (canvas is not null)
 			{
@@ -385,7 +337,7 @@ public static class JourneyShareImage
 			return y + height + 16;
 		}
 
-		private float Change(ShareStep step, JourneyStrings text, float rail, float content, float contentWidth, float y)
+		private float Change(ShareStep step, JourneyStrings text, float content, float contentWidth, float y)
 		{
 			string wait = Format.Wait(step.Duration ?? TimeSpan.Zero, step.IsSpare, text);
 
@@ -399,18 +351,16 @@ public static class JourneyShareImage
 				ChangeIcon(content, y + 4 + ((LineHeight(SzSub) - icon) / 2), icon, color);
 			}
 
-			if (step.IsEndangered)
-			{
-				height += Text(text.ConnectionMayBeMissed, content + icon + 10, y + height, contentWidth - icon - 10, SzSmall, fonts.Semibold, p.Cancelled, 2);
-			}
-			else if (step.IsGuaranteed)
-			{
-				height += Text(text.ConnectionGuaranteed, content + icon + 10, y + height, contentWidth - icon - 10, SzSmall, fonts.Semibold, p.OnTime, 2);
-			}
+			height += Risk(step, text, content + icon + 10, y + height, contentWidth - icon - 10);
 
 			// The next ride draws the rail through the change.
 			return y + Math.Max(44, height) + 16;
 		}
+
+		/// <summary>That a change may be missed or is held, under it; returns the height.</summary>
+		private float Risk(ShareStep step, JourneyStrings text, float x, float y, float width) =>
+			step.IsEndangered ? Text(text.ConnectionMayBeMissed, x, y, width, SzSmall, fonts.Semibold, p.Cancelled, 2)
+				: step.IsGuaranteed ? Text(text.ConnectionGuaranteed, x, y, width, SzSmall, fonts.Semibold, p.OnTime, 2) : 0;
 
 		private float Stay(ShareStep step, JourneyStrings text, float rail, float content, float contentWidth, float y, bool walksOn)
 		{
@@ -494,13 +444,13 @@ public static class JourneyShareImage
 		/// <summary>The time on the same line as its stop; a real-time deviation sits right under it.</summary>
 		private void TimeCell(DateTimeOffset? planned, DateTimeOffset? live, float left, float width, float y)
 		{
-			Text(Format.TimeOrDash(planned), left, y, width, SzBody, fonts.Semibold, p.Ink, 1, align: SKTextAlign.Right);
+			Text(Format.TimeOrDash(planned), left, y, width, SzBody, fonts.Semibold, p.Ink, 1, alignRight: true);
 
 			if (live is { } actual && planned is { } plan)
 			{
 				SKColor color = actual > plan ? p.Delay : p.OnTime;
 
-				Text(Format.TimeOrDash(actual), left, y + LineHeight(SzBody), width, SzLive, fonts.Semibold, color, 1, align: SKTextAlign.Right);
+				Text(Format.TimeOrDash(actual), left, y + LineHeight(SzBody), width, SzLive, fonts.Semibold, color, 1, alignRight: true);
 			}
 		}
 
@@ -525,16 +475,12 @@ public static class JourneyShareImage
 					IsAntialias = true,
 					Style = SKPaintStyle.Stroke,
 					StrokeWidth = size * 0.11f,
-					StrokeCap = SKStrokeCap.Round,
-					StrokeJoin = SKStrokeJoin.Round
+					StrokeCap = SKStrokeCap.Round
 				};
 
 			float s = size;
 
-			// Upper arrow to the right, lower arrow to the left. Plain segments instead of an
-			// SKPath (its MoveTo/LineTo are obsolete in SkiaSharp 4 and its builder does not exist
-			// in 3.116, which CI still restores): with this paint's round cap and join the segments
-			// draw exactly what the path drew.
+			// Upper arrow to the right, lower arrow to the left; the round caps join the segments.
 			canvas!.DrawLine(x + (s * 0.12f), y + (s * 0.32f), x + (s * 0.86f), y + (s * 0.32f), paint);
 			canvas!.DrawLine(x + (s * 0.66f), y + (s * 0.12f), x + (s * 0.88f), y + (s * 0.32f), paint);
 			canvas!.DrawLine(x + (s * 0.88f), y + (s * 0.32f), x + (s * 0.66f), y + (s * 0.52f), paint);
@@ -552,7 +498,8 @@ public static class JourneyShareImage
 		{
 			float padding = size * 0.65f;
 			float height = PillHeight(size);
-			float width = Math.Max(height, Measure(label, face, size) + (2 * padding));
+			float labelWidth = Measure(label, face, size);
+			float width = Math.Max(height, labelWidth + (2 * padding));
 
 			if (canvas is not null)
 			{
@@ -580,10 +527,7 @@ public static class JourneyShareImage
 					canvas.DrawRoundRect(rect, half, half, paint);
 				}
 
-				float labelWidth = Measure(label, face, size);
-				x += (width - labelWidth) / 2 - padding;
-
-				DrawLine(label, x + padding, y + ((height - LineHeight(size)) / 2), size, face, ink, 0);
+				DrawLine(label, x + ((width - labelWidth) / 2), y + ((height - LineHeight(size)) / 2), size, face, ink);
 			}
 
 			return width;
@@ -595,26 +539,17 @@ public static class JourneyShareImage
 
 		/// <summary>Wrapped text with at most <paramref name="maxLines"/> lines; returns its height.</summary>
 		private float Text(string value, float x, float y, float width, float size, SKTypeface face,
-			SKColor color, int maxLines, SKTextAlign align = SKTextAlign.Left, float spacing = 0,
-			bool measureOnly = false)
+			SKColor color, int maxLines, bool alignRight = false)
 		{
-			List<string> lines = Wrap(value, face, size, width, maxLines, spacing);
+			List<string> lines = Wrap(value, face, size, width, maxLines);
 
-			if (Draw && !measureOnly)
+			if (canvas is not null)
 			{
 				for (int i = 0; i < lines.Count; i++)
 				{
-					float lineWidth = Measure(lines[i], face, size, spacing);
+					float start = alignRight ? x + width - Measure(lines[i], face, size) : x;
 
-					float start =
-						align switch
-						{
-							SKTextAlign.Right => x + width - lineWidth,
-							SKTextAlign.Center => x + ((width - lineWidth) / 2),
-							_ => x
-						};
-
-					DrawLine(lines[i], start, y + (i * LineHeight(size)), size, face, color, spacing);
+					DrawLine(lines[i], start, y + (i * LineHeight(size)), size, face, color);
 				}
 			}
 
@@ -622,7 +557,7 @@ public static class JourneyShareImage
 		}
 
 		/// <summary>One line at an explicit baseline, split into runs of faces that have the glyphs.</summary>
-		private void DrawLine(string line, float x, float top, float size, SKTypeface face, SKColor color, float spacing)
+		private void DrawLine(string line, float x, float top, float size, SKTypeface face, SKColor color)
 		{
 			using var probe = new SKFont(face, size);
 			SKFontMetrics metrics = probe.Metrics;
@@ -637,24 +572,12 @@ public static class JourneyShareImage
 			{
 				using var font = new SKFont(runFace, size) { Subpixel = true };
 
-				if (spacing <= 0)
-				{
-					canvas!.DrawText(run, x, baseline, SKTextAlign.Left, font, paint);
-					x += font.MeasureText(run);
-				}
-				else
-				{
-					foreach (Rune rune in run.EnumerateRunes())
-					{
-						string glyph = rune.ToString();
-						canvas!.DrawText(glyph, x, baseline, SKTextAlign.Left, font, paint);
-						x += font.MeasureText(glyph) + spacing;
-					}
-				}
+				canvas!.DrawText(run, x, baseline, SKTextAlign.Left, font, paint);
+				x += font.MeasureText(run);
 			}
 		}
 
-		private float Measure(string value, SKTypeface face, float size, float spacing = 0)
+		private float Measure(string value, SKTypeface face, float size)
 		{
 			float width = 0;
 
@@ -664,7 +587,7 @@ public static class JourneyShareImage
 				width += font.MeasureText(run);
 			}
 
-			return spacing > 0 ? width + (spacing * value.EnumerateRunes().Count()) : width;
+			return width;
 		}
 
 		private IEnumerable<(string Run, SKTypeface Face)> Runs(string value, SKTypeface preferred)
@@ -693,7 +616,7 @@ public static class JourneyShareImage
 		}
 
 		/// <summary>Greedy word wrap with an ellipsis on the last line when the text is longer.</summary>
-		private List<string> Wrap(string value, SKTypeface face, float size, float width, int maxLines, float spacing)
+		private List<string> Wrap(string value, SKTypeface face, float size, float width, int maxLines)
 		{
 			List<string> lines = [];
 			string[] words = value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -703,7 +626,7 @@ public static class JourneyShareImage
 			{
 				string candidate = current.Length == 0 ? words[i] : $"{current} {words[i]}";
 
-				if (current.Length > 0 && Measure(candidate, face, size, spacing) > width)
+				if (current.Length > 0 && Measure(candidate, face, size) > width)
 				{
 					lines.Add(current);
 					current = words[i];
@@ -711,7 +634,7 @@ public static class JourneyShareImage
 					if (lines.Count == maxLines)
 					{
 						// No room left: shorten the last line and mark the cut.
-						lines[^1] = Ellipsize($"{lines[^1]} {string.Join(' ', words.Skip(i))}", face, size, width, spacing);
+						lines[^1] = Ellipsize($"{lines[^1]} {string.Join(' ', words.Skip(i))}", face, size, width);
 						return lines;
 					}
 				}
@@ -723,20 +646,17 @@ public static class JourneyShareImage
 
 			if (current.Length > 0)
 			{
-				lines.Add(
-					Measure(current, face, size, spacing) > width
-						? Ellipsize(current, face, size, width, spacing)
-						: current);
+				lines.Add(Measure(current, face, size) > width ? Ellipsize(current, face, size, width) : current);
 			}
 
 			return lines.Count == 0 ? [string.Empty] : lines;
 		}
 
-		private string Ellipsize(string value, SKTypeface face, float size, float width, float spacing)
+		private string Ellipsize(string value, SKTypeface face, float size, float width)
 		{
 			string text = value;
 
-			while (text.Length > 1 && Measure($"{text}…", face, size, spacing) > width)
+			while (text.Length > 1 && Measure($"{text}…", face, size) > width)
 			{
 				text = text[..^1];
 			}

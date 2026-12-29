@@ -21,14 +21,13 @@ public enum SharedKind
 /// <param name="UpdatedAt">When the station last reported (last_reported).</param>
 /// <param name="OperatorId">Stable operator key ("nextbike"); marker ids are namespaced with it.</param>
 /// <param name="IsVirtual">No docks: an area to leave the bike in (MOBIbike's virtual stations), not a MOBIpunkt.</param>
-/// <param name="Capacity">Docks in total, for a physical station.</param>
 /// <param name="EBikes">Of <paramref name="Bikes"/>, how many are electric (from vehicle_types_available).</param>
 /// <param name="AppPackage">The operator's Android app ("de.nextbike"): rental links open there.</param>
 /// <param name="CargoBikes">Of <paramref name="Bikes"/>, how many are cargo bikes.</param>
 public sealed record SharedStation(string Operator, string StationId, string Name, double Lat, double Lon,
 	int Bikes, int? Docks = null, bool? IsRenting = null, Uri? AppUri = null, Uri? WebUri = null,
 	Uri? Website = null, DateTimeOffset? UpdatedAt = null, string OperatorId = "", bool IsVirtual = false,
-	int? Capacity = null, int EBikes = 0, string? AppPackage = null, int CargoBikes = 0)
+	int EBikes = 0, string? AppPackage = null, int CargoBikes = 0)
 {
 	/// <summary>Whether the counts come from a live status (without one, 0 bikes means "unknown").</summary>
 	public bool HasStatus => IsRenting is not null || UpdatedAt is not null;
@@ -39,4 +38,4 @@ public sealed record SharedStation(string Operator, string StationId, string Nam
 /// <param name="AppPackage">The operator's Android app: renting opens there.</param>
 public sealed record SharedVehicle(string OperatorId, string Operator, string Id, double Lat, double Lon,
 	SharedKind Kind, int? RangeMeters = null, Uri? AppUri = null, Uri? WebUri = null, Uri? Website = null,
-	string? AppPackage = null, DateTimeOffset? UpdatedAt = null);
+	string? AppPackage = null);

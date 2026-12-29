@@ -206,7 +206,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 			TryStartExploring();
 		}
 
-		// B4: the diversions note of a line course (only line-course maps carry it).
+		// The diversions note of a line course (only line-course maps carry it).
 		if (query.TryGetValue(Routes.MapNotice, out object? note) && note is Task<string?> notice) _ = ShowNoticeAsync(notice);
 
 		UpdateHint(null);

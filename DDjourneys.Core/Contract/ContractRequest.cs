@@ -19,8 +19,6 @@ public sealed record ContractTime(bool IsNow, DateTimeOffset? Absolute, DateTime
 public sealed record ContractCallbacks(Uri? Success, Uri? Error)
 {
 	public static readonly ContractCallbacks None = new(null, null);
-
-	public bool IsEmpty => Success is null && Error is null;
 }
 
 /// <summary>A valid, normalized request. Everything in it has been checked; consumers need not re-validate.</summary>

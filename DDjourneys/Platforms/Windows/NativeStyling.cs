@@ -29,22 +29,15 @@ internal static class NativeStyling
 	public static void Install() => EntryHandler.Mapper.AppendToMapping("DDjourneysNoNativeFrame",
 		(handler, _) => RemoveFrame(handler.PlatformView));
 
-	private static void RemoveFrame(TextBox? box)
+	private static void RemoveFrame(TextBox box)
 	{
-		if (box is null) return;
+		var clear = new global::Microsoft.UI.Xaml.Media.SolidColorBrush(global::Microsoft.UI.Colors.Transparent);
 
-		foreach (string key in BrushKeys)
-		{
-			box.Resources[key] = new global::Microsoft.UI.Xaml.Media.SolidColorBrush(global::Microsoft.UI.Colors.Transparent);
-		}
-
-		foreach (string key in ThicknessKeys)
-		{
-			box.Resources[key] = new global::Microsoft.UI.Xaml.Thickness(0);
-		}
+		foreach (string key in BrushKeys) box.Resources[key] = clear;
+		foreach (string key in ThicknessKeys) box.Resources[key] = new global::Microsoft.UI.Xaml.Thickness(0);
 
 		box.BorderThickness = new global::Microsoft.UI.Xaml.Thickness(0);
-		box.Background = new global::Microsoft.UI.Xaml.Media.SolidColorBrush(global::Microsoft.UI.Colors.Transparent);
+		box.Background = clear;
 
 		// The template reads the resources when it is applied; re-apply if it already was.
 		box.ApplyTemplate();

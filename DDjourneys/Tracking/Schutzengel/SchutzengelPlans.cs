@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using DDjourneys.Core.Models;
 using DDjourneys.Core.Serialization;
 using DDjourneys.Core.Tracking;
 
@@ -10,8 +11,7 @@ namespace DDjourneys.Tracking.Schutzengel;
 /// The plan options object of the service (<c>planOptions</c> / <c>newOptions</c>).
 /// <see cref="Type"/> is "static" (once) or "periodic" with <see cref="Weekdays"/> as English day names
 /// ("Monday" ...); a static plan sends <c>weekdays: null</c>. DVB's site asks for a login before a plan
-/// repeats, but that check is in its page, not seen in the service calls: whether the service takes a
-/// repeating plan from an account without a login is not verified - a refusal is shown as one.
+/// repeats; whether the service takes a repeating plan from an anonymous account is not verified.
 /// </summary>
 internal sealed record SchutzengelOptions(string Type, IReadOnlyList<string>? Weekdays, bool StartActive,
 	int StartLeadSeconds, bool Change, bool Problem)
@@ -210,46 +210,37 @@ internal enum SchutzengelNoticeSeverity
 
 internal sealed record SchutzengelNotice(string Title, string Message, DateTimeOffset? Time)
 {
-	public string Text =>
-		string.IsNullOrWhiteSpace(Message) ? Title : string.IsNullOrWhiteSpace(Title)
-				? Message
-				: $"{Title}: {Message}";
+	private static readonly string[] CancellationWords = ["fällt aus", "fallen aus", "ausfall", "entfällt", "entfallen", "cancel"];
+	private static readonly string[] LiftWords = ["aufzug", "aufzüge", "fahrstuhl", "fahrstühle", "rolltreppe", "elevator", "escalator"];
+	private static readonly string[] ConnectionWords = ["anschluss", "umstieg", "connection", "transfer"];
+	private static readonly string[] RiskWords = ["gefährdet", "verpasst", "endanger", "missed", "at risk"];
+
+	// Computed once: every render pass reads them.
+	public string Text { get; } = Compose(Title, Message);
+
+	/// <summary>Tells notices apart by what they say; stored for one that was swiped away.</summary>
+	public string Key { get; } =
+		string.Create(CultureInfo.InvariantCulture, $"{Time?.ToUnixTimeMilliseconds()}|{Compose(Title, Message)}");
 
 	/// <summary>
-	/// The wording is defined by the service, so this is a fallback only; the timeline's own
-	/// connection check does not depend on it. German and English phrases are recognised.
+	/// Read from the service's wording, German or English; the timeline's own connection check does not depend on it.
+	/// A lift that is out of order cancels no journey.
 	/// </summary>
-	public SchutzengelNoticeSeverity Severity
-	{
-		get
-		{
-			string text = Text;
-
-			// A lift that is out of order cancels no journey.
-			if (ContainsAny(text, "fällt aus", "fallen aus", "ausfall", "entfällt", "entfallen", "cancel")
-				&& !ContainsAny(text, "aufzug", "aufzüge", "fahrstuhl", "fahrstühle", "rolltreppe", "elevator", "escalator"))
-			{
-				return SchutzengelNoticeSeverity.Cancellation;
-			}
-
-			bool mentionsConnection = ContainsAny(text, "anschluss", "umstieg", "connection", "transfer");
-
-			if (mentionsConnection
-				&& ContainsAny(text, "gefährdet", "verpasst", "endanger", "missed", "at risk"))
-			{
-				return SchutzengelNoticeSeverity.ConnectionRisk;
-			}
-
-			return SchutzengelNoticeSeverity.Information;
-		}
-	}
+	public SchutzengelNoticeSeverity Severity { get; } = SeverityOf(Compose(Title, Message));
 
 	/// <summary>"Einstieg X: bitte gehen Sie zur Haltestelle X Steig 1": valid until the ride starts.</summary>
 	public bool IsBoardingInstruction =>
-		Severity == SchutzengelNoticeSeverity.Information
-		&& DDjourneys.Core.Tracking.NoticePolicy.IsBoardingInstruction(Text);
+		Severity == SchutzengelNoticeSeverity.Information && NoticePolicy.IsBoardingInstruction(Text);
 
-	private static bool ContainsAny(string text, params string[] phrases) =>
+	private static string Compose(string title, string message) =>
+		string.IsNullOrWhiteSpace(message) ? title : string.IsNullOrWhiteSpace(title) ? message : $"{title}: {message}";
+
+	private static SchutzengelNoticeSeverity SeverityOf(string text) =>
+		ContainsAny(text, CancellationWords) && !ContainsAny(text, LiftWords) ? SchutzengelNoticeSeverity.Cancellation
+			: ContainsAny(text, ConnectionWords) && ContainsAny(text, RiskWords) ? SchutzengelNoticeSeverity.ConnectionRisk
+			: SchutzengelNoticeSeverity.Information;
+
+	private static bool ContainsAny(string text, string[] phrases) =>
 		phrases.Any(phrase => text.Contains(phrase, StringComparison.OrdinalIgnoreCase));
 }
 
@@ -468,18 +459,18 @@ internal static class SchutzengelRawSummaryParser
 		// Per change between two consecutive rides: does the provider ensure it (the next vehicle waits)?
 		List<bool> ensured = [];
 
-		for (int r = 0; r + 1 < rides.Count; r++)
-		{
-			int from = movements.IndexOf(rides[r]);
-			int to = movements.IndexOf(rides[r + 1]);
-			bool change = false;
+		bool? change = null;
 
-			for (int m = from; m < to && !change; m++)
+		foreach ((JsonElement partial, _, bool ride) in movements)
+		{
+			if (ride)
 			{
-				change = HasEnsuredTransition(movements[m].Partial);
+				if (change is { } before) ensured.Add(before);
+
+				change = false;
 			}
 
-			ensured.Add(change);
+			if (change == false) change = HasEnsuredTransition(partial);
 		}
 
 		string? fingerprint = null;
@@ -491,7 +482,7 @@ internal static class SchutzengelRawSummaryParser
 			JsonElement rideLast = rideNodes[rideNodes.GetArrayLength() - 1];
 
 			fingerprint =
-				JourneyFingerprint.Compose(
+				JourneyIdentity.Compose(
 					ReadTime(rideFirst, "departureDateTime")?.ToUnixTimeMilliseconds(),
 					ReadTime(rideLast, "arrivalDateTime")?.ToUnixTimeMilliseconds(),
 					rides.Select(
@@ -502,9 +493,9 @@ internal static class SchutzengelRawSummaryParser
 		}
 
 		return new SchutzengelRawSummary(
-			DDjourneys.Core.Models.StopLabel.Compose(SchutzengelPlanList.ReadString(firstNode, "name"),
+			StopLabel.Compose(SchutzengelPlanList.ReadString(firstNode, "name"),
 				SchutzengelPlanList.ReadString(firstNode, "city")),
-			DDjourneys.Core.Models.StopLabel.Compose(SchutzengelPlanList.ReadString(lastNode, "name"),
+			StopLabel.Compose(SchutzengelPlanList.ReadString(lastNode, "name"),
 				SchutzengelPlanList.ReadString(lastNode, "city")),
 			ReadTime(firstNode, "departureDateTime") ?? ReadTime(firstNode, "arrivalDateTime"),
 			ReadTime(lastNode, "arrivalDateTime") ?? ReadTime(lastNode, "departureDateTime"),
