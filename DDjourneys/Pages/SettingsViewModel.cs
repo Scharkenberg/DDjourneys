@@ -487,8 +487,8 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 	private void RefreshLocalizedProperties()
 	{
-		Notify(nameof(AppearanceSummary), nameof(MaxResultsText), nameof(TimeoutText),
-			nameof(SearchDelayText), nameof(MinQueryLengthText), nameof(Version));
+		// Most rows of the page word something.
+		OnPropertyChanged(string.Empty);
 	}
 
 	private void Reset()

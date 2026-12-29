@@ -292,7 +292,7 @@ public static class JourneyShareImage
 				{
 					0 => string.Empty,
 					1 => text.OneStop,
-					int count => string.Format(CultureInfo.CurrentCulture, text.MultipleStops, count)
+					int count => Format.Count(text.MultipleStops, count)
 				};
 
 			string ride = Format.Duration(step.LiveTime ?? step.Time, step.EndLiveTime ?? step.EndTime);

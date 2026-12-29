@@ -340,8 +340,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	public string LinesSummary =>
 		Lines.Count == 0
 			? string.Empty
-			: string.Format(CultureInfo.CurrentCulture, _localization.CurrentStrings.Extras.LinesCount,
-				Lines.Count);
+			: Format.Count(_localization.CurrentStrings.Extras.LinesCount, Lines.Count);
 
 	public string ServicePointsSummary =>
 		_servicePointsLoaded && ServicePoints.Count > 0

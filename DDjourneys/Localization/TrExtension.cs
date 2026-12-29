@@ -12,11 +12,7 @@ public sealed class TrExtension : IMarkupExtension<BindingBase>
 			throw new InvalidOperationException("A localization key is required.");
 		}
 
-		return new Binding
-		{
-			Source = LocalizationService.Current,
-			Path = $"CurrentStrings.{Key}"
-		};
+		return BindingBase.Create(static (LocalizedText text) => text.Text, BindingMode.OneWay, source: LocalizedText.Of(Key));
 	}
 
 	object IMarkupExtension.ProvideValue(IServiceProvider serviceProvider) => ProvideValue(serviceProvider);

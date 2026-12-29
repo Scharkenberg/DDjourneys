@@ -127,7 +127,7 @@ public static class JourneyShareText
 			{
 				0 => string.Empty,
 				1 => $" · {text.OneStop}",
-				int count => $" · {string.Format(CultureInfo.CurrentCulture, text.MultipleStops, count)}"
+				int count => $" · {Format.Count(text.MultipleStops, count)}"
 			};
 
 		builder.AppendLine(

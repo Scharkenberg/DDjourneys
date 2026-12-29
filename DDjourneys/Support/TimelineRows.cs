@@ -301,7 +301,7 @@ public sealed partial class LegRow : TimelineRow
 			JourneyStrings strings = LocalizationService.Current.CurrentStrings.Journey;
 
 			return Intermediates.Count == 1 ? strings.OneStop
-				: string.Format(System.Globalization.CultureInfo.CurrentCulture, strings.MultipleStops, Intermediates.Count);
+				: Format.Count(strings.MultipleStops, Intermediates.Count);
 		}
 	}
 

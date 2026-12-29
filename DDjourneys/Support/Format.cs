@@ -118,6 +118,17 @@ public static class Format
 	public static string Time(DateTimeOffset value) =>
 		TimeZoneInfo.ConvertTime(value, Zone).ToString("HH:mm", CultureInfo.CurrentCulture);
 
+	/// <summary>
+	/// A counted word: "1 line|{0} lines", or for Czech one, two to four, and more: "1 linka|{0} linky|{0} linek".
+	/// </summary>
+	public static string Count(string forms, int count)
+	{
+		string[] form = forms.Split('|');
+		int at = count == 1 ? 0 : form.Length > 2 && count is >= 2 and <= 4 ? 1 : form.Length - 1;
+
+		return string.Format(CultureInfo.CurrentCulture, form[at], count);
+	}
+
 	/// <summary>When something was fetched: "14:02", with its day when that was not today.</summary>
 	public static string Stamp(DateTimeOffset value) =>
 		ToWall(value) is var wall && wall.Date == NowLocal().Date ? Time(value) : $"{DayLabel(wall)} {Time(value)}";
@@ -162,7 +173,7 @@ public static class Format
 		{
 			0 => strings.Direct,
 			1 => strings.OneTransfer,
-			int count => string.Format(CultureInfo.CurrentCulture, strings.MultipleTransfers, count)
+			int count => Count(strings.MultipleTransfers, count)
 		};
 
 	/// <summary>
