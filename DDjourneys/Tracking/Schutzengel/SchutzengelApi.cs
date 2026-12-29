@@ -36,21 +36,26 @@ internal sealed class SchutzengelApi
 	private readonly HttpClient _http;
 	private readonly Func<CancellationToken, Task<string?>> _loadToken;
 	private readonly Func<string, CancellationToken, Task> _saveToken;
-	private readonly Action _removeToken;
 
 	private volatile string? _token;
 
+	/// <summary>
+	/// A new account loses every followed journey: the old one is given up only when the service has refused it for this
+	/// long, without a single good answer in between.
+	/// </summary>
+	private static readonly TimeSpan RefusalPatience = TimeSpan.FromMinutes(10);
+
+	private DateTimeOffset? _refusedSince;
+
 	internal SchutzengelApi(HttpClient http)
-		: this(http, static _ => Task.FromResult<string?>(null), static (_, _) => Task.CompletedTask,
-			static () => { }) { }
+		: this(http, static _ => Task.FromResult<string?>(null), static (_, _) => Task.CompletedTask) { }
 
 	internal SchutzengelApi(HttpClient http, Func<CancellationToken, Task<string?>> loadToken,
-		Func<string, CancellationToken, Task> saveToken, Action removeToken)
+		Func<string, CancellationToken, Task> saveToken)
 	{
 		_http = http;
 		_loadToken = loadToken;
 		_saveToken = saveToken;
-		_removeToken = removeToken;
 	}
 
 	// ----- Authentication -----
@@ -290,17 +295,18 @@ internal sealed class SchutzengelApi
 
 		if (result.Status == HttpStatusCode.Unauthorized)
 		{
-			Log("Authentication rejected (401) twice; replacing the token once.");
+			Log("Authentication rejected (401) twice.");
 
 			await RefreshAfterAuthenticationFailureAsync(token, cancellationToken).ConfigureAwait(false);
 
-			string retryToken = _token
-				?? throw new InvalidOperationException(
-					"Schutzengel authentication recovery did not produce a token.");
-
-			result = await SendAuthenticatedAsync(method, path, body, retryToken,
-				planId, tripId, dataVersion, notificationCount, cancellationToken).ConfigureAwait(false);
+			if (_token is { } replacement && replacement != token)
+			{
+				result = await SendAuthenticatedAsync(method, path, body, replacement,
+					planId, tripId, dataVersion, notificationCount, cancellationToken).ConfigureAwait(false);
+			}
 		}
+
+		if (result.Status != HttpStatusCode.Unauthorized) _refusedSince = null;
 
 		if ((int)result.Status is < 200 or >= 300 && result.Status != answer)
 		{
@@ -365,9 +371,12 @@ internal sealed class SchutzengelApi
 				return;
 			}
 
-			_removeToken();
-			_token = null;
+			_refusedSince ??= DateTimeOffset.UtcNow;
 
+			// The request fails with its 401; what is known stays on screen and the next pass asks again.
+			if (DateTimeOffset.UtcNow - _refusedSince < RefusalPatience) return;
+
+			// The new account first: without one the old token is all there is.
 			string created = await CreateAccountAsync(cancellationToken).ConfigureAwait(false);
 
 			await _saveToken(created, cancellationToken).ConfigureAwait(false);

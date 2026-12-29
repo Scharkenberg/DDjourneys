@@ -21,9 +21,6 @@ internal sealed class IosLiveJourneySurface : ILiveJourneySurface
 	private readonly Lock _gate = new();
 	private readonly Dictionary<string, PlannedAlert> _planned = new(StringComparer.Ordinal);
 
-	/// <summary>Per plan and kind: when the system last raised a planned alert.</summary>
-	private readonly Dictionary<(string PlanId, JourneyAlertKind Kind), DateTimeOffset> _raised = new();
-
 	private string _shown = string.Empty;
 	private LiveJourneyContent? _content;
 	private bool _isActivity;
@@ -130,14 +127,7 @@ internal sealed class IosLiveJourneySurface : ILiveJourneySurface
 
 				foreach ((string id, PlannedAlert old) in _planned)
 				{
-					if (next.ContainsKey(id)) continue;
-
-					if (old.At <= now) _raised[(old.Alert.PlanId, old.Alert.Kind)] = old.At;
-					else
-					{
-						_raised.Remove((old.Alert.PlanId, old.Alert.Kind));
-						NotificationHost.CallOff(id);
-					}
+					if (!next.ContainsKey(id) && old.At > now) NotificationHost.CallOff(id);
 				}
 
 				foreach ((string id, PlannedAlert item) in next)
@@ -165,16 +155,6 @@ internal sealed class IosLiveJourneySurface : ILiveJourneySurface
 	{
 		try
 		{
-			lock (_gate)
-			{
-				// The system's clock has raised it, maybe minutes ago while the app was suspended.
-				if (_raised.Remove((alert.PlanId, alert.Kind), out DateTimeOffset at)
-					&& DateTimeOffset.UtcNow - at < TimeSpan.FromMinutes(10))
-				{
-					return;
-				}
-			}
-
 			// Gentle is a banner without a sound: a quiet notification is not seen at all on the iPhone.
 			NotificationHost.Post(IdOf(alert.PlanId, alert.Kind), alert.Title, alert.Text,
 				alert.Kind == JourneyAlertKind.Problem ? NotificationHost.Problem : null, alert.PlanId,

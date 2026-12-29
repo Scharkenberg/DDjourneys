@@ -20,9 +20,10 @@ internal static class SchutzengelLiveContent
 	/// The optional <paramref name="disruptionLine"/> (B4, the auto-watch of W1-B4b) is appended as a second
 	/// line while the journey is still going. No line that counts stops or minutes: it changed the content at
 	/// every stop and every minute, and each change is a notification update.
+	/// <paramref name="asOf"/>: the last answer of the service, when it is old enough to be worth saying.
 	/// </summary>
 	public static LiveJourneyContent Create(string planId, TripSnapshot snapshot, TrackingPhase phase,
-		string? notice, DateTimeOffset now, TrackingStrings strings, string? disruptionLine = null)
+		string? notice, DateTimeOffset now, TrackingStrings strings, string? disruptionLine = null, DateTimeOffset? asOf = null)
 	{
 		ArgumentNullException.ThrowIfNull(snapshot);
 		ArgumentNullException.ThrowIfNull(strings);
@@ -155,6 +156,13 @@ internal static class SchutzengelLiveContent
 			&& phase is not TrackingPhase.Cancelled)
 		{
 			text = $"{text}\n{disruptionLine}";
+		}
+
+		if (asOf is { } answered)
+		{
+			string age = string.Format(CultureInfo.CurrentCulture, strings.AsOf, Format.Time(answered));
+
+			delay = delay is null ? age : $"{age} \u00b7 {delay}";
 		}
 
 		int[] segments = [.. snapshot.SegmentLengths.Select(length => Math.Max(1, length))];

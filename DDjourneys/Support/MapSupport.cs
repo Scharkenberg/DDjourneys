@@ -19,7 +19,8 @@ public enum MapBlock
 /// Whether this device can draw the map at all. MapLibre GL 6 needs WebGL 2 and Chromium 94 or newer; on
 /// an older web view (an Android 7 emulator with OpenGL ES 2.0, say) loading the script can end the whole app, because
 /// the web view runs inside the app's process. So the page is not even loaded when the device is known to fail, and a
-/// load that did end the app is remembered and not repeated (<see cref="MapBlock.Crashed"/>).
+/// load that did end the app is remembered and not repeated (<see cref="MapBlock.Crashed"/>). The marker is Android's
+/// alone: elsewhere the map runs in a process of its own, and an app swiped away while it loads is no crash.
 /// </summary>
 public static class MapSupport
 {
@@ -66,7 +67,7 @@ public static class MapSupport
 	{
 		try
 		{
-			if (Preferences.Default.Get(CrashedKey, false) || Preferences.Default.Get(PendingKey, false))
+			if (OperatingSystem.IsAndroid() && (Preferences.Default.Get(CrashedKey, false) || Preferences.Default.Get(PendingKey, false)))
 			{
 				Store(CrashedKey, true);
 				Store(PendingKey, false);
@@ -155,6 +156,8 @@ public static class MapSupport
 
 	private static void Store(string key, bool value)
 	{
+		if (!OperatingSystem.IsAndroid()) return;
+
 		try
 		{
 			Preferences.Default.Set(key, value);

@@ -9,7 +9,7 @@ namespace DDjourneys.Platforms.iOS;
 /// <summary>
 /// The glass under the content of a <see cref="Border"/> marked with <see cref="Glass"/>: the system's Liquid Glass from
 /// iOS 26 on, its blur before. The system makes both solid by itself with Reduce Transparency; the high-contrast
-/// colours get their own solid fill. The tint keeps text as readable as on a card.
+/// colours get their own solid fill and an outline. The tint keeps text as readable as on a card.
 /// </summary>
 [Register("DDGlassView")]
 internal sealed class GlassView : UIVisualEffectView
@@ -96,13 +96,20 @@ internal sealed class GlassView : UIVisualEffectView
 		if (Theme.ColorId == ColorCatalog.ContrastId)
 		{
 			Effect = null;
-			BackgroundColor = _kind == GlassKind.Control ? UIColor.Clear : Theme.ColorOf(_kind == GlassKind.Bar ? "Bg" : "Surface", Colors.White).ToPlatform();
+			BackgroundColor = Theme.ColorOf(_kind == GlassKind.Bar ? "Bg" : "Surface", Colors.White).ToPlatform();
 			ContentView.BackgroundColor = null;
+
+			if (_kind != GlassKind.Bar)
+			{
+				Layer.BorderWidth = 1;
+				Layer.BorderColor = Theme.ColorOf("Outline", Colors.Gray).ToCGColor();
+			}
 
 			return;
 		}
 
 		BackgroundColor = null;
+		Layer.BorderWidth = 0;
 
 		if (_kind == GlassKind.Bar)
 		{

@@ -15,6 +15,9 @@ internal sealed class PressRecognizer : UILongPressGestureRecognizer
 	private const double Dimmed = 0.6;
 	private const double Slack = 10;
 
+	/// <summary>Where the finger went down last on something that can be tapped, in the window.</summary>
+	public static Point LastTouch { get; private set; }
+
 	// Weak: the native view keeps the recognizer, and the recognizer must not keep the page.
 	private readonly WeakReference<View> _view;
 	private CoreGraphics.CGPoint _start;
@@ -62,6 +65,7 @@ internal sealed class PressRecognizer : UILongPressGestureRecognizer
 			case UIGestureRecognizerState.Began:
 				Perf.Tap(view.GetType().Name);
 				_start = LocationInView(null);
+				LastTouch = new Point(_start.X, _start.Y);
 				native.Alpha = (nfloat)(full * Dimmed);
 				break;
 

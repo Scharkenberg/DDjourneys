@@ -18,8 +18,8 @@ public interface ILiveJourneySurface
 	bool ShowsPaused => false;
 
 	/// <summary>
-	/// True when the system can suspend the app while a journey is followed: the surface then hands the alerts whose
-	/// moment is known to the system ahead of time (<see cref="Plan"/>) and <see cref="ShowAlert"/> does not repeat them.
+	/// True when the surface hands the alerts whose moment is known to the system ahead of time (<see cref="Plan"/>), so
+	/// that they come while the app is suspended or has ended. The tracker does not raise those again.
 	/// </summary>
 	bool PlansAlerts => false;
 

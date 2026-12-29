@@ -915,8 +915,7 @@ public sealed partial class JourneyViewModel :
 
 			await File.WriteAllBytesAsync(path, document.Content);
 
-			await Launcher.Default.OpenAsync(
-				new OpenFileRequest(document.FileName, new ReadOnlyFile(path, "application/pdf")));
+			await FileSharing.OpenPdfAsync(path, document.FileName);
 		}
 		catch (Exception ex)
 		{
@@ -1226,12 +1225,7 @@ public sealed partial class JourneyViewModel :
 			}
 			else if (choice == text.ShareAsText)
 			{
-				await Share.Default.RequestAsync(
-					new ShareTextRequest
-					{
-						Title = text.ShareTitle,
-						Text = JourneyShareText.Build(model, strings)
-					});
+				await FileSharing.ShareTextAsync(JourneyShareText.Build(model, strings), text.ShareTitle);
 			}
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Share failed:\n{ex}"); }

@@ -225,7 +225,9 @@ internal sealed record SchutzengelNotice(string Title, string Message, DateTimeO
 		{
 			string text = Text;
 
-			if (ContainsAny(text, "fällt aus", "fallen aus", "ausfall", "entfällt", "entfallen", "cancel"))
+			// A lift that is out of order cancels no journey.
+			if (ContainsAny(text, "fällt aus", "fallen aus", "ausfall", "entfällt", "entfallen", "cancel")
+				&& !ContainsAny(text, "aufzug", "aufzüge", "fahrstuhl", "fahrstühle", "rolltreppe", "elevator", "escalator"))
 			{
 				return SchutzengelNoticeSeverity.Cancellation;
 			}

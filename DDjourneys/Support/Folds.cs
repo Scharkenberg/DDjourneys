@@ -19,8 +19,10 @@ internal static class Folds
 	/// <summary>A side narrower or lower than this holds no pane: a window that only just reaches over the fold is not divided.</summary>
 	private const double LeastSide = 240;
 
+#if ANDROID || IOS
 	/// <summary>The fold came, went or changed its posture. Raised on the UI thread.</summary>
 	public static event EventHandler? Changed;
+#endif
 
 #if ANDROID
 	private static (Android.Graphics.Rect Bounds, bool Separates)? _fold;
@@ -74,6 +76,8 @@ internal static class Folds
 		return FoldLayout.None;
 	}
 #else
+	public static event EventHandler? Changed { add { } remove { } }
+
 	public static bool Possible => false;
 
 	public static FoldLayout Across(VisualElement frame) => FoldLayout.None;

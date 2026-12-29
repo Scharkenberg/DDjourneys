@@ -170,7 +170,7 @@ internal static class NotificationHost
 			}
 		}
 
-		/// <summary>iOS keeps the app running until it is told that the action is done.</summary>
+		/// <summary>iOS keeps the app running until it is told that the action is done, and ends one that takes too long.</summary>
 		private static async Task HandleAsync(string action, string planId, Action done)
 		{
 			try
@@ -183,7 +183,7 @@ internal static class NotificationHost
 
 						if (IosLifecycle.Service<TrackingCallbackBridge>() is { } bridge)
 						{
-							await bridge.HandleActionAsync(action, planId).ConfigureAwait(false);
+							await bridge.HandleActionAsync(action, planId).WaitAsync(TimeSpan.FromSeconds(8)).ConfigureAwait(false);
 						}
 					});
 			}

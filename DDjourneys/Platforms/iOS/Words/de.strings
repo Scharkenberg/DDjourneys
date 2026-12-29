@@ -1,2 +1,3 @@
 NSLocationWhenInUseUsageDescription = "Findet Haltestellen in deiner Nähe, in der App und ihren Widgets, und hält eine verfolgte Verbindung bei ausgeschaltetem Display aktuell.";
 NSPhotoLibraryAddUsageDescription = "Sichert das geteilte Bild in deinen Fotos.";
+NearestStop = "Findet die nächste Haltestelle.";

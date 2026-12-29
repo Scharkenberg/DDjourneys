@@ -308,9 +308,9 @@ public partial class MapPage : PanePage, IQueryAttributable
 			using var cancel = new CancellationTokenSource(LocateWait);
 
 			// Far from the provider's region there is no stop to show: the map opens as if there were no position.
-			if (await _locator.LocateAsync(cancel.Token) is { } here && !IsFarOff(here.Latitude, here.Longitude))
+			if (await _locator.LocateAsync(cancel.Token, rough: true) is { } here && !IsFarOff(here.Latitude, here.Longitude))
 			{
-				return (here.Latitude, here.Longitude, 16, true);
+				return (here.Latitude, here.Longitude, _locator.IsCoarse ? 13 : 16, !_locator.IsCoarse);
 			}
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"[Map] position for the map failed: {ex.Message}"); }

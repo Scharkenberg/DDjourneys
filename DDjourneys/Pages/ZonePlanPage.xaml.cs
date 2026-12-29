@@ -7,6 +7,7 @@ using DDjourneys.Core.Providers.Vvo;
 using DDjourneys.Core.Services;
 using DDjourneys.Localization;
 using DDjourneys.Support;
+using DDjourneys.Support.Sharing;
 using Location = DDjourneys.Core.Models.Location;
 
 namespace DDjourneys.Pages;
@@ -443,7 +444,7 @@ public sealed partial class ZonePlanPage : PanePage, IQueryAttributable
 		{
 			NetworkMapFile pdf = await _maps.GetPdfAsync(DocumentKind);
 
-			await Launcher.Default.OpenAsync(new OpenFileRequest(DocumentTitle, new ReadOnlyFile(pdf.Path, "application/pdf")));
+			await FileSharing.OpenPdfAsync(pdf.Path, DocumentTitle);
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{

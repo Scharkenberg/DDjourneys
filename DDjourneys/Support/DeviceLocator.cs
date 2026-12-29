@@ -1,4 +1,5 @@
 using DDjourneys.Core.Diagnostics;
+using DDjourneys.Localization;
 
 namespace DDjourneys.Support;
 
@@ -7,6 +8,9 @@ public enum DeviceLocationFailure
 {
 	None,
 	PermissionDenied,
+
+	/// <summary>Only a rough position is allowed or known: kilometres wide, too wide to name the nearest stop.</summary>
+	Coarse,
 	Unavailable
 }
 
@@ -25,15 +29,21 @@ public sealed class DeviceLocator
 	/// <summary>A system fix must be at least this precise to be taken (Medium asks for 100-500 m on Android).</summary>
 	private const double PreciseEnoughMeters = 150;
 
+	/// <summary>A wider fix says which part of the city it is, not which stop is near.</summary>
+	private const double CoarseMeters = 1000;
+
+	/// <param name="rough">
+	/// A rough position will do (the map's centre), and the person is not asked for more; <see cref="IsCoarse"/> says so.
+	/// </param>
 	/// <returns>The position, or null with the reason in <see cref="Failure"/>.</returns>
 	public async Task<(double Latitude, double Longitude)?> LocateAsync(
-		CancellationToken cancellationToken = default)
+		CancellationToken cancellationToken = default, bool rough = false)
 	{
 		try
 		{
 			// Permission APIs and sensors expect the main thread.
 			return await MainThread.InvokeOnMainThreadAsync(
-				() => LocateCoreAsync(cancellationToken)).ConfigureAwait(false);
+				() => LocateCoreAsync(rough, cancellationToken)).ConfigureAwait(false);
 		}
 		catch (Exception ex) when (ex is FeatureNotSupportedException
 			or FeatureNotEnabledException
@@ -53,10 +63,30 @@ public sealed class DeviceLocator
 	/// <summary>Reason the last <see cref="LocateAsync"/> returned null.</summary>
 	public DeviceLocationFailure Failure { get; private set; }
 
-	private async Task<(double Latitude, double Longitude)?> LocateCoreAsync(
-		CancellationToken cancellationToken)
+	/// <summary>The last position is a rough one.</summary>
+	public bool IsCoarse { get; private set; }
+
+	/// <summary>What to tell the person about <see cref="Failure"/>.</summary>
+	public string FailureText
+	{
+		get
+		{
+			PlanStrings strings = LocalizationService.Current.CurrentStrings.Plan;
+
+			return
+				Failure switch
+				{
+					DeviceLocationFailure.PermissionDenied => strings.LocationPermissionDenied,
+					DeviceLocationFailure.Coarse => strings.LocationCoarse,
+					_ => strings.LocationUnavailable
+				};
+		}
+	}
+
+	private async Task<(double Latitude, double Longitude)?> LocateCoreAsync(bool rough, CancellationToken cancellationToken)
 	{
 		Failure = DeviceLocationFailure.None;
+		IsCoarse = false;
 
 		PermissionStatus status = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
 
@@ -65,12 +95,27 @@ public sealed class DeviceLocator
 			status = await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
 		}
 
-		if (status != PermissionStatus.Granted)
+		// Restricted: Android's word for "approximate location only".
+		if (status is not (PermissionStatus.Granted or PermissionStatus.Restricted))
 		{
 			Failure = DeviceLocationFailure.PermissionDenied;
 
 			return null;
 		}
+
+#if IOS
+		if (!rough)
+		{
+			using var manager = new CoreLocation.CLLocationManager();
+
+			// "Precise Location" is off for the app: iOS asks whether it may have it this once.
+			if (manager.AccuracyAuthorization == CoreLocation.CLAccuracyAuthorization.ReducedAccuracy)
+			{
+				try { await manager.RequestTemporaryFullAccuracyAuthorizationAsync("NearestStop"); }
+				catch (Foundation.NSErrorException ex) { DiagnosticLog.Write($"[Location] exact position not given: {ex.Message}"); }
+			}
+		}
+#endif
 
 		// A fix the system took moments ago (any app, the map, the last locate) is as good as a new one and comes
 		// at once; a new one can take seconds. Only a young and precise one counts (an old fix would put the
@@ -93,6 +138,19 @@ public sealed class DeviceLocator
 		if (fix is null)
 		{
 			Failure = DeviceLocationFailure.Unavailable;
+
+			return null;
+		}
+
+		IsCoarse = fix.Accuracy > CoarseMeters;
+
+		if (IsCoarse)
+		{
+			DiagnosticLog.Write($"[Location] only a rough fix ({fix.Accuracy:F0} m)");
+
+			if (rough) return (fix.Latitude, fix.Longitude);
+
+			Failure = DeviceLocationFailure.Coarse;
 
 			return null;
 		}

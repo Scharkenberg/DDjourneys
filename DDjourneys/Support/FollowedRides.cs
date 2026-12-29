@@ -7,15 +7,15 @@ namespace DDjourneys.Support;
 
 /// <summary>One ride of a followed journey, as much of it as is needed to look its vehicle up again.</summary>
 public sealed record FollowedRide(string Line, TransitMode Mode, string? Destination,
-	DateTimeOffset? Departure, DateTimeOffset? Arrival, Station From)
+	DateTimeOffset? Departure, DateTimeOffset? Arrival, Station From, Station? To = null)
 {
-	/// <summary>A leg for <c>LegRunResolver</c> (the stop it boards at, the line and the scheduled time).</summary>
+	/// <summary>A leg for <c>LegRunResolver</c> (the stops, the line and the scheduled times).</summary>
 	public JourneyLeg ToLeg() =>
 		new()
 		{
 			Mode = Mode,
 			From = From,
-			To = From,
+			To = To ?? From,
 			ScheduledDeparture = Departure,
 			ScheduledArrival = Arrival,
 			Line = new TransitLine { Name = Line, Mode = Mode, Destination = Destination }
@@ -64,7 +64,12 @@ public static class FollowedRides
 					["StopName"] = leg.From.Name,
 					["StopPlace"] = leg.From.Place,
 					["Latitude"] = leg.From.Latitude,
-					["Longitude"] = leg.From.Longitude
+					["Longitude"] = leg.From.Longitude,
+					["ToId"] = leg.To.Id,
+					["ToName"] = leg.To.Name,
+					["ToPlace"] = leg.To.Place,
+					["ToLatitude"] = leg.To.Latitude,
+					["ToLongitude"] = leg.To.Longitude
 				});
 		}
 
@@ -120,7 +125,18 @@ public static class FollowedRides
 							Place = item["StopPlace"]?.GetValue<string>(),
 							Latitude = item["Latitude"]?.GetValue<double>(),
 							Longitude = item["Longitude"]?.GetValue<double>()
-						}));
+						},
+						item["ToId"]?.GetValue<string>() is { Length: > 0 } toId
+							? new Station
+							{
+								Id = toId,
+								ProviderId = item["ProviderId"]?.GetValue<string>() ?? string.Empty,
+								Name = item["ToName"]?.GetValue<string>() ?? string.Empty,
+								Place = item["ToPlace"]?.GetValue<string>(),
+								Latitude = item["ToLatitude"]?.GetValue<double>(),
+								Longitude = item["ToLongitude"]?.GetValue<double>()
+							}
+							: null));
 			}
 
 			return result;

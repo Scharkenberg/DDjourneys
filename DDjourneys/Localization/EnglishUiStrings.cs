@@ -54,6 +54,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		RouteRemoved = "Route removed",
 		LocationPermissionDenied = "Location access is off",
 		LocationUnavailable = "Can't find your location",
+		LocationCoarse = "Location too imprecise",
 		NoStopNearby = "No stop nearby",
 		Via = "via {0}",
 		AddVia = "Add stopover",

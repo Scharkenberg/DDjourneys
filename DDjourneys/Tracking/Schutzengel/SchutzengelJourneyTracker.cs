@@ -83,11 +83,13 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 	/// <summary>
 	/// A journey is watched in the background from this long before its alert lead time on.
-	/// Without push messages the app has to be running (as foreground service) to notice a start.
+	/// Without push messages the app has to be running to notice a delay of the start; where the system can wake it
+	/// (<see cref="ITrackingRuntime.CanWake"/>), it waits asleep until shortly before.
 	/// </summary>
-	private static readonly TimeSpan MonitorWindow = TimeSpan.FromHours(2);
+	private TimeSpan MonitorWindow => _runtime.CanWake ? TimeSpan.FromMinutes(30) : TimeSpan.FromHours(2);
 
-	/// <summary>A "connection endangered" notice only marks the journey while it is recent.</summary>
+	/// <summary>With no answer for this long, the live presentation says how old its times are.</summary>
+	private static readonly TimeSpan StaleAfter = TimeSpan.FromMinutes(10);
 
 	private readonly IJourneyProvider _provider;
 	private readonly SchutzengelApi _api;
@@ -132,6 +134,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	/// <summary>The shortest gap between two periodic passes (the followed-journeys page asks every 15 s at the most).</summary>
 	private static readonly TimeSpan PollFloor = TimeSpan.FromSeconds(10);
 	private string? _liveKey;
+	private volatile bool _showAgain;
 
 	// The user's choice for the live presentation (null: automatic) and what it shows right now.
 	private volatile string? _preferredLive = LoadPreferredLive();
@@ -192,8 +195,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		// A client this class created is also this class's to dispose.
 		_ownedHttp = http is null ? new HttpClient(ApiClient.CreateHandler(), disposeHandler: true) : null;
 
-		_api = new SchutzengelApi(http ?? _ownedHttp!, SchutzengelTokenStore.GetAsync,
-			SchutzengelTokenStore.SetAsync, SchutzengelTokenStore.RemoveToken);
+		_api = new SchutzengelApi(http ?? _ownedHttp!, SchutzengelTokenStore.GetAsync, SchutzengelTokenStore.SetAsync);
 
 		// Platform components that DI does not create reach the tracker through the bridge.
 		_bridge.Attach(this);
@@ -294,14 +296,32 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		if (journey.Parts is { Count: > 1 } parts)
 		{
 			WatchedJourney? first = null;
+			List<string> added = [];
 
-			foreach (Journey part in parts)
+			try
 			{
-				WatchedJourney followed =
-					await FollowAsync(part, first is null ? replacesPlanId : null, cancellationToken)
-					.ConfigureAwait(false);
+				foreach (Journey part in parts)
+				{
+					bool known = Find(part) is not null;
+					WatchedJourney followed =
+						await FollowAsync(part, first is null ? replacesPlanId : null, cancellationToken)
+						.ConfigureAwait(false);
 
-				first ??= followed;
+					if (!known) added.Add(followed.PlanId);
+
+					first ??= followed;
+				}
+			}
+			catch
+			{
+				// All or nothing: half a journey would ring while its bell says that it is not followed.
+				foreach (string part in added)
+				{
+					try { await DeleteAsync(part, CancellationToken.None).ConfigureAwait(false); }
+					catch (Exception ex) { DiagnosticLog.Write($"[SCHUTZENGEL] Part of a journey not taken back: {ex.Message}"); }
+				}
+
+				throw;
 			}
 
 			return first!;
@@ -395,23 +415,43 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(planId);
 
-		return RunAsync(
-			async () =>
-			{
-				// A notification action can arrive in a fresh process whose cache is still empty.
-				using JsonDocument response =
-					active
-						? await _api.ActivateAsync(planId, cancellationToken).ConfigureAwait(false)
-						: await _api.DeactivateAsync(planId, cancellationToken).ConfigureAwait(false);
+		return ApplyThenSendAsync(planId, active ? TrackingActions.Resume : TrackingActions.Pause, cancellationToken);
+	}
 
-				if (_entries.TryGetValue(planId, out WatchEntry? entry))
+	/// <summary>
+	/// Pause, resume and stop count on the device at once, also without a network; the service is told right after, or with
+	/// the next sync that reaches it (see <see cref="SendUnsentAsync"/>).
+	/// </summary>
+	private async Task ApplyThenSendAsync(string planId, string action, CancellationToken cancellationToken)
+	{
+		CancelPeriodicSync();
+
+		await RunAsync(
+			() =>
+			{
+				Unsent[planId] = action;
+				KeepUnsent();
+
+				if (action == TrackingActions.Stop) Forget(planId);
+				else if (_entries.TryGetValue(planId, out WatchEntry? entry))
 				{
-					entry.Info = entry.Info with { Deactivated = !active };
+					entry.Info = entry.Info with { Deactivated = action == TrackingActions.Pause };
 				}
 
-				return await SyncAsync(force: true, cancellationToken).ConfigureAwait(false);
+				return Task.FromResult(Recompute());
 			},
-			cancellationToken);
+			cancellationToken).ConfigureAwait(false);
+
+		await RunAsync(
+			async () =>
+			{
+				// A notification action can arrive in a fresh process whose cache is still empty: the sync fills it.
+				await SendUnsentAsync(cancellationToken).ConfigureAwait(false);
+
+				// Out of reach: what was done stands, the next sync goes on.
+				return Unsent.Count > 0 ? Recompute() : await SyncAsync(force: true, cancellationToken).ConfigureAwait(false);
+			},
+			cancellationToken).ConfigureAwait(false);
 	}
 
 	public Task SetOptionsAsync(string planId, WatchOptions options, CancellationToken cancellationToken = default)
@@ -439,17 +479,7 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(planId);
 
-		return RunAsync(
-			async () =>
-			{
-				using JsonDocument response =
-					await _api.DeletePlanAsync(planId, cancellationToken).ConfigureAwait(false);
-
-				Forget(planId);
-
-				return Recompute();
-			},
-			cancellationToken);
+		return ApplyThenSendAsync(planId, TrackingActions.Stop, cancellationToken);
 	}
 
 	public Task DeleteAllAsync(CancellationToken cancellationToken = default) =>
@@ -461,6 +491,9 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 					using JsonDocument response =
 						await _api.DeleteAllPlansAsync(cancellationToken).ConfigureAwait(false);
 				}
+
+				Unsent.Clear();
+				KeepUnsent();
 
 				foreach (string planId in _entries.Keys.ToList())
 				{
@@ -509,18 +542,22 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 			_serviceStoppedBySystem = false;
 		}
 
+		// The system may have taken the live presentation with the service: the next pass shows it again.
+		if (stoppedBySystem) _showAgain = true;
+
+		// Every return to the app resumes (switching apps back and forth too): within a minute of a full sync the clock and
+		// the plan list are known, the trips are enough - the forced pass asked all of it again each time.
+		await LookAsync(stoppedBySystem || DateTimeOffset.UtcNow - _planListSyncedAt >= TimeSpan.FromMinutes(1), cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <summary>A moment of a journey has come, or its start is near.</summary>
+	public Task WokenAsync() => LookAsync(_planListSyncedAt == DateTimeOffset.MinValue, CancellationToken.None);
+
+	private async Task LookAsync(bool anew, CancellationToken cancellationToken)
+	{
 		try
 		{
-			// Every return to the app resumes (switching apps back and forth too): within a minute of a full sync the
-			// clock and the plan list are known, the trips are enough - the forced pass asked all of it again each time.
-			if (stoppedBySystem || DateTimeOffset.UtcNow - _planListSyncedAt >= TimeSpan.FromMinutes(1))
-			{
-				await RefreshAsync(cancellationToken).ConfigureAwait(false);
-			}
-			else
-			{
-				await PollAsync(cancellationToken).ConfigureAwait(false);
-			}
+			await RefreshCoreAsync(anew, cancellationToken).ConfigureAwait(false);
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
@@ -559,20 +596,17 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 			int rides = 0;
 			string? destinationName = null;
 
-			await _gate.WaitAsync().ConfigureAwait(false);
-
-			try
+			// The finished copy, not the gate: running requests hold that for up to 20 seconds each. Only a process that
+			// the tap has just started waits for its first pass.
+			if (_planListSyncedAt == DateTimeOffset.MinValue)
 			{
-				if (_entries.TryGetValue(planId, out WatchEntry? entry))
-				{
-					(riskStation, rides) = entry.Timeline?.RecoveryPoint(entry.Snapshot) ?? (entry.Snapshot.Risk?.Station, 0);
-					destinationName = entry.Summary?.Destination;
-				}
-			}
-			finally
-			{
+				await _gate.WaitAsync().ConfigureAwait(false);
 				_gate.Release();
 			}
+
+			if (_timelines.TryGetValue(planId, out TripTimeline? timeline)) (riskStation, rides) = timeline.RecoveryPoint(timeline.Calculate(Now));
+
+			destinationName = _watched.FirstOrDefault(item => item.PlanId == planId)?.Destination;
 
 			FollowedEndpoint? endpoints = FollowedEndpoints.Find(planId);
 
@@ -730,24 +764,35 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 	// ----- Effects (always called without the gate) -----
 
+	/// <summary>What each recompute decided, in that order: two passes at once must not show the older one last.</summary>
+	private readonly System.Collections.Concurrent.ConcurrentQueue<PendingEffects> _presentable = new();
+
+	private readonly Lock _presenting = new();
+
 	private void Dispatch(PendingEffects effects)
 	{
-		foreach (string planId in effects.Forgotten)
+		lock (_presenting)
 		{
-			Guarded(() => _surface.ClearAlerts(planId));
-		}
+			while (_presentable.TryDequeue(out PendingEffects? next))
+			{
+				foreach (string planId in next.Forgotten)
+				{
+					Guarded(() => _surface.ClearAlerts(planId));
+				}
 
-		foreach (Action action in effects.Actions)
-		{
-			Guarded(action);
+				foreach (Action action in next.Actions)
+				{
+					Guarded(action);
+				}
+
+				UpdateRuntime(next.ShouldRun);
+			}
 		}
 
 		foreach (JourneyTrackingEvent trackingEvent in effects.Events)
 		{
 			_events.Publish(trackingEvent);
 		}
-
-		UpdateRuntime(effects.ShouldRun);
 
 		if (effects.WatchlistChanged)
 		{
@@ -792,7 +837,13 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 		public bool NoticesSeeded { get; set; }
 
-		public int AlertedNotices { get; set; }
+		public HashSet<string> AlertedNotices { get; } = new(StringComparer.Ordinal);
+
+		/// <summary>The endangered changes already told, by episode (-1: known from a notice only) and whether as missed.</summary>
+		public HashSet<(int Episode, bool Missed)> AlertedRisks { get; } = [];
+
+		/// <summary>The last answer of the service about this trip, in service time.</summary>
+		public DateTimeOffset? AnsweredAt { get; set; }
 
 		public TripSnapshot Snapshot { get; set; } = TripSnapshot.Empty;
 
@@ -814,13 +865,11 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 		/// <summary>The start alert was taken away because the journey is under way.</summary>
 		public bool StartAlertCleared { get; set; }
 
-		/// <summary>When this trip's start alert is due or was given, null while none is planned (see StartAlertAt).</summary>
-		public DateTimeOffset? StartAlertAt { get; set; }
+		/// <summary>When each start and get-off alert of this trip is due or was given; null: not read yet (see AlertsOf).</summary>
+		public Dictionary<int, DateTimeOffset>? AlertsAt { get; set; }
 
-		public bool StartAlertLoaded { get; set; }
-
-		/// <summary>B5: the ride the get-off alarm has already rung for (once per ride).</summary>
-		public int GetOffAlertedEpisode { get; set; } = -1;
+		/// <summary>The ride up to which the get-off alarms of the rides before have been taken away.</summary>
+		public int GetOffCleared { get; set; }
 
 		/// <summary>An answer fetched after the journey's end has confirmed that it is over.</summary>
 		public bool EndConfirmed { get; set; }

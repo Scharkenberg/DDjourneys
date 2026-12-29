@@ -26,19 +26,14 @@ public sealed partial class PlanViewModel
 
 		try
 		{
-			(double Latitude, double Longitude)? position = await _locator.LocateAsync();
+			(double Latitude, double Longitude)? position = await _locator.LocateAsync(rough: quiet);
 
-			if (position is not { } here)
+			// A rough position names no stop.
+			if (position is not { } here || _locator.IsCoarse)
 			{
 				DiagnosticLog.Write($"[Plan] no position: {_locator.Failure}");
 
-				if (!quiet)
-				{
-					await TellAsync(
-					_locator.Failure == DeviceLocationFailure.PermissionDenied
-						? _localization.CurrentStrings.Plan.LocationPermissionDenied
-						: _localization.CurrentStrings.Plan.LocationUnavailable);
-				}
+				if (!quiet) await TellAsync(_locator.FailureText);
 
 				return null;
 			}

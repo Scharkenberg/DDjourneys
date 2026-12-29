@@ -104,6 +104,9 @@ internal sealed class PlatformCallbackLauncher : ICallbackLauncher
 			global::Android.App.Application.Context.StartActivity(intent);
 
 			return Task.FromResult(true);
+#elif IOS
+			// Asking first (TryOpenAsync) says "no" for every scheme that Info.plist does not list.
+			return Launcher.Default.OpenAsync(uri);
 #else
 			return Launcher.Default.TryOpenAsync(uri);
 #endif

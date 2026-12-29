@@ -59,8 +59,10 @@ internal sealed class PlanScheme(Func<Uri, (string ContentType, Task<Stream?> An
 		}
 		catch (Exception ex)
 		{
-			_running.Remove(id);
 			DiagnosticLog.Write($"[Plan] answering the web view failed: {ex.Message}");
+
+			// Without an answer the page would wait for this tile for good.
+			if (_running.Remove(id)) urlSchemeTask.DidFailWithError(new NSError(NSError.NSUrlErrorDomain, (nint)(long)NSUrlError.CannotLoadFromNetwork));
 		}
 	}
 

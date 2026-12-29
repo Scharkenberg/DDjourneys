@@ -294,8 +294,8 @@ internal sealed class TripTimeline
 		foreach (JsonElement element in episodesElement.EnumerateArray())
 		{
 			IReadOnlyList<TripPoint>? fallback =
-				previous is not null && index < previous.Episodes.Count
-					? previous.Episodes[index].Polyline
+				previous is not null && index < previous._core.Count
+					? previous._core[index].Polyline
 					: null;
 
 			if (TryParseEpisode(element, fallback, out TripEpisode episode))

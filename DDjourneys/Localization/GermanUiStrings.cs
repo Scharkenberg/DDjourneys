@@ -54,6 +54,7 @@ public sealed class GermanUiStrings : IUiStrings
 		RouteRemoved = "Verbindung entfernt",
 		LocationPermissionDenied = "Standort ist nicht freigegeben",
 		LocationUnavailable = "Standort nicht gefunden",
+		LocationCoarse = "Standort zu ungenau",
 		NoStopNearby = "Keine Haltestelle in der Nähe",
 		Via = "über {0}",
 		AddVia = "Zwischenstopp hinzufügen",

@@ -49,12 +49,7 @@ public partial class StopSharePopup : Controls.Sheet
 	{
 		try
 		{
-			await Share.Default.RequestAsync(
-				new ShareTextRequest
-				{
-					Title = LocalizationService.Current.CurrentStrings.Extras.ShareStop,
-					Text = _text
-				});
+			await FileSharing.ShareTextAsync(_text, LocalizationService.Current.CurrentStrings.Extras.ShareStop);
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Share stop failed:\n{ex}"); }
 	}

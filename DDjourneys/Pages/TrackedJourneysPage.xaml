@@ -326,9 +326,17 @@
 																Command="{Binding Owner.MapCommand}"
 																CommandParameter="{Binding .}"
 																Glyph="MapPin"
-																IsVisible="{Binding HasMap}"
+																IsVisible="{Binding ShowMap}"
 																SemanticProperties.Description="{localization:Tr Tracking.ShowOnMap}"
 																TargetSize="{StaticResource HitIconTight}" />
+
+															<ActivityIndicator
+																Margin="8"
+																HeightRequest="20"
+																IsRunning="{Binding IsMapBusy}"
+																IsVisible="{Binding IsMapBusy}"
+																VerticalOptions="Center"
+																WidthRequest="20" />
 
 															<controls:IconButton
 																Command="{Binding Owner.ToggleExpandedCommand}"

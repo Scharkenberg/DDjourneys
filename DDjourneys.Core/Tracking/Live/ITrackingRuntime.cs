@@ -21,6 +21,12 @@ public interface ITrackingRuntime
 
 	/// <summary>The device's power saving mode is on: the service is asked less often.</summary>
 	bool SavesPower => false;
+
+	/// <summary>The system can start or wake the app at a set time: nothing has to run while journeys only wait.</summary>
+	bool CanWake => false;
+
+	/// <summary>When the tracker next has something to do, on the device's clock (null: nothing). Replaces the time before.</summary>
+	void WakeAt(DateTimeOffset? at) { }
 }
 
 /// <summary>Polling lives as long as the app; nothing to start or stop.</summary>

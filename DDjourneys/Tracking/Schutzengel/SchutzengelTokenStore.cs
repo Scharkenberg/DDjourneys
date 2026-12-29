@@ -9,7 +9,7 @@ namespace DDjourneys.Tracking.Schutzengel;
 /// followed journeys: losing it (a keystore that cannot be read after a restore, an OS update, a new
 /// lock screen) would lose all of them. The token therefore lives in the secure store AND, as a fallback,
 /// in the app's private preferences (it is an anonymous identifier, not a credential of the person); it is
-/// only discarded when the service itself rejects it (<see cref="RemoveToken"/>).
+/// only replaced when the service has rejected it for a while (see <c>SchutzengelApi</c>).
 /// </summary>
 internal static class SchutzengelTokenStore
 {
@@ -73,23 +73,10 @@ internal static class SchutzengelTokenStore
 		}
 		catch (Exception ex)
 		{
-			// The fallback copy carries the token until the secure store works again.
+			// The fallback copy carries the token until the secure store works again; an older one there must not win.
 			DiagnosticLog.Write($"[SCHUTZENGEL] Token not saved to secure storage: {ex.Message}");
-		}
-	}
 
-	/// <summary>The service rejected the token: both copies go.</summary>
-	public static void RemoveToken()
-	{
-		RemoveSecure();
-
-		try
-		{
-			Preferences.Default.Remove(FallbackKey);
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[SCHUTZENGEL] Token fallback removal failed: {ex.Message}");
+			RemoveSecure();
 		}
 	}
 

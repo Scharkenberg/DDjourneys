@@ -54,6 +54,7 @@ public sealed class CzechUiStrings : IUiStrings
 		RouteRemoved = "Trasa odebrána",
 		LocationPermissionDenied = "Přístup k poloze je vypnutý",
 		LocationUnavailable = "Polohu se nepodařilo zjistit",
+		LocationCoarse = "Poloha je příliš nepřesná",
 		NoStopNearby = "Žádná zastávka poblíž",
 		Via = "přes {0}",
 		AddVia = "Přidat mezizastávku",

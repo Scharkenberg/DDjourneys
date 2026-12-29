@@ -6,6 +6,8 @@ using DDjourneys.Core.Tracking.Live;
 using DDjourneys.Localization;
 using Microsoft.Windows.AppNotifications;
 using Microsoft.Windows.AppNotifications.Builder;
+using Windows.Data.Xml.Dom;
+using Windows.UI.Notifications;
 
 namespace DDjourneys.Platforms.Windows.LiveJourney;
 
@@ -50,6 +52,8 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 	public bool IsSupported => true;
 
 	public bool ShowsPaused => true;
+
+	public bool PlansAlerts => true;
 
 	private static TrackingStrings Strings => LocalizationService.Current.CurrentStrings.Tracking;
 
@@ -124,27 +128,80 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 		}
 	}
 
-	public void ShowAlert(JourneyAlert alert)
+	/// <summary>
+	/// The alerts to come stand in Windows' own schedule: they appear with the app closed, too. Windows drops one whose
+	/// moment the computer sleeps through by more than five minutes.
+	/// </summary>
+	public void Plan(IReadOnlyList<PlannedAlert> alerts)
 	{
 		try
 		{
-			var builder = new AppNotificationBuilder()
+			ToastNotifier notifier = ToastNotificationManager.CreateToastNotifier();
+			DateTimeOffset now = DateTimeOffset.UtcNow;
+
+			foreach (ScheduledToastNotification old in notifier.GetScheduledToastNotifications())
+			{
+				if (old.Group == WindowsNotificationHost.AlertGroup && old.DeliveryTime > now) notifier.RemoveFromSchedule(old);
+			}
+
+			foreach (PlannedAlert item in alerts)
+			{
+				// Windows refuses a moment that has passed by the time it is told.
+				if (item.At <= now.AddSeconds(2))
+				{
+					ShowAlert(item.Alert);
+
+					continue;
+				}
+
+				var payload = new XmlDocument();
+
+				payload.LoadXml(Build(item.Alert).Payload);
+
+				notifier.AddToSchedule(
+					new ScheduledToastNotification(payload, item.At)
+					{
+						// The rides of a journey have one alarm each, and one tag stands for one notification.
+						Tag = $"{AlertTag(item.Alert.PlanId, item.Alert.Kind)}-{item.Part}",
+						Group = WindowsNotificationHost.AlertGroup,
+						ExpirationTime = item.At.AddHours(6),
+						SuppressPopup = item.Alert.Gentle
+					});
+			}
+		}
+		catch (Exception ex)
+		{
+			WindowsTrace.Write("Planning the alerts failed", ex);
+		}
+	}
+
+	private static AppNotification Build(JourneyAlert alert)
+	{
+		AppNotificationBuilder builder =
+			new AppNotificationBuilder()
 				.AddArgument(WindowsNotificationHost.SourceKey, WindowsNotificationHost.SourceAlert)
 				.AddArgument(WindowsNotificationHost.ActionKey, TrackingActions.Open)
 				.AddArgument(TrackingActions.PlanIdKey, alert.PlanId).AddText(alert.Title)
 				.AddText(alert.Text);
 
-				// A problem alert offers the recovery search (activation opens the planner).
-				if (alert.Kind == JourneyAlertKind.Problem)
-				{
-					builder.AddButton(
-						new AppNotificationButton(Strings.Replan)
-							.AddArgument(WindowsNotificationHost.SourceKey, WindowsNotificationHost.SourceAlert)
-							.AddArgument(WindowsNotificationHost.ActionKey, TrackingActions.Replan)
-							.AddArgument(TrackingActions.PlanIdKey, alert.PlanId));
-				}
+		// A problem alert offers the recovery search (activation opens the planner).
+		if (alert.Kind == JourneyAlertKind.Problem)
+		{
+			builder.AddButton(
+				new AppNotificationButton(Strings.Replan)
+					.AddArgument(WindowsNotificationHost.SourceKey, WindowsNotificationHost.SourceAlert)
+					.AddArgument(WindowsNotificationHost.ActionKey, TrackingActions.Replan)
+					.AddArgument(TrackingActions.PlanIdKey, alert.PlanId));
+		}
 
-			AppNotification notification = builder.BuildNotification();
+		return builder.BuildNotification();
+	}
+
+	public void ShowAlert(JourneyAlert alert)
+	{
+		try
+		{
+			AppNotification notification = Build(alert);
 
 			notification.Tag = AlertTag(alert.PlanId, alert.Kind);
 			notification.Group = WindowsNotificationHost.AlertGroup;
@@ -208,8 +265,25 @@ internal sealed partial class WindowsLiveJourneySurface(TrackingCallbackBridge b
 		}
 	}
 
-	public void ClearAlert(string planId, JourneyAlertKind kind) =>
-		_ = RemoveAsync(WindowsNotificationHost.AlertGroup, AlertTag(planId, kind));
+	public void ClearAlert(string planId, JourneyAlertKind kind) => _ = ClearAsync(AlertTag(planId, kind));
+
+	private static async Task ClearAsync(string tag)
+	{
+		try
+		{
+			foreach (AppNotification shown in await AppNotificationManager.Default.GetAllAsync())
+			{
+				if (shown.Group == WindowsNotificationHost.AlertGroup && shown.Tag.StartsWith(tag, StringComparison.Ordinal))
+				{
+					await RemoveAsync(shown.Group, shown.Tag).ConfigureAwait(false);
+				}
+			}
+		}
+		catch (Exception ex)
+		{
+			WindowsTrace.Write("Removing an alert failed", ex);
+		}
+	}
 
 	public void ClearAlerts(string planId)
 	{

@@ -51,6 +51,8 @@ internal sealed partial class SchutzengelJourneyTracker
 		// plan's trip each time. A periodic pass this soon after the last one has nothing new to learn.
 		if (!force && localNow - _tripsSyncedAt < PollFloor) return Recompute();
 
+		await SendUnsentAsync(cancellationToken).ConfigureAwait(false);
+
 		if (force || localNow - _clockSyncedAt >= ClockInterval)
 		{
 			await SyncClockAsync(localNow, cancellationToken).ConfigureAwait(false);
@@ -168,6 +170,75 @@ internal sealed partial class SchutzengelJourneyTracker
 		}
 	}
 
+	private const string UnsentKey = "tracking.unsent";
+
+	/// <summary>Per plan the last pause, resume or stop the service does not know of yet; kept on the device.</summary>
+	private Dictionary<string, string> Unsent => field ??= LoadUnsent();
+
+	private static Dictionary<string, string> LoadUnsent()
+	{
+		try
+		{
+			return Preferences.Default.Get(UnsentKey, string.Empty).Split('\n').Select(line => line.Split('|', 2))
+				.Where(parts => parts.Length == 2).ToDictionary(parts => parts[1], parts => parts[0], StringComparer.Ordinal);
+		}
+		catch (Exception ex)
+		{
+			DiagnosticLog.Write($"[SCHUTZENGEL] Unsent actions unreadable: {ex.Message}");
+
+			return new(StringComparer.Ordinal);
+		}
+	}
+
+	private void KeepUnsent()
+	{
+		try
+		{
+			if (Unsent.Count == 0) Preferences.Default.Remove(UnsentKey);
+			else Preferences.Default.Set(UnsentKey, string.Join('\n', Unsent.Select(item => $"{item.Value}|{item.Key}")));
+		}
+		catch (Exception ex) { DiagnosticLog.Write($"[SCHUTZENGEL] Unsent actions not kept: {ex.Message}"); }
+	}
+
+	/// <summary>Tells the service what was done on the device. A refusal is thrown; what could not be sent waits for the next sync.</summary>
+	private async Task SendUnsentAsync(CancellationToken cancellationToken)
+	{
+		foreach ((string planId, string action) in Unsent.ToList())
+		{
+			try
+			{
+				using JsonDocument response =
+					action switch
+					{
+						TrackingActions.Stop => await _api.DeletePlanAsync(planId, cancellationToken).ConfigureAwait(false),
+						TrackingActions.Pause => await _api.DeactivateAsync(planId, cancellationToken).ConfigureAwait(false),
+						_ => await _api.ActivateAsync(planId, cancellationToken).ConfigureAwait(false)
+					};
+			}
+			catch (Exception ex) when (ex is TimeoutException or IOException or HttpRequestException { StatusCode: null or >= HttpStatusCode.InternalServerError })
+			{
+				DiagnosticLog.Write($"[SCHUTZENGEL] '{action}' waits for the network: {ex.Message}");
+
+				return;
+			}
+			catch (HttpRequestException ex) when (action == TrackingActions.Stop && ex.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Gone)
+			{
+				// Gone already.
+			}
+			catch (HttpRequestException)
+			{
+				// Refused: the next list says how it stands.
+				Unsent.Remove(planId);
+				KeepUnsent();
+
+				throw;
+			}
+
+			Unsent.Remove(planId);
+			KeepUnsent();
+		}
+	}
+
 	private async Task SyncClockAsync(DateTimeOffset localNow, CancellationToken cancellationToken)
 	{
 		try
@@ -236,8 +307,18 @@ internal sealed partial class SchutzengelJourneyTracker
 			}
 		}
 
-		foreach (SchutzengelPlanInfo plan in plans)
+		foreach (SchutzengelPlanInfo listed in plans)
 		{
+			SchutzengelPlanInfo plan = listed;
+
+			// What was done on the device and has not reached the service yet outranks its list.
+			if (Unsent.TryGetValue(plan.PlanId, out string? action))
+			{
+				if (action == TrackingActions.Stop) continue;
+
+				plan = plan with { Deactivated = action == TrackingActions.Pause };
+			}
+
 			_missingPlanCounts.Remove(plan.PlanId);
 			_lastListed[plan.PlanId] = localNow;
 			if (_entries.TryGetValue(plan.PlanId, out WatchEntry? entry))
@@ -328,12 +409,14 @@ internal sealed partial class SchutzengelJourneyTracker
 			entry.NoticeCount = 0;
 			entry.NoticesLoaded = false;
 			entry.NoticesSeeded = false;
-			entry.AlertedNotices = 0;
+			entry.AlertedNotices.Clear();
+			entry.AlertedRisks.Clear();
 			entry.LastEpisode = -1;
-			entry.GetOffAlertedEpisode = -1;
+			entry.GetOffCleared = 0;
 			entry.JoinedLate = false;
 			entry.StartAlertCleared = false;
-			entry.StartAlertLoaded = false;
+			entry.AlertsAt = null;
+			entry.AnsweredAt = null;
 			entry.EndConfirmed = false;
 			_trackedDisruptions.TryRemove(info.PlanId, out _);
 		}
@@ -362,6 +445,8 @@ internal sealed partial class SchutzengelJourneyTracker
 					entry.Timeline = timeline;
 				}
 			}
+
+			entry.AnsweredAt = Now;
 
 			// This answer is as fresh as it gets: an end in the past is now the service's word, not a guess.
 			entry.EndConfirmed = entry.Timeline?.End is { } confirmed && confirmed < Now;
@@ -416,7 +501,7 @@ internal sealed partial class SchutzengelJourneyTracker
 		try
 		{
 			Preferences.Default.Remove(DismissedNoticePrefix + planId);
-			Preferences.Default.Remove(StartAlertPrefix + planId);
+			Preferences.Default.Remove(AlertsPrefix + planId);
 		}
 		catch (Exception ex)
 		{

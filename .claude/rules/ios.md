@@ -26,13 +26,14 @@ The owner tests on an iPhone SE, an iPad mini and a virtual iPhone, all iOS 27. 
 - Open: in landscape the tab bar stands 19 points higher than in Apple's apps, cause unproven (`[UI] tab bar` in the log).
 
 ## Native details
+- **A view with a spoken description and buttons in it**: MAUI makes it one element, which hides the buttons from VoiceOver. `SpokenGroup` turns every described layout, border and content view into a group (description first, then its buttons); nothing to do per page.
+- MAUI's `TryOpenAsync` says no to every scheme missing in `Info.plist`: open and look at the answer. PDFs and shares go through `FileSharing` (system preview; the iPad's share sheet hangs at the last touch).
 - Icons are one shape layer (`IconHandler`). A view that overrides `Draw` paints its background into the picture: clip it, `CornerRadius` alone rounds nothing.
 - Text fields without MAUI's accessory (its X raises `Completed`). The accent colour cannot be read.
 - `UNNotificationInterruptionLevel`: `Passive2`/`Active2`, the old members have wrong values. Passive ones are not seen: gentle is a banner without sound.
 
 ## Following
 - A Live Activity (`LiveActivity`, Swift; built and embedded by `build.sh`, called through `LiveActivityBridge`). It can be **started only while the app is in front** (`OnForeground` tries again); without it the quiet notification stands in. Countdown and bar run by themselves.
-- Alerts with a known moment are handed to the system ahead (`ILiveJourneySurface.Plan`): they come while the app sleeps.
 - **Location off is ordinary.** Never ask for "Always". One line on the followed journeys page says what it means. When on: only while the app is not in front, the coarsest accuracy (3 km), 100 m only after it was suspended during a journey, never in Low Power Mode.
 - A Live Activity out of date says "As of".
 

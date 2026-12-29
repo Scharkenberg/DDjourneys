@@ -59,7 +59,7 @@ internal static class IosLifecycle
 	private static void LogSize(UIWindowScene scene)
 	{
 		// iOS also reports it several times for its pictures of an app that goes to the background: only a new size counts.
-		CoreGraphics.CGSize size = scene.CoordinateSpace.Bounds.Size;
+		CoreGraphics.CGSize size = SpaceOf(scene).Size;
 
 		if (size == _size) return;
 
@@ -69,7 +69,7 @@ internal static class IosLifecycle
 
 		void LogNow(string when)
 		{
-			CoreGraphics.CGRect space = scene.CoordinateSpace.Bounds;
+			CoreGraphics.CGRect space = SpaceOf(scene);
 			UIWindow? window = scene.Windows is [var first, ..] ? first : null;
 			Page? page = Shell.Current?.CurrentPage;
 
@@ -80,6 +80,9 @@ internal static class IosLifecycle
 				+ $"{page?.GetType().Name} {page?.Width ?? 0:F0}x{page?.Height ?? 0:F0}");
 		}
 	}
+
+	private static CoreGraphics.CGRect SpaceOf(UIWindowScene scene) =>
+		(OperatingSystem.IsIOSVersionAtLeast(26) ? scene.EffectiveGeometry.CoordinateSpace : scene.CoordinateSpace).Bounds;
 
 	private static bool Open(NSSet<UIOpenUrlContext>? contexts)
 	{

@@ -30,6 +30,9 @@ public interface ITrackingCallbacks
 
 	/// <summary>The app came to the foreground.</summary>
 	Task ResumeAsync(CancellationToken cancellationToken = default);
+
+	/// <summary>The time asked for with <see cref="ITrackingRuntime.WakeAt"/> has come, maybe in a fresh process.</summary>
+	Task WokenAsync();
 }
 
 /// <summary>
@@ -58,4 +61,6 @@ public sealed class TrackingCallbackBridge
 
 	public Task ResumeAsync(CancellationToken cancellationToken = default) =>
 		_target?.ResumeAsync(cancellationToken) ?? Task.CompletedTask;
+
+	public Task WokenAsync() => _target?.WokenAsync() ?? Task.CompletedTask;
 }

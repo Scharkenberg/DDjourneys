@@ -12,8 +12,9 @@ The DVB's journey tracking service, reached like its web client. It is the app's
 
 ## Service
 - It follows vehicles only: walks at both ends are kept on the device (`FollowedWalks`), so a journey starts when the walking starts. `FollowedEndpoints` keeps the ends, the stopovers ahead and the goal; `FollowedRides` the rides.
-- `JourneyFollowing` is the one path to follow and stop. A joined journey is one plan per part.
-- Journeys never vanish because of one bad answer: a missing plan is asked for directly and needs three lists and ten minutes; a refused login is repeated before the account is replaced (a new account loses every plan).
+- `JourneyFollowing` is the one path to follow and stop. A joined journey is one plan per part, all of them or none.
+- Journeys never vanish because of one bad answer: a missing plan is asked for directly and needs three lists and ten minutes; the account is replaced only after ten minutes of refusals (a new one loses every plan).
+- Pause, resume and stop take effect at once; what the service has not heard yet is kept (`Unsent`) and sent with a later round.
 - Its own 20 s limit is a `TimeoutException`, not a cancellation (that once ended the loop for good). `notifications` answers 404 when there are none.
 - Requests carry `trip_id`, `data_version` and `notification_count` in the query as well.
 - Repeating journeys: at most five. A refusal comes as HTTP 400 with the reason as body.
@@ -25,11 +26,15 @@ The DVB's journey tracking service, reached like its web client. It is the app's
 - Out of sight the tracker recomputes only when a moment of a journey has come (`FindMoments`) and asks every 3 minutes mid-ride, every minute around moments, at risk and while shown, 5 minutes when saving power or while only waiting. **Something new that moves with the clock while hidden must be added to `FindMoments`.**
 - `PollAsync` for pages, `RefreshAsync` for a person's pull and the first pass.
 - Android and Windows use no location for following. Never ask for "Always".
+- Where the system wakes the app (`ITrackingRuntime.CanWake`: Android) it runs only from 30 minutes before a journey, else from 2 hours.
 
 ## What is shown
 - The live content changes only with what the traveller has to do next. **Never put a value that moves with the clock or the stop count into `LiveJourneyContent`** (each change posts the notification anew); the countdown is the system's.
 - A delay is named with what it belongs to: the next vehicle's behind its time, the journey's with its arrival.
-- The start alert comes once per trip and its moment is kept on the device; a moment that has passed counts as given. Before the start content and alert say the first step.
+- **Alerts with a known moment (start, get off) are handed to the system ahead on every platform** (`PlanAlerts`, `ILiveJourneySurface.Plan`): they come while the app is suspended or closed. What was given is kept on the device per trip and part, so nothing rings twice; a moment that has passed counts as given.
+- What the tracker shows goes out in the order it was computed (`_presentable`).
+- A tight change and a missed one ring once each, and not when the service's own notice names the same stop.
+- Before the start content and alert say the first step.
 - A ride that has begun is not taken back for a delay under a minute.
 - Nobody boards a vehicle that left a minute or more before they arrive (`LastReached`), unless the change is ensured: the journey stands at that change, missed, and never "arrives".
 - A repeating journey between two trips is planned, but not awaited: nothing runs for it.

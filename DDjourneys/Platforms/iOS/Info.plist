@@ -69,6 +69,12 @@
 	<!-- Both questions in German and Czech: Words/*.strings. -->
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Finds the stops near you, in the app and its widgets, and keeps a journey you follow up to date while the screen is off.</string>
+	<!-- Asked once more where only the approximate position is allowed and the nearest stop is wanted (DeviceLocator). -->
+	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
+	<dict>
+		<key>NearestStop</key>
+		<string>Finds the stop nearest to you.</string>
+	</dict>
 	<!-- "Save Image" on the share sheet ends an app that does not say why. -->
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Saves the picture you share to your photos.</string>

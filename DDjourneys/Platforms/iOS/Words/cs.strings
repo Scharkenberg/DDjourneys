@@ -1,2 +1,3 @@
 NSLocationWhenInUseUsageDescription = "Najde zastávky v tvém okolí, v aplikaci i ve widgetech, a sledované spojení udržuje aktuální i při zhasnutém displeji.";
 NSPhotoLibraryAddUsageDescription = "Uloží sdílený obrázek do tvých fotek.";
+NearestStop = "Najde nejbližší zastávku.";

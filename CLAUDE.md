@@ -12,7 +12,7 @@ This file holds what applies everywhere. **Details per area are in `.claude/rule
 - Commit only what is finished: the owner builds whatever is on `main`.
 
 ## Building and testing
-- MAUI cannot be built in the cloud container. Check MAUI, Android and iOS behaviour against Microsoft Learn or the dotnet/maui source at the version in use, not from memory. A compile error the owner reports is a plain mistake: fix it at once.
+- MAUI cannot be built in the cloud container, only type-checked (`ci.md`). Check MAUI, Android and iOS behaviour against Microsoft Learn or the dotnet/maui source at the version in use, not from memory. A compile error the owner reports is a plain mistake: fix it at once.
 - Core has no MAUI and does compile and test in the cloud (how to get the SDK: `ci.md`). `dotnet test --project DDjourneys.Tracking.Tests/DDjourneys.Tracking.Tests.csproj -c Release` (Microsoft.Testing.Platform; the form without `--project` is refused).
 - **One round, not one per change**: collect changes, then compile, test and package once for all platforms. No builds or other heavy work on the owner's PC in the evening or at night (the fans disturb).
 - **No new test** unless the owner asks, or a bug in pure Core logic was just fixed and one small case pins it. It goes into the file of its area (six files, never a seventh). Only logic that reads provider data, plans or follows journeys or stores formats is tested, never wording, tables or looks. Run the classes of the logic that was touched; the whole suite once before a package is handed over.

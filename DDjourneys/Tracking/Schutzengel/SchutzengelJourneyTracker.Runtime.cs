@@ -88,9 +88,13 @@ internal sealed partial class SchutzengelJourneyTracker
 					{
 						synced = local;
 
+						using var sync = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+
+						_periodicSync = sync;
+
 						try
 						{
-							effects = await SyncAsync(force: false, cancellationToken).ConfigureAwait(false);
+							effects = await SyncAsync(force: false, sync.Token).ConfigureAwait(false);
 						}
 						catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
 						{
@@ -100,6 +104,7 @@ internal sealed partial class SchutzengelJourneyTracker
 
 							effects = Recompute();
 						}
+						finally { _periodicSync = null; }
 					}
 					else if (AppVisibility.IsShown || Now > _nextMoment)
 					{
@@ -139,6 +144,15 @@ internal sealed partial class SchutzengelJourneyTracker
 
 			own.Dispose();
 		}
+	}
+
+	private volatile CancellationTokenSource? _periodicSync;
+
+	/// <summary>A person's tap does not wait behind the requests of a periodic pass, which hold the gate.</summary>
+	private void CancelPeriodicSync()
+	{
+		try { _periodicSync?.Cancel(); }
+		catch (ObjectDisposedException) { }
 	}
 
 	/// <summary>

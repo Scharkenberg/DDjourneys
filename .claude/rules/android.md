@@ -19,4 +19,6 @@ Navigation and folds: `shell-panes.md`. Native map: `maps.md`. Widgets: `widgets
 - Press feedback is a native ripple on touch-down (`PressFeedback`), the pressed state shows while the next page is built.
 - `PdfRenderer` is not thread-safe: one open page, under a lock.
 - Live notification: `ApplyCountdown` for every version (from 16 on the status chip shows it); quiet channel for gentle alerts, alarm channel for the others.
+- Planned alerts and the wake-up before a journey are one exact alarm (`JourneyAlarms`; `USE_EXACT_ALARM`), set again after a restart and an update. The foreground service runs only around a journey.
+- `StopForeground`/`StopSelf` before the service has called `StartForeground` ends the app: a stop waits for the start. A boot broadcast may not start a data-sync service, an exact alarm may.
 - Notification permission is asked for by following a journey; without it nothing is posted and nothing breaks.

@@ -14,14 +14,24 @@ namespace DDjourneys.Platforms.Android.LiveJourney;
 [Service(
 	Enabled = true,
 	Exported = false,
-	ForegroundServiceType =
-		global::Android.Content.PM.ForegroundService.TypeDataSync |
-		global::Android.Content.PM.ForegroundService.TypeLocation)]
+	ForegroundServiceType = global::Android.Content.PM.ForegroundService.TypeDataSync)]
 public sealed class JourneyTrackingForegroundService : Service
 {
+	private static readonly Lock Gate = new();
+
+	// Android ends the whole app when a service is stopped between its start and its first notification.
+	private static bool _starting;
+	private static bool _stopOnceStarted;
+
 	/// <summary>False if the system refuses (for example a start from the background).</summary>
 	public static bool TryStart()
 	{
+		lock (Gate)
+		{
+			_starting = true;
+			_stopOnceStarted = false;
+		}
+
 		try
 		{
 			Context context = global::Android.App.Application.Context;
@@ -42,12 +52,27 @@ public sealed class JourneyTrackingForegroundService : Service
 		{
 			DiagnosticLog.Write($"[SCHUTZENGEL] Foreground service not started: {ex.Message}");
 
+			lock (Gate)
+			{
+				_starting = false;
+			}
+
 			return false;
 		}
 	}
 
 	public static void Stop()
 	{
+		lock (Gate)
+		{
+			if (_starting)
+			{
+				_stopOnceStarted = true;
+
+				return;
+			}
+		}
+
 		try
 		{
 			Context context = global::Android.App.Application.Context;
@@ -90,24 +115,41 @@ public sealed class JourneyTrackingForegroundService : Service
 			StopSelf();
 		}
 
+		bool stop;
+
+		lock (Gate)
+		{
+			_starting = false;
+			stop = _stopOnceStarted;
+		}
+
+		if (stop) StopSelf(startId);
+
 		// The tracker restarts the service when the app is opened again.
 		return StartCommandResult.NotSticky;
 	}
 
-	/// <summary>Android 15 ends data-sync services after a few hours; stopping in time avoids a crash.</summary>
+	/// <summary>
+	/// Android 15 ends data-sync services after six hours a day; stopping in time avoids a crash. What was shown last stays,
+	/// quietly and with its time: the planned alerts and the wakes at the journey's moments go on without the service.
+	/// </summary>
 	[System.Runtime.Versioning.SupportedOSPlatform("android35.0")]
 	public override void OnTimeout(int startId, global::Android.Content.PM.ForegroundService fgsType)
 	{
-		Bridge()?.ServiceStopped();
+		DiagnosticLog.Write("[SCHUTZENGEL] The system ended the foreground service");
 
+		Bridge()?.ServiceStopped();
+		LiveJourneyNotification.Leave();
 		StopSelf();
 	}
 
+	/// <summary>
+	/// Says nothing to the tracker: this comes late, when the next journey may already have started the service again. The
+	/// notification belongs to the live presentation, which removes it itself.
+	/// </summary>
 	public override void OnDestroy()
 	{
-		Bridge()?.ServiceStopped();
-
-		StopForeground(StopForegroundFlags.Remove);
+		StopForeground(LiveJourneyNotification.Last is null ? StopForegroundFlags.Remove : StopForegroundFlags.Detach);
 
 		base.OnDestroy();
 	}

@@ -10,6 +10,10 @@ internal sealed class AndroidLiveJourneySurface : ILiveJourneySurface
 {
 	public bool IsSupported => true;
 
+	public bool PlansAlerts => true;
+
+	public void Plan(IReadOnlyList<PlannedAlert> alerts) => JourneyAlarms.Plan(alerts);
+
 	public void Show(LiveJourneyContent content) => LiveJourneyNotification.Show(content);
 
 	public void Dismiss() => LiveJourneyNotification.Dismiss();
@@ -24,12 +28,33 @@ internal sealed class AndroidLiveJourneySurface : ILiveJourneySurface
 	public void ClearAlerts(string planId) => LiveJourneyNotification.ClearAlerts(planId);
 }
 
-/// <summary>A data-sync foreground service keeps polling alive with the screen off.</summary>
+/// <summary>
+/// A data-sync foreground service keeps polling alive with the screen off, from shortly before a journey on. Until then
+/// nothing runs: an alarm wakes the app (Android 15 allows such a service six hours a day).
+/// </summary>
 internal sealed class AndroidTrackingRuntime : ITrackingRuntime
 {
-	public bool TryKeepAlive() => JourneyTrackingForegroundService.TryStart();
+	private static volatile bool _isWanted;
 
-	public void Release() => JourneyTrackingForegroundService.Stop();
+	/// <summary>The tracker follows a journey right now.</summary>
+	public static bool IsWanted => _isWanted;
+
+	public bool TryKeepAlive()
+	{
+		_isWanted = true;
+
+		return JourneyTrackingForegroundService.TryStart();
+	}
+
+	public void Release()
+	{
+		_isWanted = false;
+		JourneyTrackingForegroundService.Stop();
+	}
+
+	public bool CanWake => true;
+
+	public void WakeAt(DateTimeOffset? at) => JourneyAlarms.WakeAt(at);
 
 	public bool SavesPower =>
 		(global::Android.App.Application.Context.GetSystemService(Context.PowerService) as global::Android.OS.PowerManager)?.IsPowerSaveMode == true;

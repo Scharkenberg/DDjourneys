@@ -14,6 +14,9 @@ public static class FollowedEndpoints
 {
 	private const string Key = "tracking.endpoints";
 
+	/// <summary>Following and forgetting happen on different threads, and each writes the whole list.</summary>
+	private static readonly Lock Gate = new();
+
 	/// <summary>
 	/// Keeps the ends of one plan, with the stopovers a new search from it still has to go through and the
 	/// destination of the whole journey (null: the plan's own end). <paramref name="passedAfter"/>: see <see cref="FollowedEndpoint"/>.
@@ -24,12 +27,15 @@ public static class FollowedEndpoints
 
 		try
 		{
-			IReadOnlyList<FollowedEndpoint> all = FollowedEndpointList.Without(Load(), planId);
+			lock (Gate)
+			{
+				IReadOnlyList<FollowedEndpoint> all = FollowedEndpointList.Without(Load(), planId);
 
-			Preferences.Default.Set(
-				Key,
-				FollowedEndpointList.Write(
-					(List<FollowedEndpoint>)[.. all, new FollowedEndpoint(planId, from, to, Ahead: ahead.Count > 0 ? ahead : null, Goal: goal, PassedAfter: passedAfter)]));
+				Preferences.Default.Set(
+					Key,
+					FollowedEndpointList.Write(
+						(List<FollowedEndpoint>)[.. all, new FollowedEndpoint(planId, from, to, Ahead: ahead.Count > 0 ? ahead : null, Goal: goal, PassedAfter: passedAfter)]));
+			}
 		}
 		catch (Exception ex)
 		{
@@ -45,14 +51,14 @@ public static class FollowedEndpoints
 	{
 		try
 		{
-			IReadOnlyList<FollowedEndpoint> all = Load();
-
-			if (all.All(endpoint => !string.Equals(endpoint.PlanId, planId, StringComparison.Ordinal)))
+			lock (Gate)
 			{
-				return;
-			}
+				IReadOnlyList<FollowedEndpoint> all = Load();
 
-			Preferences.Default.Set(Key, FollowedEndpointList.Write((List<FollowedEndpoint>)[.. FollowedEndpointList.Without(all, planId)]));
+				if (all.All(endpoint => !string.Equals(endpoint.PlanId, planId, StringComparison.Ordinal))) return;
+
+				Preferences.Default.Set(Key, FollowedEndpointList.Write((List<FollowedEndpoint>)[.. FollowedEndpointList.Without(all, planId)]));
+			}
 		}
 		catch (Exception ex)
 		{

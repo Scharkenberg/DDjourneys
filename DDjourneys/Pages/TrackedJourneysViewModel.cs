@@ -81,6 +81,11 @@ public sealed partial class TrackedRow : ObservableObject
 	public required WatchedJourney Journey { get; init; }
 
 	public required bool HasMap { get; init; }
+
+	/// <summary>The vehicles are being looked up for the map: a spinner stands in for its button.</summary>
+	public bool IsMapBusy { get; set => SetProperty(ref field, value, [nameof(ShowMap)]); }
+
+	public bool ShowMap => HasMap && !IsMapBusy;
 	public required string StatusText { get; init; }
 	public required bool IsProblem { get; init; }
 
@@ -197,7 +202,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		RefreshCommand = new AsyncCommand(RefreshAsync, null, ShowError);
 		DeleteAllCommand = new AsyncCommand(DeleteAllAsync, () => HasItems, ShowError);
 		OpenPlannerCommand = new AsyncCommand(() => TabRoots.OpenAsync(Routes.Plan));
-		MapCommand = new AsyncCommand<TrackedRow>(row => OpenMapAsync(row.Journey), null, ShowError);
+		MapCommand = new AsyncCommand<TrackedRow>(OpenMapAsync, null, ShowError);
 		ReplanCommand = new AsyncCommand<TrackedRow>(
 			row => _bridge.HandleActionAsync(TrackingActions.Replan, row.PlanId), null, ShowError);
 		DismissNoticeCommand =
@@ -508,7 +513,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			// A person's pull or retry asks everything again; the periodic pass only what is due.
 			await (poll ? _tracker.PollAsync(cancellationToken) : _tracker.RefreshAsync(cancellationToken));
 
-			ErrorText = null;
+			if (!poll || Environment.TickCount64 - _saidAt >= SaidFor) ErrorText = null;
 		}
 		catch (OperationCanceledException)
 		{
@@ -516,7 +521,7 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		}
 		catch (Exception ex)
 		{
-			ShowError(ex);
+			ErrorText = UserError.Text(ex, _settings.ShowTechnicalDetails);
 		}
 	}
 
@@ -611,10 +616,10 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 			DiagnosticLog.Write($"[SCHUTZENGEL] Repeating refused: {ex.Message}");
 
-			ErrorText =
+			Say(
 				ex.Message.Contains("maximum_periodic_reached", StringComparison.OrdinalIgnoreCase)
 					? string.Format(CultureInfo.CurrentCulture, strings.RepeatLimit, WatchOptions.MaxRepeating)
-					: strings.RepeatRefused;
+					: strings.RepeatRefused);
 		}
 	}
 
@@ -648,7 +653,14 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 	private Task SelectLiveAsync(string? planId) => _tracker.SetPreferredLivePlanAsync(planId);
 
-	private void ShowError(Exception ex) => ErrorText = UserError.Text(ex, _settings.ShowTechnicalDetails);
+	private void ShowError(Exception ex) => Say(UserError.Text(ex, _settings.ShowTechnicalDetails));
+
+	/// <summary>How long the answer to a tap stays at least: the periodic refresh does not wipe it before (ms).</summary>
+	private const long SaidFor = 8000;
+
+	private long _saidAt;
+
+	private void Say(string text) => (_saidAt, ErrorText) = (Environment.TickCount64, text);
 
 	// ----- Display -----
 
@@ -780,35 +792,31 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 	}
 
 	/// <summary>Looks up the vehicles of the rides still to come and opens the live page following all of them.</summary>
-	private async Task OpenMapAsync(WatchedJourney journey)
+	private async Task OpenMapAsync(TrackedRow row)
 	{
-		IReadOnlyList<FollowedRide> rides = FollowedRides.Load(journey.PlanId);
+		IReadOnlyList<FollowedRide> rides = FollowedRides.Load(row.PlanId);
 
 		DateTimeOffset limit = DateTimeOffset.UtcNow - TimeSpan.FromMinutes(3);
 
 		// Rides that are over have no vehicle to look for; when all are, show them anyway.
 		List<FollowedRide> pending = [.. rides.Where(ride => ride.Arrival is null || ride.Arrival > limit)];
 
-		List<TrackTarget> targets = [];
+		List<TrackTarget> targets;
 
-		foreach (FollowedRide ride in pending.Count > 0 ? pending : rides)
+		row.IsMapBusy = true;
+
+		try
 		{
-			try
-			{
-				if (await _runs.ResolveAsync(ride.ToLeg(), ride.Line, _settings.TimeoutSeconds) is { } target)
-				{
-					targets.Add(target);
-				}
-			}
-			catch (Exception ex) when (ex is not OperationCanceledException)
-			{
-				DiagnosticLog.Write($"Looking up the run of line {ride.Line} failed: {ex.Message}");
-			}
+			targets = [.. (await Task.WhenAll((pending.Count > 0 ? pending : rides).Select(ResolveAsync))).OfType<TrackTarget>()];
+		}
+		finally
+		{
+			row.IsMapBusy = false;
 		}
 
 		if (targets.Count == 0)
 		{
-			ErrorText = _localization.CurrentStrings.Extras.TrackNoCourse;
+			Say(_localization.CurrentStrings.Extras.TrackNoCourse);
 
 			return;
 		}
@@ -820,6 +828,20 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 
 		await Panes.GoToAsync(Routes.Vehicles,
 			new ShellNavigationQueryParameters { [Routes.TrackSet] = (IReadOnlyList<TrackTarget>)targets }, this);
+	}
+
+	private async Task<TrackTarget?> ResolveAsync(FollowedRide ride)
+	{
+		try
+		{
+			return await _runs.ResolveAsync(ride.ToLeg(), ride.Line, _settings.TimeoutSeconds);
+		}
+		catch (Exception ex) when (ex is not OperationCanceledException)
+		{
+			DiagnosticLog.Write($"Looking up the run of line {ride.Line} failed: {ex.Message}");
+
+			return null;
+		}
 	}
 
 	/// <summary>The row of a journey: the one of the last pass while nothing it shows can have changed.</summary>

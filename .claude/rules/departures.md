@@ -12,7 +12,7 @@ paths:
 - Merged in place, 25 rows, times in fixed columns; rows count down by themselves (`DepartureRow.Tick`). A silent refresh is dropped while a fetch runs or one started within 15 s.
 - The line filter works on the fetched board; with few rows left a longer board (60) follows quietly, and later passes ask for as many while lines are picked. A line's name is compared by `BoardFilter.LineKey`. Cancelled departures are hidden by default. A pick goes with the stop.
 - Nearby previews and the nearby widget share one fetch (`NearbyBoards`): three stops at a time, a failed stop is empty.
-- "Use my location" always sets the nearest stop, also over a chosen one.
+- "Use my location" always sets the nearest stop, also over a chosen one. A position rougher than 1 km (`DeviceLocator.IsCoarse`) names no stop, here and in the planner; it only centres the map.
 - What is shown from memory names its time by `Format.Stamp` (with the day when it is not today) and leaves out what has left.
 - Kept boards (`BoardCache`, a file: Windows settings hold a few KB only): the last 30 now-boards, unfiltered only. Shown at once while the first answer is on its way and when a fetch fails, never over rows on screen.
 - Once the stop has scrolled away the page header names it.

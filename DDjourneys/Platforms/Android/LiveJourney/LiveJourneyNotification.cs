@@ -70,6 +70,7 @@ internal static class LiveJourneyNotification
 	private static readonly Lock Gate = new();
 
 	private static Notification? _last;
+	private static LiveJourneyContent? _content;
 
 	/// <summary>A summary of the alert stack stands (as far as this process knows).</summary>
 	private static volatile bool _summaryShown;
@@ -101,7 +102,11 @@ internal static class LiveJourneyNotification
 		{
 			Notification notification = Build(content);
 
-			Remember(notification);
+			lock (Gate)
+			{
+				_last = notification;
+				_content = content;
+			}
 
 			Manager?.Notify(LiveNotificationId, notification);
 
@@ -118,12 +123,23 @@ internal static class LiveJourneyNotification
 		}
 	}
 
-	public static void Remember(Notification notification)
+	/// <summary>Nothing updates the live notification any more: it stays as an ordinary one that says how old it is.</summary>
+	public static void Leave()
 	{
+		LiveJourneyContent? content;
+
 		lock (Gate)
 		{
-			_last = notification;
+			content = _content;
 		}
+
+		if (content is null) return;
+
+		Show(content with
+		{
+			Ongoing = false,
+			SubText = string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.AsOf, Support.Format.Time(DateTimeOffset.UtcNow))
+		});
 	}
 
 	public static Notification BuildFallback() => Build(SchutzengelLiveContent.Monitoring(Strings));
@@ -133,6 +149,7 @@ internal static class LiveJourneyNotification
 		lock (Gate)
 		{
 			_last = null;
+			_content = null;
 		}
 
 		Manager?.Cancel(LiveNotificationId);

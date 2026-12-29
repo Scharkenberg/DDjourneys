@@ -240,7 +240,6 @@ public static class NoticeLinks
 
 		await File.WriteAllBytesAsync(path, bytes);
 
-		await Launcher.Default.OpenAsync(
-			new OpenFileRequest(name, new ReadOnlyFile(path, "application/pdf")));
+		await Sharing.FileSharing.OpenPdfAsync(path, name);
 	}
 }

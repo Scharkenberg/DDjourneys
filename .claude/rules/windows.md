@@ -14,5 +14,6 @@ Widgets: `widgets.md`. Panes and window sizes: `shell-panes.md`.
 - **Window** (`WindowPlacement`): at least 360 x 400, position kept in screen pixels.
 - **One instance** (`WindowsContractActivation`): a later start pings the first through its UI thread and hands over; without an answer in 5 s it ends the hung one and goes on, but never one younger than 30 s.
 - `WindowsTrace.Bootstrap()` is the first line of the `App` constructor, so that a start by the widget board logs from its first line.
+- Planned alerts are scheduled toasts, one per part of the journey (the tag names it); Windows drops one when the PC is off for more than 5 minutes at its moment.
 - Live journey: a toast replaced only when its content changes; gentle alerts go to the centre without a banner. `WindowsBackground.SetKeepAlive` has one flag per reason.
 - Enter in the place search waits for the answer to the text in the field, never takes a row of the text before.

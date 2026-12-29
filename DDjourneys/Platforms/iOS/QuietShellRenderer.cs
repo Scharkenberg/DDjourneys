@@ -17,6 +17,28 @@ public sealed class QuietShellRenderer : ShellRenderer
 
 	protected override IShellTabBarAppearanceTracker CreateTabBarAppearanceTracker() => new FloatingTabBar();
 
+	protected override IShellItemRenderer CreateShellItemRenderer(ShellItem item) => new ItemRenderer(this) { ShellItem = item };
+
+	/// <summary>A tap on the tab in front leads to its first page; UIKit's own way there leaves Shell's stack behind.</summary>
+	private sealed class ItemRenderer(IShellContext context) : ShellItemRenderer(context)
+	{
+		public override void ViewDidLoad()
+		{
+			base.ViewDidLoad();
+
+			if (ShouldSelectViewController is not { } select) return;
+
+			ShouldSelectViewController = (bar, tab) =>
+			{
+				if (!ReferenceEquals(tab, SelectedViewController)) return select(bar, tab);
+
+				if (ShellItem.CurrentItem is { } section) _ = TabRoots.ToRootAsync(section);
+
+				return false;
+			};
+		}
+	}
+
 	/// <summary>
 	/// From iOS 26 on the tab bar is glass that floats over the page: MAUI's opaque fill behind it would hide what scrolls
 	/// under it. The chosen tab wears the accent on its word too (MAUI gives the word the page title's colour).

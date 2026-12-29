@@ -716,10 +716,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 
 			if (position is not { } here)
 			{
-				Message =
-					_locator.Failure == DeviceLocationFailure.PermissionDenied
-						? _localization.CurrentStrings.Plan.LocationPermissionDenied
-						: _localization.CurrentStrings.Plan.LocationUnavailable;
+				Message = _locator.FailureText;
 
 				return;
 			}

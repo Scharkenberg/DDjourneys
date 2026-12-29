@@ -19,6 +19,7 @@ internal static class NativeStyling
 	public static void Install()
 	{
 		GlassView.Install();
+		SpokenGroup.Install();
 
 		EntryHandler.Mapper.AppendToMapping(Key, (handler, view) =>
 		{

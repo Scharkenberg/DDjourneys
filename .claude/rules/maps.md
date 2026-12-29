@@ -14,7 +14,7 @@ paths:
 - One protocol: `ddMapCall(command, id, json)` in, raw messages out. **A feature goes into every engine in the same step**: `index.html` (both engines) and `DdNativeMap.java`; a changed message raises `MapBridge`.
 - The CARTO key is optional; without one, or refused, the vector map uses OpenFreeMap. Leaflet tries OpenStreetMap, then CARTO's raster.
 - Web messages arrive on a background thread: `Dispatcher.Dispatch` before touching a view.
-- `MapSupport`: a marker around loading makes the next start treat an unfinished load as a crash and leave the map off until the user tries again.
+- `MapSupport` (Android only, elsewhere the map has its own process): a marker around loading makes the next start treat an unfinished load as a crash and leave the map off until the user tries again.
 
 ## The page
 - MapLibre GL is an ES module; the files are the `.mjs` ones renamed to `.js` (the web view has no type for `.mjs`), loaded through `new Function` so that the diagnostics script still parses on an old engine. On an update copy them under these names and drop the `sourceMappingURL` line.

@@ -23,3 +23,5 @@ paths:
 
 ## Core in the cloud container
 `builds.dotnet.microsoft.com` is blocked, Microsoft's packages are not: `dotnet-sdk-11.0` with runtime, host, hostfxr and packs from `packages.microsoft.com/debian/13/prod`, unpacked with `dpkg -x`; set `DOTNET_ROOT`. The VVO, OpenStreetMap, OpenFreeMap, CARTO and TLMS hosts are blocked as well: live answers come from the owner's PC.
+
+**The app's C# and XAML can be checked there too, for all three platforms** (no Java, Swift, manifests or packages): a throwaway project outside the repository per target framework, `MSBuildEnableWorkloadResolver=false`, the packages of the app's own project, and the platform from NuGet (`Microsoft.iOS.Ref.net11.0_27.2`, `Microsoft.Android.Ref.37.1`, EnableWindowsTargeting). Without the workload it needs an SdkSupportedTargetPlatformIdentifier item and MAUI's global usings by hand, a stub for the bound `DdNativeMap`, and on Windows empty MarkupCompilePass1 and 2 targets. Use it instead of a compile check on the owner's PC.

@@ -82,6 +82,7 @@ public sealed class PlanStrings
 	public required string RouteRemoved { get; init; }
 	public required string LocationPermissionDenied { get; init; }
 	public required string LocationUnavailable { get; init; }
+	public required string LocationCoarse { get; init; }
 	public required string NoStopNearby { get; init; }
 }
 
