@@ -43,6 +43,7 @@ This file holds what applies everywhere. **Details per area are in `.claude/rule
 ## Words
 - Strings live in `IUiStrings`, `EnglishUiStrings`, `GermanUiStrings` and `CzechUiStrings`: a new one goes into all four, in the group it is used in; `{localization:Tr Group.Key}`. German and Czech are informal ("du").
 - A transit app, not prose: the fact ("Pl. 3", "3 min wait", "As of 14:02"), no sentence where two words do, no caption that repeats its title, no full stop after a single line, nothing about how honest or modest the app is. Provider text stays as delivered, untranslated.
+- Counted things go through `Format.Count("1 line|{0} lines", n)`, in Czech `one|few|many`.
 - One word per thing. German: Störungen (from the VVO), Hinweise (on a journey), Suchoptionen, Verfolgte Verbindungen, Halte. English: disruptions, notices, search options, change (not transfer), choose (not pick), fare zone, simple map (Leaflet).
 - Failures on screen are worded by `UserError.Text`, never `ex.Message`. Dates and times by `Format`, never the culture's short pattern.
 - `README.md` and `LIESMICH.md` are the About page: prose with headings for laypeople, no lists, bold or quotes, both changed in the same step.

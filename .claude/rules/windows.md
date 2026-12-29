@@ -12,7 +12,7 @@ Widgets: `widgets.md`. Panes and window sizes: `shell-panes.md`.
 - **Material** (`WindowsMaterial`, `PaletteBackdrop`): own backdrop over the controllers, because the built-in ones take no tint. Values are tables in `MaterialProfile`, tuned by eye: Mica calm, Mica Alt pronounced. It is prepared in `OnLaunching`; in the `App` constructor `Application.Resources` throws. `OnDefaultSystemBackdropConfigurationChanged` stays empty (the base throws).
 - `BoxView`, `Rail` and `Icon` have light native handlers (MAUI's shapes each bring a canvas). The pointer light adds its overlay on the first hover.
 - **Window** (`WindowPlacement`): at least 360 x 400, position kept in screen pixels.
-- **One instance** (`WindowsContractActivation`): a later start pings the first through its UI thread and hands over; without an answer in 5 s it ends the hung one and goes on.
+- **One instance** (`WindowsContractActivation`): a later start pings the first through its UI thread and hands over; without an answer in 5 s it ends the hung one and goes on, but never one younger than 30 s.
 - `WindowsTrace.Bootstrap()` is the first line of the `App` constructor, so that a start by the widget board logs from its first line.
 - Live journey: a toast replaced only when its content changes; gentle alerts go to the centre without a banner. `WindowsBackground.SetKeepAlive` has one flag per reason.
 - Enter in the place search waits for the answer to the text in the field, never takes a row of the text before.

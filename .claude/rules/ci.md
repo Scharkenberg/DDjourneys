@@ -13,10 +13,11 @@ paths:
 - `xcode-27` runners are scarce; a job nobody takes fails after 15 minutes. No simulator tour there: it hung the runner twice.
 - Publish passes `-f <tfm>` together with the narrowed `-p:TargetFrameworks`.
 - **Build numbers** (`build-number.sh`): commits on `main` since the current `ApplicationDisplayVersion` was set, same on every platform, never committed, at most 9999. So the history of `main` is never rewritten. Local builds keep the project's own numbers.
-- Android signs with a keystore from the repository's secrets, else with a throw-away debug key.
+- Android signs with a keystore from the repository's secrets, else with a throw-away debug key. Windows signs with a certificate from there (how to make it: `_windows.yml`), else not at all. Its subject equals the manifest's `Publisher`: another publisher is another app to Windows, and the installed one's data is lost.
+- Actions are pinned by commit, the version in a comment: change both. No package lock file: the builds restore one target framework each, which a lock file of the whole project does not match; the versions in the project are exact.
 
 ## Versions
-- The .NET SDK is `DOTNET_VERSION` in four workflow files, MAUI is `MauiVersion` in the project (not the workload). iOS: `WORKLOAD_SET` and `XCODE` move together, the set in the form the SDK command wants (`11.0.101.1`).
+- The .NET SDK is `DOTNET_VERSION` in four workflow files, MAUI is `MauiVersion` in the project (not the workload). `WORKLOAD_SET` is the same in the three builds and moves with the SDK, on iOS together with `XCODE`; the set in the form the SDK command wants (`11.0.101.1`).
 - Newest version of every package, prereleases included unless older than the newest stable, through the smallest set of transitive pins (recompute it when a direct package moves). `Microsoft.Windows.AI.MachineLearning` is an exact range: read `_WindowsAppSDKMLExpectedAIMLPackageVersion` when WindowsAppSDK moves. Leaflet stays 1.9.4 (2.x is a beta).
 - No template styles or images, no toolkit beyond CommunityToolkit.Maui.
 

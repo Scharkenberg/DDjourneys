@@ -31,6 +31,7 @@ jobs:
         architecture: [x64, arm64]
         configuration: [Debug, Release]
     uses: ./.github/workflows/_windows.yml
+    secrets: inherit
     with:
       architecture: ${{ matrix.architecture }}
       configuration: ${{ matrix.configuration }}

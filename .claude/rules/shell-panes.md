@@ -14,7 +14,7 @@ paths:
 ## Tabs
 - The same four tabs on every device: Plan, Departures, Map, Settings (`AppShell.xaml`, one `TabBar`). Nothing asks for the idiom. Settings holds settings only.
 - Tab contents have no explicit routes, only the tabs do: a relative push of `departures` or `map` then resolves to the registered page and not to a shell element (which throws).
-- To a tab's first page: `TabRoots.OpenAsync` (absolute `//route`, unwinds that tab). To the planner: `Panes.ToStartAsync`, which also closes the panes of every tab. Never push another tab's root.
+- To a tab's first page: `TabRoots.OpenAsync` (absolute `//route`, unwinds that tab and closes its panes); only switching to it: `TabRoots.Show`. A tap on the tab one is on goes to its first page. To the planner: `Panes.ToStartAsync`, which also closes the panes of every tab. Never push another tab's root.
 - A page of a tab's type **with parameters** (a stop's board, a map with a scene) opens from the page that asks, never in its tab. So the same stop can be open twice.
 - Links from outside land on the planner and open their page from there (`ContractInbox.ShowAsync`); only the map without parameters goes to its tab.
 - A tab's page is built when first opened and stays alive. `ApplyQueryAttributes` is not called on a tab's root without a query: set the default state in `OnAppearing`.
@@ -28,7 +28,7 @@ paths:
 - **A view with native views never moves to another parent.** Structure is built before the handler exists; panes only change their cell in `PaneFrame`.
 - A lent page's own `IsLoaded` is always false (ask a view on it), its dialogs go through its own `DisplayAlertAsync`, popups on `DialogPage`. What it must stop goes into `OnLeftForGood`; whether it is seen comes from `OnOwnVisibility`.
 - A page beside another stays in view while the other changes something: it listens, `OnAppearing` does not come.
-- A pane shows its page's title only: nothing may live in `HeaderActions` alone.
+- A pane shows its page's `FramedPage.Heading` only (the title, or what scrolled away: `Say`): nothing may live in `HeaderActions` alone. A new pane announces it to the screen reader (`PaneSlot.Announce`).
 
 ## Back
 - Deepest pane first, then the page, then the tab. One entry point: `Panes.GoBack()`. Android: `PaneBackCallback` and `TabBackCallback`, whose enabled state must be right beforehand (predictive back). Windows: Esc, Alt+Left, the mouse's back button.

@@ -12,12 +12,28 @@ on:
         description: Debug or Release
         required: true
         type: string
+    # The certificate that signs the package (optional; the callers pass it with "secrets: inherit"). Without it the package
+    # is unsigned and Windows does not install it. Its subject must be the Publisher of Package.appxmanifest, letter for
+    # letter: then the app keeps its identity, and its data. To set it up once, in PowerShell:
+    #   $c = New-SelfSignedCertificate -Type Custom -Subject "CN=User Name" -KeyUsage DigitalSignature -FriendlyName DDjourneys -NotAfter (Get-Date).AddYears(20) -CertStoreLocation Cert:\CurrentUser\My -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
+    #   Export-PfxCertificate -Cert $c -FilePath ddjourneys.pfx -Password (Read-Host -AsSecureString)
+    #   [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\ddjourneys.pfx"))
+    # and store the last output as WINDOWS_CERTIFICATE_BASE64, the password as WINDOWS_CERTIFICATE_PASSWORD (repository
+    # Settings > Secrets and variables > Actions). Keep the file. Every PC that installs the package has to trust the
+    # certificate once: the .cer beside the package goes to Local Machine > Trusted People.
+    secrets:
+      WINDOWS_CERTIFICATE_BASE64:
+        required: false
+      WINDOWS_CERTIFICATE_PASSWORD:
+        required: false
 
 permissions:
   contents: read
 
 env:
   DOTNET_VERSION: 11.0.101
+  # The build tools of that SDK, the same set as in _ios.yml and _android.yml.
+  WORKLOAD_SET: 11.0.101.1
   APP_PROJECT: DDjourneys/DDjourneys.csproj
   TFM: net11.0-windows10.0.26100.0
   RID: win-${{ inputs.architecture }}
@@ -33,7 +49,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The whole history without the files' contents: the build number counts the commits.
           fetch-depth: 0
@@ -46,22 +62,38 @@ jobs:
         run: tr -d '\r' < .github/build-number.sh | bash
 
       - name: Setup .NET ${{ env.DOTNET_VERSION }}
-        uses: actions/setup-dotnet@v6
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
           cache: true
           cache-dependency-path: |
             **/*.csproj
 
-      # Only the workload this target needs, with the manifests that ship with the SDK.
+      # Only the workload this target needs, in the pinned set: when that cannot be had the build fails instead of taking the newest.
       - name: Install workload maui-windows
         shell: bash
         run: |
-          dotnet workload install maui-windows --skip-manifest-update || dotnet workload install maui-windows
+          dotnet workload install maui-windows --version "$WORKLOAD_SET"
           dotnet workload list
 
+      - name: Signing certificate
+        id: signing
+        env:
+          CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE_BASE64 }}
+        run: |
+          if ($env:CERTIFICATE) {
+            [IO.File]::WriteAllBytes("$env:RUNNER_TEMP\ddjourneys.pfx", [Convert]::FromBase64String($env:CERTIFICATE))
+            "arguments=-p:AppxPackageSigningEnabled=true -p:PackageCertificateKeyFile=$env:RUNNER_TEMP\ddjourneys.pfx" >> $env:GITHUB_OUTPUT
+          } else {
+            "arguments=-p:AppxPackageSigningEnabled=false" >> $env:GITHUB_OUTPUT
+            "::warning::No signing certificate in the repository secrets: this package is unsigned and cannot be installed as it is."
+          }
+
       # -p:TargetFrameworks narrows RESTORE to this one platform; -f selects the framework to publish.
+      # MSBuild reads the certificate's password from the environment: it is in no command line and no log.
       - name: Publish MSIX
+        env:
+          PackageCertificatePassword: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
         run: >
           dotnet publish ${{ env.APP_PROJECT }}
           -f ${{ env.TFM }}
@@ -69,8 +101,12 @@ jobs:
           -r ${{ env.RID }}
           -p:TargetFrameworks=${{ env.TFM }}
           -p:GenerateAppxPackageOnBuild=true
-          -p:AppxPackageSigningEnabled=false
+          ${{ steps.signing.outputs.arguments }}
           -p:ApplicationVersion=${{ env.BUILD_NUMBER }}
+
+      - name: Remove the certificate
+        if: always()
+        run: Remove-Item "$env:RUNNER_TEMP\ddjourneys.pfx" -ErrorAction SilentlyContinue
 
       # The MSIX bundle is written to <project>\AppPackages (seen in the log), not to the publish folder.
       - name: Collect package
@@ -82,7 +118,7 @@ jobs:
           Get-ChildItem artifacts -Recurse -File | Select-Object -First 40 FullName
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: DDjourneys-windows-${{ inputs.architecture }}-${{ inputs.configuration }}-${{ env.APP_VERSION }}-${{ env.BUILD_NUMBER }}
           path: artifacts

@@ -60,6 +60,7 @@ paths:
 ## Accessibility
 - An icon is decorative, its holder carries `SemanticProperties.Description`; never on an `Entry` (TalkBack reads it instead of the text). `Title` and `Section` labels are headings.
 - `SystemAccessibility` feeds text scale, reduced motion, contrast and screen reader into `Dense`, `Motion`, `Icon` and the web pages.
+- What is chosen says so: `support:Chosen.IsOn`. Rows and links on Windows get focus and Enter from `KeyPress`, through `Motion.Feedback`.
 - Search and key fields switch spell check and prediction off.
 - Every tappable surface carries `support:Motion.Feedback`, except inside a tappable card. Never beside the toolkit's touch behavior (two listeners on one view).
 

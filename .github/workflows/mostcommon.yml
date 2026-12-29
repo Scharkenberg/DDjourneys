@@ -13,6 +13,7 @@ concurrency:
 jobs:
   windows-x64-release:
     uses: ./.github/workflows/_windows.yml
+    secrets: inherit
     with:
       architecture: x64
       configuration: Release

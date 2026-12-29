@@ -11,6 +11,7 @@ paths:
 ## Search and paging
 - Results show the provider's first answer at once (`SearchFirstAsync`), `TopUpAsync` fills up behind it. `SearchAsync` (filled) is for widgets.
 - The VVO's continuation counts from the **searched** time, not from the journey passed in. Its answers count only when new and on the wanted side (`JourneyWindow.Beyond`), topped up by windows of the search.
+- A search for "now" stays one: a refresh takes the time anew (`JourneyQuery.IsNow`). Earlier and later are added at their end of the list; what has left is dimmed.
 - A known place answers above the provider's rows before the debounce. A place request once sent is not cancelled by the next key (that costs a new connection); only its debounce is.
 - Input mode: opens on the choice of the start, every time, nothing assumed. The destination follows the choice; a link or quick action wins.
 
@@ -27,6 +28,8 @@ paths:
 
 ## Refresh and swapping a ride
 - A refresh asks only the journey's own rides (`JourneyRefresher`, one `dm/trip` each): at the boarding stop before the ride, at the alighting stop once under way. Unknown times keep what was known. A ride that cannot be asked falls back to the search. A refresh keeps unfolded stops and ways and the provider's data (`with` copies).
+- An open journey page asks again quietly once a minute, from 45 min before the start to the end, and is rebuilt only for news. Without an answer for 3 min it says "As of". Never a search.
+- Borrowed fares are kept by timetable identity, so a refresh does not ask for them again.
 - Earlier/later on a ride: the provider first, counted only when the ride really moved; else direct connections between its stops, with the neighbours planned again when they no longer fit.
 
 ## Changes

@@ -1,8 +1,8 @@
 # DDjourneys
 
-DDjourneys is a journey planner for buses, trams and trains in and around Dresden. You tell it where you are going and when, and it shows you how to get there, what is late, and where your vehicle is right now. It runs on Android phones and on Windows.
+DDjourneys is a journey planner for buses, trams and trains in and around Dresden. You tell it where you are going and when, and it shows you how to get there, what is late, and where your vehicle is right now. It runs on Android, on iPhone and iPad, and on Windows.
 
-I wrote it because I wanted something like the old Android app Öffi, but made for the timetable data of the Verkehrsverbund Oberelbe (VVO) and in a shape that fits current phones and works on Windows too. It is not an official app of the VVO or the DVB, and it is not made or actively endorsed by either of them.
+I wrote it because I wanted something like the old Android app Öffi, but made for the timetable data of the Verkehrsverbund Oberelbe (VVO) and in a shape that fits current phones and tablets and works on Windows too. It is not an official app of the VVO or the DVB, and it is not made or actively endorsed by either of them.
 
 ## Getting started
 
@@ -72,6 +72,12 @@ Press and hold the app icon to find two quick actions. "Take me home" plans a jo
 
 Windows has its own widgets board. There the app offers two kinds of widget: the departures of a stop and the next journeys of a route. You pin them from the board itself, and their settings are made in the app; the widget can also send you straight to the departures of its stop or the plan of its route. While the app runs, the widgets are refreshed every thirty minutes, and when the board asks for them it is served the last picture it was given. When the app is fully closed there is no background work: the board shows the last picture and says so, and which widgets are offered at all varies by the Windows region and settings.
 
+## On iPhone and iPad
+
+The app needs iOS 17 or newer. While you follow a journey, the lock screen and the Dynamic Island show the next step and when to get off. iOS lets this begin only while the app is open, so open it once before you leave. The widgets show the departures of a stop, the next journeys of a route, or the stops and departures around you; you choose what they show by holding the widget and editing it.
+
+Following works best when the app may use your location while you use it. iOS puts an app to sleep soon after you leave it, and the location is what keeps this one awake during a journey you follow. Without it the planned alerts still come at their times, but new delays arrive only when you open the app.
+
 ## Settings
 
 Under Appearance you choose light, dark, the system setting, or a switch at sunrise and sunset (computed for the provider's city, without your location), plus a colour set, a font, the size of the text and how tightly the screens are packed. If your device asks for high contrast, the app starts with its high-contrast colours, and you can still choose any others. The colours of trams, buses and trains come in four sets, three of them for people who see colours differently. On Windows you can also choose a window material: Mica is the calm one, Mica Alt lets more of the wallpaper and the accent colour through. Language is German, English or Czech. "Simple mode" is made for easy reading: the largest text, roomy screens, journeys that say in large type when to leave, where to go first and when you arrive, and fewer controls. The search options cover the kinds of vehicles, how many changes you accept, how fast you walk, what you need for accessibility, and your ticket. Options that the selected provider cannot use do not appear. The provider page lets you switch between the VVO and the TRIAS interface of the VVO. The second one is marked as experimental because it does less and I have tested it less. Under Offline the download of the city map waits for Wi-Fi unless you say otherwise, and shows its size before it starts.
@@ -88,7 +94,7 @@ Journeys, departures and disruptions come from the interfaces of the VVO. Follow
 
 ## Privacy
 
-The app has no account, no advertising and no analytics. It keeps your settings, places and routes on your phone. Your position is used only when you ask for it, when a widget or a quick action needs it, and is sent to the VVO as a coordinate to find the nearest stop. The dot on the map of a followed run stays on your phone; it is not sent anywhere. Searches go to the VVO as you type. Nothing is sent to me. Downloading the offline city map calls the public tile servers of OpenStreetMap and CARTO from your phone, the same ones the map itself loads from; nothing else leaves the phone for it. The vector map loads its background from tiles.openfreemap.org, or from CARTO when you set a key. When the bike feeder is switched on, the points of its route request, your start and the stop you board at, go to the BRouter service at brouter.de, which plans the bike track. When you unfold a walking route, its two ends go to the VVO.
+The app has no account, no advertising and no analytics. It keeps your settings, places and routes on your phone. Your position is used only when you ask for it, when a widget or a quick action needs it, and is sent to the VVO as a coordinate to find the nearest stop. On iPhone and iPad the app also uses your location in the background while you follow a journey, if you allowed it, and only to stay awake: that position is neither kept nor sent anywhere. The dot on the map of a followed run stays on your phone; it is not sent anywhere. Searches go to the VVO as you type. Nothing is sent to me. Downloading the offline city map calls the public tile servers of OpenStreetMap and CARTO from your phone, the same ones the map itself loads from; nothing else leaves the phone for it. The vector map loads its background from tiles.openfreemap.org, or from CARTO when you set a key. When the bike feeder is switched on, the points of its route request, your start and the stop you board at, go to the BRouter service at brouter.de, which plans the bike track. When you unfold a walking route, its two ends go to the VVO.
 
 ## When something does not work
 

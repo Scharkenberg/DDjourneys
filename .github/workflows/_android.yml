@@ -37,6 +37,8 @@ env:
   # than the one you build with locally is the usual cause of errors that never show on your machine).
   # Change this (here and in _windows.yml, tests.yml) when you move to a newer SDK locally.
   DOTNET_VERSION: 11.0.101
+  # The build tools of that SDK, the same set as in _ios.yml and _windows.yml.
+  WORKLOAD_SET: 11.0.101.1
   APP_PROJECT: DDjourneys/DDjourneys.csproj
   TFM: net11.0-android
   RID: android-${{ inputs.architecture }}
@@ -53,7 +55,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The whole history without the files' contents: the build number counts the commits.
           fetch-depth: 0
@@ -76,7 +78,7 @@ jobs:
           echo "versionCode $CODE"
 
       - name: Setup .NET ${{ env.DOTNET_VERSION }}
-        uses: actions/setup-dotnet@v6
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
           cache: true
@@ -84,10 +86,10 @@ jobs:
             **/*.csproj
 
       # Only the workload this target needs ("dotnet workload restore" installed what every target framework of the
-      # project could want, maui-tizen included). The manifests that ship with the SDK are used as they are.
+      # project could want, maui-tizen included), in the pinned set: when that cannot be had the build fails instead of taking the newest.
       - name: Install workload maui-android
         run: |
-          dotnet workload install maui-android --skip-manifest-update || dotnet workload install maui-android
+          dotnet workload install maui-android --version "$WORKLOAD_SET"
           dotnet workload list
 
       - name: Android SDK and JDK
@@ -134,7 +136,7 @@ jobs:
           rm -f "$RUNNER_TEMP/ddjourneys.keystore"
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: DDjourneys-android-${{ inputs.architecture }}-${{ inputs.configuration }}-${{ env.APP_VERSION }}-${{ env.BUILD_NUMBER }}
           path: artifacts/*.apk
