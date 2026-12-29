@@ -97,8 +97,13 @@ public sealed class TrackedJourneyNavigator
 
 		string? focus = planId.Length == 0 ? null : planId;
 
-		if (front.PageAt(front.PaneCount) is TrackedJourneysPage page)
+		for (int index = front.PaneCount; index >= 0; index--)
 		{
+			if (front.PageAt(index) is not TrackedJourneysPage page) continue;
+
+			// Out of sight behind deeper panes: those close.
+			if (front.PaneCount - index >= front.Capacity) front.CloseFrom(index + 1);
+
 			page.Focus(focus);
 
 			return true;

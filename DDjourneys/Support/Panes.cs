@@ -59,26 +59,42 @@ public static class Panes
 	{
 		if (Shell.Current is not { } shell) return;
 
-		if (shell.CurrentPage is PanePage host && host.IndexOf(from) is > 0 and int index)
+		if (shell.CurrentPage is PanePage host)
 		{
+			int index = host.IndexOf(from);
+
+			// The page has gone meanwhile (back, while it still asked something): what stands there now is not its to close.
+			if (index < 0) return;
+
+			if (index == 0)
+			{
+				await (answer is null ? shell.GoToAsync("..") : shell.GoToAsync("..", answer));
+
+				return;
+			}
+
 			host.CloseFrom(index);
 			if (answer is not null) Deliver(host.PageAt(index - 1), answer);
-
-			return;
 		}
-
-		await (answer is null ? shell.GoToAsync("..") : shell.GoToAsync("..", answer));
 	}
 
 	/// <summary>Back to the start page: every page on every stack drops its panes first (each tab keeps its own).</summary>
-	public static Task ToStartAsync(Shell shell)
+	public static Task ToStartAsync(Shell shell) => ToTabAsync(shell, Routes.Plan);
+
+	/// <summary>
+	/// To the first page of a tab: its panes go, the absolute route unwinds its stack. The start page can be reached from
+	/// everywhere, so on the way there the other tabs' panes go too.
+	/// </summary>
+	internal static Task ToTabAsync(Shell shell, string tab)
 	{
-		foreach (Page? page in StacksOf(shell))
+		foreach (ShellSection section in shell.CurrentItem?.Items ?? [])
 		{
-			(page as PanePage)?.CloseAllPanes();
+			if (tab != Routes.Plan && section.Route != tab) continue;
+
+			foreach (Page? page in StackOf(section)) (page as PanePage)?.CloseAllPanes();
 		}
 
-		return shell.GoToAsync($"//{Routes.Plan}");
+		return shell.GoToAsync($"//{tab}");
 	}
 
 	/// <summary>
@@ -89,7 +105,7 @@ public static class Panes
 	{
 		if (IsRearranging || Shell.Current is not { } shell) return;
 
-		List<Page?> stack = StackOf(shell);
+		List<Page?> stack = StackOf(shell.CurrentItem?.CurrentItem);
 
 		if (stack.Count < 2 || !ReferenceEquals(stack[^1], top) || stack[0] is not PanePage host) return;
 
@@ -169,27 +185,37 @@ public static class Panes
 		(shell.CurrentPage as PanePage)?.QueueEvaluation();
 	}
 
-	/// <summary>A new instance of a page on the same view model, with the state the page keeps itself.</summary>
+	/// <summary>
+	/// A new instance of a page on the same view model, with its route and the state the page keeps itself. Null when it
+	/// cannot be made: that page alone is lost then, not the ones after it.
+	/// </summary>
 	private static PanePage? Recreate(PanePage old)
 	{
-		if (IPlatformApplication.Current?.Services is not { } services
-			|| PaneRules.Recreate(old, services) is not { } page)
+		try
 		{
+			if (IPlatformApplication.Current?.Services is not { } services || PaneRules.Recreate(old, services) is not { } page) return null;
+
+			Routing.SetRoute(page, Routing.GetRoute(old));
+
+			if (old.RecreationQuery is { } query) Deliver(page, query);
+
+			return page;
+		}
+		catch (Exception ex)
+		{
+			DiagnosticLog.Write($"[Panes] {old.GetType().Name} not made anew: {ex}");
+
 			return null;
 		}
-
-		if (old.RecreationQuery is { } query)
-		{
-			Deliver(page, query);
-		}
-
-		return page;
 	}
 
-	/// <summary>The current Shell stack; Shell keeps its root as null, so it is filled in.</summary>
-	private static List<Page?> StackOf(Shell shell)
+	/// <summary>
+	/// The stack of a tab; Shell keeps its root as null, so it is filled in. A tab never opened has no page yet
+	/// (<see cref="IShellContentController.Page"/> returns the cache without creating), so nothing is built here.
+	/// </summary>
+	private static List<Page?> StackOf(ShellSection? section)
 	{
-		if (shell.CurrentItem?.CurrentItem is not ShellSection section) return [];
+		if (section is null) return [];
 
 		List<Page?> stack = [.. section.Stack];
 
@@ -199,38 +225,6 @@ public static class Panes
 		}
 
 		return stack;
-	}
-
-	/// <summary>
-	/// The stacks of every section, the current one first: each tab keeps its own (see AppShell), and the
-	/// start page can be reached from any of them, so their panes all have to go. A tab never opened has no page
-	/// yet (<see cref="IShellContentController.Page"/> returns the cache without creating), so nothing is built here.
-	/// </summary>
-	private static List<Page?> StacksOf(Shell shell)
-	{
-		List<Page?> pages = StackOf(shell);
-
-		ShellItem? item = shell.CurrentItem;
-
-		if (item?.Items is not { Count: > 1 } sections) return pages;
-
-		ShellSection? current = item.CurrentItem;
-
-		foreach (ShellSection section in sections)
-		{
-			if (ReferenceEquals(section, current)) continue;
-
-			List<Page?> stack = [.. section.Stack];
-
-			if (stack.Count > 0 && stack[0] is null && section.CurrentItem is IShellContentController content)
-			{
-				stack[0] = content.Page;
-			}
-
-			pages.AddRange(stack);
-		}
-
-		return pages;
 	}
 
 	/// <summary>The query goes where Shell would put it: the page and its view model.</summary>

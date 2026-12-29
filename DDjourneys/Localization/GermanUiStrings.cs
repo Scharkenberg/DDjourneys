@@ -7,6 +7,7 @@ public sealed class GermanUiStrings : IUiStrings
 		Ok = "OK",
 		Cancel = "Abbrechen",
 		Close = "Schlie\u00dfen",
+		Selected = "ausgewählt",
 		Back = "Zur\u00fcck",
 		Loading = "Lädt…",
 		Today = "Heute",

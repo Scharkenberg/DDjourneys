@@ -24,7 +24,7 @@ public partial class Icon : Shapes.Shape
 	public static readonly BindableProperty SizeProperty = BindableProperty.Create(nameof(Size),
 		typeof(double), typeof(Icon), 22d, propertyChanged: OnSizeChanged);
 
-	// Follows a type-scale token only to hear when the app's own text size changes.
+	// Only to hear when the text size changes, the device's or the app's own.
 	private static readonly BindableProperty TextStepProperty = BindableProperty.Create("TextStep",
 		typeof(double), typeof(Icon), 0d, propertyChanged: OnSizeChanged);
 
@@ -43,7 +43,7 @@ public partial class Icon : Shapes.Shape
 
 		ApplySize();
 		ApplyGlyph();
-		SetDynamicResource(TextStepProperty, "FontBody");
+		SetDynamicResource(TextStepProperty, "IconScale");
 	}
 
 	/// <summary>Which icon to draw.</summary>

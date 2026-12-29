@@ -7,6 +7,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		Ok = "OK",
 		Cancel = "Cancel",
 		Close = "Close",
+		Selected = "selected",
 		Back = "Back",
 		Loading = "Loading…",
 		Today = "Today",

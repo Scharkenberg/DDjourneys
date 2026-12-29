@@ -41,8 +41,8 @@ public abstract partial class PanePage : FramedPage
 		// never has to move later (moving a view that already has native views breaks its layout on Windows).
 		_frame = new PaneFrame();
 
-		// A fold appeared, moved or went: how many panes fit is decided again.
-		_frame.FoldChanged += (_, _) => QueueEvaluation();
+		// Another fold or density: how many panes fit is decided again.
+		_frame.RoomChanged += (_, _) => QueueEvaluation();
 
 		base.Place(_frame);
 		Header.Back = GoBackAsync;
@@ -339,6 +339,7 @@ public abstract partial class PanePage : FramedPage
 
 		Adopt(page);
 		Arrange();
+		_slots[^1].Announce();
 	}
 
 	/// <summary>Closes the pane at the chain position <paramref name="index"/> and everything right of it.</summary>

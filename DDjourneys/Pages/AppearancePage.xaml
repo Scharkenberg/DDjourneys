@@ -52,6 +52,7 @@
 									support:Motion.Feedback="True"
 									ColumnDefinitions="Auto,*,Auto"
 									ColumnSpacing="{DynamicResource SpaceM}"
+									support:Chosen.IsOn="{Binding IsSelected}"
 									SemanticProperties.Description="{Binding Title}">
 
 									<!--  Background, raised panel and accent, for the mode in effect  -->

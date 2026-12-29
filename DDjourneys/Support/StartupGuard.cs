@@ -4,7 +4,7 @@ namespace DDjourneys.Support;
 
 /// <summary>
 /// Notices a start that never finished. <see cref="Begin"/> runs first thing in <c>App.StartUi</c>, <see cref="Complete"/>
-/// when the app has been up for a few seconds. Two starts in a row that did not get there (a crash while the app comes
+/// when the app has been up for a few seconds, or was closed or put away before that. Two starts in a row that did not get there (a crash while the app comes
 /// up, the system killing it for memory) make the next one a safe start: only what the first screen needs is done, the
 /// rest waits, and what could be the cause and is cheap to rebuild is reset (the saved window position).
 /// </summary>
@@ -21,8 +21,12 @@ public static class StartupGuard
 	/// <summary>The next start does the minimum.</summary>
 	public static bool IsSafeStart => FailedStarts >= Threshold;
 
+	private static bool _open;
+
 	public static void Begin()
 	{
+		_open = true;
+
 		try
 		{
 			bool unfinished = Preferences.Default.Get(PendingKey, false);
@@ -44,9 +48,13 @@ public static class StartupGuard
 		}
 	}
 
-	/// <summary>The app is up: the next start is a normal one.</summary>
+	/// <summary>The app is up, or was left in good order before that: the next start is a normal one.</summary>
 	public static void Complete()
 	{
+		if (!_open) return;
+
+		_open = false;
+
 		try
 		{
 			Preferences.Default.Set(PendingKey, false);

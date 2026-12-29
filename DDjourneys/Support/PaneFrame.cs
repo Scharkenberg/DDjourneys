@@ -55,8 +55,8 @@ internal sealed partial class PaneFrame : Grid
 			Folds.Changed += OnFoldsChanged;
 			Theme.Changed -= OnTokensChanged;
 			Theme.Changed += OnTokensChanged;
-			Density.Changed -= OnTokensChanged;
-			Density.Changed += OnTokensChanged;
+			Density.Changed -= OnDensityChanged;
+			Density.Changed += OnDensityChanged;
 			LookForFold();
 			FitTokens();
 		};
@@ -64,7 +64,7 @@ internal sealed partial class PaneFrame : Grid
 		{
 			Folds.Changed -= OnFoldsChanged;
 			Theme.Changed -= OnTokensChanged;
-			Density.Changed -= OnTokensChanged;
+			Density.Changed -= OnDensityChanged;
 		};
 	}
 
@@ -74,8 +74,8 @@ internal sealed partial class PaneFrame : Grid
 	/// <summary>The fold in this frame, or <see cref="FoldLayout.None"/>.</summary>
 	public FoldLayout Fold { get; private set; } = FoldLayout.None;
 
-	/// <summary>A fold appeared, moved or went (raised after the layout pass).</summary>
-	public event EventHandler? FoldChanged;
+	/// <summary>How many panes fit may have changed without a change of size: another fold (raised after the layout pass) or density.</summary>
+	public event EventHandler? RoomChanged;
 
 	/// <summary>How many panes the frame can show now, given the count shown now (for the width margin).</summary>
 	public int Capacity(int current)
@@ -137,10 +137,16 @@ internal sealed partial class PaneFrame : Grid
 		Fold = fold;
 		_shape = null;
 		Relayout();
-		FoldChanged?.Invoke(this, EventArgs.Empty);
+		RoomChanged?.Invoke(this, EventArgs.Empty);
 	}
 
 	private void OnTokensChanged(object? sender, EventArgs e) => FitTokens();
+
+	private void OnDensityChanged(object? sender, EventArgs e)
+	{
+		FitTokens();
+		RoomChanged?.Invoke(this, EventArgs.Empty);
+	}
 
 	/// <summary>Every pane gets the tokens its own width asks for; a page without panes is the only child.</summary>
 	private void FitTokens()

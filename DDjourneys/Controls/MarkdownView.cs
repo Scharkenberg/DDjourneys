@@ -17,23 +17,7 @@ public sealed partial class MarkdownView : ContentView
 
 	private readonly VerticalStackLayout _body = new() { Spacing = 12 };
 
-	private bool _subscribed;
-
-	public MarkdownView()
-	{
-		Content = _body;
-
-		HandlerChanged += OnHandlerChanged;
-	}
-
-	// The colours are resolved when the views are built: on a theme change the document is built again.
-	private void OnHandlerChanged(object? sender, EventArgs e)
-	{
-		Theme.Follow(OnThemeChanged, ref _subscribed, Handler is not null);
-	}
-
-	private void OnThemeChanged(object? sender, EventArgs e) =>
-		MainThread.BeginInvokeOnMainThread(() => Render(Markdown));
+	public MarkdownView() => Content = _body;
 
 	public string Markdown
 	{

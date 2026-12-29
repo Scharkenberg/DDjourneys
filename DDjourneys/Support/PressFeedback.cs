@@ -27,6 +27,8 @@ public static class PressFeedback
 		view.HandlerChanged += (_, _) => Platforms.iOS.PressRecognizer.Install(view);
 		Platforms.iOS.PressRecognizer.Install(view);
 #else
+		view.HandlerChanged += (_, _) => Platforms.Windows.KeyPress.Install(view);
+
 		var pointer = new PointerGestureRecognizer();
 
 		pointer.PointerPressed += (_, _) =>

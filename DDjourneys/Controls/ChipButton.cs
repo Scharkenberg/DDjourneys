@@ -75,12 +75,17 @@ public sealed partial class ChipButton : Border
 	/// <summary>Without a text the icon stands alone, in the middle.</summary>
 	private void Say(string? text)
 	{
+		// Spoken as one thing, unless the page gave the chip a name of its own.
+		if (SemanticProperties.GetDescription(this) is not { } name || name == _label.Text) SemanticProperties.SetDescription(this, text);
+
 		_label.Text = text;
 		_label.IsVisible = !string.IsNullOrEmpty(text);
 	}
 
 	private void Toggle(bool? on)
 	{
+		Chosen.SetIsOn(this, on);
+
 		if (on is not { } value) return;
 
 		Themed.SetBackground(this, "AccentSoft");

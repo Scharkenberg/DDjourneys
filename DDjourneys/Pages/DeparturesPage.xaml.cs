@@ -43,7 +43,7 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 
 	/// <summary>Once the stop has gone up out of sight the header says which one it is.</summary>
 	private void PageScrolled(object? sender, ScrolledEventArgs e) =>
-		Header.Say(_vm.HasStop && e.ScrollY > StopBlock.Height / 2 ? _vm.StopName : null);
+		Say(_vm.HasStop && e.ScrollY > StopBlock.Height / 2 ? _vm.StopName : null);
 
 	/// <summary>The map in pick mode: a tapped stop becomes the stop of the board.</summary>
 	private void MapClicked(object? sender, EventArgs e) =>

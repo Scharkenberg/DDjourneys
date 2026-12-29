@@ -44,7 +44,7 @@ internal sealed partial class PaneSlot : Grid
 				StyleClass = ["Subtitle"]
 			};
 		SemanticProperties.SetHeadingLevel(_title, SemanticHeadingLevel.Level1);
-		_title.SetBinding(Label.TextProperty, static (Page p) => p.Title, source: page);
+		_title.SetBinding(Label.TextProperty, static (FramedPage p) => p.Heading, source: page);
 
 		_close =
 			new IconButton
@@ -65,8 +65,8 @@ internal sealed partial class PaneSlot : Grid
 		_header.SetDynamicResource(PaddingProperty, "PadHeader");
 		_header.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
 		_header.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
-		// One fixed height for every pane header, with or without the close button.
-		_header.SetDynamicResource(HeightRequestProperty, "HitRow");
+		// One height for every pane header, with or without the close button; it grows with density and text size.
+		Dense.SetMinHeight(_header, 52);
 		_header.Add(_title, 0);
 		_header.Add(_close, 1);
 
@@ -79,7 +79,9 @@ internal sealed partial class PaneSlot : Grid
 		}
 
 		// The slot hangs outside its page, which is no longer an ancestor of the content: it hears theme changes itself.
-		Theme.Revalidate(this);
+		// Page and slot were just made, with the colours of this moment.
+		Theme.Track(this);
+		Theme.Born(this);
 	}
 
 	public PanePage Page { get; }
@@ -89,6 +91,23 @@ internal sealed partial class PaneSlot : Grid
 	{
 		_close.IsVisible = close;
 		SemanticProperties.SetDescription(_close, LocalizationService.Current.CurrentStrings.Common.Close);
+	}
+
+	/// <summary>A new pane is not read by itself: the screen reader goes to its title (a search goes to its field).</summary>
+	public void Announce()
+	{
+		if (!SystemAccessibility.ScreenReader || Page is Pages.PlaceSearchPage) return;
+
+		Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(300), () =>
+		{
+#if WINDOWS
+			// A text takes no focus there.
+			SemanticScreenReader.Announce(Page.Heading);
+#else
+			if (_title.IsLoaded && _header.IsVisible) _title.SetSemanticFocus();
+			else SemanticScreenReader.Announce(Page.Heading);
+#endif
+		});
 	}
 
 	/// <summary>A low window (a phone turned sideways) has no room for a title row per pane: the page's header names the pane in front and its arrow closes it.</summary>

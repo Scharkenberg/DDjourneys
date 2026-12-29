@@ -7,6 +7,7 @@ public sealed class CzechUiStrings : IUiStrings
 		Ok = "OK",
 		Cancel = "Zrušit",
 		Close = "Zavřít",
+		Selected = "vybráno",
 		Back = "Zpět",
 		Loading = "Načítá se…",
 		Today = "Dnes",

@@ -11,7 +11,12 @@ public sealed partial class CheckRow : SettingRow
 {
 	public static readonly BindableProperty IsSelectedProperty = BindableProperty.Create(nameof(IsSelected),
 		typeof(bool), typeof(CheckRow), false,
-		propertyChanged: (row, _, value) => ((View)((CheckRow)row).Row.Children[1]).IsVisible = (bool)value);
+		propertyChanged: (row, _, value) =>
+		{
+			Grid line = ((CheckRow)row).Row;
+			((View)line.Children[1]).IsVisible = (bool)value;
+			Chosen.SetIsOn(line, (bool)value);
+		});
 
 	public static readonly BindableProperty CommandProperty =
 		BindableProperty.Create(nameof(Command), typeof(ICommand), typeof(CheckRow), null);
@@ -21,6 +26,8 @@ public sealed partial class CheckRow : SettingRow
 
 	public CheckRow() : base(Check())
 	{
+		Chosen.SetIsOn(Row, false);
+
 		var tap = new TapGestureRecognizer();
 		tap.Tapped += (_, _) =>
 		{
@@ -39,6 +46,10 @@ public sealed partial class CheckRow : SettingRow
 		get => GetValue(CommandParameterProperty);
 		set => SetValue(CommandParameterProperty, value);
 	}
+
+	/// <summary>The row is spoken as one thing, or its mark would belong to nothing.</summary>
+	protected override void Said() =>
+		SemanticProperties.SetDescription(Row, string.IsNullOrEmpty(Description) ? Title : $"{Title}, {Description}");
 
 	private static Icon Check()
 	{

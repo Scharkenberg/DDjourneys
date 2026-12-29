@@ -11,7 +11,7 @@ public static class TabRoots
 {
 	/// <summary>
 	/// Lands on the first page of a tab: <see cref="Routes.Plan"/>, <see cref="Routes.Departures"/>, <see cref="Routes.Map"/>
-	/// or <see cref="Routes.Settings"/>. The absolute route also unwinds that tab's stack. Never throws.
+	/// or <see cref="Routes.Settings"/>: that tab's stack and panes go. Never throws.
 	/// </summary>
 	public static async Task OpenAsync(string tab)
 	{
@@ -19,9 +19,15 @@ public static class TabRoots
 
 		try
 		{
-			await (tab == Routes.Plan ? Panes.ToStartAsync(shell) : shell.GoToAsync($"//{tab}"));
+			await Panes.ToTabAsync(shell, tab);
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Opening '{tab}' failed: {ex.Message}"); }
+	}
+
+	/// <summary>Brings a tab to the front as it was left, like a tap on it.</summary>
+	public static void Show(string tab)
+	{
+		if (Shell.Current?.CurrentItem is { } bar && bar.Items.FirstOrDefault(section => section.Route == tab) is { } section) bar.CurrentItem = section;
 	}
 
 	/// <summary>The tab in front goes back to its first page, panes included; nothing happens where it already shows. Never throws.</summary>

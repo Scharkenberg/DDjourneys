@@ -27,6 +27,7 @@ public sealed class CommonStrings
 	public required string Ok { get; init; }
 	public required string Cancel { get; init; }
 	public required string Close { get; init; }
+	public required string Selected { get; init; }
 	public required string Back { get; init; }
 	public required string Loading { get; init; }
 	public required string Today { get; init; }

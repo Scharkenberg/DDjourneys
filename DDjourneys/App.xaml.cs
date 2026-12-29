@@ -147,6 +147,10 @@ public partial class App : Application
 		window.Resumed += (_, _) => RefreshSystemSettings();
 		window.Activated += (_, _) => RefreshSystemSettings();
 
+		// Closed or put away within the first seconds: that is no crash.
+		window.Stopped += (_, _) => StartupGuard.Complete();
+		window.Destroying += (_, _) => StartupGuard.Complete();
+
 #if WINDOWS
 		Platforms.Windows.WindowPlacement.Prepare(window);
 #endif

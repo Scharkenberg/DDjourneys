@@ -36,6 +36,11 @@ public static class Dense
 	/// <summary>Re-applies every live element. Called by <see cref="Density"/> after a change.</summary>
 	internal static void Refresh()
 	{
+		// The icons beside the text (Icon).
+		double scale = SystemAccessibility.TextScale * Theme.TextFactor;
+
+		if (Application.Current?.Resources is { } shared && (!shared.TryGetValue("IconScale", out object? old) || !scale.Equals(old))) shared["IconScale"] = scale;
+
 		for (int i = Live.Count - 1; i >= 0; i--)
 		{
 			if (Live[i].TryGetTarget(out BindableObject? target))

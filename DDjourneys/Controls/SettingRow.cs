@@ -10,10 +10,18 @@ public abstract partial class SettingRow : ContentView
 {
 	public static readonly BindableProperty TitleProperty = BindableProperty.Create(nameof(Title), typeof(string),
 		typeof(SettingRow), string.Empty,
-		propertyChanged: (row, _, value) => ((SettingRow)row).ShowTitle((string?)value));
+		propertyChanged: (row, _, value) =>
+		{
+			((SettingRow)row).ShowTitle((string?)value);
+			((SettingRow)row).Said();
+		});
 
 	public static readonly BindableProperty DescriptionProperty = BindableProperty.Create(nameof(Description),
-		typeof(string), typeof(SettingRow), null, propertyChanged: (row, _, value) => ((SettingRow)row).Describe((string?)value));
+		typeof(string), typeof(SettingRow), null, propertyChanged: (row, _, value) =>
+		{
+			((SettingRow)row).Describe((string?)value);
+			((SettingRow)row).Said();
+		});
 
 	private readonly Label _title = new();
 	private readonly VerticalStackLayout _text = new() { Spacing = 1, VerticalOptions = LayoutOptions.Center };
@@ -75,6 +83,9 @@ public abstract partial class SettingRow : ContentView
 	}
 
 	protected Grid Row { get; }
+
+	/// <summary>Title or description changed.</summary>
+	protected virtual void Said() { }
 
 	protected virtual void ShowTitle(string? title) => _title.Text = title;
 }

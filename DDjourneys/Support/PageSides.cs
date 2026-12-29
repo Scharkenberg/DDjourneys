@@ -16,9 +16,24 @@ public static class PageSides
 	private const double ContentWidth = 640;
 
 	/// <summary>Everything inside <paramref name="area"/> that takes its side margins from the page tokens stands in the middle of a wide window.</summary>
-	public static void Widen(VisualElement area) =>
-		area.SizeChanged += (_, _) =>
+	public static void Widen(VisualElement area)
+	{
+		area.SizeChanged += (_, _) => Fit();
+
+		// The density changes the margins without a change of size; the event is static, so only while the page stands in a window.
+		EventHandler changed = (_, _) => Fit();
+		area.Loaded += (_, _) =>
 		{
+			Density.Changed -= changed;
+			Density.Changed += changed;
+			Fit();
+		};
+		area.Unloaded += (_, _) => Density.Changed -= changed;
+
+		void Fit()
+		{
+			if (area.Width <= 0) return;
+
 			DensityProfile spacing = Narrow.Spacing(area.Width);
 			double side = Math.Max(spacing.PagePaddingHorizontal, Math.Floor((area.Width - ContentWidth) / 2));
 
@@ -27,10 +42,11 @@ public static class PageSides
 
 			Set("PadPageSides", new Thickness(side, 0));
 			Set("PadPinned", new Thickness(side, spacing.PagePaddingVertical, side, 0));
+		}
 
-			void Set(string key, Thickness margin)
-			{
-				if (!area.Resources.TryGetValue(key, out object? old) || old is not Thickness present || present != margin) area.Resources[key] = margin;
-			}
-		};
+		void Set(string key, Thickness margin)
+		{
+			if (!area.Resources.TryGetValue(key, out object? old) || old is not Thickness present || present != margin) area.Resources[key] = margin;
+		}
+	}
 }

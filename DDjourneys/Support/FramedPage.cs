@@ -108,6 +108,27 @@ public abstract class FramedPage : ContentPage
 
 	protected PageHeader Header { get; }
 
+	/// <summary>What the header calls the page, its own or that of its pane: the title, or what has scrolled out of sight (<see cref="Say"/>).</summary>
+	public string Heading => _said ?? Title ?? string.Empty;
+
+	private string? _said;
+
+	/// <summary>Words in place of the title, or the title again (null).</summary>
+	protected void Say(string? text)
+	{
+		if (_said == text) return;
+
+		_said = text;
+		OnPropertyChanged(nameof(Heading));
+	}
+
+	protected override void OnPropertyChanged([System.Runtime.CompilerServices.CallerMemberName] string? propertyName = null)
+	{
+		base.OnPropertyChanged(propertyName);
+
+		if (propertyName == nameof(Title)) OnPropertyChanged(nameof(Heading));
+	}
+
 	/// <summary>Whether the header shows its back arrow.</summary>
 	protected virtual bool HasWayBack => Shell.Current?.Navigation.NavigationStack.Count > 1;
 

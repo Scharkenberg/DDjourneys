@@ -56,6 +56,7 @@ public sealed partial class TabBarView : MauiNavigationView
 	private const double Least = 40;
 
 	private Grid? _row;
+	private DependencyObject? _front;
 
 	public TabBarView()
 	{
@@ -66,6 +67,17 @@ public sealed partial class TabBarView : MauiNavigationView
 			Fit();
 		};
 		Unloaded += (_, _) => Density.Changed -= OnDensityChanged;
+
+		// A click on the tab one is on goes to its first page. The click that changes the tab raises both events, in either
+		// order: the tab in front is noted behind them.
+		SelectionChanged += (_, _) => DispatcherQueue.TryEnqueue(() => _front = SelectedItem is { } item ? ContainerFromMenuItem(item) : null);
+		ItemInvoked += (_, e) =>
+		{
+			if (e.InvokedItemContainer is { } tab && ReferenceEquals(tab, _front) && Microsoft.Maui.Controls.Shell.Current?.CurrentItem?.CurrentItem is { } section)
+			{
+				_ = TabRoots.ToRootAsync(section);
+			}
+		};
 	}
 
 	protected override void OnApplyTemplate()

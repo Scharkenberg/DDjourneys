@@ -16,7 +16,7 @@ public sealed partial class PageHeader : Grid
 	private readonly View _bar;
 	private readonly HorizontalStackLayout _actions = new() { Spacing = 0, VerticalOptions = LayoutOptions.Center };
 
-	public PageHeader(Page page)
+	public PageHeader(FramedPage page)
 	{
 		ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)];
 		ColumnSpacing = 0;
@@ -26,7 +26,7 @@ public sealed partial class PageHeader : Grid
 		Dense.SetMinHeight(this, 52);
 
 		_back = new IconButton { Glyph = IconGlyph.ArrowLeft, IsVisible = false };
-		SemanticProperties.SetDescription(_back, LocalizationService.Current.CurrentStrings.Common.Back);
+		_back.SetBinding(SemanticProperties.DescriptionProperty, static (LocalizationService l) => l.CurrentStrings.Common.Back, source: LocalizationService.Current);
 		_back.Clicked += async (_, _) =>
 		{
 			try
@@ -110,35 +110,15 @@ public sealed partial class PageHeader : Grid
 	private static readonly Thickness TitleAfterBack = new(4, 0, 4, 0);
 #endif
 
-	private Page? _named;
+	private FramedPage? _named;
 
-	/// <summary>Whose title the header shows: its page's own, or that of the pane in front (see <see cref="PanePage"/>).</summary>
-	internal void Name(Page page)
+	/// <summary>Whose heading the header shows: its page's own, or that of the pane in front (see <see cref="PanePage"/>).</summary>
+	internal void Name(FramedPage page)
 	{
 		if (ReferenceEquals(_named, page)) return;
 
 		_named = page;
-		_title.SetBinding(Label.TextProperty, static (Page p) => p.Title, source: page);
-	}
-
-	private string? _said;
-
-	/// <summary>Words in place of the title (what has scrolled out of sight), or the title again (null).</summary>
-	internal void Say(string? text)
-	{
-		if (_said == text) return;
-
-		_said = text;
-
-		if (text is not null)
-		{
-			_title.Text = text;
-		}
-		else if (_named is { } page)
-		{
-			_named = null;
-			Name(page);
-		}
+		_title.SetBinding(Label.TextProperty, static (FramedPage p) => p.Heading, source: page);
 	}
 
 	/// <summary>Whether the back arrow shows.</summary>

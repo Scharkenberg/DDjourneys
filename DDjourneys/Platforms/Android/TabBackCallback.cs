@@ -37,7 +37,7 @@ internal sealed class TabBackCallback : OnBackPressedCallback
 
 		if (ShouldSwitch())
 		{
-			_ = TabRoots.OpenAsync(Routes.Plan);
+			TabRoots.Show(Routes.Plan);
 
 			return;
 		}

@@ -246,6 +246,8 @@ public sealed partial class WhenPicker : ContentView
 			chip.SetDynamicResource(Dense.MinHeightProperty, "HitButton");
 			SemanticProperties.SetDescription(chip, day.ToString("D", CultureInfo.CurrentCulture));
 
+			Motion.SetFeedback(chip, true);
+
 			var tap = new TapGestureRecognizer();
 			tap.Tapped += (_, _) => Date = day + (Date - Date.Date);
 			chip.GestureRecognizers.Add(tap);
@@ -263,6 +265,7 @@ public sealed partial class WhenPicker : ContentView
 		{
 			bool on = day == Date.Date;
 
+			Chosen.SetIsOn(chip, on);
 			chip.SetDynamicResource(BackgroundColorProperty, on ? "Accent" : "AccentSoft");
 			label.SetDynamicResource(Label.TextColorProperty, on ? "OnAccent" : "Accent");
 		}

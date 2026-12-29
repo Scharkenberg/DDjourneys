@@ -163,9 +163,8 @@ public static class AppShortcuts
 			return true;
 		}
 
-		// "Departures from here": the departures tab (the absolute route unwinds it to its default board, which then
-		// locates the device).
-		await shell.GoToAsync($"//{Routes.Departures}");
+		// "Departures from here": the first page of the departures tab, which then locates the device.
+		await Panes.ToTabAsync(shell, Routes.Departures);
 
 		if (shell.CurrentPage is not DeparturesPage departures) return false;
 

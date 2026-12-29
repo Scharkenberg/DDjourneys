@@ -266,6 +266,7 @@
 						<Button
 							Grid.Column="0"
 							support:Themed.IsOn="{Binding IsDeparture}"
+							support:Chosen.IsOn="{Binding IsDeparture}"
 							support:Themed.OnBackground="Accent"
 							support:Themed.OnText="OnAccent"
 							Command="{Binding DepartCommand}"
@@ -275,6 +276,7 @@
 						<Button
 							Grid.Column="1"
 							support:Themed.IsOn="{Binding IsArrival}"
+							support:Chosen.IsOn="{Binding IsArrival}"
 							support:Themed.OnBackground="Accent"
 							support:Themed.OnText="OnAccent"
 							Command="{Binding ArriveCommand}"

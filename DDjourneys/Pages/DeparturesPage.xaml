@@ -82,6 +82,7 @@
 					Command="{Binding DepartCommand}"
 					StyleClass="Tonal"
 					support:Themed.IsOn="{Binding IsDeparture}"
+					support:Chosen.IsOn="{Binding IsDeparture}"
 					support:Themed.OnBackground="Accent"
 					support:Themed.OnText="OnAccent"
 					Text="{localization:Tr Departures.Title}" />
@@ -91,6 +92,7 @@
 					Command="{Binding ArriveCommand}"
 					StyleClass="Tonal"
 					support:Themed.IsOn="{Binding IsArrival}"
+					support:Chosen.IsOn="{Binding IsArrival}"
 					support:Themed.OnBackground="Accent"
 					support:Themed.OnText="OnAccent"
 					Text="{localization:Tr Departures.ArrivalsTab}" />
