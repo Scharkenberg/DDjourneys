@@ -38,7 +38,8 @@ internal static partial class SpokenGroup
 
 		Func<NSObject[]> elements = () => weak.TryGetTarget(out Summary? group) ? group.Elements() : [];
 
-		using var block = new BlockLiteral((delegate* unmanaged<IntPtr, IntPtr>)&Answer, elements, typeof(SpokenGroup), nameof(Answer));
+		// The signature written out (returns an object, takes the block): Native AOT cannot look the method up by its name.
+		using var block = new BlockLiteral((delegate* unmanaged<IntPtr, IntPtr>)&Answer, elements, "@@?");
 
 		Send(native.Handle, Selector.GetHandle("setAccessibilityElementsBlock:"), (IntPtr)(&block));
 

@@ -13,6 +13,7 @@ The owner tests on an iPhone SE, an iPad mini and a virtual iPhone, all iOS 27. 
 ## Native AOT (Release, owner)
 - Only `dotnet publish` makes it, on GitHub. Everything is trimmed fully: **nothing may be found by reflection**. A type or member looked up by name needs `DynamicallyAccessedMembers` (`LocalizedText`) or its assembly kept whole (`TrimmerRootAssembly`: ProjNET, without which no VVO coordinate converts).
 - An Objective-C class of a framework loaded at run time needs a `ReferenceNativeSymbol` with `SymbolMode="Ignore"`, else the link fails (`DDLiveBridge`).
+- Some calls of the iOS SDK throw "not supported when using NativeAOT" without a warning at compile time (`BlockLiteral` with a type and a method name: give the signature instead). Only a start on a device shows them.
 - Markup extensions of ours carry `[AcceptEmptyServiceProvider]`, bindings in code are lambdas. Check in the cloud: the type check with `-p:PublishAot=true -p:IsAotCompatible=true` shows no IL warning.
 
 ## Look (owner)
