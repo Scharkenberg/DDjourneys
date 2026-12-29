@@ -189,6 +189,12 @@ public sealed class WidgetLoader(JourneyService journeys, DepartureService depar
 			};
 		}
 
+		// A widget works with the last known position: one that is not of now is named with its time.
+		if (DateTimeOffset.UtcNow - here.At > TimeSpan.FromMinutes(20))
+		{
+			title = $"{title} · {string.Format(CultureInfo.CurrentCulture, strings.PositionAt, Format.Stamp(here.At))}";
+		}
+
 		IReadOnlyList<NearbyStop> stops =
 			await StopsAroundAsync(here.Latitude, here.Longitude, config.RadiusMeters, cancellationToken).ConfigureAwait(false);
 

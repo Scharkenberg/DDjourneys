@@ -32,6 +32,9 @@ namespace DDjourneys.Platforms.Android.Widgets;
 	Label = "@string/widget_config_label",
 	Exported = true,
 	ExcludeFromRecents = true,
+	// What was typed and chosen lives in the views: a turned phone must not begin the form again.
+	ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.Orientation
+		| ConfigChanges.Density | ConfigChanges.Keyboard | ConfigChanges.KeyboardHidden | ConfigChanges.Navigation,
 	Theme = "@android:style/Theme.DeviceDefault.Light")]
 [IntentFilter([AppWidgetManager.ActionAppwidgetConfigure])]
 public sealed class WidgetConfigActivity : Activity
@@ -332,21 +335,16 @@ public sealed class WidgetConfigActivity : Activity
 
 	private void AddLocation()
 	{
+		bool allowed = AndroidWidgetLocation.IsAllowed(this);
+
+		if (allowed && (!OperatingSystem.IsAndroidVersionAtLeast(29)
+			|| CheckSelfPermission(global::Android.Manifest.Permission.AccessBackgroundLocation) == Permission.Granted)) return;
+
 		AddSection();
 		AddHint(_strings.LocationHint);
 
-		if (AndroidWidgetLocation.IsAllowed(this)) return;
-
-		var allow = new Button(this) { Text = LocalizationService.Current.CurrentStrings.Departures.UseMyLocation };
-		allow.Click +=
-			(_, _) =>
-			{
-				RequestPermissions(
-					[global::Android.Manifest.Permission.AccessFineLocation, global::Android.Manifest.Permission.AccessCoarseLocation],
-					LocationRequest);
-			};
-
-		_form.AddView(allow);
+		// "All the time" is granted in the system's settings only.
+		if (!allowed) AddAllowLocation();
 
 		var settings = new Button(this) { Text = _strings.OpenSettings };
 
@@ -359,6 +357,20 @@ public sealed class WidgetConfigActivity : Activity
 			};
 
 		_form.AddView(settings);
+	}
+
+	private void AddAllowLocation()
+	{
+		var allow = new Button(this) { Text = LocalizationService.Current.CurrentStrings.Departures.UseMyLocation };
+		allow.Click +=
+			(_, _) =>
+			{
+				RequestPermissions(
+					[global::Android.Manifest.Permission.AccessFineLocation, global::Android.Manifest.Permission.AccessCoarseLocation],
+					LocationRequest);
+			};
+
+		_form.AddView(allow);
 	}
 
 	private void AddButtons(IUiStrings all)

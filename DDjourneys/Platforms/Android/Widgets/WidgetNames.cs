@@ -15,6 +15,9 @@ internal static class WidgetNames
 	/// <summary>Broadcast action of a tap on the widget surface.</summary>
 	public const string Refresh = "dev.Scharkenberg.DDjourneys.widget.REFRESH";
 
+	/// <summary>Broadcast action of the alarm after the first departure has left: drawn again from what is there.</summary>
+	public const string Redraw = "dev.Scharkenberg.DDjourneys.widget.REDRAW";
+
 	public static WidgetKind? KindOf(string? className) =>
 		className switch
 		{

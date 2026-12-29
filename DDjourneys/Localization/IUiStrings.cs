@@ -816,6 +816,8 @@ public sealed class WidgetStrings
 	public required string ConfigTitleHint { get; init; }
 	public required string ConfigProviderChanged { get; init; }
 	public required string Done { get; init; }
+	public required string PositionAt { get; init; }
+	public required string TapToRefresh { get; init; }
 	public required string LocationHint { get; init; }
 	public required string OpenSettings { get; init; }
 	public required string CardRefresh { get; init; }

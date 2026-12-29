@@ -194,10 +194,16 @@ internal sealed class PlacePickerDialog
 		catch (Exception ex)
 		{
 			Core.Diagnostics.DiagnosticLog.Write($"Widget place search failed: {ex.Message}");
+
+			// The places of the last search do not answer this one.
+			_activity.RunOnUiThread(() =>
+			{
+				if (!token.IsCancellationRequested) Fill([], LocalizationService.Current.CurrentStrings.Common.CouldNotReachService);
+			});
 		}
 	}
 
-	private void Fill(List<(string Text, WidgetPlace Place)> entries)
+	private void Fill(List<(string Text, WidgetPlace Place)> entries, string? empty = null)
 	{
 		_entries.Clear();
 		_entries.AddRange(entries);
@@ -211,7 +217,7 @@ internal sealed class PlacePickerDialog
 
 		if (_entries.Count == 0)
 		{
-			_adapter.Add(_strings.NoResults);
+			_adapter.Add(empty ?? _strings.NoResults);
 		}
 
 		_adapter.NotifyDataSetChanged();

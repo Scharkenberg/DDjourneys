@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using Android.App;
 using Android.Appwidget;
 using Android.Content;
 using Android.Content.Res;
@@ -21,7 +22,10 @@ internal enum WidgetUpdateReason
 	Configured,
 
 	/// <summary>The widget was resized: drawn again from what it already has.</summary>
-	Options
+	Options,
+
+	/// <summary>The first row has left: drawn again without it, from what is there.</summary>
+	Redraw
 }
 
 /// <summary>Draws the widgets and refreshes their data when it is due.</summary>
@@ -73,27 +77,59 @@ internal static class WidgetUpdater
 		if (!ShouldFetch(config, id, snapshot, reason, fitting))
 		{
 			manager.UpdateAppWidget(id, WidgetRenderer.Render(context, id, known, config, snapshot, needsSetup: false, refreshing: false, width, height));
+			ScheduleRedraw(context, id, known, snapshot);
 
 			return;
 		}
 
 		SemaphoreSlim gate = Gates.GetOrAdd(id, _ => new SemaphoreSlim(1, 1));
 
-		// A second refresh of the same widget while one is running would only repeat the same requests.
-		if (!await gate.WaitAsync(0).ConfigureAwait(false)) return;
+		// A second refresh of the same widget while one is running would only repeat the same requests; new settings wait
+		// for it, because it still asks for what the old ones say.
+		bool configured = reason == WidgetUpdateReason.Configured;
+
+		if (!await gate.WaitAsync(configured ? FetchLimit + FetchLimit : TimeSpan.Zero).ConfigureAwait(false)) return;
 
 		try
 		{
+			if (configured)
+			{
+				WidgetStore.ClearSnapshot(id);
+				snapshot = null;
+			}
+
 			manager.UpdateAppWidget(id, WidgetRenderer.Render(context, id, known, config, snapshot, needsSetup: false, refreshing: true, width, height));
 
 			snapshot = await FetchAsync(context, id, config, snapshot, fitting).ConfigureAwait(false);
 
 			manager.UpdateAppWidget(id, WidgetRenderer.Render(context, id, known, config, snapshot, needsSetup: false, refreshing: false, width, height));
+			ScheduleRedraw(context, id, known, snapshot);
 		}
 		finally
 		{
 			gate.Release();
 		}
+	}
+
+	/// <summary>
+	/// Asks to be drawn again once the first departure has left. The alarm never wakes the device: with the screen off
+	/// nobody looks, and it comes when the device is awake again. At most every five minutes, and no network.
+	/// </summary>
+	private static void ScheduleRedraw(Context context, int id, WidgetKind kind, WidgetSnapshot? snapshot)
+	{
+		DateTimeOffset now = DateTimeOffset.UtcNow;
+
+		if (snapshot?.Upcoming(now).Min(row => row.At) is not { } first || context.GetSystemService(Context.AlarmService) is not AlarmManager alarms) return;
+
+		DateTimeOffset at = first.AddSeconds(70);
+		DateTimeOffset soonest = now.AddMinutes(5);
+
+		var intent = new Intent(context, WidgetNames.ProviderOf(kind));
+		intent.SetAction(WidgetNames.Redraw);
+		intent.PutExtra(AppWidgetManager.ExtraAppwidgetId, id);
+
+		alarms.Set(AlarmType.Rtc, (at > soonest ? at : soonest).ToUnixTimeMilliseconds(),
+			PendingIntent.GetBroadcast(context, id, intent, PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable)!);
 	}
 
 	private static bool ShouldFetch(WidgetConfig config, int id, WidgetSnapshot? snapshot, WidgetUpdateReason reason, int fitting) =>

@@ -12,8 +12,8 @@ namespace DDjourneys.Platforms.Android.Widgets;
 /// </summary>
 internal static class AndroidWidgetLocation
 {
-	private static readonly TimeSpan MaxSystemAge = TimeSpan.FromHours(6);
-	private static readonly TimeSpan MaxAppAge = TimeSpan.FromDays(7);
+	/// <summary>Older than this it says nothing about where the passenger is; the widget then says that it has no position.</summary>
+	private static readonly TimeSpan MaxAge = TimeSpan.FromHours(6);
 
 	public static (double Latitude, double Longitude, DateTimeOffset At)? Get(Context context)
 	{
@@ -22,13 +22,13 @@ internal static class AndroidWidgetLocation
 
 		DateTimeOffset now = DateTimeOffset.UtcNow;
 
-		if (system is { } known && now - known.At <= MaxSystemAge
+		if (system is { } known && now - known.At <= MaxAge
 			&& (app is not { } own || known.At >= own.At))
 		{
 			return known;
 		}
 
-		return app is { } fix && now - fix.At <= MaxAppAge ? fix : null;
+		return app is { } fix && now - fix.At <= MaxAge ? fix : null;
 	}
 
 	/// <summary>True when the app may read the device position at all (foreground permission).</summary>

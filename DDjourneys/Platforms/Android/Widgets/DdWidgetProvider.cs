@@ -28,7 +28,7 @@ public abstract class DdWidgetProvider : AppWidgetProvider
 
 	public override void OnReceive(Context? context, Intent? intent)
 	{
-		if (intent?.Action == WidgetNames.Refresh)
+		if (intent?.Action is WidgetNames.Refresh or WidgetNames.Redraw)
 		{
 			int id = intent.GetIntExtra(AppWidgetManager.ExtraAppwidgetId, AppWidgetManager.InvalidAppwidgetId);
 
@@ -38,7 +38,7 @@ public abstract class DdWidgetProvider : AppWidgetProvider
 				&& AppWidgetManager.GetInstance(context)?.GetAppWidgetIds(new ComponentName(context, Class)) is { } own
 				&& own.Contains(id))
 			{
-				Run(context, [id], WidgetUpdateReason.Manual);
+				Run(context, [id], intent.Action == WidgetNames.Refresh ? WidgetUpdateReason.Manual : WidgetUpdateReason.Redraw);
 			}
 
 			return;

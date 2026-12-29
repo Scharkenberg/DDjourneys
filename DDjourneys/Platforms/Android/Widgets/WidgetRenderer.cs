@@ -44,7 +44,7 @@ internal static class WidgetRenderer
 			needsSetup ? strings.SetUp : snapshot is null ? strings.Loading : rows.Count == 0
 						? snapshot.Message.Length > 0 ? snapshot.Message : snapshot.IsStale
 								? strings.RefreshFailed
-								: string.Empty
+								: strings.TapToRefresh
 						: string.Empty;
 
 		int messageId = WidgetResources.Id(context, "w_message");

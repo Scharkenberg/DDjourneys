@@ -790,6 +790,8 @@ public sealed class CzechUiStrings : IUiStrings
 		ConfigTitleHint = "Prázdné: podle zastávky",
 		ConfigProviderChanged = "Vyber místa pro tohoto poskytovatele znovu",
 		Done = "Hotovo",
+		PositionAt = "poloha z {0}",
+		TapToRefresh = "Klepni pro aktualizaci",
 		LocationHint = "Widget k tomu potřebuje polohu „vždy“",
 		OpenSettings = "Otevřít nastavení aplikace",
 		CardRefresh = "Obnovit",

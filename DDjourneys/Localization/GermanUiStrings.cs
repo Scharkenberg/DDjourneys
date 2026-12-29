@@ -791,6 +791,8 @@ public sealed class GermanUiStrings : IUiStrings
 		ConfigTitleHint = "Leer: wie die Haltestelle",
 		ConfigProviderChanged = "Wähle die Orte für diesen Anbieter neu",
 		Done = "Fertig",
+		PositionAt = "Standort von {0}",
+		TapToRefresh = "Zum Aktualisieren tippen",
 		LocationHint = "Dafür braucht das Widget den Standort „immer“",
 		OpenSettings = "App-Einstellungen öffnen",
 		CardRefresh = "Aktualisieren",

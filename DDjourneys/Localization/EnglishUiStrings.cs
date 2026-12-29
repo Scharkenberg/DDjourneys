@@ -791,6 +791,8 @@ public sealed class EnglishUiStrings : IUiStrings
 		ConfigTitleHint = "Empty: like the stop",
 		ConfigProviderChanged = "Choose the places again for this provider",
 		Done = "Done",
+		PositionAt = "location of {0}",
+		TapToRefresh = "Tap to refresh",
 		LocationHint = "The widget needs your location \"all the time\"",
 		OpenSettings = "Open app settings",
 		CardRefresh = "Refresh",

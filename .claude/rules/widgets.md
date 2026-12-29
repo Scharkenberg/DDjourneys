@@ -14,7 +14,8 @@ paths:
 
 ## Android
 - `WidgetLayout.For` decides rows and detail from size and font scale; spare height is spread over the rows. System updates every 30 minutes at best; a tap refreshes. 8 s per fetch.
-- Location is the last known one unless "all the time" is granted.
+- Location is the last known one unless "all the time" is granted; older than 6 hours it does not count, older than 20 minutes the title names its time.
+- After the first departure has left a non-waking alarm draws the kept rows again (at most every 5 minutes, no network).
 - The settings screen is native views: alias types that clash with MAUI's usings (`Button`, `View` ...).
 
 ## Windows
