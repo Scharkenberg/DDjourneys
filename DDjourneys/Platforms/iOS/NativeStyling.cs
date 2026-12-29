@@ -18,6 +18,7 @@ internal static class NativeStyling
 
 	public static void Install()
 	{
+		PlainBorder.Install();
 		GlassView.Install();
 		SpokenGroup.Install();
 

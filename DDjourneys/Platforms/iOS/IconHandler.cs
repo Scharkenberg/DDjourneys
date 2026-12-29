@@ -1,4 +1,5 @@
 using CoreAnimation;
+using CoreGraphics;
 using DDjourneys.Controls;
 using Foundation;
 using Microsoft.Maui.Graphics.Platform;
@@ -23,6 +24,9 @@ internal sealed class IconHandler() : ViewHandler<Icon, IconView>(IconMapper)
 		[nameof(IShapeView.StrokeThickness)] = (handler, _) => handler.ApplyPaint(),
 	};
 
+	// A page shows the same few glyphs dozens of times; the stroke scales with the size, so the size says it all.
+	private static readonly Dictionary<(IconGlyph Glyph, double Width, double Height), CGPath?> Paths = [];
+
 	protected override IconView CreatePlatformView() => new() { UserInteractionEnabled = false, BackgroundColor = UIColor.Clear };
 
 	private void ApplyShape()
@@ -31,9 +35,20 @@ internal sealed class IconHandler() : ViewHandler<Icon, IconView>(IconMapper)
 
 		double width = icon.WidthRequest, height = icon.HeightRequest > 0 ? icon.HeightRequest : width;
 
-		view.Shape.Path = width > 0 && IconPaths.For(icon.Glyph) is not null
-			? ((IShape)icon).PathForBounds(new Rect(0, 0, width, height)).AsCGPath()
-			: null;
+		if (width <= 0 || IconPaths.For(icon.Glyph) is null)
+		{
+			view.Shape.Path = null;
+
+			return;
+		}
+
+		if (!Paths.TryGetValue((icon.Glyph, width, height), out CGPath? path))
+		{
+			path = ((IShape)icon).PathForBounds(new Rect(0, 0, width, height)).AsCGPath();
+			Paths[(icon.Glyph, width, height)] = path;
+		}
+
+		view.Shape.Path = path;
 	}
 
 	private void ApplyPaint()

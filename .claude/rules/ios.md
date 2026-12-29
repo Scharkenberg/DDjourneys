@@ -38,6 +38,7 @@ The owner tests on an iPhone SE, an iPad mini and a virtual iPhone, all iOS 27. 
 ## Native details
 - **A view with a spoken description and buttons in it**: MAUI makes it one element, which hides the buttons from VoiceOver. `SpokenGroup` turns every described layout, border and content view into a group (description first, then its buttons); nothing to do per page.
 - MAUI's `TryOpenAsync` says no to every scheme missing in `Info.plist`: open and look at the answer. PDFs and shares go through `FileSharing` (system preview; the iPad's share sheet hangs at the last touch).
+- A `Border` is its native view's own colour, corner and line (`PlainBorder`); MAUI draws only unequal corners, dashes, gradients and the glass panels. Content is cut at the corners only where the border has no sideways padding.
 - Icons are one shape layer (`IconHandler`). A view that overrides `Draw` paints its background into the picture: clip it, `CornerRadius` alone rounds nothing.
 - Text fields without MAUI's accessory (its X raises `Completed`). The accent colour cannot be read.
 - `UNNotificationInterruptionLevel`: `Passive2`/`Active2`, the old members have wrong values. Passive ones are not seen: gentle is a banner without sound.
