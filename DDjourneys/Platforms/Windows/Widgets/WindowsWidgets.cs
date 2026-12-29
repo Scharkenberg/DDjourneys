@@ -68,9 +68,10 @@ internal static partial class WindowsWidgets
 	{
 		try
 		{
+			Guid clsid = new(ProviderClassId);
 			int hr = CoRegisterClassObject(
-				Guid.Parse(ProviderClassId),
-				new WidgetProviderFactory(),
+				ref clsid,
+				ProviderFactory.Pointer,
 				0x4, // CLSCTX_LOCAL_SERVER
 				0x1, // REGCLS_MULTIPLEUSE (REGCLS_SINGLEUSE is 0): the one running app serves every request of the board
 				out uint cookie);
@@ -295,70 +296,92 @@ internal static partial class WindowsWidgets
 		}
 	}
 
+#pragma warning disable SYSLIB1054 // as above
 	[DllImport("ole32.dll")]
-	private static extern int CoRegisterClassObject([MarshalAs(UnmanagedType.LPStruct)] Guid rclsid,
-		[MarshalAs(UnmanagedType.IUnknown)] object pUnk, uint dwClsContext, uint flags,
-		out uint lpdwRegister);
+	private static extern int CoRegisterClassObject(ref Guid clsid, nint factory, uint context, uint flags, out uint cookie);
+#pragma warning restore SYSLIB1054
 
-	[ComVisible(true)]
-	private sealed class WidgetProviderFactory : IClassFactory
+	/// <summary>
+	/// The class factory as COM sees it: a table of functions that lives as long as the process, so its reference counts mean
+	/// nothing. Built by hand, because the runtime's own COM support ([ComImport], MarshalAs IUnknown) does not exist under
+	/// Native AOT.
+	/// </summary>
+	private static unsafe class ProviderFactory
 	{
-		private static readonly DdWidgetProvider Provider = new();
+		private const int NoInterface = unchecked((int)0x80004002); // E_NOINTERFACE
 
-		public int CreateInstance(IntPtr pUnkOuter, ref Guid riid, out IntPtr ppvObject)
+		private static readonly Guid IUnknown = new("00000000-0000-0000-C000-000000000046");
+		private static readonly Guid IClassFactory = new("00000001-0000-0000-C000-000000000046");
+		private static readonly Lazy<DdWidgetProvider> Provider = new(() => new DdWidgetProvider());
+
+		public static readonly nint Pointer = Create();
+
+		private static nint Create()
 		{
-			ppvObject = IntPtr.Zero;
+			// The object is one pointer to its table, which follows it at once.
+			void** memory = (void**)NativeMemory.Alloc(6, (nuint)sizeof(void*));
 
-			WindowsTrace.Write($"[Widgets] the board asks for the provider (interface {riid})");
+			memory[0] = memory + 1;
+			memory[1] = (delegate* unmanaged<nint, Guid*, nint*, int>)&QueryInterface;
+			memory[2] = (delegate* unmanaged<nint, uint>)&AddRef;
+			memory[3] = (delegate* unmanaged<nint, uint>)&Release;
+			memory[4] = (delegate* unmanaged<nint, nint, Guid*, nint*, int>)&CreateInstance;
+			memory[5] = (delegate* unmanaged<nint, int, int>)&LockServer;
 
-			if (pUnkOuter != IntPtr.Zero)
-			{
-				return unchecked((int)0x80040110); // CLASS_E_NOAGGREGATION
-			}
-
-			if (riid == typeof(IWidgetProvider).GUID || riid == IUnknown)
-			{
-				return CreateDdWidgetProvider(out ppvObject);
-			}
-
-			return unchecked((int)0x80004002); // E_NOINTERFACE
+			return (nint)memory;
 		}
 
-		int IClassFactory.LockServer(bool fLock) => 0;
-
-		private static Guid IUnknown => Guid.Parse("00000000-0000-0000-C000-000000000046");
-
-		private static int CreateDdWidgetProvider(out IntPtr ppvObject)
+		[UnmanagedCallersOnly]
+		private static int QueryInterface(nint self, Guid* iid, nint* result)
 		{
-			ppvObject = IntPtr.Zero;
+			bool known = *iid == IUnknown || *iid == IClassFactory;
 
+			*result = known ? self : 0;
+
+			return known ? 0 : NoInterface;
+		}
+
+		[UnmanagedCallersOnly]
+		private static uint AddRef(nint self) => 2;
+
+		[UnmanagedCallersOnly]
+		private static uint Release(nint self) => 1;
+
+		[UnmanagedCallersOnly]
+		private static int LockServer(nint self, int locked) => 0;
+
+		[UnmanagedCallersOnly]
+		private static int CreateInstance(nint self, nint outer, Guid* iid, nint* result)
+		{
+			*result = 0;
+
+			if (outer != 0) return unchecked((int)0x80040110); // CLASS_E_NOAGGREGATION
+
+			// No exception may leave a function that COM calls.
 			try
 			{
-				ppvObject = MarshalInspectable<IWidgetProvider>.FromManaged(Provider);
+				nint provider = MarshalInspectable<IWidgetProvider>.FromManaged(Provider.Value);
 
-				WindowsTrace.Write("[Widgets] provider handed out");
+				try
+				{
+					int hr = Marshal.QueryInterface(provider, in *iid, out nint instance);
 
-				return 0;
+					*result = instance;
+					WindowsTrace.Write($"[Widgets] the board asked for the provider (interface {*iid}): 0x{hr:X8}");
+
+					return hr;
+				}
+				finally
+				{
+					Marshal.Release(provider);
+				}
 			}
 			catch (Exception ex)
 			{
 				WindowsTrace.Write("[Widgets] handing out the provider FAILED", ex);
 
-				return unchecked((int)0x80004002);
+				return NoInterface;
 			}
 		}
 	}
-
-	// GeneratedComInterface is not for interfaces that cross the WinRT ABI (MarshalInspectable above).
-#pragma warning disable SYSLIB1096 // Use 'GeneratedComInterfaceAttribute' instead of 'ComImportAttribute'
-	[ComImport, ComVisible(false), InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("00000001-0000-0000-C000-000000000046")]
-	private interface IClassFactory
-	{
-		[PreserveSig]
-		int CreateInstance(IntPtr pUnkOuter, ref Guid riid, out IntPtr ppvObject);
-
-		[PreserveSig]
-		int LockServer(bool fLock);
-	}
-#pragma warning restore SYSLIB1096
 }

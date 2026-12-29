@@ -129,17 +129,19 @@ public partial class App : Application
 	/// </summary>
 	private static void WarmUpConnections()
 	{
-		if (_warmedUp
-			|| StartupGuard.IsSafeStart
-			|| Connectivity.Current.NetworkAccess != NetworkAccess.Internet
-			|| IPlatformApplication.Current?.Services.GetService<ApiClient>() is not { } api)
-		{
-			return;
-		}
+		if (_warmedUp || StartupGuard.IsSafeStart) return;
 
 		_warmedUp = true;
 
-		_ = Task.Run(() => api.WarmUpAsync(InterfaceSchemas.VvoWebApiUrl));
+		// All of it off the UI thread: asking for the network and building the client took 28 ms of a start on Windows.
+		_ = Task.Run(async () =>
+		{
+			if (Connectivity.Current.NetworkAccess == NetworkAccess.Internet
+				&& IPlatformApplication.Current?.Services.GetService<ApiClient>() is { } api)
+			{
+				await api.WarmUpAsync(InterfaceSchemas.VvoWebApiUrl).ConfigureAwait(false);
+			}
+		});
 	}
 
 	protected override Window CreateWindow(IActivationState? activationState)

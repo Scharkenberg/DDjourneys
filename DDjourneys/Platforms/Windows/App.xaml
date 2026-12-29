@@ -6,17 +6,9 @@
 	xmlns:maui="using:Microsoft.Maui">
 
 	<maui:MauiWinUIApplication.Resources>
-		<!--  MAUI's template of a tab (TabbedPageStyle.xaml, 11.0.20) with the app's own item: this dictionary is asked before MAUI's  -->
+		<!--  In place of MAUI's template of a tab (TabbedPageStyle.xaml, 11.0.20): this dictionary is asked first. No bindings, TabItem says why  -->
 		<DataTemplate x:Key="TabBarNavigationViewMenuItem">
-			<local:TabItem
-				AutomationProperties.AccessibilityView="{Binding AccessibilityView}"
-				AutomationProperties.AutomationId="{Binding AutomationId}"
-				Background="{Binding Background}"
-				Icon="{Binding Icon}"
-				IsEnabled="{Binding IsEnabled}"
-				IsSelected="{Binding IsSelected, Mode=TwoWay}"
-				Label="{Binding Content}"
-				MenuItemsSource="{Binding MenuItemsSource}" />
+			<local:TabItem />
 		</DataTemplate>
 	</maui:MauiWinUIApplication.Resources>
 </maui:MauiWinUIApplication>

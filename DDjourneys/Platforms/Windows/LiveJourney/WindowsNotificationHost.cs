@@ -49,7 +49,8 @@ internal static class WindowsNotificationHost
 			manager.NotificationInvoked += OnInvoked;
 			manager.Register();
 
-			WindowsTrace.Write($"Registered. Setting: {manager.Setting}, embedded: {Embedded}");
+			// Not the manager's Setting: reading it asks another process and held up every start by 60 ms (trace, 2026-12-29).
+			WindowsTrace.Write($"Registered, embedded: {Embedded}");
 		}
 		catch (Exception ex)
 		{

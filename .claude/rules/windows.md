@@ -7,7 +7,8 @@ paths:
 Widgets: `widgets.md`. Panes and window sizes: `shell-panes.md`.
 
 - The project is packaged (MSIX). A plain `dotnet build` leaves an incomplete layout (no fonts, no images): lay out the files the `.build.appxrecipe` lists and register that, not from under the hidden AppData folder (web pages cannot be read there).
-- **Tabs**: `TabBarView` over MAUI's navigation view, icons only, the name beside the one in front, 40 high (Touch 45). It overrides MAUI's `TabBarNavigationViewMenuItem` template in `App.xaml`: compare when MAUI moves.
+- **Tabs**: `TabBarView` over MAUI's navigation view, icons only, the name beside the one in front, 40 high (Touch 45). It replaces MAUI's `TabBarNavigationViewMenuItem` template in `App.xaml` and reads MAUI's internal model by accessors: compare when MAUI moves.
+- **Native AOT**: no `{Binding}` in WinUI XAML, no `[ComImport]`, no COM object as an argument of a `DllImport`: all three compile and fail only when run.
 - Page changes have no slide (`QuietShellSectionHandler`). Back: `WindowsBackKeys`; the title bar's arrow is off.
 - **Material** (`WindowsMaterial`, `PaletteBackdrop`): own backdrop over the controllers, because the built-in ones take no tint. Values are tables in `MaterialProfile`, tuned by eye: Mica calm, Mica Alt pronounced. It is prepared in `OnLaunching`; in the `App` constructor `Application.Resources` throws. `OnDefaultSystemBackdropConfigurationChanged` stays empty (the base throws).
 - `BoxView`, `Rail` and `Icon` have light native handlers (MAUI's shapes each bring a canvas). The pointer light adds its overlay on the first hover.
