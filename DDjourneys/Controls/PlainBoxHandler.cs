@@ -232,6 +232,10 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 
 			if (width <= 0 || height <= 0) return;
 
+			// A view's background is not clipped to the view: dots above the top stood inside the ring.
+			canvas.Save();
+			canvas.ClipRect(bounds);
+
 			float x = bounds.ExactCenterX(), radius = width / 2;
 
 			// The first centre at or above the top on the shared grid (centres at half a step, one step, ...).
@@ -243,6 +247,8 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 			{
 				canvas.DrawCircle(x, bounds.Top + y, radius, _paint);
 			}
+
+			canvas.Restore();
 		}
 
 		public override void SetAlpha(int alpha) => _paint.Alpha = alpha;

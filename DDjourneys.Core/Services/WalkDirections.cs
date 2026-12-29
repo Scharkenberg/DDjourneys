@@ -108,6 +108,9 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 	/// <summary>Nobody follows a turn after a few steps: a shorter piece belongs to the one after it.</summary>
 	private const int ShortestStep = 15;
 
+	/// <summary>From here on the way off a platform is said (metres).</summary>
+	private const int WayOffPlatform = 8;
+
 	private const int MostSteps = 8;
 
 	/// <summary>The widest street a few metres off it and back onto it can only mean crossing (metres).</summary>
@@ -223,9 +226,11 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 
 		while (pieces.Count > 1)
 		{
-			Piece shortest = pieces.MinBy(piece => IsLandmark(piece.Kind) ? int.MaxValue : piece.Meters);
+			// The few metres off a platform are how one leaves it, often across the tracks: they stay a step.
+			Piece shortest = pieces.Where((piece, at) => !IsLandmark(piece.Kind) && !(at > 0 && at < pieces.Count - 1 && pieces[at - 1].Kind == WalkWay.Platform && piece.Reach >= WayOffPlatform))
+				.OrderBy(piece => piece.Reach).FirstOrDefault();
 
-			if (IsLandmark(shortest.Kind) || (shortest.Meters >= ShortestStep && pieces.Count <= MostSteps)) break;
+			if (shortest.Meters == 0 || (shortest.Reach >= ShortestStep && pieces.Count <= MostSteps)) break;
 
 			int i = pieces.IndexOf(shortest);
 
@@ -241,12 +246,25 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 				// Both turns together: left and right again after three metres is straight on. The longer part names the
 				// step, if it has a name; stairs, crossings and passages always do.
 				Piece next = pieces[i + 1];
-				bool keep = !IsLandmark(next.Kind) && next.Kind != WalkWay.Passage && shortest.Name.Length > 0 && (next.Name.Length == 0 || shortest.Meters > next.Meters);
+				bool keep = !IsLandmark(next.Kind) && next.Kind != WalkWay.Passage && shortest.Name.Length > 0 && shortest.Meters > next.Meters;
 
-				pieces[i] = (keep ? shortest : next) with { Degrees = Normal(shortest.Degrees + next.Degrees), Meters = shortest.Meters + next.Meters, Heading = next.Heading ?? shortest.Heading };
+				Piece both = (keep ? shortest : next) with
+				{
+					From = shortest.From,
+					Degrees = Normal(shortest.Degrees + next.Degrees), Meters = shortest.Meters + next.Meters, To = next.To,
+					Heading = next.Heading ?? shortest.Heading, Into = shortest.Reach < ShortestStep ? next.Into : shortest.Into, Out = next.Out
+				};
+
+				pieces[i] = i > 0 ? both with { Degrees = TurnBetween(pieces[i - 1], both) } : both;
 				pieces.RemoveAt(i + 1);
 				JoinStraight(pieces, i);
 			}
+		}
+
+		for (int i = pieces.Count - 1; i > 0; i--)
+		{
+			pieces[i] = pieces[i] with { Degrees = TurnBetween(pieces[i - 1], pieces[i]) };
+			JoinStraight(pieces, i);
 		}
 
 		int seconds = Number(walk?["duration"]);
@@ -278,9 +296,33 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 
 	/// <summary>
 	/// A part of the way while the steps are put together: the turn before it in degrees (right is positive) and its
-	/// compass direction.
+	/// compass direction. Its path, when there is one, begins and ends in the directions <see cref="Into"/> and <see cref="Out"/>.
 	/// </summary>
-	private readonly record struct Piece(int Degrees, string Name, int Meters, WalkWay Kind, int? Heading);
+	private readonly record struct Piece(int Degrees, string Name, int Meters, WalkWay Kind, int? Heading)
+	{
+		public double? Into { get; init; }
+		public double? Out { get; init; }
+		public (double Latitude, double Longitude)? From { get; init; }
+		public (double Latitude, double Longitude)? To { get; init; }
+
+		/// <summary>How far it leads: a few metres there and back lead nowhere.</summary>
+		public double Reach =>
+			Meters <= 2 * ShortestStep && From is { } from && To is { } to
+				? Math.Min(Meters, GeoMath.DistanceMeters(from.Latitude, from.Longitude, to.Latitude, to.Longitude)) : Meters;
+	}
+
+	/// <summary>
+	/// The turn one makes, by the path: the server leaves out corners of a few metres, so its words added up said "left"
+	/// where the way goes straight on (Kirschenstraße > Espenstraße). Its words count at stairs and crossings and without a path.
+	/// </summary>
+	private static int TurnBetween(Piece before, Piece piece)
+	{
+		if (IsLandmark(before.Kind) || IsLandmark(piece.Kind) || Math.Min(before.Reach, piece.Reach) < ShortestStep || piece.Into - before.Out is not { } difference) return piece.Degrees;
+
+		double turn = Math.IEEERemainder(difference, 360);
+
+		return Math.Sign(turn) * Math.Abs(turn) switch { < 22.5 => 0, < 67.5 => 45, < 112.5 => 90, _ => 135 };
+	}
 
 	/// <summary>
 	/// A piece of the way, cut where it turns a corner of its own: the server words the turns between its pieces only, and
@@ -298,8 +340,51 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 			return;
 		}
 
+		if (way.Count > 1)
+		{
+			double[] along = Along(way);
+			double length = along[^1];
+
+			// The hooks at both ends (onto the pavement, round a kerb) are no direction.
+			double hook = length > 30 ? 5 : 0;
+
+			piece = piece with
+			{
+				From = way[0], To = way[^1],
+				Into = Bearing(PointAt(way, along, hook), PointAt(way, along, hook + 20)),
+				Out = Bearing(PointAt(way, along, length - hook - 20), PointAt(way, along, length - hook))
+			};
+		}
+
 		pieces.Add(piece);
 		JoinStraight(pieces, pieces.Count - 1);
+	}
+
+	/// <summary>The metres from the start to every point of a way.</summary>
+	private static double[] Along(List<(double Latitude, double Longitude)> way)
+	{
+		double[] along = new double[way.Count];
+
+		for (int i = 1; i < way.Count; i++)
+		{
+			along[i] = along[i - 1] + GeoMath.DistanceMeters(way[i - 1].Latitude, way[i - 1].Longitude, way[i].Latitude, way[i].Longitude);
+		}
+
+		return along;
+	}
+
+	/// <summary>The point so many metres along a way, or its nearer end.</summary>
+	private static (double Latitude, double Longitude) PointAt(List<(double Latitude, double Longitude)> way, double[] along, double meters)
+	{
+		int next = Array.FindIndex(along, distance => distance >= meters);
+
+		if (next < 0) return way[^1];
+		if (next == 0) return way[0];
+
+		double part = (meters - along[next - 1]) / (along[next] - along[next - 1]);
+
+		return (way[next - 1].Latitude + part * (way[next].Latitude - way[next - 1].Latitude),
+			way[next - 1].Longitude + part * (way[next].Longitude - way[next - 1].Longitude));
 	}
 
 	/// <summary>
@@ -313,12 +398,7 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 
 		if (way.Count < 3) return null;
 
-		double[] along = new double[way.Count];
-
-		for (int i = 1; i < way.Count; i++)
-		{
-			along[i] = along[i - 1] + GeoMath.DistanceMeters(way[i - 1].Latitude, way[i - 1].Longitude, way[i].Latitude, way[i].Longitude);
-		}
+		double[] along = Along(way);
 
 		(int At, double Share, int Degrees, int Heading)? corner = null;
 		double sharpest = 67.5;
@@ -327,8 +407,8 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 		{
 			if (along[i] < Nearest || along[^1] - along[i] < Nearest) continue;
 
-			double after = Bearing(way[i], PointAt(along[i] + Look));
-			double turn = Math.IEEERemainder(after - Bearing(PointAt(along[i] - Look), way[i]), 360);
+			double after = Bearing(way[i], PointAt(way, along, along[i] + Look));
+			double turn = Math.IEEERemainder(after - Bearing(PointAt(way, along, along[i] - Look), way[i]), 360);
 
 			if (Math.Abs(turn) <= sharpest) continue;
 
@@ -337,19 +417,6 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 		}
 
 		return corner;
-
-		(double Latitude, double Longitude) PointAt(double meters)
-		{
-			int next = Array.FindIndex(along, distance => distance >= meters);
-
-			if (next < 0) return way[^1];
-			if (next == 0) return way[0];
-
-			double part = (meters - along[next - 1]) / (along[next] - along[next - 1]);
-
-			return (way[next - 1].Latitude + part * (way[next].Latitude - way[next - 1].Latitude),
-				way[next - 1].Longitude + part * (way[next].Longitude - way[next - 1].Longitude));
-		}
 	}
 
 	/// <summary>Stairs and crossings: one looks for them, so they stay steps of their own however short.</summary>
@@ -370,12 +437,19 @@ public sealed partial class WalkDirections(ApiClient apiClient)
 		if (piece.Degrees != 0 && !bend) return;
 		if (piece.Kind == WalkWay.Stairs || before.Kind == WalkWay.Stairs) return;
 
+		// A platform ends where it ends.
+		if (before.Kind == WalkWay.Platform && !same && piece.Reach >= ShortestStep) return;
+
 		// A passage begins and ends where one sees it; a few metres without a name still belong to it.
 		if (!same
 			&& (piece.Name.Length > 0 || IsLandmark(piece.Kind) || IsLandmark(before.Kind) || piece.Kind == WalkWay.Passage
 				|| (before.Kind == WalkWay.Passage && piece.Meters >= ShortestStep))) return;
 
-		pieces[i - 1] = pieces[i - 1] with { Meters = pieces[i - 1].Meters + pieces[i].Meters };
+		pieces[i - 1] = before with
+		{
+			Meters = before.Meters + piece.Meters, To = piece.To,
+			Into = before.Reach < ShortestStep ? piece.Into : before.Into, Out = piece.Reach < ShortestStep ? before.Out : piece.Out
+		};
 		pieces.RemoveAt(i);
 	}
 

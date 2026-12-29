@@ -21,7 +21,7 @@ paths:
 
 ## VVO WebAPI
 - `Mot.Type == "Footpath"` is a transfer without stops, `StayForConnection` an ensured connection (no change), `Mobility*` accessibility. Walk-only answers have transfers alone: the mapper builds the walk.
-- `dm/trip`: gives a departure only for the stop it is asked at, forgets it once gone, but finds the run by its **arrival** at the last stop. `mapdata` is 40 % of the answer: only `GetRunDetailAsync` asks for it. It names no places.
+- `dm/trip`: gives a departure only for the stop it is asked at, forgets it once gone, but finds the run by its **arrival** at the last stop. `mapdata` is 40 % of the answer: only `GetRunDetailAsync` asks for it. It names no places. It answers with the **earliest planned** run of the row id still to come: one listed hours late hides all others, whatever the time or stop (2026-12-29). The run page then asks TRIAS (`DepartureService.FindElsewhereAsync`).
 - `map/pins`: stop pins carry a DHID (`de:14612:243`), other answers a number (`33000243`) for the same stop. `VvoZonePlans.OneId` turns a three-part one of the districts 14612, 14625, 14627 and 14628 into the number (12 stops compared), `ProviderKey` compares by it. It fails in Brandenburg and for a fourth part (`de:14627:4025:1` is `9008790`).
 - Partial routes have platform coordinates (GK4), the searched place a centre: `MapScenes.Terminal` prefers the leg's.
 - Boards want ISO UTC with Z; an unreadable time is answered with now.

@@ -17,11 +17,14 @@
 
 			<!--  Following one run: what is shown and the way back to the whole line  -->
 			<Border
-				Padding="14,12"
+				Padding="0,12"
 				IsVisible="{Binding IsTracking}"
 				StyleClass="Card">
 				<VerticalStackLayout Spacing="{DynamicResource SpaceS}">
-					<Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceM}">
+					<Grid
+						Margin="12,0"
+						ColumnDefinitions="Auto,*"
+						ColumnSpacing="{DynamicResource SpaceM}">
 						<controls:Icon
 							Glyph="Bus"
 							Size="{StaticResource IconRow}"
@@ -33,14 +36,14 @@
 						</VerticalStackLayout>
 					</Grid>
 
-					<!--  The opt-in "you are probably here" marker of the followed run  -->
+					<!--  The opt-in "you are probably here" marker of the followed run; the row brings its own space at the sides  -->
 					<controls:SwitchRow
 						Title="{localization:Tr Extras.ShowMyPosition}"
-						Margin="-12,0"
 						Description="{localization:Tr Extras.ShowMyPositionDescription}"
 						IsToggled="{Binding ShowMyPosition}" />
 
 					<Button
+						Margin="12,0"
 						Command="{Binding ShowAllCommand}"
 						StyleClass="Tonal"
 						Text="{localization:Tr Extras.TrackShowAll}" />

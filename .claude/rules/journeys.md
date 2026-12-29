@@ -40,7 +40,8 @@ paths:
 ## Walking directions (`WalkDirections`)
 - The VVO's public EFA (`XML_TRIP_REQUEST2`, no key), coordinate to coordinate, for journeys of every provider. `itOptionsActive=1` **and** `trITMOTvalue100=60`, else a tram answers. German and English only. Never use MOBI's private instance.
 - The service calls the first step straight ahead: it is told by the direction of travel of the vehicle one got off, else by the compass. A platform is named after its stop: read as "along the platform".
-- Folding: pieces under 15 m go into the next step with both turns added up, at most 8 steps, the metres always add up. Stairs and crossings with lights are never folded. A piece that turns inside itself is cut there.
+- The server leaves out corners of a few metres, so its words add up wrong: where there is a path, a turn is the angle between the path before and after it (`TurnBetween`).
+- Folding: pieces that lead less than 15 m away go into the next step, at most 8 steps, the metres always add up. Stairs and crossings with lights are never folded. A piece that turns inside itself is cut there.
 
 ## Timeline and journey page
 - Three looks: a colour chip for a line (dashed for a walk), plain text for facts, accent for what can be tapped.

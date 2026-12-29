@@ -34,8 +34,8 @@ public sealed partial class DelayNote : Label
 }
 
 /// <summary>
-/// A time with its <see cref="DelayNote"/> in the time column of a timeline: the notes stand in a column of their own,
-/// right-aligned, and fall under the time only when the largest text leaves no room beside it.
+/// A time with its <see cref="DelayNote"/> in the time column of a timeline: the note stands right behind its time
+/// and falls under it only when the largest text leaves no room.
 /// </summary>
 public sealed partial class TimeNote : FlexLayout
 {
@@ -59,7 +59,6 @@ public sealed partial class TimeNote : FlexLayout
 	{
 		AlignContent = Microsoft.Maui.Layouts.FlexAlignContent.Start;
 		AlignItems = Microsoft.Maui.Layouts.FlexAlignItems.Center;
-		JustifyContent = Microsoft.Maui.Layouts.FlexJustify.SpaceBetween;
 		Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap;
 		VerticalOptions = LayoutOptions.Start;
 		Dress(false);

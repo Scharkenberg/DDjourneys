@@ -1369,20 +1369,36 @@ public sealed class WalkDirectionsTests
 			walk.Steps);
 	}
 
-	/// <summary>Kirschenstraße to Altgorbitzer Ring 30 as answered: twelve parts, five steps.</summary>
+	/// <summary>
+	/// Kirschenstraße to Altgorbitzer Ring 30 as answered with its path (2026-12-29): twelve parts, six steps. Espenstraße
+	/// goes straight on, though the words add up to a left turn, and eight metres there and back at its end lead nowhere.
+	/// </summary>
 	[Fact]
 	public void A_winding_way_becomes_steps_one_can_follow()
 	{
-		WalkPath walk = Walk(
-			("STRAIGHT", "Kirschenstraße", 57), ("RIGHT", "", 10), ("LEFT", "", 43), ("LEFT", "", 14), ("RIGHT", "", 3),
-			("LEFT", "Espenstraße", 193), ("RIGHT", "Altgorbitzer Ring", 7), ("LEFT", "", 4), ("LEFT", "", 7),
-			("SHARP_RIGHT", "", 35), ("SLIGHT_LEFT", "Wirtschaftsweg", 70), ("LEFT", "Außenrampe", 8));
+		WalkPath walk = WalkDirections.Parse(
+			"""
+			{"journeys":[{"legs":[{"duration":411,"transportation":{"product":{"class":100}},"coords":[
+			 [51.046166,13.663645],[51.045951,13.663726],[51.045663,13.663825],[51.045663,13.663807],[51.045652,13.663744],[51.045646,13.663717],[51.045641,13.663681],[51.04529,13.663816],[51.045279,13.663771],[51.045161,13.663852],[51.045144,13.663807],[51.045082,13.663861],[51.044997,13.663932],[51.044901,13.664031],[51.044658,13.664319],[51.044505,13.664552],[51.044325,13.664858],[51.044161,13.665181],[51.044088,13.665298],[51.044008,13.665379],[51.043901,13.665424],[51.043856,13.665442],[51.043788,13.66546],[51.043771,13.665352],[51.043732,13.665379],[51.043743,13.665487],[51.043461,13.665325],[51.043444,13.665298],[51.043331,13.665325],[51.043201,13.665361],[51.043077,13.665397],[51.042947,13.665424],[51.042817,13.66546],[51.042822,13.665495],[51.042822,13.665513],[51.042828,13.665576]],"pathDescriptions":[
+			 {"turnDirection":"STRAIGHT","name":"Kirschenstraße","distance":57,"fromCoordsIndex":0,"toCoordsIndex":2,"properties":{"INDOOR_TYPE":"PLATFORM_WAY"}},
+			 {"turnDirection":"RIGHT","name":"","distance":10,"fromCoordsIndex":2,"toCoordsIndex":6},
+			 {"turnDirection":"LEFT","name":"","distance":43,"fromCoordsIndex":6,"toCoordsIndex":8},
+			 {"turnDirection":"LEFT","name":"","distance":14,"fromCoordsIndex":8,"toCoordsIndex":9},
+			 {"turnDirection":"RIGHT","name":"","distance":3,"fromCoordsIndex":9,"toCoordsIndex":10},
+			 {"turnDirection":"LEFT","name":"Espenstraße","distance":193,"fromCoordsIndex":10,"toCoordsIndex":22},
+			 {"turnDirection":"RIGHT","name":"Altgorbitzer Ring","distance":7,"fromCoordsIndex":22,"toCoordsIndex":23},
+			 {"turnDirection":"LEFT","name":"","distance":4,"fromCoordsIndex":23,"toCoordsIndex":24},
+			 {"turnDirection":"LEFT","name":"","distance":7,"fromCoordsIndex":24,"toCoordsIndex":25},
+			 {"turnDirection":"SHARP_RIGHT","name":"","distance":35,"fromCoordsIndex":25,"toCoordsIndex":27},
+			 {"turnDirection":"SLIGHT_LEFT","name":"Wirtschaftsweg","distance":70,"fromCoordsIndex":27,"toCoordsIndex":32},
+			 {"turnDirection":"LEFT","name":"Außenrampe","distance":8,"fromCoordsIndex":32,"toCoordsIndex":35}]}]}]}
+			""");
 
 		Assert.Equal(
 			[
-				new WalkStep(WalkTurn.Straight, "Kirschenstraße", 110), new WalkStep(WalkTurn.Left, "Espenstraße", 210),
-				new WalkStep(WalkTurn.Left, "Altgorbitzer Ring", 18), new WalkStep(WalkTurn.SharpRight, "", 35),
-				new WalkStep(WalkTurn.SlightLeft, "Wirtschaftsweg", 78, WalkWay.Access)],
+				new WalkStep(WalkTurn.Straight, "Kirschenstraße", 57, WalkWay.Platform), new WalkStep(WalkTurn.Right, "", 10),
+				new WalkStep(WalkTurn.Left, "", 43), new WalkStep(WalkTurn.Straight, "Espenstraße", 210),
+				new WalkStep(WalkTurn.SlightRight, "", 53), new WalkStep(WalkTurn.SlightLeft, "Wirtschaftsweg", 78, WalkWay.Access)],
 			walk.Steps);
 		Assert.Equal(WalkStart.Left, walk.Goal);
 	}
@@ -1550,7 +1566,7 @@ public sealed class WalkDirectionsTests
 		WalkPath path = WalkDirections.Parse(Answer, (51.05614, 13.72138), (51.05825, 13.72328));
 
 		Assert.Equal(
-			[(WalkTurn.Straight, WalkWay.Street, "Adlergasse"), (WalkTurn.Left, WalkWay.Street, "Friedrichstraße"), (WalkTurn.Left, WalkWay.Crossing, "Friedrichstraße")],
+			[(WalkTurn.Straight, WalkWay.Street, "Adlergasse"), (WalkTurn.Straight, WalkWay.Street, "Friedrichstraße"), (WalkTurn.Left, WalkWay.Crossing, "Friedrichstraße")],
 			path.Steps.Select(step => (step.Turn, step.Way, step.Name)));
 		Assert.Equal(289, path.Steps.Sum(step => step.Meters));
 		Assert.Equal(WalkStart.Right, path.Goal);

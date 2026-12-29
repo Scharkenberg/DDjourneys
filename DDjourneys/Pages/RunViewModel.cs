@@ -450,7 +450,16 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 		{
 			RunDetail detail = await AskAsync(departure, quiet, cts.Token);
 
+			// A run the VVO cannot name: TRIAS may, and is asked from then on.
+			if (detail.Stops.Count == 0 && _shown is null
+				&& await _departures.FindElsewhereAsync(departure, _settings.TimeoutSeconds, cts.Token) is { } found)
+			{
+				(departure, detail) = found;
+			}
+
 			if (cts.IsCancellationRequested || IsDisposed) return;
+
+			_departure = departure;
 
 			if (Show(detail, departure))
 			{
