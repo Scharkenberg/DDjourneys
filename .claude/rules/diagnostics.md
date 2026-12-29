@@ -22,3 +22,4 @@ paths:
 - A normal start and normal use throw nothing of ours. What remains is .NET's own (a server closing an idle connection, a cancelled request).
 - A hang: break into the process and read the main thread's stack, no guessing.
 - Judge smoothness on Release builds and real devices, not on an emulator.
+- An unhandled exception is always written to `crash.txt` in the app data folder (`CrashNote`, the last run only), log or no log. iOS builds also deliver their symbols (`-symbols`) for the addresses in an `.ips`.

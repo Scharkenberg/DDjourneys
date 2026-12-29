@@ -18,9 +18,6 @@ public partial class App : Application
 	{
 		_settings = settings;
 
-		AppDomain.CurrentDomain.UnhandledException += (_, e) =>
-			DiagnosticLog.Write($"Unhandled exception (terminating={e.IsTerminating}): {e.ExceptionObject}");
-
 		TaskScheduler.UnobservedTaskException += (_, e) =>
 		{
 			DiagnosticLog.Write($"Unobserved task exception: {e.Exception}");

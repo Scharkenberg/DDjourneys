@@ -24,6 +24,9 @@ public static class MauiProgram
 {
 	public static MauiApp CreateMauiApp()
 	{
+#if !IOS
+		CrashNote.Watch();
+#endif
 		Perf.Start("app");
 
 		var builder = MauiApp.CreateBuilder();

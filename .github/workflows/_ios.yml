@@ -82,7 +82,7 @@ jobs:
           mkdir -p Payload artifacts
           cp -R "$APP" Payload/
           zip -qry "artifacts/DDjourneys-$APP_VERSION-$BUILD_NUMBER-${{ inputs.configuration }}.ipa" Payload
-          ls -la artifacts
+          ls -la artifacts "$(dirname "$APP")"
 
       # The IPA itself, not a zip around it: it goes into Sideloadly as it was downloaded, under its own file name.
       - name: Upload artifact
@@ -91,4 +91,13 @@ jobs:
           archive: false
           path: artifacts/*.ipa
           if-no-files-found: error
+          retention-days: 14
+
+      # The names behind the bare addresses of a crash report: Native AOT keeps none in the app.
+      - name: Upload the symbols
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: DDjourneys-${{ env.BUILD_NUMBER }}-symbols
+          path: DDjourneys/bin/${{ inputs.configuration }}/${{ env.TFM }}/ios-arm64/*.dSYM
+          if-no-files-found: warn
           retention-days: 14
