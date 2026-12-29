@@ -43,7 +43,7 @@ public sealed partial class StatusBlock : ContentView
 		line.Add(_icon, 0);
 		line.Add(_label, 1);
 
-		_retry.SetBinding(Button.TextProperty, new Binding("CurrentStrings.Common.TryAgain", source: LocalizationService.Current));
+		_retry.SetBinding(Button.TextProperty, static (LocalizationService l) => l.CurrentStrings.Common.TryAgain, source: LocalizationService.Current);
 
 		Content = new VerticalStackLayout { Spacing = 8, Padding = new Thickness(0, 8), Children = { line, _retry } };
 		Apply();

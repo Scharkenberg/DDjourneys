@@ -73,6 +73,12 @@
 	  <PublishReadyToRun>true</PublishReadyToRun>
 	</PropertyGroup>
 
+	<!-- iPhone and iPad may not compile at run time, and what a precompiled build misses is interpreted there: Native AOT
+	     compiles everything (dotnet publish only, a plain build is not affected). -->
+	<PropertyGroup Condition="'$(Configuration)' == 'Release' and $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+	  <PublishAot>true</PublishAot>
+	</PropertyGroup>
+
   <PropertyGroup Condition="'$(TargetFramework)'=='net11.0-android'">
 	<AndroidUseAapt2>True</AndroidUseAapt2>
 	<AndroidEnableMultiDex>True</AndroidEnableMultiDex>
@@ -103,6 +109,10 @@
   <ItemGroup Condition="'$(TargetFramework)'=='net11.0-ios'">
 	<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appicon_foreground.svg" Color="#121016" />
 	<PackageReference Include="SkiaSharp.Views" Version="4.159.0" />
+	<!-- Finds its projections by reflection: trimmed, no VVO coordinate could be converted. -->
+	<TrimmerRootAssembly Include="ProjNET" />
+	<!-- Swift, in a framework loaded on first use: Native AOT would link it into the app, where it is not. -->
+	<ReferenceNativeSymbol Include="DDLiveBridge" SymbolType="ObjectiveCClass" SymbolMode="Ignore" />
 	<!-- The system's permission questions in the languages of the app. -->
 	<BundleResource Include="Platforms\iOS\Words\*.strings" LogicalName="%(Filename).lproj\InfoPlist.strings" />
   </ItemGroup>

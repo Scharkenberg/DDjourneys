@@ -7,7 +7,7 @@ public abstract class PlainPage : PanePage
 	protected void Bind(object viewModel)
 	{
 		Motion.Prepare(this);
-		HoldBackAfter(6);
+		HoldBackAfter(4);
 		BindingContext = viewModel;
 	}
 

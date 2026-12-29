@@ -28,15 +28,41 @@ public sealed partial class LocalizedText : INotifyPropertyChanged
 	/// <param name="key">"Group.Name" of <see cref="IUiStrings"/> (checked by <c>tools/check.py</c>).</param>
 	public static LocalizedText Of(string key) => All.GetOrAdd(key, static key => new LocalizedText(key));
 
-	[UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "The app's own assembly is not trimmed, and check.py knows every key.")]
+	/// <summary>Group by group, so that Native AOT (iOS) sees which types are asked by name and keeps their properties.</summary>
 	private string Find()
 	{
-		object? value = LocalizationService.Current.CurrentStrings;
+		IUiStrings strings = LocalizationService.Current.CurrentStrings;
+		int dot = _key.IndexOf('.');
+		string name = _key[(dot + 1)..];
 
-		foreach (string part in _key.Split('.')) value = value?.GetType().GetProperty(part)?.GetValue(value);
+		string? text = _key[..Math.Max(dot, 0)] switch
+		{
+			"Common" => In(strings.Common, name),
+			"Plan" => In(strings.Plan, name),
+			"PlaceSearch" => In(strings.PlaceSearch, name),
+			"Departures" => In(strings.Departures, name),
+			"Disruptions" => In(strings.Disruptions, name),
+			"Extras" => In(strings.Extras, name),
+			"Results" => In(strings.Results, name),
+			"Journey" => In(strings.Journey, name),
+			"Tracking" => In(strings.Tracking, name),
+			"Expert" => In(strings.Expert, name),
+			"Provider" => In(strings.Provider, name),
+			"Routing" => In(strings.Routing, name),
+			"Settings" => In(strings.Settings, name),
+			"Transport" => In(strings.Transport, name),
+			"Widgets" => In(strings.Widgets, name),
+			"Shell" => In(strings.Shell, name),
+			"Ticket" => In(strings.Ticket, name),
+			"WatchedLines" => In(strings.WatchedLines, name),
+			_ => null
+		};
 
-		return value as string ?? _key;
+		return text ?? _key;
 	}
+
+	private static string? In<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>(T group, string name) =>
+		typeof(T).GetProperty(name)?.GetValue(group) as string;
 
 	private void OnLanguageChanged(object? sender, PropertyChangedEventArgs e)
 	{

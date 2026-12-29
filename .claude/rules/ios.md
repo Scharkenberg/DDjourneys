@@ -10,6 +10,11 @@ The owner tests on an iPhone SE, an iPad mini and a virtual iPhone, all iOS 27. 
 
 `net11.0-ios` is a target only on macOS or when named. Compile check on the PC: `-f net11.0-ios -r iossimulator-arm64`, Debug. The app and its Swift are built on GitHub only (`ci.md`).
 
+## Native AOT (Release, owner)
+- Only `dotnet publish` makes it, on GitHub. Everything is trimmed fully: **nothing may be found by reflection**. A type or member looked up by name needs `DynamicallyAccessedMembers` (`LocalizedText`) or its assembly kept whole (`TrimmerRootAssembly`: ProjNET, without which no VVO coordinate converts).
+- An Objective-C class of a framework loaded at run time needs a `ReferenceNativeSymbol` with `SymbolMode="Ignore"`, else the link fails (`DDLiveBridge`).
+- Markup extensions of ours carry `[AcceptEmptyServiceProvider]`, bindings in code are lambdas. Check in the cloud: the type check with `-p:PublishAot=true -p:IsAotCompatible=true` shows no IL warning.
+
 ## Look (owner)
 - iOS's shapes and materials, our colours: sizes, spacing, line colours, icons and timeline are the shared ones. iOS only, the other platforms keep theirs.
 - **What floats is glass** (`support:Glass.Kind`: header buttons, sheets, map cards; `GlassView`), what is read never is. None inside a translucent view. The page's ground is `Backdrop`.

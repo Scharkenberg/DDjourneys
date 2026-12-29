@@ -51,7 +51,7 @@ public static class FollowedRides
 
 		foreach (JourneyLeg leg in journey.Legs.Where(leg => leg.IsRide && leg.Line is not null))
 		{
-			rides.Add(
+			rides.Add((JsonNode)
 				new JsonObject
 				{
 					["Line"] = leg.Line!.Name,

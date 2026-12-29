@@ -103,6 +103,11 @@ def check_strings(keys: dict[str, list[str]]):
 				if name not in present:
 					errors.append(f"{lang}: missing {group}.{name}")
 
+	texts = (LOC / "LocalizedText.cs").read_text(encoding="utf-8-sig")
+	for group in keys:
+		if f'"{group}" =>' not in texts:
+			errors.append(f"LocalizedText.cs: group {group} is missing, its texts would show their keys")
+
 	used_xaml = set()
 	for p in files("*.xaml"):
 		for g, k in re.findall(r"\{localization:Tr (?:Key=)?(\w+)\.(\w+)\}", p.read_text(encoding="utf-8-sig")):

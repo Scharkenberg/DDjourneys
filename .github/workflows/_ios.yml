@@ -65,11 +65,12 @@ jobs:
       - name: Compile the Live Activity and the widgets
         run: DDjourneys/Platforms/iOS/LiveActivity/build.sh compile "$RUNNER_TEMP/live"
 
-      # -p:TargetFrameworks narrows RESTORE to this one platform, as in _android.yml.
+      # -p:TargetFrameworks narrows RESTORE to this one platform, as in _android.yml. publish, not build: only there does a
+      # Release become Native AOT. The IPA is packed below, with the widgets in it.
       - name: Build the app
         run: |
-          dotnet build "$APP_PROJECT" -f "$TFM" -c ${{ inputs.configuration }} -r ios-arm64 \
-            -p:TargetFrameworks="$TFM" -p:EnableCodeSigning=false -p:ApplicationVersion="$BUILD_NUMBER"
+          dotnet publish "$APP_PROJECT" -f "$TFM" -c ${{ inputs.configuration }} -r ios-arm64 \
+            -p:TargetFrameworks="$TFM" -p:EnableCodeSigning=false -p:BuildIpa=false -p:ApplicationVersion="$BUILD_NUMBER"
 
       # An IPA is a zip with the app in a folder "Payload". The signature without an identity ("-") only seals the files;
       # the installer puts the real one over it.

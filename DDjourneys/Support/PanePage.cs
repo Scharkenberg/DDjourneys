@@ -124,12 +124,15 @@ public abstract partial class PanePage : FramedPage
 	}
 
 	/// <summary>
-	/// A long page shows its first sections at once; the others, further down, get their native views a moment later. Call it
-	/// in the constructor, before the view model is set.
+	/// A long page shows its first sections at once; the others, further down, get their native views once it stands on
+	/// screen, one per pass of the UI loop, so that a tap or a scroll never waits for all of them. Call it in the
+	/// constructor, before the view model is set.
 	/// </summary>
-	private protected void HoldBackAfter(int first)
+	private protected void HoldBackAfter(int first, Action? shown = null)
 	{
-		if (Body is not ScrollView { Content: VerticalStackLayout sections } || sections.Count <= first) return;
+		View? body = Body is RefreshView refresh ? refresh.Content : Body;
+
+		if (body is not ScrollView { Content: VerticalStackLayout sections } || sections.Count <= first) return;
 
 		List<IView> rest = [.. sections.Skip(first)];
 
@@ -140,8 +143,16 @@ public abstract partial class PanePage : FramedPage
 			sections.Loaded -= Shown;
 			sections.Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(48), () =>
 			{
-				foreach (IView section in rest) sections.Add(section);
+				shown?.Invoke();
+				AddNext(0);
 			});
+		}
+
+		void AddNext(int index)
+		{
+			sections.Add(rest[index]);
+
+			if (index + 1 < rest.Count) sections.Dispatcher.Dispatch(() => AddNext(index + 1));
 		}
 
 		sections.Loaded += Shown;

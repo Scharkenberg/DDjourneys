@@ -12,6 +12,9 @@ public partial class JourneyPage : PanePage
 	{
 		InitializeComponent();
 		Motion.Prepare(this);
+
+		// The card and the first rows of the timeline; then the other rows, then what stands under them.
+		HoldBackAfter(3, vm.ShowRest);
 		BindingContext = _vm = vm;
 
 		// The notice badge in the card: bring the notices into view.

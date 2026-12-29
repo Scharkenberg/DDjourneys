@@ -1,5 +1,7 @@
 ﻿namespace DDjourneys.Localization;
 
+// It asks its surroundings for nothing: said so, the generated pages do not build a service provider per text.
+[AcceptEmptyServiceProvider]
 [ContentProperty(nameof(Key))]
 public sealed class TrExtension : IMarkupExtension<BindingBase>
 {

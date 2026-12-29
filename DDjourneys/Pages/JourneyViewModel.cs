@@ -1043,8 +1043,8 @@ public sealed partial class JourneyViewModel :
 				Technical = options.Technical
 			};
 
-		// The first display builds only what a screen shows; the rows below it follow once that is drawn (every row
-		// is a rich template, and building all of them stood between the tap and the page). A rebuild shows all at once.
+		// The first display builds only what a screen shows; the rows below it follow once the page says it is drawn (every
+		// row is a rich template, and building all of them stood between the tap and the page). A rebuild shows all at once.
 		bool first = Rows.Count == 0;
 		int build = ++_rowsBuild;
 		List<TimelineRow> rows =
@@ -1075,7 +1075,9 @@ public sealed partial class JourneyViewModel :
 
 		CollectionSync.Show(Rows, now < rows.Count ? rows[..now] : rows);
 
-		if (now < rows.Count) _ = AddRestAsync(rows, now, build);
+		_rest = rows[now..];
+
+		if (_drawn && _rest.Count > 0) _ = ShowRestSoonAsync();
 
 		_ = MeasureWalksAsync(rows, build);
 
@@ -1116,20 +1118,30 @@ public sealed partial class JourneyViewModel :
 	private static string KeyOf(WalkPathRow walk) => $"{walk.From?.Id ?? walk.From?.Name}|{walk.To?.Id ?? walk.To?.Name}";
 
 	/// <summary>The rows a phone screen shows under the overview card.</summary>
-	private const int FirstRows = 6;
+	private const int FirstRows = 4;
 
 	private int _rowsBuild;
 
-	private async Task AddRestAsync(List<TimelineRow> rows, int from, int build)
+	/// <summary>The rows that wait for the page to be drawn.</summary>
+	private List<TimelineRow> _rest = [];
+
+	private bool _drawn;
+
+	/// <summary>The page stands on screen: the rows below the first ones may follow.</summary>
+	public void ShowRest()
+	{
+		_drawn = true;
+
+		foreach (TimelineRow row in _rest) Rows.Add(row);
+
+		_rest = [];
+	}
+
+	/// <summary>For a journey that came after its page.</summary>
+	private async Task ShowRestSoonAsync()
 	{
 		await Task.Delay(48);
-
-		OnUi(() =>
-		{
-			if (build != _rowsBuild) return;
-
-			for (int i = from; i < rows.Count; i++) Rows.Add(rows[i]);
-		});
+		OnUi(ShowRest);
 	}
 
 	/// <summary>

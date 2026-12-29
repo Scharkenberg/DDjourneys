@@ -58,7 +58,7 @@ internal static class SchutzengelRawDataTranslator
 			IReadOnlyList<JsonObject> transitions =
 				BuildTransitions(route, journey, movementLegIndex, nextLegIndex, movementRawIndex, nextRawIndex);
 
-			partialConnections.Add(
+			partialConnections.Add((JsonNode)
 				PartialConnectionObject(movementRoute, movementLeg, transitions, serverTime));
 		}
 

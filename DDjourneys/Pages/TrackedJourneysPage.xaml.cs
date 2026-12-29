@@ -17,6 +17,7 @@ public partial class TrackedJourneysPage : PanePage
 	{
 		InitializeComponent();
 		Motion.Prepare(this);
+		HoldBackAfter(2);
 
 		BindingContext = _vm = vm;
 
