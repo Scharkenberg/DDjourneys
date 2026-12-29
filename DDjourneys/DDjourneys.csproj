@@ -133,6 +133,8 @@
     <!-- 240 dp: the size of the Android 12+ splash icon with an icon background (Platforms/Android/Resources/values-v31/styles.xml
          shows this image at full size; MAUI's own v31 drawable would shrink it to 108 dp). Older Android centres it on the colour. -->
     <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#121016" BaseSize="240,240" />
+    <!-- iOS follows the system's light and dark: the ground the app itself opens with. -->
+    <MauiSplashScreen Update="Resources\Splash\splash.svg" Color="#F2F4F5" DarkColor="#121016" Condition="'$(TargetFramework)'=='net11.0-ios'" />
   </ItemGroup>
 
 	<ItemGroup>

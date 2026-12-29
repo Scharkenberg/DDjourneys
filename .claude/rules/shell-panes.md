@@ -40,7 +40,7 @@ paths:
 - Shell's title bar is off everywhere; `FramedPage` puts `PageHeader` and the `Body` into one frame, the header at the same height everywhere. XAML content goes to `Body`. No toolbar items (nothing shows them).
 - On iOS the header is a layer over the body (`ios.md`).
 - Every layout inside the header needs `SafeAreaEdges.None`, or it pads itself by its own height and grows without end.
-- A page of more than six sections opens with six and adds the rest 48 ms later.
+- A page of more than six sections opens with six and adds the rest 48 ms later (`HoldBackAfter`); the planner opens with three (where, when, search).
 
 ## Windows and folds
 - Layout asks the window, never idiom or orientation. What a page scrolls wears `StyleClass="PageBody"` (at most 672 wide, centred); lists grow their side margins (`PageSides.Widen`). No `MaximumWidthRequest` on something with side margins and wrapping text (its last line is cut). Maps and plans fill the window.

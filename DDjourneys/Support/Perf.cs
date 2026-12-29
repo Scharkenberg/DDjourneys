@@ -23,9 +23,23 @@ public static class Perf
 	/// <summary>Writes the stages of the start, in milliseconds from the first one, as one line.</summary>
 	public static void EndStart()
 	{
-		if (_start is { } stages) DiagnosticLog.Write($"[Start] ms: {string.Join(", ", stages)}");
+		if (_start is { } stages) DiagnosticLog.Write($"[Start] ms: {string.Join(", ", stages)}; the process began {BeforeCode()} ms before the first");
 
 		_start = null;
+	}
+
+	/// <summary>How long the system and the runtime took before the app's first line ("?" where nobody says).</summary>
+	private static string BeforeCode()
+	{
+#if ANDROID
+		double age = Android.OS.SystemClock.ElapsedRealtime() - Android.OS.Process.StartElapsedRealtime;
+#elif IOS
+		double age = Platforms.iOS.ProcessAge.Milliseconds();
+#else
+		using Process self = Process.GetCurrentProcess();
+		double age = (DateTime.Now - self.StartTime).TotalMilliseconds;
+#endif
+		return age > 0 ? $"{age - Stopwatch.GetElapsedTime(Begun).TotalMilliseconds:F0}" : "?";
 	}
 
 	public static void Tap(string what)

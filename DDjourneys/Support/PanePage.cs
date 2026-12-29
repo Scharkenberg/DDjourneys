@@ -123,6 +123,30 @@ public abstract partial class PanePage : FramedPage
 		_frame.Insert(0, body);
 	}
 
+	/// <summary>
+	/// A long page shows its first sections at once; the others, further down, get their native views a moment later. Call it
+	/// in the constructor, before the view model is set.
+	/// </summary>
+	private protected void HoldBackAfter(int first)
+	{
+		if (Body is not ScrollView { Content: VerticalStackLayout sections } || sections.Count <= first) return;
+
+		List<IView> rest = [.. sections.Skip(first)];
+
+		foreach (IView section in rest) sections.Remove(section);
+
+		void Shown(object? sender, EventArgs e)
+		{
+			sections.Loaded -= Shown;
+			sections.Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(48), () =>
+			{
+				foreach (IView section in rest) sections.Add(section);
+			});
+		}
+
+		sections.Loaded += Shown;
+	}
+
 	// ---------------------------------------------------------------- lifecycle
 
 	protected override void OnAppearing()

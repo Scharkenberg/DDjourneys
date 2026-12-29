@@ -18,6 +18,9 @@ public partial class PlanPage : PanePage, IQueryAttributable
 		InitializeComponent();
 		Motion.Prepare(this);
 
+		// Where, when and the search button first: the places and routes under them come after the first frame.
+		HoldBackAfter(3);
+
 		_settings = settings;
 		_localization = LocalizationService.Current;
 		BindingContext = _vm = vm;
