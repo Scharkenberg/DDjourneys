@@ -10,6 +10,10 @@ The owner tests on an iPhone SE, an iPad mini and a virtual iPhone, all iOS 27. 
 
 `net11.0-ios` is a target only on macOS or when named. Compile check on the PC: `-f net11.0-ios -r iossimulator-arm64`, Debug. The app and its Swift are built on GitHub only (`ci.md`).
 
+## Requests
+- They go through `NSUrlSessionHandler` (`ApiClient.SystemHandler`, set in `Program.Main`): in the Native AOT builds 358 and 361 every name lookup through .NET's sockets failed on the virtual iPhone while the web view worked (cause unknown). The session's cache stays off. App Transport Security applies: all our hosts pass (TLS 1.3), a plain `http://` notice link opens in the browser.
+- `ClientWebSocket` (TLMS) still uses sockets.
+
 ## Native AOT (Release, owner)
 - Only `dotnet publish` makes it, on GitHub. Everything is trimmed fully: **nothing may be found by reflection**. A type or member looked up by name needs `DynamicallyAccessedMembers` (`LocalizedText`) or its assembly kept whole (`TrimmerRootAssembly`: ProjNET, without which no VVO coordinate converts).
 - An Objective-C class of a framework loaded at run time needs a `ReferenceNativeSymbol` with `SymbolMode="Ignore"`, else the link fails (`DDLiveBridge`).

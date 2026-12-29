@@ -1,3 +1,4 @@
+using DDjourneys.Core.Api;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Models;
 using DDjourneys.Core.Providers;
@@ -35,7 +36,7 @@ public sealed class StopAreaService(IEnumerable<IStopAreaProvider> providers, Lo
 			}
 			catch (Exception ex) when (ex is not OperationCanceledException)
 			{
-				DiagnosticLog.Write($"[Stops] the provider's area query failed ({ex.Message}): the stops around the centre instead");
+				DiagnosticLog.Write($"[Stops] the provider's area query failed ({(ex as ApiException)?.Detail ?? ex.Message}): the stops around the centre instead");
 			}
 		}
 

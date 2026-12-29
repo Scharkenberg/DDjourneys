@@ -129,6 +129,15 @@
 								Command="{Binding ClearLineFilterCommand}" />
 
 							<HorizontalStackLayout BindableLayout.ItemsSource="{Binding LineChips}" Spacing="{DynamicResource SpaceS}">
+								<!--  An empty row still takes its gap  -->
+								<HorizontalStackLayout.Triggers>
+									<DataTrigger
+										Binding="{Binding LineChips.Count}"
+										TargetType="HorizontalStackLayout"
+										Value="0">
+										<Setter Property="IsVisible" Value="False" />
+									</DataTrigger>
+								</HorizontalStackLayout.Triggers>
 								<BindableLayout.ItemTemplate>
 									<DataTemplate x:DataType="local:LineFilterChip">
 										<controls:ChipButton

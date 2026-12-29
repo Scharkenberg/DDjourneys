@@ -85,7 +85,7 @@ public sealed class ApiClient : IDisposable
 				}
 				catch (Exception ex) when (ex is HttpRequestException or IOException && (pause = Pause(attempt, null)) is not null)
 				{
-					DiagnosticLog.Write($"[HTTP] GET {requestUri} network failure, retry {attempt}: {ex.Message}");
+					DiagnosticLog.Write($"[HTTP] GET {requestUri} network failure, retry {attempt}: {ex.GetBaseException().Message}");
 				}
 
 				await Task.Delay(pause.Value, requestToken).ConfigureAwait(false);
@@ -122,7 +122,7 @@ public sealed class ApiClient : IDisposable
 		}
 		catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException)
 		{
-			DiagnosticLog.Write($"[HTTP] warm-up {origin} failed: {ex.Message}");
+			DiagnosticLog.Write($"[HTTP] warm-up {origin} failed: {ex.GetBaseException().Message}");
 		}
 	}
 
@@ -325,12 +325,15 @@ public sealed class ApiClient : IDisposable
 		return header.Date is { } date ? date - DateTimeOffset.UtcNow : null;
 	}
 
+	/// <summary>The system's own HTTP client where the app must use that one (iPhone and iPad); set before the first request.</summary>
+	public static Func<HttpMessageHandler>? SystemHandler { get; set; }
+
 	/// <summary>
 	/// The handler every client of the app uses: compressed answers (the trip lists are large JSON that packs to a
 	/// fifth), pooled connections that are renewed now and then (DNS changes, mobile networks) and dropped when idle.
 	/// </summary>
-	public static SocketsHttpHandler CreateHandler() =>
-		new()
+	public static HttpMessageHandler CreateHandler() =>
+		SystemHandler?.Invoke() ?? new SocketsHttpHandler
 		{
 			AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate | DecompressionMethods.Brotli,
 			PooledConnectionLifetime = TimeSpan.FromMinutes(5),

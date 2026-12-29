@@ -24,21 +24,9 @@ public static class NoticeLinks
 
 	private static readonly HttpClient Http = CreateClient();
 
-	// The app's one handler (compressed answers, pooled connections), with this client's own limits.
-	private static SocketsHttpHandler CreateHandler()
-	{
-		SocketsHttpHandler handler = DDjourneys.Core.Api.ApiClient.CreateHandler();
-
-		handler.AllowAutoRedirect = true;
-		handler.MaxAutomaticRedirections = 6;
-		handler.ConnectTimeout = TimeSpan.FromSeconds(10);
-
-		return handler;
-	}
-
 	private static HttpClient CreateClient()
 	{
-		var client = new HttpClient(CreateHandler()) { Timeout = TimeSpan.FromSeconds(60) };
+		var client = new HttpClient(DDjourneys.Core.Api.ApiClient.CreateHandler()) { Timeout = TimeSpan.FromSeconds(60) };
 
 		client.DefaultRequestHeaders.UserAgent.ParseAdd(DDjourneys.Core.Api.ApiClient.UserAgent);
 		client.DefaultRequestHeaders.Accept.ParseAdd("*/*");
@@ -131,7 +119,7 @@ public static class NoticeLinks
 		}
 		catch (Exception ex)
 		{
-			// Also the client's own timeouts (connect 10 s, request 60 s, body read): the browser gets its chance.
+			// Also the client's own timeouts (request 60 s, body read): the browser gets its chance.
 			DiagnosticLog.Write($"[Notice link] {uri} failed: {ex.GetType().Name}: {ex.Message}");
 
 			try

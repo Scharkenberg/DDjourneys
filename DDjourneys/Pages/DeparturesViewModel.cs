@@ -324,9 +324,10 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 
 	/// <summary>
 	/// Whether the chip row is shown: from the moment a stop is set (its lines arrive later, the "show cancelled" chip is
-	/// always there), so the row never appears above a board already drawn. Left out in simple mode.
+	/// always there), so the row never appears above a board already drawn. Left out in simple mode, and when the first load
+	/// failed: there is nothing to filter then.
 	/// </summary>
-	public bool ShowLineFilter => HasStop && SimpleMode.Current.Off;
+	public bool ShowLineFilter => HasStop && SimpleMode.Current.Off && (LineChips.Count > 0 || !MessageIsError);
 
 	private void OnSimpleModeChanged(object? sender, EventArgs e) =>
 		OnPropertyChanged(nameof(ShowLineFilter));
@@ -603,6 +604,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 			else if (!silent || Rows.Count == 0)
 			{
 				ShowFailure(UserError.Text(ex, _settings.ShowTechnicalDetails));
+				OnPropertyChanged(nameof(ShowLineFilter));
 			}
 			else
 			{
