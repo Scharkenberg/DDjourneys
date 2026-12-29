@@ -104,6 +104,17 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 
 	private readonly List<string> _pendingForgotten = [];
 
+	private const string OverKey = "tracking.over";
+
+	/// <summary>The journeys that are over, kept on the device: their data is asked for only once their page was opened.</summary>
+	private HashSet<string> Over => field ??= new(Kept(OverKey).Split('\n', StringSplitOptions.RemoveEmptyEntries), StringComparer.Ordinal);
+
+	private volatile bool _showsOver;
+
+	/// <summary>Over since an earlier start and not looked at in this one: neither loaded nor listed.</summary>
+	private bool IsPutAway(WatchEntry entry) =>
+		!_showsOver && !entry.SummaryLoaded && entry.Timeline is null && !entry.Info.Options.IsPeriodic && Over.Contains(entry.Info.PlanId);
+
 	private readonly Lock _runtimeGate = new();
 
 	private volatile IReadOnlyList<WatchedJourney> _watched = [];
@@ -360,8 +371,13 @@ internal sealed partial class SchutzengelJourneyTracker : IJourneyTracker, ITrac
 			?? throw new InvalidOperationException("The service did not list the followed journey.");
 	}
 
-	public Task RefreshAsync(CancellationToken cancellationToken = default) =>
-		RefreshCoreAsync(force: true, cancellationToken);
+	/// <summary>The page of the followed journeys, opened or pulled: from here on the ones that are over are loaded too.</summary>
+	public Task RefreshAsync(CancellationToken cancellationToken = default)
+	{
+		_showsOver = true;
+
+		return RefreshCoreAsync(force: true, cancellationToken);
+	}
 
 	/// <summary>The periodic refresh of an open page: trips always, clock and plan list when their interval is up.</summary>
 	public Task PollAsync(CancellationToken cancellationToken = default) =>

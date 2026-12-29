@@ -76,7 +76,7 @@ internal sealed partial class SchutzengelJourneyTracker
 			// The plans are independent of each other: a few at a time shortens every sync (and with it the time the
 			// radio is on). Authentication is serialised by the api's own gate, so a 401 is still handled once.
 			await Parallel.ForEachAsync(
-				_entries.Values.ToList(),
+				_entries.Values.Where(entry => !IsPutAway(entry)).ToList(),
 				new ParallelOptions { MaxDegreeOfParallelism = 3, CancellationToken = cancellationToken },
 				async (entry, token) =>
 				{
@@ -449,6 +449,8 @@ internal sealed partial class SchutzengelJourneyTracker
 	private void Forget(string planId)
 	{
 		_entries.Remove(planId);
+
+		if (Over.Remove(planId)) Keep(OverKey, string.Join('\n', Over));
 
 		FollowedEndpoints.Forget(planId);
 		FollowedRides.Forget(planId);

@@ -25,6 +25,7 @@ The DVB's journey tracking service, reached like its web client. It is the app's
 ## Rhythm and power
 - Out of sight the tracker recomputes only when a moment of a journey has come (`FindMoments`) and asks every 3 minutes mid-ride, every minute around moments, at risk and while shown, 5 minutes when saving power or while only waiting. **Something new that moves with the clock while hidden must be added to `FindMoments`.**
 - `PollAsync` for pages, `RefreshAsync` for a person's pull and the first pass.
+- Journeys that are over are remembered (`Over`) and neither loaded nor listed after a start until `RefreshAsync` was called: only the page of the followed journeys may call it.
 - Android and Windows use no location for following. Never ask for "Always".
 - Where the system wakes the app (`ITrackingRuntime.CanWake`: Android) it runs only from 30 minutes before a journey, else from 2 hours.
 

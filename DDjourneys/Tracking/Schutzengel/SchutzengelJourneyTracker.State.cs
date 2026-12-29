@@ -44,6 +44,8 @@ internal sealed partial class SchutzengelJourneyTracker
 
 		foreach (WatchEntry entry in _entries.Values)
 		{
+			if (IsPutAway(entry)) continue;
+
 			if (entry.Status != WatchStatus.Recent
 				&& entry.Info.ActiveTripId is { } tripId
 				&& replacedBy.TryGetValue(tripId, out List<string>? replacers)
@@ -55,6 +57,14 @@ internal sealed partial class SchutzengelJourneyTracker
 			WatchedJourney view = Evaluate(entry, now, strings, effects);
 
 			views.Add(view);
+
+			// Over for good: by the service's word, or for so long that it is no longer asked.
+			if (view.Status == WatchStatus.Recent
+				&& (entry.EndConfirmed || view.Arrival < now - UnconfirmedEndPolling)
+				&& Over.Add(view.PlanId))
+			{
+				Keep(OverKey, string.Join('\n', Over));
+			}
 
 			if (view.Status == WatchStatus.Active && view.Phase != TrackingPhase.Paused)
 			{

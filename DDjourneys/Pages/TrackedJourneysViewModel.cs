@@ -263,7 +263,10 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 		}
 	}
 
-	public bool IsEmpty => !HasItems;
+	/// <summary>Said only once the service was asked: the journeys that are over come with that answer.</summary>
+	public bool IsEmpty => !HasItems && _asked;
+
+	private bool _asked;
 
 	public bool IsRefreshing { get; set => SetProperty(ref field, value); }
 
@@ -364,7 +367,12 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 					await RefreshCoreAsync(poll: !first, cancellationToken);
 				}
 
-				first = false;
+				if (first)
+				{
+					first = false;
+					_asked = true;
+					OnPropertyChanged(nameof(IsEmpty));
+				}
 
 				NotificationsBlocked = !await _tracker.CanNotifyAsync(cancellationToken);
 				SleepsHidden = !_tracker.RunsHidden && NeedsClock();
