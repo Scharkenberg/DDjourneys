@@ -11,7 +11,7 @@ namespace DDjourneys.Controls;
 /// through <see cref="LinkTapped"/> so the app decides what to do with it (see <see cref="NoticeLinks"/>); a tap
 /// on a picture opens the page's own image viewer.
 /// </summary>
-public sealed partial class NoticeView : ContentView
+public sealed partial class NoticeView : ContentView, IWebOwner
 {
 	public static readonly BindableProperty HtmlProperty = BindableProperty.Create(nameof(Html),
 		typeof(string), typeof(NoticeView), string.Empty,
@@ -65,6 +65,15 @@ public sealed partial class NoticeView : ContentView
 	public Task ShowImageAsync(Uri uri)
 	{
 		return CallAsync("image", WebBridge.Json(writer => writer.WriteString("url", uri.AbsoluteUri)));
+	}
+
+	/// <summary>The system ended the page: the web view starts anew; "ready" sends everything again.</summary>
+	void IWebOwner.RestartWeb()
+	{
+		_ready = false;
+		Content = null;
+		WebBridge.Release(_web);
+		Content = _web;
 	}
 
 	private void OnHandlerChanged(object? sender, EventArgs e)

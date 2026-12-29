@@ -5,8 +5,8 @@ namespace DDjourneys.Support;
 /// <summary>
 /// Opens a rental in the operator's own app. On Android the link goes to that app by its package ("de.nextbike",
 /// "com.limebike"): a link the app understands opens the station or the vehicle there, any other starts the app;
-/// without the app installed, its store page opens, so the next tap rents. Elsewhere (and when nothing of that
-/// works) the operator's web page is the answer. The packages must be named in the manifest's &lt;queries&gt;
+/// without the app installed, its store page opens, so the next tap rents. On iOS the link itself opens the app that
+/// owns it. Elsewhere (and when nothing of that works) the operator's web page is the answer. The packages must be named in the manifest's &lt;queries&gt;
 /// (Android 11 package visibility), else the app always looks missing.
 /// </summary>
 public static class RentalApps
@@ -17,6 +17,9 @@ public static class RentalApps
 		{
 #if ANDROID
 			if (!string.IsNullOrEmpty(androidPackage) && OpenOnAndroid(link, androidPackage)) return;
+#elif IOS
+			// Answers false when no app takes the link; asking beforehand would need every scheme in Info.plist.
+			if (link is { Scheme: not ("http" or "https") } && await Launcher.Default.OpenAsync(link)) return;
 #endif
 			Uri? page = link is { Scheme: "http" or "https" } ? link : web;
 

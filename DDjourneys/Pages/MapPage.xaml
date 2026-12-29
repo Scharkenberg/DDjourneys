@@ -31,6 +31,34 @@
 				TextColor="{DynamicResource InkMuted}" />
 		</Border>
 
+		<!--  Asked for something at a point of the map (its address, the position of the device)  -->
+		<ActivityIndicator
+			x:Name="Working"
+			Margin="0,48,0,0"
+			HorizontalOptions="Center"
+			IsVisible="False"
+			VerticalOptions="Start"
+			Color="{DynamicResource Accent}" />
+
+		<!--  Above the credits (44 dp) and the free strip (32); gives way to the card of a chosen stop  -->
+		<Border
+			x:Name="LocateBox"
+			support:Glass.Kind="Control"
+			Margin="0,0,10,86"
+			Padding="0"
+			BackgroundColor="{DynamicResource Surface}"
+			HorizontalOptions="End"
+			IsVisible="False"
+			Stroke="{DynamicResource Outline}"
+			StrokeShape="{x:Static support:Corners.ChipShape}"
+			StrokeThickness="1"
+			VerticalOptions="End">
+			<controls:IconButton
+				x:Name="Locate"
+				Glyph="Locate"
+				SemanticProperties.Description="{localization:Tr Extras.MapLocate}" />
+		</Border>
+
 		<!--  The diversions note of a line course (the active route changes of its line). It sits above the
 			map's bottom controls (Auto-fit 10 + 36 dp, credits 44 dp) and the free strip (MapView.StripHeight 32).  -->
 		<Border

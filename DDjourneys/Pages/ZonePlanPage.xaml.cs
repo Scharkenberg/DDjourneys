@@ -132,6 +132,14 @@ public sealed partial class ZonePlanPage : PanePage, IQueryAttributable
 		_load?.Cancel();
 		_toast?.Cancel();
 
+		// A document that has not been drawn yet is loaded again on the way back.
+		if (_awaiting)
+		{
+			_await?.Cancel();
+			_awaiting = false;
+			_loaded = false;
+		}
+
 		base.OnDisappearing();
 	}
 
@@ -409,16 +417,23 @@ public sealed partial class ZonePlanPage : PanePage, IQueryAttributable
 		}
 
 		_fellBack = true;
+		_awaiting = true;
+
+		// Another plan, or leaving the page, ends this one's load.
+		CancellationToken load = _load?.Token ?? CancellationToken.None;
 
 		try
 		{
-			NetworkMapFile jpg = await _maps.GetJpgAsync(DocumentKind);
-			ImagePlanTiles tiles = await ImagePlanTiles.OpenAsync(jpg.Path, VvoNetworkMap.PlanName(DocumentKind), CancellationToken.None);
+			NetworkMapFile jpg = await _maps.GetJpgAsync(DocumentKind, cancellationToken: load);
+			ImagePlanTiles tiles = await ImagePlanTiles.OpenAsync(jpg.Path, VvoNetworkMap.PlanName(DocumentKind), load);
 
-			await ShowDocumentAsync(tiles);
+			if (load.IsCancellationRequested) tiles.Dispose();
+			else await ShowDocumentAsync(tiles);
 		}
-		catch (Exception ex) when (ex is not OperationCanceledException)
+		catch (Exception ex)
 		{
+			if (load.IsCancellationRequested) return;
+
 			DiagnosticLog.Write($"[Network map] the JPG did not show either: {ex.Message}");
 
 			GiveUp();

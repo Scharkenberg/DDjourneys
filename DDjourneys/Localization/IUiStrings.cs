@@ -392,6 +392,9 @@ public sealed class SettingsStrings
 	public required string OfflineDownload { get; init; }
 	public required string OfflineDownloading { get; init; }
 	public required string OfflineDone { get; init; }
+	public required string OfflineMissing { get; init; }
+	public required string OfflineFailed { get; init; }
+	public required string OfflineStop { get; init; }
 	public required string OfflineStopped { get; init; }
 	public required string OfflineSkippedMetered { get; init; }
 	public required string OfflineWifiOnly { get; init; }
@@ -760,6 +763,7 @@ public sealed class ExtrasStrings
 
 	// B7 — offline comfort
 	public required string MapOfflineTiles { get; init; }
+	public required string MapLocate { get; init; }
 	public required string ContractReplyTitle { get; init; }
 	public required string ContractReplyText { get; init; }
 	public required string ContractReplyOpen { get; init; }

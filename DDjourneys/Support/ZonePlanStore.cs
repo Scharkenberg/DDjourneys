@@ -16,7 +16,7 @@ public sealed record ZonePlan(VvoZonePlanKind Kind, RemotePlanTiles Tiles, IRead
 
 /// <summary>
 /// The VVO's interactive plans (fare zones of the region, Dresden network) on the device. Each opening asks the
-/// server for the pin list and the few tiles that name the edition; together they are the edition's fingerprint and
+/// server for the pin list and the few tiles that name the edition; these tiles are the edition's fingerprint and
 /// its folder, so a new plan starts a new folder and an old one is dropped. Without a connection the last edition
 /// opens as it was saved. Kept in the app data (not the cache the system may empty), because it is a plan for
 /// offline use. All rights to the plans stay with the VVO and the DVB.
@@ -69,17 +69,21 @@ public sealed class ZonePlanStore(ApiClient api)
 		IReadOnlyList<VvoPlanPin> pins = VvoZonePlans.ParsePins(pinsJson);
 
 		// The request is the VVO website's own (its script asks exactly this); an empty list is the service's answer
-		// (seen at night, with "[]" for both plans). The plan is still a plan: it opens without its stops.
+		// (seen at night, with "[]" for both plans). The plan keeps the stops it had.
 		if (pins.Count == 0)
 		{
-			DiagnosticLog.Write($"[Zone plan] {name}: the VVO answered no stops ({pinsJson.Length} bytes); the plan opens without them");
+			if (await SavedAsync(pointer, cancellationToken).ConfigureAwait(false) is ({ } saved, { Count: > 0 } known, _))
+			{
+				pins = known;
+				pinsJson = await File.ReadAllBytesAsync(Path.Combine(Root, saved, "pins.json"), cancellationToken).ConfigureAwait(false);
+			}
+
+			DiagnosticLog.Write($"[Zone plan] {name}: the VVO answered no stops; the plan opens with the {pins.Count} saved ones");
 		}
 
 		List<(int Level, int X, int Y, byte[] Png)> tiles = [];
 
 		using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-
-		hash.AppendData(pinsJson);
 
 		foreach ((int level, int x, int y) in VvoZonePlans.EditionTiles(kind))
 		{

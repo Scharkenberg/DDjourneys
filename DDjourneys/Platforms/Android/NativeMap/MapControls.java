@@ -20,6 +20,7 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -504,6 +505,16 @@ final class MapControls {
 			} else {
 				paintCheck(check, Boolean.TRUE.equals(state.get(row.id)));
 				line.setContentDescription(row.label);
+				line.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+					@Override
+					@SuppressWarnings("deprecation")
+					public void onInitializeAccessibilityNodeInfo(View view, AccessibilityNodeInfo info) {
+						super.onInitializeAccessibilityNodeInfo(view, info);
+						info.setClassName("android.widget.CheckBox");
+						info.setCheckable(true);
+						info.setChecked(Boolean.TRUE.equals(state.get(row.id)));
+					}
+				});
 				line.setOnClickListener(v -> {
 					boolean on = !Boolean.TRUE.equals(state.get(row.id));
 

@@ -94,6 +94,19 @@ public partial class MapPage : PanePage, IQueryAttributable
 	private bool _pick;
 	private bool _busy;
 	private bool _centered;
+
+	/// <summary>When the "me" marker was placed; null while there is none.</summary>
+	private DateTimeOffset? _meAt;
+
+	/// <summary>A word that stands in for the hint for a few seconds.</summary>
+	private string? _note;
+	private CancellationTokenSource? _noteEnds;
+
+	/// <summary>The switches as this page's panel shows them; another map page may have changed the settings since.</summary>
+	private readonly Dictionary<string, bool> _switches = [];
+
+	/// <summary>How the zones were last sent: shown or not, and for a dark map or a light one.</summary>
+	private (bool Shown, bool Dark)? _zonesSent;
 	private bool _wantsExplore;
 	private Location? _at;
 	private bool _exploring;
@@ -133,6 +146,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		Map.PointTapped += OnPointTapped;
 		Map.LayersChanged += OnLayersChanged;
 
+		Locate.Command = new AsyncCommand(LocateAsync);
 		CloseStop.Clicked += (_, _) => EndChoice();
 		ShareStop.Command = new AsyncCommand(() => AtStopAsync(StopAction.Share));
 		StopDepartures.Command = new AsyncCommand(() => AtStopAsync(StopAction.Departures));
@@ -193,21 +207,21 @@ public partial class MapPage : PanePage, IQueryAttributable
 		}
 
 		// B4: the diversions note of a line course (only line-course maps carry it).
-		if (query.TryGetValue(Routes.MapNotice, out object? note)
-			&& note is string { Length: > 0 } noticeText)
-		{
-			string[] notes = noticeText.Split("\n\n", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-			NoticeBox.Expanded = _settings.ExpandNotices;
-			NoticeBox.Texts = notes.Length > 1 ? notes : null;
-			NoticeBox.Text = notes.Length > 0 ? notes[0] : noticeText;
-			Notice.IsVisible = true;
-		}
-		else
-		{
-			Notice.IsVisible = false;
-		}
+		if (query.TryGetValue(Routes.MapNotice, out object? note) && note is Task<string?> notice) _ = ShowNoticeAsync(notice);
 
 		UpdateHint(null);
+	}
+
+	private async Task ShowNoticeAsync(Task<string?> notice)
+	{
+		if (await notice is not { Length: > 0 } text) return;
+
+		string[] notes = text.Split("\n\n", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+		NoticeBox.Expanded = _settings.ExpandNotices;
+		NoticeBox.Texts = notes.Length > 1 ? notes : null;
+		NoticeBox.Text = notes.Length > 0 ? notes[0] : text;
+		Notice.IsVisible = _chosen is null;
 	}
 
 	private void TryStartExploring()
@@ -230,6 +244,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		Theme.Changed += OnThemeChanged;
 		_providers.SelectionChanged += OnProviderChanged;
 		AppVisibility.Changed += OnVehicleWindowVisibility;
+		Connectivity.Current.ConnectivityChanged += OnConnectivityChanged;
 
 		// A tab root is never handed an empty query (Shell skips ApplyQueryAttributes then): no query is the explore map.
 		if (_query is null)
@@ -247,7 +262,11 @@ public partial class MapPage : PanePage, IQueryAttributable
 		_providerShown = _providers.SelectedId;
 
 		TryStartExploring();
-		_ = PrepareLayersAsync();
+		_ = _zonesPrepared ? RefreshLayersAsync() : PrepareLayersAsync();
+		_ = RenewMeAsync();
+
+		// Leaving ended a request for the stops of this view.
+		if (_viewport is { } viewport) _ = LoadStopsAsync(viewport);
 
 		_appeared = true;
 
@@ -267,6 +286,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		Theme.Changed -= OnThemeChanged;
 		_providers.SelectionChanged -= OnProviderChanged;
 		AppVisibility.Changed -= OnVehicleWindowVisibility;
+		Connectivity.Current.ConnectivityChanged -= OnConnectivityChanged;
 		_appeared = false;
 		_load?.Cancel();
 		UpdateVehicleStream();
@@ -278,23 +298,94 @@ public partial class MapPage : PanePage, IQueryAttributable
 	{
 		(double latitude, double longitude, int zoom, bool me) = await FindCentreAsync();
 
-		List<MapMarker> markers = [.. _scene.Markers];
-
-		if (me)
-		{
-			markers.Add(new MapMarker("me", latitude, longitude, string.Empty, MapMarkerKind.Me));
-		}
-
-		_scene = new MapScene { Markers = markers, Fit = false };
 		_centered = true;
+		LocateBox.IsVisible = _chosen is null;
 
-		await Map.ShowAsync(_scene);
+		await ShowMeAsync(me ? (latitude, longitude) : null);
 		await Map.SetModeAsync(explore: true, pick: _pick, latitude, longitude, zoom);
 
 		if (_opened is { } stop)
 		{
 			await ChooseAsync(stop);
 		}
+	}
+
+	/// <summary>The scene with the device at this position; the view stays.</summary>
+	private Task ShowMeAsync((double Latitude, double Longitude)? me)
+	{
+		List<MapMarker> markers = [.. _scene.Markers.Where(marker => marker.Kind != MapMarkerKind.Me)];
+
+		if (me is { } here)
+		{
+			markers.Add(new MapMarker("me", here.Latitude, here.Longitude, string.Empty, MapMarkerKind.Me));
+			_meAt = DateTimeOffset.UtcNow;
+		}
+
+		_scene = new MapScene { Markers = markers, Fit = false };
+
+		return Map.ShowAsync(_scene);
+	}
+
+	/// <summary>The locate button: the device's position, close up.</summary>
+	private async Task LocateAsync()
+	{
+		using var cancel = new CancellationTokenSource(LocateWait);
+
+		if (await WorkAsync(_locator.LocateAsync(cancel.Token)) is not { } here)
+		{
+			PlanStrings strings = LocalizationService.Current.CurrentStrings.Plan;
+
+			ShowNote(_locator.Failure == DeviceLocationFailure.PermissionDenied ? strings.LocationPermissionDenied : strings.LocationUnavailable);
+
+			return;
+		}
+
+		await ShowMeAsync(here);
+		await Map.SetModeAsync(explore: true, pick: _pick, here.Latitude, here.Longitude, (int)Math.Max(_viewport?.Zoom ?? 0, 15));
+	}
+
+	/// <summary>Back on a map that has been left for a while: the device's marker moves to where it is now, the view stays. Never asks for the permission.</summary>
+	private async Task RenewMeAsync()
+	{
+		if (_meAt is not { } at || DateTimeOffset.UtcNow - at < TimeSpan.FromMinutes(5)) return;
+
+		try
+		{
+			if (await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>() != PermissionStatus.Granted) return;
+
+			using var cancel = new CancellationTokenSource(LocateWait);
+
+			if (await _locator.LocateAsync(cancel.Token) is { } here) await ShowMeAsync(here);
+		}
+		catch (Exception ex) { DiagnosticLog.Write($"[Map] position not renewed: {ex.Message}"); }
+	}
+
+	/// <summary>Shows that something is being asked for, as long as it takes.</summary>
+	private async Task<T> WorkAsync<T>(Task<T> work)
+	{
+		Working.IsRunning = Working.IsVisible = true;
+
+		try
+		{
+			return await work;
+		}
+		finally
+		{
+			Working.IsRunning = Working.IsVisible = false;
+		}
+	}
+
+	private async void ShowNote(string text)
+	{
+		_noteEnds?.Cancel();
+		_noteEnds = new CancellationTokenSource();
+		_note = text;
+		UpdateHint(_viewport);
+
+		if (!await Quietly.DelayAsync(TimeSpan.FromSeconds(4), _noteEnds.Token)) return;
+
+		_note = null;
+		UpdateHint(_viewport);
 	}
 
 	private async Task<(double Latitude, double Longitude, int Zoom, bool Me)> FindCentreAsync()
@@ -332,7 +423,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		_providers.Selected?.Center is { } city
 			&& GeoMath.DistanceMeters(latitude, longitude, city.Latitude, city.Longitude) > FarOff;
 
-	private async void OnViewportChanged(object? sender, MapViewport viewport)
+	private void OnViewportChanged(object? sender, MapViewport viewport)
 	{
 		_viewport = viewport;
 
@@ -354,6 +445,24 @@ public partial class MapPage : PanePage, IQueryAttributable
 			_ = SendBikesAsync();
 		}
 
+		_ = LoadStopsAsync(viewport);
+	}
+
+	/// <summary>The network is back: what could not be loaded without it is asked for again.</summary>
+	private void OnConnectivityChanged(object? sender, ConnectivityChangedEventArgs e) =>
+		Dispatcher.Dispatch(
+			() =>
+			{
+				if (e.NetworkAccess == NetworkAccess.None) return;
+
+				if (_viewport is { } viewport) _ = LoadStopsAsync(viewport);
+
+				_ = PrepareLayersAsync();
+			});
+
+	/// <summary>The stops of the view, unless they are there already.</summary>
+	private async Task LoadStopsAsync(MapViewport viewport)
+	{
 		if (viewport.Zoom < MinStopZoom)
 		{
 			_load?.Cancel();
@@ -389,10 +498,24 @@ public partial class MapPage : PanePage, IQueryAttributable
 			asked = 2000;
 		}
 
+		Task<IReadOnlyList<NearbyStop>> Ask() => _areas.GetStopsAsync(viewport.Latitude, viewport.Longitude, (int)Math.Ceiling(asked), cancel.Token);
+
 		try
 		{
-			IReadOnlyList<NearbyStop> found =
-				await _areas.GetStopsAsync(viewport.Latitude, viewport.Longitude, (int)Math.Ceiling(asked), cancel.Token);
+			IReadOnlyList<NearbyStop> found;
+
+			try
+			{
+				found = await Ask();
+			}
+			catch (Exception ex) when (!cancel.IsCancellationRequested)
+			{
+				DiagnosticLog.Write($"[Map] stops for the view failed, once more: {ex.Message}");
+
+				if (!await Quietly.DelayAsync(TimeSpan.FromSeconds(4), cancel.Token)) return;
+
+				found = await Ask();
+			}
 
 			if (cancel.IsCancellationRequested) return;
 
@@ -447,6 +570,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 			StopName.Stop = stop.Name;
 			StopName.Place = stop.Place;
 			Notice.IsVisible = false;
+			LocateBox.IsVisible = false;
 			StopCard.IsVisible = true;
 			_ = Motion.RevealAsync(StopCard);
 
@@ -499,6 +623,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		_chosen = null;
 		_signs = null;
 		StopCard.IsVisible = false;
+		LocateBox.IsVisible = _wantsExplore;
 		Notice.IsVisible = !string.IsNullOrEmpty(NoticeBox.Text);
 		_ = Map.SetLayerAsync(PlatformsLayer, MapScene.Empty);
 		_ = Map.SetLayerAsync(StopsLayer, _stopsScene);
@@ -511,16 +636,14 @@ public partial class MapPage : PanePage, IQueryAttributable
 			: StopActions.RunAsync(action, stop, this, _planner);
 
 	/// <summary>
-	/// A theme change: the zones depend on light or dark (their fill strength), the markers' colours are
-	/// theme references the map view resolves again when it re-sends its layers.
+	/// A theme change: the zones depend on light or dark (their fill strength); the markers' colours are
+	/// theme references the map view resolves again when it re-sends its layers by itself.
 	/// </summary>
 	private void OnThemeChanged(object? sender, EventArgs e) =>
 		Dispatcher.Dispatch(
 			() =>
 			{
 				_ = SendZonesAsync();
-				_ = SendParkingAsync();
-				_ = SendBikesAsync();
 				_vehicleLayer.MarkDirty();
 			});
 
@@ -532,6 +655,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 				_providerShown = providerId;
 				_zoneShapes = [];
 				_zones = null;
+				_zonesSent = null;
 				_zonesPrepared = false;
 				_stops.Clear();
 				_stopsCover = null;
@@ -550,36 +674,41 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 	private void OnLayersChanged(object? sender, IReadOnlyDictionary<string, bool> states)
 	{
-		// Every change arrives with all rows: only the one that differs from what is set is acted on.
-		if (states.TryGetValue(ZonesLayer, out bool zones) && zones != _settings.MapZones)
+		// Every change arrives with all rows: only the one that differs from what the panel showed is acted on.
+		bool Switched(string row, out bool on)
+		{
+			if (!states.TryGetValue(row, out on) || on == _switches.GetValueOrDefault(row)) return false;
+
+			_switches[row] = on;
+
+			return true;
+		}
+
+		if (Switched(ZonesLayer, out bool zones))
 		{
 			_settings.MapZones = zones;
 
 			_ = SendZonesAsync();
 		}
 
-		if (states.TryGetValue(ParkingLayer, out bool parking) && parking != _settings.MapParking)
+		if (Switched(ParkingLayer, out bool parking))
 		{
 			_settings.MapParking = parking;
 			_ = SendParkingAsync();
 		}
 
-		if (states.TryGetValue(BikesLayer, out bool bikes) && bikes != _settings.MapBikes)
+		if (Switched(BikesLayer, out bool bikes))
 		{
 			_settings.MapBikes = bikes;
 			_ = SendBikesAsync();
 			UpdateHint(_viewport);
 		}
 
-		if (states.TryGetValue(VehiclesLayer, out bool vehicles) && vehicles != _settings.MapVehicles)
+		if (Switched(VehiclesLayer, out bool vehicles))
 		{
 			_settings.MapVehicles = vehicles;
 
-			if (!vehicles)
-			{
-				_vehicleLayer.Reset();
-				_ = Map.SetLayerAsync(VehiclesLayer, MapScene.Empty);
-			}
+			if (!vehicles) ClearVehicles();
 
 			UpdateVehicleStream();
 		}
@@ -588,6 +717,24 @@ public partial class MapPage : PanePage, IQueryAttributable
 		{
 			_ = NavigateAsync(Routes.NetworkMap, []);
 		}
+	}
+
+	private void ClearVehicles()
+	{
+		_vehicleLayer.Reset();
+		_ = Map.SetLayerAsync(VehiclesLayer, MapScene.Empty);
+	}
+
+	/// <summary>Back on the page: the panel in the language of now, and what another map page switched meanwhile.</summary>
+	private async Task RefreshLayersAsync()
+	{
+		if (_switches.GetValueOrDefault(VehiclesLayer) && !_settings.MapVehicles) ClearVehicles();
+
+		await Map.SetLayersAsync(Strings.MapLayers, LayerRows(zones: _zoneShapes.Count > 0));
+
+		_ = SendZonesAsync();
+		_ = SendParkingAsync();
+		_ = SendBikesAsync();
 	}
 
 	/// <summary>
@@ -644,6 +791,8 @@ public partial class MapPage : PanePage, IQueryAttributable
 		rows.Add(new(VehiclesLayer, strings.MapVehicles, _settings.MapVehicles));
 		rows.Add(new(NetworkMapRow, strings.NetworkMap, Checked: false, Link: true));
 
+		foreach (MapView.MapLayerRow row in rows) _switches[row.Id] = row.Checked;
+
 		return rows;
 	}
 
@@ -653,7 +802,9 @@ public partial class MapPage : PanePage, IQueryAttributable
 	/// </summary>
 	private async Task SendZonesAsync()
 	{
-		if (!_zonesPrepared || _zoneShapes.Count == 0) return;
+		(bool Shown, bool Dark) wanted = (_settings.MapZones, Theme.IsDark);
+
+		if (!_zonesPrepared || _zoneShapes.Count == 0 || _zonesSent == wanted || (!wanted.Shown && _zonesSent is null)) return;
 
 		if (_settings.MapZones && _zones is null)
 		{
@@ -666,13 +817,14 @@ public partial class MapPage : PanePage, IQueryAttributable
 			_zones = built;
 		}
 
+		_zonesSent = (_settings.MapZones, Theme.IsDark);
+
 		await Map.SetLayerAsync(ZonesLayer,
 			_settings.MapZones && _zones is { } zones ? MapScenes.Zones(zones, Theme.IsDark) : MapScene.Empty);
 	}
 
 	/// <summary>
-	/// The park &amp; ride layer: the whole list in one send, when the switch turns on, when the counts changed
-	/// or the theme did - never per pan or zoom (the service's two-minute cache turns a viewport change into one
+	/// The park &amp; ride layer: the whole list in one send, when the switch turns on or the counts changed - never per pan or zoom (the service's two-minute cache turns a viewport change into one
 	/// background fetch per two minutes at most).
 	/// </summary>
 	private async Task SendParkingAsync()
@@ -686,7 +838,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		}
 
 		ExtrasStrings strings = Strings;
-		await _parkingLayer.SendAsync(Map, () => _parking.GetSitesAsync(), site => new MapMarker($"p:{site.Id}",
+		await _parkingLayer.SendAsync(Map, () => _settings.MapParking, () => _parking.GetSitesAsync(), site => new MapMarker($"p:{site.Id}",
 			site.Lat, site.Lon, site.HasLive && site.Total > 0
 				? string.Format(CultureInfo.CurrentCulture, strings.ParkingShort, site.Free)
 				: site.Name,
@@ -704,7 +856,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		return site.HasLive && site.Total > 0
 			? string.Format(CultureInfo.CurrentCulture, strings.ParkingCounts, site.Free, site.Total)
 			: site.Total > 0
-				? $"{string.Format(CultureInfo.CurrentCulture, strings.ParkingSpaces, site.Total)} · {strings.LiveCountMissing}"
+				? $"{Format.Count(strings.ParkingSpaces, site.Total)} · {strings.LiveCountMissing}"
 				: strings.LiveCountMissing;
 	}
 
@@ -764,11 +916,11 @@ public partial class MapPage : PanePage, IQueryAttributable
 	}
 
 	/// <summary>
-	/// The bikes switch: two map layers, each sent whole when the switch turns on, when the counts changed or the
-	/// theme did - never per pan or zoom (the service keeps the skeleton for an hour and the counts for a minute at
+	/// The bikes switch: two map layers, each sent whole when the switch turns on or the counts changed
+	/// - never per pan or zoom (the service keeps the skeleton for an hour and the counts for a minute at
 	/// most). The stations (MOBIpunkte square, virtual stations dashed, the bikes there as a badge) from the city
-	/// view on; the vehicles standing free only from <see cref="SharedMinZoom"/> on (the page holds them back below
-	/// it and culls them to the view above it).
+	/// view on; the vehicles standing free only from <see cref="SharedMinZoom"/> on, and not
+	/// loaded before (the map culls them to the view).
 	/// </summary>
 	private async Task SendBikesAsync()
 	{
@@ -781,29 +933,34 @@ public partial class MapPage : PanePage, IQueryAttributable
 			return;
 		}
 
-		await Task.WhenAll(
-			_stationLayer.SendAsync(Map, () => _bikes.GetStationsAsync(), station => new MapMarker(StationKey(station),
+		Task stations =
+			_stationLayer.SendAsync(Map, () => _settings.MapBikes, () => _bikes.GetStationsAsync(), station => new MapMarker(StationKey(station),
 				station.Lat, station.Lon,
 				station.HasStatus ? station.Bikes.ToString(CultureInfo.InvariantCulture) : string.Empty,
 				station.IsVirtual ? MapMarkerKind.Bike : MapMarkerKind.Dock, MapScenes.BikeColor(station),
 				$"{station.Name} · {BikesText(station)}",
 				station.UpdatedAt is { } reported
 					? string.Format(CultureInfo.CurrentCulture, Strings.ParkingUpdated, AgeText(reported))
-					: null)),
-			_sharedLayer.SendAsync(Map, () => _bikes.GetVehiclesAsync(), vehicle => new MapMarker(SharedKey(vehicle),
+					: null));
+
+		if (_viewport is { Zoom: >= SharedMinZoom })
+		{
+			await _sharedLayer.SendAsync(Map, () => _settings.MapBikes, () => _bikes.GetVehiclesAsync(), vehicle => new MapMarker(SharedKey(vehicle),
 				vehicle.Lat, vehicle.Lon, vehicle.Kind == SharedKind.Scooter ? "s" : "b", MapMarkerKind.Shared,
-				MapScenes.SharedColor(vehicle.OperatorId), SharedText(vehicle)), SharedMinZoom));
+				MapScenes.SharedColor(vehicle.OperatorId), SharedText(vehicle)), SharedMinZoom);
+		}
+
+		await stations;
 	}
 
 	/// <summary>
 	/// One static layer of the explore map (park &amp; ride, bike stations, vehicles standing free) and what it last
-	/// sent: the service hands out the same list while its cache holds, so an unchanged list in an unchanged theme is
-	/// told apart by reference, without building or comparing JSON. <see cref="Items"/> answers a marker tap.
+	/// sent: the service hands out the same list while its cache holds, so an unchanged list is told apart by reference,
+	/// without building or comparing JSON. <see cref="Items"/> answers a marker tap.
 	/// </summary>
 	private sealed class StaticLayer<T>(string id, Func<T, string> key, string what) where T : class
 	{
 		private IReadOnlyList<T>? _source;
-		private bool _dark;
 
 		public Dictionary<string, T> Items { get; } = [];
 
@@ -814,21 +971,20 @@ public partial class MapPage : PanePage, IQueryAttributable
 			_ = map.SetLayerAsync(id, MapScene.Empty);
 		}
 
-		public async Task SendAsync(MapView map, Func<Task<IReadOnlyList<T>>> fetch, Func<T, MapMarker> marker,
+		/// <summary>Sends what <paramref name="fetch"/> answers, unless the layer was switched off meanwhile.</summary>
+		public async Task SendAsync(MapView map, Func<bool> wanted, Func<Task<IReadOnlyList<T>>> fetch, Func<T, MapMarker> marker,
 			double? minZoom = null)
 		{
 			try
 			{
 				IReadOnlyList<T> items = await fetch();
-				bool dark = Theme.IsDark;
 
-				if (ReferenceEquals(items, _source) && dark == _dark) return;
+				if (!wanted() || ReferenceEquals(items, _source)) return;
 
 				MapScene layer =
 					new() { Fit = false, MinZoom = minZoom, Markers = (List<MapMarker>)[.. items.Select(marker)] };
 
 				_source = items;
-				_dark = dark;
 				Items.Clear();
 
 				foreach (T item in items)
@@ -856,7 +1012,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		var parts = new List<string>
 		{
 			station.Bikes > 0
-				? string.Format(CultureInfo.CurrentCulture, strings.BikesCounts, station.Bikes)
+				? Format.Count(strings.BikesCounts, station.Bikes)
 					+ (station.EBikes > 0 ? ", " + string.Format(CultureInfo.CurrentCulture, strings.BikesEBikes, station.EBikes) : string.Empty)
 					+ (station.CargoBikes > 0 ? ", " + string.Format(CultureInfo.CurrentCulture, strings.BikesCargo, station.CargoBikes) : string.Empty)
 				: strings.BikesEmpty
@@ -864,7 +1020,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 		if (station.Docks is { } docks)
 		{
-			parts.Add(string.Format(CultureInfo.CurrentCulture, strings.BikesDocks, docks));
+			parts.Add(Format.Count(strings.BikesDocks, docks));
 		}
 
 		return string.Join(" · ", parts);
@@ -944,10 +1100,12 @@ public partial class MapPage : PanePage, IQueryAttributable
 		}
 	}
 
-	/// <summary>The address at the position, else the stop nearest to it: what a journey from here starts at.</summary>
-	private async Task<Location?> PlaceNearAsync(double latitude, double longitude)
+	/// <summary>The address at the position (not when only a stop will do), else the stop nearest to it.</summary>
+	private Task<Location?> PlaceNearAsync(double latitude, double longitude, bool stopOnly = false) => WorkAsync(FindPlaceAsync(latitude, longitude, stopOnly));
+
+	private async Task<Location?> FindPlaceAsync(double latitude, double longitude, bool stopOnly)
 	{
-		Location? place = await _locations.ResolveAddressAsync(latitude, longitude, timeout: LocateWait);
+		Location? place = stopOnly ? null : await _locations.ResolveAddressAsync(latitude, longitude, timeout: LocateWait);
 
 		if (place is null)
 		{
@@ -973,7 +1131,8 @@ public partial class MapPage : PanePage, IQueryAttributable
 	private void UpdateHint(MapViewport? viewport)
 	{
 		string? text =
-			viewport is { Zoom: < MinStopZoom } ? Strings.MapZoomHint : _pick && _centered
+			_note is not null ? _note
+			: viewport is { Zoom: < MinStopZoom } ? Strings.MapZoomHint : _pick && _centered
 					? Strings.MapPickHint
 					: _wantsExplore && _settings.MapBikes && viewport is { Zoom: < SharedMinZoom }
 						? Strings.MapSharedZoomHint
@@ -1144,25 +1303,11 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 		try
 		{
-			bool needsStop = _target == Routes.TargetDepartures;
-
-			Location? place =
-				needsStop
-					? null
-					: await _locations.ResolveAddressAsync(point.Latitude, point.Longitude, timeout: LocateWait);
+			Location? place = await PlaceNearAsync(point.Latitude, point.Longitude, stopOnly: _target == Routes.TargetDepartures);
 
 			if (place is null)
 			{
-				IReadOnlyList<Location> near =
-					await _locations.SearchByCoordinatesAsync(point.Latitude, point.Longitude, timeout: LocateWait);
-
-				place = near.FirstOrDefault(stop => stop.IsStation) ?? (near.Count > 0 ? near[0] : null);
-			}
-
-			if (place is null)
-			{
-				await DisplayAlertAsync(Title, Strings.MapNothingHere,
-					LocalizationService.Current.CurrentStrings.Common.Ok);
+				await NothingHereAsync();
 
 				return;
 			}

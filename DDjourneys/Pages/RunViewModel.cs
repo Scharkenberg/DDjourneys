@@ -69,6 +69,11 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 	private IReadOnlyList<(double Latitude, double Longitude)> _routePath = [];
 	private CancellationTokenSource? _load;
 
+	/// <summary>The answer the rows show, the stop the vehicle is at in them, and when the run was last asked for.</summary>
+	private RunDetail? _shown;
+	private int _here = -1;
+	private DateTimeOffset _askedAt;
+
 	public RunViewModel(DepartureService departures, AppSettings settings, ProviderRegistry providers,
 		NetworkService network, IJourneyTracker tracker)
 	{
@@ -100,10 +105,10 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 			OnPropertyChanged(nameof(WatchDescription));
 
 			// The rows hold words.
-			if (Rows.Count > 0 && _departure is { } departure && Kept.TryGet(KeyOf(departure), out _, out RunDetail? kept))
+			if (_shown is { } shown && _departure is { } departure)
 			{
 				Rows.Clear();
-				Show(kept, departure);
+				Show(shown, departure);
 			}
 		});
 	}
@@ -401,7 +406,47 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 	/// <summary>A load is under way (set before <see cref="IsBusy"/>).</summary>
 	private bool _loading;
 
-	private async Task LoadAsync()
+	/// <summary>
+	/// The clock, while the page is seen: the vehicle's place moves on with the times, and these are asked for again once a
+	/// minute (seldom long before the start, not after the end).
+	/// </summary>
+	public void Tick()
+	{
+		if (_shown is not { } shown || _departure is not { } departure || _loading || Rows.Count == 0) return;
+
+		DateTimeOffset now = DateTimeOffset.UtcNow;
+
+		if (RunCourse.VehicleIndex((List<RunStop>)[.. Rows.Select(row => row.Stop)], now) != _here) Show(shown, departure);
+
+		if (Rows[^1].Stop.Effective + TimeSpan.FromMinutes(1) < now) return;
+
+		TimeSpan every = Rows[0].Stop.Effective - now > TimeSpan.FromMinutes(30) ? TimeSpan.FromMinutes(5) : TimeSpan.FromMinutes(1);
+
+		if (now - _askedAt >= every) _ = LoadAsync(quiet: true);
+	}
+
+	/// <summary>
+	/// The run. Once it is on screen, a quiet request only brings its times. So does any request after the departure: the VVO
+	/// forgets that then, and what it answers for the arrival at the end need not hold the whole run.
+	/// </summary>
+	private async Task<RunDetail> AskAsync(Departure departure, bool quiet, CancellationToken cancellationToken)
+	{
+		bool gone = departure.Effective <= DateTimeOffset.UtcNow;
+
+		if (_shown is not { } shown || (!quiet && !gone)) return await _departures.GetRunDetailAsync(departure, _settings.TimeoutSeconds, cancellationToken);
+
+		Departure run = gone ? LegRunResolver.Again(departure, RunCourse.Isolate(shown.Stops, departure)) : departure;
+
+		// Only TRIAS says where the vehicle is; for the VVO the short answer will do.
+		RunDetail later = run.ProviderData is not null
+			? await _departures.GetRunDetailAsync(run, _settings.TimeoutSeconds, cancellationToken)
+			: new RunDetail(await _departures.GetRunAsync(run, _settings.TimeoutSeconds, cancellationToken));
+
+		return RunCourse.WithTimes(shown.Stops, later.Stops) is { } stops ? shown with { Stops = stops, Vehicle = later.Vehicle } : new RunDetail([]);
+	}
+
+	/// <summary>Loads the run; <paramref name="quiet"/>: without a spinner, and without a word when it fails.</summary>
+	private async Task LoadAsync(bool quiet = false)
 	{
 		if (_departure is not { } departure || IsDisposed) return;
 
@@ -409,13 +454,17 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 
 		var cts = new CancellationTokenSource();
 		_load = cts;
-		_loading = true;
-		IsBusy = true;
+		_askedAt = DateTimeOffset.UtcNow;
+
+		if (!quiet)
+		{
+			_loading = true;
+			IsBusy = true;
+		}
 
 		try
 		{
-			RunDetail detail =
-				await _departures.GetRunDetailAsync(departure, _settings.TimeoutSeconds, cts.Token);
+			RunDetail detail = await AskAsync(departure, quiet, cts.Token);
 
 			if (cts.IsCancellationRequested || IsDisposed) return;
 
@@ -424,11 +473,19 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 				Kept.Keep(KeyOf(departure), detail);
 				Message = string.Empty;
 			}
+			else if (!quiet)
+			{
+				Message = departure.Effective < DateTimeOffset.UtcNow
+					? _localization.CurrentStrings.Extras.RunDeparted
+					: _localization.CurrentStrings.Departures.NoRun;
+			}
 		}
 		catch (OperationCanceledException) { }
 		catch (Exception ex)
 		{
-			DiagnosticLog.Write($"Run failed: {ex}");
+			DiagnosticLog.Write($"Run failed: {(quiet ? ex.Message : ex)}");
+
+			if (quiet) return;
 
 			// The rows from the last good load stay; only the note changes. A page opened offline shows the course this
 			// session last had for the run, stamped with its time.
@@ -445,7 +502,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 		}
 		finally
 		{
-			if (ReferenceEquals(_load, cts))
+			if (!quiet && ReferenceEquals(_load, cts))
 			{
 				_loading = false;
 				IsBusy = false;
@@ -458,7 +515,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 
 	private static string KeyOf(Departure departure) => $"{departure.StopId}|{departure.Id}|{departure.Scheduled:O}";
 
-	/// <summary>Shows the run; false (and a note) when the answer holds no course of it.</summary>
+	/// <summary>Shows the run; false when the answer holds no course of it.</summary>
 	private bool Show(RunDetail detail, Departure departure)
 	{
 		IReadOnlyList<RunStop> stops = detail.Stops;
@@ -468,15 +525,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 
 		// An empty answer never wipes what is on screen: stale rows with a note beat a blank page, and the
 		// list, the vehicle marker and the map stay in step with each other.
-		if (course.Count == 0)
-		{
-			Message =
-				departure.Effective < DateTimeOffset.UtcNow
-					? _localization.CurrentStrings.Extras.RunDeparted
-					: _localization.CurrentStrings.Departures.NoRun;
-
-			return false;
-		}
+		if (course.Count == 0) return false;
 
 		int here = RunCourse.VehicleIndex(course, DateTimeOffset.UtcNow);
 
@@ -493,6 +542,8 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 
 		CollectionSync.Show(Rows, rows);
 
+		_shown = detail;
+		_here = here;
 		_vehicle = detail.Vehicle;
 		_window = detail.Stops;
 		_routePath = detail.Path;

@@ -45,7 +45,7 @@ public enum PlanFit
 /// <see cref="IPlanTiles"/> (<see cref="HybridWebView.WebResourceRequested"/>; on iOS under a scheme of their own, <c>PlanScheme</c>), so tiles come from the device,
 /// whatever made them. The view owns the tiles it is given and disposes them when replaced or gone.
 /// </summary>
-public sealed partial class PlanView : ContentView
+public sealed partial class PlanView : ContentView, IWebOwner
 {
 	private readonly HybridWebView _web;
 	private IPlanTiles? _tiles;
@@ -234,6 +234,15 @@ public sealed partial class PlanView : ContentView
 		{
 			Interlocked.Decrement(ref _inFlight);
 		}
+	}
+
+	/// <summary>The system ended the page: the web view starts anew; "ready" sends everything again.</summary>
+	void IWebOwner.RestartWeb()
+	{
+		_ready = false;
+		Content = null;
+		WebBridge.Release(_web);
+		Content = _web;
 	}
 
 	private void OnHandlerChanged(object? sender, EventArgs e)

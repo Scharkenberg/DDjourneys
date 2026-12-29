@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Mapping;
 using DDjourneys.Core.Serialization;
+using DDjourneys.Core.Services;
 using DDjourneys.Localization;
 using DDjourneys.Support;
 
@@ -12,12 +13,12 @@ namespace DDjourneys.Controls;
 /// A map. On Android the vector engine is the native map (MapLibre Native, <c>Platforms/Android/NativeMapView</c>);
 /// everywhere else, and for the Leaflet engine, it is the map page (Resources/Raw/wwwroot/index.html) in a
 /// <see cref="HybridWebView"/>. Both speak one protocol: C# sends <c>ddMapCall</c> commands with JSON, the map
-/// answers with the page's raw messages ("ready", "view:", "tap:", "open:url", "error:text", "tile:z/x/y" - the
-/// Leaflet engine's ask for a cached city tile). The vector basemap is CARTO's with the user's key, else the key-less
-/// OpenFreeMap style, recoloured from the active app theme. Give it a <see cref="MapScene"/>; it keeps the scene and
+/// answers with the page's raw messages ("ready", "view:", "tap:", "open:url", "error:text", "file:path" - the
+/// page's ask for a file of the kept city map). The vector basemap is CARTO's with the user's key, else the key-less
+/// OpenFreeMap style, without a network the city map kept on the device; recoloured from the active app theme. Give it a <see cref="MapScene"/>; it keeps the scene and
 /// re-applies it when needed.
 /// </summary>
-public sealed partial class MapView : ContentView
+public sealed partial class MapView : ContentView, IWebOwner
 {
 	/// <summary>Height of the free strip below the map (see the constructor).</summary>
 	public const double StripHeight = 32;
@@ -117,7 +118,6 @@ public sealed partial class MapView : ContentView
 			new Button
 			{
 				HorizontalOptions = LayoutOptions.Center,
-				Text = LocalizationService.Current.CurrentStrings.Extras.MapKeyOpenSettings,
 				StyleClass = ["Tonal"]
 			};
 
@@ -127,7 +127,6 @@ public sealed partial class MapView : ContentView
 			new Button
 			{
 				HorizontalOptions = LayoutOptions.Center,
-				Text = LocalizationService.Current.CurrentStrings.Extras.MapBypass,
 				StyleClass = ["Tonal"]
 			};
 
@@ -137,7 +136,6 @@ public sealed partial class MapView : ContentView
 			new Button
 			{
 				HorizontalOptions = LayoutOptions.Center,
-				Text = LocalizationService.Current.CurrentStrings.Extras.MapUseLeaflet,
 				StyleClass = ["Tonal"]
 			};
 
@@ -195,8 +193,6 @@ public sealed partial class MapView : ContentView
 
 		ApplyAvailability();
 
-		SemanticProperties.SetDescription(this, LocalizationService.Current.CurrentStrings.Extras.MapTitle);
-
 		HandlerChanged += OnHandlerChanged;
 	}
 
@@ -211,6 +207,7 @@ public sealed partial class MapView : ContentView
 			};
 
 		web.RawMessageReceived += OnRawMessage;
+		WebBridge.NameApp(web);
 
 		// Logging on: every request the page makes, so a style, a tile or a script that never arrives shows.
 		if (DiagnosticLog.Enabled)
@@ -482,6 +479,9 @@ public sealed partial class MapView : ContentView
 				MapSupport.Finish();
 
 				MapAvailability.Changed -= OnAvailabilityChanged;
+				LocalizationService.Current.PropertyChanged -= OnLanguageChanged;
+				Connectivity.Current.ConnectivityChanged -= OnConnectivityChanged;
+				_connectivity?.Cancel();
 				_subscribed = false;
 			}
 
@@ -491,6 +491,8 @@ public sealed partial class MapView : ContentView
 		if (!_subscribed)
 		{
 			MapAvailability.Changed += OnAvailabilityChanged;
+			LocalizationService.Current.PropertyChanged += OnLanguageChanged;
+			Connectivity.Current.ConnectivityChanged += OnConnectivityChanged;
 			_subscribed = true;
 		}
 	}
@@ -549,8 +551,10 @@ public sealed partial class MapView : ContentView
 		{
 			if (message == "boot")
 			{
-				// The page is up and waits for the engine: the choice is the app's.
+				// The page is up (again, when the system had ended it) and waits for the engine: the choice is the app's.
 				_bootReceived = true;
+				_pageReady = false;
+				_ready = false;
 
 				await StartPageAsync(MapSupport.Bypassed);
 			}
@@ -566,7 +570,8 @@ public sealed partial class MapView : ContentView
 
 				DiagnosticLog.Write($"[Map] {(IsNative ? "native map" : "page")} ready {_created.ElapsedMilliseconds} ms after it was created");
 
-				await InitializeAsync();
+				// Scene, layers and mode are the UI thread's.
+				await MainThread.InvokeOnMainThreadAsync(InitializeAsync);
 			}
 			else if (message.StartsWith("unsupported:", StringComparison.Ordinal))
 			{
@@ -626,87 +631,32 @@ public sealed partial class MapView : ContentView
 				// The page's own diagnostics (engine, language features, WebGL, errors with stack, map events).
 				DiagnosticLog.Write($"[Map page] {message[4..]}");
 			}
-			else if (message.StartsWith("tile:", StringComparison.Ordinal))
+			else if (message.StartsWith("file:", StringComparison.Ordinal))
 			{
-				// The Leaflet engine asks for a cached city tile after its network tile failed (offline).
-				await ServeTileAsync(message[5..]);
+				byte[]? file = await CityTilesStore.ReadAsync(message[5..]);
+
+				await CallAsync("file",
+					new JsonObject { ["path"] = message[5..], ["data"] = file is null ? null : Convert.ToBase64String(file) }.ToJsonString());
 			}
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"[Map] message '{message}' failed: {ex.Message}"); }
-	}
-
-	/// <summary>
-	/// Answers the page's ask for one offline city tile: the cached bytes as a data URL, or a miss (the page
-	/// then shows its own error tile). Only the Leaflet engine asks, and only after a network tile failed, so
-	/// the online path never pays a bridge round-trip.
-	/// </summary>
-	private async Task ServeTileAsync(string address)
-	{
-		if (address.Split('/') is not [var zoomText, var xText, var yText]
-			|| !int.TryParse(zoomText, out int zoom)
-			|| !int.TryParse(xText, out int x)
-			|| !int.TryParse(yText, out int y))
-		{
-			return;
-		}
-
-		byte[]? png = null;
-
-		try
-		{
-			if (Handler?.MauiContext?.Services.GetService(typeof(CityTilesStore)) is CityTilesStore store)
-			{
-				png = await store.ReadAsync(zoom, x, y);
-			}
-		}
-		catch (Exception ex)
-		{
-			DiagnosticLog.Write($"[Map] serving city tile {zoom}/{x}/{y} failed: {ex.Message}");
-		}
-
-		var answer =
-			new JsonObject
-			{
-				["z"] = zoom,
-				["x"] = x,
-				["y"] = y,
-				["data"] = png is null ? null : $"data:image/png;base64,{Convert.ToBase64String(png)}"
-			};
-
-		await CallAsync("tile", answer.ToJsonString());
 	}
 
 	private async Task InitializeAsync()
 	{
 		string key = MapAvailability.Key;
 
-		ExtrasStrings strings = LocalizationService.Current.CurrentStrings.Extras;
-
 		DiagnosticLog.Write($"[Map] sending init ({_created.ElapsedMilliseconds} ms)");
 
-		var init =
-			JsonNode.Parse(
-				WebBridge.CurrentTheme().ToInitJson(key, Preferences.Default.Get(AutoFitKey, true),
-					strings.MapAutoFit, strings.MapFitNow, strings.MapInfo,
-					strings.MapOfflineTiles))!.AsObject();
+		JsonObject init = JsonNode.Parse(WebBridge.CurrentTheme().ToInitJson(key, Preferences.Default.Get(AutoFitKey, true)))!.AsObject();
 
 		// Diagnostics only while "Log to file" is on: otherwise the map says nothing it would not need to.
 		init["log"] = DiagnosticLog.Enabled;
 
-		if (init["labels"] is JsonObject labels)
-		{
-			labels["zoomIn"] = strings.NetworkMapZoomIn;
-			labels["zoomOut"] = strings.NetworkMapZoomOut;
-		}
-
-#if ANDROID
-		if (IsNative)
-		{
-			// The native map reads the downloaded city tiles itself when no basemap can be loaded, and names the app like the tile download does.
-			init["offline"] = CityTilesStore.Root;
-			init["agent"] = CityTilesStore.UserAgent;
-		}
-#endif
+		init["labels"] = Labels();
+		init["online"] = Online;
+		init["offline"] = CityTilesStore.Folder;
+		init["agent"] = CityTilesStore.UserAgent;
 
 		await CallAsync("init", init.ToJsonString());
 
@@ -731,6 +681,43 @@ public sealed partial class MapView : ContentView
 
 			await FocusAsync(id);
 		}
+	}
+
+	private static JsonObject Labels()
+	{
+		ExtrasStrings strings = LocalizationService.Current.CurrentStrings.Extras;
+
+		return new JsonObject
+		{
+			["autoFit"] = strings.MapAutoFit,
+			["fitNow"] = strings.MapFitNow,
+			["info"] = strings.MapInfo,
+			["offlineTile"] = strings.MapOfflineTiles,
+			["zoomIn"] = strings.NetworkMapZoomIn,
+			["zoomOut"] = strings.NetworkMapZoomOut
+		};
+	}
+
+	private async void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+	{
+		ApplyAvailability();
+
+		if (_ready) await CallAsync("labels", Labels().ToJsonString());
+	}
+
+	private static bool Online => Connectivity.Current.NetworkAccess != NetworkAccess.None;
+
+	private CancellationTokenSource? _connectivity;
+
+	/// <summary>The network went or came back: told once it has settled (a phone changing cells flickers).</summary>
+	private async void OnConnectivityChanged(object? sender, ConnectivityChangedEventArgs e)
+	{
+		_connectivity?.Cancel();
+		_connectivity = new CancellationTokenSource();
+
+		if (!await Quietly.DelayAsync(TimeSpan.FromSeconds(3), _connectivity.Token) || !_ready) return;
+
+		await CallAsync("online", new JsonObject { ["online"] = Online, ["offline"] = CityTilesStore.Folder }.ToJsonString());
 	}
 
 	private void OnAvailabilityChanged(object? sender, EventArgs e) =>
@@ -799,20 +786,8 @@ public sealed partial class MapView : ContentView
 
 		if (attached && (!wanted || native || engine != _engine))
 		{
-			DiagnosticLog.Write($"[Map] web view removed ({(wanted ? "engine changed" : "map not wanted")})");
+			DropWeb(wanted ? "engine changed" : "map not wanted");
 
-			_grid.Children.Remove(_web);
-			_web.RawMessageReceived -= OnRawMessage;
-			MapSupport.Finish();
-
-			// A removed web view keeps its native peer until collection: let it go here.
-			WebBridge.Release(_web);
-
-			_web = CreateWeb();
-			_pageReady = false;
-			_ready = false;
-			_bootReceived = false;
-			_pageBlocked = false;
 			attached = false;
 		}
 
@@ -878,12 +853,45 @@ public sealed partial class MapView : ContentView
 
 		ExtrasStrings strings = LocalizationService.Current.CurrentStrings.Extras;
 
+		SemanticProperties.SetDescription(this, strings.MapTitle);
+
+		_settingsButton.Text = strings.MapKeyOpenSettings;
+		_bypassButton.Text = strings.MapBypass;
+		_leafletButton.Text = strings.MapUseLeaflet;
 		_noticeText.Text = block == MapBlock.Crashed ? strings.MapCrashed : strings.MapUnsupported;
 
 		// What can be done about it: try the vector map anyway (it may work, or end the app: that is remembered), use
 		// Leaflet, or look at the settings.
 		_bypassButton.IsVisible = vector && (_pageBlocked || block != MapBlock.None);
 		_leafletButton.IsVisible = vector;
+	}
+
+	/// <summary>The web view goes, a new one stands ready in its place.</summary>
+	private void DropWeb(string reason)
+	{
+		DiagnosticLog.Write($"[Map] web view removed ({reason})");
+
+		_grid.Children.Remove(_web);
+		_web.RawMessageReceived -= OnRawMessage;
+		MapSupport.Finish();
+
+		// A removed web view keeps its native peer until collection: let it go here.
+		WebBridge.Release(_web);
+
+		_web = CreateWeb();
+		_pageReady = false;
+		_ready = false;
+		_bootReceived = false;
+		_pageBlocked = false;
+	}
+
+	/// <summary>The system ended the page: a new one takes its place and gets everything again.</summary>
+	void IWebOwner.RestartWeb()
+	{
+		if (!_grid.Children.Contains(_web)) return;
+
+		DropWeb("page ended by the system");
+		ApplyAvailability();
 	}
 
 	private async void OnThemeChanged(object? sender, EventArgs e)
@@ -984,22 +992,20 @@ public sealed partial class MapView : ContentView
 
 		bool sameWay = scene.Lines.Count > 0 && ReferenceEquals(scene.Lines, _drawnLines);
 
-		_drawnLines = scene.Lines;
-
-		await CallAsync("set", scene.ToJson(Theme.IsDark, MapScenes.Resolve, lines: !sameWay));
+		if (await CallAsync("set", scene.ToJson(Theme.IsDark, MapScenes.Resolve, lines: !sameWay))) _drawnLines = scene.Lines;
 	}
 
 	/// <summary>The lines the map has drawn: a scene with the same ones does not say them again.</summary>
 	private IReadOnlyList<MapLine>? _drawnLines;
 
-	private Task CallAsync(string command, string? json)
+	private Task<bool> CallAsync(string command, string? json)
 	{
 #if ANDROID
 		if (_native is { } native)
 		{
 			native.Call(command, null, json);
 
-			return Task.CompletedTask;
+			return Task.FromResult(true);
 		}
 #endif
 

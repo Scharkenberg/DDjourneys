@@ -33,17 +33,23 @@ public static class WebBridge
 		return System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
 	}
 
-	/// <summary>Calls <c>function(command, json)</c> in the page; failures are logged, never thrown.</summary>
-	public static async Task CallAsync(HybridWebView web, string function, string command, string? json,
-		string log)
+	/// <summary>Calls <c>function(command, json)</c> in the page; failures are logged, never thrown (false).</summary>
+	public static async Task<bool> CallAsync(HybridWebView web, string function, string command, string? json, string log)
 	{
 		try
 		{
 			await MainThread.InvokeOnMainThreadAsync(
 				() => web.InvokeJavaScriptAsync<string>(function, StringInfo, [command, json],
 					[StringInfo, StringInfo]));
+
+			return true;
 		}
-		catch (Exception ex) { DiagnosticLog.Write($"[{log}] '{command}' failed: {ex.Message}"); }
+		catch (Exception ex)
+		{
+			DiagnosticLog.Write($"[{log}] '{command}' failed: {ex.Message}");
+
+			return false;
+		}
 	}
 
 	/// <summary>The form with an argument between the command and the json (the map's layer command: id and payload).</summary>
@@ -57,6 +63,18 @@ public static class WebBridge
 					[StringInfo, StringInfo, StringInfo]));
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"[{log}] '{command}' failed: {ex.Message}"); }
+	}
+
+	/// <summary>The app's name at the end of the web view's own User-Agent: map services ask to be told who loads from them.</summary>
+	public static void NameApp(HybridWebView web)
+	{
+#if IOS
+		web.WebViewInitializing += (_, e) => e.PlatformArgs?.Configuration.ApplicationNameForUserAgent = CityTilesStore.UserAgent;
+#elif ANDROID
+		web.WebViewInitialized += (_, e) => e.PlatformArgs?.Settings.UserAgentString += " " + CityTilesStore.UserAgent;
+#elif WINDOWS
+		web.WebViewInitialized += (_, e) => e.PlatformArgs?.Settings.UserAgent += " " + CityTilesStore.UserAgent;
+#endif
 	}
 
 	/// <summary>

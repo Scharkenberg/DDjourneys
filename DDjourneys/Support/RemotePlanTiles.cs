@@ -7,7 +7,7 @@ namespace DDjourneys.Support;
 /// <summary>
 /// The tiles of a plan someone else has cut (the VVO plans), fetched on demand and kept on disk per plan edition, so
 /// a plan once seen works offline. A tile the server does not have (the blank margin) is answered with a transparent
-/// pixel and remembered, never asked again. After the first view the whole pyramid is fetched in the background on
+/// pixel and remembered for a week. After the first view the whole pyramid is fetched in the background on
 /// an unmetered connection (the shallowest level always), a few requests at a time behind the page's own.
 /// </summary>
 public sealed partial class RemotePlanTiles : IPlanTiles
@@ -16,6 +16,9 @@ public sealed partial class RemotePlanTiles : IPlanTiles
 	private const int BackgroundRequests = 2;
 
 	private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(20);
+
+	/// <summary>How long "the server has no such tile" holds: it may have been a gap of that hour.</summary>
+	private static readonly TimeSpan MissingFor = TimeSpan.FromDays(7);
 
 	/// <summary>A 1x1 transparent PNG: what a missing tile is.</summary>
 	private static readonly byte[] Blank = Convert.FromBase64String(
@@ -88,7 +91,7 @@ public sealed partial class RemotePlanTiles : IPlanTiles
 							{
 								cancellationToken.ThrowIfCancellationRequested();
 
-								if (!File.Exists(FileOf(level, x, y)) && !File.Exists(MissingOf(level, x, y)))
+								if (!File.Exists(FileOf(level, x, y)) && !IsMissing(level, x, y))
 								{
 									await GetAsync(level, x, y, _background, cancellationToken).ConfigureAwait(false);
 									fetched++;
@@ -119,7 +122,7 @@ public sealed partial class RemotePlanTiles : IPlanTiles
 				return await File.ReadAllBytesAsync(file, cancellationToken).ConfigureAwait(false);
 			}
 
-			if (File.Exists(MissingOf(level, x, y))) return Blank;
+			if (IsMissing(level, x, y)) return Blank;
 
 			// One download per tile, whoever asks.
 			return await _running
@@ -202,6 +205,9 @@ public sealed partial class RemotePlanTiles : IPlanTiles
 	private string FileOf(int level, int x, int y) => Path.Combine(_directory, $"{level}_{x}_{y}.png");
 
 	private string MissingOf(int level, int x, int y) => Path.Combine(_directory, $"{level}_{x}_{y}.none");
+
+	// A file that is not there is ages old.
+	private bool IsMissing(int level, int x, int y) => DateTime.UtcNow - File.GetLastWriteTimeUtc(MissingOf(level, x, y)) < MissingFor;
 
 	public void Dispose() => _life.Cancel();
 }

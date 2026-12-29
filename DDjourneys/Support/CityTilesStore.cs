@@ -1,315 +1,248 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using DDjourneys.Core.Api;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Core.Mapping;
 
 namespace DDjourneys.Support;
 
-/// <summary>How a city-map download went: what was fetched, what failed, why it stopped.</summary>
-public sealed record CityTilesDownload(bool Skipped, bool Cancelled, int Fetched, int Failed, int Existing,
-	int Total);
+/// <summary>How a download of the city map ended.</summary>
+public enum CityTilesOutcome
+{
+	/// <summary>Not started: Wi-Fi only, and there is none.</summary>
+	Skipped,
+
+	/// <summary>Stopped by the user.</summary>
+	Stopped,
+
+	/// <summary>The server does not answer.</summary>
+	Failed,
+
+	Done
+}
+
+/// <summary>How a download of the city map went: how many files came, how many are missing.</summary>
+public sealed record CityTilesDownload(CityTilesOutcome Outcome, int Fetched, int Missing);
 
 /// <summary>
-/// The offline city map on the device: the raster tiles of the Leaflet engine for the Dresden box
-/// (<see cref="CityTiles"/>), downloaded once on demand (Settings, Offline) and served to the map page when a
-/// network tile fails. The tiles are the SAME public ones the page loads (OpenStreetMap first, CARTO's raster
-/// fallback — see <see cref="InterfaceSchemas.OsmTileUrl"/>); nothing is re-served or recoloured, dark mode
-/// keeps the page's own CSS inversion. Files live under <c>Cache/city-tiles/{z}/{x}/{y}.png</c>, plain 256 px
-/// tiles (no retina doubling — the cache holds one tile per address whatever screen asks for it). The download
-/// runs two requests at a time, shallow levels first, and only ever because the person pressed the button
-/// (the OSM tile usage policy: light, polite use). A size cap of 60 MB — about three honest downloads of the
-/// whole set, a comfort budget next to the plan cache's 160 MB — is kept by <see cref="TidyAsync"/>, which
-/// drops the deepest zoom levels first: the overview survives, the sharpest detail is refetched. A download
-/// can be limited to unmetered connections (the caller's choice, on by default in the settings).
+/// The city map on the device (<see cref="CityTiles"/>): OpenFreeMap's style, letters, pictures and vector tiles, loaded
+/// when the person asks for it and drawn by the vector map when there is no network. Its terms allow keeping an area:
+/// up to 3,000 tiles and 50 MB per download, four requests at a time, a client that names itself.
 /// </summary>
 public sealed class CityTilesStore(ApiClient api)
 {
-	/// <summary>Everything above this is tidied away, deepest zoom levels first.</summary>
-	public const long MaxCacheBytes = 60L * 1024 * 1024;
+	private const int AtATime = 4;
 
-	private const int AtATime = 2;
+	/// <summary>Where the server is taken for gone: this many failures in a row.</summary>
+	private const int GiveUpAfter = 8;
 
-	/// <summary>After this many failed OSM tiles the rest of the run comes from CARTO's raster (needs the key).</summary>
-	private const int GiveUpOnOsmAfter = 8;
+	/// <summary>Unpacked, which is about twice what goes over the network.</summary>
+	private const long MaxBytes = 80L * 1024 * 1024;
 
-	private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(20);
+	private static readonly TimeSpan _timeout = TimeSpan.FromSeconds(20);
 
-	// The tile usage policy of OpenStreetMap asks for a client that names itself (a library's default
-	// name may be refused): the app's name and where to find it. The native map sends the same.
+	/// <summary>The app's name and where to find it; the map engines send the same.</summary>
 	internal const string UserAgent = "DDjourneys (+https://github.com/Scharkenberg/DDjourneys)";
 
-	/// <summary>Where the tiles lie: {z}/{x}/{y}.png under it (the native map reads them from here when offline).</summary>
-	internal static string Root => Path.Combine(FileSystem.CacheDirectory, "city-tiles");
+	// Asked for by the person, so not in the cache folder the system may empty.
+	private static readonly string _root = Path.Combine(FileSystem.AppDataDirectory, "city-map");
 
-	/// <summary>The bytes of a tile, or null when the cache holds none. Only tiles of the Dresden set are kept.</summary>
-	public async Task<byte[]?> ReadAsync(int zoom, int x, int y, CancellationToken cancellationToken = default)
+	private static string StyleFile => Path.Combine(_root, "style.json");
+
+	/// <summary>The folder of the city map, empty when none is kept.</summary>
+	internal static string Folder => File.Exists(StyleFile) ? _root : string.Empty;
+
+	/// <summary>A file of the city map, or null when it is not kept.</summary>
+	internal static async Task<byte[]?> ReadAsync(string path)
 	{
-		if (!CityTiles.Within(zoom, x, y)) return null;
+		string file = Path.GetFullPath(Path.Combine(_root, path));
+
+		if (!file.StartsWith(_root + Path.DirectorySeparatorChar, StringComparison.Ordinal) || !File.Exists(file)) return null;
 
 		try
 		{
-			return await File.ReadAllBytesAsync(FileOf(zoom, x, y), cancellationToken).ConfigureAwait(false);
+			return await File.ReadAllBytesAsync(file).ConfigureAwait(false);
 		}
-		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)
-		{
-			return null;
-		}
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
 	}
 
-	/// <summary>How much of the city map is on the device.</summary>
-	public Task<(long Bytes, int Tiles)> MeasureAsync(CancellationToken cancellationToken = default) =>
-		Task.Run(() => Measure(cancellationToken), cancellationToken);
+	/// <summary>How much of the device the city map takes.</summary>
+	public Task<long> MeasureAsync() =>
+		Task.Run(
+			() =>
+			{
+				try
+				{
+					return Directory.Exists(_root)
+						? new DirectoryInfo(_root).EnumerateFiles("*", SearchOption.AllDirectories).Sum(file => file.Length)
+						: 0;
+				}
+				catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return 0; }
+			});
 
-	// Hundreds of files: never on the UI thread (Settings asks on every appearance).
-	private (long Bytes, int Tiles) Measure(CancellationToken cancellationToken)
+	/// <summary>
+	/// Loads what is missing of the current edition, the overview first. An older edition stays in use until the new one
+	/// is complete; without one the map can be used from the start, as far as it has come.
+	/// </summary>
+	/// <param name="progress">How many files are settled, and of how many.</param>
+	public async Task<CityTilesDownload> DownloadAsync(IProgress<(int Settled, int Total)> progress, bool wifiOnly, CancellationToken cancellationToken)
 	{
+		if (wifiOnly && !Unmetered()) return new CityTilesDownload(CityTilesOutcome.Skipped, 0, 0);
+
+		int fetched = 0, missing = 0, settled = 0, streak = 0;
 		long bytes = 0;
-		int tiles = 0;
 
 		try
 		{
-			// Nothing downloaded yet is an empty cache, not a failure worth a log line.
-			if (!Directory.Exists(Root)) return (0, 0);
-
-			foreach (string file in Directory.EnumerateFiles(Root, "*.png", SearchOption.AllDirectories))
+			if (await LoadStyleAsync(cancellationToken).ConfigureAwait(false) is not { } style)
 			{
-				cancellationToken.ThrowIfCancellationRequested();
-
-				FileInfo info = new(file);
-
-				bytes += info.Length;
-				tiles++;
-			}
-		}
-		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-		{
-			DiagnosticLog.Write($"[City tiles] measuring the cache failed: {ex.Message}");
-		}
-
-		return (bytes, tiles);
-	}
-
-	/// <summary>
-	/// Downloads the tiles that are missing, shallow levels first, a few at a time. The source ladder is per
-	/// run: OpenStreetMap first, and only when its first answers all fail does the rest of the run come from
-	/// CARTO's raster tiles (they need the user's key; without one the run stays with OSM and counts its
-	/// failures). A tile that fails on the run's source is counted, not thrown: the map shows what arrived.
-	/// </summary>
-	/// <param name="progress">Reports how many tiles of the run are settled (fetched, failed or already there).</param>
-	/// <param name="wifiOnly">Skip the whole run when the connection is metered.</param>
-	/// <param name="cartoKey">The user's CARTO key, for the raster fallback source (may be empty).</param>
-	public async Task<CityTilesDownload> PrefetchAsync(IProgress<int>? progress, bool wifiOnly,
-		string cartoKey, CancellationToken cancellationToken = default)
-	{
-		if (wifiOnly && !Unmetered())
-		{
-			DiagnosticLog.Write("[City tiles] download skipped: the connection is metered");
-
-			return new CityTilesDownload(Skipped: true, Cancelled: false, 0, 0, 0, CityTiles.Count());
-		}
-
-		var counters = new Counters();
-		var gate = new SemaphoreSlim(AtATime, AtATime);
-		bool keySet = !string.IsNullOrWhiteSpace(cartoKey);
-
-		try
-		{
-			await Task.WhenAll(
-					CityTiles.Tiles()
-						.Select(
-							async tile =>
-							{
-								await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
-
-								try
-								{
-									await FetchAsync(tile, keySet, cartoKey, counters, progress, cancellationToken).ConfigureAwait(false);
-								}
-								finally
-								{
-									gate.Release();
-								}
-							})).ConfigureAwait(false);
-		}
-		catch (OperationCanceledException)
-		{
-			counters.Cancelled = true;
-		}
-		catch (Exception ex) when (ex is ApiException or HttpRequestException or IOException or UnauthorizedAccessException)
-		{
-			DiagnosticLog.Write($"[City tiles] download stopped: {ex.Message}");
-
-			counters.Cancelled = true;
-		}
-
-		await TidyAsync(CancellationToken.None).ConfigureAwait(false);
-
-		(long bytes, _) = await MeasureAsync(CancellationToken.None).ConfigureAwait(false);
-
-		DiagnosticLog.Write(
-			$"[City tiles] download {(counters.Cancelled ? "stopped" : "done")}: {counters.Fetched} fetched, {counters.Failed} failed, {counters.Existing} already there, {bytes / 1024} KiB on disk");
-
-		return new CityTilesDownload(false, counters.Cancelled, counters.Fetched, counters.Failed, counters.Existing, CityTiles.Count());
-	}
-
-	/// <summary>Deletes the whole city map from the device.</summary>
-	public Task RemoveAsync()
-	{
-		try
-		{
-			if (Directory.Exists(Root))
-			{
-				Directory.Delete(Root, recursive: true);
+				return new CityTilesDownload(CityTilesOutcome.Failed, 0, 0);
 			}
 
-			DiagnosticLog.Write("[City tiles] cache removed");
-		}
-		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-		{
-			DiagnosticLog.Write($"[City tiles] removing the cache failed: {ex.Message}");
-		}
+			if (Folder.Length == 0) await WriteStyleAsync(style).ConfigureAwait(false);
 
-		return Task.CompletedTask;
-	}
+#if IOS
+			// Loaded again any time: not for the backup.
+			Foundation.NSUrl.CreateFileUrl(_root, true, null).SetResource(Foundation.NSUrl.IsExcludedFromBackupKey, Foundation.NSNumber.FromBoolean(true));
+#endif
 
-	/// <summary>
-	/// Keeps the cache within its budget by deleting the deepest zoom levels first: the overview stays, the
-	/// sharpest detail (the heaviest part of the set) is what a later download refetches.
-	/// </summary>
-	public async Task TidyAsync(CancellationToken cancellationToken = default)
-	{
-		try
-		{
-			(long bytes, _) = await MeasureAsync(cancellationToken).ConfigureAwait(false);
+			List<(string Url, string Path)> files = [.. style.Files, .. CityTiles.Tiles().Select(style.FileOf)];
 
-			for (int zoom = CityTiles.MaxZoom; zoom > CityTiles.MinZoom && bytes > MaxCacheBytes; zoom--)
-			{
-				string level = Path.Combine(Root, zoom.ToString(System.Globalization.CultureInfo.InvariantCulture));
-
-				if (!Directory.Exists(level)) continue;
-
-				foreach (string file in Directory.EnumerateFiles(level, "*.png", SearchOption.AllDirectories))
+			await Parallel.ForEachAsync(files, new ParallelOptions { MaxDegreeOfParallelism = AtATime },
+				async (file, _) =>
 				{
-					cancellationToken.ThrowIfCancellationRequested();
-
-					try
+					if (cancellationToken.IsCancellationRequested || Volatile.Read(ref streak) >= GiveUpAfter)
 					{
-						FileInfo info = new(file);
-						bytes -= info.Length;
-						info.Delete();
-					}
-					catch (IOException) { }
-				}
-			}
+						Interlocked.Increment(ref missing);
 
-			if (bytes > MaxCacheBytes)
-			{
-				DiagnosticLog.Write($"[City tiles] cache over budget even after the deepest levels: {bytes / 1024} KiB");
-			}
+						return;
+					}
+
+					if (!File.Exists(Path.Combine(_root, file.Path)))
+					{
+						int size = Interlocked.Read(ref bytes) < MaxBytes ? await FetchAsync(file, cancellationToken).ConfigureAwait(false) : -1;
+
+						if (size < 0)
+						{
+							Interlocked.Increment(ref missing);
+							Interlocked.Increment(ref streak);
+						}
+						else
+						{
+							Interlocked.Add(ref bytes, size);
+							Interlocked.Increment(ref fetched);
+							Interlocked.Exchange(ref streak, 0);
+						}
+					}
+
+					progress.Report((Interlocked.Increment(ref settled), files.Count));
+				}).ConfigureAwait(false);
+
+			if (missing == 0) await FinishAsync(style).ConfigureAwait(false);
 		}
 		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
 		{
-			DiagnosticLog.Write($"[City tiles] tidying the cache failed: {ex.Message}");
+			// No room left, most likely.
+			DiagnosticLog.Write($"[City map] not kept: {ex.Message}");
+
+			return new CityTilesDownload(CityTilesOutcome.Failed, fetched, missing);
 		}
+
+		DiagnosticLog.Write($"[City map] {fetched} files loaded ({bytes / 1024} KiB unpacked), {missing} missing");
+
+		CityTilesOutcome outcome =
+			cancellationToken.IsCancellationRequested ? CityTilesOutcome.Stopped
+			: streak >= GiveUpAfter ? CityTilesOutcome.Failed
+			: CityTilesOutcome.Done;
+
+		return new CityTilesDownload(outcome, fetched, missing);
 	}
 
-	private async Task FetchAsync((int Zoom, int X, int Y) tile, bool keySet, string cartoKey,
-		Counters counters, IProgress<int>? progress, CancellationToken cancellationToken)
-	{
-		string file = FileOf(tile.Zoom, tile.X, tile.Y);
+	/// <summary>Deletes the city map from the device.</summary>
+	public Task RemoveAsync() => Task.Run(() => Delete(_root));
 
-		if (File.Exists(file))
-		{
-			System.Threading.Interlocked.Increment(ref counters.Existing);
-		}
-		else
-		{
-			// The ladder moves one way per run: OSM while its failures stay few, CARTO raster after (only with
-			// a key — without one the run keeps asking OSM and counts what it does not get).
-			// Failures in a row count, not failures of the run: a few scattered time-outs among hundreds of
-			// tiles are no reason to leave OSM, and once the run has left, CARTO's failures change nothing.
-			bool fromOsm = !keySet || Volatile.Read(ref counters.OsmStreak) < GiveUpOnOsmAfter;
+	/// <summary>The picture tiles earlier versions kept; nothing reads them any more.</summary>
+	internal static void RemoveOldTiles() => Delete(Path.Combine(FileSystem.CacheDirectory, "city-tiles"));
 
-			if (await DownloadAsync(tile, fromOsm, cartoKey, cancellationToken).ConfigureAwait(false))
-			{
-				System.Threading.Interlocked.Increment(ref counters.Fetched);
-
-				if (fromOsm && Volatile.Read(ref counters.OsmStreak) < GiveUpOnOsmAfter)
-				{
-					System.Threading.Interlocked.Exchange(ref counters.OsmStreak, 0);
-				}
-			}
-			else
-			{
-				System.Threading.Interlocked.Increment(ref counters.Failed);
-
-				if (fromOsm)
-				{
-					System.Threading.Interlocked.Increment(ref counters.OsmStreak);
-				}
-			}
-		}
-
-		progress?.Report(System.Threading.Interlocked.Increment(ref counters.Settled));
-	}
-
-	private async Task<bool> DownloadAsync((int Zoom, int X, int Y) tile, bool fromOsm, string cartoKey, CancellationToken cancellationToken)
-	{
-		string url = fromOsm
-			? $"{InterfaceSchemas.OsmTileUrl}{tile.Zoom}/{tile.X}/{tile.Y}.png"
-			: $"https://basemaps.cartocdn.com/rastertiles/voyager/{tile.Zoom}/{tile.X}/{tile.Y}.png?key={Uri.EscapeDataString(cartoKey)}";
-
-		try
-		{
-			(byte[] content, _) = await api
-				.GetBytesAsync(url, "image/png", Timeout, UserAgent, cancellationToken).ConfigureAwait(false);
-
-			// The magic bytes decide, not the server's word (an error page with status 200 is not a tile).
-			if (content.Length < 8 || content[0] != 0x89 || content[1] != 0x50 || content[2] != 0x4E || content[3] != 0x47)
-			{
-				return false;
-			}
-
-			string file = FileOf(tile.Zoom, tile.X, tile.Y);
-			string part = file + ".part";
-
-			Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-			await File.WriteAllBytesAsync(part, content, cancellationToken).ConfigureAwait(false);
-			File.Move(part, file, overwrite: true);
-
-			return true;
-		}
-		catch (OperationCanceledException)
-		{
-			throw;
-		}
-		catch (Exception ex) when (ex is ApiException or HttpRequestException or IOException or UnauthorizedAccessException)
-		{
-			return false;
-		}
-	}
-
+	/// <summary>Whether a large download costs nothing.</summary>
 	internal static bool Unmetered() =>
 		Connectivity.Current.NetworkAccess == NetworkAccess.Internet
 		&& Connectivity.Current.ConnectionProfiles.Any(profile => profile is ConnectionProfile.WiFi or ConnectionProfile.Ethernet);
 
-	private static string FileOf(int zoom, int x, int y) => Path.Combine(Root,
-		zoom.ToString(System.Globalization.CultureInfo.InvariantCulture),
-		x.ToString(System.Globalization.CultureInfo.InvariantCulture),
-		y.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".png");
-
-	private sealed class Counters
+	private async Task<CityStyle?> LoadStyleAsync(CancellationToken cancellationToken)
 	{
-		public int Fetched;
+		try
+		{
+			if (await LoadJsonAsync(InterfaceSchemas.OpenFreeMapUrl, cancellationToken).ConfigureAwait(false) is { } style
+				&& CityTiles.SourceAddress(style) is { } source
+				&& await LoadJsonAsync(source, cancellationToken).ConfigureAwait(false) is { } tiles)
+			{
+				return CityTiles.Keep(style, tiles);
+			}
+		}
+		catch (Exception ex) when (ex is ApiException or HttpRequestException or IOException or JsonException or InvalidOperationException or OperationCanceledException)
+		{
+			DiagnosticLog.Write($"[City map] no style: {ex.Message}");
+		}
 
-		public int Failed;
+		return null;
+	}
 
-		/// <summary>OSM failures in a row; at the limit the run has moved to CARTO for good.</summary>
-		public int OsmStreak;
+	private async Task<JsonObject?> LoadJsonAsync(string address, CancellationToken cancellationToken)
+	{
+		(byte[] content, _) = await api.GetBytesAsync(address, "application/json", _timeout, UserAgent, cancellationToken).ConfigureAwait(false);
 
-		public int Existing;
+		return JsonNode.Parse(content) as JsonObject;
+	}
 
-		public int Settled;
+	/// <summary>Loads one file; its size, or -1 when it did not come.</summary>
+	private async Task<int> FetchAsync((string Url, string Path) file, CancellationToken cancellationToken)
+	{
+		try
+		{
+			(byte[] content, string? type) = await api.GetBytesAsync(file.Url, "*/*", _timeout, UserAgent, cancellationToken).ConfigureAwait(false);
 
-		public bool Cancelled;
+			// An error page with status 200 is no tile.
+			if (type == "text/html") return -1;
+
+			await WriteAsync(file.Path, content).ConfigureAwait(false);
+
+			return content.Length;
+		}
+		catch (Exception ex) when (ex is ApiException or HttpRequestException or OperationCanceledException) { return -1; }
+	}
+
+	private static async Task WriteAsync(string path, byte[] content)
+	{
+		string file = Path.Combine(_root, path);
+
+		Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+		await File.WriteAllBytesAsync(file + ".part", content).ConfigureAwait(false);
+		File.Move(file + ".part", file, overwrite: true);
+	}
+
+	private static Task WriteStyleAsync(CityStyle style) => WriteAsync("style.json", System.Text.Encoding.UTF8.GetBytes(style.Json));
+
+	/// <summary>Everything is there: this edition from now on, and the older ones go.</summary>
+	private static async Task FinishAsync(CityStyle style)
+	{
+		await WriteStyleAsync(style).ConfigureAwait(false);
+
+		foreach (string edition in Directory.GetDirectories(_root))
+		{
+			if (Path.GetFileName(edition) != style.Edition) Delete(edition);
+		}
+	}
+
+	private static void Delete(string folder)
+	{
+		try
+		{
+			if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
+		}
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+		{
+			DiagnosticLog.Write($"[City map] {folder} not deleted: {ex.Message}");
+		}
 	}
 }

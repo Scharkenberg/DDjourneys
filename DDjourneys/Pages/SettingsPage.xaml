@@ -182,7 +182,7 @@
 					<Label StyleClass="Faint" Text="{Binding CityTilesEstimate}" />
 
 					<ProgressBar
-						IsVisible="{Binding HasCityTilesProgress}"
+						IsVisible="{Binding CityTilesDownloading}"
 						Progress="{Binding CityTilesProgress}"
 						ProgressColor="{DynamicResource Accent}" />
 
@@ -194,8 +194,16 @@
 					<Button
 						Command="{Binding DownloadCityTilesCommand}"
 						HorizontalOptions="Start"
+						IsVisible="{Binding CityTilesIdle}"
 						StyleClass="Tonal"
 						Text="{localization:Tr Settings.OfflineDownload}" />
+
+					<Button
+						Command="{Binding StopCityTilesCommand}"
+						HorizontalOptions="Start"
+						IsVisible="{Binding CityTilesDownloading}"
+						StyleClass="Tonal"
+						Text="{localization:Tr Settings.OfflineStop}" />
 				</VerticalStackLayout>
 
 				<controls:SwitchRow
@@ -216,6 +224,7 @@
 					<Button
 						Grid.Column="1"
 						Command="{Binding RemoveCityTilesCommand}"
+						IsEnabled="{Binding CityTilesIdle}"
 						StyleClass="Tonal"
 						Text="{localization:Tr Settings.OfflineRemove}"
 						VerticalOptions="Center" />

@@ -157,6 +157,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	private DateTimeOffset _startedAt;
 	private bool _broken;
 	private string? _note;
+	private DateTimeOffset _noteAt;
 
 	/// <summary>The picture has to be sent again whether or not a vehicle moved; else what was sent, as one number, decides.</summary>
 	private bool _dirty;
@@ -364,8 +365,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 	public string CountText =>
 		Rows.Count == 0
 			? string.Empty
-			: string.Format(CultureInfo.CurrentCulture, _localization.CurrentStrings.Extras.LiveCount,
-				Rows.Count);
+			: Format.Count(_localization.CurrentStrings.Extras.LiveCount, Rows.Count);
 
 	public string LineFilter { get; set => SetProperty(ref field, value ?? string.Empty); } = string.Empty;
 
@@ -446,6 +446,9 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 			ShowRows(shown);
 			ShowWays();
 			PublishScene(shown, now);
+
+			if (now - _noteAt > TimeSpan.FromSeconds(6)) _note = null;
+
 			Status = _note ?? StatusOf(now);
 		}
 		else
@@ -494,7 +497,11 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 			// Not again with every tick.
 			foreach (Slot slot in due) slot.Follow(slot.Target);
 		}
-		catch (OperationCanceledException) { }
+		catch (Exception)
+		{
+			// Left or changed while asking, however the broken-off request shows it: the next look asks at once.
+			if (lines) _askedAt = default;
+		}
 		finally
 		{
 			_asking = false;
@@ -900,6 +907,7 @@ public sealed partial class VehiclesViewModel : DisposableViewModel, IQueryAttri
 		{
 			ShowMyPosition = false;
 			Status = _note = _localization.CurrentStrings.Plan.LocationPermissionDenied;
+			_noteAt = DateTimeOffset.UtcNow;
 
 			return;
 		}

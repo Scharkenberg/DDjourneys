@@ -96,8 +96,15 @@ public sealed class GbfsRentalUris
 	[JsonPropertyName("android")]
 	public string? Android { get; init; }
 
+	[JsonPropertyName("ios")]
+	public string? Ios { get; init; }
+
 	[JsonPropertyName("web")]
 	public string? Web { get; init; }
+
+	/// <summary>The link into the operator's app on this device.</summary>
+	[JsonIgnore]
+	public string? App => OperatingSystem.IsIOS() ? Ios ?? Android : Android;
 }
 
 /// <summary>The station_status feed: the minute-scale counts.</summary>

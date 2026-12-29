@@ -38,6 +38,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		SaveMapKeyCommand = new Command(SaveMapKey, () => MapKeyChanged);
 		SelectMapEngineCommand = new Command<string>(SelectMapEngine);
 		DownloadCityTilesCommand = new AsyncCommand(DownloadCityTilesAsync);
+		StopCityTilesCommand = new Command(() => _cityTilesCancellation?.Cancel());
 		RemoveCityTilesCommand = new AsyncCommand(RemoveCityTilesAsync);
 
 		_mapKeyDraft = _settings.MapApiKey;
@@ -111,8 +112,10 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 	private CancellationTokenSource? _cityTilesCancellation;
 
-	/// <summary>Downloads the city map once: the estimate first, progress while it runs, a summary after.</summary>
+	/// <summary>Downloads the city map: the estimate first, progress while it runs, how it went after.</summary>
 	public AsyncCommand DownloadCityTilesCommand { get; }
+
+	public Command StopCityTilesCommand { get; }
 
 	/// <summary>Deletes the downloaded city map from the device.</summary>
 	public AsyncCommand RemoveCityTilesCommand { get; }
@@ -125,17 +128,13 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	public bool CityTilesDownloading
 	{
 		get;
-		private set => SetProperty(ref field, value, [nameof(HasCityTilesProgress)]);
+		private set => SetProperty(ref field, value, [nameof(CityTilesIdle)]);
 	}
 
-	/// <summary>0..1 while the download runs (the bar is hidden at the ends).</summary>
-	public double CityTilesProgress
-	{
-		get;
-		private set => SetProperty(ref field, value, [nameof(HasCityTilesProgress)]);
-	}
+	public bool CityTilesIdle => !CityTilesDownloading;
 
-	public bool HasCityTilesProgress => CityTilesDownloading && CityTilesProgress is > 0 and < 1;
+	/// <summary>0..1 while the download runs.</summary>
+	public double CityTilesProgress { get; private set => SetProperty(ref field, value); }
 
 	public string CityTilesStatus
 	{
@@ -150,55 +149,50 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 	private async Task DownloadCityTilesAsync()
 	{
-		if (CityTilesDownloading) return;
-
 		CityTilesDownloading = true;
 		CityTilesProgress = 0;
 		CityTilesStatus = string.Empty;
 
-		int total = CityTiles.Count();
-
 		var progress =
-			new Progress<int>(
-				settled =>
+			new Progress<(int Settled, int Total)>(
+				at =>
 				{
-					CityTilesProgress = (double)settled / Math.Max(1, total);
+					// Reports still queued when the download ends must not cover how it went.
+					if (!CityTilesDownloading) return;
 
-					CityTilesStatus = string.Format(CultureInfo.CurrentCulture,
-						_localization.CurrentStrings.Settings.OfflineDownloading, settled, total);
+					CityTilesProgress = (double)at.Settled / at.Total;
+					CityTilesStatus = string.Format(CultureInfo.CurrentCulture, _localization.CurrentStrings.Settings.OfflineDownloading, at.Settled, at.Total);
 				});
 
-		_cityTilesCancellation?.Cancel();
-		_cityTilesCancellation = new CancellationTokenSource();
+		using var stop = new CancellationTokenSource();
+
+		_cityTilesCancellation = stop;
 
 		try
 		{
-			SettingsStrings strings = _localization.CurrentStrings.Settings;
+			CityTilesDownload result = await _cityTiles.DownloadAsync(progress, _settings.CityTilesWifiOnly, stop.Token);
 
-			CityTilesDownload result = await _cityTiles.PrefetchAsync(progress, _settings.CityTilesWifiOnly,
-				MapAvailability.Key, _cityTilesCancellation.Token);
-
-			if (!result.Skipped && !result.Cancelled)
+			if (result.Outcome == CityTilesOutcome.Done)
 			{
 				// The DVB plans belong to the offline set: the same button brings their current editions.
-				await _networkMaps.SyncAsync(_settings.CityTilesWifiOnly, force: true, _cityTilesCancellation.Token);
+				await _networkMaps.SyncAsync(_settings.CityTilesWifiOnly, force: true, stop.Token);
 			}
 
-			if (result.Skipped)
-			{
-				CityTilesStatus = strings.OfflineSkippedMetered;
-			}
-			else if (result.Cancelled)
-			{
-				CityTilesStatus = string.Format(CultureInfo.CurrentCulture, strings.OfflineStopped, result.Fetched);
-			}
-			else
-			{
-				CityTilesStatus = string.Format(CultureInfo.CurrentCulture, strings.OfflineDone, result.Fetched, result.Failed);
-			}
+			SettingsStrings strings = _localization.CurrentStrings.Settings;
+
+			CityTilesDownloading = false;
+			CityTilesStatus =
+				result.Outcome switch
+				{
+					CityTilesOutcome.Skipped => strings.OfflineSkippedMetered,
+					CityTilesOutcome.Stopped => strings.OfflineStopped,
+					CityTilesOutcome.Failed => strings.OfflineFailed,
+					_ => result.Missing == 0 ? strings.OfflineDone : Format.Count(strings.OfflineMissing, result.Missing)
+				};
 		}
 		finally
 		{
+			_cityTilesCancellation = null;
 			CityTilesDownloading = false;
 
 			await RefreshCityTilesAsync();
@@ -216,10 +210,10 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 	/// <summary>Reads the size of the downloaded city map; called when the page shows and after downloads.</summary>
 	public async Task RefreshCityTilesAsync()
 	{
-		(long bytes, int tiles) = await _cityTiles.MeasureAsync();
+		long bytes = await _cityTiles.MeasureAsync();
 
 		CityTilesSizeText =
-			tiles == 0
+			bytes == 0
 				? _localization.CurrentStrings.Settings.OfflineNone
 				: string.Format(CultureInfo.CurrentCulture, _localization.CurrentStrings.Settings.OfflineSize,
 					Math.Round(bytes / (1024.0 * 1024.0), 1));

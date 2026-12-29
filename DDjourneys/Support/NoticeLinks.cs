@@ -99,12 +99,16 @@ public static class NoticeLinks
 				using var bodyBudget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 				bodyBudget.CancelAfter(TimeSpan.FromSeconds(60));
 
-				byte[] bytes = await ReadBodyAsync(response, bodyBudget.Token);
+				await using Stream body = await response.Content.ReadAsStreamAsync(bodyBudget.Token);
 
-				switch (Sniff(bytes))
+				// The first bytes tell what it is: nothing else is loaded here that the browser would load again.
+				byte[] head = new byte[12];
+				int read = await body.ReadAtLeastAsync(head, head.Length, throwOnEndOfStream: false, bodyBudget.Token);
+
+				switch (Sniff(head[..read]))
 				{
 					case NoticeLinkKind.Pdf:
-						await OpenPdfAsync(uri, response, bytes);
+						await OpenPdfAsync(uri, response, head[..read], body, bodyBudget.Token);
 
 						return null;
 
@@ -194,32 +198,27 @@ public static class NoticeLinks
 		return null;
 	}
 
-	private static async Task<byte[]> ReadBodyAsync(HttpResponseMessage response,
-		CancellationToken cancellationToken)
-	{
-		if (response.Content.Headers.ContentLength is { } length && length > MaxPdfBytes)
+	/// <summary>The opened documents, for the viewer. Emptied with the first one of a run: nobody reads the last run's any more.</summary>
+	private static readonly Lazy<string> Folder =
+		new(() =>
 		{
-			throw new InvalidOperationException("The file is too large.");
-		}
+			string folder = Path.Combine(FileSystem.CacheDirectory, "notices");
 
-		await using Stream stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-		using var buffer = new MemoryStream();
+			try
+			{
+				if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
+			}
+			catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DiagnosticLog.Write($"[Notice link] old documents stay: {ex.Message}"); }
 
-		byte[] chunk = new byte[81920];
-		int read;
+			Directory.CreateDirectory(folder);
 
-		while ((read = await stream.ReadAsync(chunk, cancellationToken)) > 0)
-		{
-			buffer.Write(chunk, 0, read);
+			return folder;
+		});
 
-			if (buffer.Length > MaxPdfBytes) throw new InvalidOperationException("The file is too large.");
-		}
-
-		return buffer.ToArray();
-	}
-
-	private static async Task OpenPdfAsync(Uri uri, HttpResponseMessage response, byte[] bytes)
+	private static async Task OpenPdfAsync(Uri uri, HttpResponseMessage response, byte[] head, Stream body, CancellationToken cancellationToken)
 	{
+		if (response.Content.Headers.ContentLength > MaxPdfBytes) throw new InvalidOperationException("The file is too large.");
+
 		string name =
 			response.Content.Headers.ContentDisposition?.FileNameStar
 			?? response.Content.Headers.ContentDisposition?.FileName ?? Path.GetFileName(uri.AbsolutePath);
@@ -236,9 +235,22 @@ public static class NoticeLinks
 			name += ".pdf";
 		}
 
-		string path = Path.Combine(FileSystem.CacheDirectory, name);
+		string path = Path.Combine(Folder.Value, name);
 
-		await File.WriteAllBytesAsync(path, bytes);
+		await using (FileStream file = File.Create(path))
+		{
+			await file.WriteAsync(head, cancellationToken);
+
+			byte[] chunk = new byte[81920];
+			int read;
+
+			while ((read = await body.ReadAsync(chunk, cancellationToken)) > 0)
+			{
+				await file.WriteAsync(chunk.AsMemory(0, read), cancellationToken);
+
+				if (file.Length > MaxPdfBytes) throw new InvalidOperationException("The file is too large.");
+			}
+		}
 
 		await Sharing.FileSharing.OpenPdfAsync(path, name);
 	}

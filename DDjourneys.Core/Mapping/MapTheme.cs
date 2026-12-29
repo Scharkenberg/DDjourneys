@@ -32,8 +32,7 @@ public sealed record MapTheme(bool Dark, string Bg, string Surface, string Raise
 	/// follows the scene, and the texts of the map's own controls (the last one names the note the Leaflet
 	/// engine shows while it serves the offline city tiles).
 	/// </summary>
-	public string ToInitJson(string cartoKey, bool autoFit, string autoFitLabel, string fitNowLabel,
-		string infoLabel, string offlineTileLabel)
+	public string ToInitJson(string cartoKey, bool autoFit)
 	{
 		using var stream = new MemoryStream();
 
@@ -42,13 +41,6 @@ public sealed record MapTheme(bool Dark, string Bg, string Surface, string Raise
 			writer.WriteStartObject();
 			writer.WriteString("key", cartoKey);
 			writer.WriteBoolean("autoFit", autoFit);
-			writer.WritePropertyName("labels");
-			writer.WriteStartObject();
-			writer.WriteString("autoFit", autoFitLabel);
-			writer.WriteString("fitNow", fitNowLabel);
-			writer.WriteString("info", infoLabel);
-			writer.WriteString("offlineTile", offlineTileLabel);
-			writer.WriteEndObject();
 			writer.WritePropertyName("theme");
 			Write(writer);
 			writer.WriteEndObject();

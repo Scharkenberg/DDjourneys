@@ -322,6 +322,15 @@ public static class MauiProgram
 		builder.Services.AddTransient<RoutingSettingsPage>();
 		builder.Services.AddTransient<RoutingSettingsViewModel>();
 
+#if ANDROID
+		// After the handler set its own client, which lets a page that ran out of memory take the app with it.
+		Microsoft.Maui.Handlers.HybridWebViewHandler.Mapper.AppendToMapping("Rescue",
+			(handler, _) =>
+			{
+				if (handler is Microsoft.Maui.Handlers.HybridWebViewHandler own) own.PlatformView.SetWebViewClient(new Platforms.Android.RescueWebViewClient(own));
+			});
+#endif
+
 		var provider = builder.Build();
 
 		// The sun mode follows the selected provider's central city; switching providers re-evaluates it.

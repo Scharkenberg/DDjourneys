@@ -18,7 +18,11 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.io.DataInputStream;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -59,10 +63,10 @@ import org.maplibre.geojson.Point;
 /**
  * The native map of the app on Android (MapLibre Native). It speaks the web map page's protocol: the app
  * calls {@link #call(String, String, String)} with the page's commands (init, theme, set, focus, layer,
- * layers, mode, key, tile) and the same JSON, and hears back through {@link DdMapListener} with the page's
+ * layers, mode, key, online, labels) and the same JSON, and hears back through {@link DdMapListener} with the page's
  * messages. The basemap is CARTO's vector style with the user's key, else (no key, or a key CARTO refuses)
- * the key-less OpenFreeMap style, and - when neither can be loaded and the city map was downloaded - the
- * offline city tiles; every basemap is recoloured from the app theme like the page does it. Markers, names
+ * the key-less OpenFreeMap style, and - without a network, when the city map was downloaded - OpenFreeMap's
+ * style and tiles kept on the device; every basemap is recoloured from the app theme like the page does it. Markers, names
  * and zone numbers are drawn as bitmaps in the app's own fonts and colours; routes and zones are map layers.
  */
 public final class DdNativeMap extends FrameLayout {
@@ -88,8 +92,8 @@ public final class DdNativeMap extends FrameLayout {
 	private static final Pattern MUTED = Pattern.compile("housenumber|poi|rail|transit|station|road|street|path|waterway");
 	private static final Pattern ON_WATER = Pattern.compile("water|ocean|sea|lake|river");
 
-	/** Where the city map comes from when the network gives nothing (CityTiles: the fixed Dresden box, zooms 10-15). */
-	private static final double[] CITY_BOX = { 13.63, 51.00, 13.85, 51.11 };
+	/** The address every file of the city map has in its kept style (CityTiles.Address): here its folder takes that place. */
+	private static final String CITY = "ddcity://city/";
 
 	private enum Basemap { CARTO, FREE, OFFLINE }
 
@@ -135,6 +139,7 @@ public final class DdNativeMap extends FrameLayout {
 	private MapPaint paint;
 	private MapControls controls;
 	private boolean log;
+	private boolean online = true;
 	private String offlineDir = "";
 	private String offlineNote = "";
 	private boolean autoFit = true;
@@ -209,8 +214,13 @@ public final class DdNativeMap extends FrameLayout {
 				case "key":
 					setKey(arg == null ? "" : arg.optString("key", ""));
 					break;
+				case "online":
+					setOnline(arg);
+					break;
+				case "labels":
+					setLabels(arg);
+					break;
 				default:
-					// "tile": the web Leaflet map's offline ask; the native map reads the city tiles itself.
 					break;
 			}
 		} catch (JSONException | RuntimeException e) {
@@ -413,6 +423,7 @@ public final class DdNativeMap extends FrameLayout {
 		}
 
 		log = arg.optBoolean("log", false);
+		online = arg.optBoolean("online", true);
 		offlineDir = arg.optString("offline", "");
 		autoFit = arg.optBoolean("autoFit", true);
 
@@ -422,14 +433,6 @@ public final class DdNativeMap extends FrameLayout {
 
 		paint = new MapPaint(getContext(), arg.optJSONObject("theme"));
 		setBackgroundColor(paint.bg);
-
-		JSONObject labels = arg.optJSONObject("labels");
-
-		if (labels == null) {
-			labels = new JSONObject();
-		}
-
-		offlineNote = labels.optString("offlineTile", "");
 
 		MapLibreMapOptions options = MapLibreMapOptions.createFromAttributes(getContext())
 			.textureMode(true)
@@ -449,12 +452,7 @@ public final class DdNativeMap extends FrameLayout {
 
 		controls = new MapControls(getContext(), this, controlHost());
 		controls.setPaint(paint);
-		controls.setLabels(
-			labels.optString("autoFit", "Auto-fit"),
-			labels.optString("fitNow", "Fit"),
-			labels.optString("info", "Map data"),
-			labels.optString("zoomIn", "Zoom in"),
-			labels.optString("zoomOut", "Zoom out"));
+		setLabels(arg.optJSONObject("labels"));
 		controls.setAuto(autoFit);
 
 		buildPopup();
@@ -483,7 +481,7 @@ public final class DdNativeMap extends FrameLayout {
 			}
 		});
 
-		dd("native map: init (key " + (MapNet.key().isEmpty() ? "missing" : "set") + ", offline tiles " + (offlineDir.isEmpty() ? "none" : offlineDir) + ")");
+		dd("native map: init (key " + (MapNet.key().isEmpty() ? "missing" : "set") + ", online " + online + ", city map " + (offlineDir.isEmpty() ? "none" : offlineDir) + ")");
 
 		mapView.getMapAsync(m -> {
 			if (destroyed) {
@@ -571,9 +569,48 @@ public final class DdNativeMap extends FrameLayout {
 		}
 	}
 
-	/** CARTO when a key is set and not refused, else the key-less style. */
+	/** The words of the controls, in the language of now. */
+	private void setLabels(JSONObject arg) {
+		JSONObject labels = arg == null ? new JSONObject() : arg;
+
+		offlineNote = labels.optString("offlineTile", "");
+
+		if (controls == null) {
+			return;
+		}
+
+		controls.setLabels(
+			labels.optString("autoFit", "Auto-fit"),
+			labels.optString("fitNow", "Fit"),
+			labels.optString("info", "Map data"),
+			labels.optString("zoomIn", "Zoom in"),
+			labels.optString("zoomOut", "Zoom out"));
+
+		if (basemap == Basemap.OFFLINE) {
+			controls.setNote(offlineNote);
+		}
+	}
+
+	/** The network went or came back: the city map stands in, or the real map (which may never have arrived) starts over. */
+	private void setOnline(JSONObject arg) {
+		if (arg == null) {
+			return;
+		}
+
+		online = arg.optBoolean("online", true);
+		offlineDir = arg.optString("offline", "");
+		errors = 0;
+
+		Basemap wanted = basemapToTry();
+
+		if (map != null && (wanted != basemap || (online && !styleReady))) {
+			loadStyle(wanted);
+		}
+	}
+
+	/** The city map without a network, CARTO when a key is set and not refused, else the key-less style. */
 	private Basemap basemapToTry() {
-		return MapNet.key().isEmpty() || MapNet.isRejected() ? Basemap.FREE : Basemap.CARTO;
+		return !online && hasCityMap() ? Basemap.OFFLINE : MapNet.key().isEmpty() || MapNet.isRejected() ? Basemap.FREE : Basemap.CARTO;
 	}
 
 	private void loadStyle(Basemap which) {
@@ -599,8 +636,8 @@ public final class DdNativeMap extends FrameLayout {
 				builder = new Style.Builder().fromUri(styleUrl);
 				break;
 			default:
-				styleUrl = "offline";
-				builder = new Style.Builder().fromJson(offlineStyle());
+				styleUrl = "city map";
+				builder = new Style.Builder().fromJson(cityStyle());
 				break;
 		}
 
@@ -611,7 +648,7 @@ public final class DdNativeMap extends FrameLayout {
 		map.setStyle(builder, this::onStyleLoaded);
 	}
 
-	/** The style failed: CARTO falls back to the key-less style, that to the offline city tiles when they exist. */
+	/** The style failed: CARTO falls back to the key-less style, that to the city map when it is on the device. */
 	private void onStyleFailed(String message) {
 		dd("native map: style " + basemap + " failed: " + message);
 
@@ -621,7 +658,7 @@ public final class DdNativeMap extends FrameLayout {
 
 		if (basemap == Basemap.CARTO) {
 			loadStyle(Basemap.FREE);
-		} else if (basemap == Basemap.FREE && hasOfflineTiles()) {
+		} else if (basemap == Basemap.FREE && hasCityMap()) {
 			loadStyle(Basemap.OFFLINE);
 		}
 	}
@@ -650,40 +687,23 @@ public final class DdNativeMap extends FrameLayout {
 		}
 	}
 
-	private boolean hasOfflineTiles() {
-		if (offlineDir.isEmpty()) {
-			return false;
-		}
-
-		String[] levels = new File(offlineDir).list();
-
-		return levels != null && levels.length > 0;
+	private boolean hasCityMap() {
+		return !offlineDir.isEmpty() && new File(offlineDir, "style.json").isFile();
 	}
 
-	/** The downloaded city map as a raster style; dark mode turns its light tiles round like the page's CSS filter. */
-	private String offlineStyle() {
-		try {
-			JSONObject source = new JSONObject()
-				.put("type", "raster")
-				.put("tiles", new JSONArray().put("file://" + offlineDir + "/{z}/{x}/{y}.png"))
-				.put("tileSize", 256)
-				.put("minzoom", 10)
-				.put("maxzoom", 15)
-				.put("bounds", new JSONArray().put(CITY_BOX[0]).put(CITY_BOX[1]).put(CITY_BOX[2]).put(CITY_BOX[3]));
-			JSONObject rasterPaint = new JSONObject();
+	/** The kept style, its files read straight from the device. */
+	private String cityStyle() {
+		File file = new File(offlineDir, "style.json");
 
-			if (paint.dark) {
-				rasterPaint.put("raster-brightness-min", 1).put("raster-brightness-max", 0.1).put("raster-hue-rotate", 180).put("raster-contrast", -0.1);
-			}
+		try (DataInputStream in = new DataInputStream(new FileInputStream(file))) {
+			byte[] bytes = new byte[(int) file.length()];
 
-			return new JSONObject()
-				.put("version", 8)
-				.put("sources", new JSONObject().put("city", source))
-				.put("layers", new JSONArray()
-					.put(new JSONObject().put("id", "background").put("type", "background").put("paint", new JSONObject().put("background-color", MapPaint.hex(paint.bg))))
-					.put(new JSONObject().put("id", "city").put("type", "raster").put("source", "city").put("paint", rasterPaint)))
-				.toString();
-		} catch (JSONException e) {
+			in.readFully(bytes);
+
+			String kept = new String(bytes, StandardCharsets.UTF_8);
+
+			return kept.replace(CITY, "file://" + offlineDir + "/");
+		} catch (IOException e) {
 			return "{\"version\":8,\"sources\":{},\"layers\":[]}";
 		}
 	}
@@ -691,7 +711,7 @@ public final class DdNativeMap extends FrameLayout {
 	private List<MapControls.Credit> credits(Basemap which) {
 		List<MapControls.Credit> parts = new ArrayList<>();
 
-		if (which == Basemap.FREE) {
+		if (which != Basemap.CARTO) {
 			parts.add(new MapControls.Credit("OpenFreeMap", "https://openfreemap.org"));
 			parts.add(new MapControls.Credit(" © ", null));
 			parts.add(new MapControls.Credit("OpenMapTiles", "https://www.openmaptiles.org/"));
@@ -836,7 +856,7 @@ public final class DdNativeMap extends FrameLayout {
 	}
 
 	private void recolor() {
-		if (style == null || paint == null || basemap == Basemap.OFFLINE) {
+		if (style == null || paint == null) {
 			return;
 		}
 

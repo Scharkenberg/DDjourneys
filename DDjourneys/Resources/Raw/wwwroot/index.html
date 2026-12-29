@@ -350,7 +350,7 @@ body.dark .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1
 .dd-fit button.on i { background: var(--accent); border-color: var(--accent); }
 .dd-fitnow button { background: var(--surface); border: 0; cursor: pointer; width: 30px; height: 30px; padding: 0; display: flex; align-items: center; justify-content: center; }
 .dd-fitnow svg { width: 18px; height: 18px; stroke: var(--ink); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-/* The honest note while the Leaflet engine serves the offline city tiles (its network tiles failed). */
+/* The note while the city map kept on the device is shown. */
 .dd-tiles-note { position: absolute; top: 8px; left: 8px; z-index: 9500; max-width: 60%; padding: 4px 10px; border: 1px solid var(--outline); border-radius: var(--radius);
 	background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--ink-muted); font-size: .85rem; line-height: 1.3; display: none; pointer-events: none; }
 .ios .maplibregl-ctrl-group, .ios .leaflet-container .leaflet-bar, .ios .dd-fit button, .ios .dd-attr > button, .ios .dd-attr > div, .ios .dd-layers > div {
@@ -415,7 +415,7 @@ window.ddMain = function (engineName) {
 	'use strict';
 
 	var map = null, key = '', keyRefused = false, logOn = false, theme = null, styleName = null, styleReady = false, attrText = null;
-	var autoFit = true, labels = { autoFit: 'Auto-fit', fitNow: 'Fit', info: 'Map data', offlineTile: 'Offline: city map from this device' }, autoButton = null;
+	var autoFit = true, labels = { autoFit: 'Auto-fit', fitNow: 'Fit', info: 'Map data', offlineTile: 'Offline map' }, autoButton = null;
 	var scene = { markers: [], lines: [] }, wantFit = false;
 	var markers = {}, explore = false, pickMode = false, viewTimer = 0;
 	var errors = 0, firstRender = false, firstStyle = false, firstIdle = false;
@@ -424,6 +424,8 @@ window.ddMain = function (engineName) {
 	// Layers: one group per id (markers, polygons, labels), sent once by the app instead of on every viewport
 	// change. Layer ids are marker-id namespaces: "stops" for the stops in view, Tier 2 uses p:/b:/v: prefixes.
 	var layerPayloads = {}, layerStores = {}, layerPolyGroups = {}, layerLabelMarkers = {}, layerHadShapes = {};
+	// The network, and whether the vector map of the city is kept on the device for when there is none.
+	var online = true, hasCity = false, cityAsks = {}, cityNote = null;
 	var layerRows = null, layerState = {}, layerTitle = '', layerButton = null, layerPanel = null;
 
 	function dd(text) { if (window.ddLog) { window.ddLog(text); } }
@@ -614,19 +616,81 @@ window.ddMain = function (engineName) {
 
 	function usesCarto() { return !!key && !keyRefused; }
 
-	function styleNameFor(dark) { return usesCarto() ? (dark ? 'dark-matter' : 'voyager') : 'free'; }
+	function styleNameFor(dark) { return !online && hasCity ? 'city' : usesCarto() ? (dark ? 'dark-matter' : 'voyager') : 'free'; }
 
 	function styleUrl(name) {
-		return name === 'free'
-			? FREE_STYLE
+		return name === 'free' ? FREE_STYLE : name === 'city' ? CITY + 'style.json'
 			: 'https://basemaps.cartocdn.com/gl/' + name + '-gl-style/style.json?key=' + encodeURIComponent(key);
 	}
 
 	function setStyleFor(dark) {
 		styleName = styleNameFor(dark);
 		styleReady = false;
-		map.setStyle(styleUrl(styleName));
+		// Never as a difference to the old style: that would say no "style.load".
+		map.setStyle(styleUrl(styleName), { diff: false });
 		showAttribution();
+		showCityNote();
+	}
+
+	// ---- the city map kept on the device ----
+	// Its style names every file under this address. The app reads them: "file:path" asks, the file command answers (base64).
+	var CITY = 'ddcity://city/';
+
+	function cityFile(request) {
+		var path = decodeURIComponent(request.url.slice(CITY.length));
+
+		return new Promise(function (resolve, reject) {
+			if (cityAsks[path]) { cityAsks[path].push(answer); return; }
+
+			cityAsks[path] = [answer];
+			send('file:' + path);
+
+			function answer(data) {
+				// Letters nobody kept are empty (the label goes on without them); a missing tile lets the wider one show.
+				if (data == null && path.indexOf('/fonts/') < 0) { reject(new Error('not on the device: ' + path)); return; }
+
+				var text = atob(data || ''), bytes = new Uint8Array(text.length);
+
+				for (var i = 0; i < text.length; i++) { bytes[i] = text.charCodeAt(i); }
+
+				resolve({ data: request.type === 'json' ? JSON.parse(new TextDecoder().decode(bytes)) : bytes.buffer });
+			}
+		});
+	}
+
+	function serveCityFile(arg) {
+		var asked = cityAsks[arg.path] || [];
+
+		delete cityAsks[arg.path];
+		asked.forEach(function (answer) { answer(arg.data); });
+	}
+
+	function showCityNote() {
+		if (!cityNote) {
+			if (styleName !== 'city') { return; }
+
+			cityNote = document.createElement('div');
+			cityNote.className = 'dd-tiles-note';
+			map.getContainer().appendChild(cityNote);
+		}
+
+		cityNote.textContent = labels.offlineTile || '';
+		cityNote.style.display = styleName === 'city' ? 'block' : 'none';
+	}
+
+	// The network went or came back: the city map stands in, or the real map (which may never have arrived) starts over.
+	function setOnline(arg) {
+		online = arg.online !== false;
+		hasCity = !!arg.offline;
+
+		if (!map) { return; }
+
+		if (gl) {
+			if (styleNameFor(!!theme.dark) !== styleName || (online && !styleReady)) { setStyleFor(!!theme.dark); }
+		} else if (online && tilesFailed) {
+			tileIndex = 0;
+			makeTiles();
+		}
 	}
 
 	function showAttribution() {
@@ -835,6 +899,10 @@ window.ddMain = function (engineName) {
 			if (entry) { entry.marker.remove(); }
 
 			var el = markerElement(m);
+
+			el.setAttribute('role', interactive || m.title ? 'button' : 'img');
+			el.setAttribute('aria-label', [m.title || m.label, m.subtitle].filter(Boolean).join(', '));
+
 			var z = m.kind === 'vehicle' || m.kind === 'estimate' ? 3 : (m.kind === 'knot' ? 0 : (m.kind === 'stop' || m.kind === 'shared' ? 1 : 2));
 			var marker = eng.marker(el, m, html, interactive, z);
 
@@ -878,8 +946,8 @@ window.ddMain = function (engineName) {
 
 		// A layer that arrives while the map is still moving (a pan, an animation) waits for the move to end:
 		// its markers are then placed against the view the person stopped at, not one that is already gone.
-		// The moveend handler syncs every layer's markers; shapes (zones) go through at once.
-		if (gl && map.isMoving() && !(layerPayloads[id].polygons || []).length) {
+		// The moveend handler syncs every layer's markers; shapes (zones) come and go at once.
+		if (gl && map.isMoving() && !(layerPayloads[id].polygons || []).length && !layerHadShapes[id]) {
 			dd('layer ' + id + ' waits for the map to settle');
 
 			return;
@@ -1093,8 +1161,6 @@ window.ddMain = function (engineName) {
 	function buildFitNow(box) {
 		var b = document.createElement('button');
 		b.type = 'button';
-		b.title = labels.fitNow;
-		b.setAttribute('aria-label', labels.fitNow);
 		b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 		b.addEventListener('click', function () { fit(); });
 		box.appendChild(b);
@@ -1209,8 +1275,6 @@ window.ddMain = function (engineName) {
 		var b = document.createElement('button');
 		b.type = 'button';
 		b.textContent = 'i';
-		b.title = labels.info;
-		b.setAttribute('aria-label', labels.info);
 		var d = document.createElement('div');
 		d.innerHTML = html;
 		attrText = d;
@@ -1225,7 +1289,7 @@ window.ddMain = function (engineName) {
 
 	// The vector map's credits follow its basemap (CARTO's, or OpenFreeMap's with OpenMapTiles).
 	function attribution() {
-		return (usesCarto()
+		return (usesCarto() && styleName !== 'city'
 			? ATTRIBUTION
 			: '<a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &middot; P+R: VVO &middot; Bikes: Nextbike, Lime &middot; ')
 			+ '<a href="https://maplibre.org">MapLibre</a>';
@@ -1249,9 +1313,25 @@ window.ddMain = function (engineName) {
 		if (gl) { createGLMap(); } else { createLeafletMap(); }
 
 		updateLabelZoom();
+		relabel();
+	}
+
+	// The words of the controls, in the language of now.
+	function relabel() {
+		[['.dd-fitnow button', labels.fitNow], ['.dd-attr > button', labels.info],
+			['.maplibregl-ctrl-zoom-in, .leaflet-control-zoom-in', labels.zoomIn], ['.maplibregl-ctrl-zoom-out, .leaflet-control-zoom-out', labels.zoomOut]].forEach(function (part) {
+			var button = document.querySelector(part[0]);
+
+			if (button && part[1]) { button.title = part[1]; button.setAttribute('aria-label', part[1]); }
+		});
+
+		refreshAuto();
+
+		if (cityNote) { cityNote.textContent = labels.offlineTile || ''; }
 	}
 
 	function createGLMap() {
+		maplibregl.addProtocol('ddcity', cityFile);
 		styleName = styleNameFor(theme.dark);
 
 		dd('createMap: style ' + styleName + ', key ' + (key ? 'set (' + key.length + ' chars)' : 'missing') + ', container ' + document.getElementById('map').clientWidth + 'x' + document.getElementById('map').clientHeight);
@@ -1346,10 +1426,16 @@ window.ddMain = function (engineName) {
 				keyRefused = true;
 				send('keyrejected');
 				setStyleFor(!!theme.dark);
+			} else if (!styleReady && hasCity && styleName !== 'city') {
+				// The device believes in a network that brings no map.
+				online = false;
+				setStyleFor(!!theme.dark);
 			}
 
 			if (errors++ < 15) { send('error:' + ((e && e.error && e.error.message) || 'map error')); }
 		});
+
+		showCityNote();
 
 		if (logOn) { watchMap(); }
 	}
@@ -1365,8 +1451,6 @@ window.ddMain = function (engineName) {
 			url: function (dark) { return 'https://{s}.basemaps.cartocdn.com/' + (dark ? 'dark_all' : 'rastertiles/voyager') + '/{z}/{x}/{y}{r}.png' + (key ? '?key=' + encodeURIComponent(key) : ''); } }
 	];
 	var tileIndex = 0, tilesOk = 0, tilesFailed = 0, attrDiv = null;
-	// Offline city tiles (B7): the asks out to the app (keyed z/x/y), the honest note, how many were served.
-	var tileAsks = {}, tileNote = null, tilesFromDevice = 0;
 
 	function applyTileLook() {
 		// Dark mode with a light-only source: invert the picture (and turn the hues back) instead of showing a white map.
@@ -1377,52 +1461,6 @@ window.ddMain = function (engineName) {
 		if (attrDiv) { attrDiv.innerHTML = tileSources[tileIndex].attribution + ' &middot; <a href="https://leafletjs.com">Leaflet</a> &middot; P+R: VVO &middot; Bikes: Nextbike, Lime'; }
 	}
 
-	// ---- Offline city tiles (B7): the app keeps the Dresden city map on the device; a tile the network did
-	// not deliver is asked from the app once, and its answer replaces the picture. The note says what is true. ----
-	function askDeviceTile(coords, tile) {
-		if (!coords || !tile || !window.HybridWebView) { return; }
-
-		var k = coords.z + '/' + coords.x + '/' + coords.y;
-
-		if (tileAsks[k]) { return; }
-
-		tileAsks[k] = tile;
-
-		try { send('tile:' + k); } catch (e) { delete tileAsks[k]; }
-	}
-
-	function serveDeviceTile(arg) {
-		var k = arg.z + '/' + arg.x + '/' + arg.y, tile = tileAsks[k];
-
-		delete tileAsks[k];
-
-		if (!tile || !arg.data) { return; }
-
-		// The element may belong to a layer that was replaced while the ask was out; setting its src is harmless then.
-		tile.src = arg.data;
-
-		tilesFromDevice++;
-
-		if (tilesFromDevice <= 3) { dd('tiles: served ' + k + ' from the offline store'); }
-
-		showTileNote();
-	}
-
-	function showTileNote() {
-		if (!tileNote) {
-			tileNote = document.createElement('div');
-			tileNote.className = 'dd-tiles-note';
-			map.getContainer().appendChild(tileNote);
-		}
-
-		tileNote.textContent = labels.offlineTile || '';
-		tileNote.style.display = 'block';
-	}
-
-	function hideTileNote() {
-		if (tileNote) { tileNote.style.display = 'none'; }
-	}
-
 	function makeTiles() {
 		var src = tileSources[tileIndex];
 
@@ -1430,7 +1468,6 @@ window.ddMain = function (engineName) {
 
 		tilesOk = 0;
 		tilesFailed = 0;
-		tileAsks = {};
 
 		var layer = L.tileLayer(src.url(!!(theme && theme.dark)), { subdomains: src.subdomains || 'abc', maxZoom: src.maxZoom, detectRetina: src.retina });
 
@@ -1441,9 +1478,6 @@ window.ddMain = function (engineName) {
 			if (tiles !== layer) { return; }
 
 			if (tilesOk++ === 0) { dd('tiles: first tile of ' + src.id + ' loaded'); }
-
-			// A tile from the network (a data: URL is one of ours): the offline note can go.
-			if (e && e.tile && /^https?:/.test(e.tile.src)) { hideTileNote(); }
 		});
 
 		layer.on('tileerror', function (e) {
@@ -1451,13 +1485,10 @@ window.ddMain = function (engineName) {
 
 			tilesFailed++;
 
-			// Offline comfort (B7): once the network tile failed, ask the app for this tile of the city cache.
-			// While the network works this never runs - the online path pays no bridge round-trip.
-			askDeviceTile(e.coords, e.tile);
-
 			if (tilesFailed <= 3) { dd('tiles: ' + src.id + ' failed: ' + (e && e.tile ? e.tile.src.replace(/key=[^&]*/, 'key=***') : '?')); }
 
-			if (tilesOk === 0 && tilesFailed >= 4) {
+			// Without a network no source answers: this one is asked again when it is back (see setOnline).
+			if (online && tilesOk === 0 && tilesFailed >= 4) {
 				if (tileIndex < tileSources.length - 1) {
 					tileIndex++;
 					dd('tiles: ' + src.id + ' delivers nothing, switching to ' + tileSources[tileIndex].id);
@@ -1679,6 +1710,7 @@ window.ddMain = function (engineName) {
 				logOn = !!arg.log;
 				theme = arg.theme;
 				if (arg.labels) { labels = arg.labels; }
+				setOnline(arg);
 				autoFit = arg.autoFit !== false;
 				document.body.classList.toggle('dark', !!theme.dark);
 				if (!map) { createMap(); setTheme(theme); applyMarkers(); }
@@ -1704,8 +1736,17 @@ window.ddMain = function (engineName) {
 				refreshLayerRows();
 				break;
 
-			case 'tile':
-				serveDeviceTile(arg);
+			case 'file':
+				serveCityFile(arg);
+				break;
+
+			case 'online':
+				setOnline(arg);
+				break;
+
+			case 'labels':
+				labels = arg;
+				if (map) { relabel(); }
 				break;
 
 			case 'theme':

@@ -2,6 +2,7 @@ using System.Globalization;
 using DDjourneys.Core.Mapping;
 using DDjourneys.Core.Models;
 using DDjourneys.Core.Services;
+using DDjourneys.Core.Tracking.Live;
 using DDjourneys.Localization;
 using Location = DDjourneys.Core.Models.Location;
 
@@ -71,21 +72,17 @@ public static class MapScenes
 	/// <summary>
 	/// Opens the map page with a scene; says so (returns false) when there is nothing to show. <paramref name="from"/>
 	/// is the asking page or view model: the map opens from it (see <see cref="Panes"/>).
-	/// <paramref name="notice"/> is shown by the map page as its note (the diversions of a line course, see
-	/// <c>LineCourseNotices</c>); null or empty shows nothing.
+	/// <paramref name="notice"/> is shown by the map page as its note once it is there (the diversions of a line course,
+	/// see <c>LineCourseNotices</c>); null shows nothing.
 	/// </summary>
-	public static async Task<bool> OpenAsync(MapScene scene, string title, object from,
-		string? notice = null)
+	public static async Task<bool> OpenAsync(MapScene scene, string title, object from, Task<string?>? notice = null)
 	{
 		if (scene.IsEmpty) return false;
 
 		var parameters =
 			new ShellNavigationQueryParameters { [Routes.MapScene] = scene, [Routes.MapTitle] = title };
 
-		if (notice is { Length: > 0 })
-		{
-			parameters[Routes.MapNotice] = notice;
-		}
+		if (notice is not null) parameters[Routes.MapNotice] = notice;
 
 		await Panes.GoToAsync(Routes.Map, parameters, from);
 
@@ -172,12 +169,10 @@ public static class MapScenes
 	private static double SquareMeters((double Latitude, double Longitude) one,
 		(double Latitude, double Longitude) other)
 	{
-		const double LongitudeScale = 0.63;
+		double dy = (other.Latitude - one.Latitude) * 110_540;
+		double dx = (other.Longitude - one.Longitude) * 70_000;
 
-		double dy = other.Latitude - one.Latitude;
-		double dx = (other.Longitude - one.Longitude) * LongitudeScale;
-
-		return (dy * 110_540) * (dy * 110_540) + (dx * 70_000) * (dx * 70_000);
+		return dy * dy + dx * dx;
 	}
 
 	// ----- Journey -----
@@ -387,7 +382,8 @@ public static class MapScenes
 			// The real line of the route when the provider has it, clipped to the stops shown; straight
 			// between the stops otherwise.
 			IReadOnlyList<(double Latitude, double Longitude)> course =
-				Stretch(path, located[0].Position!.Value, located[^1].Position!.Value)
+				RunTrack.Cut(path, CoursePoint.Of(located.Select(item => item.Stop)))
+				?? Stretch(path, located[0].Position!.Value, located[^1].Position!.Value)
 				?? located.Select(item => item.Position!.Value).ToList();
 
 			lines.Add(new MapLine(course, color, false, 5));
@@ -470,12 +466,11 @@ public static class MapScenes
 
 				markers.Add(
 					new MapMarker($"line{index}-start", from.Station.Latitude!.Value,
-						from.Station.Longitude!.Value, course.FirstTerminus ?? from.Station.Name,
-						MapMarkerKind.Start, color));
+						from.Station.Longitude!.Value, string.Empty, MapMarkerKind.Start, color, course.FirstTerminus ?? from.Station.Name));
 
 				markers.Add(
 					new MapMarker($"line{index}-end", to.Station.Latitude!.Value, to.Station.Longitude!.Value,
-						course.LastTerminus ?? to.Station.Name, MapMarkerKind.End, color));
+						string.Empty, MapMarkerKind.End, color, course.LastTerminus ?? to.Station.Name));
 			}
 
 			// The stops in between: quiet knots whose popup names the stop and its time. A stop the run window
@@ -642,7 +637,8 @@ public static class MapScenes
 		{
 			// The real line of the route when the provider has it, clipped to the itinerary; straight
 			// between the stops otherwise.
-			IReadOnlyList<(double Latitude, double Longitude)> course = Stretch(path: target.Path,
+			IReadOnlyList<(double Latitude, double Longitude)> course = RunTrack.Cut(target.Path, points)
+				?? Stretch(path: target.Path,
 				first: (points[0].Latitude, points[0].Longitude),
 				last: (points[^1].Latitude, points[^1].Longitude))
 				?? points.Select(point => (point.Latitude, point.Longitude)).ToList();

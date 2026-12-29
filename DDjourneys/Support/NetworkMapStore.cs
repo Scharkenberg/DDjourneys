@@ -140,13 +140,17 @@ public sealed class NetworkMapStore(ApiClient api)
 
 	private static readonly TimeSpan CheckEvery = TimeSpan.FromDays(7);
 
-	private static readonly VvoNetworkMapKind[] Synced = [VvoNetworkMapKind.Night, VvoNetworkMapKind.BarrierFree, VvoNetworkMapKind.CityMap];
+	private static readonly VvoNetworkMapKind[] Synced = [VvoNetworkMapKind.Night, VvoNetworkMapKind.BarrierFree, VvoNetworkMapKind.CityMap, VvoNetworkMapKind.Standard];
+
+	/// <summary>The zone plan's address does not name its edition: a saved one is simply fetched again after this time.</summary>
+	private static readonly TimeSpan ZonesEvery = TimeSpan.FromDays(30);
 
 	/// <summary>
 	/// The offline upkeep of the plans: at most once a week (or when asked, <paramref name="force"/>) the DVB page is read and every
 	/// plan whose file name (it carries the edition) differs from the one on the device is downloaded. Not on a metered connection
 	/// when <paramref name="wifiOnly"/> is set (the same switch as the offline city map). A plan that did not change costs nothing
-	/// but the page read. Returns the number of plans that were updated.
+	/// but the page read. The two plans that only stand in for the VVO's own (network, fare zones) are kept up when they are on the
+	/// device, not fetched for it. Returns the number of plans that were updated.
 	/// </summary>
 	public async Task<int> SyncAsync(bool wifiOnly, bool force = false, CancellationToken cancellationToken = default)
 	{
@@ -177,6 +181,8 @@ public sealed class NetworkMapStore(ApiClient api)
 				string key = "networkMapLink." + kind;
 				string path = PdfPath(kind);
 
+				if (kind == VvoNetworkMapKind.Standard && !File.Exists(path)) continue;
+
 				if (File.Exists(path) && string.Equals(Preferences.Default.Get(key, string.Empty), link.ToString(), StringComparison.Ordinal))
 				{
 					continue;
@@ -189,6 +195,14 @@ public sealed class NetworkMapStore(ApiClient api)
 					Preferences.Default.Set(key, link.ToString());
 					updated++;
 				}
+			}
+
+			string zones = PdfPath(VvoNetworkMapKind.Zones);
+
+			if (File.Exists(zones) && DateTime.UtcNow - File.GetLastWriteTimeUtc(zones) > ZonesEvery
+				&& (await GetAsync(VvoNetworkMapKind.Zones, pdf: true, force: true, catalog, cancellationToken).ConfigureAwait(false)).Fresh)
+			{
+				updated++;
 			}
 
 			Preferences.Default.Set(CheckedKey, DateTime.UtcNow.Ticks);

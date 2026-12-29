@@ -104,6 +104,8 @@ public partial class App : Application
 				{
 					await Task.Delay(TimeSpan.FromSeconds(45)).ConfigureAwait(false);
 
+					CityTilesStore.RemoveOldTiles();
+
 					if (IPlatformApplication.Current?.Services.GetService<NetworkMapStore>() is { } store)
 					{
 						await store.SyncAsync(_settings.CityTilesWifiOnly).ConfigureAwait(false);

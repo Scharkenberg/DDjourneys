@@ -5,11 +5,9 @@ namespace DDjourneys.Support;
 
 /// <summary>
 /// The diversions of a line-course map: the active route changes of one line, fetched once per
-/// map opening, as the note the map page shows beside the course. The pure half of the logic is
-/// <see cref="LineDiversions"/> (Core): what is active for the line, which stops are not served and how the
-/// note reads. Honest scope: a route change (VVO <c>rc</c>) names no stops and carries no path geometry, so
-/// there is never a diversion path to draw — the note is all the data has, and the map's own stop states mark
-/// the skipped stops (see <see cref="MapScenes"/>).
+/// map opening, as the note the map page shows beside the course. What is active for the
+/// line and how the note reads is <see cref="LineDiversions"/> (Core). A route change (VVO <c>rc</c>) names no stops and
+/// carries no path, so there is never a diversion to draw; the map's own stop states mark the skipped stops.
 /// </summary>
 public static class LineCourseNotices
 {
@@ -25,44 +23,30 @@ public static class LineCourseNotices
 			Localization.LocalizationService.Current.CurrentStrings.Extras.LineCourseTitle, first.LineName,
 			first.FirstTerminus ?? string.Empty, first.LastTerminus ?? string.Empty);
 
-		await MapScenes.OpenAsync(MapScenes.FromLineCourses(courses), title, from, await OfLineAsync(network, first.LineName));
+		// The map opens at once; the note joins it when it is there.
+		await MapScenes.OpenAsync(MapScenes.FromLineCourses(courses), title, from, OfLineAsync(network, first.LineName));
 	}
 
 	/// <summary>
-	/// The note of the line's active route changes (their titles and descriptions, one after the other), or
-	/// null when the line has none. A failed fetch answers null: the map opens without the note, never without
-	/// the course.
+	/// The note of the line's active route changes (their titles and descriptions, one after the other), or null when the
+	/// line has none or they could not be loaded.
 	/// </summary>
-	public static async Task<string?> OfLineAsync(NetworkService network, string? lineName,
-		CancellationToken cancellationToken = default)
+	private static async Task<string?> OfLineAsync(NetworkService network, string? lineName)
 	{
-			if (string.IsNullOrWhiteSpace(lineName))
-			{
-					return null;
-			}
+		if (string.IsNullOrWhiteSpace(lineName)) return null;
 
-			try
-			{
-					Core.Models.DisruptionReport report =
-							await network.GetDisruptionsAsync(false, cancellationToken);
+		try
+		{
+			Core.Models.DisruptionReport report = await network.GetDisruptionsAsync(false, CancellationToken.None);
+			IReadOnlyList<Core.Models.Disruption> changes = LineDiversions.ActiveChangesOf(report.Changes, lineName, DateTimeOffset.UtcNow);
 
-					IReadOnlyList<Core.Models.Disruption> changes =
-							LineDiversions.ActiveChangesOf(report.Changes, lineName, DateTimeOffset.UtcNow);
+			return changes.Count == 0 ? null : string.Join("\n\n", changes.Select(LineDiversions.NoticeText));
+		}
+		catch (Exception ex)
+		{
+			DiagnosticLog.Write($"[Line course] the diversions of {lineName} failed: {ex.Message}");
 
-					return changes.Count == 0
-							? null
-							: string.Join("\n\n", changes.Select(LineDiversions.NoticeText));
-			}
-			catch (OperationCanceledException)
-			{
-					throw;
-			}
-			catch (Exception ex)
-			{
-					// The note is a nicety: the course does not depend on it, and a failed fetch says nothing.
-					DiagnosticLog.Write($"[Line course] the diversions of {lineName} failed: {ex.Message}");
-
-					return null;
-			}
+			return null;
+		}
 	}
 }

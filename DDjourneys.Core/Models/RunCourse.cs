@@ -141,6 +141,46 @@ public static class RunCourse
 	}
 
 	/// <summary>
+	/// The stops with the times of a later answer about the same run, which may hold only a part of it; a stop without news
+	/// stays the same object. Null when that answer knows none of them.
+	/// </summary>
+	public static IReadOnlyList<RunStop>? WithTimes(IReadOnlyList<RunStop> stops, IReadOnlyList<RunStop> later)
+	{
+		Dictionary<(string, DateTimeOffset), RunStop> news = [];
+
+		foreach (RunStop stop in later)
+		{
+			if (stop.Scheduled is { } plan) news[(stop.Station.Id, plan)] = stop;
+		}
+
+		bool known = false;
+
+		RunStop Now(RunStop stop)
+		{
+			if (stop.Scheduled is not { } plan || !news.TryGetValue((stop.Station.Id, plan), out RunStop? now)) return stop;
+
+			known = true;
+
+			DateTimeOffset? real = now.Realtime ?? stop.Realtime;
+			OccupancyLevel occupancy = now.Occupancy == OccupancyLevel.Unknown ? stop.Occupancy : now.Occupancy;
+
+			return real == stop.Realtime && now.State == stop.State && occupancy == stop.Occupancy ? stop : new RunStop
+			{
+				Station = stop.Station,
+				Position = stop.Position,
+				Scheduled = plan,
+				Realtime = real,
+				State = now.State,
+				Occupancy = occupancy
+			};
+		}
+
+		List<RunStop> merged = [.. stops.Select(Now)];
+
+		return known ? merged : null;
+	}
+
+	/// <summary>
 	/// Index of the stop the vehicle has last reached (its real-time or scheduled time is not after
 	/// <paramref name="now"/>); -1 when it has not reached the first stop yet.
 	/// </summary>

@@ -94,6 +94,23 @@ public sealed class RunTrack
 	public static RunTrack? Plan(IReadOnlyList<CoursePoint> course, IReadOnlyList<(double Latitude, double Longitude)>? path) =>
 		Create([.. course.Select(stop => stop with { Time = stop.Scheduled ?? stop.Time })], path);
 
+	/// <summary>
+	/// The part of a path between the first and the last of these stops, found stop after stop: a line that comes through a
+	/// street twice is cut where this run is. Null when the path does not follow the stops.
+	/// </summary>
+	public static IReadOnlyList<(double Latitude, double Longitude)>? Cut(IReadOnlyList<(double Latitude, double Longitude)>? path, IReadOnlyList<CoursePoint> stops)
+	{
+		if (path is not { Count: > 1 } || stops.Count < 2) return null;
+
+		var track = new RunTrack([.. stops], [.. path], new double[stops.Count]);
+
+		if (!track.LayStops()) return null;
+
+		double from = track._meters[0], to = track._meters[^1];
+
+		return to <= from ? null : (List<(double, double)>)[track.PointAt(from), .. path.Where((_, i) => track._along[i] > from && track._along[i] < to), track.PointAt(to)];
+	}
+
 	/// <summary>Where the run is at the moment; null before it starts and after it has ended.</summary>
 	public RunPlace? Place(DateTimeOffset moment)
 	{

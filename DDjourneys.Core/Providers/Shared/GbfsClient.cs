@@ -126,7 +126,7 @@ public sealed class GbfsClient(ApiClient apiClient)
 				new SharedStation(operatorName, stationId, station.Name ?? station.ShortName ?? stationId,
 					latitude, longitude, Math.Max(0, row?.NumBikesAvailable ?? 0),
 					isVirtual ? null : row?.NumDocksAvailable, row?.IsRenting,
-					AbsoluteLink(station.RentalUris?.Android), AbsoluteWeb(station.RentalUris?.Web), website,
+					AbsoluteLink(station.RentalUris?.App), AbsoluteWeb(station.RentalUris?.Web), website,
 					row?.LastReported is { } reportedAt ? FromPosix(reportedAt) : null,
 					operatorId ?? operatorName, isVirtual, isVirtual ? null : station.Capacity, electric,
 					appPackage, cargo));
@@ -167,7 +167,7 @@ public sealed class GbfsClient(ApiClient apiClient)
 			vehicles.Add(
 				new SharedVehicle(operatorId, operatorName, id, latitude, longitude, kind,
 					bike.RangeMeters is { } range and > 0 ? (int)Math.Round(range) : null,
-					AbsoluteLink(bike.RentalUris?.Android), AbsoluteWeb(bike.RentalUris?.Web), website,
+					AbsoluteLink(bike.RentalUris?.App), AbsoluteWeb(bike.RentalUris?.Web), website,
 					appPackage, bike.LastReported is { } reportedAt ? FromPosix(reportedAt) : null));
 		}
 
