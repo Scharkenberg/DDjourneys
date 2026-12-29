@@ -596,12 +596,17 @@ public partial class WidgetSetupPage : PanePage, IQueryAttributable
 
 		if (!await Quietly.DelayAsync(SaveDelay, cancel.Token)) return;
 
-		// An async void: a failed write (the store, the widget board) must not end the app.
-		try { SaveNow(); }
+		SaveNow();
+	}
+
+	/// <summary>Called from page events and an async void: a failed write (the store, the widget board) must not end the app.</summary>
+	private void SaveNow()
+	{
+		try { Save(); }
 		catch (Exception ex) { DiagnosticLog.Write($"[Widgets] saving the set-up failed: {ex.Message}"); }
 	}
 
-	private void SaveNow()
+	private void Save()
 	{
 		_save?.Cancel();
 

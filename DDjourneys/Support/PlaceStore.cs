@@ -246,24 +246,22 @@ public sealed class PlaceStore
 		RaiseChanged();
 	}
 
-	/// <summary>Keeps a named connection; a connection with the same name is replaced.</summary>
-	public void AddSavedRoute(SavedRoute route)
+	/// <summary>Keeps a connection; false when there is no room for another (none is dropped for it).</summary>
+	public bool AddSavedRoute(SavedRoute route)
 	{
 		lock (_gate)
 		{
-			_savedRoutes.RemoveAll(r => SameName(r, route));
+			_savedRoutes.RemoveAll(saved => SameRoute(saved, route));
+
+			if (_savedRoutes.Count >= MaxSavedRoutes) return false;
 
 			_savedRoutes.Insert(0, route);
-
-			if (_savedRoutes.Count > MaxSavedRoutes)
-			{
-				_savedRoutes.RemoveRange(MaxSavedRoutes, _savedRoutes.Count - MaxSavedRoutes);
-			}
-
 			SaveSavedRoutes();
 		}
 
 		RaiseChanged();
+
+		return true;
 	}
 
 	/// <summary>The saved connection of exactly these places and stays, if there is one.</summary>
@@ -271,11 +269,9 @@ public sealed class PlaceStore
 	{
 		lock (_gate)
 		{
-			string key = RouteKeyOf(route);
+			var asked = new SavedRoute(string.Empty, route.From, route.To, route.Stopovers);
 
-			return _savedRoutes.FirstOrDefault(
-				saved => RouteKeyOf(new(saved.From, saved.To, saved.Stopovers)) == key
-					&& saved.Stopovers.Select(stop => stop.Minutes).SequenceEqual(route.Stopovers.Select(stop => stop.Minutes)));
+			return _savedRoutes.FirstOrDefault(saved => SameRoute(saved, asked));
 		}
 	}
 
@@ -283,7 +279,7 @@ public sealed class PlaceStore
 	{
 		lock (_gate)
 		{
-			if (_savedRoutes.RemoveAll(r => SameName(r, route)) == 0) return;
+			if (_savedRoutes.RemoveAll(saved => SameRoute(saved, route)) == 0) return;
 
 			SaveSavedRoutes();
 		}
@@ -291,8 +287,10 @@ public sealed class PlaceStore
 		RaiseChanged();
 	}
 
-	private static bool SameName(SavedRoute a, SavedRoute b) =>
-		string.Equals(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+	/// <summary>The same places and stays; two connections may well read the same (a stop of that name in two towns).</summary>
+	private static bool SameRoute(SavedRoute a, SavedRoute b) =>
+		RouteKeyOf(new(a.From, a.To, a.Stopovers)) == RouteKeyOf(new(b.From, b.To, b.Stopovers))
+			&& a.Stopovers.Select(stop => stop.Minutes).SequenceEqual(b.Stopovers.Select(stop => stop.Minutes));
 
 	public void AddRecent(Location place)
 	{

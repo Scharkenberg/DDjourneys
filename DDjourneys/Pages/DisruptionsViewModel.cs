@@ -219,6 +219,14 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 				});
 
 		OpenCommand = new AsyncCommand<DisruptionRow>(OpenAsync);
+
+		// The cards hold words.
+		ListenToLocalization(_localization, () =>
+		{
+			_rowOf.Clear();
+			BuildYourLines();
+			_ = RebuildAsync();
+		});
 	}
 
 	public AsyncCommand RefreshCommand { get; }
@@ -345,7 +353,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 
 			if (cts.IsCancellationRequested || IsDisposed) return;
 
-			Kept[KeptKey] = (DateTimeOffset.Now, report);
+			Kept.Keep(KeptKey, report);
 			_stamp = null;
 
 			Apply(report);
@@ -356,12 +364,12 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 			DiagnosticLog.Write($"Disruptions failed: {ex}");
 
 			// Offline (or the service down): the list this session last had stands, stamped with its time.
-			if (Kept.TryGetValue(KeptKey, out (DateTimeOffset At, DisruptionReport Report) kept))
+			if (Kept.TryGet(KeptKey, out DateTimeOffset at, out DisruptionReport? kept))
 			{
 				_stamp = string.Format(System.Globalization.CultureInfo.CurrentCulture,
-					_localization.CurrentStrings.Departures.CachedBoard, Format.Stamp(kept.At));
+					_localization.CurrentStrings.Departures.CachedBoard, Format.Stamp(at));
 
-				Apply(kept.Report, fresh: false);
+				Apply(kept, fresh: false);
 			}
 			else
 			{
@@ -379,8 +387,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 	}
 
 	// The last list per provider and short-term mode, for the session: what the page shows when it cannot ask.
-	private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (DateTimeOffset At, DisruptionReport Report)> Kept =
-		new(StringComparer.Ordinal);
+	private static readonly Recent<DisruptionReport> Kept = new(4);
 
 	private string? _stamp;
 
@@ -407,17 +414,38 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 	}
 
 	/// <summary>
-	/// Line filter: names separated by comma, semicolon or space. A name matches a line exactly ("7" is line 7, not
-	/// 17 or S7); letters alone match every line with that prefix and a number ("S" is S1, S2, ...).
+	/// Line filter: a name matches a line exactly ("7" is line 7, not 17 or S7; "S 1" is S1); letters alone match every
+	/// line with that prefix and a number ("S" is S1, S2, ...).
 	/// </summary>
-	private static bool MatchesLines(Disruption change, string[] names) =>
-		change.Lines.Any(
-			line => names.Any(
-				name => string.Equals(line.Name, name, StringComparison.CurrentCultureIgnoreCase)
-					|| (name.All(char.IsLetter)
-						&& line.Name.Length > name.Length
-						&& line.Name.StartsWith(name, StringComparison.CurrentCultureIgnoreCase)
-						&& line.Name[name.Length..].All(char.IsDigit))));
+	private static bool MatchesLines(Disruption change, IReadOnlyList<string> names) =>
+		names.Any(
+			name => LineDisruptions.AffectsLine(change, name)
+				|| (name.All(char.IsLetter)
+					&& change.Lines.Select(line => BoardFilter.LineKey(line.Name)).Any(
+						line => line.Length > name.Length && line.StartsWith(name, StringComparison.Ordinal) && line[name.Length..].All(char.IsDigit))));
+
+	/// <summary>The lines asked for, separated by comma, semicolon or space; letters with a number behind them are one name ("S 1").</summary>
+	private static List<string> NamesIn(string filter)
+	{
+		List<string> names = [];
+
+		foreach (string part in filter.Split([',', ';'], StringSplitOptions.RemoveEmptyEntries))
+		{
+			bool letters = false;
+
+			foreach (string word in part.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+			{
+				string key = BoardFilter.LineKey(word);
+
+				if (letters && key.All(char.IsDigit)) names[^1] += key;
+				else names.Add(key);
+
+				letters = key.All(char.IsLetter);
+			}
+		}
+
+		return names;
+	}
 
 	/// <summary>
 	/// The pinned "Your lines" section: the active route changes that name a watched line of this provider
@@ -472,8 +500,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 				if (!await Quietly.DelayAsync(TimeSpan.FromMilliseconds(120), cts.Token)) return;
 			}
 
-			string[] names = Filter.Split([',', ';', ' '],
-				StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+			List<string> names = NamesIn(Filter);
 
 			IEnumerable<Disruption> source = _changes;
 
@@ -487,7 +514,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 				source = source.Where(change => _only.Contains(change.Id));
 			}
 
-			if (names.Length > 0)
+			if (names.Count > 0)
 			{
 				source = source.Where(change => MatchesLines(change, names));
 			}
@@ -500,7 +527,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 
 			// General notices of the network lead the list, unless the list is narrowed down.
 			List<DisruptionRow> entries =
-				[.. names.Length == 0 && _only.Count == 0
+				[.. names.Count == 0 && _only.Count == 0
 						? _banners.Select(banner => RowOf(banner, () => new DisruptionRow(banner)))
 						: [],.. shown.Select(change => RowOf(change, () => new DisruptionRow(change)))];
 

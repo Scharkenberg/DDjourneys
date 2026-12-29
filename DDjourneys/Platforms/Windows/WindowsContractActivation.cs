@@ -161,17 +161,25 @@ internal static class WindowsContractActivation
 	{
 		try
 		{
-			if (!EventWaitHandle.TryOpenExisting(PingName, out EventWaitHandle? ping)
-				|| !EventWaitHandle.TryOpenExisting(PongName, out EventWaitHandle? pong))
+			EventWaitHandle? ping, pong;
+			long asked = Environment.TickCount64;
+
+			// An instance that is only just starting has the key before it can answer.
+			while (!EventWaitHandle.TryOpenExisting(PingName, out ping) | !EventWaitHandle.TryOpenExisting(PongName, out pong))
 			{
-				return false;
+				ping?.Dispose();
+				pong?.Dispose();
+
+				if (Environment.TickCount64 - asked > AnswerLimit.TotalMilliseconds) return false;
+
+				Thread.Sleep(100);
 			}
 
-			using (ping)
-			using (pong)
+			using (ping!)
+			using (pong!)
 			{
-				pong.Reset();
-				ping.Set();
+				pong!.Reset();
+				ping!.Set();
 
 				return pong.WaitOne(AnswerLimit);
 			}
@@ -198,6 +206,9 @@ internal static class WindowsContractActivation
 					try
 					{
 						if (other.Id == own.Id || other.SessionId != own.SessionId) continue;
+
+						// Still starting (a slow disk, an update): not hung.
+						if (DateTime.Now - other.StartTime < TimeSpan.FromSeconds(30)) continue;
 
 						other.Kill();
 						other.WaitForExit(3000);

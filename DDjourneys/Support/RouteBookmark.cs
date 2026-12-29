@@ -88,7 +88,12 @@ public sealed partial class RouteBookmark : ObservableObject
 		{
 			var kept = new SavedRoute(string.Empty, route.From, route.To, route.Stopovers);
 
-			_store.AddSavedRoute(kept with { Name = kept.Description });
+			if (!_store.AddSavedRoute(kept with { Name = kept.Description }))
+			{
+				if (_tell is not null) await _tell(string.Format(System.Globalization.CultureInfo.CurrentCulture, strings.RoutesFull, PlaceStore.MaxSavedRoutes));
+
+				return;
+			}
 
 			message = strings.RouteSaved;
 		}

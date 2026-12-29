@@ -77,6 +77,7 @@ public sealed class PlanStrings
 	public required string SetHome { get; init; }
 	public required string SaveRoute { get; init; }
 	public required string ForgetSavedRoute { get; init; }
+	public required string RoutesFull { get; init; }
 	public required string RouteSaved { get; init; }
 	public required string RouteRemoved { get; init; }
 	public required string LocationPermissionDenied { get; init; }

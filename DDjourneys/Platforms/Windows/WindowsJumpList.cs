@@ -14,7 +14,19 @@ namespace DDjourneys.Platforms.Windows;
 /// </summary>
 internal static class WindowsJumpList
 {
-	public static async Task UpdateAsync()
+	/// <summary>Written now and with every change of the language.</summary>
+	public static void Attach()
+	{
+		LocalizationService.Current.PropertyChanged += OnLanguageChanged;
+		_ = UpdateAsync();
+	}
+
+	private static void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+	{
+		if (string.IsNullOrEmpty(e.PropertyName)) _ = UpdateAsync();
+	}
+
+	private static async Task UpdateAsync()
 	{
 		try
 		{

@@ -67,7 +67,7 @@ namespace DDjourneys.WinUI
 				WindowsWidgets.Initialize(app.Services.GetRequiredService<Support.Widgets.IWidgetStore>(),
 					app.Services.GetRequiredService<Support.Widgets.WidgetLoader>());
 
-				_ = WindowsJumpList.UpdateAsync();
+				WindowsJumpList.Attach();
 
 				return app;
 			}

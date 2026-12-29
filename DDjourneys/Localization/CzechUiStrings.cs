@@ -49,6 +49,7 @@ public sealed class CzechUiStrings : IUiStrings
 		SetHome = "Změnit domov",
 		SaveRoute = "Uložit trasu",
 		ForgetSavedRoute = "Odebrat uloženou trasu",
+		RoutesFull = "Nejvýše {0} uložených tras: nejdřív jednu odeber",
 		RouteSaved = "Trasa uložena",
 		RouteRemoved = "Trasa odebrána",
 		LocationPermissionDenied = "Přístup k poloze je vypnutý",

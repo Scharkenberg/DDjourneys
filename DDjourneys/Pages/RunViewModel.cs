@@ -94,6 +94,18 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 		OpenLineMapCommand = new AsyncCommand(OpenLineMapAsync);
 
 		ToggleWatchCommand = new Command(ToggleWatch);
+
+		ListenToLocalization(_localization, () =>
+		{
+			OnPropertyChanged(nameof(WatchDescription));
+
+			// The rows hold words.
+			if (Rows.Count > 0 && _departure is { } departure && Kept.TryGet(KeyOf(departure), out _, out RunDetail? kept))
+			{
+				Rows.Clear();
+				Show(kept, departure);
+			}
+		});
 	}
 
 	/// <summary>Pull to refresh.</summary>
@@ -409,7 +421,7 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 
 			if (Show(detail, departure))
 			{
-				Kept[KeyOf(departure)] = (DateTimeOffset.Now, detail);
+				Kept.Keep(KeyOf(departure), detail);
 				Message = string.Empty;
 			}
 		}
@@ -420,11 +432,11 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 
 			// The rows from the last good load stay; only the note changes. A page opened offline shows the course this
 			// session last had for the run, stamped with its time.
-			if (Rows.Count == 0 && Kept.TryGetValue(KeyOf(departure), out (DateTimeOffset At, RunDetail Detail) kept)
-				&& Show(kept.Detail, departure))
+			if (Rows.Count == 0 && Kept.TryGet(KeyOf(departure), out DateTimeOffset at, out RunDetail? kept)
+				&& Show(kept, departure))
 			{
 				Message = string.Format(System.Globalization.CultureInfo.CurrentCulture,
-					_localization.CurrentStrings.Departures.CachedBoard, Format.Stamp(kept.At));
+					_localization.CurrentStrings.Departures.CachedBoard, Format.Stamp(at));
 			}
 			else
 			{
@@ -441,9 +453,8 @@ public sealed partial class RunViewModel : StatusViewModel, IQueryAttributable
 		}
 	}
 
-	// The last course per run, for the session: what the page shows when it cannot ask.
-	private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (DateTimeOffset At, RunDetail Detail)> Kept =
-		new(StringComparer.Ordinal);
+	// The last courses, for the session: what the page shows when it cannot ask.
+	private static readonly Recent<RunDetail> Kept = new();
 
 	private static string KeyOf(Departure departure) => $"{departure.StopId}|{departure.Id}|{departure.Scheduled:O}";
 

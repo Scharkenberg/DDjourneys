@@ -401,6 +401,8 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"[Departures] line map for {row.Line.Name} failed: {ex.Message}");
+
+			ShowFailure(UserError.Text(ex, _settings.ShowTechnicalDetails));
 		}
 	}
 

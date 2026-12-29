@@ -49,6 +49,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		SetHome = "Change home",
 		SaveRoute = "Save route",
 		ForgetSavedRoute = "Remove saved route",
+		RoutesFull = "At most {0} saved routes: remove one first",
 		RouteSaved = "Route saved",
 		RouteRemoved = "Route removed",
 		LocationPermissionDenied = "Location access is off",

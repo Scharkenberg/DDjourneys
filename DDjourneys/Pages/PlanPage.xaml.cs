@@ -35,6 +35,8 @@ public partial class PlanPage : PanePage, IQueryAttributable
 
 		vm.Choose = (title, detail, options) => ChoiceSheet.AskChipsAsync(DialogPage, IconGlyph.Clock, title, detail, options);
 
+		vm.Confirm = (title, message) => DisplayAlertAsync(title, message, _localization.CurrentStrings.Common.Ok, _localization.CurrentStrings.Common.Cancel);
+
 		vm.ShowError = message => DisplayAlertAsync(_localization.CurrentStrings.Common.SomethingWentWrong,
 			message, _localization.CurrentStrings.Common.Ok);
 	}

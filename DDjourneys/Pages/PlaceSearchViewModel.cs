@@ -208,6 +208,12 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 		IsSearching = false;
 	}
 
+	/// <summary>The page is back (from the map of a line): a search that leaving it had stopped is made up for.</summary>
+	public void Resume()
+	{
+		if (!_answered && _search is null && Query.Trim().Length >= MinQueryLength) OnQueryChanged();
+	}
+
 	private void CancelCurrent()
 	{
 		CancellationTokenSource? current = _search;
@@ -530,6 +536,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 		if (row is null || _openingLine) return;
 
 		_openingLine = true;
+		IsSearching = true;
 
 		try
 		{
@@ -550,10 +557,13 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 		catch (Exception ex)
 		{
 			DiagnosticLog.Write($"[Place search] line course for {row.Line.Name} failed: {ex.Message}");
+
+			SetMessage(MessageKind.ServiceUnavailable);
 		}
 		finally
 		{
 			_openingLine = false;
+			IsSearching = _search is not null;
 		}
 	}
 

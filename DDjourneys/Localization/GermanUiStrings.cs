@@ -49,6 +49,7 @@ public sealed class GermanUiStrings : IUiStrings
 		SetHome = "Zuhause ändern",
 		SaveRoute = "Verbindung speichern",
 		ForgetSavedRoute = "Gespeicherte Verbindung entfernen",
+		RoutesFull = "Höchstens {0} gespeicherte Verbindungen: Entferne zuerst eine",
 		RouteSaved = "Verbindung gespeichert",
 		RouteRemoved = "Verbindung entfernt",
 		LocationPermissionDenied = "Standort ist nicht freigegeben",

@@ -27,6 +27,7 @@ public partial class PlaceSearchPage : PanePage
 	{
 		base.OnAppearing();
 		Motion.EnterPage(this);
+		_vm.Resume();
 
 		// The field takes focus the moment it is in the window (no fixed delay).
 		if (QueryEntry.IsLoaded)

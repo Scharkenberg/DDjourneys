@@ -365,7 +365,7 @@ public sealed partial class ResultsViewModel :
 
 				if (!_showingKept && !HasError && Items.Count > 0)
 				{
-					Kept[KeyOf(query)] = (DateTimeOffset.Now, [.. Items.Select(item => item.Journey)]);
+					Kept.Keep(KeyOf(query), [.. Items.Select(item => item.Journey)]);
 				}
 
 				if (toppingUp)
@@ -674,10 +674,9 @@ public sealed partial class ResultsViewModel :
 		RefreshStatusText();
 	}
 
-	// The journeys last shown per route (process lifetime): a search the service cannot answer (offline, down) shows
+	// The journeys last shown for the last few routes (process lifetime): a search the service cannot answer (offline, down) shows
 	// those still to come, stamped with when they were fetched, instead of an empty page.
-	private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (DateTimeOffset Fetched, Journey[] Journeys)> Kept =
-		new(StringComparer.Ordinal);
+	private static readonly Recent<Journey[]> Kept = new();
 
 	private bool _showingKept;
 
@@ -690,7 +689,7 @@ public sealed partial class ResultsViewModel :
 
 	private bool ShowKept(JourneyQuery query)
 	{
-		if (!Kept.TryGetValue(KeyOf(query), out (DateTimeOffset Fetched, Journey[] Journeys) kept)) return false;
+		if (!Kept.TryGet(KeyOf(query), out DateTimeOffset fetched, out Journey[]? kept)) return false;
 
 		DateTimeOffset now = DateTimeOffset.Now;
 		// Only what still lies ahead and near the asked time (the key leaves the time out: a search for tomorrow must
@@ -700,7 +699,7 @@ public sealed partial class ResultsViewModel :
 				is { } at && at >= query.DateTime - TimeSpan.FromHours(query.SearchMode == JourneySearchMode.Arrival ? 2 : 0.1)
 				&& at <= query.DateTime + TimeSpan.FromHours(query.SearchMode == JourneySearchMode.Arrival ? 0.1 : 2);
 
-		Journey[] ahead = [.. kept.Journeys.Where(journey => (JourneyWindow.PlannedEnd(journey) ?? now) > now && Near(journey))];
+		Journey[] ahead = [.. kept.Where(journey => (JourneyWindow.PlannedEnd(journey) ?? now) > now && Near(journey))];
 
 		if (ahead.Length == 0) return false;
 
@@ -709,9 +708,9 @@ public sealed partial class ResultsViewModel :
 		_showingKept = true;
 		HasError = false;
 		WhenText = string.Format(CultureInfo.CurrentCulture, _localization.CurrentStrings.Departures.CachedBoard,
-			Format.Stamp(kept.Fetched));
+			Format.Stamp(fetched));
 
-		DiagnosticLog.Write($"[Results] the service did not answer: {ahead.Length} journeys of {kept.Fetched:HH:mm} shown");
+		DiagnosticLog.Write($"[Results] the service did not answer: {ahead.Length} journeys of {fetched:HH:mm} shown");
 
 		return true;
 	}

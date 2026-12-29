@@ -31,7 +31,7 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 		Languages = ChoiceGroup.Of<string>(() => _localization.LanguageCode, SelectLanguage,
 			[.. _localization.AvailableLanguages.Select(pack => (pack.Code, (Func<string>)(() => pack.DisplayName)))]);
-		ResetCommand = new Command(Reset);
+		ResetCommand = new AsyncCommand(ResetAsync);
 		ShareLogCommand = new AsyncCommand(ShareLogAsync);
 		ClearLogCommand = new Command(ClearLog);
 		CopyInterfacesCommand = new AsyncCommand(CopyInterfacesAsync);
@@ -240,7 +240,10 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 
 	/// <summary>The UI languages, one row each (the names are their own, never translated).</summary>
 	public ChoiceGroup Languages { get; }
-	public Command ResetCommand { get; }
+	public AsyncCommand ResetCommand { get; }
+
+	/// <summary>Asks before the settings are reset (title).</summary>
+	public Func<string, Task<bool>>? Confirm { get; set; }
 
 	/// <summary>The plain stored switches; the page binds them directly (<c>Settings.ShowPlatforms</c>).</summary>
 	public AppSettings Settings => _settings;
@@ -491,8 +494,10 @@ public sealed partial class SettingsViewModel : DisposableViewModel
 		OnPropertyChanged(string.Empty);
 	}
 
-	private void Reset()
+	private async Task ResetAsync()
 	{
+		if (Confirm is { } confirm && !await confirm(_localization.CurrentStrings.Settings.ResetJourneySettings)) return;
+
 		_settings.ResetJourneyDefaults();
 		OnPropertyChanged(string.Empty);
 	}

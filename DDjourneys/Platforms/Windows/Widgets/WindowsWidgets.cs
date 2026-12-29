@@ -286,7 +286,7 @@ internal static partial class WindowsWidgets
 					await MainThread.InvokeOnMainThreadAsync(
 						() =>
 						{
-							if (App.Current is not { } app || app.Windows.Count == 0) return false;
+							if (App.Current is not { } app || app.Windows.Count == 0 || Shell.Current?.CurrentPage is null) return false;
 
 							lock (Gate)
 							{

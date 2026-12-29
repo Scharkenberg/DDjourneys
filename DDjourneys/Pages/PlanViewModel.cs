@@ -233,17 +233,17 @@ public sealed partial class PlanViewModel : DisposableViewModel
 			new AsyncCommand<RouteLine>(line => SafeAsync(() => UseRouteAsync(line.Route)));
 
 		ForgetLineCommand =
-			new Command<RouteLine>(
-				line => Safe(
-					() =>
+			new AsyncCommand<RouteLine>(
+				line => SafeAsync(
+					async () =>
 					{
-						if (line.Saved is { } saved)
-						{
-							_store.RemoveSavedRoute(saved);
-						}
-						else
+						if (line.Saved is not { } saved)
 						{
 							_store.RemoveRecentRoute(line.Route);
+						}
+						else if (Confirm is not { } confirm || await confirm(_localization.CurrentStrings.Plan.ForgetSavedRoute, line.Text))
+						{
+							_store.RemoveSavedRoute(saved);
 						}
 					}));
 
@@ -262,6 +262,9 @@ public sealed partial class PlanViewModel : DisposableViewModel
 	public Func<JourneyQuery, Task>? OpenResults { get; set; }
 
 	public Func<string, Task>? ShowError { get; set; }
+
+	/// <summary>Asks before a saved route goes (title, what it is about).</summary>
+	public Func<string, string, Task<bool>>? Confirm { get; set; }
 
 	/// <summary>Opens the place search for a stopover; the answer comes back through <see cref="ViaPicked"/>.</summary>
 	public Func<Task>? OpenViaSearch { get; set; }
@@ -326,7 +329,7 @@ public sealed partial class PlanViewModel : DisposableViewModel
 
 	public AsyncCommand<RouteLine> UseLineCommand { get; }
 
-	public Command<RouteLine> ForgetLineCommand { get; }
+	public AsyncCommand<RouteLine> ForgetLineCommand { get; }
 
 	/// <summary>Home, favourites and recent places, one strip of chips.</summary>
 	public ObservableCollection<PlaceChip> PlaceChips { get; } = [];
