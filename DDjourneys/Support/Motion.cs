@@ -11,7 +11,7 @@ namespace DDjourneys.Support;
 /// Rules: never block interaction, never leave a view invisible, never throw.
 /// <para>
 /// Budget (owner, latency round 2026-12-19): nothing delays content and no animation runs longer than 120 ms. A page
-/// appears complete on its first frame (no page entrance or exit, no cascade, no card entrance); the pressed state is
+/// appears complete, its body fading in within 80 ms (never on iOS; no exit, no cascade, no card entrance); the pressed state is
 /// native and starts on touch-down (<see cref="PressFeedback"/>). What is left: <c>Motion.OnShow</c> (late content fades
 /// in), <c>Motion.Pulse</c> (a changed value dips), <c>Breathe</c>, <c>Turn</c>, <see cref="SpinAsync"/> and the panes.
 /// </para>

@@ -400,6 +400,12 @@ public sealed partial class ResultsViewModel :
 	}
 
 	/// <summary>A card per journey; one that cannot be shown is left out and logged.</summary>
+	/// <summary>The page's clock: journeys that have left step back.</summary>
+	public void Tick()
+	{
+		foreach (JourneyCardModel card in Items) card.Tick();
+	}
+
 	private List<JourneyCardModel> CardsOf(IReadOnlyList<Journey> journeys)
 	{
 		List<JourneyCardModel> cards = [with(capacity: journeys.Count)];
@@ -408,7 +414,10 @@ public sealed partial class ResultsViewModel :
 		{
 			try
 			{
-				cards.Add(new JourneyCardModel(journey) { Passenger = _settings.Passenger, Actions = FollowActions(journey) });
+				var card = new JourneyCardModel(journey) { Passenger = _settings.Passenger, Actions = FollowActions(journey) };
+
+				card.Tick();
+				cards.Add(card);
 			}
 			catch (Exception ex) { DiagnosticLog.Write($"Journey card failed:\n{ex}"); }
 		}

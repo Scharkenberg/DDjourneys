@@ -319,7 +319,7 @@ public sealed class AppSettings
 	/// other layers: global, not provider-scoped.</summary>
 	public bool MapVehicles { get => Read("mapVehicles", false); set => Write("mapVehicles", value); }
 
-	/// <summary>The library that draws the map: "carto" (vector, needs a key) or "leaflet" (raster tiles, no key).</summary>
+	/// <summary>The library that draws the map: "carto" (vector; its CARTO key is optional) or "leaflet" (raster tiles, no key).</summary>
 	public MapEngine MapEngine
 	{
 		get => MapAvailability.Engine;

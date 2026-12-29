@@ -146,8 +146,8 @@ public sealed partial class JourneyCardModel : ObservableObject
 		ArrivalIsGood = Format.IsOnTime(arrives);
 
 		NoticeCount =
-			journey.Notices.Count + journey.Legs.Sum(l => l.Notices.Count)
-			+ journey.Transfers.Sum(t => t.Notices.Count);
+			journey.Notices.Concat(journey.Legs.SelectMany(leg => leg.Notices)).Concat(journey.Transfers.SelectMany(change => change.Notices))
+				.Where(notice => !string.IsNullOrWhiteSpace(notice)).Distinct().Count();
 
 		HasNotices = NoticeCount > 0;
 
@@ -155,6 +155,11 @@ public sealed partial class JourneyCardModel : ObservableObject
 	}
 
 	public Journey Journey { get; }
+
+	/// <summary>A journey that has left steps back in the list of results.</summary>
+	public double Strength { get; private set => SetProperty(ref field, value); } = 1;
+
+	public void Tick() => Strength = Journey.Departure < DateTimeOffset.UtcNow.AddMinutes(-1) ? 0.55 : 1;
 
 	/// <summary>Whether the card names where the journey starts and ends (the detail page already does).</summary>
 	public bool ShowEndpoints { get; init; } = true;

@@ -41,8 +41,8 @@ public sealed partial class JourneyViewModel :
 
 	private readonly WalkDirections _directions;
 
-	/// <summary>Tickets borrowed from another interface (a provider that quotes none): per journey, or per part of a joined one.</summary>
-	private Dictionary<Journey, IReadOnlyList<JourneyFare>> _borrowedFares = new(ReferenceEqualityComparer.Instance);
+	/// <summary>Tickets borrowed from another interface (a provider that quotes none): per journey, or per part of a joined one, by timetable identity (a refresh makes new objects).</summary>
+	private Dictionary<string, IReadOnlyList<JourneyFare>> _borrowedFares = [];
 
 	private CancellationTokenSource? _borrowing;
 
@@ -345,7 +345,76 @@ public sealed partial class JourneyViewModel :
 		{
 			row.RefreshActive();
 		}
+
+		_ = FollowRealityAsync();
 	}
+
+	/// <summary>When the journey on screen was put there or asked for again.</summary>
+	private long _askedAt;
+
+	/// <summary>
+	/// Around the time of the journey its rides are asked for quietly once a minute while the page shows (one small request
+	/// per ride that is not over). Nothing is searched, and the page is built anew only for news. When no answer has come
+	/// for some minutes the status line says from when the times are.
+	/// </summary>
+	private async Task FollowRealityAsync()
+	{
+		if (_journey is not { Departure: { } departure, Arrival: { } arrival } current || _alternative is not null || IsRefreshing) return;
+
+		DateTimeOffset now = DateTimeOffset.UtcNow;
+
+		if (now < departure.AddMinutes(-45) || now > arrival || Environment.TickCount64 - _askedAt < 60_000) return;
+
+		_askedAt = Environment.TickCount64;
+
+		try
+		{
+			Journey? fresh = await _refresher.RefreshAsync(current, _settings.TimeoutSeconds);
+
+			if (IsDisposed || IsRefreshing || !ReferenceEquals(_journey, current)) return;
+
+			if (fresh is null)
+			{
+				SayAge();
+
+				return;
+			}
+
+			_answeredAt = DateTimeOffset.UtcNow;
+
+			if (_saysAge) AlternativeStatus = string.Empty;
+
+			_saysAge = false;
+
+			if (HasNews(current, fresh)) Load(fresh);
+		}
+		catch (Exception ex)
+		{
+			DiagnosticLog.Write($"[Journey] quiet refresh failed: {ex.Message}");
+
+			if (!IsDisposed && ReferenceEquals(_journey, current)) SayAge();
+		}
+	}
+
+	private DateTimeOffset _answeredAt;
+	private bool _saysAge;
+
+	private void SayAge()
+	{
+		if (DateTimeOffset.UtcNow - _answeredAt < TimeSpan.FromMinutes(3) || (HasAlternativeStatus && !_saysAge)) return;
+
+		AlternativeStatus = string.Format(CultureInfo.CurrentCulture, _localization.CurrentStrings.Tracking.AsOf, Format.Stamp(_answeredAt));
+		_saysAge = true;
+	}
+
+	private static bool HasNews(Journey shown, Journey fresh) =>
+		shown.Legs.Count != fresh.Legs.Count
+			|| shown.Legs.Zip(fresh.Legs).Any(
+				static pair => pair.First.RealtimeDeparture != pair.Second.RealtimeDeparture
+					|| pair.First.RealtimeArrival != pair.Second.RealtimeArrival
+					|| pair.First.IsCancelled != pair.Second.IsCancelled
+					|| pair.First.DeparturePlatform != pair.Second.DeparturePlatform
+					|| pair.First.ArrivalPlatform != pair.Second.ArrivalPlatform);
 
 	public void StopObservingTracking()
 	{
@@ -546,7 +615,8 @@ public sealed partial class JourneyViewModel :
 				next = result.Journeys[0];
 			}
 
-			if (next is null || ReferenceEquals(next, journey))
+			// Every try still left too early: that is no answer.
+			if (next is null || ReferenceEquals(next, journey) || next.Legs.ElementAtOrDefault(index)?.EffectiveDeparture < notBefore)
 			{
 				AlternativeStatus = strings.LegNone;
 
@@ -888,6 +958,9 @@ public sealed partial class JourneyViewModel :
 		try
 		{
 			_journey = journey;
+			_askedAt = Environment.TickCount64;
+			_answeredAt = DateTimeOffset.UtcNow;
+			_saysAge = false;
 			UpdateFollowState();
 
 			Notify(nameof(IsHandOffAvailable), nameof(HasLegAlternatives), nameof(HasDocument));

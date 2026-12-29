@@ -7,7 +7,7 @@ namespace DDjourneys.Support;
 /// light and/or dark palette in <see cref="ThemeCatalog"/> use those; a missing variant (and the
 /// two system-accent sets) is derived with <see cref="PaletteBuilder"/>, which guarantees legible contrast.
 /// </summary>
-public sealed record ColorOption(string Id, string Name, string NameDe, ThemeDef? Light, ThemeDef? Dark, Color Seed,
+public sealed record ColorOption(string Id, string Name, string NameDe, string NameCs, ThemeDef? Light, ThemeDef? Dark, Color Seed,
 	bool Solarized, bool FollowsSystemAccent);
 
 public static class ColorCatalog
@@ -36,6 +36,27 @@ public static class ColorCatalog
 		["Coral"] = "Koralle",
 		["Orchid"] = "Orchidee",
 		["Dusk"] = "Dämmerung"
+	};
+
+	private static readonly Dictionary<string, string> CzechNames = new(StringComparer.OrdinalIgnoreCase)
+	{
+		["Default"] = "Výchozí",
+		["Forest"] = "Les",
+		["Ember"] = "Žár",
+		["Midnight"] = "Půlnoc",
+		["Graphite"] = "Grafit",
+		["Red-green safe"] = "Bezpečné pro červenou a zelenou",
+		["Blue-yellow safe"] = "Bezpečné pro modrou a žlutou",
+		["High Contrast"] = "Vysoký kontrast",
+		["Rosé"] = "Růžová",
+		["Sand"] = "Písek",
+		["Mint"] = "Máta",
+		["Lavender"] = "Levandule",
+		["Citrus"] = "Citrus",
+		["Sky"] = "Obloha",
+		["Coral"] = "Korál",
+		["Orchid"] = "Orchidej",
+		["Dusk"] = "Soumrak"
 	};
 
 	public static IReadOnlyList<ColorOption> All { get; } = Build();
@@ -108,8 +129,8 @@ public static class ColorCatalog
 		// Without a readable accent both would only be the default set under another name.
 		if (SystemAccent.IsAvailable)
 		{
-			list.Add(new(SystemId, "System accent colour", "Systemakzentfarbe", null, null, DefaultSeed, false, true));
-			list.Add(new(SystemSolarizedId, "System accent colour, solarized", "Systemakzentfarbe, Solarized", null, null, DefaultSeed, true, true));
+			list.Add(new(SystemId, "System accent colour", "Systemakzentfarbe", "Systémová barva", null, null, DefaultSeed, false, true));
+			list.Add(new(SystemSolarizedId, "System accent colour, solarized", "Systemakzentfarbe, Solarized", "Systémová barva, Solarized", null, null, DefaultSeed, true, true));
 		}
 
 		List<string> order = [];
@@ -137,7 +158,7 @@ public static class ColorCatalog
 			string name = family == DefaultId ? "Default" : DisplayName(first.Name);
 			bool solarized = family == "solarized" || family.EndsWith("-solarized", StringComparison.Ordinal);
 
-			list.Add(new ColorOption(family, name, GermanName(name), l, d,
+			list.Add(new ColorOption(family, name, Translated(name, GermanNames), Translated(name, CzechNames), l, d,
 				Color.FromArgb(first.Colours[6]), solarized, false));
 		}
 
@@ -165,7 +186,7 @@ public static class ColorCatalog
 		return themeName;
 	}
 
-	private static string GermanName(string name)
+	private static string Translated(string name, Dictionary<string, string> names)
 	{
 		const string solarized = " Solarized";
 
@@ -173,10 +194,10 @@ public static class ColorCatalog
 		{
 			string head = name[..^solarized.Length];
 
-			return GermanNames.TryGetValue(head, out string? de) ? de + solarized : name;
+			return names.TryGetValue(head, out string? translated) ? translated + solarized : name;
 		}
 
-		return GermanNames.TryGetValue(name, out string? mapped) ? mapped : name;
+		return names.GetValueOrDefault(name, name);
 	}
 
 	private static Rgb ToRgb(Color c) =>

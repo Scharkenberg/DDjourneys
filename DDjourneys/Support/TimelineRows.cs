@@ -1001,6 +1001,7 @@ public static class TimelineRowFactory
 									Description =
 										$"{TimeOf(stop.EffectiveDeparture ?? stop.EffectiveArrival)}, " +
 										StopLabel.Compose(stop.Station) +
+										(stop.IsCancelled ? $", {NotServed}" : string.Empty) +
 										Spoken(
 											stop.IsCancelled
 												? OccupancyLevel.Unknown
@@ -1009,8 +1010,9 @@ public static class TimelineRowFactory
 								})],
 				RailBottom = color,
 				Description =
-					$"{leg.Line?.Name ?? Format.TransportMode(leg.Mode)}, " +
-					Format.Duration(leg.EffectiveDeparture, leg.EffectiveArrival)
+					$"{leg.Line?.Name ?? Format.TransportMode(leg.Mode)}{(leg.Line?.Destination is { Length: > 0 } towards ? $" {towards}" : string.Empty)}, " +
+					Format.Duration(leg.EffectiveDeparture, leg.EffectiveArrival) +
+					(leg.IsCancelled ? $", {strings.Cancelled}" : string.Empty)
 			};
 
 		rows.Add(legRow);
@@ -1048,6 +1050,8 @@ public static class TimelineRowFactory
 		}
 	}
 
+	private static string NotServed => LocalizationService.Current.CurrentStrings.WatchedLines.StopNotServed;
+
 	/// <summary>The stop row where a ride starts (<paramref name="departing"/>) or ends.</summary>
 	private static StopRow RideStop(JourneyLeg leg, bool departing, Color color, Color railTop,
 		Color railBottom, TimelineOptions options, JourneyStrings strings)
@@ -1061,6 +1065,10 @@ public static class TimelineRowFactory
 			: PlatformText(leg.ArrivalPlatform, leg.ArrivalPlatformKind);
 		StopTime? call = leg.Stops.Count == 0 ? null : departing ? leg.Stops[0] : leg.Stops[^1];
 		OccupancyLevel occupancy = OccupancyAt(call, options);
+		bool notServed = leg.IsRide
+			&& (departing
+				? leg.Stops.Count > 0 && leg.Stops[0].CannotBoard
+				: leg.Stops.Count > 1 && leg.Stops[^1].CannotAlight);
 
 		return new StopRow
 		{
@@ -1072,16 +1080,14 @@ public static class TimelineRowFactory
 			Place = PlaceOf(stop),
 			Stop = stop,
 			PlatformText = options.ShowPlatforms ? platform : null,
-			IsNotServed = leg.IsRide
-				&& (departing
-					? leg.Stops.Count > 0 && leg.Stops[0].CannotBoard
-					: leg.Stops.Count > 1 && leg.Stops[^1].CannotAlight),
+			IsNotServed = notServed,
 			NodeColor = color,
 			Occupancy = occupancy,
 			RailTop = railTop,
 			RailBottom = railBottom,
 			Description =
 				$"{Format.TimeOrDash(time)}, {(departing ? strings.Depart : strings.Arrive)} {StopLabel.Compose(stop)}"
+				+ (notServed ? $", {NotServed}" : string.Empty)
 				+ Spoken(occupancy, platform)
 		};
 	}
@@ -1184,7 +1190,10 @@ public static class TimelineRowFactory
 					RailBottom = rail,
 					Description =
 						$"{strings.ChangeAt} {StopLabel.Compose(from.To)}, " +
-						Format.Duration(boundary.Wait) +
+						(block ?? (boundary.ShowWait ? Format.Wait(boundary.Wait, boundary.Spare, strings) : string.Empty)) +
+						(connectionText is null ? string.Empty : $", {connectionText}") +
+						(boundary.WalkTime is { } onFoot ? $", {strings.Walk} {Format.Duration(onFoot)}" : string.Empty) +
+						(boundary.Endangered && block is null && boundary.Wait >= TimeSpan.Zero ? $", {strings.ConnectionMayBeMissed}" : string.Empty) +
 						Spoken(arrivalOccupancy, null) + Spoken(departureOccupancy, null)
 				});
 		}
@@ -1224,7 +1233,8 @@ public static class TimelineRowFactory
 					RailTop = rail,
 					RailBottom = rail,
 					Description =
-						JoinText($"{strings.Walk} {walkText} {strings.To} {StopLabel.Compose(to.From)}".Replace("  ", " "), risk)!
+						JoinText($"{strings.Walk} {walkText} {strings.To} {StopLabel.Compose(to.From)}".Replace("  ", " "),
+							boundary.ShowWait && block is null ? Format.Wait(boundary.Wait, boundary.Spare, strings) : null, risk)!
 				});
 			}
 		}

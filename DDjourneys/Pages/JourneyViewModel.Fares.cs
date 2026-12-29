@@ -112,7 +112,7 @@ public sealed partial class JourneyViewModel
 
 	/// <summary>The journey's own tickets, else the ones borrowed for this very journey.</summary>
 	private IReadOnlyList<JourneyFare> QuotedFares(Journey journey) =>
-		journey.Fares.Count > 0 ? journey.Fares : _borrowedFares.GetValueOrDefault(journey, []);
+		journey.Fares.Count > 0 ? journey.Fares : _borrowedFares.GetValueOrDefault(JourneyWindow.IdentityOf(journey), []);
 
 	private string NameOf(JourneyFare fare) =>
 		fare.Kind switch
@@ -203,7 +203,8 @@ public sealed partial class JourneyViewModel
 
 		IReadOnlyList<Journey> pieces = JourneyFollowing.PiecesOf(journey);
 
-		if (!pieces.Any(_fareBorrower.Wants)) return;
+		// Known from before a refresh: prices do not change with the delay.
+		if (!pieces.Any(piece => _fareBorrower.Wants(piece) && !_borrowedFares.ContainsKey(JourneyWindow.IdentityOf(piece)))) return;
 
 		var cancel = new CancellationTokenSource();
 
@@ -231,11 +232,11 @@ public sealed partial class JourneyViewModel
 				return;
 			}
 
-			Dictionary<Journey, IReadOnlyList<JourneyFare>> borrowed = new(ReferenceEqualityComparer.Instance);
+			Dictionary<string, IReadOnlyList<JourneyFare>> borrowed = [];
 
 			for (int i = 0; i < pieces.Count; i++)
 			{
-				borrowed[pieces[i]] = fares[i];
+				borrowed[JourneyWindow.IdentityOf(pieces[i])] = fares[i];
 			}
 
 			_borrowedFares = borrowed;

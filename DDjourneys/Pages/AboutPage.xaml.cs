@@ -8,7 +8,7 @@ namespace DDjourneys.Pages;
 /// <summary>
 /// The README of the project, shown as it is, in the language of the app (German or else English). Both files are part
 /// of the app package (EmbeddedResource entries in the project file), so they are there without a network and always match
-/// the version of the app that shows them. The two files say the same; a test keeps their structure in step.
+/// the version of the app that shows them. The two files say the same and change in the same step.
 /// </summary>
 public partial class AboutPage : PanePage
 {

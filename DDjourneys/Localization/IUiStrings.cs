@@ -874,7 +874,7 @@ public sealed class TicketStrings
 
 // B4 — disruption intelligence
 
-/// <summary>The watched lines: the stars, the planner banner, the "Your lines" section and the disruption notifications.</summary>
+/// <summary>The watched lines: the stars, the planner's badge, the "Your lines" section and the disruption notifications.</summary>
 public sealed class WatchedLineStrings
 {
 	public required string YourLinesTitle { get; init; }

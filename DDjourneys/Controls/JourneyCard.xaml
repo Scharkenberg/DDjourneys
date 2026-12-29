@@ -156,7 +156,7 @@
 	</Border.Resources>
 
 	<!--  The block of the current mode comes first (JourneyCard.EnsureBlocks): each shape is built only once a card shows it  -->
-	<VerticalStackLayout x:Name="Body" Spacing="{DynamicResource SpaceM}">
+	<VerticalStackLayout x:Name="Body" Opacity="{Binding Strength}" Spacing="{DynamicResource SpaceM}">
 
 		<!--  Legs: one line, centered, and swipeable when it is too long for the card; the actions sit beside it  -->
 		<Grid

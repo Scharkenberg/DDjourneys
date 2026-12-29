@@ -7,6 +7,7 @@ public partial class ResultsPage : PanePage
 {
 	private readonly ResultsViewModel _vm;
 	private readonly LocalizationService _localization;
+	private PageTimer? _clock;
 
 	public ResultsPage(ResultsViewModel vm)
 	{
@@ -38,7 +39,21 @@ public partial class ResultsPage : PanePage
 	protected override void OnAppearing()
 	{
 		base.OnAppearing();
+
+		_clock ??= new PageTimer(Dispatcher, TimeSpan.FromSeconds(30), () =>
+		{
+			if (AppVisibility.IsShown) _vm.Tick();
+		});
+		_clock.Start();
+		_vm.Tick();
+
 		Motion.EnterPage(this);
+	}
+
+	protected override void OnDisappearing()
+	{
+		_clock?.Stop();
+		base.OnDisappearing();
 	}
 
 	/// <summary>Only a search whose page is gone is stopped: one that is merely covered finishes, or the list would be found empty on return.</summary>

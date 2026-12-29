@@ -132,7 +132,9 @@ public sealed partial class AppearanceViewModel : DisposableViewModel
 		{
 			ColorCatalog.SystemId => localization.CurrentStrings.Settings.ColorSystem,
 			ColorCatalog.SystemSolarizedId => localization.CurrentStrings.Settings.ColorSystemSolarized,
-			_ => localization.LanguageCode.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? option.NameDe : option.Name
+			_ when localization.LanguageCode.StartsWith("de", StringComparison.OrdinalIgnoreCase) => option.NameDe,
+			_ when localization.LanguageCode.StartsWith("cs", StringComparison.OrdinalIgnoreCase) => option.NameCs,
+			_ => option.Name
 		};
 
 	private static string FontTitle(string id, SettingsStrings s) =>

@@ -125,7 +125,7 @@
 
 			<Label StyleClass="Section" Text="{localization:Tr Extras.MapTitle}" />
 
-			<!--  Which library draws the map: CARTO vector (needs a key and WebGL 2) or Leaflet raster (anything)  -->
+			<!--  Which library draws the map: the vector map or Leaflet raster  -->
 			<controls:RowCard>
 				<controls:CheckRow
 					Title="{localization:Tr Settings.MapEngineCarto}"
@@ -142,7 +142,7 @@
 					CommandParameter="leaflet" />
 			</controls:RowCard>
 
-			<!--  The basemap needs the user's own CARTO key; without a usable one the map stays off  -->
+			<!--  The user's own CARTO key is optional: without a usable one the background comes from OpenFreeMap  -->
 			<Border
 				Padding="0"
 				IsVisible="{Binding MapEngineIsCarto}"

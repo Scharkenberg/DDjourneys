@@ -239,7 +239,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 	public ObservableCollection<DisruptionRow> Rows { get; } = [];
 
 	/// <summary>The watched lines' own active disruptions, pinned above the list (B4). Their state feeds the
-	/// planner banner and the settings row as a side effect (<see cref="WatchedLineStatus.Adopt"/>).</summary>
+	/// planner's badge as a side effect (<see cref="WatchedLineStatus.Adopt"/>).</summary>
 	public IReadOnlyList<DisruptionRow> YourLines
 	{
 		get;
@@ -401,7 +401,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 
 		_banners = report.Banners;
 
-		// The answer the page already has feeds the watched lines' session state (banner, settings row); a kept list
+		// The answer the page already has feeds the watched lines' session state (the planner's badge); a kept list
 		// does not: it is no news.
 		if (fresh)
 		{
