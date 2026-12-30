@@ -18,7 +18,7 @@ public partial class ResultsPage : PanePage
 		_localization = LocalizationService.Current;
 		BindingContext = _vm = vm;
 
-		Search.SizeChanged += (_, _) => StatusStack.Margin = new Thickness(0, Search.Margin.Top + Search.Height + 60, 0, 0);
+		Search.SizeChanged += (_, _) => StatusStack.Margin = new Thickness(0, Search.Margin.Top + Search.Height + 10, 0, 0);
 
 		vm.OpenJourney = journey =>
 		{
@@ -39,6 +39,9 @@ public partial class ResultsPage : PanePage
 	protected override void OnAppearing()
 	{
 		base.OnAppearing();
+
+		// Between the cards of every page the same room.
+		Gaps.ItemSpacing = Density.Profile.SpaceM;
 
 		_clock ??= new PageTimer(Dispatcher, TimeSpan.FromSeconds(30), () =>
 		{

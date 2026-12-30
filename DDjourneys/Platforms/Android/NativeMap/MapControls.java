@@ -208,6 +208,22 @@ final class MapControls {
 		FrameLayout.LayoutParams noteParams = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
 		noteParams.setMargins(dp(8), dp(8), dp(80), 0);
 		root.addView(note, noteParams);
+
+		// A low map (a phone on its side) has no room for four buttons on top of each other: plus and minus side by side.
+		root.addOnLayoutChangeListener((view, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+			final int wanted = b - t < dp(300) ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL;
+
+			if (wanted != zoomGroup.getOrientation()) {
+				view.post(() -> turnZoom(wanted));
+			}
+		});
+	}
+
+	private void turnZoom(int orientation) {
+		boolean flat = orientation == LinearLayout.HORIZONTAL;
+
+		zoomDivider.setLayoutParams(new LinearLayout.LayoutParams(flat ? 1 : ViewGroup.LayoutParams.MATCH_PARENT, flat ? dp(44) : 1));
+		zoomGroup.setOrientation(orientation);
 	}
 
 	private int dp(float value) {

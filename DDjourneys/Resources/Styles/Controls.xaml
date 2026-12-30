@@ -171,7 +171,7 @@
 		<Setter Property="TextColor" Value="{DynamicResource Accent}" />
 		<Setter Property="CharacterSpacing" Value="0.5" />
 		<Setter Property="TextTransform" Value="Uppercase" />
-		<Setter Property="Margin" Value="4,8,0,0" />
+		<Setter Property="Margin" Value="0,8,0,0" />
 	</Style>
 	<Style Class="Subtitle" TargetType="Label">
 		<Setter Property="FontFamily" Value="{DynamicResource FontSemibold}" />

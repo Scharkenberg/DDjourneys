@@ -34,6 +34,7 @@ paths:
 - Questions are a `ChoiceSheet`, popups a `Sheet` with rows (no rim or shadow of the popup itself).
 - Icons: `IconGlyph` paths on a 24 grid; `Icon` is one native shape. A `Button` cannot show one: tappable border plus `Icon`. `Map` opens the map, `MapPin` is a place or where a vehicle is.
 - A control **is** its container (`IconButton` a `Border`, `JourneyCard` the card), never a `ContentView` around one. Hidden XAML children still get native views: what most rows do not show is a `LazyView`.
+- `controls:BesideOrBelow`: two views in one row where the pane is wide enough, else stacked. A phone on its side has width and no height: what stands above a list goes into one row there.
 - `FlexLayout` counts an item's margin twice: write half the gap. Wrapping rows need `AlignContent="Start" AlignItems="Start"`; there is no column spacing.
 - Stop names: `StopLabel.Split` is the one rule for name and city; `StopNameView`. Names in headers and cards are one line that scrolls sideways.
 - Typed fallbacks in bindings (`{x:Static}`) or none: a text fallback for an enum throws once per card.

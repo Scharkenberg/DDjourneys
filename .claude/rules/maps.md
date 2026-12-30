@@ -23,6 +23,7 @@ paths:
 - MapLibre GL is an ES module; the files are the `.mjs` ones renamed to `.js` (the web view has no type for `.mjs`), loaded through `new Function` so that the diagnostics script still parses on an old engine. On an update copy them under these names and drop the `sourceMappingURL` line.
 - The page must never navigate: empty anchors are stopped in the capture phase. Leaflet's css loads after ours, so ours carries `.leaflet-container`.
 - Colours that follow the theme are references (`MapScenes.ThemeRef(key)`, without `@`), resolved when sent.
+- Fare zones have no blue: it read as water.
 - One attribution control. A free strip under the map lets one swipe off it. Auto-fit ends with a manual move.
 
 ## Scenes and layers

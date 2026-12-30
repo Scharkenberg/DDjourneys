@@ -65,10 +65,6 @@ public sealed partial class Skeleton : ContentView
 
 	private static Border Card(int index)
 	{
-		// Slightly different widths per card, so the stack does not look stamped.
-		double[] stops = [150, 120, 170];
-		double stop = stops[index % stops.Length];
-
 		var times = new Grid
 		{
 			ColumnDefinitions =
@@ -83,21 +79,6 @@ public sealed partial class Skeleton : ContentView
 		times.Add(Bar(double.NaN, 4, 2), 1);
 		times.Add(Bar(56, 24), 2);
 
-		var places = new Grid
-		{
-			ColumnDefinitions =
-			[
-				new ColumnDefinition(GridLength.Star),
-				new ColumnDefinition(GridLength.Star)]
-		};
-
-		places.Add(Bar(stop, 12), 0);
-
-		View end = Bar(stop * 0.8, 12);
-
-		end.HorizontalOptions = LayoutOptions.End;
-		places.Add(end, 1);
-
 		var chips = new HorizontalStackLayout { Spacing = 6 };
 
 		chips.Add(Bar(70, 26, 13));
@@ -110,7 +91,6 @@ public sealed partial class Skeleton : ContentView
 		var body = new VerticalStackLayout { Spacing = 8 };
 
 		body.Add(times);
-		body.Add(places);
 		body.Add(facts);
 		body.Add(chips);
 

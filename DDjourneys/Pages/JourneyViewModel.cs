@@ -988,8 +988,6 @@ public sealed partial class JourneyViewModel :
 			new JourneyCardModel(journey)
 			{
 				Passenger = _settings.Passenger,
-				// The page header already names start and destination: the card does not repeat them.
-				ShowEndpoints = false,
 				MapCommand = OpenMapCommand,
 				Actions = Actions
 			};

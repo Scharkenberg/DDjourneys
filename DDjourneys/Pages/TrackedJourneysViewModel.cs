@@ -98,7 +98,6 @@ public sealed partial class TrackedRow : ObservableObject
 	public required string NextText { get; init; }
 	public required string NoticeText { get; init; }
 	public required bool IsExpanded { get; init; }
-	public required IconGlyph ExpandIcon { get; init; }
 	public required bool CanPause { get; init; }
 	public required string PauseText { get; init; }
 	public required bool StartAlertOn { get; init; }
@@ -936,7 +935,6 @@ public sealed partial class TrackedJourneysViewModel : DisposableViewModel, IQue
 			NextText = next,
 			NoticeText = journey.LatestNotice ?? string.Empty,
 			IsExpanded = expanded,
-			ExpandIcon = expanded ? IconGlyph.ChevronUp : IconGlyph.ChevronDown,
 			CanPause = journey.Status != WatchStatus.Recent,
 			PauseText = journey.Status == WatchStatus.Deactivated ? strings.Resume : strings.Pause,
 			StartAlertOn = options.StartAlert,

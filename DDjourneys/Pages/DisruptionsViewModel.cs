@@ -459,7 +459,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 		DateTimeOffset now = DateTimeOffset.UtcNow;
 
 		YourLines =
-				(List<DisruptionRow>)[.. _changes.Where(change => change.IsActiveAt(now)
+				(List<DisruptionRow>)[.. Once(_changes, now).Where(change => change.IsActiveAt(now)
 							&& watched.Any(name => LineDisruptions.AffectsLine(change, name)))
 						.Select(change => new DisruptionRow(change) { Owner = this })];
 
@@ -470,6 +470,11 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 								? _localization.CurrentStrings.WatchedLines.YourLinesNone
 								: string.Empty;
 	}
+
+	/// <summary>The VVO sends some messages several times under different ids: what would read the same stands there once.</summary>
+	private static IEnumerable<Disruption> Once(IEnumerable<Disruption> changes, DateTimeOffset now) =>
+		changes.DistinctBy(change => (change.Title, change.Description, change.PeriodAt(now)?.Begin, change.PeriodAt(now)?.End,
+			string.Join(',', change.Lines.Select(line => line.Name))));
 
 	private DisruptionRow RowOf(object source, Func<DisruptionRow> make)
 	{
@@ -515,7 +520,7 @@ public sealed partial class DisruptionsViewModel : StatusViewModel, IQueryAttrib
 
 		// What applies now comes first, then what is to come, the next one first (each in the provider's order).
 		Disruption[] shown =
-			[.. source.OrderBy(change => change.IsActiveAt(now) ? DateTimeOffset.MinValue : change.PeriodAt(now)?.Begin ?? DateTimeOffset.MaxValue)];
+			[.. Once(source, now).OrderBy(change => change.IsActiveAt(now) ? DateTimeOffset.MinValue : change.PeriodAt(now)?.Begin ?? DateTimeOffset.MaxValue)];
 
 		// General notices of the network lead the list, unless the list is narrowed down.
 		List<DisruptionRow> entries =

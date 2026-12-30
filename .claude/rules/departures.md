@@ -24,6 +24,7 @@ paths:
 ## Disruptions
 - The VVO's route changes name lines, periods and free text, no stops and no path: no diversion is ever drawn or guessed. The stops a run does not serve come from the run itself.
 - `shortterm` in the request means "include short-term changes"; the `Type` field does not tell them apart, so what is missing without the flag is short-term.
+- Messages that read the same (title, text, period, lines) are shown once.
 - A general notice that names a line in its **title** counts for that line; its text is not read (it names the ones to take instead).
 - What applies now comes first, then what is to come by its start. "+N" unfolds in place and is folded again when the page is left.
 - Reached from the planner's icon with the number of affected starred lines, nowhere else.

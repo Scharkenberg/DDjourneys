@@ -847,7 +847,7 @@ public sealed class GermanUiStrings : IUiStrings
 		DayWins = "Tageskarte lohnt ab {0} Fahrten",
 		CoveredShort = "im Deutschlandticket enthalten",
 		LongDistance = "Das Deutschlandticket gilt nicht im Fernzug",
-		Amortize = "Deutschlandticket ({0} im Monat) lohnt ab etwa {1} Fahrten",
+		Amortize = "Deutschlandticket ({0}\u00a0im\u00a0Monat) lohnt ab etwa {1} Fahrten",
 		DTicketSetting = "Ich habe ein Deutschlandticket",
 		OnDemandText = "Vor der Abfahrt buchen",
 		OnDemandLink = "Buchen"
@@ -858,7 +858,7 @@ public sealed class GermanUiStrings : IUiStrings
 	{
 			YourLinesTitle = "Deine Linien",
 			YourLinesNone = "Auf deinen Linien läuft alles normal",
-			WatchHint = "Tippe auf den Stern einer Linie, dann stehen ihre Störungen hier",
+			WatchHint = "Tippe bei den Abfahrten auf den Stern einer Linie, dann stehen ihre Störungen hier",
 			WatchLine = "Linie {0} beobachten",
 			UnwatchLine = "Linie {0} nicht mehr beobachten",
 			BannerAffected = "Störung auf {0} deiner Linien",

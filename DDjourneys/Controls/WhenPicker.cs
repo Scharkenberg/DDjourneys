@@ -9,7 +9,7 @@ namespace DDjourneys.Controls;
 /// days with one tap; below it the native date picker (any day) and the native time picker, each with its icon.
 /// The two pickers share a row while they fit and wrap otherwise (FlexLayout measures; no code reacts to sizes,
 /// so nothing is rebuilt while the card is laid out and nothing can end up outside the card). On Android and iOS they
-/// are two fixed columns.
+/// are two columns. A wide pane has the days and the pickers in one row.
 /// </summary>
 public sealed partial class WhenPicker : ContentView
 {
@@ -121,7 +121,12 @@ public sealed partial class WhenPicker : ContentView
 #endif
 		Dense.SetPadding(pickers, new Thickness(10, 0));
 
-		Content = new VerticalStackLayout { Spacing = 0, Children = { strip, pickers } };
+		strip.VerticalOptions = LayoutOptions.Center;
+		pickers.VerticalOptions = LayoutOptions.Center;
+
+		// No wider than the two need: Material puts the icon at the far end of a field, and in a wide one the calendar
+		// stood next to the time.
+		Content = new BesideOrBelow { From = 480, SecondWidth = 300, Children = { strip, pickers } };
 
 		BuildStrip();
 

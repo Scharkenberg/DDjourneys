@@ -807,7 +807,7 @@
 							support:Motion.Feedback="True"
 							ColumnDefinitions="Auto,*,Auto,Auto"
 							ColumnSpacing="{DynamicResource SpaceM}"
-							RowDefinitions="Auto,Auto"
+							RowDefinitions="Auto,Auto,Auto"
 							RowSpacing="0"
 							SemanticProperties.Description="{Binding FaresToggleDescription}">
 
@@ -851,17 +851,21 @@
 								StyleClass="Caption"
 								Text="{Binding FaresSummaryName}" />
 
+							<!--  When another ticket pays off, in one line  -->
+							<Label
+								Grid.Row="2"
+								Grid.Column="1"
+								Grid.ColumnSpan="3"
+								Margin="0,4,0,0"
+								IsVisible="{Binding HasTicketAdvice}"
+								LineBreakMode="WordWrap"
+								StyleClass="Caption"
+								Text="{Binding TicketAdviceText}" />
+
 							<Grid.GestureRecognizers>
 								<TapGestureRecognizer Command="{Binding ToggleFaresCommand}" />
 							</Grid.GestureRecognizers>
 						</Grid>
-
-						<!--  When another ticket pays off, in one line  -->
-						<Label
-							IsVisible="{Binding HasTicketAdvice}"
-							LineBreakMode="WordWrap"
-							StyleClass="Caption"
-							Text="{Binding TicketAdviceText}" />
 
 						<controls:LazyView IsShown="{Binding FaresExpanded}" Template="{StaticResource FaresTemplate}" />
 					</VerticalStackLayout>

@@ -338,7 +338,7 @@
 															<controls:IconButton
 																Command="{Binding Owner.ToggleExpandedCommand}"
 																CommandParameter="{Binding .}"
-																Glyph="{Binding ExpandIcon}"
+																Glyph="Tune"
 																SemanticProperties.Description="{localization:Tr Tracking.ToggleDetails}"
 																TargetSize="{StaticResource HitIconTight}" />
 														</HorizontalStackLayout>

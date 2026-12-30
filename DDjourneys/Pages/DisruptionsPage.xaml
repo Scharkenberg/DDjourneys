@@ -104,7 +104,7 @@
 
 	<!--  The search and filters stay where they are; only the list below them scrolls  -->
 	<!--  No safe area of its own: the page frame keeps off the bars, on iOS the list runs on under the tab bar  -->
-	<Grid x:Name="Area" RowDefinitions="Auto,*" RowSpacing="0" SafeAreaEdges="None,Container,None,None">
+	<Grid x:Name="Area" RowDefinitions="Auto,Auto,*" RowSpacing="0" SafeAreaEdges="None,Container,None,None">
 
 		<VerticalStackLayout StyleClass="PageBody" Spacing="{DynamicResource SpaceS}">
 
@@ -152,11 +152,12 @@
 				</Grid>
 			</Border>
 
-			<BoxView Margin="-16,0" StyleClass="Divider" />
 		</VerticalStackLayout>
 
+		<BoxView Grid.Row="1" StyleClass="Divider" />
+
 		<RefreshView
-			Grid.Row="1"
+			Grid.Row="2"
 			Command="{Binding RefreshCommand}"
 			IsRefreshing="{Binding IsBusy}">
 			<!--  The offset is kept when the changes arrive: the default jumps to the first of them, past "Your lines"  -->
@@ -167,7 +168,7 @@
 				ItemsUpdatingScrollMode="KeepScrollOffset"
 				SelectionMode="None">
 				<CollectionView.ItemsLayout>
-					<LinearItemsLayout ItemSpacing="8" Orientation="Vertical" />
+					<LinearItemsLayout x:Name="Gaps" ItemSpacing="8" Orientation="Vertical" />
 				</CollectionView.ItemsLayout>
 
 				<CollectionView.Header>
@@ -175,7 +176,7 @@
 
 						<!--  The watched lines' own disruptions, pinned above the list  -->
 						<Label
-							Margin="4,0,0,4"
+							Margin="0,0,0,4"
 							StyleClass="Section"
 							Text="{localization:Tr WatchedLines.YourLinesTitle}" />
 						<Label

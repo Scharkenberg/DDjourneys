@@ -14,6 +14,13 @@ public partial class DisruptionsPage : PlainPage
 		Bind(_vm = vm);
 	}
 
+	protected override void OnAppearing()
+	{
+		base.OnAppearing();
+
+		Gaps.ItemSpacing = Density.Profile.SpaceM;
+	}
+
 	protected override void OnDisappearing()
 	{
 		_vm.Fold();

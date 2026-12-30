@@ -369,13 +369,13 @@ public sealed partial class ResultsViewModel :
 		return true;
 	}
 
-	/// <summary>A card per journey; one that cannot be shown is left out and logged.</summary>
 	/// <summary>The page's clock: journeys that have left step back.</summary>
 	public void Tick()
 	{
 		foreach (JourneyCardModel card in Items) card.Tick();
 	}
 
+	/// <summary>A card per journey; one that cannot be shown is left out and logged.</summary>
 	private List<JourneyCardModel> CardsOf(IReadOnlyList<Journey> journeys)
 	{
 		List<JourneyCardModel> cards = [with(capacity: journeys.Count)];
@@ -386,6 +386,7 @@ public sealed partial class ResultsViewModel :
 			{
 				var card = new JourneyCardModel(journey) { Passenger = _settings.Passenger, Actions = FollowActions(journey) };
 
+				card.HeadedBy(FromName, FromPlace, ToName, ToPlace);
 				card.Tick();
 				card.IsOpen = IsOpened(journey);
 				cards.Add(card);
@@ -727,6 +728,6 @@ public sealed partial class ResultsViewModel :
 
 		string day = Format.DayLabel(wall);
 
-		return $"{day}, {mode} {wall.ToString("HH:mm", CultureInfo.CurrentCulture)}";
+		return $"{day} \u00b7 {mode} {wall.ToString("HH:mm", CultureInfo.CurrentCulture)}";
 	}
 }

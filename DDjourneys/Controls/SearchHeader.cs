@@ -39,6 +39,7 @@ public sealed partial class SearchHeader : ContentView
 	private readonly Icon _arrow =
 		new() { Glyph = IconGlyph.ArrowRight, Size = 18, Margin = new(8, ArrowTop, 8, 0), VerticalOptions = LayoutOptions.Start };
 	private readonly ScrollView _route;
+	private readonly Grid _body;
 	private readonly Label _subtitle = new() { StyleClass = ["Caption"], LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 2 };
 
 	public SearchHeader()
@@ -59,7 +60,17 @@ public sealed partial class SearchHeader : ContentView
 				Content = new HorizontalStackLayout { Spacing = 0, Children = { _from, _arrow, _to } }
 			};
 
-		Content = new VerticalStackLayout { Spacing = 4, Children = { _route, _subtitle } };
+		_body = new Grid
+		{
+			ColumnDefinitions = [new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto)],
+			RowDefinitions = [new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto)],
+			RowSpacing = 4
+		};
+		_body.Add(_route);
+		_body.SetColumnSpan(_route, 2);
+		_body.Add(_subtitle, 0, 1);
+
+		Content = _body;
 		Apply();
 	}
 
@@ -77,6 +88,25 @@ public sealed partial class SearchHeader : ContentView
 	{
 		get => (string?)GetValue(ToPlaceProperty);
 		set => SetValue(ToPlaceProperty, value);
+	}
+
+	/// <summary>
+	/// A button at the end of the caption line. It reaches a little into the line above, whose text ends higher: the
+	/// caption stays where it is without a button, on one line with that of the page beside it.
+	/// </summary>
+	public View? Side
+	{
+		get;
+		set
+		{
+			field = value;
+
+			if (value is null) return;
+
+			value.Margin = new Thickness(8, -6, 0, 0);
+			value.VerticalOptions = LayoutOptions.Start;
+			_body.Add(value, 1, 1);
+		}
 	}
 
 	/// <summary>Caption under the route: its stopovers. Known with the search, so it never arrives late.</summary>

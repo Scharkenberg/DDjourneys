@@ -108,7 +108,13 @@ public sealed partial class AppearanceViewModel : DisposableViewModel
 				_ => s.ThemeSystem
 			};
 
-		return string.Join(" · ", mode, ColorTitle(ColorCatalog.Find(Theme.ColorId), localization), FontTitle(Theme.Font, s));
+		// Only what was chosen: "Default" says nothing in a list.
+		return string.Join(" · ", new[]
+		{
+			mode,
+			Theme.ColorId == ColorCatalog.DefaultId ? null : ColorTitle(ColorCatalog.Find(Theme.ColorId), localization),
+			Theme.Font == FontCatalog.SystemId ? null : FontTitle(Theme.Font, s)
+		}.OfType<string>());
 	}
 
 	/// <summary>Re-resolves texts, colour pictures and selection marks.</summary>

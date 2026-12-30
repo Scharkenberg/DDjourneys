@@ -126,26 +126,27 @@
 					</FlexLayout>
 				</Grid>
 
-				<!--  Half of the card for each name: nothing stands between them  -->
-				<Grid
-					ColumnDefinitions="*,*"
-					ColumnSpacing="{DynamicResource SpaceS}"
-					IsVisible="{Binding ShowEndpoints}">
-					<controls:StopNameView
-						Compact="True"
-						Place="{Binding FromPlace}"
-						SingleLine="True"
-						Stop="{Binding FromName}"
-						Tapped="OnEndpointTapped" />
-					<controls:StopNameView
-						Grid.Column="1"
-						Alignment="End"
-						Compact="True"
-						Place="{Binding ToPlace}"
-						SingleLine="True"
-						Stop="{Binding ToName}"
-						Tapped="OnEndpointTapped" />
-				</Grid>
+				<!--  Only where they are not the searched places, which the page's header names. Half of the card for each name  -->
+				<controls:LazyView IsShown="{Binding ShowEndpoints}">
+					<DataTemplate x:DataType="support:JourneyCardModel">
+						<Grid ColumnDefinitions="*,*" ColumnSpacing="{DynamicResource SpaceS}">
+							<controls:StopNameView
+								Compact="True"
+								Place="{Binding FromPlace}"
+								SingleLine="True"
+								Stop="{Binding FromName}"
+								Tapped="OnEndpointTapped" />
+							<controls:StopNameView
+								Grid.Column="1"
+								Alignment="End"
+								Compact="True"
+								Place="{Binding ToPlace}"
+								SingleLine="True"
+								Stop="{Binding ToName}"
+								Tapped="OnEndpointTapped" />
+						</Grid>
+					</DataTemplate>
+				</controls:LazyView>
 
 				<!--  Changes and price are facts: plain text (a pill looked like a button)  -->
 				<Label

@@ -164,8 +164,15 @@ public sealed partial class JourneyCardModel : ObservableObject
 
 	public void Tick() => Strength = Journey.Departure < DateTimeOffset.UtcNow.AddMinutes(-1) ? 0.55 : 1;
 
-	/// <summary>Whether the card names where the journey starts and ends (the detail page already does).</summary>
-	public bool ShowEndpoints { get; init; } = true;
+	/// <summary>Whether the card names where the journey starts and ends: only when the page's header does not.</summary>
+	public bool ShowEndpoints { get; private set; }
+
+	/// <summary>The searched names stand in the page's header: the card says its own only when one of them differs.</summary>
+	public void HeadedBy(string from, string? fromPlace, string to, string? toPlace) =>
+		ShowEndpoints = !Same(FromName, FromPlace, from, fromPlace) || !Same(ToName, ToPlace, to, toPlace);
+
+	private static bool Same(string name, string? place, string searched, string? searchedPlace) =>
+		string.Equals(StopLabel.NameFor(name, place), StopLabel.NameFor(searched, searchedPlace), StringComparison.OrdinalIgnoreCase);
 
 	public string FromName { get; }
 	public string? FromPlace { get; }

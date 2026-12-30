@@ -12,7 +12,7 @@
 		<ScrollView x:Name="PageScroll" Scrolled="PageScrolled">
 			<VerticalStackLayout StyleClass="PageBody" Spacing="{DynamicResource SpaceM}">
 
-				<VerticalStackLayout x:Name="StopBlock" Spacing="{DynamicResource SpaceM}">
+				<controls:BesideOrBelow x:Name="StopBlock" From="500" Spacing="{DynamicResource SpaceM}">
 
 					<!--  Stop: one slim line  -->
 					<Border
@@ -76,7 +76,8 @@
 					<Grid
 						ColumnDefinitions="*,*,Auto"
 						ColumnSpacing="{DynamicResource SpaceS}"
-						IsEnabled="{Binding HasStop}">
+						IsEnabled="{Binding HasStop}"
+						VerticalOptions="Center">
 						<Button
 							Padding="4,0"
 							Command="{Binding DepartCommand}"
@@ -105,7 +106,7 @@
 							Text="{localization:Tr Departures.Now}" />
 					</Grid>
 
-				</VerticalStackLayout>
+				</controls:BesideOrBelow>
 
 				<!--  The moment (always shown: nothing above the board appears late)  -->
 				<Border Padding="0" StyleClass="Card">

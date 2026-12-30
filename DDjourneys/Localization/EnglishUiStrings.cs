@@ -847,7 +847,7 @@ public sealed class EnglishUiStrings : IUiStrings
 		DayWins = "Day ticket pays off from {0} rides",
 		CoveredShort = "included in the Deutschlandticket",
 		LongDistance = "The Deutschlandticket isn't valid on long-distance trains",
-		Amortize = "Deutschlandticket ({0} a month) pays off from about {1} rides",
+		Amortize = "Deutschlandticket ({0}\u00a0a\u00a0month) pays off from about {1} rides",
 		DTicketSetting = "I have a Deutschlandticket",
 		OnDemandText = "Book before departure",
 		OnDemandLink = "Book"
@@ -858,7 +858,7 @@ public sealed class EnglishUiStrings : IUiStrings
 	{
 			YourLinesTitle = "Your lines",
 			YourLinesNone = "All normal on your lines",
-			WatchHint = "Tap the star of a line to see its disruptions here",
+			WatchHint = "Star a line under Departures to see its disruptions here",
 			WatchLine = "Watch line {0}",
 			UnwatchLine = "Stop watching line {0}",
 			BannerAffected = "Disruptions on {0} of your lines",

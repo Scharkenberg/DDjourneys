@@ -846,7 +846,7 @@ public sealed class CzechUiStrings : IUiStrings
 		DayWins = "Jednodenní se vyplatí od {0} jízd",
 		CoveredShort = "v ceně Deutschlandticketu",
 		LongDistance = "Deutschlandticket v dálkovém vlaku neplatí",
-		Amortize = "Deutschlandticket ({0} měsíčně) se vyplatí asi od {1} jízd",
+		Amortize = "Deutschlandticket ({0}\u00a0měsíčně) se vyplatí asi od {1} jízd",
 		DTicketSetting = "Mám Deutschlandticket",
 		OnDemandText = "Rezervuj před odjezdem",
 		OnDemandLink = "Rezervovat"
@@ -857,7 +857,7 @@ public sealed class CzechUiStrings : IUiStrings
 	{
 			YourLinesTitle = "Tvé linky",
 			YourLinesNone = "Na tvých linkách jede vše normálně",
-			WatchHint = "Klepni na hvězdičku u linky a její omezení uvidíš zde",
+			WatchHint = "Klepni v odjezdech na hvězdičku u linky a její omezení uvidíš zde",
 			WatchLine = "Sledovat linku {0}",
 			UnwatchLine = "Přestat sledovat linku {0}",
 			BannerAffected = "Omezení na tvých linkách: {0}",

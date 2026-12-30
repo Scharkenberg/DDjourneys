@@ -58,13 +58,13 @@ public static class MapScenes
 			Fit = false
 		};
 
-	/// <summary>Zone hues for a light basemap: saturated mid tones, told apart by hue and by lightness.</summary>
+	/// <summary>Zone hues for a light basemap: saturated mid tones, told apart by hue and by lightness. No blue: it is the water's. The city takes the first, the quietest.</summary>
 	private static readonly string[] ZoneHuesLight =
-		["#2b7bba", "#d9822b", "#3a9d5d", "#8e5bb5", "#c9484a", "#14a3a8", "#b09a10", "#d6639e", "#6f7c8a", "#7a5c3e"];
+		["#7a5c3e", "#d9822b", "#3a9d5d", "#8e5bb5", "#c9484a", "#14a3a8", "#b09a10", "#d6639e", "#6f7c8a"];
 
 	/// <summary>The same hues, lifted for a dark basemap.</summary>
 	private static readonly string[] ZoneHuesDark =
-		["#6db3f2", "#f5a85a", "#6fcf97", "#b98be0", "#f07f80", "#52d0d4", "#e6d25a", "#f08fbf", "#a9b6c4", "#c49a74"];
+		["#c49a74", "#f5a85a", "#6fcf97", "#b98be0", "#f07f80", "#52d0d4", "#e6d25a", "#f08fbf", "#a9b6c4"];
 
 	/// <summary>
 	/// Opens the map page with a scene; says so (returns false) when there is nothing to show. <paramref name="from"/>

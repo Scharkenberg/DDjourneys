@@ -31,7 +31,7 @@
 				<!--  Earlier / later connections (VVO prevnext). "Earlier" is always there (its command disables it
 				      while it cannot page): a button that appeared after the first answer pushed every card down.  -->
 				<CollectionView.Header>
-					<VerticalStackLayout SafeAreaEdges="None" Spacing="{DynamicResource SpaceM}">
+					<Grid Padding="{x:Static support:Nudge.AboveList}" SafeAreaEdges="None">
 						<!--  The searched connection scrolls with its results  -->
 						<controls:SearchHeader
 							x:Name="Search"
@@ -41,15 +41,15 @@
 							Subtitle="{Binding WhenText}"
 							To="{Binding ToName}"
 							ToPlace="{Binding ToPlace}"
-							Via="{Binding ViaText}" />
-
-						<Button
-							Margin="{x:Static support:Nudge.AboveList}"
-							Command="{Binding PreviousCommand}"
-							HorizontalOptions="Center"
-							StyleClass="Tonal"
-							Text="{localization:Tr Results.Previous}" />
-					</VerticalStackLayout>
+							Via="{Binding ViaText}">
+							<controls:SearchHeader.Side>
+								<Button
+									Command="{Binding PreviousCommand}"
+									StyleClass="Tonal"
+									Text="{localization:Tr Results.Previous}" />
+							</controls:SearchHeader.Side>
+						</controls:SearchHeader>
+					</Grid>
 				</CollectionView.Header>
 
 				<CollectionView.Footer>
@@ -72,7 +72,7 @@
 				</CollectionView.Footer>
 
 				<CollectionView.ItemsLayout>
-					<LinearItemsLayout ItemSpacing="10" Orientation="Vertical" />
+					<LinearItemsLayout x:Name="Gaps" ItemSpacing="10" Orientation="Vertical" />
 				</CollectionView.ItemsLayout>
 
 				<CollectionView.ItemTemplate>
@@ -102,7 +102,7 @@
 		</RefreshView>
 
 
-		<!--  Loading and status stand under the searched connection and "Earlier" (the code-behind knows their height)  -->
+		<!--  Loading and status stand under the searched connection (the code-behind knows their height)  -->
 		<Grid CascadeInputTransparent="False" InputTransparent="True" SafeAreaEdges="None,Container,None,None">
 			<VerticalStackLayout
 				x:Name="StatusStack"
