@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using Android.Content.Res;
+using Android.Views.InputMethods;
 using Android.Widget;
 using DDjourneys.Core.Diagnostics;
 using Google.Android.Material.TextField;
@@ -26,11 +27,29 @@ internal static class NativeStyling
 	/// <summary>The accent an input wears; one that is in here has its events hooked.</summary>
 	private static readonly ConditionalWeakTable<TextInputLayout, StrongBox<int>> Accents = [];
 
+	/// <summary>The page frame's safe area without the keyboard; a value of its own, told from a layout's default.</summary>
+	internal static readonly SafeAreaEdges OffTheBars = new(SafeAreaRegions.Container);
+
 	public static void Install()
 	{
 		Support.Theme.Changed += (_, _) => MainThread.BeginInvokeOnMainThread(Refresh);
 
-		EntryHandler2.Mapper.AppendToMapping(Key, (handler, _) => Dress(handler.PlatformView));
+		EntryHandler2.Mapper.AppendToMapping(Key, (handler, entry) =>
+		{
+			Dress(handler.PlatformView);
+
+			if (entry is not VisualElement field) return;
+
+			field.Focused -= OnFocused;
+			field.Focused += OnFocused;
+		});
+
+		// A page frame changes its edges only for the keyboard that is about to come, whose insets are asked for then: MAUI's
+		// mapping would take the padding away first and lay the page out twice.
+		LayoutHandler.Mapper.ModifyMapping(nameof(Layout.SafeAreaEdges), (handler, view, map) =>
+		{
+			if (view is not Element { Parent: Support.FramedPage }) map?.Invoke(handler, view);
+		});
 
 		// Material 3 shows a placeholder as the layout's floating label, which moves above the text on focus, where the
 		// frameless field has no room: here it is the edit text's own hint. Keyed by the property, so it runs after MAUI's
@@ -68,6 +87,8 @@ internal static class NativeStyling
 		}
 	}
 
+	private static void OnFocused(object? sender, FocusEventArgs e) => Support.FramedPage.AvoidKeyboard(e.VisualElement);
+
 	private static void Dress(TextInputLayout input)
 	{
 		input.BackgroundTintList = ColorStateList.ValueOf(AColor.Transparent);
@@ -82,7 +103,14 @@ internal static class NativeStyling
 		Inputs.Add(new WeakReference<TextInputLayout>(input));
 
 		// A page behind another one when the accent changed gets it when it comes back.
-		input.ViewAttachedToWindow += static (sender, _) => Paint((TextInputLayout)sender!);
+		input.ViewAttachedToWindow += static (sender, _) =>
+		{
+			Paint((TextInputLayout)sender!);
+
+			// With the phone on its side Android put a full-screen field of its own over the page and its suggestions. MAUI writes
+			// the options whole each time the field enters the window, just before this.
+			if (((TextInputLayout)sender!).EditText is { } edit) edit.ImeOptions |= (ImeAction)(ImeFlags.NoFullscreen | ImeFlags.NoExtractUi);
+		};
 		input.LayoutChange += static (sender, _) => Strip((TextInputLayout)sender!);
 	}
 

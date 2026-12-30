@@ -39,7 +39,7 @@ public abstract class FramedPage : ContentPage
 		// The top works the same way: the header counts as safe area (HeaderInset).
 		_root.SafeAreaEdges = new SafeAreaEdges(SafeAreaRegions.All, SafeAreaRegions.None, SafeAreaRegions.All, SafeAreaRegions.SoftInput);
 		_root.SetDynamicResource(BackgroundProperty, Theme.Backdrop);
-#else
+#elif !ANDROID
 		_root.SafeAreaEdges = SafeAreaEdges.All;
 #endif
 
@@ -73,6 +73,9 @@ public abstract class FramedPage : ContentPage
 		Content = _root;
 
 #if ANDROID
+		// Out of the system bars; above the keyboard only the page being typed on (AvoidKeyboard).
+		_root.SafeAreaEdges = Platforms.Android.NativeStyling.OffTheBars;
+
 		// A page of its own (a lent page's frame hangs in its pane, below the top of the window).
 		_root.HandlerChanged += (_, _) =>
 		{
@@ -84,6 +87,34 @@ public abstract class FramedPage : ContentPage
 
 		PageTeardown.Track(this);
 	}
+
+#if ANDROID
+	private static WeakReference<FramedPage>? _typedOn;
+
+	/// <summary>
+	/// The page around a field that got the focus keeps above the keyboard, no other one does: the pages of the other tabs
+	/// stay in the window and were all laid out again for every keyboard. The value is read when the keyboard comes and
+	/// lays nothing out by itself (<see cref="Platforms.Android.NativeStyling"/>).
+	/// </summary>
+	internal static void AvoidKeyboard(Element field)
+	{
+		Element? page = field;
+
+		while (page is not (null or FramedPage)) page = page.Parent;
+
+		if (page is not FramedPage typed) return;
+
+		if (_typedOn?.TryGetTarget(out FramedPage? before) == true)
+		{
+			if (before == typed) return;
+
+			before._root.SafeAreaEdges = Platforms.Android.NativeStyling.OffTheBars;
+		}
+
+		_typedOn = new(typed);
+		typed._root.SafeAreaEdges = SafeAreaEdges.All;
+	}
+#endif
 
 	/// <summary>
 	/// The page has left the shell without being told: it stood under the page on top when the stack was unwound at once
