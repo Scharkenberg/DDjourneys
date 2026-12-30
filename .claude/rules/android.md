@@ -19,6 +19,7 @@ Navigation and folds: `shell-panes.md`. Native map: `maps.md`. Widgets: `widgets
 - **First frame**: MAUI gives a view without a size no system bar insets; `FirstFrame` sets them before the first measure, else a new page jumps down.
 - **Sideways `ScrollView`**: nested scrolling is off (else the page sticks) and its ends fade; it keeps taps from its parent, so rows forward them (`StopNameView.Tapped`).
 - Splash: `drawable-v31/dd_splash_icon` without a fixed size or an icon background (HyperOS paints an opaque square and cuts a fixed size).
+- MAUI reads the display's density once per process (`ContextExtensions.s_displayDensity`): changed while the app runs (display size setting, a foldable whose screens differ), the app keeps its old scale until it is started again. Left so on purpose: building everything anew would lose the open journey.
 - Keyboard, dock and colour mode changes do not recreate the activity. Static subscriptions of an activity end through `LifecycleEnd`.
 - Press feedback is a native ripple on touch-down (`PressFeedback`), the pressed state shows while the next page is built.
 - `PdfRenderer` is not thread-safe: one open page, under a lock.
