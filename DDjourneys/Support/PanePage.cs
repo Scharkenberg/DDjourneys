@@ -603,6 +603,8 @@ public abstract partial class PanePage : FramedPage
 			view.IsVisible = visible.Contains(view);
 		}
 
+		if (before.Keys.Any(view => !view.IsVisible)) PressFeedback.Settle();
+
 		bool ownShown = _own?.IsVisible ?? _ownShown;
 
 		if (ownShown != _ownShown)

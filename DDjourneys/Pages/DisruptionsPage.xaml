@@ -126,7 +126,7 @@
 				</Grid>
 			</Border>
 
-			<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
+			<Grid x:Name="ShortTerm" ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceS}" SafeAreaEdges="None">
 				<Label
 					StyleClass="Caption"
 					Text="{localization:Tr Disruptions.OnlyShortTerm}"
@@ -176,10 +176,12 @@
 
 						<!--  The watched lines' own disruptions, pinned above the list  -->
 						<Label
+							x:Name="YourLinesTitle"
 							Margin="0,0,0,4"
 							StyleClass="Section"
 							Text="{localization:Tr WatchedLines.YourLinesTitle}" />
 						<Label
+							x:Name="YourLinesNote"
 							Margin="0,0,0,8"
 							IsVisible="{Binding HasYourLinesMessage}"
 							StyleClass="Caption"

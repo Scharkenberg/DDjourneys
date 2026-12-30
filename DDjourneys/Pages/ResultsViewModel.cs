@@ -49,7 +49,9 @@ public sealed partial class ResultsViewModel :
 	/// <summary>What the cards answer: <see cref="_query"/>, or the longer list a refresh asks for after "Earlier" and "Later".</summary>
 	private JourneyQuery? _asked;
 
-	/// <summary>How far "Earlier" went back before the asked time (on "arrive by": "Later" beyond it).</summary>
+	/// <summary>
+	/// How far a refresh goes back before the asked time for what "Earlier" added (on "arrive by": beyond it, for "Later").
+	/// </summary>
 	private TimeSpan _beyond;
 	private CancellationTokenSource? _load;
 	private CancellationTokenSource? _paging;
@@ -312,7 +314,13 @@ public sealed partial class ResultsViewModel :
 
 			LeaveKept(query);
 			_asked = asked;
-			CollectionSync.Show(Items, CardsOf(result.Journeys));
+
+			List<JourneyCardModel> cards = CardsOf(result.Journeys);
+			bool lacking = cards.Count > 0 && cards.Count < asked.MaxResults;
+
+			// Asked again, a short first answer only renews the cards it knows: the list does not shrink until the rest is in.
+			if (lacking && Items.Count > cards.Count) Renew(cards);
+			else CollectionSync.Show(Items, cards);
 
 			if (Items.Count == 0)
 			{
@@ -321,11 +329,11 @@ public sealed partial class ResultsViewModel :
 
 				SetStatus(HasError ? StatusKind.JourneysCouldNotBeDisplayed : StatusKind.NoConnections);
 			}
-			else if (Items.Count < asked.MaxResults)
+			else if (lacking)
 			{
 				toppingUp = true;
 
-				await TopUpAsync(asked, cts);
+				await TopUpAsync(asked, cards, cts);
 			}
 		}
 		catch (OperationCanceledException) { }
@@ -416,37 +424,56 @@ public sealed partial class ResultsViewModel :
 	/// Adds what the first answer lacked up to the wanted count, while the cards already stand: the page is
 	/// readable after one round trip instead of after every top-up search. The paging spinner shows meanwhile
 	/// and earlier/later wait for it (a page asked now would race the list). Later journeys go to the end,
-	/// earlier ones ("arrive by") to the front.
+	/// earlier ones ("arrive by") to the front. <paramref name="first"/> is the first answer; where more cards still stand
+	/// (a repeated search) the list becomes the whole answer now.
 	/// </summary>
-	private async Task TopUpAsync(JourneyQuery query, CancellationTokenSource cts)
+	private async Task TopUpAsync(JourneyQuery query, List<JourneyCardModel> first, CancellationTokenSource cts)
 	{
+		bool renewing = Items.Count > first.Count;
+
 		IsLoading = false;
 		IsRefreshing = false;
 		IsPaging = true;
 
-		IReadOnlyList<Journey> more;
+		IReadOnlyList<Journey> more = [];
 
 		try
 		{
-			more = await _journeys.TopUpAsync(query, (Journey[])[.. Items.Select(item => item.Journey)],
-				cts.Token);
+			more = await _journeys.TopUpAsync(query, (Journey[])[.. first.Select(item => item.Journey)], cts.Token);
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
 			DiagnosticLog.Write($"Journey top-up failed: {ex.Message}");
-
-			return;
 		}
 
-		if (cts.IsCancellationRequested || more.Count == 0) return;
+		if (cts.IsCancellationRequested) return;
 
 		bool front = query.SearchMode == JourneySearchMode.Arrival;
 
-		int at = front ? 0 : Items.Count;
+		if (renewing)
+		{
+			first.InsertRange(front ? 0 : first.Count, CardsOf(more));
+			CollectionSync.Show(Items, first);
+		}
+		else
+		{
+			int at = front ? 0 : Items.Count;
 
-		foreach (JourneyCardModel card in CardsOf(more)) Items.Insert(at++, card);
+			foreach (JourneyCardModel card in CardsOf(more)) Items.Insert(at++, card);
+		}
 
 		DiagnosticLog.Write($"[Results] topped up by {more.Count} after the first answer");
+	}
+
+	/// <summary>The cards of the journeys that are in the answer take their new state, the others stay as they are.</summary>
+	private void Renew(List<JourneyCardModel> cards)
+	{
+		for (int i = 0; i < Items.Count; i++)
+		{
+			string id = JourneyWindow.IdentityOf(Items[i].Journey);
+
+			if (cards.Find(card => JourneyWindow.IdentityOf(card.Journey) == id) is { } renewed) Items[i] = renewed;
+		}
 	}
 
 	private Task LoadPreviousAsync() => LoadAdjacentAsync(previous: true);
@@ -497,10 +524,13 @@ public sealed partial class ResultsViewModel :
 
 			foreach (JourneyCardModel card in more) Items.Insert(at++, card);
 
-			if (previous == (query.SearchMode == JourneySearchMode.Departure)
-				&& JourneyWindow.SortKey(more[previous ? 0 : ^1].Journey, query.SearchMode) is { } edge)
+			// One search answers ten: what was asked for first keeps its places, the nearest of the others get the rest.
+			if (previous == (query.SearchMode == JourneySearchMode.Departure))
 			{
-				_beyond = (edge - query.DateTime).Duration();
+				_beyond = Items.Select(item => (JourneyWindow.SortKey(item.Journey, query.SearchMode) - query.DateTime) ?? TimeSpan.Zero)
+					.Where(away => previous ? away < TimeSpan.Zero : away > TimeSpan.Zero)
+					.Select(away => away.Duration()).Order()
+					.Take(AppSettings.MaxResultsLimit - query.MaxResults).LastOrDefault();
 			}
 		}
 		finally

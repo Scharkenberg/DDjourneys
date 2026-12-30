@@ -59,8 +59,8 @@ public static class CollectionSync
 	{
 		for (int i = 0; i < source.Count; i++)
 		{
-			if (i < target.Count) target[i] = source[i];
-			else target.Add(source[i]);
+			if (i >= target.Count) target.Add(source[i]);
+			else if (!ReferenceEquals(target[i], source[i])) target[i] = source[i];
 		}
 
 		while (target.Count > source.Count) target.RemoveAt(target.Count - 1);

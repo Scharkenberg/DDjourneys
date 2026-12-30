@@ -56,16 +56,19 @@ public static class PressFeedback
 	}
 
 	/// <summary>
-	/// The page stays while its content becomes another one (the start search asks for the destination): the ripple of the
-	/// row that was tapped would play on over what stands there now.
+	/// What was tapped goes out of sight, or its page asks something else (the start search asks for the destination): its
+	/// ripple would play on there, or play when it shows again. A fresh ripple, because one that was never drawn (a quick
+	/// tap) stays waiting in the old one, whatever is ended.
 	/// </summary>
 	public static void Settle()
 	{
 #if ANDROID
 		if (_last?.TryGetTarget(out AView? native) != true || native is null || native.Handle == IntPtr.Zero) return;
 
+		_last = null;
 		native.Pressed = false;
-		native.JumpDrawablesToCurrentState();
+
+		if (native.Foreground is RippleDrawable ripple) native.Foreground = ripple.GetConstantState()?.NewDrawable(native.Resources);
 #endif
 	}
 
