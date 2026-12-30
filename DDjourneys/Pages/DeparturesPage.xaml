@@ -122,10 +122,9 @@
 					<ScrollView HorizontalScrollBarVisibility="Never" Orientation="Horizontal">
 						<HorizontalStackLayout support:Dense.Padding="10,8" Spacing="{DynamicResource SpaceS}">
 
-							<!--  Every line again (appears while a line is picked)  -->
+							<!--  Always there: one that came with the pick pushed the picked line out of view  -->
 							<controls:ChipButton
-								IsVisible="{Binding HasLineSelection}"
-								IsOn="False"
+								IsOn="{Binding IsEveryLine}"
 								SemanticProperties.Description="{localization:Tr Departures.AllLines}"
 								Text="{localization:Tr Departures.AllLines}"
 								Command="{Binding ClearLineFilterCommand}" />

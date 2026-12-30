@@ -230,8 +230,8 @@ final class MapControls {
 		}
 
 		boolean flat = height < dp(300);
-		// Under the buttons (three of 44 and the gaps) the panel needs another 237.
-		boolean aside = height < dp(460);
+		// Under the buttons (206 with their gaps) the panel needs another 241, and the map's own bottom row 100.
+		boolean aside = height < dp(560);
 		int right = 10 + (flat ? 2 : 1) * 44 + 6;
 		// Margins, padding and the rule between the switches and the link take 37.
 		boolean tight = height < dp(37 + 40 * rows.size());

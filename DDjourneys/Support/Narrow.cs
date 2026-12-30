@@ -16,6 +16,12 @@ internal static class Narrow
 	/// <summary>From this width on days and date share one row (<see cref="Controls.WhenPicker"/> with a page's sides).</summary>
 	private const double RowOfDays = 512;
 
+	/// <summary>In a window lower than this the row of days pushed the planner's search button out of view.</summary>
+	private const double HeightOfDays = 680;
+
+	/// <summary>From here on (at the normal text size) there is room for a button beside the searched names.</summary>
+	private const double Roomy = 440;
+
 	/// <summary>A window lower than this is a phone on its side (the tab bar's limit too).</summary>
 	private const double LowWindow = 600;
 
@@ -34,6 +40,10 @@ internal static class Narrow
 	public static void Fit(VisualElement pane, double width)
 	{
 		FitHeight(pane, width);
+
+		double room = width / Math.Max(1, SystemAccessibility.TextScale * Theme.TextFactor);
+		Write(pane, "Roomy", room >= Roomy, true);
+		Write(pane, "FactsMax", room >= Roomy ? 176d : width >= 400 ? 140d : 112d, 176d);
 
 		bool on = width < Below;
 
@@ -66,31 +76,36 @@ internal static class Narrow
 	/// </summary>
 	private static void FitHeight(VisualElement pane, double width)
 	{
-		bool low = IsLow;
-
-		Switch(pane, "Tall", !low);
-		Switch(pane, "DayStrip", !low || width >= RowOfDays);
+		Write(pane, "Tall", !IsLow, true);
+		Write(pane, "DayStrip", width >= RowOfDays || !(Application.Current?.Windows is [{ Height: > 0 and < HeightOfDays }, ..]), true);
 	}
 
-	/// <summary>Written on the pane only while it differs from the shared value, true.</summary>
-	private static void Switch(VisualElement pane, string key, bool on)
+	/// <summary>Written on the pane only while it differs from the shared value.</summary>
+	private static void Write<T>(VisualElement pane, string key, T value, T common) where T : struct
 	{
-		if (on != pane.Resources.ContainsKey(key)) return;
+		bool own = pane.Resources.TryGetValue(key, out object? present);
 
-		pane.Resources[key] = on;
-		if (on) pane.Resources.Remove(key);
+		if (own ? value.Equals(present) : value.Equals(common)) return;
+
+		pane.Resources[key] = value;
+		if (value.Equals(common)) pane.Resources.Remove(key);
 	}
 
-	private static readonly BindableProperty TallProperty = BindableProperty.CreateAttached("Tall", typeof(bool), typeof(Narrow), true,
-		propertyChanged: (bindable, _, tall) => ((Action<bool>)bindable.GetValue(OnTallProperty))((bool)tall));
+	private static readonly BindableProperty FollowedProperty = BindableProperty.CreateAttached("Followed", typeof(bool), typeof(Narrow), true,
+		propertyChanged: (bindable, _, value) => ((Action<bool>)bindable.GetValue(FollowerProperty))((bool)value));
 
-	private static readonly BindableProperty OnTallProperty = BindableProperty.CreateAttached("OnTall", typeof(Action<bool>), typeof(Narrow), null);
+	private static readonly BindableProperty FollowerProperty = BindableProperty.CreateAttached("Follower", typeof(Action<bool>), typeof(Narrow), null);
 
 	/// <summary>Tells a page through a view of its body when its window gets low, and when it has its height again.</summary>
-	public static void WhenLow(View view, Action<bool> low)
+	public static void WhenLow(View view, Action<bool> low) => Follow(view, "Tall", tall => low(!tall));
+
+	/// <summary>Tells when the pane of a view gets less room than for a button beside the searched names, and when it has it again.</summary>
+	public static void WhenSlim(View view, Action<bool> slim) => Follow(view, "Roomy", roomy => slim(!roomy));
+
+	private static void Follow(View view, string token, Action<bool> changed)
 	{
-		view.SetValue(OnTallProperty, (Action<bool>)(tall => low(!tall)));
-		view.SetDynamicResource(TallProperty, "Tall");
+		view.SetValue(FollowerProperty, changed);
+		view.SetDynamicResource(FollowedProperty, token);
 	}
 
 	private static IEnumerable<(string Key, object Value)> Tokens()

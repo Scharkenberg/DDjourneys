@@ -1,4 +1,5 @@
 using DDjourneys.Core.Models;
+using DDjourneys.Support;
 
 namespace DDjourneys.Controls;
 
@@ -70,8 +71,18 @@ public sealed partial class SearchHeader : ContentView
 		_body.Add(_subtitle, 0, 1);
 
 		Content = _body;
+		Narrow.WhenSlim(this, slim =>
+		{
+			_slim = slim;
+			// The same on a page without a button: what follows the header starts at one height on both.
+			_body.RowSpacing = slim ? 8 : 4;
+			Grid.SetColumnSpan(_route, slim ? 2 : 1);
+			PlaceSide();
+		});
 		Apply();
 	}
+
+	private bool _slim;
 
 	public string From { get => (string)GetValue(FromProperty); set => SetValue(FromProperty, value); }
 
@@ -90,8 +101,8 @@ public sealed partial class SearchHeader : ContentView
 	}
 
 	/// <summary>
-	/// A button beside the two lines, in the middle of their height. Its own height does not count: what follows the header
-	/// starts where it does on a page without a button.
+	/// A button beside the two lines, in the middle of their height; on an ordinary phone beside the second one, the names
+	/// need the width. Its own height does not count: what follows the header starts where it does on a page without a button.
 	/// </summary>
 	public View? Side
 	{
@@ -102,11 +113,19 @@ public sealed partial class SearchHeader : ContentView
 
 			if (value is null) return;
 
-			value.Margin = new Thickness(8, -6, 0, -6);
 			value.VerticalOptions = LayoutOptions.Center;
 			_body.Add(value, 1);
-			_body.SetRowSpan(value, 2);
+			PlaceSide();
 		}
+	}
+
+	private void PlaceSide()
+	{
+		if (Side is not { } side) return;
+
+		side.Margin = _slim ? new Thickness(8, -10, 0, -10) : new Thickness(8, -6, 0, -6);
+		Grid.SetRow(side, _slim ? 1 : 0);
+		Grid.SetRowSpan(side, _slim ? 1 : 2);
 	}
 
 	/// <summary>Caption under the route: its stopovers. Known with the search, so it never arrives late.</summary>

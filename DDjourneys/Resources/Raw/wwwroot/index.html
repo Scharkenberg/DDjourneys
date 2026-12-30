@@ -288,12 +288,12 @@ body.dark .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1
 }
 /* A low map (a phone on its side): the layers open beside the buttons with the map's whole height, in two columns where
    that is still too little. Placed in the corner, not at their button: neither engine's rules for a control may hold them. */
-@media (max-height: 460px) {
+@media (max-height: 560px) {
 	.leaflet-container .dd-layers.dd-layers, .maplibregl-map .dd-layers.dd-layers { position: static; transform: none; }
 	.dd-layers > div { top: 10px; right: 48px; max-height: calc(100vh - 20px); box-sizing: border-box; }
 	.dd-layers .row { min-height: 40px; }
 }
-@media (max-height: 460px) and (pointer: coarse) { .dd-layers > div { right: 62px; } }
+@media (max-height: 560px) and (pointer: coarse) { .dd-layers > div { right: 62px; } }
 @media (max-height: 256px) {
 	.dd-layers > div { top: 4px; padding: 2px; max-height: calc(100vh - 8px); }
 	.dd-layers .rule { display: none; }
@@ -341,11 +341,12 @@ body.dark .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1
 .dd-pop b { display: block; font-weight: 700; font-size: 1.05rem; }
 .dd-pop span { color: var(--ink-muted); font-size: 1rem; }
 
-/* Markers: a 0x0 anchor with the symbol centred on it and an optional name to the right. */
+/* Markers: a 0x0 anchor with the symbol centred on it and an optional name to the right (.left: to the left). */
 .dd-m { width: 0; height: 0; position: relative; cursor: pointer; }
 .dd-m > i { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); box-sizing: border-box; display: block; }
 .dd-lbl { position: absolute; left: 12px; top: 0; transform: translateY(-50%); white-space: nowrap; font-weight: 600; font-size: 1.05rem; color: var(--ink);
 	text-shadow: -1px -1px 0 var(--bg), 1px -1px 0 var(--bg), -1px 1px 0 var(--bg), 1px 1px 0 var(--bg), 0 0 4px var(--bg); pointer-events: none; display: none; }
+.dd-m.left .dd-lbl { left: auto; right: 12px; }
 .dd-m.always .dd-lbl { display: block; font-weight: 700; }
 .zl .dd-m .dd-lbl { display: block; }
 .dd-m.prev .dd-lbl { color: var(--ink-muted); font-weight: 500; }
@@ -795,7 +796,7 @@ window.ddMain = function (engineName) {
 		var label = m.title ? '<span class="dd-lbl">' + esc(m.title) + '</span>' : '';
 		var inner;
 
-		el.className = 'dd-m';
+		el.className = m.left ? 'dd-m left' : 'dd-m';
 
 		switch (m.kind) {
 			case 'vehicle':
@@ -853,7 +854,7 @@ window.ddMain = function (engineName) {
 			seen[m.id] = true;
 
 			var entry = store[m.id];
-			var signature = [m.kind, m.label, m.color, m.title, m.subtitle].join('|');
+			var signature = [m.kind, m.label, m.color, m.title, m.subtitle, m.left].join('|');
 			var html = interactive ? null : popupHtml(m);
 
 			if (entry && entry.signature === signature) {

@@ -82,7 +82,7 @@ public sealed partial class DeparturesViewModel
 			chip.IsSelected = _selectedLines.Contains(chip.Key);
 		}
 
-		OnPropertyChanged(nameof(HasLineSelection));
+		OnPropertyChanged(nameof(IsEveryLine));
 		RebuildRows();
 	}
 
@@ -113,7 +113,7 @@ public sealed partial class DeparturesViewModel
 		// A line without a chip (changed stop, switched provider) must not go on filtering silently.
 		_selectedLines.IntersectWith((List<string>)[.. chips.Select(chip => chip.Key)]);
 
-		Notify(nameof(ShowLineFilter), nameof(HasLineSelection));
+		Notify(nameof(ShowLineFilter), nameof(IsEveryLine));
 		ApplyLineFilter();
 	}
 

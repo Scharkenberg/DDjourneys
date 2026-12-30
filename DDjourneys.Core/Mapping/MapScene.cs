@@ -111,6 +111,26 @@ public sealed class MapScene
 			_ => "stop"
 		};
 
+	/// <summary>
+	/// The longitude halfway between the outermost markers. The names of start and end stand towards it: beside a marker
+	/// at the right edge of the map there is no room for one.
+	/// </summary>
+	private double Middle()
+	{
+		double west = double.PositiveInfinity;
+		double east = double.NegativeInfinity;
+
+		foreach (MapMarker marker in Markers)
+		{
+			if (marker.Kind == MapMarkerKind.Me || !IsValid(marker.Latitude, marker.Longitude)) continue;
+
+			west = Math.Min(west, marker.Longitude);
+			east = Math.Max(east, marker.Longitude);
+		}
+
+		return east > west ? (west + east) / 2 : double.PositiveInfinity;
+	}
+
 	private static bool IsValid(double latitude, double longitude) =>
 		double.IsFinite(latitude)
 		&& double.IsFinite(longitude)
@@ -138,6 +158,8 @@ public sealed class MapScene
 
 		writer.WriteStartArray("markers");
 
+		double middle = Middle();
+
 		foreach (MapMarker marker in Markers.Where(marker => IsValid(marker.Latitude, marker.Longitude)))
 		{
 			writer.WriteStartObject();
@@ -146,6 +168,8 @@ public sealed class MapScene
 			writer.WriteNumber("lon", marker.Longitude);
 			writer.WriteString("label", marker.Label);
 			writer.WriteString("kind", KindName(marker.Kind));
+
+			if (marker.Kind is MapMarkerKind.Start or MapMarkerKind.End && marker.Longitude > middle) writer.WriteBoolean("left", true);
 
 			if (marker.Color is not null)
 			{

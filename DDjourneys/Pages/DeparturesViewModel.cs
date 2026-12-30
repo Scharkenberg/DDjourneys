@@ -346,8 +346,8 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	private void OnSimpleModeChanged(object? sender, EventArgs e) =>
 		OnPropertyChanged(nameof(ShowLineFilter));
 
-	/// <summary>Whether any line is picked (the clear chip appears).</summary>
-	public bool HasLineSelection => _selectedLines.Count > 0;
+	/// <summary>No line is picked: the board shows them all.</summary>
+	public bool IsEveryLine => _selectedLines.Count == 0;
 
 	public bool ShowAccessibility { get; private set => SetProperty(ref field, value); }
 
@@ -481,7 +481,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 		ZoneText = null;
 		Message = string.Empty;
 
-		Notify(nameof(HasLines), nameof(LinesSummary), nameof(ServicePointsSummary), nameof(HasLineSelection), nameof(ShowLineFilter));
+		Notify(nameof(HasLines), nameof(LinesSummary), nameof(ServicePointsSummary), nameof(IsEveryLine), nameof(ShowLineFilter));
 	}
 
 	/// <summary>A load that shows itself is under way (set before <see cref="IsBusy"/>).</summary>

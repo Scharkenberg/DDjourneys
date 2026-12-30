@@ -88,7 +88,7 @@ public static class InterfaceSchemas
 		public const int Tlms = 1;
 		public const int OpenData = 2;
 		public const int Carto = 3;
-		public const int MapBridge = 13;
+		public const int MapBridge = 14;
 		public const int OpenFreeMap = 2;
 		public const int PlanBridge = 3;
 		public const int OsmTiles = 1;

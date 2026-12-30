@@ -1372,8 +1372,8 @@ public final class DdNativeMap extends FrameLayout {
 		SymbolLayer labels = new SymbolLayer(store.labels(), store.source());
 		labels.setProperties(
 			PropertyFactory.iconImage(Expression.raw("[\"step\",[\"zoom\"],[\"get\",\"l0\"]," + SITE_ZOOM + ",[\"get\",\"l13\"]," + LABEL_ZOOM + ",[\"get\",\"l14\"]]")),
-			PropertyFactory.iconAnchor("left"),
-			PropertyFactory.iconOffset(new Float[] { 9f, 0f }),
+			PropertyFactory.iconAnchor(Expression.raw("[\"case\",[\"get\",\"left\"],\"right\",\"left\"]")),
+			PropertyFactory.iconOffset(Expression.raw("[\"case\",[\"get\",\"left\"],[\"literal\",[-9,0]],[\"literal\",[9,0]]]")),
 			PropertyFactory.iconAllowOverlap(true),
 			PropertyFactory.iconIgnorePlacement(true),
 			PropertyFactory.symbolSortKey(Expression.raw("[\"get\",\"z\"]")));
@@ -1535,7 +1535,8 @@ public final class DdNativeMap extends FrameLayout {
 						.put("z", rankOf(kind))
 						.put("l0", l0)
 						.put("l13", l13)
-						.put("l14", l14))
+						.put("l14", l14)
+						.put("left", m.optBoolean("left", false)))
 					.put("geometry", new JSONObject().put("type", "Point").put("coordinates", new JSONArray().put(m.getDouble("lon")).put(m.getDouble("lat")))));
 			}
 

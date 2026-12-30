@@ -5,6 +5,11 @@ public partial class JourneyCard : Border
 	public JourneyCard()
 	{
 		InitializeComponent();
+		Support.Narrow.WhenSlim(this, slim =>
+		{
+			_slim = slim;
+			_model?.IsSlim = slim;
+		});
 
 		// Each shape is built only for a card that shows it, and the one the current mode needs is built here, before
 		// the card is bound: a card in a list gets its children up front, and a simple card carries no hidden detail.
@@ -18,6 +23,7 @@ public partial class JourneyCard : Border
 	private IconButton? _map;
 
 	private Support.JourneyCardModel? _model;
+	private bool _slim;
 
 	protected override void OnBindingContextChanged()
 	{
@@ -30,6 +36,7 @@ public partial class JourneyCard : Border
 
 		if (_model is not null)
 		{
+			_model.IsSlim = _slim;
 			EnsureBlocks(_model.Simple);
 		}
 

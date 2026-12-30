@@ -103,7 +103,7 @@
 					      button). Large text wraps here before the times lose their room.  -->
 					<VerticalStackLayout
 						Grid.Column="1"
-						MaximumWidthRequest="112"
+						MaximumWidthRequest="{DynamicResource FactsMax}"
 						Spacing="2"
 						VerticalOptions="Center">
 						<Label
