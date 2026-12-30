@@ -1,5 +1,6 @@
 using System.Windows.Input;
 using DDjourneys.Support;
+using Microsoft.Maui.Layouts;
 
 namespace DDjourneys.Controls;
 
@@ -28,7 +29,7 @@ public sealed partial class LinkButton : HorizontalStackLayout
 
 	public static readonly BindableProperty CommandParameterProperty = BindableProperty.Create(nameof(CommandParameter), typeof(object), typeof(LinkButton));
 
-	private readonly Label _label = new() { LineBreakMode = LineBreakMode.TailTruncation, VerticalOptions = LayoutOptions.Center };
+	private readonly Label _label = new() { LineBreakMode = LineBreakMode.WordWrap, MaxLines = 2, VerticalOptions = LayoutOptions.Center };
 	private Icon? _trail;
 
 	public LinkButton()
@@ -59,6 +60,8 @@ public sealed partial class LinkButton : HorizontalStackLayout
 
 	public object? CommandParameter { get => GetValue(CommandParameterProperty); set => SetValue(CommandParameterProperty, value); }
 
+	protected override ILayoutManager CreateLayoutManager() => new Manager(this);
+
 	private void Trail(IconGlyph glyph)
 	{
 		Add(_trail = IconOf(glyph));
@@ -70,5 +73,21 @@ public sealed partial class LinkButton : HorizontalStackLayout
 		Icon icon = new() { Glyph = glyph, Size = 16, VerticalOptions = LayoutOptions.Center };
 		icon.SetDynamicResource(Icon.ColorProperty, "Accent");
 		return icon;
+	}
+
+	/// <summary>A row that gives its text the room there is: a stack asks for none, and large text ran out of the card.</summary>
+	private sealed class Manager(LinkButton link) : HorizontalStackLayoutManager(link)
+	{
+		public override Size Measure(double widthConstraint, double heightConstraint)
+		{
+			Size size = base.Measure(double.PositiveInfinity, heightConstraint);
+
+			if (size.Width <= widthConstraint) return size;
+
+			IView text = link._label;
+			text.Measure(Math.Max(0, widthConstraint - (size.Width - text.DesiredSize.Width)), double.PositiveInfinity);
+
+			return new(widthConstraint, Math.Max(size.Height, text.DesiredSize.Height + link.Padding.VerticalThickness));
+		}
 	}
 }

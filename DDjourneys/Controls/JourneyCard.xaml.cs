@@ -109,6 +109,8 @@ public partial class JourneyCard : Border
 			_map.SetBinding(SemanticProperties.DescriptionProperty,
 				static (Localization.LocalizationService l) => l.CurrentStrings.Extras.MapShow, source: Localization.LocalizationService.Current);
 			ActionRow.Add(_map);
+			// Four actions beside the chips left room for one line at large text.
+			LegsRow.SetDynamicResource(Support.Stacks.BelowProperty, "Large");
 		}
 
 		_map.Command = command;

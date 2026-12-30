@@ -13,7 +13,12 @@
 			<VerticalStackLayout IsVisible="{Binding Simple}" Spacing="{DynamicResource SpaceM}">
 
 				<!--  The time takes what it needs and never breaks; the facts beside it wrap in the rest  -->
-				<Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceM}">
+				<Grid
+					support:Stacks.Below="{DynamicResource Large}"
+					ColumnDefinitions="Auto,*"
+					ColumnSpacing="{DynamicResource SpaceM}"
+					RowDefinitions="Auto,Auto"
+					RowSpacing="0">
 					<VerticalStackLayout Spacing="0" VerticalOptions="Center">
 						<Label
 							FontFamily="{DynamicResource FontSemibold}"
@@ -86,7 +91,7 @@
 					<FlexLayout
 						AlignContent="Start"
 						AlignItems="Center"
-						VerticalOptions="Center"
+						VerticalOptions="{DynamicResource TimesAt}"
 						Wrap="Wrap">
 						<Label
 							Margin="0,0,1,0"
@@ -121,7 +126,7 @@
 						AlignContent="Start"
 						AlignItems="Center"
 						JustifyContent="End"
-						VerticalOptions="Center"
+						VerticalOptions="{DynamicResource TimesAt}"
 						Wrap="Wrap">
 						<Label
 							support:Digits.Tabular="True"
@@ -138,7 +143,12 @@
 				<!--  Only where they are not the searched places, which the page's header names. Half of the card for each name  -->
 				<controls:LazyView IsShown="{Binding ShowEndpoints}">
 					<DataTemplate x:DataType="support:JourneyCardModel">
-						<Grid ColumnDefinitions="*,*" ColumnSpacing="{DynamicResource SpaceS}">
+						<Grid
+							support:Stacks.Below="{DynamicResource Large}"
+							ColumnDefinitions="*,*"
+							ColumnSpacing="{DynamicResource SpaceS}"
+							RowDefinitions="Auto,Auto"
+							RowSpacing="0">
 							<controls:StopNameView
 								Compact="True"
 								Place="{Binding FromPlace}"
@@ -165,10 +175,13 @@
 
 		<!--  Legs: one line, centered, and swipeable when it is too long for the card; the actions sit beside it  -->
 		<Grid
+			x:Name="LegsRow"
 			IsVisible="{Binding HasLegsRow}"
 			support:Dense.MinHeight="{StaticResource HitIconTight}"
 			ColumnDefinitions="*,Auto"
-			ColumnSpacing="{DynamicResource SpaceS}">
+			ColumnSpacing="{DynamicResource SpaceS}"
+			RowDefinitions="Auto,Auto"
+			RowSpacing="0">
 
 			<!--  Simple card: the state in words beside the actions (cannot take place with the reason, or on time)  -->
 			<controls:LazyView IsShown="{Binding HasSimpleState}" VerticalOptions="Center">

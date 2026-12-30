@@ -70,6 +70,9 @@ public sealed partial class LineChip : Border
 			? _label
 			: new HorizontalStackLayout { HorizontalOptions = LayoutOptions.Center, Spacing = 4, Children = { _icon, _label } };
 
+		// Never higher than wide: the height grows with the text.
+		if (IsLarge) Dense.SetMinWidth(this, 36);
+
 		if (Look is { } look) Paint(look);
 	}
 

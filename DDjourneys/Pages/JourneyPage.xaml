@@ -30,6 +30,7 @@
 
 			<Grid
 				ColumnDefinitions="76,18,*"
+				support:Stacks.Time="{DynamicResource TimeColumn}"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				SemanticProperties.Description="{Binding Description}">
 
@@ -106,6 +107,7 @@
 
 			<Grid
 				ColumnDefinitions="76,18,*"
+				support:Stacks.Time="{DynamicResource TimeColumn}"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				Loaded="RowLoaded"
 				SemanticProperties.Description="{Binding Description}">
@@ -171,6 +173,7 @@
 
 			<Grid
 				ColumnDefinitions="76,18,*"
+				support:Stacks.Time="{DynamicResource TimeColumn}"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				SemanticProperties.Description="{Binding Description}">
 
@@ -397,6 +400,7 @@
 
 			<Grid
 				ColumnDefinitions="76,18,*"
+				support:Stacks.Time="{DynamicResource TimeColumn}"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				SemanticProperties.Description="{Binding Description}">
 
@@ -437,6 +441,7 @@
 
 			<Grid
 				ColumnDefinitions="76,18,*"
+				support:Stacks.Time="{DynamicResource TimeColumn}"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				SemanticProperties.Description="{Binding Description}">
 
@@ -476,6 +481,7 @@
 			(row 0 is as tall as the arrival, row 1 the ring, row 2 the rest); the name stands beside the ring.  -->
 			<Grid
 				ColumnDefinitions="76,18,*"
+				support:Stacks.Time="{DynamicResource TimeColumn}"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				RowDefinitions="Auto,18,*"
 				SemanticProperties.Description="{Binding Description}">
@@ -586,6 +592,7 @@
 
 			<Grid
 				ColumnDefinitions="76,18,*"
+				support:Stacks.Time="{DynamicResource TimeColumn}"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				SemanticProperties.Description="{Binding Description}">
 
@@ -623,38 +630,44 @@
 								BackgroundColor="Transparent"
 								SemanticProperties.Description="{Binding AccessibilityText}"
 								StrokeThickness="0">
-								<Grid ColumnDefinitions="20,*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceS}">
+								<Grid ColumnDefinitions="20,*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
 									<controls:Icon
 										Glyph="Check"
 										IsVisible="{Binding IsPreferred}"
 										Size="{StaticResource IconInline}"
 										VerticalOptions="Center"
 										Color="{DynamicResource Accent}" />
-									<VerticalStackLayout
+									<Grid
 										Grid.Column="1"
-										Spacing="0"
+										support:Stacks.Below="{DynamicResource Large}"
+										ColumnDefinitions="*,Auto"
+										ColumnSpacing="{DynamicResource SpaceS}"
+										RowDefinitions="Auto,Auto"
+										RowSpacing="0"
 										VerticalOptions="Center">
-										<Label LineBreakMode="WordWrap" Text="{Binding Name}" TextDecorations="{Binding TextDecorations}" />
+										<VerticalStackLayout Spacing="0" VerticalOptions="Center">
+											<Label LineBreakMode="WordWrap" Text="{Binding Name}" TextDecorations="{Binding TextDecorations}" />
+											<Label
+												IsVisible="{Binding HasDetail}"
+												LineBreakMode="WordWrap"
+												StyleClass="Caption"
+												Text="{Binding Detail}" />
+										</VerticalStackLayout>
 										<Label
-											IsVisible="{Binding HasDetail}"
-											LineBreakMode="WordWrap"
-											StyleClass="Caption"
-											Text="{Binding Detail}" />
-									</VerticalStackLayout>
-									<Label
-										Grid.Column="2"
-										FontFamily="{DynamicResource FontSemibold}"
-										Text="{Binding PriceText}"
-										TextDecorations="{Binding TextDecorations}"
-										VerticalOptions="Center" />
+											Grid.Column="1"
+											FontFamily="{DynamicResource FontSemibold}"
+											Text="{Binding PriceText}"
+											TextDecorations="{Binding TextDecorations}"
+											VerticalOptions="Center" />
+									</Grid>
 									<!--  A row without a sale page keeps the button's place: the prices stand in one column  -->
 									<ContentView
-										Grid.Column="3"
+										Grid.Column="2"
 										support:Dense.MinWidth="{StaticResource HitButton}"
 										IsVisible="{Binding KeepsLinkPlace}" />
 									<!--  Where the authority or the provider names a sale page: the app sells nothing  -->
 									<controls:IconButton
-										Grid.Column="3"
+										Grid.Column="2"
 										Color="{DynamicResource Accent}"
 										Command="{Binding Owner.OpenFareCommand}"
 										CommandParameter="{Binding .}"

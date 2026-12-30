@@ -12,6 +12,7 @@
 		<DataTemplate x:Key="CourseHeadingTemplate" x:DataType="local:CourseHeading">
 			<Grid
 				ColumnDefinitions="66,18,*"
+				support:Stacks.Time="{DynamicResource TimeColumnTight}"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				SemanticProperties.Description="{Binding Description}">
 
@@ -51,6 +52,7 @@
 			<Grid
 				support:Dense.MinHeight="{StaticResource HitButton}"
 				ColumnDefinitions="66,18,*"
+				support:Stacks.Time="{DynamicResource TimeColumnTight}"
 				ColumnSpacing="{DynamicResource SpaceM}"
 				RowDefinitions="*,*">
 
@@ -130,7 +132,7 @@
 		</DataTemplate>
 
 		<DataTemplate x:Key="CourseHintTemplate" x:DataType="local:CourseHint">
-			<Grid ColumnDefinitions="66,18,*" ColumnSpacing="{DynamicResource SpaceM}">
+			<Grid ColumnDefinitions="66,18,*" support:Stacks.Time="{DynamicResource TimeColumnTight}" ColumnSpacing="{DynamicResource SpaceM}">
 				<ContentView
 					Grid.Column="1"
 					BackgroundColor="{DynamicResource Accent}"
@@ -234,7 +236,12 @@
 																Text="{Binding ArrivalTime}" />
 														</Grid>
 
-														<Grid ColumnDefinitions="*,*" ColumnSpacing="{DynamicResource SpaceS}">
+														<Grid
+															support:Stacks.Below="{DynamicResource Large}"
+															ColumnDefinitions="*,*"
+															ColumnSpacing="{DynamicResource SpaceS}"
+															RowDefinitions="Auto,Auto"
+															RowSpacing="0">
 															<controls:StopNameView
 																Compact="True"
 																Place="{Binding FromPlace}"
@@ -468,8 +475,9 @@
 																		<VerticalStackLayout BindableLayout.ItemsSource="{Binding History}" Spacing="6">
 																			<BindableLayout.ItemTemplate>
 																				<DataTemplate x:DataType="local:HistoryRow">
-																					<Grid ColumnDefinitions="48,*" ColumnSpacing="{DynamicResource SpaceS}">
+																					<Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SpaceS}">
 																						<Label
+																							support:Digits.Tabular="True"
 																							FontFamily="{DynamicResource FontSemibold}"
 																							StyleClass="Caption"
 																							Text="{Binding Time}" />
@@ -543,7 +551,12 @@
 																	</FlexLayout>
 
 																	<!--  "Stop following" takes the width its text needs, pause the rest  -->
-																	<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
+																	<Grid
+																		support:Stacks.Below="{DynamicResource Large}"
+																		ColumnDefinitions="*,Auto"
+																		ColumnSpacing="{DynamicResource SpaceS}"
+																		RowDefinitions="Auto,Auto"
+																		RowSpacing="0">
 
 																		<Button
 																			Command="{Binding Owner.PauseResumeCommand}"

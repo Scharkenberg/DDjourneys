@@ -108,15 +108,16 @@
 										<controls:OccupancyIndicator Grid.Column="2" Margin="12,-8,0,-8" Level="{Binding Occupancy}" />
 
 										<!--  The times start in one column, the notes behind them in another (no room is kept on a run without any)  -->
-										<HorizontalStackLayout
+										<StackLayout
 											Grid.Column="3"
 											Margin="12,0,0,0"
 											MinimumWidthRequest="{Binding TimesWidth}"
+											Orientation="{Binding TimesOrientation}"
 											Spacing="2"
 											VerticalOptions="Center">
 											<Label support:Digits.Tabular="True" FontFamily="{DynamicResource FontSemibold}" Text="{Binding TimeText}" />
 											<controls:DelayNote IsGood="{Binding IsEarly}" Text="{Binding DelayText}" />
-										</HorizontalStackLayout>
+										</StackLayout>
 									</Grid>
 
 									<BoxView Grid.Row="1" StyleClass="Divider" />

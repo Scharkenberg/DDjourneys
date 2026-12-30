@@ -33,6 +33,8 @@ internal static class Narrow
 	/// <summary>Infinite until the platform has named it.</summary>
 	public static double WindowHeight => Application.Current?.Windows is [{ Height: > 0 and double height }, ..] ? height : double.PositiveInfinity;
 
+	private static double TextScale => Math.Max(1, SystemAccessibility.TextScale * Theme.TextFactor);
+
 	/// <summary>The spacing that holds at this width.</summary>
 	public static DensityProfile Spacing(double width) => width < Below ? DensityProfile.Compact : Density.Profile;
 
@@ -44,9 +46,18 @@ internal static class Narrow
 	{
 		FitHeight(pane, width);
 
-		double room = width / Math.Max(1, SystemAccessibility.TextScale * Theme.TextFactor);
+		double text = TextScale;
+		double room = width / text;
+		// Large text in a narrow pane: what stands beside something else goes below it (Stacks).
+		bool large = Format.IsLargeText && room < 320;
+		Write(pane, "Large", large, false);
+		// A delay stands under its time there, but not every time has one: the two times of a card stay level.
+		Write(pane, "TimesAt", large ? LayoutOptions.Start : LayoutOptions.Center, LayoutOptions.Center);
+		Write(pane, "TimeColumn", Math.Max(76, 44 * text), 76d);
+		Write(pane, "TimeColumnTight", Math.Max(66, 44 * text), 66d);
 		Write(pane, "Roomy", room >= Roomy, true);
-		Write(pane, "FactsMax", room >= Roomy ? 176d : width >= 400 ? 140d : 112d, 176d);
+		// "2 changes" stays on one line.
+		Write(pane, "FactsMax", room >= Roomy ? 176d : room >= 400 ? 140d : Math.Clamp(78 * text, 112, 140), 176d);
 
 		bool on = width < Below;
 
@@ -80,9 +91,11 @@ internal static class Narrow
 	private static void FitHeight(VisualElement pane, double width)
 	{
 		Write(pane, "Tall", !IsLow, true);
-		Write(pane, "DayStrip", width >= RowOfDays || WindowHeight >= HeightOfDays, true);
+		// Large text leaves as few rows as a low window.
+		bool days = width >= RowOfDays || WindowHeight >= HeightOfDays * TextScale;
+		Write(pane, "DayStrip", days, true);
 		// The planner's stands above the date in half of its page there.
-		Write(pane, "DayStripPlan", !IsLow && (width >= RowOfDays || WindowHeight >= HeightOfDays), true);
+		Write(pane, "DayStripPlan", !IsLow && days, true);
 	}
 
 	/// <summary>Written on the pane only while it differs from the shared value.</summary>

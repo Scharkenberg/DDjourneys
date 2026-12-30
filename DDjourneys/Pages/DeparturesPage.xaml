@@ -185,18 +185,16 @@
 						<BindableLayout.ItemTemplate>
 							<DataTemplate x:DataType="local:DepartureRow">
 								<Grid RowDefinitions="Auto,Auto" RowSpacing="0">
-									<Grid
+									<controls:DepartureGrid
 										support:Dense.Padding="12,8"
 										support:Dense.MinHeight="{StaticResource HitRow}"
 										support:Motion.Feedback="True"
-										ColumnDefinitions="Auto,Auto,*,Auto,Auto"
-										RowDefinitions="*,Auto,Auto,*"
-										RowSpacing="0"
+										IsStacked="{DynamicResource Large}"
 										SemanticProperties.Description="{Binding Description}">
 
 										<!--  Two lines of text between two equal rests: one grid, no stacks in it  -->
 										<controls:LineChip
-											Grid.RowSpan="4"
+											Grid.RowSpan="5"
 											Margin="0,0,10,0"
 											HorizontalOptions="Start"
 											Look="{Binding Look}"
@@ -232,7 +230,7 @@
 
 										<!--  Route changes: before the time, so the times stay in one column on the right  -->
 										<controls:IconButton
-											Grid.RowSpan="4"
+											Grid.RowSpan="5"
 											Grid.Column="3"
 											Command="{Binding Owner.OpenChangesCommand}"
 											CommandParameter="{Binding .}"
@@ -265,12 +263,12 @@
 											StyleClass="Caption"
 											Text="{Binding InText}" />
 
-										<Grid.GestureRecognizers>
+										<controls:DepartureGrid.GestureRecognizers>
 											<TapGestureRecognizer
 												Command="{Binding Owner.OpenRunCommand}"
 												CommandParameter="{Binding .}" />
-										</Grid.GestureRecognizers>
-									</Grid>
+										</controls:DepartureGrid.GestureRecognizers>
+									</controls:DepartureGrid>
 
 									<BoxView Grid.Row="1" StyleClass="Divider" />
 								</Grid>

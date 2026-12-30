@@ -9,7 +9,7 @@ namespace DDjourneys.Support;
 /// </summary>
 public static class SystemAccessibility
 {
-	/// <summary>The OS text size factor (1 = default).</summary>
+	/// <summary>How much larger the OS makes the app's body text (1 = default).</summary>
 	public static double TextScale { get; private set; } = 1;
 
 	/// <summary>The OS asks for no (or reduced) animation.</summary>
@@ -36,7 +36,11 @@ public static class SystemAccessibility
 #if ANDROID
 			Android.Content.Context? context = Android.App.Application.Context;
 
-			scale = context.Resources?.Configuration?.FontScale ?? 1;
+			// Not the setting's own factor: from Android 14 on large text grows less than small text ("200 %" makes 16 sp 28 dp).
+			if (context.Resources?.DisplayMetrics is { Density: > 0 } metrics)
+			{
+				scale = Math.Round(Android.Util.TypedValue.ApplyDimension(Android.Util.ComplexUnitType.Sp, 16, metrics) / metrics.Density / 16, 2);
+			}
 
 			motion = Android.Provider.Settings.Global.GetFloat(context.ContentResolver,
 				Android.Provider.Settings.Global.AnimatorDurationScale, 1f) == 0f;

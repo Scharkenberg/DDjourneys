@@ -207,4 +207,7 @@ public static class Format
 
 	/// <summary>Room for the longest time with its note, "16:08 (+12)", at the text size of the app and the system.</summary>
 	public static double TimeWidth => 78 * Theme.TextFactor * Math.Max(1, SystemAccessibility.TextScale);
+
+	/// <summary>Text so large that beside a time with its note only half a name fits.</summary>
+	public static bool IsLargeText => Theme.TextFactor * SystemAccessibility.TextScale > 1.1;
 }

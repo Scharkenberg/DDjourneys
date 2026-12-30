@@ -28,7 +28,10 @@ public sealed record RunRow(RunStop Stop, bool IsPassed = false, bool IsCurrent 
 
 	public bool IsEarly => Format.IsOnTime(Stop.Delay);
 
-	public double TimesWidth => HasNotes ? Format.TimeWidth : 0;
+	public double TimesWidth => HasNotes && !Format.IsLargeText ? Format.TimeWidth : 0;
+
+	/// <summary>Large text puts the note under its time and leaves the width to the names.</summary>
+	public StackOrientation TimesOrientation => Format.IsLargeText ? StackOrientation.Vertical : StackOrientation.Horizontal;
 
 	public bool IsCancelled => Stop.IsCancelled;
 
