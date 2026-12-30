@@ -83,7 +83,7 @@ internal sealed partial class PaletteShellHandler : ShellHandler
 
 			for (int i = 0; i < bar.ChildCount; i++)
 			{
-				if (bar.GetChildAt(i) is NavigationBarMenuView items) items.SetMinimumHeight(height);
+				if (bar.GetChildAt(i) is global::Android.Views.ViewGroup items) items.SetMinimumHeight(height);
 			}
 		}
 
