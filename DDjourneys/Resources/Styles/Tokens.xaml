@@ -47,6 +47,8 @@
 	<x:Double x:Key="ChipLineWidth">68</x:Double>
 	<!-- The row of days above the date: not in a pane of a low window, where nothing would be left for the list (Narrow) -->
 	<x:Boolean x:Key="DayStrip">True</x:Boolean>
+	<!-- The window has an ordinary height; false on a phone on its side (Narrow) -->
+	<x:Boolean x:Key="Tall">True</x:Boolean>
 	<!-- A line chip on a journey: "2" as wide as "12" -->
 	<x:Double x:Key="ChipLineMin">44</x:Double>
 	<!-- The longest line name a chip beside other text shows before it is cut -->

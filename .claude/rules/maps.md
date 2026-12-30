@@ -23,7 +23,7 @@ paths:
 - MapLibre GL is an ES module; the files are the `.mjs` ones renamed to `.js` (the web view has no type for `.mjs`), loaded through `new Function` so that the diagnostics script still parses on an old engine. On an update copy them under these names and drop the `sourceMappingURL` line.
 - The page must never navigate: empty anchors are stopped in the capture phase. Leaflet's css loads after ours, so ours carries `.leaflet-container`.
 - Colours that follow the theme are references (`MapScenes.ThemeRef(key)`, without `@`), resolved when sent.
-- On a low map (under 300) the layer panel opens beside the buttons, in both engines.
+- On a low map (under 460) the layer panel opens beside the buttons with the map's whole height, in both engines; its rows are 40 there, in two columns where the map is lower still and wide enough.
 - A popup stands whole on the map (below its marker where there is no room above). While it or the layer panel is open (`over:`) the page's hint gives way.
 - Fare zones have no blue: it read as water.
 - One attribution control. A free strip under the map lets one swipe off it. Auto-fit ends with a manual move.

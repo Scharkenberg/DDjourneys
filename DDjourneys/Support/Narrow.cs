@@ -60,17 +60,37 @@ internal static class Narrow
 	}
 
 	/// <summary>
-	/// A pane beside another on a phone turned sideways: the days go, the date field says them too. The window's height and
-	/// not the page's, which changes with the keyboard; both platforms name it before the layout runs.
+	/// A phone turned sideways: a page may stand there with less above its list (Tall), and beside another one the days go,
+	/// the date field says them too. The window's height and not the page's, which changes with the keyboard; both
+	/// platforms name it before the layout runs.
 	/// </summary>
 	private static void FitHeight(VisualElement pane, double width)
 	{
-		bool low = width < RowOfDays && IsLow;
+		bool low = IsLow;
 
-		if (low == pane.Resources.ContainsKey("DayStrip")) return;
+		Switch(pane, "Tall", !low);
+		Switch(pane, "DayStrip", !low || width >= RowOfDays);
+	}
 
-		pane.Resources["DayStrip"] = !low;
-		if (!low) pane.Resources.Remove("DayStrip");
+	/// <summary>Written on the pane only while it differs from the shared value, true.</summary>
+	private static void Switch(VisualElement pane, string key, bool on)
+	{
+		if (on != pane.Resources.ContainsKey(key)) return;
+
+		pane.Resources[key] = on;
+		if (on) pane.Resources.Remove(key);
+	}
+
+	private static readonly BindableProperty TallProperty = BindableProperty.CreateAttached("Tall", typeof(bool), typeof(Narrow), true,
+		propertyChanged: (bindable, _, tall) => ((Action<bool>)bindable.GetValue(OnTallProperty))((bool)tall));
+
+	private static readonly BindableProperty OnTallProperty = BindableProperty.CreateAttached("OnTall", typeof(Action<bool>), typeof(Narrow), null);
+
+	/// <summary>Tells a page through a view of its body when its window gets low, and when it has its height again.</summary>
+	public static void WhenLow(View view, Action<bool> low)
+	{
+		view.SetValue(OnTallProperty, (Action<bool>)(tall => low(!tall)));
+		view.SetDynamicResource(TallProperty, "Tall");
 	}
 
 	private static IEnumerable<(string Key, object Value)> Tokens()

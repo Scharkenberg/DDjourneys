@@ -269,7 +269,7 @@ body.dark .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1
 	opacity: 0; visibility: hidden; pointer-events: none;
 	transition: opacity .12s ease, visibility 0s linear .12s; }
 .dd-layers.open > div { opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
-.dd-layers .row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 12px; border: 0; background: none; color: var(--ink);
+.dd-layers .row { display: flex; align-items: center; gap: 12px; width: 100%; height: auto; min-height: 44px; padding: 6px 12px; border: 0; background: none; color: var(--ink);
 	font: 600 .95rem/1.2 var(--font); text-align: left; cursor: pointer; border-radius: var(--radius); }
 .dd-layers .row:hover { background: var(--accent-soft); }
 .dd-layers .row:focus-visible, .dd-layers > button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
@@ -286,9 +286,22 @@ body.dark .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1
 	.dd-layers > div { top: 48px; }
 	.dd-fit button { min-height: 36px; }
 }
-/* A low map (a phone on its side): the layers open beside their button, over the buttons' whole height. */
-@media (max-height: 300px) { .dd-layers > div { top: auto; bottom: 0; right: 36px; max-height: 130px; } }
-@media (max-height: 300px) and (pointer: coarse) { .dd-layers > div { right: 50px; max-height: 184px; } }
+/* A low map (a phone on its side): the layers open beside the buttons with the map's whole height, in two columns where
+   that is still too little. Placed in the corner, not at their button: neither engine's rules for a control may hold them. */
+@media (max-height: 460px) {
+	.leaflet-container .dd-layers.dd-layers, .maplibregl-map .dd-layers.dd-layers { position: static; transform: none; }
+	.dd-layers > div { top: 10px; right: 48px; max-height: calc(100vh - 20px); box-sizing: border-box; }
+	.dd-layers .row { min-height: 40px; }
+}
+@media (max-height: 460px) and (pointer: coarse) { .dd-layers > div { right: 62px; } }
+@media (max-height: 256px) {
+	.dd-layers > div { top: 4px; padding: 2px; max-height: calc(100vh - 8px); }
+	.dd-layers .rule { display: none; }
+}
+@media (max-height: 256px) and (min-width: 480px) {
+	.dd-layers > div { display: grid; grid-template-columns: 1fr 1fr; min-width: 380px; }
+	.dd-layers .row.link { grid-column: 1 / -1; }
+}
 /* The app's animations are off (its switch or the system's): everything changes at once, the engine's own moves included. */
 .still *, .still *::before, .still *::after { transition: none !important; animation: none !important; }
 .still .leaflet-tile { opacity: 1 !important; }

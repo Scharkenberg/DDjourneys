@@ -243,9 +243,23 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 
 	public bool IsDeparture => !IsArrival;
 
-	public bool IsNow { get; private set => SetProperty(ref field, value, [nameof(IsNotNow)]); } = true;
+	public bool IsNow { get; private set => SetProperty(ref field, value, [nameof(IsNotNow), .. WhenState]); } = true;
 
 	public bool IsNotNow => !IsNow;
+
+	private static readonly string[] WhenState = [nameof(ShowWhen), nameof(CanNow), nameof(NowText)];
+
+	/// <summary>A window of little height: date and time show only once they are asked for, or when they are not now.</summary>
+	public bool IsLow { get; set => SetProperty(ref field, value, WhenState); }
+
+	private bool IsWhenOpen { get; set => SetProperty(ref field, value, WhenState); }
+
+	public bool ShowWhen => !IsLow || IsNotNow || IsWhenOpen;
+
+	public bool CanNow => IsLow || IsNotNow;
+
+	/// <summary>"Now…" opens date and time.</summary>
+	public string NowText => _localization.CurrentStrings.Departures.Now + (ShowWhen ? null : "…");
 
 	public DateTime Date
 	{
@@ -814,6 +828,14 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 
 	private void SetNow()
 	{
+		if (IsNow)
+		{
+			IsWhenOpen = !IsWhenOpen;
+
+			return;
+		}
+
+		IsWhenOpen = false;
 		IsNow = true;
 		SetWhen(Format.NowLocal());
 		_rowsAreOld = true;
@@ -884,7 +906,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 
 	private void RebuildWords()
 	{
-		Notify(nameof(StopName), nameof(LinesSummary), nameof(ServicePointsSummary));
+		Notify(nameof(StopName), nameof(NowText), nameof(LinesSummary), nameof(ServicePointsSummary));
 
 		// Kept rows hold words and colours of when they were built.
 		RebuildRows(all: true);

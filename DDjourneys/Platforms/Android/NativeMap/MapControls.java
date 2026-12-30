@@ -106,6 +106,10 @@ final class MapControls {
 	private String layerTitle = "";
 	private boolean autoOn;
 	private boolean panelOpen;
+	private boolean panelAside;
+	private boolean panelTight;
+	private boolean panelPaired;
+	private int panelRight;
 	private List<Row> rows = new ArrayList<>();
 	private final Map<String, Boolean> state = new LinkedHashMap<>();
 	private List<Credit> credits = new ArrayList<>();
@@ -211,28 +215,61 @@ final class MapControls {
 
 		// A low map (a phone on its side) has no room for four buttons on top of each other: plus and minus side by side.
 		root.addOnLayoutChangeListener((view, l, t, r, b, oldL, oldT, oldR, oldB) -> {
-			final int wanted = b - t < dp(300) ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL;
-
-			if (wanted != zoomGroup.getOrientation()) {
-				view.post(() -> turnZoom(wanted));
+			if (r - l != oldR - oldL || b - t != oldB - oldT) {
+				view.post(this::fitHeight);
 			}
 		});
 	}
 
-	/** Low: plus and minus side by side, and the layer panel beside the buttons instead of under them, with the map's whole height. */
-	private void turnZoom(int orientation) {
-		boolean flat = orientation == LinearLayout.HORIZONTAL;
+	/** The controls for the map's present size: written only where it asks for another arrangement. */
+	private void fitHeight() {
+		int height = root.getHeight();
 
+		if (height <= 0) {
+			return;
+		}
+
+		boolean flat = height < dp(300);
+		// Under the buttons (three of 44 and the gaps) the panel needs another 237.
+		boolean aside = height < dp(460);
+		int right = 10 + (flat ? 2 : 1) * 44 + 6;
+		// Margins, padding and the rule between the switches and the link take 37.
+		boolean tight = height < dp(37 + 40 * rows.size());
+		boolean paired = tight && root.getWidth() >= dp(right + 10 + 2 * 190);
+
+		if (flat != (zoomGroup.getOrientation() == LinearLayout.HORIZONTAL)) {
+			turnZoom(flat);
+		}
+
+		if (aside != panelAside || right != panelRight || tight != panelTight || paired != panelPaired) {
+			panelAside = aside;
+			panelRight = right;
+			panelTight = tight;
+			panelPaired = paired;
+			placePanel();
+			rebuildRows();
+		}
+	}
+
+	private void turnZoom(boolean flat) {
 		zoomDivider.setLayoutParams(new LinearLayout.LayoutParams(flat ? 1 : ViewGroup.LayoutParams.MATCH_PARENT, flat ? dp(44) : 1));
-		zoomGroup.setOrientation(orientation);
+		zoomGroup.setOrientation(flat ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+	}
 
+	/** On a low map the layer panel stands beside the buttons instead of under them, with the map's whole height. */
+	private void placePanel() {
 		((ViewGroup) panelScroll.getParent()).removeView(panelScroll);
 
-		if (flat) {
+		if (panelAside) {
 			FrameLayout.LayoutParams beside = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
-			beside.setMargins(dp(10), dp(10), dp(10 + 2 * 44 + 6), dp(10));
+			int gap = dp(panelTight ? 4 : 10);
+			int pad = dp(panelTight ? 2 : 4);
+
+			panel.setPadding(pad, pad, pad, pad);
+			beside.setMargins(dp(10), gap, dp(panelRight), gap);
 			root.addView(panelScroll, beside);
 		} else {
+			panel.setPadding(dp(4), dp(4), dp(4), dp(4));
 			column.addView(panelScroll, panelParams());
 		}
 	}
@@ -319,6 +356,7 @@ final class MapControls {
 		}
 
 		rebuildRows();
+		fitHeight();
 	}
 
 	Map<String, Boolean> state() {
@@ -480,9 +518,10 @@ final class MapControls {
 		}
 
 		boolean sawLink = false;
+		LinearLayout pair = null;
 
 		for (final Row row : rows) {
-			if (row.link && !sawLink && panel.getChildCount() > 0) {
+			if (row.link && !sawLink && !panelTight && panel.getChildCount() > 0) {
 				View rule = new View(context);
 				LinearLayout.LayoutParams ruleParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1)));
 				ruleParams.setMargins(dp(8), dp(4), dp(8), dp(4));
@@ -495,8 +534,8 @@ final class MapControls {
 			LinearLayout line = new LinearLayout(context);
 			line.setOrientation(LinearLayout.HORIZONTAL);
 			line.setGravity(Gravity.CENTER_VERTICAL);
-			line.setMinimumHeight(dp(44));
-			line.setMinimumWidth(dp(232));
+			line.setMinimumHeight(dp(panelAside ? 40 : 44));
+			line.setMinimumWidth(dp(panelPaired ? 190 : 232));
 			line.setPadding(dp(12), dp(6), dp(12), dp(6));
 			line.setClickable(true);
 			line.setFocusable(true);
@@ -550,7 +589,23 @@ final class MapControls {
 				});
 			}
 
-			panel.addView(line);
+			if (!panelPaired || row.link) {
+				panel.addView(line);
+				pair = null;
+			} else {
+				boolean second = pair != null;
+
+				if (!second) {
+					pair = new LinearLayout(context);
+					panel.addView(pair);
+				}
+
+				pair.addView(line, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
+
+				if (second) {
+					pair = null;
+				}
+			}
 		}
 	}
 

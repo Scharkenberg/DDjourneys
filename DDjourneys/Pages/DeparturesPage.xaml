@@ -16,6 +16,7 @@
 
 					<!--  Stop: one slim line  -->
 					<Border
+						x:Name="StopCard"
 						Padding="0"
 						support:Motion.OnShow="False"
 						StyleClass="Card">
@@ -101,15 +102,15 @@
 							Grid.Column="2"
 							Padding="14,0"
 							Command="{Binding NowCommand}"
-							IsEnabled="{Binding IsNotNow}"
+							IsEnabled="{Binding CanNow}"
 							StyleClass="Tonal"
-							Text="{localization:Tr Departures.Now}" />
+							Text="{Binding NowText}" />
 					</Grid>
 
 				</controls:BesideOrBelow>
 
-				<!--  The moment (always shown: nothing above the board appears late)  -->
-				<Border Padding="0" StyleClass="Card">
+				<!--  The moment (nothing above the board appears late; in a low window only when it is asked for)  -->
+				<Border Padding="0" IsVisible="{Binding ShowWhen}" StyleClass="Card">
 					<controls:WhenPicker Date="{Binding Date}" Time="{Binding Time}" />
 				</Border>
 

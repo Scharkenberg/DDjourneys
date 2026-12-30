@@ -1,3 +1,5 @@
+using DDjourneys.Controls;
+using DDjourneys.Localization;
 using DDjourneys.Support;
 using Location = DDjourneys.Core.Models.Location;
 
@@ -16,6 +18,12 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 		Motion.Prepare(this);
 
 		BindingContext = _vm = vm;
+
+		Narrow.WhenLow(StopBlock, FitHeight);
+		vm.PropertyChanged += (_, e) =>
+		{
+			if (e.PropertyName == nameof(DeparturesViewModel.StopName) && vm.IsLow) FitHeight(low: true);
+		};
 
 		LiveRow.Command = new Command(() => _ = NavigateAsync(Routes.Vehicles, []));
 
@@ -43,7 +51,43 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 
 	/// <summary>Once the stop has gone up out of sight the header says which one it is.</summary>
 	private void PageScrolled(object? sender, ScrolledEventArgs e) =>
-		Say(_vm.HasStop && e.ScrollY > StopBlock.Height / 2 ? _vm.StopName : null);
+		Say(_vm.IsLow || (_vm.HasStop && e.ScrollY > StopBlock.Height / 2) ? _vm.StopName : null);
+
+	private IconButton[]? _stopActions;
+
+	/// <summary>
+	/// A phone on its side: the controls above the board left one departure to see. The stop is the title there, its
+	/// buttons stand in the title row, and date and time come when asked for.
+	/// </summary>
+	private void FitHeight(bool low)
+	{
+		_vm.IsLow = low;
+		StopCard.IsVisible = !low;
+
+		if (low && _stopActions is null)
+		{
+			IconButton pick = new() { Glyph = IconGlyph.Search, Command = _vm.PickStopCommand };
+			IconButton locate = new() { Glyph = IconGlyph.Locate, Command = _vm.LocateCommand };
+			IconButton map = new() { Glyph = IconGlyph.Map };
+			IconButton share = new() { Glyph = IconGlyph.Share };
+
+			map.Clicked += MapClicked;
+			share.Clicked += ShareClicked;
+
+			LocalizationService words = LocalizationService.Current;
+			pick.SetBinding(SemanticProperties.DescriptionProperty, static (LocalizationService l) => l.CurrentStrings.Departures.ChooseStop, source: words);
+			locate.SetBinding(SemanticProperties.DescriptionProperty, static (LocalizationService l) => l.CurrentStrings.Departures.UseMyLocation, source: words);
+			map.SetBinding(SemanticProperties.DescriptionProperty, static (LocalizationService l) => l.CurrentStrings.Extras.MapPickOnMap, source: words);
+			share.SetBinding(SemanticProperties.DescriptionProperty, static (LocalizationService l) => l.CurrentStrings.Extras.ShareStop, source: words);
+
+			_stopActions = [pick, locate, map, share];
+			foreach (IconButton button in _stopActions) HeaderActions.Add(button);
+		}
+
+		foreach (IconButton button in _stopActions ?? []) button.IsVisible = low && (_vm.HasStop || button.Glyph != IconGlyph.Share);
+
+		Say(low ? _vm.StopName : null);
+	}
 
 	/// <summary>The map in pick mode: a tapped stop becomes the stop of the board.</summary>
 	private void MapClicked(object? sender, EventArgs e) =>
