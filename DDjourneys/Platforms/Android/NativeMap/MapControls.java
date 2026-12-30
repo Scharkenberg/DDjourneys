@@ -551,7 +551,8 @@ final class MapControls {
 
 		for (final Row row : rows) {
 			if (row.link && !sawLink && !panelTight && panel.getChildCount() > 0) {
-				View rule = new View(context);
+				// Not a plain View: that one takes all the width it is offered, and the panel with it.
+				View rule = new FrameLayout(context);
 				LinearLayout.LayoutParams ruleParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1)));
 				ruleParams.setMargins(dp(8), dp(4), dp(8), dp(4));
 				rule.setBackgroundColor(paint.outline);

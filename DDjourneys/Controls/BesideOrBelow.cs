@@ -31,10 +31,15 @@ public sealed partial class BesideOrBelow : Layout
 	/// </summary>
 	public double SecondWidth { get; set; }
 
+	/// <summary>Room above the first view where it stands above the second (at the normal density); beside it, both are centred.</summary>
+	public double Above { get; set; }
+
 	protected override ILayoutManager CreateLayoutManager() => new Manager(this);
 
 	private sealed class Manager(BesideOrBelow layout) : ILayoutManager
 	{
+		private double Top => Density.Profile.PaddingVertical(layout.Above);
+
 		/// <summary>Without the first view the second has the place alone.</summary>
 		private bool IsAlone => layout[0].Visibility == Visibility.Collapsed;
 
@@ -69,7 +74,7 @@ public sealed partial class BesideOrBelow : Layout
 			Size above = first.Measure(widthConstraint, double.PositiveInfinity);
 
 			return new(double.IsFinite(widthConstraint) ? widthConstraint : Math.Max(above.Width, below.Width),
-				above.Height + layout.Spacing + below.Height);
+				Top + above.Height + layout.Spacing + below.Height);
 		}
 
 		public Size ArrangeChildren(Rect bounds)
@@ -89,8 +94,8 @@ public sealed partial class BesideOrBelow : Layout
 
 				if (!IsAlone)
 				{
-					first.Arrange(new(bounds.X, bounds.Y, bounds.Width, first.DesiredSize.Height));
-					top = first.DesiredSize.Height + layout.Spacing;
+					first.Arrange(new(bounds.X, bounds.Y + Top, bounds.Width, first.DesiredSize.Height));
+					top = Top + first.DesiredSize.Height + layout.Spacing;
 				}
 
 				second.Arrange(new(bounds.X, bounds.Y + top, width, second.DesiredSize.Height));

@@ -186,7 +186,7 @@
 					Spacing="2">
 
 					<!--  Line chip, where it goes (a fact: plain text, not a pill), how full it is, where the vehicle is  -->
-					<Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceS}">
+					<controls:RideLine Spacing="{DynamicResource SpaceS}">
 
 						<controls:LineChip
 							Look="{Binding Look}"
@@ -195,25 +195,16 @@
 							Text="{Binding LineText}"
 							VerticalOptions="Center" />
 
-						<!--  Never cut: a long one scrolls sideways, as the stop names do  -->
-						<ScrollView
-							Grid.Column="1"
-							HorizontalScrollBarVisibility="Never"
+						<Label
+							FontFamily="{DynamicResource FontSemibold}"
 							IsVisible="{Binding HasDirection}"
-							Orientation="Horizontal"
-							VerticalOptions="Center">
-							<Label
-								FontFamily="{DynamicResource FontSemibold}"
-								LineBreakMode="NoWrap"
-								Text="{Binding Direction}" />
-						</ScrollView>
+							LineBreakMode="WordWrap"
+							Text="{Binding Direction}"
+							VerticalOptions="Center" />
 
-						<controls:OccupancyIndicator
-							Grid.Column="2"
-							Level="{Binding Dots}" />
+						<controls:OccupancyIndicator Level="{Binding Dots}" />
 
 						<controls:IconButton
-							Grid.Column="3"
 							Margin="{x:Static support:Nudge.IconAtEdge}"
 							Color="{DynamicResource Accent}"
 							Command="{Binding Owner.ShowLiveCommand}"
@@ -224,7 +215,7 @@
 							Size="{StaticResource IconRow}"
 							TargetSize="{StaticResource HitButton}"
 							ToolTipProperties.Text="{localization:Tr Extras.LiveShow}" />
-					</Grid>
+					</controls:RideLine>
 
 					<!--  What else there is to know, a line each: the stopovers it goes through, low floor, the days it runs  -->
 					<Label

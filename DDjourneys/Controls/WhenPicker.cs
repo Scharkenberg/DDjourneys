@@ -86,7 +86,7 @@ public sealed partial class WhenPicker : ContentView
 
 		// The same edges as the rows above and below it in the planner's card, at every density.
 		_strip = new HorizontalStackLayout { Spacing = 6 };
-		Dense.SetPadding(_strip, new Thickness(10, 8, 10, 0));
+		Dense.SetPadding(_strip, new Thickness(10, 0));
 
 		var strip =
 			new ScrollView
@@ -128,7 +128,7 @@ public sealed partial class WhenPicker : ContentView
 
 		// No wider than the two need: Material puts the icon at the far end of a field, and in a wide one the calendar
 		// stood next to the time.
-		Content = new BesideOrBelow { From = 480, SecondWidth = 300, Children = { strip, pickers } };
+		Content = new BesideOrBelow { From = 480, SecondWidth = 300, Above = 8, Children = { strip, pickers } };
 
 		BuildStrip();
 
