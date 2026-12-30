@@ -11,7 +11,7 @@ paths:
 ## Owner's rules
 - **Nothing moves vertically**, in no transition: no vertical translation, no scale. Panes move sideways (120 ms), page bodies fade in (80 ms, after a navigation, never on iOS), everything else fades in 120 ms at most. No exit fades, cascades or staggers, no hidden content waiting for an entrance.
 - **Nothing that arrives late sits above what is shown**: status lines and late notes go under the list, a row that may fill later has its place from the start.
-- **Nothing is fixed under the page header**; the stop, the searched journey and the times scroll with the page. Only what one types into while the list below changes stays (place search, disruptions filter).
+- **Nothing is fixed under the page header**; the stop, the searched journey and the times scroll with the page. Only what one types into while the list below changes stays (place search, disruptions filter). The place search opened in a low window has its field in the title's place (`PageHeader.Take`): the keyboard left no line for a suggestion.
 - `Motion.Enabled` (the setting and the system's reduced motion) is the one switch. `MotionTicker` makes every MAUI animation jump to its end, so **no `if (Motion.Enabled)` around an animation**; only endless loops, `ScrollToAsync`, the pointer light and `EnterPage` ask it. The pressed state is always shown.
 - UI text is sparse. Not a setting: disruptions, maps (they have a tab or an icon).
 - The accent is for what can be tapped. Status words are muted, facts are plain text.

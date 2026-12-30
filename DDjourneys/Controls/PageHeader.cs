@@ -161,6 +161,24 @@ public sealed partial class PageHeader : Grid
 #endif
 	});
 
+	/// <summary>
+	/// What one types into, in place of the title: without a frame, and its height does not count, so that this row stays
+	/// as high as on the page beside it (Android's field is a little higher than the bar).
+	/// </summary>
+	internal void Take(Border field)
+	{
+		_title.Opacity = 0;
+
+		field.StrokeThickness = 0;
+		field.Background = null;
+		field.BackgroundColor = Colors.Transparent;
+		field.Padding = 0;
+		field.Margin = new Thickness(8, -8, 8, -8);
+		field.VerticalOptions = LayoutOptions.Center;
+
+		this.Add(field, 1);
+	}
+
 	/// <summary>The page's own buttons, right of the title.</summary>
 	public IList<IView> Actions => _actions.Children;
 

@@ -18,6 +18,16 @@ public partial class PlaceSearchPage : PanePage
 			return Panes.ReturnAsync(this);
 		};
 		InitializeComponent();
+
+		// A phone on its side: header, field and keyboard left no line for what is found. The field takes the title's place,
+		// before anything has a native view, and keeps it when the phone is turned.
+		if (!OperatingSystem.IsWindows() && Narrow.IsLow)
+		{
+			Area.Remove(Field);
+			Field.MaximumWidthRequest = double.PositiveInfinity;
+			Header.Take(Field);
+		}
+
 		Motion.Prepare(this);
 		BindingContext = _vm = vm;
 	}

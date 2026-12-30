@@ -21,6 +21,9 @@ internal static class Narrow
 
 	private static readonly BindableProperty IsOnProperty = BindableProperty.CreateAttached("IsOn", typeof(bool), typeof(Narrow), false);
 
+	/// <summary>The window has little height, above all beside a keyboard.</summary>
+	public static bool IsLow => Application.Current?.Windows is [{ Height: > 0 and < LowWindow }, ..];
+
 	/// <summary>The spacing that holds at this width.</summary>
 	public static DensityProfile Spacing(double width) => width < Below ? DensityProfile.Compact : Density.Profile;
 
@@ -62,7 +65,7 @@ internal static class Narrow
 	/// </summary>
 	private static void FitHeight(VisualElement pane, double width)
 	{
-		bool low = width < RowOfDays && Application.Current?.Windows is [{ Height: > 0 and < LowWindow }, ..];
+		bool low = width < RowOfDays && IsLow;
 
 		if (low == pane.Resources.ContainsKey("DayStrip")) return;
 
