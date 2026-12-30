@@ -46,6 +46,8 @@ final class MapControls {
 
 		void layersChanged(String linkId);
 
+		void panelOpen(boolean open);
+
 		void open(String url);
 	}
 
@@ -336,6 +338,7 @@ final class MapControls {
 
 		panelOpen = open;
 		layerButton.setActivated(open);
+		host.panelOpen(open);
 
 		if (open) {
 			panelScroll.setAlpha(0f);

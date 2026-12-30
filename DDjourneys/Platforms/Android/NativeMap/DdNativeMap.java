@@ -166,6 +166,8 @@ public final class DdNativeMap extends FrameLayout {
 	private TextView popupTitle;
 	private TextView popupSubtitle;
 	private LatLng popupAt;
+	private boolean panelOpen;
+	private boolean over;
 
 	public DdNativeMap(Context context, DdMapListener listener) {
 		super(context);
@@ -554,6 +556,12 @@ public final class DdNativeMap extends FrameLayout {
 			@Override
 			public void layersChanged(String linkId) {
 				postLayers(linkId);
+			}
+
+			@Override
+			public void panelOpen(boolean open) {
+				panelOpen = open;
+				reportOver();
 			}
 
 			@Override
@@ -1990,6 +1998,7 @@ public final class DdNativeMap extends FrameLayout {
 		popup.setVisibility(View.VISIBLE);
 		popup.setContentDescription(title + (subtitle.isEmpty() ? "" : ", " + subtitle));
 		placePopup();
+		reportOver();
 	}
 
 	private void hidePopup() {
@@ -1999,9 +2008,20 @@ public final class DdNativeMap extends FrameLayout {
 		}
 
 		popupAt = null;
+		reportOver();
 	}
 
-	/** The popup stands above its marker and moves with the map. */
+	/** The layer panel or a popup is open: what the app lays over the map steps back. */
+	private void reportOver() {
+		boolean now = panelOpen || popupAt != null;
+
+		if (now != over) {
+			over = now;
+			send("over:" + now);
+		}
+	}
+
+	/** The popup stands above its marker, below it where the map ends, and moves with the map. */
 	private void placePopup() {
 		if (popup == null || popupAt == null || map == null || popup.getVisibility() != View.VISIBLE) {
 			return;
@@ -2009,8 +2029,19 @@ public final class DdNativeMap extends FrameLayout {
 
 		PointF at = map.getProjection().toScreenLocation(popupAt);
 		float gap = 16 * getResources().getDisplayMetrics().density;
+		float left = at.x - popup.getWidth() / 2f;
+		float top = at.y - gap - popup.getHeight();
 
-		popup.setTranslationX(at.x - popup.getWidth() / 2f);
-		popup.setTranslationY(at.y - gap - popup.getHeight());
+		// Whole as long as its marker is on the map.
+		if (at.x >= 0 && at.x <= getWidth()) {
+			left = Math.max(gap / 2, Math.min(left, getWidth() - gap / 2 - popup.getWidth()));
+		}
+
+		if (at.y >= 0 && top < 0) {
+			top = at.y + gap;
+		}
+
+		popup.setTranslationX(left);
+		popup.setTranslationY(top);
 	}
 }

@@ -45,6 +45,12 @@ public sealed partial class ResultsViewModel :
 
 	/// <summary>The search as it was handed over (<see cref="_query"/> moves on with "now").</summary>
 	private JourneyQuery? _given;
+
+	/// <summary>What the cards answer: <see cref="_query"/>, or the longer list a refresh asks for after "Earlier" and "Later".</summary>
+	private JourneyQuery? _asked;
+
+	/// <summary>How far "Earlier" went back before the asked time (on "arrive by": "Later" beyond it).</summary>
+	private TimeSpan _beyond;
 	private CancellationTokenSource? _load;
 	private CancellationTokenSource? _paging;
 	private StatusKind _statusKind;
@@ -242,6 +248,7 @@ public sealed partial class ResultsViewModel :
 		if (!ReferenceEquals(_shown, _given))
 		{
 			Items.Clear();
+			_beyond = TimeSpan.Zero;
 		}
 		else if (query.IsNow)
 		{
@@ -259,10 +266,17 @@ public sealed partial class ResultsViewModel :
 
 		bool toppingUp = false;
 
+		// What was added with "Earlier" and "Later" is asked for again, as far as one search goes.
+		JourneyQuery asked = query with
+		{
+			DateTime = query.SearchMode == JourneySearchMode.Arrival ? query.DateTime + _beyond : query.DateTime - _beyond,
+			MaxResults = Math.Max(query.MaxResults, Math.Min(Items.Count, AppSettings.MaxResultsLimit))
+		};
+
 		try
 		{
 			// The first answer is shown at once; what is missing up to the wanted count follows below.
-			JourneyResult result = await _journeys.SearchFirstAsync(query, cts.Token);
+			JourneyResult result = await _journeys.SearchFirstAsync(asked, cts.Token);
 
 			if (cts.IsCancellationRequested) return;
 
@@ -297,6 +311,7 @@ public sealed partial class ResultsViewModel :
 			}
 
 			LeaveKept(query);
+			_asked = asked;
 			CollectionSync.Show(Items, CardsOf(result.Journeys));
 
 			if (Items.Count == 0)
@@ -306,11 +321,11 @@ public sealed partial class ResultsViewModel :
 
 				SetStatus(HasError ? StatusKind.JourneysCouldNotBeDisplayed : StatusKind.NoConnections);
 			}
-			else if (Items.Count < query.MaxResults)
+			else if (Items.Count < asked.MaxResults)
 			{
 				toppingUp = true;
 
-				await TopUpAsync(query, cts);
+				await TopUpAsync(asked, cts);
 			}
 		}
 		catch (OperationCanceledException) { }
@@ -455,7 +470,7 @@ public sealed partial class ResultsViewModel :
 		try
 		{
 			JourneyResult result =
-				await _journeys.PageAsync(query, shown, previous, QueryMaxResults(), cts.Token);
+				await _journeys.PageAsync(_asked ?? query, shown, previous, QueryMaxResults(), cts.Token);
 
 			if (cts.IsCancellationRequested) return;
 
@@ -481,6 +496,12 @@ public sealed partial class ResultsViewModel :
 			int at = previous ? 0 : Items.Count;
 
 			foreach (JourneyCardModel card in more) Items.Insert(at++, card);
+
+			if (previous == (query.SearchMode == JourneySearchMode.Departure)
+				&& JourneyWindow.SortKey(more[previous ? 0 : ^1].Journey, query.SearchMode) is { } edge)
+			{
+				_beyond = (edge - query.DateTime).Duration();
+			}
 		}
 		finally
 		{

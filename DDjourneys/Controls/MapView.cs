@@ -255,6 +255,9 @@ public sealed partial class MapView : ContentView, IWebOwner
 	/// <summary>A marker of a layer (see <see cref="SetLayerAsync"/>) was tapped: its id.</summary>
 	public event EventHandler<string>? MarkerTapped;
 
+	/// <summary>The layer panel or a marker's popup is open (true) or closed again: nothing else belongs over the map then.</summary>
+	public event EventHandler<bool>? CoveredChanged;
+
 	/// <summary>The bare map was tapped (no marker): the point.</summary>
 	public event EventHandler<(double Latitude, double Longitude)>? PointTapped;
 
@@ -571,7 +574,12 @@ public sealed partial class MapView : ContentView, IWebOwner
 				DiagnosticLog.Write($"[Map] {(IsNative ? "native map" : "page")} ready {_created.ElapsedMilliseconds} ms after it was created");
 
 				// Scene, layers and mode are the UI thread's.
-				await MainThread.InvokeOnMainThreadAsync(InitializeAsync);
+				await MainThread.InvokeOnMainThreadAsync(() =>
+				{
+					CoveredChanged?.Invoke(this, false);
+
+					return InitializeAsync();
+				});
 			}
 			else if (message.StartsWith("unsupported:", StringComparison.Ordinal))
 			{
@@ -621,6 +629,10 @@ public sealed partial class MapView : ContentView, IWebOwner
 			{
 				// The layer panel was used: every row's state, so the page host stays stateless.
 				TryRaiseLayersChanged(message[7..]);
+			}
+			else if (message.StartsWith("over:", StringComparison.Ordinal))
+			{
+				await MainThread.InvokeOnMainThreadAsync(() => CoveredChanged?.Invoke(this, message == "over:true"));
 			}
 			else if (message.StartsWith("error:", StringComparison.Ordinal))
 			{

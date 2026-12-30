@@ -11,6 +11,14 @@ public partial class DisruptionsPage : PlainPage
 	{
 		InitializeComponent();
 		PageSides.Widen(Area);
+
+		// As in the place search: beside the keyboard of a phone on its side no disruption was left to see.
+		if (!OperatingSystem.IsWindows() && Narrow.IsLow)
+		{
+			Above.Remove(Field);
+			Header.Take(Field);
+		}
+
 		Bind(_vm = vm);
 	}
 

@@ -395,6 +395,15 @@ window.ddMain = function (engineName) {
 		try { window.HybridWebView.SendRawMessage(text); } catch (e) { }
 	}
 
+	// The layer panel or a popup is open: what the app lays over the map steps back.
+	var overPanel = false, overPopups = 0, over = false;
+	function reportOver() {
+		var now = overPanel || overPopups > 0;
+		if (now !== over) { over = now; send('over:' + now); }
+	}
+	function popupOpened() { overPopups++; reportOver(); }
+	function popupClosed() { overPopups = Math.max(0, overPopups - 1); reportOver(); }
+
 	window.addEventListener('error', function (e) { send('error:' + e.message); });
 
 	// Links (attribution, popups) open in the system browser, not in this page.
@@ -1142,6 +1151,8 @@ window.ddMain = function (engineName) {
 		function setOpen(open) {
 			box.classList.toggle('open', open);
 			layerButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+			overPanel = open;
+			reportOver();
 		}
 
 		layerButton.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!box.classList.contains('open')); });
@@ -1517,7 +1528,12 @@ window.ddMain = function (engineName) {
 			marker: function (el, m, html, interactive) {
 				var mk = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([m.lon, m.lat]);
 
-				if (html) { mk.setPopup(new maplibregl.Popup({ offset: 16, closeButton: false, maxWidth: '260px' }).setHTML(html)); }
+				if (html) {
+					var popup = new maplibregl.Popup({ offset: 16, closeButton: false, maxWidth: '260px' }).setHTML(html);
+					popup.on('open', popupOpened);
+					popup.on('close', popupClosed);
+					mk.setPopup(popup);
+				}
 
 				mk.addTo(map);
 
@@ -1556,7 +1572,7 @@ window.ddMain = function (engineName) {
 				var icon = L.divIcon({ html: el, className: 'dd-licon', iconSize: [0, 0], iconAnchor: [0, 0], popupAnchor: [0, -12] });
 				var mk = L.marker([m.lat, m.lon], { icon: icon, interactive: !!(html || interactive), keyboard: false, zIndexOffset: z * 1000 });
 
-				if (html) { mk.bindPopup(html, { closeButton: false, maxWidth: 260, className: 'dd-popup' }); }
+				if (html) { mk.bindPopup(html, { closeButton: false, maxWidth: 260, className: 'dd-popup' }).on('popupopen', popupOpened).on('popupclose', popupClosed); }
 
 				mk.addTo(map);
 

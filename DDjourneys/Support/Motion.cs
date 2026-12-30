@@ -161,13 +161,17 @@ public static class Motion
 
 			if (!label.IsLoaded
 				|| string.IsNullOrEmpty(previous)
-				|| previous == label.Text
-				|| Environment.TickCount64 < quiet.Until)
+				|| previous == label.Text)
 			{
 				return;
 			}
 
-			_ = TickAsync(label);
+			// MAUI applies a new row's bindings before it says that the row is a new one: asked at once, every text of a
+			// refreshed list would dip.
+			label.Dispatcher.Dispatch(() =>
+			{
+				if (label.IsLoaded && Environment.TickCount64 >= quiet.Until) _ = TickAsync(label);
+			});
 		};
 	}
 

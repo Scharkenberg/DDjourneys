@@ -149,6 +149,11 @@ public partial class MapPage : PanePage, IQueryAttributable
 		Map.MarkerTapped += OnMarkerTapped;
 		Map.PointTapped += OnPointTapped;
 		Map.LayersChanged += OnLayersChanged;
+		Map.CoveredChanged += (_, covered) =>
+		{
+			_covered = covered;
+			Hint.IsVisible = !covered && !string.IsNullOrEmpty(HintLabel.Text);
+		};
 
 		Locate.Command = new AsyncCommand(LocateAsync);
 		CloseStop.Clicked += (_, _) => EndChoice();
@@ -1124,6 +1129,9 @@ public partial class MapPage : PanePage, IQueryAttributable
 			marker => marker.Kind is MapMarkerKind.Stop or MapMarkerKind.Knot or MapMarkerKind.Current or MapMarkerKind.Start or MapMarkerKind.End
 				&& GeoMath.DistanceMeters(latitude, longitude, marker.Latitude, marker.Longitude) < SameStopMeters);
 
+	/// <summary>The map's own panel or a popup is open: the hint gives way.</summary>
+	private bool _covered;
+
 	private void UpdateHint(MapViewport? viewport)
 	{
 		string? text =
@@ -1135,7 +1143,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 						: null;
 
 		HintLabel.Text = text;
-		Hint.IsVisible = text is not null;
+		Hint.IsVisible = !_covered && text is not null;
 	}
 
 	/// <summary>A hidden or minimised window has no use for live positions: the stream pauses and resumes with it.</summary>
