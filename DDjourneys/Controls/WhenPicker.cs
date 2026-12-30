@@ -122,6 +122,7 @@ public sealed partial class WhenPicker : ContentView
 		Dense.SetPadding(pickers, new Thickness(10, 0));
 
 		strip.VerticalOptions = LayoutOptions.Center;
+		strip.SetDynamicResource(IsVisibleProperty, "DayStrip");
 		pickers.VerticalOptions = LayoutOptions.Center;
 
 		// No wider than the two need: Material puts the icon at the far end of a field, and in a wide one the calendar

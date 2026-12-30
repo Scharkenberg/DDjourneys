@@ -13,6 +13,12 @@ internal static class Narrow
 	/// <summary>Up to here pages are laid out for this width; from here on for an ordinary phone.</summary>
 	private const double Below = 360;
 
+	/// <summary>From this width on days and date share one row (<see cref="Controls.WhenPicker"/> with a page's sides).</summary>
+	private const double RowOfDays = 512;
+
+	/// <summary>A window lower than this is a phone on its side (the tab bar's limit too).</summary>
+	private const double LowWindow = 600;
+
 	private static readonly BindableProperty IsOnProperty = BindableProperty.CreateAttached("IsOn", typeof(bool), typeof(Narrow), false);
 
 	/// <summary>The spacing that holds at this width.</summary>
@@ -24,6 +30,8 @@ internal static class Narrow
 	/// </summary>
 	public static void Fit(VisualElement pane, double width)
 	{
+		FitHeight(pane, width);
+
 		bool on = width < Below;
 
 		if (!on && !(bool)pane.GetValue(IsOnProperty)) return;
@@ -46,6 +54,20 @@ internal static class Narrow
 			// Written once so that it reaches everything, then left to the shared value.
 			if (wanted.Equals(common)) pane.Resources.Remove(key);
 		}
+	}
+
+	/// <summary>
+	/// A pane beside another on a phone turned sideways: the days go, the date field says them too. The window's height and
+	/// not the page's, which changes with the keyboard; both platforms name it before the layout runs.
+	/// </summary>
+	private static void FitHeight(VisualElement pane, double width)
+	{
+		bool low = width < RowOfDays && Application.Current?.Windows is [{ Height: > 0 and < LowWindow }, ..];
+
+		if (low == pane.Resources.ContainsKey("DayStrip")) return;
+
+		pane.Resources["DayStrip"] = !low;
+		if (!low) pane.Resources.Remove("DayStrip");
 	}
 
 	private static IEnumerable<(string Key, object Value)> Tokens()

@@ -286,6 +286,9 @@ body.dark .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1
 	.dd-layers > div { top: 48px; }
 	.dd-fit button { min-height: 36px; }
 }
+/* A low map (a phone on its side): the layers open beside their button, over the buttons' whole height. */
+@media (max-height: 300px) { .dd-layers > div { top: auto; bottom: 0; right: 36px; max-height: 130px; } }
+@media (max-height: 300px) and (pointer: coarse) { .dd-layers > div { right: 50px; max-height: 184px; } }
 /* The app's animations are off (its switch or the system's): everything changes at once, the engine's own moves included. */
 .still *, .still *::before, .still *::after { transition: none !important; animation: none !important; }
 .still .leaflet-tile { opacity: 1 !important; }

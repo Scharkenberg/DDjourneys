@@ -150,9 +150,7 @@ final class MapControls {
 		column.addView(fitGroup, groupParams(10));
 		column.addView(layerGroup, groupParams(10));
 
-		LinearLayout.LayoutParams panelParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-		panelParams.topMargin = dp(4);
-		column.addView(panelScroll, panelParams);
+		column.addView(panelScroll, panelParams());
 
 		FrameLayout.LayoutParams columnParams = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
 		columnParams.setMargins(dp(10), dp(10), dp(10), dp(10));
@@ -219,11 +217,29 @@ final class MapControls {
 		});
 	}
 
+	/** Low: plus and minus side by side, and the layer panel beside the buttons instead of under them, with the map's whole height. */
 	private void turnZoom(int orientation) {
 		boolean flat = orientation == LinearLayout.HORIZONTAL;
 
 		zoomDivider.setLayoutParams(new LinearLayout.LayoutParams(flat ? 1 : ViewGroup.LayoutParams.MATCH_PARENT, flat ? dp(44) : 1));
 		zoomGroup.setOrientation(orientation);
+
+		((ViewGroup) panelScroll.getParent()).removeView(panelScroll);
+
+		if (flat) {
+			FrameLayout.LayoutParams beside = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
+			beside.setMargins(dp(10), dp(10), dp(10 + 2 * 44 + 6), dp(10));
+			root.addView(panelScroll, beside);
+		} else {
+			column.addView(panelScroll, panelParams());
+		}
+	}
+
+	private LinearLayout.LayoutParams panelParams() {
+		LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+		p.topMargin = dp(4);
+
+		return p;
 	}
 
 	private int dp(float value) {

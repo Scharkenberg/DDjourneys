@@ -27,11 +27,14 @@ public sealed partial class BesideOrBelow : Layout
 
 	private sealed class Manager(BesideOrBelow layout) : ILayoutManager
 	{
+		/// <summary>Without the first view the second has the place alone.</summary>
+		private bool IsAlone => layout[0].Visibility == Visibility.Collapsed;
+
 		/// <summary>Whether the second view stands beside the first, and its width.</summary>
 		private (bool Beside, double Second) Split(double width)
 		{
 			double text = Math.Max(1, SystemAccessibility.TextScale * Theme.TextFactor);
-			bool beside = double.IsFinite(width) && width >= layout.From * text;
+			bool beside = double.IsFinite(width) && width >= layout.From * text && !IsAlone;
 
 			return (beside, layout.SecondWidth > 0 ? Math.Min(width, layout.SecondWidth * text)
 				: beside ? (width - layout.Spacing) / 2 : width);
@@ -51,8 +54,11 @@ public sealed partial class BesideOrBelow : Layout
 				return new(widthConstraint, Math.Max(left.Height, right.Height));
 			}
 
-			Size above = first.Measure(widthConstraint, double.PositiveInfinity);
 			Size below = second.Measure(width, double.PositiveInfinity);
+
+			if (IsAlone) return new(double.IsFinite(widthConstraint) ? widthConstraint : below.Width, below.Height);
+
+			Size above = first.Measure(widthConstraint, double.PositiveInfinity);
 
 			return new(double.IsFinite(widthConstraint) ? widthConstraint : Math.Max(above.Width, below.Width),
 				above.Height + layout.Spacing + below.Height);
@@ -71,10 +77,15 @@ public sealed partial class BesideOrBelow : Layout
 			}
 			else
 			{
-				double top = first.DesiredSize.Height;
+				double top = 0;
 
-				first.Arrange(new(bounds.X, bounds.Y, bounds.Width, top));
-				second.Arrange(new(bounds.X, bounds.Y + top + layout.Spacing, width, second.DesiredSize.Height));
+				if (!IsAlone)
+				{
+					first.Arrange(new(bounds.X, bounds.Y, bounds.Width, first.DesiredSize.Height));
+					top = first.DesiredSize.Height + layout.Spacing;
+				}
+
+				second.Arrange(new(bounds.X, bounds.Y + top, width, second.DesiredSize.Height));
 			}
 
 			return bounds.Size;
