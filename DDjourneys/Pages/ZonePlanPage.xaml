@@ -161,8 +161,9 @@
 				MaximumWidthRequest="480"
 				StyleClass="Card"
 				VerticalOptions="Start">
-				<ScrollView MaximumHeightRequest="360">
-					<VerticalStackLayout x:Name="MatchList" Spacing="0" />
+				<!--  Neither may fill: a few matches would get a card of the full height  -->
+				<ScrollView MaximumHeightRequest="360" VerticalOptions="Start">
+					<VerticalStackLayout x:Name="MatchList" Spacing="0" VerticalOptions="Start" />
 				</ScrollView>
 			</Border>
 

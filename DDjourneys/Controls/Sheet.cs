@@ -24,7 +24,7 @@ public partial class Sheet : ContentView
 	private readonly Icon _icon = new() { Glyph = IconGlyph.Share, Size = 22, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
 	private readonly Label _title = new() { StyleClass = ["Subtitle"] };
 	private readonly Label _subtitle = new() { StyleClass = ["Caption"], LineBreakMode = LineBreakMode.WordWrap, IsVisible = false };
-	private readonly RowCard _card = new();
+	private readonly RowCard _card = new() { VerticalOptions = LayoutOptions.Start };
 	private readonly Border _layer;
 
 	public Sheet()
@@ -53,8 +53,9 @@ public partial class Sheet : ContentView
 			HorizontalOptions = LayoutOptions.Center,
 			VerticalOptions = LayoutOptions.Center,
 			StrokeShape = Corners.SheetShape,
-			// A window lower than the sheet (split screen, a phone on its side): its rows scroll.
-			Content = new ScrollView { SafeAreaEdges = SafeAreaEdges.None, Content = _card }
+			// A window lower than the sheet (split screen, a phone on its side): its rows scroll. Neither the scroller nor the
+			// card may fill, or every sheet is as tall as the window.
+			Content = new ScrollView { SafeAreaEdges = SafeAreaEdges.None, VerticalOptions = LayoutOptions.Center, Content = _card }
 		};
 
 		BackgroundColor = Colors.Transparent;
