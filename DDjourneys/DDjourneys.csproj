@@ -55,11 +55,14 @@
 	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net11.0-windows10.0.26100.0|AnyCPU'">
 	</PropertyGroup>
 
-	<!-- Full ReadyToRun: partial R2R (MAUI's startup profile only) saved 7 MB of APK (31.3 instead of 38.1) but left
+	<!-- Android Release is Native AOT (owner, 2026-12-30): the planner shows 0.3 to 0.5 s sooner and the APK is 5 MB smaller
+	     (android.md). Microsoft calls it experimental there, which is what XA1040 says. Back to CoreCLR: PublishAot=false,
+	     here or with -p; then full ReadyToRun holds: partial R2R (MAUI's startup profile only) saved 7 MB of APK (31.3 instead of 38.1) but left
 	     every page outside the profile to the JIT on its first open - latency comes first (owner, 2026-12-19). -->
 	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net11.0-android|AnyCPU'">
 	  <EmbedAssembliesIntoApk>True</EmbedAssembliesIntoApk>
-	  <!-- Not with -p:PublishAot=true, the experimental Native AOT build (android.md) -->
+	  <PublishAot Condition="'$(PublishAot)' == ''">True</PublishAot>
+	  <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);XA1040</MSBuildWarningsAsMessages>
 	  <MauiEnableFullReadyToRun Condition="'$(PublishAot)' != 'true'">True</MauiEnableFullReadyToRun>
 	  <PublishReadyToRunComposite Condition="'$(PublishAot)' != 'true'">True</PublishReadyToRunComposite>
 	  <PublishReadyToRun Condition="'$(PublishAot)' == 'true'">False</PublishReadyToRun>
