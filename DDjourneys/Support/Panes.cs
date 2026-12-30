@@ -145,7 +145,8 @@ public static class Panes
 
 			host.Gather(panes, top.Capacity);
 
-			for (int i = 0; i < moving.Count; i++) await shell.Navigation.PopAsync(false);
+			// In one step: one by one, each page in between came to the front once more.
+			await shell.Navigation.PopToRootAsync(false);
 		}
 		finally
 		{

@@ -139,6 +139,13 @@ public sealed class QuietShellRenderer : ShellRenderer
 			(Shell.Current?.CurrentPage as FramedPage)?.LayOutHeader();
 		}
 
+		/// <summary>The panes that will fit stand before the turn's first layout (as on Android).</summary>
+		public override void ViewWillTransitionToSize(CoreGraphics.CGSize toSize, IUIViewControllerTransitionCoordinator coordinator)
+		{
+			(Shell.Current?.CurrentPage as PanePage)?.Expect(toSize.Width);
+			base.ViewWillTransitionToSize(toSize, coordinator);
+		}
+
 		public override void ViewDidLoad()
 		{
 			base.ViewDidLoad();
