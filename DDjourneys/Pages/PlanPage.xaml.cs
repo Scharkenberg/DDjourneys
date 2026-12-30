@@ -85,6 +85,20 @@ public partial class PlanPage : PanePage, IQueryAttributable
 		_clock?.Stop();
 	}
 
+	/// <summary>Hidden behind the pages opened from it, and back in view: as if it were left and shown again.</summary>
+	protected override void OnOwnVisibility(bool shown)
+	{
+		if (!shown)
+		{
+			_clock?.Stop();
+			return;
+		}
+
+		_vm.Refresh();
+		_vm.FollowClock();
+		_clock?.Start();
+	}
+
 	private PageTimer? _clock;
 
 	/// <summary>The planner's time follows the clock once the clock overtakes it (<see cref="PlanViewModel.FollowClock"/>).</summary>

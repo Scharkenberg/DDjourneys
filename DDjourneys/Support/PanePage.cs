@@ -5,14 +5,14 @@ using DDjourneys.Localization;
 namespace DDjourneys.Support;
 
 /// <summary>
-/// The base of every page: one that can show the pages opened from it beside itself. In a narrow window it is an ordinary
-/// Shell page. In a wider one (<see cref="PaneRules.MinPaneWidth"/> per pane, up to <see cref="PaneRules.MaxPanes"/>) the
-/// current Shell page is the host: a page opened from it (<see cref="Panes"/>) is not pushed but lent to it, and its
-/// content shows in the next column, its header beside the host's in one title row. The host shows the deepest pages of its
-/// chain that fit; each further step moves the chain one column to the left. Back (Android back and gesture, the arrow in
+/// The base of every page: one that can show the pages opened from it beside itself. The current Shell page is the host: a
+/// page opened from it (<see cref="Panes"/>) is not pushed but lent to it, and its content shows in the next column, its
+/// header beside the host's in one title row. The host shows the deepest pages of its chain that fit
+/// (<see cref="PaneRules.MinPaneWidth"/> per pane, up to <see cref="PaneRules.MaxPanes"/>), in a narrow window the last one
+/// alone; each further step moves the chain one column to the left. iOS pushes in a narrow window (UIKit's own back swipe). Back (Android back and gesture, the arrow in
 /// the first column when something lies before it, the cross of the last one) closes the deepest pane first. The host owns
-/// the chain. When the window width crosses the limit the pages move between Shell stack and panes as new page instances on
-/// the same view models: native views are never moved from one page to another. The frame (<see cref="PaneFrame"/>) is one grid; across a fold (<see cref="Folds"/>) the panes sit
+/// the chain. Another window width shows more or fewer of it and builds nothing anew; only pages iOS has pushed become panes
+/// in a wide window as new instances on the same view models: native views are never moved from one page to another. The frame (<see cref="PaneFrame"/>) is one grid; across a fold (<see cref="Folds"/>) the panes sit
 /// on either side of it, and a vertical fold always shows at least two panes.
 /// </summary>
 public abstract partial class PanePage : FramedPage
@@ -72,6 +72,9 @@ public abstract partial class PanePage : FramedPage
 
 	/// <summary>Panes lent to this page; Back closes the deepest.</summary>
 	internal int PaneCount => _slots.Count;
+
+	/// <summary>The page's content while lent (it hangs in the host's frame).</summary>
+	internal View? LentContent { get; private set; }
 
 	/// <summary>How many panes fit now.</summary>
 	internal int Capacity => _capacity;
@@ -314,7 +317,8 @@ public abstract partial class PanePage : FramedPage
 		foreach (PageHeader head in Heads.Children.Cast<PageHeader>())
 		{
 			head.IsVisible = _frame.Heads.Contains(head);
-			head.Close = _slots.Count > 0 && ReferenceEquals(head, _slots[^1].Head) ? CloseLast : null;
+			// Alone in view it has the arrow, no cross beside it.
+			head.Close = _capacity > 1 && _slots.Count > 0 && ReferenceEquals(head, _slots[^1].Head) ? CloseLast : null;
 
 			if (inFront) head.CanGoBack = ReferenceEquals(head, _frame.Heads[0]) && (HasWayBack || !_ownShown);
 		}
@@ -351,10 +355,6 @@ public abstract partial class PanePage : FramedPage
 			{
 				await Panes.GatherAsync(this);
 			}
-			else if (!_wide && _slots.Count > 0)
-			{
-				await Panes.SpreadAsync(this);
-			}
 			else if (_slots.Count > 0 && _capacity != previous)
 			{
 				// More or fewer panes fit: the same chain, more or fewer of it shown (no motion for a resize).
@@ -362,6 +362,23 @@ public abstract partial class PanePage : FramedPage
 			}
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"[Panes] rearranging failed: {ex}"); }
+	}
+
+	/// <summary>
+	/// The window is about to get another width (a turned phone): the panes that will fit stand before the first layout, so no
+	/// frame shows the old number of them. <see cref="EvaluateAsync"/> corrects it where the guess was wrong.
+	/// </summary>
+	internal void Expect(double width)
+	{
+		if (_slots.Count == 0 || width <= 0 || Folds.Possible) return;
+
+		int fits = PaneRules.Columns(width, _capacity);
+
+		if (fits == _capacity) return;
+
+		_capacity = fits;
+		_wide = fits >= 2;
+		Arrange(animate: false);
 	}
 
 	// ---------------------------------------------------------------- chain
@@ -451,32 +468,7 @@ public abstract partial class PanePage : FramedPage
 			Adopt(page);
 		}
 
-		Arrange();
-	}
-
-	/// <summary>Wide to narrow: the panes are taken down; their pages are returned (in order) to be replaced on the Shell stack.</summary>
-	internal List<PanePage> Spread()
-	{
-		_wide = false;
-
-		List<PanePage> pages = [];
-
-		while (_slots.Count > 0)
-		{
-			PaneSlot slot = _slots[0];
-			_slots.RemoveAt(0);
-
-			slot.Page.SetShownAsPane(false);
-			slot.Page.OnBeside(null);
-			TakeDown(slot);
-			slot.Page._host = null;
-
-			pages.Add(slot.Page);
-		}
-
-		Arrange();
-
-		return pages;
+		Arrange(animate: false);
 	}
 
 	/// <summary>The page's own content leaves its (never shown) frame for a pane.</summary>
@@ -499,6 +491,7 @@ public abstract partial class PanePage : FramedPage
 	{
 		View? content = page.TakeContent();
 		page._host = this;
+		page.LentContent = content;
 		// Like the content, it keeps its view model while it has no parent.
 		page.Header.BindingContext = page.BindingContext;
 		page.Heads.Remove(page.Header);
@@ -530,7 +523,8 @@ public abstract partial class PanePage : FramedPage
 	{
 		slot.Page.SetShownAsPane(false);
 
-		if (PaneWidth(_capacity) > 0)
+		// Alone in view it goes at once, as a page does.
+		if (_capacity > 1 && PaneWidth(_capacity) > 0)
 		{
 			try
 			{
@@ -611,6 +605,14 @@ public abstract partial class PanePage : FramedPage
 	/// </summary>
 	private void Animate(List<View> visible, Dictionary<View, double> before, bool animate)
 	{
+		// One pane is a page: it fades in like one and nothing glides.
+		if (visible.Count == 1)
+		{
+			FinishMotion();
+			if (animate && !before.ContainsKey(visible[0])) Motion.EnterPane(visible[0]);
+			return;
+		}
+
 		if (!animate || before.Count == 0)
 		{
 			FinishMotion();

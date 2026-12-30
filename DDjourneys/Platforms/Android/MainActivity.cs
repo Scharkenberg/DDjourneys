@@ -88,10 +88,28 @@ public class MainActivity : MauiAppCompatActivity
 	public override void OnConfigurationChanged(global::Android.Content.Res.Configuration newConfig)
 	{
 		base.OnConfigurationChanged(newConfig);
+		ExpectWidth(newConfig);
 
 		// The system switched light/dark (the activity is not recreated): follow it, bars included.
 		Support.Theme.Refresh();
 		SystemBars.Apply(this, Support.Theme.IsDark);
+	}
+
+	/// <summary>Turned: the layout has not run yet. The notch, at the top before, takes its height from the width now.</summary>
+	private void ExpectWidth(global::Android.Content.Res.Configuration config)
+	{
+		if (Shell.Current?.CurrentPage is not Support.PanePage page) return;
+
+		int notch = 0;
+
+		if (OperatingSystem.IsAndroidVersionAtLeast(28) && Window?.DecorView.RootWindowInsets?.DisplayCutout is { } cutout)
+		{
+			notch = Math.Max(Math.Max(cutout.SafeInsetTop, cutout.SafeInsetBottom), Math.Max(cutout.SafeInsetLeft, cutout.SafeInsetRight));
+		}
+
+		bool sideways = config.ScreenWidthDp > config.ScreenHeightDp;
+
+		page.Expect(config.ScreenWidthDp - (sideways ? notch / (Resources?.DisplayMetrics?.Density ?? 1) : 0));
 	}
 
 	protected override void OnNewIntent(Intent? intent)

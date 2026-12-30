@@ -350,6 +350,16 @@ public sealed class VvoPartialAnswerTests
 	}
 
 	[Theory]
+	[InlineData("DD Laubegast Kronstädter Platz", "Dresden Laubegast Kronstädter Platz", "Dresden")]
+	[InlineData("Weinböhla (Rathausstraße)", "Weinböhla (Rathausstraße)", null)]
+	public void A_run_stop_says_Dresden_not_DD(string sent, string name, string? place)
+	{
+		RunStop stop = Assert.Single(VvoNetworkMapper.MapRun(new VvoRunResponse { Stops = [new() { Name = sent, Place = "" }] }));
+
+		Assert.Equal((name, place), (stop.Station.Name, stop.Station.Place));
+	}
+
+	[Theory]
 	[InlineData("33000001|||Name|5657516|4621304|0||", "Dresden")]
 	[InlineData("33000001||Radebeul|Name|5657516|4621304|0||", "Radebeul")]
 	public void A_map_pin_is_named_by_its_stop_not_its_town(string pin, string place)

@@ -65,8 +65,8 @@ public static partial class VvoNetworkMapper
 							{
 								Id = stop.Id ?? string.Empty,
 								ProviderId = VvoProviderInfo.Id,
-								Name = stop.Name ?? string.Empty,
-								Place = VvoPlaces.OfRunStop(stop.Place, stop.Name),
+								Name = VvoPlaces.RunStopName(stop.Name),
+								Place = VvoPlaces.OfRunStop(stop.Place, VvoPlaces.RunStopName(stop.Name)),
 								Latitude = hasPosition ? position.Latitude : null,
 								Longitude = hasPosition ? position.Longitude : null,
 								Platform = stop.Platform?.Name,

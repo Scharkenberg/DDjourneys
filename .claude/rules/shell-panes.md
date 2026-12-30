@@ -22,13 +22,14 @@ paths:
 - The start screen (planner or map) is set in the `AppShell` constructor, before anything shows.
 
 ## Panes
-- **One rule** (owner): with room for two panes every page opens beside the page that asked, settings, searches and pick maps included; else it is a push. So every page derives from `PanePage` (or `PlainPage` when it only binds), is registered in `AppShell`, opens with `Panes.GoToAsync(route, parameters, from)` and answers with `Panes.ReturnAsync(this, Routes.Answer(...))`. Never `Shell.GoToAsync(route)` or `".."`.
+- **One rule** (owner): every page opens beside the page that asked, settings, searches and pick maps included; where there is no room it stands in its place, alone. So turning a phone builds nothing anew (it showed the planner first for 0.7 s, owner 2026-12-30). Only iOS pushes in a narrow window while no pane is open, for UIKit's back swipe (`Panes.Pushes`). So every page derives from `PanePage` (or `PlainPage` when it only binds), is registered in `AppShell`, opens with `Panes.GoToAsync(route, parameters, from)` and answers with `Panes.ReturnAsync(this, Routes.Answer(...))`. Never `Shell.GoToAsync(route)` or `".."`.
 - Widths: `DensityProfile.PaneWidth` per pane (360, Compact 320), at most five. The current page is the host, the others are lent to it, not pushed.
-- A width change makes new page instances on the same view models (`PaneRules.Recreate`: a new page with a view model needs a line there, one without gives its `RecreationQuery`). Never set a registered route on a page that is pushed: Shell pushes a new, empty page of that route instead (`PanePage.OpenedAs`).
+- Android tells the page its new width before the first layout (`PanePage.Expect`), so no frame has the old number of panes.
+- Pages iOS has pushed become panes in a wide window as new page instances on the same view models (`PaneRules.Recreate`: a new page with a view model needs a line there, one without gives its `RecreationQuery`). Never set a registered route on a page that is pushed: Shell pushes a new, empty page of that route instead (`PanePage.OpenedAs`).
 - **A view with native views never moves to another parent.** Structure is built before the handler exists; panes only change their cell in `PaneFrame`.
 - A lent page's own `IsLoaded` is always false (ask a view on it), its dialogs go through its own `DisplayAlertAsync`, popups on `DialogPage`. What it must stop goes into `OnLeftForGood`; whether it is seen comes from `OnOwnVisibility`.
 - `OnBeside(next)` tells a page what stands right of it: the results outline the card of the open journey.
-- A page beside another stays in view while the other changes something: it listens, `OnAppearing` does not come.
+- A page beside another stays in view while the other changes something: it listens, `OnAppearing` does not come. A tab's own page that comes back into view hears `OnOwnVisibility(true)`, not `OnAppearing`: what it must bring up to date goes there too.
 - **One title row** (owner): every page in view has its own header (title or `Say`, its `HeaderActions`) above its column, all in `FramedPage.Heads`, whose columns are the frame's. A page out of sight has no title and no buttons on screen. In tabletop only the pane above the fold has one.
 - A page replaces what stands right of the one it was opened from. What belongs to nothing that is open (the planner's bell and disruptions) opens at the end (`NavigateAsync(..., atEnd: true)`), so Back leads to what was there.
 

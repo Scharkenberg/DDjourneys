@@ -3,9 +3,9 @@ using DDjourneys.Core.Diagnostics;
 namespace DDjourneys.Support;
 
 /// <summary>
-/// Navigation between pages, with one rule: where the window has room for two or more panes, every page opens beside
-/// the page that asked for it (see <see cref="PanePage"/>); in a narrow window it is an ordinary Shell push. Also turns
-/// the Shell stack into panes and back when the window width crosses the limit.
+/// Navigation between pages, with one rule: every page opens beside the page that asked for it (see <see cref="PanePage"/>),
+/// where there is no room in its place. So a turned phone or a resized window only shows more or fewer of the open pages.
+/// iOS pushes in a narrow window, for UIKit's back swipe, and those pages become panes when the window gets wide.
 /// </summary>
 public static class Panes
 {
@@ -33,7 +33,7 @@ public static class Panes
 
 		if (Shell.Current is not { } shell) return;
 
-		if (IsRearranging || shell.CurrentPage is not PanePage { IsWide: true } host)
+		if (IsRearranging || shell.CurrentPage is not PanePage host || Pushes(host))
 		{
 			await shell.GoToAsync(route, parameters);
 
@@ -60,6 +60,9 @@ public static class Panes
 		Deliver(page, parameters);
 		host.Open(page, index);
 	}
+
+	/// <summary>Whether a page opened from <paramref name="host"/> is a push. Once there are panes the next page is one too, whatever the width.</summary>
+	private static bool Pushes(PanePage host) => OperatingSystem.IsIOS() && !host.IsWide && host.PaneCount == 0;
 
 	/// <summary>
 	/// The page <paramref name="from"/> is done (a place search, a pick map): it closes, with everything opened from it, and
@@ -108,8 +111,9 @@ public static class Panes
 	}
 
 	/// <summary>
-	/// Narrow to wide: the pages on the Shell stack become panes of the tab's first page. The popped pages are replaced by
-	/// new instances on the same view models (their native views stay behind).
+	/// Narrow to wide on iOS: the pages on the Shell stack become panes of the tab's first page, as new instances on the same
+	/// view models (their native views stay behind). They stand there before the old ones go, so the first page is never seen
+	/// without them.
 	/// </summary>
 	internal static async Task GatherAsync(PanePage top)
 	{
@@ -126,11 +130,6 @@ public static class Panes
 
 		try
 		{
-			for (int i = 0; i < moving.Count; i++)
-			{
-				await shell.Navigation.PopAsync(false);
-			}
-
 			foreach (PanePage old in moving)
 			{
 				if (Recreate(old) is { } page)
@@ -145,6 +144,8 @@ public static class Panes
 			}
 
 			host.Gather(panes, top.Capacity);
+
+			for (int i = 0; i < moving.Count; i++) await shell.Navigation.PopAsync(false);
 		}
 		finally
 		{
@@ -154,45 +155,6 @@ public static class Panes
 		DiagnosticLog.Write($"[Panes] wide window: {panes.Count} page(s) beside {host.GetType().Name}");
 
 		host.QueueEvaluation();
-	}
-
-	/// <summary>Wide to narrow: the panes become pages on the Shell stack again (new instances, same view models), in order.</summary>
-	internal static async Task SpreadAsync(PanePage host)
-	{
-		if (IsRearranging || Shell.Current is not { } shell) return;
-
-		List<PanePage> moving = host.Spread();
-
-		if (moving.Count == 0) return;
-
-		int pushed = 0;
-
-		IsRearranging = true;
-
-		try
-		{
-			foreach (PanePage old in moving)
-			{
-				if (Recreate(old) is not { } page)
-				{
-					old.LeaveForGood();
-
-					continue;
-				}
-
-				old.Retire();
-				await shell.Navigation.PushAsync(page, false);
-				pushed++;
-			}
-		}
-		finally
-		{
-			IsRearranging = false;
-		}
-
-		DiagnosticLog.Write($"[Panes] narrow window: {pushed} pane(s) back on the stack above {host.GetType().Name}");
-
-		(shell.CurrentPage as PanePage)?.QueueEvaluation();
 	}
 
 	/// <summary>

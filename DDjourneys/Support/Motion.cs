@@ -343,7 +343,13 @@ public static class Motion
 		UiDiagnostics.Page(page, "appeared");
 
 		// A page lent to a pane sits in the host's frame: its content is the pane's.
-		if (page is PanePage { IsLent: true } || Body(page) is not { } content) return;
+		if (page is PanePage { IsLent: true } lent)
+		{
+			Perf.Follow(page, lent.LentContent);
+			return;
+		}
+
+		if (Body(page) is not { } content) return;
 
 		bool navigated = _navigating;
 		_navigating = false;
@@ -356,6 +362,20 @@ public static class Motion
 			return;
 		}
 
+		FadeIn(content);
+	}
+
+	/// <summary>A pane that is alone in view comes like a page.</summary>
+	internal static void EnterPane(View pane)
+	{
+		QuietEntrances(400);
+#if !IOS
+		if (Enabled) FadeIn(pane);
+#endif
+	}
+
+	private static void FadeIn(VisualElement content)
+	{
 		content.Opacity = 0;
 
 		if (content.IsLoaded)

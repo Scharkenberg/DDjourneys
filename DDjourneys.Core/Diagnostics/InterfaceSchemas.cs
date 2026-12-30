@@ -83,7 +83,7 @@ public static class InterfaceSchemas
 	/// <summary>Revisions the app keeps itself: raised with every change to how the app reads or writes the interface.</summary>
 	public static class Revision
 	{
-		public const int VvoWebApi = 11;
+		public const int VvoWebApi = 12;
 		public const int Schutzengel = 1;
 		public const int Tlms = 1;
 		public const int OpenData = 2;
