@@ -92,7 +92,7 @@ public class MainActivity : MauiAppCompatActivity
 
 		// The system switched light/dark (the activity is not recreated): follow it, bars included.
 		Support.Theme.Refresh();
-		SystemBars.Apply(this, Support.Theme.IsDark);
+		SystemBars.Apply(this, Support.Theme.IsDark, again: true);
 		PaletteShellHandler.WindowChanged();
 	}
 

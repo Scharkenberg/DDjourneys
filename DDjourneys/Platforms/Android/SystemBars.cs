@@ -17,25 +17,26 @@ namespace DDjourneys.Platforms.Android;
 /// </summary>
 internal static class SystemBars
 {
-	public static void Apply(Activity? activity, bool isDark)
+	/// <summary>What the bars wear and on which activity: the start asks three times for the same.</summary>
+	private static (WeakReference<Activity>? Activity, Color? Color, bool IsDark) _worn;
+
+	/// <param name="again">The system may have painted over it: also when nothing changed here.</param>
+	public static void Apply(Activity? activity, bool isDark, bool again = false)
 	{
 		if (activity?.Window is null) return;
 
-		if (MainThread.IsMainThread)
-		{
-			ApplyNow(activity, isDark);
-		}
-		else
-		{
-			MainThread.BeginInvokeOnMainThread(() => ApplyNow(activity, isDark));
-		}
+		if (MainThread.IsMainThread) ApplyNow(activity, isDark, again);
+		else MainThread.BeginInvokeOnMainThread(() => ApplyNow(activity, isDark, again));
 	}
 
-	private static void ApplyNow(Activity activity, bool isDark)
+	private static void ApplyNow(Activity activity, bool isDark, bool again)
 	{
 		if (activity.Window is not { } window) return;
 
 		Color color = Support.Theme.BarColor;
+
+		if (!again && _worn.IsDark == isDark && color.Equals(_worn.Color) && _worn.Activity?.TryGetTarget(out Activity? worn) == true && ReferenceEquals(worn, activity)) return;
+
 		global::Android.Graphics.Color native = color.ToPlatform();
 
 		try
@@ -74,6 +75,8 @@ internal static class SystemBars
 				window.InsetsController?.SetSystemBarsAppearance(
 					(int)(isDark ? WindowInsetsControllerAppearance.TransparentCaptionBarBackground : Caption), (int)Caption);
 			}
+
+			_worn = (new(activity), color, isDark);
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"System bars styling failed: {ex.Message}"); }
 	}
