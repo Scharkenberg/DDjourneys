@@ -286,7 +286,7 @@
 						<VerticalStackLayout Spacing="{DynamicResource SpaceS}">
 							<Label StyleClass="Section" Text="{localization:Tr Departures.Nearby}" />
 							<Border Padding="0" StyleClass="Card">
-								<VerticalStackLayout BindableLayout.ItemsSource="{Binding Nearby}">
+								<VerticalStackLayout Margin="0,0,0,-1" BindableLayout.ItemsSource="{Binding Nearby}">
 									<BindableLayout.ItemTemplate>
 										<DataTemplate x:DataType="local:NearbyRow">
 											<Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="0">

@@ -146,7 +146,7 @@ public sealed partial class NoticeCard : ContentView
 				if (i > 0)
 				{
 					var divider = new BoxView { HeightRequest = 1, Margin = new Thickness(26, 0, 12, 0) };
-					divider.SetDynamicResource(BoxView.ColorProperty, "Outline");
+					divider.SetDynamicResource(BoxView.ColorProperty, "Hairline");
 					rows.Add(divider);
 				}
 

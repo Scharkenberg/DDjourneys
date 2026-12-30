@@ -32,7 +32,7 @@ paths:
 - `controls:TimeNote`, `DelayNote`, `FactLine`, `StatusBlock` hide themselves while they have nothing to say: no "HasX" property for them. `StatusBlock` is the one status line of a page (empty, note, failure with "Try again").
 - Settings rows: `SwitchRow`, `SliderRow` (bounds before the bound `Value`), `CheckRow`/`ChoiceSection` for one of many, `SectionRow` for a page (`Route`, no command). A plain stored switch binds `Settings.X` directly.
 - Questions are a `ChoiceSheet`, popups a `Sheet` with rows (no rim or shadow of the popup itself).
-- Icons: `IconGlyph` paths on a 24 grid; `Icon` is one native shape. A `Button` cannot show one: tappable border plus `Icon`.
+- Icons: `IconGlyph` paths on a 24 grid; `Icon` is one native shape. A `Button` cannot show one: tappable border plus `Icon`. `Map` opens the map, `MapPin` is a place or where a vehicle is.
 - A control **is** its container (`IconButton` a `Border`, `JourneyCard` the card), never a `ContentView` around one. Hidden XAML children still get native views: what most rows do not show is a `LazyView`.
 - `FlexLayout` counts an item's margin twice: write half the gap. Wrapping rows need `AlignContent="Start" AlignItems="Start"`; there is no column spacing.
 - Stop names: `StopLabel.Split` is the one rule for name and city; `StopNameView`. Names in headers and cards are one line that scrolls sideways.
