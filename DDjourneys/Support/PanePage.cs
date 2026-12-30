@@ -31,6 +31,7 @@ public abstract partial class PanePage : FramedPage
 	private bool _ownShown = true;
 	private bool _gone;
 	private bool _evaluationQueued;
+	private double _outdated;
 
 	protected PanePage()
 	{
@@ -339,6 +340,7 @@ public abstract partial class PanePage : FramedPage
 			|| _gone
 			|| Panes.IsRearranging
 			|| Width <= 0
+			|| Width == _outdated
 			|| !ReferenceEquals(Shell.Current?.CurrentPage, this))
 		{
 			return;
@@ -378,6 +380,15 @@ public abstract partial class PanePage : FramedPage
 
 		_capacity = fits;
 		_wide = fits >= 2;
+
+		// Until the layout has run the page still has its old width, and an evaluation would bring the old panes back.
+		_outdated = Width;
+		Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(500), () =>
+		{
+			_outdated = 0;
+			QueueEvaluation();
+		});
+
 		Arrange(animate: false);
 	}
 
