@@ -6,7 +6,11 @@ namespace DDjourneys.Support;
 
 /// <summary>One non-interactive mode chip on a journey card.</summary>
 /// <param name="IsWalk">A walk: the walking icon stands in for the word, the text is the duration alone.</param>
-public sealed record LegChip(string Text, ChipLook Look, bool IsWalk = false);
+public sealed record LegChip(string Text, ChipLook Look, bool IsWalk = false)
+{
+	/// <summary>In the row of legs a walk is its icon alone; its minutes stand on the journey page.</summary>
+	public string RowText => IsWalk ? string.Empty : Text;
+}
 
 /// <summary>Mode colours are theme-independent tokens defined in Tokens.xaml.</summary>
 public static class ModeColors

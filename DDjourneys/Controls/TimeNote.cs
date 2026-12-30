@@ -52,7 +52,7 @@ public sealed partial class TimeNote : FlexLayout
 	public static readonly BindableProperty IsQuietProperty = BindableProperty.Create(nameof(IsQuiet), typeof(bool),
 		typeof(TimeNote), false, propertyChanged: (view, _, value) => ((TimeNote)view).Dress((bool)value));
 
-	private readonly Label _time = new() { Margin = new Thickness(0, 0, 3, 0) };
+	private readonly Label _time = new() { Margin = new Thickness(0, 0, 1, 0) };
 	private DelayNote? _note;
 
 	public TimeNote()

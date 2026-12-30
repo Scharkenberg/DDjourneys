@@ -50,7 +50,7 @@ paths:
 - It begins and ends on the road. An end more than 60 m off it gets a straight step of its own (`WalkWay.OffRoad`, joined with nothing), counted in metres and time; nearer, only the side is said (`OutOfHouse`, `Goal`).
 
 ## Timeline and journey page
-- Three looks: a colour chip for a line (dashed for a walk), plain text for facts, accent for what can be tapped. A destination follows its chip without an arrow, on every page.
+- Three looks: a colour chip for a line (dashed for a walk; on a card the icon alone), plain text for facts, accent for what can be tapped. A destination follows its chip without an arrow, on every page.
 - A ride has two lines, alike with and without stops: chip, destination, occupancy, vehicle pin; then stops and minutes, earlier, later.
 - The time column holds times only. At a change the arrival stands right above the ring and the departure right below it (owner).
 - Rails: dotted only for a walk between two stops or to an address; everything at one stop is solid in the colour of the vehicle boarded next (`TimelineRowFactory.RailOf`).

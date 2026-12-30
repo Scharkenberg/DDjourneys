@@ -39,7 +39,7 @@
 								FontSize="{DynamicResource FontSubtitle}"
 								Text="{Binding ArriveText}" />
 							<controls:DelayNote
-								Margin="4,0,0,0"
+								Margin="1,0,0,0"
 								FontSize="{DynamicResource FontCaption}"
 								IsGood="{Binding ArrivalIsEarly}"
 								Text="{Binding ArrivalDelay}" />
@@ -89,7 +89,7 @@
 						VerticalOptions="Center"
 						Wrap="Wrap">
 						<Label
-							Margin="0,0,4,0"
+							Margin="0,0,1,0"
 							support:Digits.Tabular="True"
 							StyleClass="Time"
 							Text="{Binding DepartureTime}" />
@@ -128,7 +128,7 @@
 							StyleClass="Time"
 							Text="{Binding ArrivalTime}" />
 						<controls:DelayNote
-							Margin="4,0,0,0"
+							Margin="1,0,0,0"
 							FontSize="{DynamicResource FontCaption}"
 							IsGood="{Binding ArrivalIsGood}"
 							Text="{Binding ArrivalMark}" />
@@ -210,7 +210,7 @@
 								IsWalk="{Binding IsWalk}"
 								Look="{Binding Look}"
 								MinimumWidthRequest="{StaticResource ChipLineMin}"
-								Text="{Binding Text}"
+								Text="{Binding RowText}"
 								VerticalOptions="Center" />
 						</DataTemplate>
 					</BindableLayout.ItemTemplate>

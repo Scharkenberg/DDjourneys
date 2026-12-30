@@ -42,7 +42,7 @@ paths:
 - Never set a bindable property from its own change notification when a parent hangs on it (page bodies stood without a parent, no theme reached them).
 
 ## Times and delays
-- "19:01 (+2)": the expected time, then its distance from the timetable, smaller, behind it, green when early or on time. No unit, "(+0)" only with live data and not in lists of stops, no struck planned time. `Format.Delay`, `Format.DelayAlone`.
+- "19:01 (+2)": the expected time, then its distance from the timetable, smaller, 2 behind it (a margin of 1 in a `FlexLayout`), green when early or on time. No unit, "(+0)" only with live data and not in lists of stops, no struck planned time. `Format.Delay`, `Format.DelayAlone`.
 - Times stand in columns with tabular digits (`support:Digits.Tabular`).
 - Lines are ordered by `LineOrder`.
 
