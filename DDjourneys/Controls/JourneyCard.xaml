@@ -129,7 +129,7 @@
 				<!--  Half of the card for each name: nothing stands between them  -->
 				<Grid
 					ColumnDefinitions="*,*"
-					ColumnSpacing="{DynamicResource SpaceL}"
+					ColumnSpacing="{DynamicResource SpaceS}"
 					IsVisible="{Binding ShowEndpoints}">
 					<controls:StopNameView
 						Compact="True"

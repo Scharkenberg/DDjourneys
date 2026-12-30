@@ -234,7 +234,7 @@
 																Text="{Binding ArrivalTime}" />
 														</Grid>
 
-														<Grid ColumnDefinitions="*,*" ColumnSpacing="{DynamicResource SpaceL}">
+														<Grid ColumnDefinitions="*,*" ColumnSpacing="{DynamicResource SpaceS}">
 															<controls:StopNameView
 																Compact="True"
 																Place="{Binding FromPlace}"

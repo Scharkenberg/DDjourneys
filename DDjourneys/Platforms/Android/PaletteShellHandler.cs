@@ -29,7 +29,7 @@ internal sealed partial class PaletteShellHandler : ShellHandler
 	{
 		private BottomNavigationView? _bar;
 		private bool _following;
-		private int? _tall;
+		private (int Height, int PaddingTop)? _tall;
 
 		public override void SetAppearance(BottomNavigationView bottomView, IShellAppearanceElement appearance)
 		{
@@ -62,7 +62,7 @@ internal sealed partial class PaletteShellHandler : ShellHandler
 		{
 			if (_bar is not { Resources: { Configuration: { } window, DisplayMetrics: { } metrics } } bar) return;
 
-			_tall ??= bar.MinimumHeight;
+			_tall ??= (bar.MinimumHeight, bar.ItemPaddingTop);
 
 			// Four names beside their icons need about 160 dp each, more with larger text.
 			bool low = window.ScreenHeightDp < 600 && window.ScreenWidthDp >= 640 * Math.Max(1, window.FontScale);
@@ -73,7 +73,18 @@ internal sealed partial class PaletteShellHandler : ShellHandler
 			bar.ItemIconGravity = gravity;
 			bar.ItemGravity = low ? NavigationBarView.ItemGravityCenter : NavigationBarView.ItemGravityTopCenter;
 			bar.ItemActiveIndicatorExpandedHeight = (int)(36 * metrics.Density);
-			bar.SetMinimumHeight(low ? (int)(44 * metrics.Density) : _tall.Value);
+
+			// After the gravity: the items place their content anew only when this one changes.
+			bar.ItemPaddingTop = low ? 0 : _tall.Value.PaddingTop;
+
+			// The row of items took the bar's own minimum when the bar was made, and keeps it.
+			int height = low ? (int)(44 * metrics.Density) : _tall.Value.Height;
+			bar.SetMinimumHeight(height);
+
+			for (int i = 0; i < bar.ChildCount; i++)
+			{
+				if (bar.GetChildAt(i) is NavigationBarMenuView items) items.SetMinimumHeight(height);
+			}
 		}
 
 		// The palette is written key by key: the shell may announce its new colours before the soft accent is in.
