@@ -178,6 +178,9 @@ public sealed partial class ResultsViewModel :
 
 	public bool CanGoNext => !IsPaging && !IsLoading && Items.Count > 0;
 
+	/// <summary>"Later" stands (switched off) while something is asked for: without it the end of the list would jump.</summary>
+	public bool ShowsNext => Items.Count > 0;
+
 	public void ApplyQueryAttributes(IDictionary<string, object> query)
 	{
 		if (query.TryGetValue(
@@ -557,7 +560,7 @@ public sealed partial class ResultsViewModel :
 
 	private void RefreshContinuationState()
 	{
-		Notify(nameof(CanGoPrevious), nameof(CanGoNext));
+		Notify(nameof(CanGoPrevious), nameof(CanGoNext), nameof(ShowsNext));
 
 		PreviousCommand.RaiseCanExecuteChanged();
 

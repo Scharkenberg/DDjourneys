@@ -58,7 +58,7 @@
 							Margin="{DynamicResource PadPageSides}"
 							Command="{Binding NextCommand}"
 							HorizontalOptions="End"
-							IsVisible="{Binding CanGoNext}"
+							IsVisible="{Binding ShowsNext}"
 							StyleClass="Tonal"
 							Text="{localization:Tr Results.Next}" />
 

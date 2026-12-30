@@ -65,6 +65,10 @@ internal static class NativeStyling
 		Microsoft.Maui.Controls.Handlers.Items.CollectionViewHandler.Mapper.AppendToMapping(Key,
 			(handler, _) => handler.PlatformView.SetItemAnimator(null));
 
+		// Android cuts the content of a border at the content's own edge, padding or not: the press circle of an icon button that
+		// ends there (Nudge.IconAtEdge) lost its side. The border's shape still clips.
+		BorderHandler.Mapper.AppendToMapping(Key, (handler, _) => handler.PlatformView.SetClipChildren(false));
+
 		DatePickerHandler2.Mapper.AppendToMapping(Key, (handler, _) => Compact(handler.PlatformView));
 		TimePickerHandler2.Mapper.AppendToMapping(Key, (handler, _) => Compact(handler.PlatformView));
 
