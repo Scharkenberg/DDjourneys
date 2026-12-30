@@ -127,6 +127,9 @@ public partial class MapPage : PanePage, IQueryAttributable
 		AppSettings settings, StopPlatforms platforms, AreaEstimates estimates)
 	{
 		InitializeComponent();
+
+		// A low map has no room for the button under the map's own column (three of 44 from 10 on): it stands beside it.
+		Map.SizeChanged += (_, _) => LocateBox.Margin = new Thickness(0, 0, Map.Height < 300 ? 64 : 10, 86);
 		Motion.Prepare(this);
 
 		_areas = areas;
