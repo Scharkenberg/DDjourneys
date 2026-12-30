@@ -81,6 +81,8 @@ internal static class Narrow
 	{
 		Write(pane, "Tall", !IsLow, true);
 		Write(pane, "DayStrip", width >= RowOfDays || WindowHeight >= HeightOfDays, true);
+		// The planner's stands above the date in half of its page there.
+		Write(pane, "DayStripPlan", !IsLow && (width >= RowOfDays || WindowHeight >= HeightOfDays), true);
 	}
 
 	/// <summary>Written on the pane only while it differs from the shared value.</summary>

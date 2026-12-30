@@ -57,314 +57,322 @@
 	<ScrollView>
 		<VerticalStackLayout StyleClass="PageBody" Spacing="{DynamicResource SpaceM}">
 
-			<!--  From / To  -->
-			<Border Padding="0" StyleClass="Card">
-				<Grid
-					support:Dense.Padding="12,4"
-					ColumnDefinitions="*,Auto"
-					ColumnSpacing="4"
-					RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+			<!--  Where, and when with the search: below each other, on a phone on its side beside each other (PlanPage)  -->
+			<controls:BesideOrBelow x:Name="Question" Spacing="{DynamicResource SpaceM}">
 
+				<!--  From / To  -->
+				<Border Padding="0" StyleClass="Card">
 					<Grid
-						Grid.Row="0"
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						ColumnDefinitions="*,36,36,36">
+						support:Dense.Padding="12,4"
+						ColumnDefinitions="*,Auto"
+						ColumnSpacing="4"
+						RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
 
-						<VerticalStackLayout
-							Padding="0,4"
-							support:Motion.Feedback="True"
-							Spacing="0"
-							VerticalOptions="Center">
-							<Label StyleClass="Caption" Text="{localization:Tr Plan.FromPlaceholder}" />
-
-							<controls:StopNameView
-								x:Name="FromStop"
-								Muted="{Binding NoFrom}"
-								ReservePlace="True"
-								SingleLine="True"
-								Place="{Binding FromPlace}"
-								Stop="{Binding FromName}" />
-
-							<VerticalStackLayout.GestureRecognizers>
-								<TapGestureRecognizer Tapped="FromTapped" />
-							</VerticalStackLayout.GestureRecognizers>
-						</VerticalStackLayout>
-
-						<controls:IconButton
-							Grid.Column="1"
-							Command="{Binding ToggleFromFavouriteCommand}"
-							Glyph="{Binding FromStar}"
-							SemanticProperties.Description="{localization:Tr Plan.ToggleFavouriteFrom}"
-							TargetSize="{StaticResource HitIconTight}" />
-
-						<controls:IconButton
-							Grid.Column="2"
-							Command="{Binding UseLocationFromCommand}"
-							Glyph="Locate"
-							SemanticProperties.Description="{localization:Tr Plan.UseLocationFrom}"
-							TargetSize="{StaticResource HitIconTight}" />
-
-						<controls:IconButton
-							Grid.Column="3"
-							Clicked="FromMapClicked"
-							Glyph="Map"
-							SemanticProperties.Description="{localization:Tr Extras.MapPickOnMap}"
-							TargetSize="{StaticResource HitIconTight}" />
-					</Grid>
-
-					<BoxView Grid.Row="1" StyleClass="Divider" />
-
-					<!--  The stopovers, where they happen: between start and destination, in travel order  -->
-					<VerticalStackLayout Grid.Row="2" BindableLayout.ItemsSource="{Binding Stopovers}">
-						<BindableLayout.ItemTemplate>
-							<DataTemplate x:DataType="local:StopoverRow">
-								<Grid
-									support:Dense.MinHeight="{StaticResource HitRowTight}"
-									ColumnDefinitions="*,Auto,Auto,Auto"
-									RowDefinitions="*,Auto">
-
-									<VerticalStackLayout support:Motion.Feedback="True" VerticalOptions="Center">
-										<controls:StopNameView
-											Place="{Binding City}"
-											ReservePlace="True"
-											SingleLine="True"
-											Stop="{Binding Name}"
-											Tapped="ViaNameTapped" />
-										<VerticalStackLayout.GestureRecognizers>
-											<TapGestureRecognizer Command="{Binding Owner.EditViaCommand}" CommandParameter="{Binding .}" />
-										</VerticalStackLayout.GestureRecognizers>
-									</VerticalStackLayout>
-
-									<controls:ChipButton
-										Grid.Column="1"
-										Margin="4,0"
-										Command="{Binding Owner.StayCommand}"
-										CommandParameter="{Binding .}"
-										Glyph="Clock"
-										SemanticProperties.Description="{Binding StayDescription}"
-										Text="{Binding StayText}"
-										VerticalOptions="Center" />
-
-									<controls:IconButton
-										Grid.Column="2"
-										Command="{Binding Owner.MoveViaUpCommand}"
-										CommandParameter="{Binding .}"
-										Glyph="ChevronUp"
-										IsVisible="{Binding CanMoveUp}"
-										SemanticProperties.Description="{localization:Tr Plan.MoveViaUp}"
-										TargetSize="{StaticResource HitIconTight}" />
-
-									<controls:IconButton
-										Grid.Column="3"
-										Command="{Binding Owner.RemoveViaCommand}"
-										CommandParameter="{Binding .}"
-										Glyph="Close"
-										SemanticProperties.Description="{localization:Tr Plan.ClearVia}"
-										TargetSize="{StaticResource HitIconTight}" />
-
-									<BoxView
-										Grid.Row="1"
-										Grid.ColumnSpan="4"
-										StyleClass="Divider" />
-								</Grid>
-							</DataTemplate>
-						</BindableLayout.ItemTemplate>
-					</VerticalStackLayout>
-
-					<Grid
-						Grid.Row="3"
-						support:Dense.MinHeight="{StaticResource HitRow}"
-						ColumnDefinitions="*,36,36,36">
-
-						<VerticalStackLayout
-							Padding="0,4"
-							support:Motion.Feedback="True"
-							Spacing="0"
-							VerticalOptions="Center">
-							<Label StyleClass="Caption" Text="{localization:Tr Plan.ToPlaceholder}" />
-
-							<controls:StopNameView
-								x:Name="ToStop"
-								Muted="{Binding NoTo}"
-								ReservePlace="True"
-								SingleLine="True"
-								Place="{Binding ToPlace}"
-								Stop="{Binding ToName}" />
-
-							<VerticalStackLayout.GestureRecognizers>
-								<TapGestureRecognizer Tapped="ToTapped" />
-							</VerticalStackLayout.GestureRecognizers>
-						</VerticalStackLayout>
-
-						<controls:IconButton
-							Grid.Column="1"
-							Command="{Binding ToggleToFavouriteCommand}"
-							Glyph="{Binding ToStar}"
-							SemanticProperties.Description="{localization:Tr Plan.ToggleFavouriteTo}"
-							TargetSize="{StaticResource HitIconTight}" />
-
-						<controls:IconButton
-							Grid.Column="2"
-							Command="{Binding UseLocationToCommand}"
-							Glyph="Locate"
-							SemanticProperties.Description="{localization:Tr Plan.UseLocationTo}"
-							TargetSize="{StaticResource HitIconTight}" />
-
-						<controls:IconButton
-							Grid.Column="3"
-							Clicked="ToMapClicked"
-							Glyph="Map"
-							SemanticProperties.Description="{localization:Tr Extras.MapPickOnMap}"
-							TargetSize="{StaticResource HitIconTight}" />
-					</Grid>
-
-					<BoxView
-						Grid.Row="4"
-						IsVisible="{Binding ShowAddVia}"
-						StyleClass="Divider" />
-
-					<controls:LinkButton
-						Grid.Row="5"
-						Grid.ColumnSpan="2"
-						Padding="0,2"
-						Command="{Binding AddViaCommand}"
-						IsVisible="{Binding ShowAddVia}"
-						Lead="Plus"
-						Text="{localization:Tr Plan.AddVia}" />
-
-					<!--  How journeys with several stopovers are found: no provider plans them in one piece  -->
-					<Label
-						Grid.Row="6"
-						Grid.ColumnSpan="2"
-						Margin="0,0,0,8"
-						IsVisible="{Binding ShowViaHint}"
-						StyleClass="Caption"
-						Text="{localization:Tr Plan.ViaHint}" />
-
-					<controls:IconButton
-						Grid.RowSpan="4"
-						Grid.Column="1"
-						Clicked="SwapClicked"
-						Command="{Binding SwapCommand}"
-						Glyph="SwapVertical"
-						SemanticProperties.Description="{localization:Tr Plan.SwapDescription}"
-						Size="{StaticResource IconAction}"
-						TargetSize="{StaticResource HitIconTight}"
-						VerticalOptions="Center" />
-
-				</Grid>
-			</Border>
-
-			<!--  Date and time  -->
-			<Border Padding="0" StyleClass="Card">
-				<VerticalStackLayout>
-
-					<Grid
-						support:Dense.Padding="10,8"
-						ColumnDefinitions="*,*"
-						ColumnSpacing="{DynamicResource SpaceS}">
-
-						<Button
-							Grid.Column="0"
-							support:Themed.IsOn="{Binding IsDeparture}"
-							support:Chosen.IsOn="{Binding IsDeparture}"
-							support:Themed.OnBackground="Accent"
-							support:Themed.OnText="OnAccent"
-							Command="{Binding DepartCommand}"
-							StyleClass="Tonal"
-							Text="{localization:Tr Plan.Departure}" />
-
-						<Button
-							Grid.Column="1"
-							support:Themed.IsOn="{Binding IsArrival}"
-							support:Chosen.IsOn="{Binding IsArrival}"
-							support:Themed.OnBackground="Accent"
-							support:Themed.OnText="OnAccent"
-							Command="{Binding ArriveCommand}"
-							StyleClass="Tonal"
-							Text="{localization:Tr Plan.Arrival}" />
-					</Grid>
-
-					<BoxView StyleClass="Divider" />
-
-					<!--  Date and time share one row while they fit; otherwise the time takes its own row  -->
-					<controls:WhenPicker
-						Date="{Binding Date}"
-						MaximumDate="{Binding MaxDate}"
-						MinimumDate="{Binding MinDate}"
-						Time="{Binding Time}" />
-
-					<!--  The time steps step aside in simple mode: the day chips, the time field and the clock that follows now remain  -->
-					<VerticalStackLayout IsVisible="{Binding Off, Source={x:Static support:SimpleMode.Current}, x:DataType=support:SimpleMode}">
-						<BoxView StyleClass="Divider" />
-
-						<!--  Five steps in one row, whatever the width: the quick steps roll over midnight; Now in the middle  -->
 						<Grid
-							support:Dense.Padding="10,8"
-							ColumnDefinitions="*,*,*,*,*"
-							ColumnSpacing="4">
+							Grid.Row="0"
+							support:Dense.MinHeight="{StaticResource HitRow}"
+							ColumnDefinitions="*,36,36,36">
 
-							<Button
-								Grid.Column="0"
-								Command="{Binding NudgeCommand}"
-								CommandParameter="-60"
-								StyleClass="Tonal,Step"
-								Text="&#x2212;1 h" />
+							<VerticalStackLayout
+								Padding="0,4"
+								support:Motion.Feedback="True"
+								Spacing="0"
+								VerticalOptions="Center">
+								<Label StyleClass="Caption" Text="{localization:Tr Plan.FromPlaceholder}" />
 
-							<Button
+								<controls:StopNameView
+									x:Name="FromStop"
+									Muted="{Binding NoFrom}"
+									ReservePlace="True"
+									SingleLine="True"
+									Place="{Binding FromPlace}"
+									Stop="{Binding FromName}" />
+
+								<VerticalStackLayout.GestureRecognizers>
+									<TapGestureRecognizer Tapped="FromTapped" />
+								</VerticalStackLayout.GestureRecognizers>
+							</VerticalStackLayout>
+
+							<controls:IconButton
 								Grid.Column="1"
-								Command="{Binding NudgeCommand}"
-								CommandParameter="-15"
-								StyleClass="Tonal,Step"
-								Text="&#x2212;15′" />
+								Command="{Binding ToggleFromFavouriteCommand}"
+								Glyph="{Binding FromStar}"
+								SemanticProperties.Description="{localization:Tr Plan.ToggleFavouriteFrom}"
+								TargetSize="{StaticResource HitIconTight}" />
 
-							<!--  "Now" resets the time: in the middle of the steps, so the row says everything about the moment  -->
-							<Button
+							<controls:IconButton
 								Grid.Column="2"
-								Command="{Binding NowCommand}"
-								IsEnabled="{Binding IsNotNow}"
-								StyleClass="Tonal,Step"
-								Text="{localization:Tr Departures.Now}" />
+								Command="{Binding UseLocationFromCommand}"
+								Glyph="Locate"
+								SemanticProperties.Description="{localization:Tr Plan.UseLocationFrom}"
+								TargetSize="{StaticResource HitIconTight}" />
 
-							<Button
+							<controls:IconButton
 								Grid.Column="3"
-								Command="{Binding NudgeCommand}"
-								CommandParameter="15"
-								StyleClass="Tonal,Step"
-								Text="+15′" />
-
-							<Button
-								Grid.Column="4"
-								Command="{Binding NudgeCommand}"
-								CommandParameter="60"
-								StyleClass="Tonal,Step"
-								Text="+1 h" />
+								Clicked="FromMapClicked"
+								Glyph="Map"
+								SemanticProperties.Description="{localization:Tr Extras.MapPickOnMap}"
+								TargetSize="{StaticResource HitIconTight}" />
 						</Grid>
-					</VerticalStackLayout>
 
+						<BoxView Grid.Row="1" StyleClass="Divider" />
+
+						<!--  The stopovers, where they happen: between start and destination, in travel order  -->
+						<VerticalStackLayout Grid.Row="2" BindableLayout.ItemsSource="{Binding Stopovers}">
+							<BindableLayout.ItemTemplate>
+								<DataTemplate x:DataType="local:StopoverRow">
+									<Grid
+										support:Dense.MinHeight="{StaticResource HitRowTight}"
+										ColumnDefinitions="*,Auto,Auto,Auto"
+										RowDefinitions="*,Auto">
+
+										<VerticalStackLayout support:Motion.Feedback="True" VerticalOptions="Center">
+											<controls:StopNameView
+												Place="{Binding City}"
+												ReservePlace="True"
+												SingleLine="True"
+												Stop="{Binding Name}"
+												Tapped="ViaNameTapped" />
+											<VerticalStackLayout.GestureRecognizers>
+												<TapGestureRecognizer Command="{Binding Owner.EditViaCommand}" CommandParameter="{Binding .}" />
+											</VerticalStackLayout.GestureRecognizers>
+										</VerticalStackLayout>
+
+										<controls:ChipButton
+											Grid.Column="1"
+											Margin="4,0"
+											Command="{Binding Owner.StayCommand}"
+											CommandParameter="{Binding .}"
+											Glyph="Clock"
+											SemanticProperties.Description="{Binding StayDescription}"
+											Text="{Binding StayText}"
+											VerticalOptions="Center" />
+
+										<controls:IconButton
+											Grid.Column="2"
+											Command="{Binding Owner.MoveViaUpCommand}"
+											CommandParameter="{Binding .}"
+											Glyph="ChevronUp"
+											IsVisible="{Binding CanMoveUp}"
+											SemanticProperties.Description="{localization:Tr Plan.MoveViaUp}"
+											TargetSize="{StaticResource HitIconTight}" />
+
+										<controls:IconButton
+											Grid.Column="3"
+											Command="{Binding Owner.RemoveViaCommand}"
+											CommandParameter="{Binding .}"
+											Glyph="Close"
+											SemanticProperties.Description="{localization:Tr Plan.ClearVia}"
+											TargetSize="{StaticResource HitIconTight}" />
+
+										<BoxView
+											Grid.Row="1"
+											Grid.ColumnSpan="4"
+											StyleClass="Divider" />
+									</Grid>
+								</DataTemplate>
+							</BindableLayout.ItemTemplate>
+						</VerticalStackLayout>
+
+						<Grid
+							Grid.Row="3"
+							support:Dense.MinHeight="{StaticResource HitRow}"
+							ColumnDefinitions="*,36,36,36">
+
+							<VerticalStackLayout
+								Padding="0,4"
+								support:Motion.Feedback="True"
+								Spacing="0"
+								VerticalOptions="Center">
+								<Label StyleClass="Caption" Text="{localization:Tr Plan.ToPlaceholder}" />
+
+								<controls:StopNameView
+									x:Name="ToStop"
+									Muted="{Binding NoTo}"
+									ReservePlace="True"
+									SingleLine="True"
+									Place="{Binding ToPlace}"
+									Stop="{Binding ToName}" />
+
+								<VerticalStackLayout.GestureRecognizers>
+									<TapGestureRecognizer Tapped="ToTapped" />
+								</VerticalStackLayout.GestureRecognizers>
+							</VerticalStackLayout>
+
+							<controls:IconButton
+								Grid.Column="1"
+								Command="{Binding ToggleToFavouriteCommand}"
+								Glyph="{Binding ToStar}"
+								SemanticProperties.Description="{localization:Tr Plan.ToggleFavouriteTo}"
+								TargetSize="{StaticResource HitIconTight}" />
+
+							<controls:IconButton
+								Grid.Column="2"
+								Command="{Binding UseLocationToCommand}"
+								Glyph="Locate"
+								SemanticProperties.Description="{localization:Tr Plan.UseLocationTo}"
+								TargetSize="{StaticResource HitIconTight}" />
+
+							<controls:IconButton
+								Grid.Column="3"
+								Clicked="ToMapClicked"
+								Glyph="Map"
+								SemanticProperties.Description="{localization:Tr Extras.MapPickOnMap}"
+								TargetSize="{StaticResource HitIconTight}" />
+						</Grid>
+
+						<BoxView
+							Grid.Row="4"
+							IsVisible="{Binding ShowAddVia}"
+							StyleClass="Divider" />
+
+						<controls:LinkButton
+							Grid.Row="5"
+							Grid.ColumnSpan="2"
+							Padding="0,2"
+							Command="{Binding AddViaCommand}"
+							IsVisible="{Binding ShowAddVia}"
+							Lead="Plus"
+							Text="{localization:Tr Plan.AddVia}" />
+
+						<!--  How journeys with several stopovers are found: no provider plans them in one piece  -->
+						<Label
+							Grid.Row="6"
+							Grid.ColumnSpan="2"
+							Margin="0,0,0,8"
+							IsVisible="{Binding ShowViaHint}"
+							StyleClass="Caption"
+							Text="{localization:Tr Plan.ViaHint}" />
+
+						<controls:IconButton
+							Grid.RowSpan="4"
+							Grid.Column="1"
+							Clicked="SwapClicked"
+							Command="{Binding SwapCommand}"
+							Glyph="SwapVertical"
+							SemanticProperties.Description="{localization:Tr Plan.SwapDescription}"
+							Size="{StaticResource IconAction}"
+							TargetSize="{StaticResource HitIconTight}"
+							VerticalOptions="Center" />
+
+					</Grid>
+				</Border>
+
+				<VerticalStackLayout Spacing="{DynamicResource SpaceM}">
+
+					<!--  Date and time  -->
+					<Border Padding="0" StyleClass="Card">
+						<VerticalStackLayout>
+
+							<Grid
+								support:Dense.Padding="10,8"
+								ColumnDefinitions="*,*"
+								ColumnSpacing="{DynamicResource SpaceS}">
+
+								<Button
+									Grid.Column="0"
+									support:Themed.IsOn="{Binding IsDeparture}"
+									support:Chosen.IsOn="{Binding IsDeparture}"
+									support:Themed.OnBackground="Accent"
+									support:Themed.OnText="OnAccent"
+									Command="{Binding DepartCommand}"
+									StyleClass="Tonal"
+									Text="{localization:Tr Plan.Departure}" />
+
+								<Button
+									Grid.Column="1"
+									support:Themed.IsOn="{Binding IsArrival}"
+									support:Chosen.IsOn="{Binding IsArrival}"
+									support:Themed.OnBackground="Accent"
+									support:Themed.OnText="OnAccent"
+									Command="{Binding ArriveCommand}"
+									StyleClass="Tonal"
+									Text="{localization:Tr Plan.Arrival}" />
+							</Grid>
+
+							<BoxView StyleClass="Divider" />
+
+							<!--  Date and time share one row while they fit; otherwise the time takes its own row  -->
+							<controls:WhenPicker
+								Date="{Binding Date}"
+								MaximumDate="{Binding MaxDate}"
+								MinimumDate="{Binding MinDate}"
+								StripToken="DayStripPlan"
+								Time="{Binding Time}" />
+
+							<!--  The time steps step aside in simple mode: the day chips, the time field and the clock that follows now remain  -->
+							<VerticalStackLayout IsVisible="{Binding Off, Source={x:Static support:SimpleMode.Current}, x:DataType=support:SimpleMode}">
+								<BoxView StyleClass="Divider" />
+
+								<!--  Five steps in one row, whatever the width: the quick steps roll over midnight; Now in the middle  -->
+								<Grid
+									support:Dense.Padding="10,8"
+									ColumnDefinitions="*,*,*,*,*"
+									ColumnSpacing="4">
+
+									<Button
+										Grid.Column="0"
+										Command="{Binding NudgeCommand}"
+										CommandParameter="-60"
+										StyleClass="Tonal,Step"
+										Text="&#x2212;1 h" />
+
+									<Button
+										Grid.Column="1"
+										Command="{Binding NudgeCommand}"
+										CommandParameter="-15"
+										StyleClass="Tonal,Step"
+										Text="&#x2212;15′" />
+
+									<!--  "Now" resets the time: in the middle of the steps, so the row says everything about the moment  -->
+									<Button
+										Grid.Column="2"
+										Command="{Binding NowCommand}"
+										IsEnabled="{Binding IsNotNow}"
+										StyleClass="Tonal,Step"
+										Text="{localization:Tr Departures.Now}" />
+
+									<Button
+										Grid.Column="3"
+										Command="{Binding NudgeCommand}"
+										CommandParameter="15"
+										StyleClass="Tonal,Step"
+										Text="+15′" />
+
+									<Button
+										Grid.Column="4"
+										Command="{Binding NudgeCommand}"
+										CommandParameter="60"
+										StyleClass="Tonal,Step"
+										Text="+1 h" />
+								</Grid>
+							</VerticalStackLayout>
+
+						</VerticalStackLayout>
+					</Border>
+
+					<!--  Search; the bookmark of the connection sits next to it: filled when saved, one tap toggles  -->
+					<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceS}">
+						<Button Command="{Binding SearchCommand}" Pressed="SearchPressed" Text="{localization:Tr Plan.SearchJourneys}" />
+
+						<!--  The route preferences belong to the search: one tap from here instead of the settings  -->
+						<controls:ChipButton
+							Grid.Column="1"
+							Command="{Binding OpenRoutingCommand}"
+							Glyph="Tune"
+							IsOn="False"
+							IsVisible="{Binding Off, Source={x:Static support:SimpleMode.Current}, x:DataType=support:SimpleMode}"
+							SemanticProperties.Description="{localization:Tr Routing.Title}" />
+
+						<controls:ChipButton
+							Grid.Column="2"
+							Command="{Binding Bookmark.ToggleCommand}"
+							Glyph="{Binding Bookmark.Glyph}"
+							IsOn="False"
+							SemanticProperties.Description="{Binding Bookmark.Description}" />
+					</Grid>
 				</VerticalStackLayout>
-			</Border>
-
-			<!--  Search; the bookmark of the connection sits next to it: filled when saved, one tap toggles  -->
-			<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{DynamicResource SpaceS}">
-				<Button Command="{Binding SearchCommand}" Pressed="SearchPressed" Text="{localization:Tr Plan.SearchJourneys}" />
-
-				<!--  The route preferences belong to the search: one tap from here instead of the settings  -->
-				<controls:ChipButton
-					Grid.Column="1"
-					Command="{Binding OpenRoutingCommand}"
-					Glyph="Tune"
-					IsOn="False"
-					IsVisible="{Binding Off, Source={x:Static support:SimpleMode.Current}, x:DataType=support:SimpleMode}"
-					SemanticProperties.Description="{localization:Tr Routing.Title}" />
-
-				<controls:ChipButton
-					Grid.Column="2"
-					Command="{Binding Bookmark.ToggleCommand}"
-					Glyph="{Binding Bookmark.Glyph}"
-					IsOn="False"
-					SemanticProperties.Description="{Binding Bookmark.Description}" />
-			</Grid>
+			</controls:BesideOrBelow>
 
 			<!--  Places: home, favourites and recent places in one swipeable strip of chips (one tap fills the next free field)  -->
 			<ScrollView HorizontalScrollBarVisibility="Never" Orientation="Horizontal">

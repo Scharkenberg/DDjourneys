@@ -47,6 +47,7 @@
 	<x:Double x:Key="ChipLineWidth">68</x:Double>
 	<!-- The row of days above the date: not in a pane of a low window, where nothing would be left for the list (Narrow) -->
 	<x:Boolean x:Key="DayStrip">True</x:Boolean>
+	<x:Boolean x:Key="DayStripPlan">True</x:Boolean>
 	<!-- The window has an ordinary height; false on a phone on its side (Narrow) -->
 	<x:Boolean x:Key="Tall">True</x:Boolean>
 	<!-- The pane has room beside a name or a time; false on an ordinary phone (Narrow) -->

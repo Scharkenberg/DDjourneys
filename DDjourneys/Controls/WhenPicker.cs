@@ -123,6 +123,7 @@ public sealed partial class WhenPicker : ContentView
 
 		strip.VerticalOptions = LayoutOptions.Center;
 		strip.SetDynamicResource(IsVisibleProperty, "DayStrip");
+		_days = strip;
 		pickers.VerticalOptions = LayoutOptions.Center;
 
 		// No wider than the two need: Material puts the icon at the far end of a field, and in a wide one the calendar
@@ -148,6 +149,11 @@ public sealed partial class WhenPicker : ContentView
 
 		Unloaded += (_, _) => LocalizationService.Current.PropertyChanged -= OnLanguageChanged;
 	}
+
+	private readonly View _days;
+
+	/// <summary>The pane's token that says whether there is room for the row of days (<see cref="Narrow"/>).</summary>
+	public string StripToken { get; set { field = value; _days.SetDynamicResource(IsVisibleProperty, value); } } = "DayStrip";
 
 	private void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
 	{

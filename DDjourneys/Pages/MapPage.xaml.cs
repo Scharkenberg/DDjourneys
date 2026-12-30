@@ -1136,7 +1136,8 @@ public partial class MapPage : PanePage, IQueryAttributable
 	{
 		string? text =
 			_note is not null ? _note
-			: viewport is { Zoom: < MinStopZoom } ? Strings.MapZoomHint : _pick && _centered
+			// A journey is on the map: it is what one came for, and its hint lay on the names of its ends.
+			: viewport is { Zoom: < MinStopZoom } ? _scene.Markers.Any(marker => marker.Kind == MapMarkerKind.Start) ? null : Strings.MapZoomHint : _pick && _centered
 					? Strings.MapPickHint
 					: _exploring && _settings.MapBikes && viewport is { Zoom: < SharedMinZoom }
 						? Strings.MapSharedZoomHint

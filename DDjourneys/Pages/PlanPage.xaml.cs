@@ -24,7 +24,8 @@ public partial class PlanPage : PanePage, IQueryAttributable
 
 		// Where, when and the search button first: the places and routes under them come after the first frame. In input mode
 		// on a phone all of it waits: the search covers the planner then and must not wait for it.
-		HoldBackAfter(!_startHandled && DeviceInfo.Idiom == DeviceIdiom.Phone && WantsInputMode() ? 0 : 3);
+		HoldBackAfter(!_startHandled && DeviceInfo.Idiom == DeviceIdiom.Phone && WantsInputMode() ? 0 : 1);
+		Narrow.WhenLow(Question, low => Question.From = low ? 540 : double.PositiveInfinity);
 		BindingContext = vm;
 
 		vm.OpenPlaceSearch = isFrom => NavigateAsync(Routes.PlaceSearch, Routes.Pick(null, isFrom));

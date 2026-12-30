@@ -15,7 +15,15 @@ public sealed partial class BesideOrBelow : Layout
 	public double Spacing { get => (double)GetValue(SpacingProperty); set => SetValue(SpacingProperty, value); }
 
 	/// <summary>The width from which on the two stand beside each other (at the normal text size).</summary>
-	public double From { get; set; }
+	public double From
+	{
+		get;
+		set
+		{
+			field = value;
+			InvalidateMeasure();
+		}
+	} = double.PositiveInfinity;
 
 	/// <summary>
 	/// The width of the second view (at the normal text size), below the first at most that much, from the left; 0: half
