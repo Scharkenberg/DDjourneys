@@ -121,7 +121,7 @@
 						IsSpellCheckEnabled="False"
 						IsTextPredictionEnabled="False"
 						Placeholder="{localization:Tr Disruptions.FilterPlaceholder}"
-						ReturnType="Search"
+						ReturnType="Done"
 						Text="{Binding Filter}" />
 				</Grid>
 			</Border>

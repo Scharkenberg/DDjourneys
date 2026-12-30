@@ -684,6 +684,8 @@ public sealed partial class ZonePlanPage : PanePage, IQueryAttributable
 
 	private void SearchCompleted(object? sender, EventArgs e)
 	{
+		_ = SearchEntry.HideSoftInputAsync(CancellationToken.None);
+
 		if (Search(SearchEntry.Text).FirstOrDefault() is { } best)
 		{
 			_ = PickAsync(best);

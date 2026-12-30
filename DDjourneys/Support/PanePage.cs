@@ -458,7 +458,9 @@ public abstract partial class PanePage : FramedPage
 		Heads.Remove(slot.Head);
 		slot.InputTransparent = true;
 
-		Arrange();
+		// A page one comes back to has been there all along: it stands there at once, only new ones fade in.
+		Motion.QuietEntrances(400);
+		Arrange(animate: _capacity > 1);
 		_ = RetireSlotAsync(slot);
 
 		return true;

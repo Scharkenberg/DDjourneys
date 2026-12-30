@@ -36,6 +36,9 @@ internal static class NativeStyling
 
 		EntryHandler2.Mapper.AppendToMapping(Key, (handler, entry) =>
 		{
+			// Before Dress, which knows from then on that this input is hooked.
+			if (!Accents.TryGetValue(handler.PlatformView, out _) && handler.PlatformView.EditText is { } edit) TakeAction(edit, new(entry));
+
 			Dress(handler.PlatformView);
 
 			if (entry is not VisualElement field) return;
@@ -93,6 +96,18 @@ internal static class NativeStyling
 	}
 
 	private static void OnFocused(object? sender, FocusEventArgs e) => Support.FramedPage.AvoidKeyboard(e.VisualElement);
+
+	/// <summary>
+	/// The keyboard's search, go and send keys. MAUI compares them with the field's whole options and misses them once a flag is
+	/// among those (below): Android then made an Enter of the key, which also closes the keyboard. Runs after MAUI's own.
+	/// </summary>
+	private static void TakeAction(EditText edit, WeakReference<IEntry> entry) => edit.EditorAction += (_, e) =>
+	{
+		if (e.Handled || e.Event is not null || e.ActionId is not (ImeAction.Search or ImeAction.Go or ImeAction.Send)) return;
+
+		e.Handled = true;
+		if (entry.TryGetTarget(out IEntry? field)) field.Completed();
+	};
 
 	private static void Dress(TextInputLayout input)
 	{

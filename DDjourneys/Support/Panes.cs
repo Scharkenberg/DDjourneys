@@ -87,6 +87,7 @@ public static class Panes
 			{
 				if (host.PaneCount > index) host.CloseFrom(index + 1);
 
+				Motion.QuietEntrances(400);
 				Deliver(page, next);
 
 				return;

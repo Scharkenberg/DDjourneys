@@ -116,7 +116,7 @@
 							IsSpellCheckEnabled="False"
 							IsTextPredictionEnabled="False"
 							Placeholder="{localization:Tr Widgets.SearchHint}"
-							ReturnType="Search"
+							ReturnType="Done"
 							SemanticProperties.Hint="{localization:Tr Widgets.SearchHint}"
 							TextChanged="OnSearchChanged" />
 

@@ -89,5 +89,9 @@ public partial class VehiclesPage : PanePage
 		base.OnDisappearing();
 	}
 
-	private void FilterCompleted(object? sender, EventArgs e) => _vm.StartCommand.Execute(null);
+	private void FilterCompleted(object? sender, EventArgs e)
+	{
+		_ = ((Entry)sender!).HideSoftInputAsync(CancellationToken.None);
+		_vm.StartCommand.Execute(null);
+	}
 }

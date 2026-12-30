@@ -68,6 +68,8 @@ public partial class PlanPage : PanePage, IQueryAttributable
 					content.Opacity = 0;
 				}
 
+				Header.Opacity = 0;
+
 				// Next loop pass: the shell finishes showing its first page before the push.
 				Dispatcher.Dispatch(() => _ = StartInputModeAsync());
 
@@ -135,6 +137,8 @@ public partial class PlanPage : PanePage, IQueryAttributable
 		}
 		finally
 		{
+			Header.Opacity = 1;
+
 			// The search did not open (or failed): show the planner after all.
 			if (Shell.Current?.CurrentPage == this)
 			{
