@@ -42,7 +42,7 @@
 					Note="{Binding DelayText}"
 					Time="{Binding Time}" />
 
-				<!--  The rails stop at the ring and the ring is hollow: nothing is drawn twice under it (a translucent
+				<!--  The rails end under the ring's line and the ring is hollow: nothing is drawn twice inside it (a translucent
 				card colour laid over itself showed as a dark dot, and the rail ran through the middle). Rails and
 				rings sit DIRECTLY in the row grid's column, like every other row's rail: a nested grid rounded its
 				own position to whole pixels first and put the stop rails one pixel off the leg rails.
@@ -52,9 +52,19 @@
 					HeightRequest="{x:Static support:Nudge.RailToRing}"
 					HorizontalOptions="Center"
 					IsDotted="{Binding TopOnFoot}"
+					Ring="Bottom"
 					VerticalOptions="Start"
 					WidthRequest="4"
 					Color="{Binding RailTop}" />
+
+				<controls:Rail
+					Grid.Column="1"
+					Margin="{x:Static support:Nudge.RailFromRing}"
+					HorizontalOptions="Center"
+					IsDotted="{Binding BottomOnFoot}"
+					Ring="Top"
+					WidthRequest="4"
+					Color="{Binding RailBottom}" />
 
 				<Border
 					Grid.Column="1"
@@ -67,14 +77,6 @@
 					StrokeShape="RoundRectangle 9"
 					StrokeThickness="4"
 					WidthRequest="18" />
-
-				<controls:Rail
-					Grid.Column="1"
-					Margin="{x:Static support:Nudge.RailFromRing}"
-					HorizontalOptions="Center"
-					IsDotted="{Binding BottomOnFoot}"
-					WidthRequest="4"
-					Color="{Binding RailBottom}" />
 
 				<VerticalStackLayout
 					Grid.Column="2"
@@ -212,6 +214,7 @@
 
 						<controls:IconButton
 							Grid.Column="3"
+							Margin="{x:Static support:Nudge.IconAtEdge}"
 							Color="{DynamicResource Accent}"
 							Command="{Binding Owner.ShowLiveCommand}"
 							CommandParameter="{Binding .}"
@@ -308,24 +311,37 @@
 		</DataTemplate>
 
 
-		<!--  The toggle of a walk's way, its map and its chip (a walk's row and a change's). The chip stands last: the time of a
-		walk nobody quoted arrives after the page, and what one taps must not move for it.  -->
+		<!--  The toggle of a walk's way, its chip and its map (a walk's row and a change's). The map stands at the edge, under the
+		pin of a ride, and the chip after the toggle: the time of a walk nobody quoted arrives after the page, and what one
+		taps must not move for it.  -->
 		<DataTemplate x:Key="WalkHeadTemplate" x:DataType="support:WalkPathRow">
 
-			<!--  Dashed outline with the walking icon, like the walk heading on the followed-journeys page  -->
-			<FlexLayout AlignContent="Start" AlignItems="Center" Wrap="Wrap">
+			<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
 
-				<controls:LinkButton
-					Command="{Binding Owner.ToggleDirectionsCommand}"
-					CommandParameter="{Binding .}"
-					Glyph="ChevronDown"
-					IsVisible="{Binding HasDirections}"
-					SemanticProperties.Description="{localization:Tr Journey.DirectionsHint}"
-					Text="{localization:Tr Journey.Directions}"
-					Turn="{Binding ChevronRotation}" />
+				<FlexLayout AlignContent="Start" AlignItems="Center" Wrap="Wrap">
+
+					<controls:LinkButton
+						Margin="0,0,5,0"
+						Command="{Binding Owner.ToggleDirectionsCommand}"
+						CommandParameter="{Binding .}"
+						Glyph="ChevronDown"
+						IsVisible="{Binding HasDirections}"
+						SemanticProperties.Description="{localization:Tr Journey.DirectionsHint}"
+						Text="{localization:Tr Journey.Directions}"
+						Turn="{Binding ChevronRotation}" />
+
+					<!--  Dashed outline with the walking icon, like the walk heading on the followed-journeys page. The gap is the
+					      toggle's: without one the chip starts at the text's edge.  -->
+					<controls:LineChip
+						IsVisible="{Binding HasWalkText}"
+						IsWalk="True"
+						Look="{x:Static support:ModeChips.Walk}"
+						Text="{Binding WalkText}" />
+				</FlexLayout>
 
 				<controls:IconButton
-					Margin="4,0"
+					Grid.Column="1"
+					Margin="{x:Static support:Nudge.IconAtEdge}"
 					Color="{DynamicResource Accent}"
 					Command="{Binding Owner.WalkMapCommand}"
 					CommandParameter="{Binding .}"
@@ -334,14 +350,9 @@
 					SemanticProperties.Description="{localization:Tr Journey.DirectionsMap}"
 					Size="{StaticResource IconRow}"
 					TargetSize="{StaticResource HitButton}"
-					ToolTipProperties.Text="{localization:Tr Journey.DirectionsMap}" />
-
-				<controls:LineChip
-					IsVisible="{Binding HasWalkText}"
-					IsWalk="True"
-					Look="{x:Static support:ModeChips.Walk}"
-					Text="{Binding WalkText}" />
-			</FlexLayout>
+					ToolTipProperties.Text="{localization:Tr Journey.DirectionsMap}"
+					VerticalOptions="Start" />
+			</Grid>
 		</DataTemplate>
 
 

@@ -53,7 +53,7 @@ public sealed partial class Skeleton : ContentView
 
 	private void Build()
 	{
-		var stack = new VerticalStackLayout { Spacing = 10 };
+		var stack = new VerticalStackLayout { Spacing = Support.Density.Profile.SpaceM };
 
 		for (int i = 0; i < Math.Clamp(Count, 1, 6); i++)
 		{
@@ -71,12 +71,14 @@ public sealed partial class Skeleton : ContentView
 			[
 				new ColumnDefinition(GridLength.Auto),
 				new ColumnDefinition(GridLength.Star),
-				new ColumnDefinition(GridLength.Auto)],
-			ColumnSpacing = 12
+				new ColumnDefinition(GridLength.Auto)]
 		};
 
+		BoxView duration = Bar(40, 12), facts = Bar(80, 12);
+		duration.HorizontalOptions = facts.HorizontalOptions = LayoutOptions.Center;
+
 		times.Add(Bar(56, 24), 0);
-		times.Add(Bar(double.NaN, 4, 2), 1);
+		times.Add(new VerticalStackLayout { Spacing = 6, Children = { duration, facts } }, 1);
 		times.Add(Bar(56, 24), 2);
 
 		var chips = new HorizontalStackLayout { Spacing = 6 };
@@ -85,13 +87,9 @@ public sealed partial class Skeleton : ContentView
 		chips.Add(Bar(46, 26, 13));
 		chips.Add(Bar(90, 26, 13));
 
-		View facts = Bar(80, 12);
-		facts.HorizontalOptions = LayoutOptions.Center;
-
 		var body = new VerticalStackLayout { Spacing = 8 };
 
 		body.Add(times);
-		body.Add(facts);
 		body.Add(chips);
 
 		var card = new Border

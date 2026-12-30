@@ -55,12 +55,37 @@ internal sealed partial class PaletteShellHandler : ShellHandler
 			_shown = this;
 			Theme.Follow(OnTheme, ref _following, true);
 			Fit();
+			Letter(bar);
 
 			int pill = Theme.ColorOf("AccentSoft", Colors.Transparent).ToPlatform().ToArgb();
 
 			if (bar.ItemActiveIndicatorColor?.DefaultColor != pill)
 			{
 				bar.ItemActiveIndicatorColor = ColorStateList.ValueOf(new global::Android.Graphics.Color(pill));
+			}
+		}
+
+		// Material's own names stand in the system's font and widely set, beside pages in the font the user chose.
+		private static void Letter(global::Android.Views.ViewGroup group)
+		{
+			if (IPlatformApplication.Current?.Services.GetService<IFontManager>() is not { } fonts) return;
+
+			Walk(group, fonts.GetTypeface(Microsoft.Maui.Font.OfSize(FontCatalog.Families(Theme.Font).Semibold, 12)));
+
+			static void Walk(global::Android.Views.ViewGroup group, global::Android.Graphics.Typeface? face)
+			{
+				for (int i = 0; i < group.ChildCount; i++)
+				{
+					if (group.GetChildAt(i) is global::Android.Widget.TextView name)
+					{
+						if (!Equals(name.Typeface, face)) name.Typeface = face;
+						if (name.LetterSpacing != 0) name.LetterSpacing = 0;
+					}
+					else if (group.GetChildAt(i) is global::Android.Views.ViewGroup inner)
+					{
+						Walk(inner, face);
+					}
+				}
 			}
 		}
 

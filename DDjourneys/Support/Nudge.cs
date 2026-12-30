@@ -17,9 +17,13 @@ public static class Nudge
 	private const bool Android = false;
 #endif
 
-	public static double RailToRing => Ios ? 4 : 7;
+	/// <summary>The last icon button of a row in a card: its picture ends at the card's content, not its target (22 in 34).</summary>
+	public static Thickness IconAtEdge { get; } = new(0, 0, -6, 0);
+
+	// One more than up to the ring: the ring lies over the rail's end, else a rounded pixel stood open between them.
+	public static double RailToRing => Ios ? 5 : 8;
 	public static Thickness Ring { get; } = new(0, Ios ? 4 : 7, 0, 0);
-	public static Thickness RailFromRing { get; } = new(0, Ios ? 22 : 25, 0, 0);
+	public static Thickness RailFromRing { get; } = new(0, Ios ? 21 : 24, 0, 0);
 	public static Thickness Dot { get; } = new(0, Ios ? 7 : 8, 0, 0);
 	public static Thickness OpenDot { get; } = new(0, Ios ? 9 : 10, 0, 0);
 	public static Thickness StepIcon { get; } = new(0, Ios ? 0 : 2, 0, 0);

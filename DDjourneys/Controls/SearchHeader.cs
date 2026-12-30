@@ -67,7 +67,6 @@ public sealed partial class SearchHeader : ContentView
 			RowSpacing = 4
 		};
 		_body.Add(_route);
-		_body.SetColumnSpan(_route, 2);
 		_body.Add(_subtitle, 0, 1);
 
 		Content = _body;
@@ -91,8 +90,8 @@ public sealed partial class SearchHeader : ContentView
 	}
 
 	/// <summary>
-	/// A button at the end of the caption line. It reaches a little into the line above, whose text ends higher: the
-	/// caption stays where it is without a button, on one line with that of the page beside it.
+	/// A button beside the two lines, in the middle of their height. Its own height does not count: what follows the header
+	/// starts where it does on a page without a button.
 	/// </summary>
 	public View? Side
 	{
@@ -103,9 +102,10 @@ public sealed partial class SearchHeader : ContentView
 
 			if (value is null) return;
 
-			value.Margin = new Thickness(8, -6, 0, 0);
-			value.VerticalOptions = LayoutOptions.Start;
-			_body.Add(value, 1, 1);
+			value.Margin = new Thickness(8, -6, 0, -6);
+			value.VerticalOptions = LayoutOptions.Center;
+			_body.Add(value, 1);
+			_body.SetRowSpan(value, 2);
 		}
 	}
 

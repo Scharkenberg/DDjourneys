@@ -55,8 +55,9 @@
 				<CollectionView.Footer>
 					<Grid Margin="{x:Static support:Nudge.BelowList}" RowDefinitions="Auto,Auto">
 						<Button
+							Margin="{DynamicResource PadPageSides}"
 							Command="{Binding NextCommand}"
-							HorizontalOptions="Center"
+							HorizontalOptions="End"
 							IsVisible="{Binding CanGoNext}"
 							StyleClass="Tonal"
 							Text="{localization:Tr Results.Next}" />

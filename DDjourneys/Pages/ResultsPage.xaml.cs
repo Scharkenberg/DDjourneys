@@ -18,7 +18,7 @@ public partial class ResultsPage : PanePage
 		_localization = LocalizationService.Current;
 		BindingContext = _vm = vm;
 
-		Search.SizeChanged += (_, _) => StatusStack.Margin = new Thickness(0, Search.Margin.Top + Search.Height + 10, 0, 0);
+		Search.SizeChanged += (_, _) => StatusStack.Margin = new Thickness(0, Search.Margin.Top + Search.Height + (Nudge.AboveList.Bottom > 0 ? Nudge.AboveList.Bottom : Density.Profile.SpaceM), 0, 0);
 
 		vm.OpenJourney = journey =>
 		{

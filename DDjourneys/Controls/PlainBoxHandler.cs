@@ -160,7 +160,7 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 
 		Place(view, box is Rail { IsDotted: true });
 
-		if (box is Rail { IsDotted: true })
+		if (box is Rail { IsDotted: true } rail)
 		{
 			if (view.Background is Dots dots)
 			{
@@ -168,7 +168,7 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 			}
 			else
 			{
-				view.Background = new Dots(native, (float)Context.ToPixels(DotStep));
+				view.Background = new Dots(native, (float)Context.ToPixels(DotStep), rail.Ring);
 				OnLayoutChange(null, null!);
 			}
 
@@ -202,10 +202,12 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 	{
 		private readonly APaint _paint = new(Android.Graphics.PaintFlags.AntiAlias);
 		private readonly float _step;
+		private readonly RailEnd _ring;
 		private int _offset = -1;
 
-		public Dots(AColor color, float step)
+		public Dots(AColor color, float step, RailEnd ring)
 		{
+			_ring = ring;
 			_paint.Color = color;
 			_step = Math.Max(1, step);
 		}
@@ -245,7 +247,7 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 
 			for (float y = first; y <= height + radius; y += _step)
 			{
-				canvas.DrawCircle(x, bounds.Top + y, radius, _paint);
+				if (Rail.Draws(_ring, y, height, radius)) canvas.DrawCircle(x, bounds.Top + y, radius, _paint);
 			}
 
 			canvas.Restore();
@@ -266,10 +268,10 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 
 		UIColor? color = (PaintOf(box) as SolidPaint)?.Color?.ToPlatform();
 
-		if (box is Rail { IsDotted: true })
+		if (box is Rail { IsDotted: true } rail)
 		{
 			view.BackgroundColor = UIColor.Clear;
-			view.Dot(color, DotStep);
+			view.Dot(color, DotStep, rail.Ring);
 
 			return;
 		}
@@ -448,11 +450,12 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 
 		if (first > radius) first -= DotStep;
 
+		RailEnd ring = (VirtualView as Rail)?.Ring ?? RailEnd.None;
 		var dots = new GeometryGroup();
 
 		for (double y = first; y <= height + radius; y += DotStep)
 		{
-			dots.Children.Add(new EllipseGeometry { Center = new global::Windows.Foundation.Point(radius, y), RadiusX = radius, RadiusY = radius });
+			if (Rail.Draws(ring, y, height, radius)) dots.Children.Add(new EllipseGeometry { Center = new global::Windows.Foundation.Point(radius, y), RadiusX = radius, RadiusY = radius });
 		}
 
 		path.Data = dots;
@@ -466,16 +469,18 @@ public sealed partial class PlainBoxHandler() : ViewHandler<BoxView, PlatformVie
 public sealed class PlainBox : UIView
 {
 	private UIColor? _dots;
+	private RailEnd _ring;
 	private double _step = 1;
 	private double _offset = double.NaN;
 	private UIScrollView? _scroll;
 	private IDisposable? _following;
 
 	/// <summary>Dots of this colour, or none (null).</summary>
-	public void Dot(UIColor? color, double step)
+	public void Dot(UIColor? color, double step, RailEnd ring = RailEnd.None)
 	{
 		if (color is null && _dots is null) return;
 
+		_ring = ring;
 		_dots = color;
 		_step = Math.Max(1, step);
 		Opaque = false;
@@ -551,7 +556,7 @@ public sealed class PlainBox : UIView
 
 		for (double y = first; y <= height + radius; y += _step)
 		{
-			context.FillEllipseInRect(new CGRect(0, y - radius, width, width));
+			if (Rail.Draws(_ring, y, height, radius)) context.FillEllipseInRect(new CGRect(0, y - radius, width, width));
 		}
 	}
 }

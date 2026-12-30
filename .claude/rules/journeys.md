@@ -57,5 +57,7 @@ paths:
 - A stop shows its city only where it differs from the one before; occupancy only where one boards or it changes.
 - Notices of one leg are one card that folds as a whole. The searched places stand in `SearchHeader` (a result card names its own only where they differ), what one can do with the search or the page in the page's header, the actions of the journey in its overview card.
 - The timeline shows six rows first, the rest 48 ms later. It is no `CollectionView` on purpose.
-- A walk's chip may arrive late: what one taps never moves for it.
+- A walk's chip may arrive late: what one taps never moves for it. The toggle stands first, the map at the edge under the pins.
+- A dotted rail leaves out the dot a ring would cut (`Rail.Ring`); a solid one ends under the ring's line.
+- Results and journey page: the first card starts at the same height. "Earlier" and "Later" stand at the right edge.
 - On-demand rides (alita) are told by the mot type, not by the name, and are no rides (`IsRide`). Their booking card shows what the data carries, never an invented number or lead time.

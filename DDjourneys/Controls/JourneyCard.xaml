@@ -88,26 +88,32 @@
 						AlignItems="Center"
 						VerticalOptions="Center"
 						Wrap="Wrap">
-						<Label Margin="0,0,4,0" StyleClass="Time" Text="{Binding DepartureTime}" />
+						<Label
+							Margin="0,0,4,0"
+							support:Digits.Tabular="True"
+							StyleClass="Time"
+							Text="{Binding DepartureTime}" />
 						<controls:DelayNote
 							FontSize="{DynamicResource FontCaption}"
 							IsGood="{Binding DepartureIsGood}"
 							Text="{Binding DepartureMark}" />
 					</FlexLayout>
 
+					<!--  How long, how many changes, what it costs: facts between the two times, plain text (a pill looked like a
+					      button). Large text wraps here before the times lose their room.  -->
 					<VerticalStackLayout
 						Grid.Column="1"
-						MinimumWidthRequest="56"
-						Spacing="4"
+						MaximumWidthRequest="112"
+						Spacing="2"
 						VerticalOptions="Center">
 						<Label
 							HorizontalTextAlignment="Center"
 							StyleClass="Caption"
 							Text="{Binding DurationText}" />
-						<BoxView
-							CornerRadius="1"
-							HeightRequest="2"
-							Color="{DynamicResource Outline}" />
+						<Label
+							HorizontalTextAlignment="Center"
+							StyleClass="Caption"
+							Text="{Binding ChangesText}" />
 					</VerticalStackLayout>
 
 					<FlexLayout
@@ -117,7 +123,10 @@
 						JustifyContent="End"
 						VerticalOptions="Center"
 						Wrap="Wrap">
-						<Label StyleClass="Time" Text="{Binding ArrivalTime}" />
+						<Label
+							support:Digits.Tabular="True"
+							StyleClass="Time"
+							Text="{Binding ArrivalTime}" />
 						<controls:DelayNote
 							Margin="4,0,0,0"
 							FontSize="{DynamicResource FontCaption}"
@@ -147,12 +156,6 @@
 						</Grid>
 					</DataTemplate>
 				</controls:LazyView>
-
-				<!--  Changes and price are facts: plain text (a pill looked like a button)  -->
-				<Label
-					HorizontalTextAlignment="Center"
-					StyleClass="Caption"
-					Text="{Binding ChangesText}" />
 			</VerticalStackLayout>
 		</DataTemplate>
 	</Border.Resources>
@@ -218,6 +221,7 @@
 			<HorizontalStackLayout
 				x:Name="ActionRow"
 				Grid.Column="1"
+				Margin="{x:Static support:Nudge.IconAtEdge}"
 				HorizontalOptions="End"
 				Spacing="0"
 				VerticalOptions="Center">
