@@ -128,8 +128,8 @@ public partial class MapPage : PanePage, IQueryAttributable
 	{
 		InitializeComponent();
 
-		// A low map has no room for the button under the map's own column (three of 44 from 10 on): it stands beside it.
-		Map.SizeChanged += (_, _) => LocateBox.Margin = new Thickness(0, 0, Map.Height < 300 ? 64 : 10, 86);
+		// The map's own buttons end at 206, on a low map at 116 in two columns (120 wide): lower still, it stands beside them.
+		Map.SizeChanged += (_, _) => LocateBox.Margin = new Thickness(0, 0, Map.Height < LowMap ? 124 : 10, 86);
 		Motion.Prepare(this);
 
 		_areas = areas;
@@ -153,6 +153,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		{
 			_covered = covered;
 			Hint.IsVisible = !covered && !string.IsNullOrEmpty(HintLabel.Text);
+			ShowLocate();
 		};
 
 		Locate.Command = new AsyncCommand(LocateAsync);
@@ -300,7 +301,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		(double latitude, double longitude, int zoom, bool me) = await FindCentreAsync();
 
 		_centered = true;
-		LocateBox.IsVisible = _chosen is null;
+		ShowLocate();
 
 		await ShowMeAsync(me ? (latitude, longitude) : null);
 		await Map.SetModeAsync(explore: true, pick: _pick, latitude, longitude, zoom);
@@ -571,7 +572,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 			StopName.Stop = stop.Name;
 			StopName.Place = stop.Place;
 			Notice.IsVisible = false;
-			LocateBox.IsVisible = false;
+			ShowLocate();
 			StopCard.IsVisible = true;
 			_ = Motion.RevealAsync(StopCard);
 
@@ -624,7 +625,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		_chosen = null;
 		_signs = null;
 		StopCard.IsVisible = false;
-		LocateBox.IsVisible = _exploring;
+		ShowLocate();
 		Notice.IsVisible = !string.IsNullOrEmpty(NoticeBox.Text);
 		_ = Map.SetLayerAsync(PlatformsLayer, MapScene.Empty);
 		_ = Map.SetLayerAsync(StopsLayer, _stopsScene);
@@ -1131,6 +1132,11 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 	/// <summary>The map's own panel or a popup is open: the hint gives way.</summary>
 	private bool _covered;
+
+	private const double LowMap = 250;
+
+	/// <summary>On a low map the button stands beside the map's own, where it would lie on what they open.</summary>
+	private void ShowLocate() => LocateBox.IsVisible = _exploring && _centered && _chosen is null && !(_covered && Map.Height < LowMap);
 
 	private void UpdateHint(MapViewport? viewport)
 	{

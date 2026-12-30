@@ -225,6 +225,8 @@ final class MapControls {
 				view.post(this::fitHeight);
 			}
 		});
+		// The map is mostly made after its place was laid out: no change of size follows then.
+		root.post(this::fitHeight);
 	}
 
 	/** The controls for the map's present size: written only where it asks for another arrangement. */

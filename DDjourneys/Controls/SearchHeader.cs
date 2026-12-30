@@ -41,7 +41,7 @@ public sealed partial class SearchHeader : ContentView
 		new() { Glyph = IconGlyph.ArrowRight, Size = 18, Margin = new(8, ArrowTop, 8, 0), VerticalOptions = LayoutOptions.Start };
 	private readonly ScrollView _route;
 	private readonly Grid _body;
-	private readonly Label _subtitle = new() { StyleClass = ["Caption"], LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 2 };
+	private readonly Label _subtitle = new() { StyleClass = ["Caption"], LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 2, VerticalTextAlignment = TextAlignment.Center };
 
 	public SearchHeader()
 	{
@@ -74,8 +74,10 @@ public sealed partial class SearchHeader : ContentView
 		Narrow.WhenSlim(this, slim =>
 		{
 			_slim = slim;
-			// The same on a page without a button: what follows the header starts at one height on both.
-			_body.RowSpacing = slim ? 8 : 4;
+			// The second line is as high as the button, on a page without one too: what follows the header starts at one
+			// height on both. A button that reaches out of the header is cut there by the list.
+			_body.RowSpacing = slim ? 0 : 4;
+			Dense.SetMinHeight(_subtitle, slim ? 36 : 0);
 			Grid.SetColumnSpan(_route, slim ? 2 : 1);
 			PlaceSide();
 		});
@@ -123,7 +125,7 @@ public sealed partial class SearchHeader : ContentView
 	{
 		if (Side is not { } side) return;
 
-		side.Margin = _slim ? new Thickness(8, -10, 0, -10) : new Thickness(8, -6, 0, -6);
+		side.Margin = _slim ? new Thickness(8, 0, 0, 0) : new Thickness(8, -6, 0, -6);
 		Grid.SetRow(side, _slim ? 1 : 0);
 		Grid.SetRowSpan(side, _slim ? 1 : 2);
 	}

@@ -32,13 +32,14 @@
 			</Border>
 
 			<Label
+				x:Name="CodeCaption"
 				HorizontalTextAlignment="Center"
 				LineBreakMode="WordWrap"
 				StyleClass="Caption"
 				Text="{localization:Tr Extras.ShareStopQrCaption}" />
 		</VerticalStackLayout>
 
-		<VerticalStackLayout VerticalOptions="Center">
+		<VerticalStackLayout x:Name="Links" VerticalOptions="Center">
 
 			<BoxView x:Name="UnderCode" StyleClass="Divider" />
 

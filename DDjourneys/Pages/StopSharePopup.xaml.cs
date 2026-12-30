@@ -31,7 +31,15 @@ public partial class StopSharePopup : Controls.Sheet
 		bool low = Narrow.IsLow;
 		Parts.From = low ? 400 : double.PositiveInfinity;
 		UnderCode.IsVisible = !low && _share.QrPayload is not null;
-		if (low) QrImage.WidthRequest = QrImage.HeightRequest = Math.Clamp(Narrow.WindowHeight - 180, 160, 240);
+
+		if (low && _share.QrPayload is not null)
+		{
+			QrImage.WidthRequest = QrImage.HeightRequest = Math.Clamp(Narrow.WindowHeight - 200, 150, 240);
+			QrBlock.Remove(CodeCaption);
+			CodeCaption.HorizontalTextAlignment = TextAlignment.Start;
+			CodeCaption.Margin = new Thickness(12, 0, 12, 8);
+			Links.Insert(0, CodeCaption);
+		}
 
 		if (_share.QrPayload is { } payload)
 		{
