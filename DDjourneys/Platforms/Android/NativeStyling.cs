@@ -57,6 +57,11 @@ internal static class NativeStyling
 		EntryHandler2.Mapper.AppendToMapping(nameof(IEntry.Placeholder), (handler, entry) => InlineHint(handler.PlatformView, entry.Placeholder));
 		EntryHandler2.Mapper.AppendToMapping(nameof(IEntry.PlaceholderColor), (handler, entry) => InlineHint(handler.PlatformView, entry.Placeholder));
 
+		// Rows stand where they belong at once: Android's own animator faded results in one after the other and let the footer
+		// slide down from the middle of the page.
+		Microsoft.Maui.Controls.Handlers.Items.CollectionViewHandler.Mapper.AppendToMapping(Key,
+			(handler, _) => handler.PlatformView.SetItemAnimator(null));
+
 		DatePickerHandler2.Mapper.AppendToMapping(Key, (handler, _) => Compact(handler.PlatformView));
 		TimePickerHandler2.Mapper.AppendToMapping(Key, (handler, _) => Compact(handler.PlatformView));
 
