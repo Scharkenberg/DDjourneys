@@ -23,6 +23,7 @@ public partial class DisruptionsPage : PlainPage
 			ShortTerm.Margin = new Thickness(0, -8, 8, -8);
 			ShortTerm.VerticalOptions = LayoutOptions.Center;
 			HeaderActions.Add(ShortTerm);
+			Above.SetBinding(IsVisibleProperty, static (DisruptionsViewModel model) => model.IsLimited);
 
 			YourLinesNote.RemoveBinding(IsVisibleProperty);
 			YourLinesNote.IsVisible = false;

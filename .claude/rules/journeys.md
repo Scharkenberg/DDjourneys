@@ -11,7 +11,7 @@ paths:
 ## Search and paging
 - Results show the provider's first answer at once (`SearchFirstAsync`), `TopUpAsync` fills up behind it. `SearchAsync` (filled) is for widgets.
 - The VVO's continuation counts from the **searched** time, not from the journey passed in. Its answers count only when new and on the wanted side (`JourneyWindow.Beyond`), topped up by windows of the search.
-- A search for "now" stays one: a refresh takes the time anew (`JourneyQuery.IsNow`). Earlier and later are added at their end of the list, and a refresh asks for them again (ten in all: what was asked for first, then the nearest of the added); what has left is dimmed.
+- A search for "now" stays one: a refresh takes the time anew (`JourneyQuery.IsNow`). Earlier and later are added at their end of the list, and a refresh asks for them again: the search as it was, then what had been added on the other side of the asked time as a page of its own (ten at most on each side); what has left is dimmed.
 - A known place answers above the provider's rows before the debounce. A place request once sent is not cancelled by the next key (that costs a new connection); only its debounce is.
 - Input mode: opens on the choice of the start, every time, nothing assumed. The destination follows the choice in the same open search (`PanePage.NextQuestion`): the planner is never seen in between. A link or quick action wins.
 

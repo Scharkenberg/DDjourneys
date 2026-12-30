@@ -46,13 +46,8 @@ public sealed partial class ResultsViewModel :
 	/// <summary>The search as it was handed over (<see cref="_query"/> moves on with "now").</summary>
 	private JourneyQuery? _given;
 
-	/// <summary>What the cards answer: <see cref="_query"/>, or the longer list a refresh asks for after "Earlier" and "Later".</summary>
-	private JourneyQuery? _asked;
-
-	/// <summary>
-	/// How far a refresh goes back before the asked time for what "Earlier" added (on "arrive by": beyond it, for "Later").
-	/// </summary>
-	private TimeSpan _beyond;
+	/// <summary>How many cards "Earlier" put before the asked time (on "arrive by": "Later" after it).</summary>
+	private int _beyond;
 	private CancellationTokenSource? _load;
 	private CancellationTokenSource? _paging;
 	private StatusKind _statusKind;
@@ -250,7 +245,7 @@ public sealed partial class ResultsViewModel :
 		if (!ReferenceEquals(_shown, _given))
 		{
 			Items.Clear();
-			_beyond = TimeSpan.Zero;
+			_beyond = 0;
 		}
 		else if (query.IsNow)
 		{
@@ -268,11 +263,10 @@ public sealed partial class ResultsViewModel :
 
 		bool toppingUp = false;
 
-		// What was added with "Earlier" and "Later" is asked for again, as far as one search goes.
+		// What was added with "Earlier" and "Later" is asked for again, on each side as far as one search goes.
 		JourneyQuery asked = query with
 		{
-			DateTime = query.SearchMode == JourneySearchMode.Arrival ? query.DateTime + _beyond : query.DateTime - _beyond,
-			MaxResults = Math.Max(query.MaxResults, Math.Min(Items.Count, AppSettings.MaxResultsLimit))
+			MaxResults = Math.Max(query.MaxResults, Math.Min(Items.Count - _beyond, AppSettings.MaxResultsLimit))
 		};
 
 		try
@@ -313,10 +307,9 @@ public sealed partial class ResultsViewModel :
 			}
 
 			LeaveKept(query);
-			_asked = asked;
 
 			List<JourneyCardModel> cards = CardsOf(result.Journeys);
-			bool lacking = cards.Count > 0 && cards.Count < asked.MaxResults;
+			bool lacking = cards.Count > 0 && (cards.Count < asked.MaxResults || _beyond > 0);
 
 			// Asked again, a short first answer only renews the cards it knows: the list does not shrink until the rest is in.
 			if (lacking && Items.Count > cards.Count) Renew(cards);
@@ -425,34 +418,52 @@ public sealed partial class ResultsViewModel :
 	/// readable after one round trip instead of after every top-up search. The paging spinner shows meanwhile
 	/// and earlier/later wait for it (a page asked now would race the list). Later journeys go to the end,
 	/// earlier ones ("arrive by") to the front. <paramref name="first"/> is the first answer; where more cards still stand
-	/// (a repeated search) the list becomes the whole answer now.
+	/// (a repeated search) the list becomes the whole answer now, with what had been added on the other side of the asked time.
 	/// </summary>
 	private async Task TopUpAsync(JourneyQuery query, List<JourneyCardModel> first, CancellationTokenSource cts)
 	{
-		bool renewing = Items.Count > first.Count;
+		bool renewing = _beyond > 0 || Items.Count > first.Count;
 
 		IsLoading = false;
 		IsRefreshing = false;
 		IsPaging = true;
 
+		bool front = query.SearchMode == JourneySearchMode.Arrival;
+		var shown = (Journey[])[.. first.Select(item => item.Journey)];
 		IReadOnlyList<Journey> more = [];
+		IReadOnlyList<Journey> beyond = [];
 
 		try
 		{
-			more = await _journeys.TopUpAsync(query, (Journey[])[.. first.Select(item => item.Journey)], cts.Token);
+			more = await _journeys.TopUpAsync(query, shown, cts.Token);
+
+			if (_beyond > 0)
+			{
+				JourneyResult other =
+					await _journeys.PageAsync(query, shown, !front, Math.Min(_beyond, AppSettings.MaxResultsLimit), cts.Token);
+
+				// Not answered: what stands there stays.
+				if (!other.IsSuccessful) return;
+
+				beyond = other.Journeys;
+			}
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
 			DiagnosticLog.Write($"Journey top-up failed: {ex.Message}");
+
+			return;
 		}
 
 		if (cts.IsCancellationRequested) return;
 
-		bool front = query.SearchMode == JourneySearchMode.Arrival;
-
 		if (renewing)
 		{
+			List<JourneyCardModel> others = CardsOf(beyond);
+
 			first.InsertRange(front ? 0 : first.Count, CardsOf(more));
+			first.InsertRange(front ? first.Count : 0, others);
+			_beyond = others.Count;
 			CollectionSync.Show(Items, first);
 		}
 		else
@@ -497,7 +508,7 @@ public sealed partial class ResultsViewModel :
 		try
 		{
 			JourneyResult result =
-				await _journeys.PageAsync(_asked ?? query, shown, previous, QueryMaxResults(), cts.Token);
+				await _journeys.PageAsync(query, shown, previous, QueryMaxResults(), cts.Token);
 
 			if (cts.IsCancellationRequested) return;
 
@@ -517,6 +528,7 @@ public sealed partial class ResultsViewModel :
 			{
 				LeaveKept(query);
 				Items.Clear();
+				_beyond = 0;
 			}
 
 			// Added at their end of the list: what is on screen stays.
@@ -524,14 +536,7 @@ public sealed partial class ResultsViewModel :
 
 			foreach (JourneyCardModel card in more) Items.Insert(at++, card);
 
-			// One search answers ten: what was asked for first keeps its places, the nearest of the others get the rest.
-			if (previous == (query.SearchMode == JourneySearchMode.Departure))
-			{
-				_beyond = Items.Select(item => (JourneyWindow.SortKey(item.Journey, query.SearchMode) - query.DateTime) ?? TimeSpan.Zero)
-					.Where(away => previous ? away < TimeSpan.Zero : away > TimeSpan.Zero)
-					.Select(away => away.Duration()).Order()
-					.Take(AppSettings.MaxResultsLimit - query.MaxResults).LastOrDefault();
-			}
+			if (previous == (query.SearchMode == JourneySearchMode.Departure)) _beyond += more.Count;
 		}
 		finally
 		{
