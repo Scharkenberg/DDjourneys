@@ -45,7 +45,13 @@ internal sealed partial class PaletteShellHandler : ShellHandler
 
 		private void Paint(BottomNavigationView bar)
 		{
-			_bar = bar;
+			if (_bar != bar)
+			{
+				_bar?.ViewAttachedToWindow -= OnAttached;
+				bar.ViewAttachedToWindow += OnAttached;
+				_bar = bar;
+			}
+
 			_shown = this;
 			Theme.Follow(OnTheme, ref _following, true);
 			Fit();
@@ -68,6 +74,10 @@ internal sealed partial class PaletteShellHandler : ShellHandler
 			bool low = window.ScreenHeightDp < 600 && window.ScreenWidthDp >= 640 * Math.Max(1, window.FontScale);
 			int gravity = low ? NavigationBarView.ItemIconGravityStart : NavigationBarView.ItemIconGravityTop;
 
+			int height = low ? (int)(44 * metrics.Density) : _tall.Value.Height;
+
+			LeaveRoom(bar, height);
+
 			if (bar.ItemIconGravity == gravity) return;
 
 			bar.ItemIconGravity = gravity;
@@ -78,7 +88,6 @@ internal sealed partial class PaletteShellHandler : ShellHandler
 			bar.ItemPaddingTop = low ? 0 : _tall.Value.PaddingTop;
 
 			// The row of items took the bar's own minimum when the bar was made, and keeps it.
-			int height = low ? (int)(44 * metrics.Density) : _tall.Value.Height;
 			bar.SetMinimumHeight(height);
 
 			for (int i = 0; i < bar.ChildCount; i++)
@@ -86,6 +95,27 @@ internal sealed partial class PaletteShellHandler : ShellHandler
 				if (bar.GetChildAt(i) is global::Android.Views.ViewGroup items) items.SetMinimumHeight(height);
 			}
 		}
+
+		// MAUI keeps Material's 80 dp free under the pages, whatever the bar takes (TabbedViewManager.SetTabLayout). It does so
+		// before the bar goes into the window, so the attached bar has the last word. No other neighbour has such a margin.
+		private static void LeaveRoom(global::Android.Views.View bar, int height)
+		{
+			while (bar.Parent is global::Android.Views.View parent and not AndroidX.CoordinatorLayout.Widget.CoordinatorLayout) bar = parent;
+
+			if (bar.Parent is not global::Android.Views.ViewGroup frame) return;
+
+			for (int i = 0; i < frame.ChildCount; i++)
+			{
+				if (frame.GetChildAt(i) is { LayoutParameters: global::Android.Views.ViewGroup.MarginLayoutParams { BottomMargin: > 0 } room } pages
+					&& pages != bar && room.BottomMargin != height)
+				{
+					room.BottomMargin = height;
+					pages.LayoutParameters = room;
+				}
+			}
+		}
+
+		private void OnAttached(object? sender, global::Android.Views.View.ViewAttachedToWindowEventArgs e) => Fit();
 
 		// The palette is written key by key: the shell may announce its new colours before the soft accent is in.
 		private void OnTheme(object? sender, EventArgs e)
@@ -98,6 +128,7 @@ internal sealed partial class PaletteShellHandler : ShellHandler
 		private void Unfollow()
 		{
 			Theme.Follow(OnTheme, ref _following, false);
+			_bar?.ViewAttachedToWindow -= OnAttached;
 			_bar = null;
 			if (_shown == this) _shown = null;
 		}
