@@ -81,7 +81,7 @@
 			</Grid>
 		</Border>
 
-		<ScrollView Grid.Row="1">
+		<ScrollView x:Name="Found" Grid.Row="1">
 			<VerticalStackLayout Margin="0,0,0,12" MaximumWidthRequest="{x:Static support:PageSides.PageWidth}" Padding="{DynamicResource PadPageSides}" Spacing="{DynamicResource SpaceM}">
 
 				<!--  The journey start may be the device position: the planner locates it behind the next step  -->

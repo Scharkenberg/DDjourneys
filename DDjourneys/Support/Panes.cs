@@ -66,7 +66,8 @@ public static class Panes
 
 	/// <summary>
 	/// The page <paramref name="from"/> is done (a place search, a pick map): it closes, with everything opened from it, and
-	/// its answer goes to the page it was opened from.
+	/// its answer goes to the page it was opened from. Where that page asks on (<see cref="PanePage.NextQuestion"/>), the
+	/// search stays and takes the next question: nothing closes, the page under it is not seen in between.
 	/// </summary>
 	public static async Task ReturnAsync(object from, ShellNavigationQueryParameters? answer = null)
 	{
@@ -79,6 +80,20 @@ public static class Panes
 			// The page has gone meanwhile (back, while it still asked something): what stands there now is not its to close.
 			if (index < 0) return;
 
+			PanePage page = host.PageAt(index);
+			PanePage? asker = index > 0 ? host.PageAt(index - 1) : StackOf(shell.CurrentItem?.CurrentItem) is [.., PanePage under, _] ? under : null;
+
+			if (answer is not null && page.OpenedAs == Routes.PlaceSearch && asker?.NextQuestion(answer) is { } next)
+			{
+				if (host.PaneCount > index) host.CloseFrom(index + 1);
+
+				Deliver(page, next);
+
+				return;
+			}
+
+			page.OnReturning();
+
 			if (index == 0)
 			{
 				await (answer is null ? shell.GoToAsync("..") : shell.GoToAsync("..", answer));
@@ -87,7 +102,7 @@ public static class Panes
 			}
 
 			host.CloseFrom(index);
-			if (answer is not null) Deliver(host.PageAt(index - 1), answer);
+			if (answer is not null) Deliver(asker!, answer);
 		}
 	}
 

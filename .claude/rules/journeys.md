@@ -13,7 +13,7 @@ paths:
 - The VVO's continuation counts from the **searched** time, not from the journey passed in. Its answers count only when new and on the wanted side (`JourneyWindow.Beyond`), topped up by windows of the search.
 - A search for "now" stays one: a refresh takes the time anew (`JourneyQuery.IsNow`). Earlier and later are added at their end of the list; what has left is dimmed.
 - A known place answers above the provider's rows before the debounce. A place request once sent is not cancelled by the next key (that costs a new connection); only its debounce is.
-- Input mode: opens on the choice of the start, every time, nothing assumed. The destination follows the choice; a link or quick action wins.
+- Input mode: opens on the choice of the start, every time, nothing assumed. The destination follows the choice in the same open search (`PanePage.NextQuestion`): the planner is never seen in between. A link or quick action wins.
 
 ## Stopovers (`ViaRouting`)
 - No VVO interface takes more than one via. One stopover: the provider is asked with it and only journeys that really stop there long enough are kept. Several, none left, or a round trip: ordinary searches per section are joined (`Parts`, `Stays`).

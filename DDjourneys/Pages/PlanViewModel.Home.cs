@@ -117,35 +117,47 @@ public sealed partial class PlanViewModel
 	}
 
 	/// <summary>
-	/// "My location" chosen in the start search. In input mode the destination search opens at once and the position
-	/// fills the start behind it (no wait, no dialog; when it finds nothing, the start search follows the destination).
-	/// Otherwise the planner locates like its own locate button.
+	/// The input mode after an answer of its search: takes the answer and says which end the open search asks for next
+	/// (true: the start). Null: nothing is left to ask, or the answer is not one of the input mode. For "my location"
+	/// (no <paramref name="place"/>) the position fills the start behind the destination search (no wait, no dialog).
 	/// </summary>
-	public async Task StartFromPositionAsync()
+	public bool? NextEnd(Location? place, bool isFrom)
 	{
-		try
+		switch (_inputStep)
 		{
-			if (_inputStep == InputStep.Start && To is null && OpenPlaceSearch is { } open)
-			{
-				From = null;
-				_inputStep = InputStep.Destination;
-				_inputLocate = FillStartFromPositionAsync();
-				await open(false);
+			case InputStep.Start when isFrom && To is null:
+				From = place;
+				_inputStep = place is null ? InputStep.Destination : InputStep.None;
+				_inputLocate = place is null ? FillStartFromPositionAsync() : null;
 
-				return;
-			}
+				return false;
 
-			_inputStep = InputStep.None;
-			await UseLocationAsync(true);
-		}
-		catch (Exception ex)
-		{
-			_inputStep = InputStep.None;
-			DiagnosticLog.Write($"Start from the position failed: {ex}");
+			// The position has found nothing: the start is asked for after all.
+			case InputStep.Destination when !isFrom && place is not null && From is null && _inputLocate is { IsCompleted: true }:
+				To = place;
+				_inputStep = InputStep.None;
+				_inputLocate = null;
+
+				return true;
+
+			default:
+				return null;
 		}
 	}
 
-	/// <summary>The input mode's next step after a place came back from the search (called by the planner page).</summary>
+	/// <summary>"My location" chosen in a start search outside the input mode: the planner locates like its own locate button.</summary>
+	public async Task StartFromPositionAsync()
+	{
+		_inputStep = InputStep.None;
+
+		try
+		{
+			await UseLocationAsync(true);
+		}
+		catch (Exception ex) { DiagnosticLog.Write($"Start from the position failed: {ex}"); }
+	}
+
+	/// <summary>The input mode's destination is in: while the position is still looked for, the planner waits for the start.</summary>
 	public async Task ContinueInputModeAsync(bool pickedFrom)
 	{
 		InputStep step = _inputStep;
@@ -153,25 +165,11 @@ public sealed partial class PlanViewModel
 
 		try
 		{
-			if (OpenPlaceSearch is null) return;
+			if (step != InputStep.Destination || pickedFrom || OpenPlaceSearch is not { } open) return;
 
-			if (step == InputStep.Start && pickedFrom && To is null)
-			{
-				await OpenPlaceSearch(false);
-			}
-			else if (step == InputStep.Destination && !pickedFrom)
-			{
-				// The start comes from the position; when that found nothing, the start is asked for now.
-				if (_inputLocate is { } locate)
-				{
-					await locate;
-				}
+			if (_inputLocate is { } locate) await locate;
 
-				if (From is null)
-				{
-					await OpenPlaceSearch(true);
-				}
-			}
+			if (From is null) await open(true);
 		}
 		catch (Exception ex) { DiagnosticLog.Write($"Input mode, next step failed: {ex}"); }
 		finally

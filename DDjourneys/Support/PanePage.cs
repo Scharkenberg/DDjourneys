@@ -61,6 +61,15 @@ public abstract partial class PanePage : FramedPage
 	protected internal virtual IDictionary<string, object>? RecreationQuery => null;
 
 	/// <summary>
+	/// The answer of a place search leads to another one (the start, then the destination): the page takes the answer and
+	/// says what the open search is to ask next. Null: the search closes and the answer comes the usual way.
+	/// </summary>
+	protected internal virtual ShellNavigationQueryParameters? NextQuestion(IDictionary<string, object> answer) => null;
+
+	/// <summary>The page is done and about to close.</summary>
+	protected internal virtual void OnReturning() { }
+
+	/// <summary>
 	/// The route the page was opened by. Kept here for a page made anew: with the route on the page itself, Shell pushes
 	/// another, empty page of that route in its place (Routing.GetOrCreateContent).
 	/// </summary>
@@ -543,6 +552,12 @@ public abstract partial class PanePage : FramedPage
 					slot.FadeToAsync(0, 100, Curves.Accelerate));
 			}
 			catch (Exception ex) { DiagnosticLog.Write($"Pane exit skipped: {ex.Message}"); }
+		}
+		else
+		{
+			// Taking its views apart costs up to 80 ms (Xiaomi 15): what lay under it comes to the screen first.
+			slot.IsVisible = false;
+			await Task.Delay(150);
 		}
 
 		TakeDown(slot);

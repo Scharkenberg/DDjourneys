@@ -217,9 +217,23 @@ public partial class PlanPage : PanePage, IQueryAttributable
 				_vm.To = place;
 			}
 
-			// Input mode: the other end may still be missing (next loop pass: the search page is still closing).
+			// Input mode: the position may have found no start (next loop pass: the search page is still closing).
 			Dispatcher.Dispatch(() => _ = _vm.ContinueInputModeAsync(isFrom));
 		}
+	}
+
+	/// <summary>Input mode: the start search goes over into the destination search, with nothing in between.</summary>
+	protected internal override ShellNavigationQueryParameters? NextQuestion(IDictionary<string, object> answer)
+	{
+		bool located = answer.ContainsKey(Routes.UseLocation);
+
+		// For a stopover or the home place.
+		if (answer.TryGetValue(Routes.Target, out object? purpose) && purpose is string { Length: > 0 }) return null;
+
+		bool isFrom = located || answer.TryGetValue(Routes.TargetIsFrom, out object? target) && target is true;
+		var place = answer.TryGetValue(Routes.SelectedPlace, out object? chosen) ? chosen as Location : null;
+
+		return (located || place is not null) && _vm.NextEnd(place, isFrom) is { } next ? Routes.Pick(null, next) : null;
 	}
 
 	private async void DisruptionsClicked(object? sender, EventArgs e) =>

@@ -106,6 +106,8 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 	private bool _targetIsFrom;
 	private string? _target;
 	private bool _isNavigating;
+	private bool _asked;
+	private long _askedAgainAt;
 	private bool _openingLine;
 	private MessageKind _messageKind;
 
@@ -181,6 +183,16 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 		if (query.TryGetValue(Routes.TargetIsFrom, out object? value) && value is bool isFrom)
 		{
 			_targetIsFrom = isFrom;
+
+			// Asked anew while it stands there (the start, then the destination): an empty field, and a second tap of the
+			// same finger is no answer to the new question.
+			if (_asked)
+			{
+				_askedAgainAt = Environment.TickCount64;
+				Query = string.Empty;
+			}
+
+			_asked = true;
 		}
 
 		_target = query.TryGetValue(Routes.Target, out object? target) && target is string name ? name : null;
@@ -260,12 +272,19 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 	/// <summary>Enter was pressed before the answer was in: the answer's first place is taken.</summary>
 	private bool _takeFirst;
 
-	/// <summary>Enter: the first place found for the text in the field, never a row left over from the text before it.</summary>
-	public void TakeFirst()
+	/// <summary>
+	/// Enter: the first place found for the text in the field, never a row left over from the text before it. False when
+	/// there is none yet.
+	/// </summary>
+	public bool TakeFirst()
 	{
 		_takeFirst = !_answered && _known.Count == 0;
 
-		if (!_takeFirst && Results.Count > 0) SelectPlaceCommand.Execute(Results[0].Place);
+		if (_takeFirst || Results.Count == 0) return false;
+
+		SelectPlaceCommand.Execute(Results[0].Place);
+
+		return true;
 	}
 
 	private void OnQueryChanged()
@@ -542,7 +561,7 @@ public sealed partial class PlaceSearchViewModel : DisposableViewModel, IQueryAt
 
 	private async Task SelectPlaceAsync(Location place)
 	{
-		if (_isNavigating) return;
+		if (_isNavigating || Environment.TickCount64 - _askedAgainAt < 350) return;
 
 		_isNavigating = true;
 

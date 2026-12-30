@@ -3,20 +3,13 @@ using DDjourneys.Support;
 
 namespace DDjourneys.Pages;
 
-public partial class PlaceSearchPage : PanePage
+public partial class PlaceSearchPage : PanePage, IQueryAttributable
 {
 	private readonly PlaceSearchViewModel _vm;
 
-	// Shell hands the navigation query to the BindingContext when it is an
-	// IQueryAttributable, so the page itself does not need to forward it.
 	public PlaceSearchPage(PlaceSearchViewModel vm)
 	{
-		// The keyboard goes before the step back (it would stay up over the planner).
-		Header.Back = () =>
-		{
-			HideKeyboard();
-			return Panes.ReturnAsync(this);
-		};
+		Header.Back = () => Panes.ReturnAsync(this);
 		InitializeComponent();
 
 		// A phone on its side: header, field and keyboard left no line for what is found. The field takes the title's place,
@@ -30,6 +23,17 @@ public partial class PlaceSearchPage : PanePage
 
 		Motion.Prepare(this);
 		BindingContext = _vm = vm;
+	}
+
+	/// <summary>Asked anew while it stands there (the view model gets the question itself): from the top, with the keyboard.</summary>
+	public void ApplyQueryAttributes(IDictionary<string, object> query)
+	{
+		if (query.Count == 0 || !QueryEntry.IsLoaded) return;
+
+		_ = Found.ScrollToAsync(0, 0, false);
+		_ = ShowKeyboardAsync(retry: true);
+
+		if (SystemAccessibility.ScreenReader) Header.Announce();
 	}
 
 	protected override void OnAppearing()
@@ -59,9 +63,9 @@ public partial class PlaceSearchPage : PanePage
 	{
 		try
 		{
-			if (!QueryEntry.IsLoaded || QueryEntry.IsFocused) return;
+			if (!QueryEntry.IsLoaded) return;
 
-			if (!QueryEntry.Focus())
+			if (!QueryEntry.IsFocused && !QueryEntry.Focus())
 			{
 				DiagnosticLog.Write($"[Perf] search field refused focus{(retry ? ", once more in 120 ms" : "")}");
 
@@ -78,7 +82,9 @@ public partial class PlaceSearchPage : PanePage
 		catch (Exception ex) { DiagnosticLog.Write($"Focus failed: {ex.Message}"); }
 	}
 
-	/// <summary>Closes the keyboard before the page leaves, so the previous page never jumps under it.</summary>
+	/// <summary>The keyboard goes before the page does, so the previous page never jumps under it.</summary>
+	protected internal override void OnReturning() => HideKeyboard();
+
 	private void HideKeyboard()
 	{
 		try
@@ -106,7 +112,6 @@ public partial class PlaceSearchPage : PanePage
 	{
 		if (sender is BindableObject { BindingContext: PlaceRow place })
 		{
-			HideKeyboard();
 			_vm.SelectPlaceCommand.Execute(place.Place);
 		}
 	}
@@ -114,14 +119,13 @@ public partial class PlaceSearchPage : PanePage
 	/// <summary>Enter (the keyboard's search key) takes the first place found.</summary>
 	private void QueryCompleted(object? sender, EventArgs e)
 	{
-		HideKeyboard();
-		_vm.TakeFirst();
+		// Nothing to take yet: the list is in view meanwhile.
+		if (!_vm.TakeFirst()) HideKeyboard();
 	}
 
 	/// <summary>"My location" as the journey start.</summary>
 	private void LocationTapped(object? sender, TappedEventArgs e)
 	{
-		HideKeyboard();
 		_vm.UseLocationCommand.Execute(null);
 	}
 
