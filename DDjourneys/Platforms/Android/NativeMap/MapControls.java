@@ -346,6 +346,7 @@ final class MapControls {
 
 	void setRows(String title, List<Row> list, Map<String, Boolean> initial) {
 		layerTitle = title == null ? "" : title;
+		layerButton.setContentDescription(layerTitle);
 		rows = list;
 		state.clear();
 		state.putAll(initial);
