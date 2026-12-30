@@ -2012,7 +2012,7 @@ public final class DdNativeMap extends FrameLayout {
 		reportOver();
 	}
 
-	/** The layer panel or a popup is open: what the app lays over the map steps back. */
+	/** The layer panel, the sources or a popup are open: what the app lays over the map steps back. */
 	private void reportOver() {
 		boolean now = panelOpen || popupAt != null;
 

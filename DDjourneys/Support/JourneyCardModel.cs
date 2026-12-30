@@ -75,7 +75,13 @@ public sealed partial class JourneyCardModel : ObservableObject
 	public bool HasLegsRow => Detailed || HasSimpleState || Actions is not null || HasMap || HasNotices || HasRisk;
 
 	/// <summary>A change of the journey is tight or may be missed (set by the journey page from its timeline).</summary>
-	public bool HasRisk { get; set => SetProperty(ref field, value, [nameof(HasLegsRow)]); }
+	public bool HasRisk { get; set => SetProperty(ref field, value, [nameof(HasLegsRow), nameof(HasOnlyRisk), nameof(NoticesHint)]); }
+
+	/// <summary>The warning has a sign of its own only without notices: their badge carries one, in the colour of the warning.</summary>
+	public bool HasOnlyRisk => HasRisk && !HasNotices;
+
+	/// <summary>What the badge says to a screen reader.</summary>
+	public string NoticesHint => HasRisk ? $"{LocalizationService.Current.CurrentStrings.Journey.ConnectionMayBeMissed}, {NoticesText}" : NoticesText;
 
 	/// <summary>The simple card's state in words (cannot take place, or on time), in the legs row beside the actions.</summary>
 	public bool HasSimpleState => Simple && (IsCancelled || IsOnTime);
@@ -354,7 +360,7 @@ public sealed partial class JourneyCardModel : ObservableObject
 				: string.Empty);
 
 		Notify(nameof(BlockText), nameof(HasBlockRow), nameof(TransfersText), nameof(ShownChips),
-			nameof(NoticesText), nameof(HasNotices), nameof(AccessibilityText),
+			nameof(NoticesText), nameof(NoticesHint), nameof(HasNotices), nameof(AccessibilityText),
 			nameof(NextStepText), nameof(HasNextStep), nameof(NextStepChip), nameof(HasNextStepChip),
 			nameof(ArriveText), nameof(FactsText), nameof(ChangesText));
 	}

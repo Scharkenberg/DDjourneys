@@ -129,7 +129,7 @@ public partial class MapPage : PanePage, IQueryAttributable
 		InitializeComponent();
 
 		// The map's own buttons end at 206, on a low map at 116 in two columns (120 wide): lower still, it stands beside them.
-		Map.SizeChanged += (_, _) => LocateBox.Margin = new Thickness(0, 0, Map.Height < LowMap ? 124 : 10, 86);
+		Map.SizeChanged += (_, _) => LocateBox.Margin = new Thickness(0, 0, Map.Height < 250 ? 124 : 10, 86);
 		Motion.Prepare(this);
 
 		_areas = areas;
@@ -1130,13 +1130,10 @@ public partial class MapPage : PanePage, IQueryAttributable
 			marker => marker.Kind is MapMarkerKind.Stop or MapMarkerKind.Knot or MapMarkerKind.Current or MapMarkerKind.Start or MapMarkerKind.End
 				&& GeoMath.DistanceMeters(latitude, longitude, marker.Latitude, marker.Longitude) < SameStopMeters);
 
-	/// <summary>The map's own panel or a popup is open: the hint gives way.</summary>
+	/// <summary>The map's own panel, its sources or a popup are open: the hint and the location button give way.</summary>
 	private bool _covered;
 
-	private const double LowMap = 250;
-
-	/// <summary>On a low map the button stands beside the map's own, where it would lie on what they open.</summary>
-	private void ShowLocate() => LocateBox.IsVisible = _exploring && _centered && _chosen is null && !(_covered && Map.Height < LowMap);
+	private void ShowLocate() => LocateBox.IsVisible = _exploring && _centered && _chosen is null && !_covered;
 
 	private void UpdateHint(MapViewport? viewport)
 	{

@@ -200,7 +200,7 @@ final class MapControls {
 		infoButton.setGravity(Gravity.CENTER);
 		infoButton.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD_ITALIC));
 		infoButton.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
-		infoButton.setOnClickListener(v -> infoText.setVisibility(infoText.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
+		infoButton.setOnClickListener(v -> setInfoOpen(infoText.getVisibility() != View.VISIBLE));
 		LinearLayout.LayoutParams textParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
 		textParams.bottomMargin = dp(6);
 		attribution.addView(infoText, textParams);
@@ -390,7 +390,12 @@ final class MapControls {
 	/** Anything the map moves closes the panel and the attribution (the page's movestart rule). */
 	void closePopups() {
 		setPanelOpen(false);
-		infoText.setVisibility(View.GONE);
+		setInfoOpen(false);
+	}
+
+	private void setInfoOpen(boolean open) {
+		infoText.setVisibility(open ? View.VISIBLE : View.GONE);
+		host.panelOpen(open || panelOpen);
 	}
 
 	private void setPanelOpen(boolean open) {
@@ -400,7 +405,7 @@ final class MapControls {
 
 		panelOpen = open;
 		layerButton.setActivated(open);
-		host.panelOpen(open);
+		host.panelOpen(open || infoText.getVisibility() == View.VISIBLE);
 
 		if (open) {
 			panelScroll.setAlpha(0f);

@@ -25,7 +25,7 @@ paths:
 - Colours that follow the theme are references (`MapScenes.ThemeRef(key)`, without `@`), resolved when sent.
 - On a low map (under 560) the layer panel opens beside the buttons with the map's whole height, in both engines, and under 300 the four buttons stand two by two; its rows are 40 there, in two columns where the map is lower still and wide enough.
 - Start's and end's names stand towards the middle of the map (`left`, set by `MapScene`), else the map's edge cuts them.
-- A popup stands whole on the map (below its marker where there is no room above). While it or the layer panel is open (`over:`) the page's hint gives way.
+- A popup stands whole on the map (below its marker where there is no room above). While it, the layer panel or the sources are open (`over:`) the page's hint and location button give way.
 - Fare zones have no blue: it read as water.
 - One attribution control. A free strip under the map lets one swipe off it. Auto-fit ends with a manual move.
 

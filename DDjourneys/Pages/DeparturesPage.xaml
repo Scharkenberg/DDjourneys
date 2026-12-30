@@ -119,7 +119,10 @@
 					Padding="0"
 					IsVisible="{Binding ShowLineFilter}"
 					StyleClass="Card">
-					<ScrollView HorizontalScrollBarVisibility="Never" Orientation="Horizontal">
+					<ScrollView
+						x:Name="LineRow"
+						HorizontalScrollBarVisibility="Never"
+						Orientation="Horizontal">
 						<HorizontalStackLayout support:Dense.Padding="10,8" Spacing="{DynamicResource SpaceS}">
 
 							<!--  Always there: one that came with the pick pushed the picked line out of view  -->
@@ -146,6 +149,7 @@
 											SemanticProperties.Description="{Binding Description}"
 											SemanticProperties.Hint="{localization:Tr Departures.OnlyThisLine}"
 											Text="{Binding Name}"
+											Clicked="LineClicked"
 											Command="{Binding ToggleCommand}">
 											<controls:ChipButton.GestureRecognizers>
 												<LongPressGestureRecognizer Command="{Binding OnlyCommand}" />

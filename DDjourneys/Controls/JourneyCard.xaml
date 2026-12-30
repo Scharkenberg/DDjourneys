@@ -230,7 +230,7 @@
 				<controls:Icon
 					Margin="0,0,8,0"
 					Glyph="Warning"
-					IsVisible="{Binding HasRisk}"
+					IsVisible="{Binding HasOnlyRisk}"
 					SemanticProperties.Description="{localization:Tr Journey.ConnectionMayBeMissed}"
 					Size="{StaticResource IconRow}"
 					VerticalOptions="Center"
@@ -243,7 +243,7 @@
 							Padding="6,3"
 							support:Motion.Feedback="True"
 							BackgroundColor="{DynamicResource Raised}"
-							SemanticProperties.Description="{Binding NoticesText}"
+							SemanticProperties.Description="{Binding NoticesHint}"
 							StrokeShape="RoundRectangle 100"
 							StrokeThickness="0"
 							VerticalOptions="Center">
@@ -252,7 +252,16 @@
 									Glyph="Warning"
 									Size="{StaticResource IconInline}"
 									VerticalOptions="Center"
-									Color="{DynamicResource InkMuted}" />
+									Color="{DynamicResource InkMuted}">
+									<controls:Icon.Triggers>
+										<DataTrigger
+											Binding="{Binding HasRisk}"
+											TargetType="controls:Icon"
+											Value="True">
+											<Setter Property="Color" Value="{DynamicResource Delay}" />
+										</DataTrigger>
+									</controls:Icon.Triggers>
+								</controls:Icon>
 								<Label
 									FontFamily="{DynamicResource FontSemibold}"
 									FontSize="{DynamicResource FontCaption}"

@@ -423,10 +423,10 @@ window.ddMain = function (engineName) {
 		try { window.HybridWebView.SendRawMessage(text); } catch (e) { }
 	}
 
-	// The layer panel or a popup is open: what the app lays over the map steps back.
-	var overPanel = false, overPopups = 0, over = false;
+	// The layer panel, the sources or a popup are open: what the app lays over the map steps back.
+	var overPanel = false, overInfo = false, overPopups = 0, over = false;
 	function reportOver() {
-		var now = overPanel || overPopups > 0;
+		var now = overPanel || overInfo || overPopups > 0;
 		if (now !== over) { over = now; send('over:' + now); }
 	}
 	function popupOpened() { overPopups++; reportOver(); }
@@ -1266,11 +1266,12 @@ window.ddMain = function (engineName) {
 		var d = document.createElement('div');
 		d.innerHTML = html;
 		attrText = d;
-		b.addEventListener('click', function (e) { e.stopPropagation(); box.classList.toggle('open'); });
+		function setOpen(open) { box.classList.toggle('open', open); overInfo = open; reportOver(); }
+		b.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!box.classList.contains('open')); });
 		box.appendChild(d);
 		box.appendChild(b);
-		map.on('movestart', function () { box.classList.remove('open'); });
-		document.addEventListener('click', function () { box.classList.remove('open'); });
+		map.on('movestart', function () { setOpen(false); });
+		document.addEventListener('click', function () { setOpen(false); });
 	}
 
 	var ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a> &middot; P+R: VVO &middot; Bikes: Nextbike, Lime &middot; ';
