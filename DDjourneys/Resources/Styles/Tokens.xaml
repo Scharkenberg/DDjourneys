@@ -24,6 +24,7 @@
 	<x:Double x:Key="SpaceXL">24</x:Double>
 	<Thickness x:Key="SectionGap">0,8,0,0</Thickness>
 	<Thickness x:Key="PadCard">14</Thickness>
+	<Thickness x:Key="PadCardOpen">12,12,12,0</Thickness>
 	<Thickness x:Key="PadPage">16,12</Thickness>
 	<!-- The page's sides alone (lists that bring their own top and bottom), and sides + top for a pinned header -->
 	<Thickness x:Key="PadPageSides">16,0</Thickness>

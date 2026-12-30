@@ -95,7 +95,10 @@ public static class Density
 		yield return ("SpaceM", p.SpaceM);
 		yield return ("SpaceL", p.SpaceL);
 		yield return ("SpaceXL", p.SpaceXL);
-		yield return ("PadCard", new Thickness(p.CardPadding));
+		// Text starts at one edge in every card: the sides are those of a row (Dense.Padding="12,8").
+		double cardSide = p.PaddingHorizontal(12);
+		yield return ("PadCard", new Thickness(cardSide, p.CardPadding));
+		yield return ("PadCardOpen", new Thickness(cardSide, p.CardPadding, cardSide, 0));
 		yield return ("PadPage", new Thickness(p.PagePaddingHorizontal, p.PagePaddingVertical));
 		yield return ("PadPageSides", new Thickness(p.PagePaddingHorizontal, 0));
 		yield return ("PadPinned", new Thickness(p.PagePaddingHorizontal, p.PagePaddingVertical, p.PagePaddingHorizontal, 0));

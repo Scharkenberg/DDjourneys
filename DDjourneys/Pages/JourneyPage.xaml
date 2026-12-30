@@ -732,7 +732,7 @@
 
 				</VerticalStackLayout>
 
-				<Border Padding="12,12,12,0" StyleClass="Card">
+				<Border Padding="{DynamicResource PadCardOpen}" StyleClass="Card">
 
 					<VerticalStackLayout BindableLayout.ItemTemplateSelector="{StaticResource RowSelector}" BindableLayout.ItemsSource="{Binding Rows}" />
 				</Border>
@@ -797,7 +797,6 @@
 				<!--  Tickets come AFTER the timeline: borrowed fares arrive late, and nothing that arrives late may push the timeline down  -->
 				<!--  Tickets: collapsed to the passenger's own ticket, every ticket on demand  -->
 				<Border
-					Padding="12"
 					IsVisible="{Binding HasTickets}"
 					StyleClass="Card">
 
