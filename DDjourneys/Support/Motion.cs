@@ -139,7 +139,7 @@ public static class Motion
 				return;
 			}
 
-			_ = PlayAsync(view);
+			_ = RevealAsync(view);
 		};
 	}
 

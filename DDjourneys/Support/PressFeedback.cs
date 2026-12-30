@@ -55,7 +55,24 @@ public static class PressFeedback
 #endif
 	}
 
+	/// <summary>
+	/// The page stays while its content becomes another one (the start search asks for the destination): the ripple of the
+	/// row that was tapped would play on over what stands there now.
+	/// </summary>
+	public static void Settle()
+	{
 #if ANDROID
+		if (_last?.TryGetTarget(out AView? native) != true || native is null || native.Handle == IntPtr.Zero) return;
+
+		native.Pressed = false;
+		native.JumpDrawablesToCurrentState();
+#endif
+	}
+
+#if ANDROID
+	/// <summary>What was pressed last.</summary>
+	private static WeakReference<AView>? _last;
+
 	private static void Install(View view, bool round)
 	{
 		if (view.Handler?.PlatformView is not AView native || native.Foreground is RippleDrawable) return;
@@ -89,6 +106,7 @@ public static class PressFeedback
 						(pressed.Foreground as RippleDrawable)?.SetColor(Tint());
 						pressed.DrawableHotspotChanged(motion.GetX(), motion.GetY());
 						pressed.Pressed = true;
+						_last = new(pressed);
 						break;
 
 					case global::Android.Views.MotionEventActions.Up:
