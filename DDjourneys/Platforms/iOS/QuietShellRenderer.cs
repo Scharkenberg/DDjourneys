@@ -1,3 +1,4 @@
+using CoreAnimation;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Support;
 using Microsoft.Maui.Controls.Handlers.Compatibility;
@@ -8,7 +9,7 @@ using UIKit;
 namespace DDjourneys.Platforms.iOS;
 
 /// <summary>
-/// Pages change at once, as on Android and Windows (the page's own 80 ms fade is the whole motion). The system's back
+/// Pages blend into each other in 100 ms instead of sliding (<see cref="QuietSectionRenderer.Blend"/>). The system's back
 /// swipe keeps its movement, because the finger leads it.
 /// </summary>
 public sealed class QuietShellRenderer : ShellRenderer
@@ -165,8 +166,23 @@ public sealed class QuietShellRenderer : ShellRenderer
 				});
 		}
 
-		public override void PushViewController(UIViewController viewController, bool animated) =>
+		/// <summary>
+		/// The page in front goes over into the next one. Core Animation does it with the finished frames of both: nothing waits
+		/// for MAUI's <c>Loaded</c>, nothing is hidden.
+		/// </summary>
+		private void Blend()
+		{
+			if (!Motion.Enabled || Panes.IsRearranging) return;
+
+			View!.Layer.AddAnimation(new CATransition { Type = CAAnimation.TransitionFade, Duration = 0.1 }, "page");
+		}
+
+		public override void PushViewController(UIViewController viewController, bool animated)
+		{
+			// Also called while the renderer is made, for a tab's root page.
+			if (ViewControllers is { Length: > 0 }) Blend();
 			base.PushViewController(viewController, false);
+		}
 
 		/// <summary>
 		/// UIKit pops through the same method when the finger starts the back swipe. That one stays animated, whatever the
@@ -174,7 +190,11 @@ public sealed class QuietShellRenderer : ShellRenderer
 		/// </summary>
 		public override UIViewController PopViewController(bool animated)
 		{
-			if (!IsSwiping) return base.PopViewController(false)!;
+			if (!IsSwiping)
+			{
+				Blend();
+				return base.PopViewController(false)!;
+			}
 
 			UIView.AnimationsEnabled = true;
 			UIViewController left = base.PopViewController(animated)!;
@@ -183,7 +203,11 @@ public sealed class QuietShellRenderer : ShellRenderer
 			return left;
 		}
 
-		public override UIViewController[] PopToRootViewController(bool animated) => base.PopToRootViewController(false)!;
+		public override UIViewController[] PopToRootViewController(bool animated)
+		{
+			Blend();
+			return base.PopToRootViewController(false)!;
+		}
 
 		private bool IsSwiping =>
 			IsLed(InteractivePopGestureRecognizer)

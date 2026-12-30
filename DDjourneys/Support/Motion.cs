@@ -11,7 +11,7 @@ namespace DDjourneys.Support;
 /// Rules: never block interaction, never leave a view invisible, never throw.
 /// <para>
 /// Budget (owner, latency round 2026-12-19): nothing delays content and no animation runs longer than 120 ms. A page
-/// appears complete, its body fading in within 80 ms (never on iOS; no exit, no cascade, no card entrance); the pressed state is
+/// appears complete, its body fading in within 80 ms (on iOS the system blends the two pages in 100; no exit, no cascade, no card entrance); the pressed state is
 /// native and starts on touch-down (<see cref="PressFeedback"/>). What is left: <c>Motion.OnShow</c> (late content fades
 /// in), <c>Motion.Pulse</c> (a changed value dips), <c>Turn</c>, <see cref="SpinAsync"/> and the panes.
 /// </para>
@@ -323,7 +323,7 @@ public static class Motion
 		DiagnosticLog.Write($"[Motion] navigation starts ({how})");
 #if !IOS
 		// iOS shows the page at once: its first frame is complete, while Loaded comes up to 230 ms later (SE, 2026-12-28), and
-		// the tabs blend by themselves.
+		// the tabs and pages are blended by the system.
 		_navigating = true;
 #endif
 		QuietEntrances(400);

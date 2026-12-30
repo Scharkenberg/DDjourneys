@@ -31,7 +31,7 @@ The owner tests on an iPhone SE, an iPad mini and a virtual iPhone, all iOS 27. 
 - Web views get no insets: `env(safe-area-inset-bottom)` in the page.
 - MAUI opens a grid's row to its minimum height only when the grid fills its cell: the header's title holds the row open.
 - `SetNavBarVisibilityAnimationEnabled` is off and Shell's bar hidden before the first layout, else a page slides up on a tab's first opening.
-- No page fade of ours: iOS blends tabs itself, and `Loaded` comes up to 230 ms late.
+- No page fade of MAUI's: `Loaded` comes up to 230 ms late. iOS blends the tabs itself, and pages through a `CATransition` of 100 ms on the navigation view (`QuietShellRenderer`).
 - `[UI] ... does not settle` in the log is a layout loop.
 - Open: in landscape the tab bar stood 19 points higher than in Apple's apps on the virtual iPhone, cause unproven. On the iPhone SE it has exactly the height it asks for (83 upright, 64 sideways, `[UI] tab bar` in the log).
 

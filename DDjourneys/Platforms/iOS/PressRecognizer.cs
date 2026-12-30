@@ -6,7 +6,7 @@ namespace DDjourneys.Platforms.iOS;
 
 /// <summary>
 /// The pressed state on touch-down: the element dims while the finger rests on it and is itself again when the finger
-/// lifts or starts to scroll. It only watches: taps, scrolls and the system's back swipe go on beside it. Of nested
+/// lifts or starts to scroll, softly: a quick tap would else only flicker. It only watches: taps, scrolls and the system's back swipe go on beside it. Of nested
 /// pressable elements only the innermost reacts. MAUI's pointer recognizer does not report touches on iOS.
 /// </summary>
 [Register("DDPressRecognizer")]
@@ -72,12 +72,21 @@ internal sealed class PressRecognizer : UILongPressGestureRecognizer
 			case UIGestureRecognizerState.Changed:
 				CoreGraphics.CGPoint now = LocationInView(null);
 
-				if (Math.Abs(now.X - _start.X) > Slack || Math.Abs(now.Y - _start.Y) > Slack) native.Alpha = (nfloat)full;
+				if (Math.Abs(now.X - _start.X) > Slack || Math.Abs(now.Y - _start.Y) > Slack) Release();
 				break;
 
 			default:
-				native.Alpha = (nfloat)full;
+				Release();
 				break;
+		}
+
+		void Release()
+		{
+			if (native.Alpha == (nfloat)full) return;
+
+			UIView.AnimateNotify(0.12, 0,
+				UIViewAnimationOptions.AllowUserInteraction | UIViewAnimationOptions.BeginFromCurrentState | UIViewAnimationOptions.CurveEaseOut,
+				() => native.Alpha = (nfloat)full, null);
 		}
 	}
 }
