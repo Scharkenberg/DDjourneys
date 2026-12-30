@@ -12,7 +12,7 @@
 		<ScrollView x:Name="PageScroll" Scrolled="PageScrolled">
 			<VerticalStackLayout StyleClass="PageBody" Spacing="{DynamicResource SpaceM}">
 
-				<VerticalStackLayout x:Name="StopBlock" Spacing="6">
+				<VerticalStackLayout x:Name="StopBlock" Spacing="{DynamicResource SpaceM}">
 
 					<!--  Stop: one slim line  -->
 					<Border
@@ -118,7 +118,7 @@
 					IsVisible="{Binding ShowLineFilter}"
 					StyleClass="Card">
 					<ScrollView HorizontalScrollBarVisibility="Never" Orientation="Horizontal">
-						<HorizontalStackLayout Padding="12,8" Spacing="{DynamicResource SpaceS}">
+						<HorizontalStackLayout support:Dense.Padding="10,8" Spacing="{DynamicResource SpaceS}">
 
 							<!--  Every line again (appears while a line is picked)  -->
 							<controls:ChipButton

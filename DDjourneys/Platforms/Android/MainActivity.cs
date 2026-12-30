@@ -93,6 +93,7 @@ public class MainActivity : MauiAppCompatActivity
 		// The system switched light/dark (the activity is not recreated): follow it, bars included.
 		Support.Theme.Refresh();
 		SystemBars.Apply(this, Support.Theme.IsDark);
+		PaletteShellHandler.WindowChanged();
 	}
 
 	/// <summary>Turned: the layout has not run yet. The notch, at the top before, takes its height from the width now.</summary>

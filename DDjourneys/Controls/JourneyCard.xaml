@@ -77,62 +77,45 @@
 
 		<!--  The ordinary card; built only for a card that shows it (JourneyCard.EnsureBlocks)  -->
 		<DataTemplate x:Key="DetailedBlock" x:DataType="support:JourneyCardModel">
-			<Grid
-				ColumnDefinitions="*,Auto,*"
-				ColumnSpacing="{DynamicResource SpaceM}"
-				IsVisible="{Binding Detailed}">
+			<VerticalStackLayout IsVisible="{Binding Detailed}" Spacing="2">
 
-				<VerticalStackLayout Grid.Column="0" Spacing="2">
+				<Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="{DynamicResource SpaceM}">
+
 					<!--  The delay stands behind its time, as in the timeline; "(+0)" is on time. It wraps under the time only
 					      when large text leaves no room, so cards with and without live times are equally tall.  -->
-					<FlexLayout AlignContent="Start" AlignItems="Center" Wrap="Wrap">
+					<FlexLayout
+						AlignContent="Start"
+						AlignItems="Center"
+						VerticalOptions="Center"
+						Wrap="Wrap">
 						<Label Margin="0,0,4,0" StyleClass="Time" Text="{Binding DepartureTime}" />
 						<controls:DelayNote
 							FontSize="{DynamicResource FontCaption}"
 							IsGood="{Binding DepartureIsGood}"
 							Text="{Binding DepartureMark}" />
 					</FlexLayout>
-					<controls:StopNameView
-						Tapped="OnEndpointTapped"
-						Compact="True"
-						IsVisible="{Binding ShowEndpoints}"
-						Place="{Binding FromPlace}"
-						SingleLine="True"
-						Stop="{Binding FromName}" />
-				</VerticalStackLayout>
 
-				<VerticalStackLayout
-					Grid.Column="1"
-					Margin="0,4,0,0"
-					Spacing="4"
-					VerticalOptions="Start">
-					<Label
-						HorizontalTextAlignment="Center"
-						StyleClass="Caption"
-						Text="{Binding DurationText}" />
-					<BoxView
-						CornerRadius="1"
-						HeightRequest="2"
-						Color="{DynamicResource Outline}" />
-					<Label
-						HorizontalTextAlignment="Center"
-						StyleClass="Caption"
-						Text="{Binding TransfersText}" />
-					<!--  The price is a fact: plain text (a pill looked like a button)  -->
-					<Label
-						HorizontalTextAlignment="Center"
-						IsVisible="{Binding HasPrice}"
-						StyleClass="Caption"
-						Text="{Binding PriceText}" />
-				</VerticalStackLayout>
+					<VerticalStackLayout
+						Grid.Column="1"
+						MinimumWidthRequest="56"
+						Spacing="4"
+						VerticalOptions="Center">
+						<Label
+							HorizontalTextAlignment="Center"
+							StyleClass="Caption"
+							Text="{Binding DurationText}" />
+						<BoxView
+							CornerRadius="1"
+							HeightRequest="2"
+							Color="{DynamicResource Outline}" />
+					</VerticalStackLayout>
 
-				<VerticalStackLayout
-					Grid.Column="2"
-					Spacing="2">
 					<FlexLayout
+						Grid.Column="2"
 						AlignContent="Start"
 						AlignItems="Center"
 						JustifyContent="End"
+						VerticalOptions="Center"
 						Wrap="Wrap">
 						<Label StyleClass="Time" Text="{Binding ArrivalTime}" />
 						<controls:DelayNote
@@ -141,17 +124,35 @@
 							IsGood="{Binding ArrivalIsGood}"
 							Text="{Binding ArrivalMark}" />
 					</FlexLayout>
+				</Grid>
+
+				<!--  Half of the card for each name: nothing stands between them  -->
+				<Grid
+					ColumnDefinitions="*,*"
+					ColumnSpacing="{DynamicResource SpaceL}"
+					IsVisible="{Binding ShowEndpoints}">
 					<controls:StopNameView
-						Tapped="OnEndpointTapped"
+						Compact="True"
+						Place="{Binding FromPlace}"
+						SingleLine="True"
+						Stop="{Binding FromName}"
+						Tapped="OnEndpointTapped" />
+					<controls:StopNameView
+						Grid.Column="1"
 						Alignment="End"
 						Compact="True"
-						IsVisible="{Binding ShowEndpoints}"
 						Place="{Binding ToPlace}"
 						SingleLine="True"
-						Stop="{Binding ToName}" />
-				</VerticalStackLayout>
+						Stop="{Binding ToName}"
+						Tapped="OnEndpointTapped" />
+				</Grid>
 
-			</Grid>
+				<!--  Changes and price are facts: plain text (a pill looked like a button)  -->
+				<Label
+					HorizontalTextAlignment="Center"
+					StyleClass="Caption"
+					Text="{Binding ChangesText}" />
+			</VerticalStackLayout>
 		</DataTemplate>
 	</Border.Resources>
 

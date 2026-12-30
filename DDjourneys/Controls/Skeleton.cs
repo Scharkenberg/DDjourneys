@@ -104,10 +104,14 @@ public sealed partial class Skeleton : ContentView
 		chips.Add(Bar(46, 26, 13));
 		chips.Add(Bar(90, 26, 13));
 
-		var body = new VerticalStackLayout { Spacing = 14 };
+		View facts = Bar(80, 12);
+		facts.HorizontalOptions = LayoutOptions.Center;
+
+		var body = new VerticalStackLayout { Spacing = 8 };
 
 		body.Add(times);
 		body.Add(places);
+		body.Add(facts);
 		body.Add(chips);
 
 		var card = new Border

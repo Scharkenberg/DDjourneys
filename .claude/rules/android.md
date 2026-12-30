@@ -11,6 +11,8 @@ Navigation and folds: `shell-panes.md`. Native map: `maps.md`. Widgets: `widgets
 - `.java` files are listed one by one in the project (single projects have no default item); MapLibre is `Bind="false"`, its Java dependencies are direct NuGet references.
 - **Material 3**: entries and date fields are built by MAUI's second handler family (`EntryHandler2` ...), and only its mappings run (`NativeStyling`). Material puts its outline back later: cleared again on attach, on the field's own layout changes and on resume, never by walking the window.
 - Date and time fields, caret and handles, the tab bar's pill (`PaletteShellHandler`, in the same pass as MAUI's reset, never posted) wear the palette.
+- The tab bar is 44 high with the names beside the icons in a low window (under 600 high, at least 640 wide per text size), Material's own form for that; `MainActivity` tells it when the window changes.
+- A `CollectionView` puts its item spacing between header, items and footer here, on Windows and iOS only between items (`Nudge.AboveList`, `BelowList`); above the header there is none anywhere.
 - Shell animations: page changes are cut to nothing by our own `Resources/anim/*.xml` of the library's names; tab changes by `QuietShellItemHandler`, which also drops focus and keyboard of the tab that is left.
 - **Keyboard**: `AdjustNothing` with `SafeAreaEdges.All` on the page frame (Android 11 on; older ones resize). Every other pair leaves a gap or hides the end of a list.
 - **First frame**: MAUI gives a view without a size no system bar insets; `FirstFrame` sets them before the first measure, else a new page jumps down.

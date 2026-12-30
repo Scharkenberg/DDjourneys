@@ -20,8 +20,7 @@
 
 	<!--  The side padding belongs to the cards, not to the list: its bar runs at the window's edge, not over the cards  -->
 	<!--  No safe area of its own: the page frame keeps off the bars, on iOS the list runs on under the header and the tab bar  -->
-	<!--  Half an item spacing up: the list puts it above its header (not on iOS), which then stands where the journey page's does  -->
-	<Grid x:Name="Area" Margin="{x:Static support:Nudge.ResultList}" SafeAreaEdges="None">
+	<Grid x:Name="Area" SafeAreaEdges="None">
 
 		<RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsRefreshing}">
 
@@ -45,7 +44,7 @@
 							Via="{Binding ViaText}" />
 
 						<Button
-							Margin="0,0,0,10"
+							Margin="{x:Static support:Nudge.AboveList}"
 							Command="{Binding PreviousCommand}"
 							HorizontalOptions="Center"
 							StyleClass="Tonal"
@@ -54,7 +53,7 @@
 				</CollectionView.Header>
 
 				<CollectionView.Footer>
-					<Grid Margin="0,10,0,12" RowDefinitions="Auto,Auto">
+					<Grid Margin="{x:Static support:Nudge.BelowList}" RowDefinitions="Auto,Auto">
 						<Button
 							Command="{Binding NextCommand}"
 							HorizontalOptions="Center"

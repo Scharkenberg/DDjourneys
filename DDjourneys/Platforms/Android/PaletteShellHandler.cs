@@ -1,6 +1,7 @@
 using Android.Content.Res;
 using DDjourneys.Support;
 using Google.Android.Material.BottomNavigation;
+using Google.Android.Material.Navigation;
 using Microsoft.Maui.Controls.Handlers;
 using Microsoft.Maui.Controls.Platform.Compatibility;
 using Microsoft.Maui.Platform;
@@ -11,17 +12,24 @@ namespace DDjourneys.Platforms.Android;
 /// The tab bar takes its colours from the shell appearance (the Shell style in Controls.xaml), except
 /// Material's pill behind the active icon, which no Shell property reaches. MAUI resets it to Material's lavender on
 /// every appearance change and asks the tracker for the other colours in the same call: the pill gets the palette's
-/// soft accent there, so the lavender is never drawn.
+/// soft accent there, so the lavender is never drawn. In a low window (a phone on its side) the names stand beside
+/// their icons and the bar is little more than half as tall.
 /// </summary>
 internal sealed partial class PaletteShellHandler : ShellHandler
 {
 	protected override IShellBottomNavViewAppearanceTracker CreateBottomNavViewAppearanceTracker(ShellItem shellItem) =>
 		new PillTracker(this, shellItem);
 
+	private static PillTracker? _shown;
+
+	/// <summary>The window has another size: the activity is not recreated, so nobody else tells the bar.</summary>
+	internal static void WindowChanged() => _shown?.Fit();
+
 	private sealed class PillTracker(IShellContext context, ShellItem item) : ShellBottomNavViewAppearanceTracker(context, item)
 	{
 		private BottomNavigationView? _bar;
 		private bool _following;
+		private int? _tall;
 
 		public override void SetAppearance(BottomNavigationView bottomView, IShellAppearanceElement appearance)
 		{
@@ -38,7 +46,9 @@ internal sealed partial class PaletteShellHandler : ShellHandler
 		private void Paint(BottomNavigationView bar)
 		{
 			_bar = bar;
+			_shown = this;
 			Theme.Follow(OnTheme, ref _following, true);
+			Fit();
 
 			int pill = Theme.ColorOf("AccentSoft", Colors.Transparent).ToPlatform().ToArgb();
 
@@ -46,6 +56,24 @@ internal sealed partial class PaletteShellHandler : ShellHandler
 			{
 				bar.ItemActiveIndicatorColor = ColorStateList.ValueOf(new global::Android.Graphics.Color(pill));
 			}
+		}
+
+		public void Fit()
+		{
+			if (_bar is not { Resources: { Configuration: { } window, DisplayMetrics: { } metrics } } bar) return;
+
+			_tall ??= bar.MinimumHeight;
+
+			// Four names beside their icons need about 160 dp each, more with larger text.
+			bool low = window.ScreenHeightDp < 600 && window.ScreenWidthDp >= 640 * Math.Max(1, window.FontScale);
+			int gravity = low ? NavigationBarView.ItemIconGravityStart : NavigationBarView.ItemIconGravityTop;
+
+			if (bar.ItemIconGravity == gravity) return;
+
+			bar.ItemIconGravity = gravity;
+			bar.ItemGravity = low ? NavigationBarView.ItemGravityCenter : NavigationBarView.ItemGravityTopCenter;
+			bar.ItemActiveIndicatorExpandedHeight = (int)(36 * metrics.Density);
+			bar.SetMinimumHeight(low ? (int)(44 * metrics.Density) : _tall.Value);
 		}
 
 		// The palette is written key by key: the shell may announce its new colours before the soft accent is in.
@@ -60,6 +88,7 @@ internal sealed partial class PaletteShellHandler : ShellHandler
 		{
 			Theme.Follow(OnTheme, ref _following, false);
 			_bar = null;
+			if (_shown == this) _shown = null;
 		}
 
 		protected override void Dispose(bool disposing)

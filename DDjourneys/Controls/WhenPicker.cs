@@ -86,7 +86,7 @@ public sealed partial class WhenPicker : ContentView
 
 		// The same edges as the rows above and below it in the planner's card, at every density.
 		_strip = new HorizontalStackLayout { Spacing = 6 };
-		Dense.SetPadding(_strip, new Thickness(10, 8, 10, 2));
+		Dense.SetPadding(_strip, new Thickness(10, 8, 10, 0));
 
 		var strip =
 			new ScrollView
@@ -119,7 +119,7 @@ public sealed partial class WhenPicker : ContentView
 				Children = { date, time }
 			};
 #endif
-		Dense.SetPadding(pickers, new Thickness(10, 2, 10, 4));
+		Dense.SetPadding(pickers, new Thickness(10, 0));
 
 		Content = new VerticalStackLayout { Spacing = 0, Children = { strip, pickers } };
 

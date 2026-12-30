@@ -58,8 +58,9 @@
 		<VerticalStackLayout StyleClass="PageBody" Spacing="{DynamicResource SpaceM}">
 
 			<!--  From / To  -->
-			<Border StyleClass="Card">
+			<Border Padding="0" StyleClass="Card">
 				<Grid
+					support:Dense.Padding="12,4"
 					ColumnDefinitions="*,Auto"
 					ColumnSpacing="4"
 					RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
@@ -111,10 +112,7 @@
 							TargetSize="{StaticResource HitIconTight}" />
 					</Grid>
 
-					<BoxView
-						Grid.Row="1"
-						HeightRequest="1"
-						Color="{DynamicResource Outline}" />
+					<BoxView Grid.Row="1" StyleClass="Divider" />
 
 					<!--  The stopovers, where they happen: between start and destination, in travel order  -->
 					<VerticalStackLayout Grid.Row="2" BindableLayout.ItemsSource="{Binding Stopovers}">
@@ -167,8 +165,7 @@
 									<BoxView
 										Grid.Row="1"
 										Grid.ColumnSpan="4"
-										HeightRequest="1"
-										Color="{DynamicResource Outline}" />
+										StyleClass="Divider" />
 								</Grid>
 							</DataTemplate>
 						</BindableLayout.ItemTemplate>
@@ -223,9 +220,8 @@
 
 					<BoxView
 						Grid.Row="4"
-						HeightRequest="1"
 						IsVisible="{Binding ShowAddVia}"
-						Color="{DynamicResource Outline}" />
+						StyleClass="Divider" />
 
 					<controls:LinkButton
 						Grid.Row="5"

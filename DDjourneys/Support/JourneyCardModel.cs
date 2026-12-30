@@ -84,11 +84,11 @@ public sealed partial class JourneyCardModel : ObservableObject
 	/// <summary>"Arrive 14:47" (simple card).</summary>
 	public string ArriveText => _arriveText;
 
-	/// <summary>"42 min · 1 transfer · 2,70 €" (simple card; the price as the ordinary card shows it, when there is one).</summary>
-	public string FactsText =>
-		PriceText is { } price
-			? $"{DurationText} \u00b7 {TransfersText} \u00b7 {price}"
-			: $"{DurationText} \u00b7 {TransfersText}";
+	/// <summary>"42 min · 1 transfer · 2,70 €" (simple card).</summary>
+	public string FactsText => $"{DurationText} \u00b7 {ChangesText}";
+
+	/// <summary>"1 transfer · 2,70 €", without the price when there is none.</summary>
+	public string ChangesText => PriceText is { } price ? $"{TransfersText} \u00b7 {price}" : TransfersText;
 
 	/// <summary>The one next step of the journey ("Walk 4 min · to Postplatz", "61 · to Pirnaischer Platz").</summary>
 	// Android broke "Julius-Vahlteich-Straße" inside a word: the zero-width space lets the line end after the hyphen.
@@ -196,8 +196,6 @@ public sealed partial class JourneyCardModel : ObservableObject
 
 		return fare is { Price: { } price } ? Format.Price(price, fare.Currency) : null;
 	}
-
-	public bool HasPrice => PriceText is not null;
 
 	public string? DepartureDelay { get; }
 	public string? ArrivalDelay { get; }
@@ -342,6 +340,6 @@ public sealed partial class JourneyCardModel : ObservableObject
 		Notify(nameof(BlockText), nameof(HasBlockRow), nameof(TransfersText), nameof(ShownChips),
 			nameof(NoticesText), nameof(HasNotices), nameof(AccessibilityText),
 			nameof(NextStepText), nameof(HasNextStep), nameof(NextStepChip), nameof(HasNextStepChip),
-			nameof(ArriveText), nameof(FactsText));
+			nameof(ArriveText), nameof(FactsText), nameof(ChangesText));
 	}
 }
