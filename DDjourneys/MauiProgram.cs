@@ -202,6 +202,10 @@ public static class MauiProgram
 		builder.Services.AddSingleton<ILiveJourneySurface, Platforms.iOS.LiveJourney.IosLiveJourneySurface>();
 		builder.Services.AddSingleton<ITrackingRuntime, Platforms.iOS.LiveJourney.IosTrackingRuntime>();
 		builder.Services.AddSingleton<INotificationAccess, Platforms.iOS.LiveJourney.IosNotificationAccess>();
+#if TOUR
+		builder.Services.AddSingleton<INotificationAccess, Tour.NoQuestions>();
+		Tour.Start();
+#endif
 #endif
 		builder.Services.AddSingleton<TrackingCallbackBridge>();
 		builder.Services.AddSingleton<Tracking.TrackedJourneyNavigator>();

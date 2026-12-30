@@ -10,7 +10,8 @@ paths:
 ## Workflows
 - `_android.yml`, `_windows.yml`, `_ios.yml` are the reusable builds; one small file per platform, architecture and configuration calls them; `main.yml` runs all, `mostcommon.yml` the two everyday ones, `tests.yml` the tests. All are started by hand only.
 - **Only the owner starts them.** Exception: the iOS workflow may be started by the assistant, sparingly, after a big batch, and not while he has said no builds. List its newest runs first: never start one while another is queued or running (a second start once cancelled his build).
-- `xcode-27` runners are scarce; a job nobody takes fails after 15 minutes. No simulator tour there: it hung the runner twice.
+- `xcode-27` runners are scarce; a job nobody takes fails after 15 minutes.
+- `ios-simulators.yml` shows the app in the simulators, a picture of every page: the app walks by itself (`tools/ios-tour/Tour.cs`, only with `-p:Tour=true`). No Xcode UI test there: one hung the runner twice. Small pictures stand in the log (`@@img`), because the cloud container cannot download artifacts.
 - Publish passes `-f <tfm>` together with the narrowed `-p:TargetFrameworks`.
 - **Build numbers** (`build-number.sh`): commits on `main` since the current `ApplicationDisplayVersion` was set, same on every platform, never committed, at most 9999. So the history of `main` is never rewritten. Local builds keep the project's own numbers.
 - Android signs with a keystore from the repository's secrets, else with a throw-away debug key. Windows signs with a certificate from there (how to make it: `_windows.yml`), else not at all. Its subject equals the manifest's `Publisher`: another publisher is another app to Windows, and the installed one's data is lost.

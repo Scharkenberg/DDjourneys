@@ -52,13 +52,23 @@ internal static class Folds
 			bounds.Width() / scale, bounds.Height() / scale), separates);
 	}
 #elif IOS
-	public static bool Possible => OperatingSystem.IsIOSVersionAtLeast(27, 1);
+	/// <summary>
+	/// Whether the device has a hinge: it names its region flat, too. Not merely iOS 27.1, or every iPhone and iPad would be
+	/// taken for a foldable, and turning one would rebuild its panes late (<see cref="PanePage.Expect"/>).
+	/// </summary>
+	public static bool Possible =>
+		OperatingSystem.IsIOSVersionAtLeast(27, 1) && _window is not null
+			&& (_hinged |= _window.GetReservedRegions(UIKit.UIViewReservedRegionKind.CreateDivision()).Length > 0);
+
+	private static UIKit.UIWindow? _window;
+	private static bool _hinged;
 
 	/// <summary>Listens to the hinge of the device a window is shown on.</summary>
 	public static void Watch(UIKit.UIWindow window)
 	{
 		if (!OperatingSystem.IsIOSVersionAtLeast(27, 1)) return;
 
+		_window = window;
 		window.AddInteraction(new UIKit.UIHingeInteraction((_, _) => Changed?.Invoke(null, EventArgs.Empty)));
 	}
 

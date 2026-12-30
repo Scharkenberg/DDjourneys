@@ -83,6 +83,13 @@
 	<PropertyGroup Condition="'$(Configuration)' == 'Release' and $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
 	  <PublishAot>true</PublishAot>
 	</PropertyGroup>
+	<!-- The walk through the simulators (.github/workflows/ios-simulators.yml, -p:Tour=true): never in a build for a device. -->
+	<PropertyGroup Condition="'$(Tour)' == 'true'">
+	  <DefineConstants>$(DefineConstants);TOUR</DefineConstants>
+	</PropertyGroup>
+	<ItemGroup Condition="'$(Tour)' == 'true'">
+	  <Compile Include="..\tools\ios-tour\Tour.cs" />
+	</ItemGroup>
 
   <PropertyGroup Condition="'$(TargetFramework)'=='net11.0-android'">
 	<AndroidUseAapt2>True</AndroidUseAapt2>
