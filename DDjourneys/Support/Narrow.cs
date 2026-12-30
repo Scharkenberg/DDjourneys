@@ -28,7 +28,10 @@ internal static class Narrow
 	private static readonly BindableProperty IsOnProperty = BindableProperty.CreateAttached("IsOn", typeof(bool), typeof(Narrow), false);
 
 	/// <summary>The window has little height, above all beside a keyboard.</summary>
-	public static bool IsLow => Application.Current?.Windows is [{ Height: > 0 and < LowWindow }, ..];
+	public static bool IsLow => WindowHeight < LowWindow;
+
+	/// <summary>Infinite until the platform has named it.</summary>
+	public static double WindowHeight => Application.Current?.Windows is [{ Height: > 0 and double height }, ..] ? height : double.PositiveInfinity;
 
 	/// <summary>The spacing that holds at this width.</summary>
 	public static DensityProfile Spacing(double width) => width < Below ? DensityProfile.Compact : Density.Profile;
@@ -77,7 +80,7 @@ internal static class Narrow
 	private static void FitHeight(VisualElement pane, double width)
 	{
 		Write(pane, "Tall", !IsLow, true);
-		Write(pane, "DayStrip", width >= RowOfDays || !(Application.Current?.Windows is [{ Height: > 0 and < HeightOfDays }, ..]), true);
+		Write(pane, "DayStrip", width >= RowOfDays || WindowHeight >= HeightOfDays, true);
 	}
 
 	/// <summary>Written on the pane only while it differs from the shared value.</summary>

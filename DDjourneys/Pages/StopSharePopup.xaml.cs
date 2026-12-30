@@ -2,6 +2,7 @@ using CommunityToolkit.Maui.Extensions;
 using DDjourneys.Core.Contract;
 using DDjourneys.Core.Diagnostics;
 using DDjourneys.Localization;
+using DDjourneys.Support;
 using DDjourneys.Support.Sharing;
 using Location = DDjourneys.Core.Models.Location;
 
@@ -25,6 +26,12 @@ public partial class StopSharePopup : Controls.Sheet
 		InitializeComponent();
 
 		Subtitle = _share.Name;
+
+		// A phone on its side showed the code alone: it gives way as far as the window asks, and the rows stand beside it.
+		bool low = Narrow.IsLow;
+		Parts.From = low ? 400 : double.PositiveInfinity;
+		UnderCode.IsVisible = !low && _share.QrPayload is not null;
+		if (low) QrImage.WidthRequest = QrImage.HeightRequest = Math.Clamp(Narrow.WindowHeight - 180, 160, 240);
 
 		if (_share.QrPayload is { } payload)
 		{

@@ -281,8 +281,8 @@ body.dark .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1
 .dd-layers .row.link::after { content: '\203A'; color: var(--ink-muted); font-size: 1.3rem; line-height: 1; }
 .dd-layers .rule { height: 1px; margin: 4px 8px; background: var(--outline); }
 @media (pointer: coarse) {
-	.dd-layers > button, .dd-fitnow button, .maplibregl-ctrl-group button { width: 44px; height: 44px; }
-	.leaflet-container .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
+	.dd-layers > button, #map .dd-fitnow button, .maplibregl-ctrl-group button { width: 44px; height: 44px; }
+	#map .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
 	.dd-layers > div { top: 48px; }
 	.dd-fit button { min-height: 36px; }
 }
@@ -294,6 +294,20 @@ body.dark .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1
 	.dd-layers .row { min-height: 40px; }
 }
 @media (max-height: 560px) and (pointer: coarse) { .dd-layers > div { right: 62px; } }
+/* Lower still, the four buttons stand two by two, and where the "i" would lie on them it stands beside them. */
+@media (max-height: 300px) {
+	#map .maplibregl-ctrl-top-right, #map .leaflet-top.leaflet-right { display: flex; flex-wrap: wrap; justify-content: flex-end; width: 90px; z-index: 10001; }
+	.maplibregl-ctrl-top-right .maplibregl-ctrl-group, .leaflet-top.leaflet-right .leaflet-control-zoom { display: flex; }
+	.maplibregl-ctrl-group button + button { border-top: 0; border-left: 1px solid var(--outline); }
+	.leaflet-container .leaflet-bar a { border-bottom: 0; }
+	.leaflet-container .leaflet-bar a + a { border-left: 1px solid var(--outline); }
+	.dd-layers > div { right: 96px; }
+}
+@media (max-height: 300px) and (pointer: coarse) {
+	#map .maplibregl-ctrl-top-right, #map .leaflet-top.leaflet-right { width: 116px; }
+	.dd-layers > div { right: 120px; }
+}
+@media (max-height: 152px) { #map .dd-attr { margin-right: 118px; } }
 @media (max-height: 256px) {
 	.dd-layers > div { top: 4px; padding: 2px; max-height: calc(100vh - 8px); }
 	.dd-layers .rule { display: none; }

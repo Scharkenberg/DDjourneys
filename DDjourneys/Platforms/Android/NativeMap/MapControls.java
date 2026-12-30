@@ -82,6 +82,8 @@ final class MapControls {
 
 	private final LinearLayout column;
 	private final LinearLayout zoomGroup;
+	private final LinearLayout lower;
+	private final LinearLayout attribution;
 	private final LinearLayout fitGroup;
 	private final LinearLayout layerGroup;
 	private final View zoomIn;
@@ -152,9 +154,13 @@ final class MapControls {
 		panelScroll.setVisibility(View.GONE);
 		panelScroll.setElevation(dp(6));
 
+		lower = new LinearLayout(context);
+		lower.setOrientation(LinearLayout.VERTICAL);
+		lower.addView(fitGroup, groupParams(0));
+		lower.addView(layerGroup, groupParams(10));
+
 		column.addView(zoomGroup, groupParams(0));
-		column.addView(fitGroup, groupParams(10));
-		column.addView(layerGroup, groupParams(10));
+		column.addView(lower, groupParams(10));
 
 		column.addView(panelScroll, panelParams());
 
@@ -182,7 +188,7 @@ final class MapControls {
 		autoParams.setMargins(dp(10), 0, 0, dp(10));
 		root.addView(autoButton, autoParams);
 
-		LinearLayout attribution = new LinearLayout(context);
+		attribution = new LinearLayout(context);
 		attribution.setOrientation(LinearLayout.VERTICAL);
 		attribution.setGravity(Gravity.END);
 		infoText = new TextView(context);
@@ -213,7 +219,7 @@ final class MapControls {
 		noteParams.setMargins(dp(8), dp(8), dp(80), 0);
 		root.addView(note, noteParams);
 
-		// A low map (a phone on its side) has no room for four buttons on top of each other: plus and minus side by side.
+		// A low map (a phone on its side) has no room for four buttons on top of each other: they stand two by two.
 		root.addOnLayoutChangeListener((view, l, t, r, b, oldL, oldT, oldR, oldB) -> {
 			if (r - l != oldR - oldL || b - t != oldB - oldT) {
 				view.post(this::fitHeight);
@@ -232,13 +238,23 @@ final class MapControls {
 		boolean flat = height < dp(300);
 		// Under the buttons (206 with their gaps) the panel needs another 241, and the map's own bottom row 100.
 		boolean aside = height < dp(560);
-		int right = 10 + (flat ? 2 : 1) * 44 + 6;
+		int buttons = flat ? 98 : 44;
+		int right = 10 + buttons + 6;
 		// Margins, padding and the rule between the switches and the link take 37.
 		boolean tight = height < dp(37 + 40 * rows.size());
 		boolean paired = tight && root.getWidth() >= dp(right + 10 + 2 * 190);
 
 		if (flat != (zoomGroup.getOrientation() == LinearLayout.HORIZONTAL)) {
-			turnZoom(flat);
+			turnButtons(flat);
+		}
+
+		// Two rows of buttons end at 108, the "i" takes the last 44: lower still, it stands beside them.
+		FrameLayout.LayoutParams corner = (FrameLayout.LayoutParams) attribution.getLayoutParams();
+		int side = height < dp(152) ? dp(10 + buttons) : 0;
+
+		if (corner.rightMargin != side) {
+			corner.rightMargin = side;
+			attribution.setLayoutParams(corner);
 		}
 
 		if (aside != panelAside || right != panelRight || tight != panelTight || paired != panelPaired) {
@@ -251,9 +267,14 @@ final class MapControls {
 		}
 	}
 
-	private void turnZoom(boolean flat) {
+	private void turnButtons(boolean flat) {
 		zoomDivider.setLayoutParams(new LinearLayout.LayoutParams(flat ? 1 : ViewGroup.LayoutParams.MATCH_PARENT, flat ? dp(44) : 1));
 		zoomGroup.setOrientation(flat ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+
+		LinearLayout.LayoutParams second = groupParams(flat ? 0 : 10);
+		second.leftMargin = flat ? dp(10) : 0;
+		layerGroup.setLayoutParams(second);
+		lower.setOrientation(flat ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
 	}
 
 	/** On a low map the layer panel stands beside the buttons instead of under them, with the map's whole height. */

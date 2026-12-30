@@ -20,7 +20,7 @@ paths:
 ## Tokens
 - Spacing (`Space*`, `Pad*`), text (`Font*`) and the chip widths are rewritten while the app runs: `DynamicResource`, never `StaticResource`, never a literal. `Hit*` is static, `Dense.*` scales it. `StaticResource` or a literal text size fails `tools/check.py`.
 - Text sizes only through `Font*`; radii only through `Support/Corners` (round shapes on iOS, small corners elsewhere).
-- Every page holds at 300 of content (280 in a card): one star column, rows of things wrap or scroll sideways. A size that must shrink in a narrow pane is a token in `Support/Narrow`, not a branch in a page.
+- Every page holds at 300 of content (280 in a card): one star column, rows of things wrap or scroll sideways. A size that must shrink in a narrow pane is a token in `Support/Narrow`, not a branch in a page. The tokens are written on the page's content, in a pane too (`PaneSlot.Dressed`): what the content was made with would hide any written around it.
 - Sizes: `HitIcon` icon buttons, `HitIconTight` icons in rows and cards, `HitButton` every button (the low style is the owner's wish; Apple asks for 28 pt at least and suggests 44, Material suggests 48). Nothing to tap is under 28; on a map or a widget it is 40 or more, `HitRowTight`, `HitRow`.
 - Theme colours never go into triggers or visual states (an unapplied setter drops the `DynamicResource`): `support:Themed`. In code switch to another token with `SetDynamicResource` (`Clear`), never remove one.
 - `OnTime` and `Delay` are checked against `Bg` and `Surface` only: not as text on `Raised`. Under a window material `Bg` is translucent: never use it as a text colour.

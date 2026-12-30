@@ -37,6 +37,12 @@ internal sealed partial class PaneSlot : Grid
 
 	public PageHeader Head { get; }
 
+	/// <summary>
+	/// What carries the tokens of the pane's width: the page's content, which was made with some of its own
+	/// (<see cref="Narrow"/>). On the slot around it they would not reach what the content already says otherwise.
+	/// </summary>
+	public View Dressed => _content ?? this;
+
 	/// <summary>Lets go of the page: hands the content back (it goes home to its page or is dropped).</summary>
 	public View? Detach()
 	{

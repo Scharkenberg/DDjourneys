@@ -178,7 +178,7 @@ internal sealed partial class PaneFrame : Grid
 		{
 			// Up to the next pane, or to the frame's edge (the last one, and the pane above a fold).
 			double end = i + 1 < _lefts.Length && _lefts[i + 1] > _lefts[i] ? LeftOf(i + 1) : width;
-			Narrow.Fit(_visible[i], end - LeftOf(i));
+			Narrow.Fit(_visible[i] is PaneSlot slot ? slot.Dressed : _visible[i], end - LeftOf(i));
 			if (i < Heads.Count) Narrow.Fit(Heads[i], Heads.Count == 1 ? width : end - LeftOf(i));
 		}
 	}
