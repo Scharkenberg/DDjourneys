@@ -245,7 +245,8 @@
 											Grid.Column="4"
 											Margin="8,0,0,0"
 											MinimumWidthRequest="{Binding TimesWidth}"
-											Spacing="2">
+											Spacing="2"
+											VerticalOptions="Start">
 											<Label
 												support:Digits.Tabular="True"
 												FontFamily="{DynamicResource FontSemibold}"

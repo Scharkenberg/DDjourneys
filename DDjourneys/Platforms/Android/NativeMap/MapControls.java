@@ -266,6 +266,7 @@ final class MapControls {
 			panelPaired = paired;
 			placePanel();
 			rebuildRows();
+			showAuto();
 		}
 	}
 
@@ -398,6 +399,11 @@ final class MapControls {
 		host.panelOpen(open || panelOpen);
 	}
 
+	/** Beside the buttons the panel reaches down to Auto-fit's place. */
+	private void showAuto() {
+		autoButton.setVisibility(panelOpen && panelAside ? View.GONE : View.VISIBLE);
+	}
+
 	private void setPanelOpen(boolean open) {
 		if (open == panelOpen) {
 			return;
@@ -405,6 +411,7 @@ final class MapControls {
 
 		panelOpen = open;
 		layerButton.setActivated(open);
+		showAuto();
 		host.panelOpen(open || infoText.getVisibility() == View.VISIBLE);
 
 		if (open) {

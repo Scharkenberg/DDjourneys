@@ -53,10 +53,20 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 	private void PageScrolled(object? sender, ScrolledEventArgs e) =>
 		Say(_vm.IsLow || (_vm.HasStop && e.ScrollY > StopBlock.Height / 2) ? _vm.StopName : null);
 
-	/// <summary>A line picked at the row's edge comes into view whole.</summary>
+	/// <summary>A line picked at the row's edge comes into view whole, clear of the end that fades out (20).</summary>
 	private void LineClicked(object? sender, EventArgs e)
 	{
-		if (sender is Element chip) _ = LineRow.ScrollToAsync(chip, ScrollToPosition.MakeVisible, Motion.Enabled);
+		if (sender is not VisualElement chip) return;
+
+		const double Clear = 24;
+		double left = chip.X;
+
+		for (Element? around = chip.Parent; around is VisualElement view && around != LineRow; around = around.Parent) left += view.X;
+
+		double to = Math.Max(Math.Min(LineRow.ScrollX, left - Clear), left + chip.Width + Clear - LineRow.Width);
+		to = Math.Clamp(to, 0, Math.Max(0, LineRow.ContentSize.Width - LineRow.Width));
+
+		if (Math.Abs(to - LineRow.ScrollX) > 1) _ = LineRow.ScrollToAsync(to, 0, Motion.Enabled);
 	}
 
 	private IconButton[]? _stopActions;

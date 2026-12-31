@@ -13,6 +13,9 @@ internal static class Narrow
 	/// <summary>Up to here pages are laid out for this width; from here on for an ordinary phone.</summary>
 	private const double Below = 360;
 
+	/// <summary>In a pane narrower than this "14:30 (+12)" twice beside the facts of a card needs the smaller time, else the delay fell under it.</summary>
+	private const double BelowTimes = 384;
+
 	/// <summary>From this width on days and date share one row (<see cref="Controls.WhenPicker"/> with a page's sides).</summary>
 	private const double RowOfDays = 512;
 
@@ -49,8 +52,10 @@ internal static class Narrow
 		double text = TextScale;
 		double room = width / text;
 		// Large text in a narrow pane: what stands beside something else goes below it (Stacks).
-		bool large = Format.IsLargeText && room < 320;
+		bool large = Format.IsLargeText && room < 340;
 		Write(pane, "Large", large, false);
+		// The largest text on a phone: not even two short words stand beside each other.
+		Write(pane, "Huge", large && room < 220, false);
 		// A delay stands under its time there, but not every time has one: the two times of a card stay level.
 		Write(pane, "TimesAt", large ? LayoutOptions.Start : LayoutOptions.Center, LayoutOptions.Center);
 		Write(pane, "TimeColumn", Math.Max(76, 44 * text), 76d);
@@ -59,7 +64,7 @@ internal static class Narrow
 		// "2 changes" stays on one line.
 		Write(pane, "FactsMax", room >= Roomy ? 176d : room >= 400 ? 140d : Math.Clamp(78 * text, 112, 140), 176d);
 
-		bool on = width < Below;
+		bool on = width < BelowTimes;
 
 		if (!on && !(bool)pane.GetValue(IsOnProperty)) return;
 
@@ -71,7 +76,7 @@ internal static class Narrow
 		{
 			if (!shared.TryGetValue(key, out object? common) || common is null) continue;
 
-			object wanted = on ? narrow : common;
+			object wanted = width < (key == "FontTime" ? BelowTimes : Below) ? narrow : common;
 			bool own = pane.Resources.TryGetValue(key, out object? present);
 
 			if (!own && wanted.Equals(common)) continue;
@@ -130,7 +135,6 @@ internal static class Narrow
 	{
 		foreach ((string, object) token in Density.TokensOf(DensityProfile.Compact)) yield return token;
 
-		// "14:30 (+12)" twice beside the duration on one card.
 		double time = Math.Round(24 * Theme.TextFactor, 1);
 		yield return ("FontTime", time);
 		yield return ("FontHeadline", time);

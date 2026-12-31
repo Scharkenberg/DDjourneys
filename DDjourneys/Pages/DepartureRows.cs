@@ -63,7 +63,7 @@ public sealed record DepartureRow(Departure Departure) : System.ComponentModel.I
 				&& TimesWidth == other.TimesWidth);
 	}
 
-	public string Direction => Departure.Line.Destination ?? string.Empty;
+	public string Direction => Format.Breakable(Departure.Line.Destination);
 
 	/// <summary>One line, cut at its end; larger text takes a second line, because beside the times only half a name fits.</summary>
 	public LineBreakMode DirectionBreak => Format.IsLargeText ? LineBreakMode.WordWrap : LineBreakMode.TailTruncation;

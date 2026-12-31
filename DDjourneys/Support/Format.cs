@@ -115,6 +115,9 @@ public static class Format
 	public static string Duration(DateTimeOffset? start, DateTimeOffset? end) =>
 		start is { } a && end is { } b && a != default && b != default ? Duration(b - a) : "\u2013";
 
+	/// <summary>A hyphenated name may break behind its hyphens: Android breaks "Gret-Palucca-Straße" in the last word otherwise.</summary>
+	public static string Breakable(string? name) => name?.Replace("-", "-\u200B", StringComparison.Ordinal) ?? string.Empty;
+
 	public static string Time(DateTimeOffset value) =>
 		TimeZoneInfo.ConvertTime(value, Zone).ToString("HH:mm", CultureInfo.CurrentCulture);
 

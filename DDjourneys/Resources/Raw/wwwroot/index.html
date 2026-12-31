@@ -331,6 +331,8 @@ body.dark .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1
 	text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 3px var(--bg); pointer-events: none; display: none; }
 .zo .dd-zone-label { display: block; }
 .dd-fit { margin: 0 0 10px 10px; }
+/* On a low map the open layer panel reaches down to it. */
+@media (max-height: 400px) { body:has(.dd-layers.open) .dd-fit { visibility: hidden; } }
 .dd-fit button { display: flex; align-items: center; gap: 6px; min-height: 32px; height: auto; padding: 0 10px 0 8px; border: 1px solid var(--outline); border-radius: var(--radius); background: var(--surface);
 	color: var(--ink); font-family: inherit; font-weight: 600; font-size: .95rem; line-height: 1; cursor: pointer; }
 .dd-fit button i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink-muted); box-sizing: border-box; display: block; }

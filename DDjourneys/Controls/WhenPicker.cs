@@ -104,10 +104,12 @@ public sealed partial class WhenPicker : ContentView
 			new Grid
 			{
 				ColumnDefinitions = { new ColumnDefinition(new GridLength(3, GridUnitType.Star)), new ColumnDefinition(new GridLength(2, GridUnitType.Star)) },
+				RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto) },
 				ColumnSpacing = 4
 			};
 		pickers.Add(date, 0, 0);
 		pickers.Add(time, 1, 0);
+		pickers.SetDynamicResource(Stacks.BelowProperty, "Huge");
 #else
 		var pickers =
 			new FlexLayout

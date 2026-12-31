@@ -300,7 +300,7 @@ public sealed partial class LegRow : TimelineRow
 
 	/// <summary>"5 stops · 14 min"; the chevron beside it says whether they are unfolded.</summary>
 	public string StopsText =>
-		$"{Format.Count(LocalizationService.Current.CurrentStrings.Journey.MultipleStops, Intermediates.Count)} \u00b7 {DurationText}";
+		$"{Format.Count(LocalizationService.Current.CurrentStrings.Journey.MultipleStops, Intermediates.Count)} \u00b7 {DurationText.Replace(' ', '\u00a0')}";
 
 	/// <summary>A ride without stops in between says its minutes alone, in the same place.</summary>
 	public bool ShowsDuration => !HasIntermediates;

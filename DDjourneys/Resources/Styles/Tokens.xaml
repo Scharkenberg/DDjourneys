@@ -56,6 +56,7 @@
 	<x:Double x:Key="FactsMax">176</x:Double>
 	<!-- Large text in a narrow pane: what stands beside something else goes below it (Stacks, DepartureGrid; Narrow) -->
 	<x:Boolean x:Key="Large">False</x:Boolean>
+	<x:Boolean x:Key="Huge">False</x:Boolean>
 	<LayoutOptions x:Key="TimesAt">Center</LayoutOptions>
 	<!-- The time's column of a timeline, on a journey and on a followed one: grows with the text (Narrow) -->
 	<x:Double x:Key="TimeColumn">76</x:Double>

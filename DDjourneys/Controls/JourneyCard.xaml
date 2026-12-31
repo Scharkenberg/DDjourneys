@@ -73,7 +73,7 @@
 						FontFamily="{DynamicResource FontSemibold}"
 						FontSize="{DynamicResource FontSubtitle}"
 						LineBreakMode="TailTruncation"
-						MaxLines="2"
+						MaxLines="3"
 						Text="{Binding NextStepText}"
 						VerticalOptions="Center" />
 				</Grid>

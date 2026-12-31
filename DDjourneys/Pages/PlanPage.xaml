@@ -266,8 +266,11 @@
 
 							<Grid
 								support:Dense.Padding="10,8"
+								support:Stacks.Below="{DynamicResource Huge}"
 								ColumnDefinitions="*,*"
-								ColumnSpacing="{DynamicResource SpaceS}">
+								ColumnSpacing="{DynamicResource SpaceS}"
+								RowDefinitions="Auto,Auto"
+								RowSpacing="0">
 
 								<Button
 									Grid.Column="0"

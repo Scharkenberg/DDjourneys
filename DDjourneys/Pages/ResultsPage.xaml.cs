@@ -18,7 +18,9 @@ public partial class ResultsPage : PanePage
 		_localization = LocalizationService.Current;
 		BindingContext = _vm = vm;
 
-		Search.SizeChanged += (_, _) => StatusStack.Margin = new Thickness(0, Search.Margin.Top + Search.Height + (Nudge.AboveList.Bottom > 0 ? Nudge.AboveList.Bottom : Density.Profile.SpaceM), 0, 0);
+		Search.SizeChanged += (_, _) => StatusStack.Margin = new Thickness(0, Search.Margin.Top + Search.Height + (Nudge.AboveList.Bottom > 0 ? Nudge.AboveList.Bottom : Narrow.Spacing(Area.Width).SpaceM), 0, 0);
+		// Between the cards of every page the same room, in a narrow pane too.
+		Area.SizeChanged += (_, _) => FitGaps();
 
 		vm.OpenJourney = journey =>
 		{
@@ -40,8 +42,7 @@ public partial class ResultsPage : PanePage
 	{
 		base.OnAppearing();
 
-		// Between the cards of every page the same room.
-		Gaps.ItemSpacing = Density.Profile.SpaceM;
+		FitGaps();
 
 		_clock ??= new PageTimer(Dispatcher, TimeSpan.FromSeconds(30), () =>
 		{
@@ -51,6 +52,11 @@ public partial class ResultsPage : PanePage
 		_vm.Tick();
 
 		Motion.EnterPage(this);
+	}
+
+	private void FitGaps()
+	{
+		if (Area.Width > 0) Gaps.ItemSpacing = Narrow.Spacing(Area.Width).SpaceM;
 	}
 
 	protected override void OnDisappearing()

@@ -29,7 +29,7 @@ public sealed partial class LinkButton : HorizontalStackLayout
 
 	public static readonly BindableProperty CommandParameterProperty = BindableProperty.Create(nameof(CommandParameter), typeof(object), typeof(LinkButton));
 
-	private readonly Label _label = new() { LineBreakMode = LineBreakMode.WordWrap, MaxLines = 2, VerticalOptions = LayoutOptions.Center };
+	private readonly Label _label = new() { LineBreakMode = LineBreakMode.WordWrap, MaxLines = 3, VerticalOptions = LayoutOptions.Center };
 	private Icon? _trail;
 
 	public LinkButton()

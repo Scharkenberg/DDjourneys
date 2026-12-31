@@ -247,7 +247,7 @@ public sealed partial class StopNameView : VerticalStackLayout
 		// One presentation everywhere: the name without its city, the city below it.
 		(string name, string? city) = StopLabel.Split(Stop, Place);
 
-		_name.Text = name;
+		_name.Text = SingleLine || _oneLine ? name : Format.Breakable(name);
 
 		bool hasLine = !HidePlace && (city is not null || ReservePlace);
 
