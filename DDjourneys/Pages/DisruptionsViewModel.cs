@@ -140,7 +140,7 @@ public sealed partial class DisruptionRow : ObservableObject
 		}
 	}
 
-	public bool HasPeriod => PeriodText is not null;
+	public string KindAndPeriod => PeriodText is { } period ? $"{KindText}\u00a0· {period}" : KindText;
 
 	public string Summary =>
 		string.Join(", ", new[] { KindText, Title, PeriodText }.Where(part => !string.IsNullOrEmpty(part)));

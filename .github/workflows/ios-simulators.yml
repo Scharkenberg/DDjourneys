@@ -72,8 +72,8 @@ jobs:
           tour phone "iPhone 17e" 1000 dark:key sideways+dark:key
           tour max "iPhone 18 Pro Max" 1000 upright:key sideways:all
           tour duo "iPhone Duo" 1200 upright:all sideways:key
-          tour mini "iPad mini (A17 Pro)" 1200 upright:all sideways:all w375:key w507:key
-          tour pro "iPad Pro 13-inch (M5)" 1300 upright:key sideways+dark:key large:key
+          tour mini "iPad mini (A17 Pro)" 1200 upright:all w375:key w507:key large:key
+          tour pro "iPad Pro 13-inch (M5)" 1300 upright+dark:key large:key
 
       - name: Upload the pictures
         if: always()

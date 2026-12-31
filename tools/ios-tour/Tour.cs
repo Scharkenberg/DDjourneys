@@ -56,6 +56,8 @@ internal static class Tour
 			{
 				if (looks.Contains("dark")) await Tell("ui appearance dark");
 				if (looks.Contains("large")) await Tell("ui content_size accessibility-large");
+				// The app looks these up when it becomes active; the simulator changes them under it.
+				SystemAccessibility.Refresh();
 				if (looks.Contains("sideways")) await TurnAsync(true);
 
 				foreach (string look in looks.Where(look => look[0] == 'w')) await ResizeAsync(double.Parse(look[1..]));
@@ -67,6 +69,7 @@ internal static class Tour
 			{
 				if (looks.Contains("dark")) await Tell("ui appearance light");
 				if (looks.Contains("large")) await Tell("ui content_size large");
+				SystemAccessibility.Refresh();
 				if (looks.Contains("sideways")) await TurnAsync(false);
 				if (looks.Any(look => look[0] == 'w')) await ResizeAsync(0);
 			});

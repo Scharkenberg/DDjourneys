@@ -62,15 +62,11 @@
 						<FlexLayout AlignContent="Start"
 							AlignItems="Center"
 							Wrap="Wrap">
+							<!--  One text: two side by side were cut on iOS where they just did not fit  -->
 							<Label
 								Margin="0,0,6,0"
 								StyleClass="Faint"
-								Text="{Binding KindText}" />
-							<Label
-								Margin="0,0,6,0"
-								IsVisible="{Binding HasPeriod}"
-								StyleClass="Faint"
-								Text="{Binding PeriodText}" />
+								Text="{Binding KindAndPeriod}" />
 							<HorizontalStackLayout IsVisible="{Binding AffectsRouting}" Spacing="4">
 								<controls:Icon
 									Glyph="Warning"
