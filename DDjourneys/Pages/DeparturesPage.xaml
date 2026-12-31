@@ -116,6 +116,7 @@
 
 				<!--  Lines of the stop as filter chips: a tap toggles a line, a long press keeps only that line; the last chip shows cancelled rows  -->
 				<Border
+					x:Name="LineCard"
 					Padding="0"
 					IsVisible="{Binding ShowLineFilter}"
 					StyleClass="Card">
@@ -189,7 +190,7 @@
 										support:Dense.Padding="12,8"
 										support:Dense.MinHeight="{StaticResource HitRow}"
 										support:Motion.Feedback="True"
-										IsStacked="{DynamicResource Large}"
+										IsStacked="{DynamicResource Stacked}"
 										SemanticProperties.Description="{Binding Description}">
 
 										<!--  Two lines of text between two equal rests: one grid, no stacks in it  -->

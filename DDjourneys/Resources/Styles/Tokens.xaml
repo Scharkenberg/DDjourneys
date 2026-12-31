@@ -54,9 +54,11 @@
 	<x:Boolean x:Key="Roomy">True</x:Boolean>
 	<!-- The facts between the two times of a journey card: "1 change · 3.60 €" in one line where the pane allows it (Narrow) -->
 	<x:Double x:Key="FactsMax">176</x:Double>
-	<!-- Large text in a narrow pane: what stands beside something else goes below it (Stacks, DepartureGrid; Narrow) -->
-	<x:Boolean x:Key="Large">False</x:Boolean>
+	<!-- Large text in a narrow pane, or a very narrow one: what stands beside something else goes below it (Stacks, DepartureGrid; Narrow) -->
+	<x:Boolean x:Key="Stacked">False</x:Boolean>
 	<x:Boolean x:Key="Huge">False</x:Boolean>
+	<!-- The window is the small part of a split screen (Narrow) -->
+	<x:Boolean x:Key="Tiny">False</x:Boolean>
 	<LayoutOptions x:Key="TimesAt">Center</LayoutOptions>
 	<!-- The time's column of a timeline, on a journey and on a followed one: grows with the text (Narrow) -->
 	<x:Double x:Key="TimeColumn">76</x:Double>

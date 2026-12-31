@@ -129,7 +129,8 @@ public partial class MapPage : PanePage, IQueryAttributable
 		InitializeComponent();
 
 		// The map's own buttons end at 206, on a low map at 116 in two columns (120 wide): lower still, it stands beside them.
-		Map.SizeChanged += (_, _) => LocateBox.Margin = new Thickness(0, 0, Map.Height < 250 ? 124 : 10, 86);
+		// Left of the two rows of buttons on a low map; under their one row on a very low one, beside the "i" (MapControls).
+		Map.SizeChanged += (_, _) => LocateBox.Margin = Map.Height < 118 ? new Thickness(0, 0, 56, 40) : new Thickness(0, 0, Map.Height < 250 ? 124 : 10, 86);
 		Motion.Prepare(this);
 
 		_areas = areas;

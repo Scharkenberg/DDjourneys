@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using DDjourneys.Core.Models;
 using DDjourneys.Localization;
 
@@ -9,7 +10,7 @@ namespace DDjourneys.Support;
 /// delay and transport-mode string.
 /// Timezone handling lives here and nowhere else.
 /// </summary>
-public static class Format
+public static partial class Format
 {
 	private static TimeZoneInfo Zone => ProviderTime.Zone;
 
@@ -115,8 +116,21 @@ public static class Format
 	public static string Duration(DateTimeOffset? start, DateTimeOffset? end) =>
 		start is { } a && end is { } b && a != default && b != default ? Duration(b - a) : "\u2013";
 
-	/// <summary>A hyphenated name may break behind its hyphens: Android breaks "Gret-Palucca-Straße" in the last word otherwise.</summary>
-	public static string Breakable(string? name) => name?.Replace("-", "-\u200B", StringComparison.Ordinal) ?? string.Empty;
+	/// <summary>
+	/// A name may break behind its hyphens and, in large text, before "straße" or "platz": where one word is wider than
+	/// its place Android breaks it anywhere ("Gret-Palucca-Straß/e").
+	/// </summary>
+	public static string Breakable(string? name)
+	{
+		if (string.IsNullOrEmpty(name)) return string.Empty;
+
+		string text = name.Replace("-", "-\u200B", StringComparison.Ordinal);
+
+		return IsLargeText ? LastPart.Replace(text, "\u200B") : text;
+	}
+
+	[GeneratedRegex(@"(?<=\p{L}{3})(?=(straße|platz|brücke|bahnhof|friedhof|siedlung)\b)")]
+	private static partial Regex LastPart { get; }
 
 	public static string Time(DateTimeOffset value) =>
 		TimeZoneInfo.ConvertTime(value, Zone).ToString("HH:mm", CultureInfo.CurrentCulture);

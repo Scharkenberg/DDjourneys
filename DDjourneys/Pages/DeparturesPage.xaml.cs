@@ -20,6 +20,12 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 		BindingContext = _vm = vm;
 
 		Narrow.WhenLow(StopBlock, FitHeight);
+		Narrow.WhenTiny(LineCard, tiny => _vm.IsTiny = tiny);
+		Narrow.WhenStacked(LineRow, stacked =>
+		{
+			_cramped = stacked;
+			ShowStopActions();
+		});
 		vm.PropertyChanged += (_, e) =>
 		{
 			if (e.PropertyName == nameof(DeparturesViewModel.StopName) && vm.IsLow) FitHeight(low: true);
@@ -100,9 +106,25 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 			foreach (IconButton button in _stopActions) HeaderActions.Add(button);
 		}
 
-		foreach (IconButton button in _stopActions ?? []) button.IsVisible = low && (_vm.HasStop || button.Glyph != IconGlyph.Share);
+		ShowStopActions();
 
 		Say(low ? _vm.StopName : null);
+	}
+
+	private bool _cramped;
+
+	/// <summary>In a very narrow pane four buttons cut the stop's name to a few letters: the search offers the position too.</summary>
+	private void ShowStopActions()
+	{
+		foreach (IconButton button in _stopActions ?? [])
+		{
+			button.IsVisible = _vm.IsLow && button.Glyph switch
+			{
+				IconGlyph.Share => _vm.HasStop,
+				IconGlyph.Locate => !_cramped,
+				_ => true
+			};
+		}
 	}
 
 	/// <summary>The map in pick mode: a tapped stop becomes the stop of the board.</summary>

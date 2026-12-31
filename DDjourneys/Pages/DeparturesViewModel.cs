@@ -252,6 +252,9 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	/// <summary>A window of little height: date and time show only once they are asked for, or when they are not now.</summary>
 	public bool IsLow { get; set => SetProperty(ref field, value, WhenState); }
 
+	/// <summary>The small part of a split screen: the row of lines goes, unless one is picked, or no departure would be in view.</summary>
+	public bool IsTiny { get; set => SetProperty(ref field, value, [nameof(ShowLineFilter)]); }
+
 	private bool IsWhenOpen { get; set => SetProperty(ref field, value, WhenState); }
 
 	public bool ShowWhen => !IsLow || IsNotNow || IsWhenOpen;
@@ -341,7 +344,7 @@ public sealed partial class DeparturesViewModel : StatusViewModel
 	/// always there), so the row never appears above a board already drawn. Left out in simple mode, and when the first load
 	/// failed: there is nothing to filter then.
 	/// </summary>
-	public bool ShowLineFilter => HasStop && SimpleMode.Current.Off && (LineChips.Count > 0 || !MessageIsError);
+	public bool ShowLineFilter => HasStop && SimpleMode.Current.Off && (!IsTiny || !IsEveryLine) && (LineChips.Count > 0 || !MessageIsError);
 
 	private void OnSimpleModeChanged(object? sender, EventArgs e) =>
 		OnPropertyChanged(nameof(ShowLineFilter));

@@ -4,7 +4,7 @@ namespace DDjourneys.Support;
 public static class Stacks
 {
 	/// <summary>
-	/// On a grid of two columns, <c>{DynamicResource Large}</c>: what stands in the second one goes below the first, each
+	/// On a grid of two columns, <c>{DynamicResource Stacked}</c>: what stands in the second one goes below the first, each
 	/// with the whole width. The grid names two rows; their spacing comes with the second one.
 	/// </summary>
 	public static readonly BindableProperty BelowProperty = BindableProperty.CreateAttached("Below", typeof(bool), typeof(Stacks), false,

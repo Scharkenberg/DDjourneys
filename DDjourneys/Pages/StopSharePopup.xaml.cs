@@ -29,12 +29,12 @@ public partial class StopSharePopup : Controls.Sheet
 
 		// A phone on its side showed the code alone: it gives way as far as the window asks, and the rows stand beside it.
 		bool low = Narrow.IsLow;
-		Parts.From = low ? 400 : double.PositiveInfinity;
+		Parts.From = low ? 360 : double.PositiveInfinity;
 		UnderCode.IsVisible = !low && _share.QrPayload is not null;
 
 		if (low && _share.QrPayload is not null)
 		{
-			QrImage.WidthRequest = QrImage.HeightRequest = Math.Clamp(Narrow.WindowHeight - 200, 150, 240);
+			QrImage.WidthRequest = QrImage.HeightRequest = Math.Clamp(Math.Min(Narrow.WindowHeight - 200, Narrow.WindowWidth / 2 - 50), 140, 240);
 			QrBlock.Remove(CodeCaption);
 			CodeCaption.HorizontalTextAlignment = TextAlignment.Start;
 			CodeCaption.Margin = new Thickness(12, 0, 12, 8);

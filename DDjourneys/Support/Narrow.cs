@@ -28,6 +28,9 @@ internal static class Narrow
 	/// <summary>A window lower than this is a phone on its side (the tab bar's limit too).</summary>
 	private const double LowWindow = 600;
 
+	/// <summary>The small part of a phone's split screen: under its title and tabs is room for three rows.</summary>
+	private const double TinyWindow = 360;
+
 	private static readonly BindableProperty IsOnProperty = BindableProperty.CreateAttached("IsOn", typeof(bool), typeof(Narrow), false);
 
 	/// <summary>The window has little height, above all beside a keyboard.</summary>
@@ -35,6 +38,9 @@ internal static class Narrow
 
 	/// <summary>Infinite until the platform has named it.</summary>
 	public static double WindowHeight => Application.Current?.Windows is [{ Height: > 0 and double height }, ..] ? height : double.PositiveInfinity;
+
+	/// <summary>Infinite until the platform has named it.</summary>
+	public static double WindowWidth => Application.Current?.Windows is [{ Width: > 0 and double width }, ..] ? width : double.PositiveInfinity;
 
 	private static double TextScale => Math.Max(1, SystemAccessibility.TextScale * Theme.TextFactor);
 
@@ -51,18 +57,19 @@ internal static class Narrow
 
 		double text = TextScale;
 		double room = width / text;
-		// Large text in a narrow pane: what stands beside something else goes below it (Stacks).
-		bool large = Format.IsLargeText && room < 340;
-		Write(pane, "Large", large, false);
+		// Large text in a narrow pane, or a split screen beside the camera (280 to use): what stands beside something
+		// else goes below it (Stacks).
+		bool stacked = room < (Format.IsLargeText ? 340 : 330);
+		Write(pane, "Stacked", stacked, false);
 		// The largest text on a phone: not even two short words stand beside each other.
-		Write(pane, "Huge", large && room < 220, false);
+		Write(pane, "Huge", room < 220, false);
 		// A delay stands under its time there, but not every time has one: the two times of a card stay level.
-		Write(pane, "TimesAt", large ? LayoutOptions.Start : LayoutOptions.Center, LayoutOptions.Center);
+		Write(pane, "TimesAt", stacked ? LayoutOptions.Start : LayoutOptions.Center, LayoutOptions.Center);
 		Write(pane, "TimeColumn", Math.Max(76, 44 * text), 76d);
 		Write(pane, "TimeColumnTight", Math.Max(66, 44 * text), 66d);
 		Write(pane, "Roomy", room >= Roomy, true);
 		// "2 changes" stays on one line.
-		Write(pane, "FactsMax", room >= Roomy ? 176d : room >= 400 ? 140d : Math.Clamp(78 * text, 112, 140), 176d);
+		Write(pane, "FactsMax", room >= Roomy ? 176d : room >= 400 ? 140d : Math.Clamp(78 * text, stacked ? 78 : 112, 140), 176d);
 
 		bool on = width < BelowTimes;
 
@@ -96,6 +103,7 @@ internal static class Narrow
 	private static void FitHeight(VisualElement pane, double width)
 	{
 		Write(pane, "Tall", !IsLow, true);
+		Write(pane, "Tiny", WindowHeight < TinyWindow, false);
 		// Large text leaves as few rows as a low window.
 		bool days = width >= RowOfDays || WindowHeight >= HeightOfDays * TextScale;
 		Write(pane, "DayStrip", days, true);
@@ -124,6 +132,12 @@ internal static class Narrow
 
 	/// <summary>Tells when the pane of a view gets less room than for a button beside the searched names, and when it has it again.</summary>
 	public static void WhenSlim(View view, Action<bool> slim) => Follow(view, "Roomy", roomy => slim(!roomy));
+
+	/// <summary>Tells when a pane gets too narrow for two things beside each other, and when it has the room again.</summary>
+	public static void WhenStacked(View view, Action<bool> stacked) => Follow(view, "Stacked", stacked);
+
+	/// <summary>Tells when the window gets as low as the small part of a split screen, and when it grows again.</summary>
+	public static void WhenTiny(View view, Action<bool> tiny) => Follow(view, "Tiny", tiny);
 
 	private static void Follow(View view, string token, Action<bool> changed)
 	{

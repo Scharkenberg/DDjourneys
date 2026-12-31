@@ -15,7 +15,7 @@ paths:
 - "Use my location" always sets the nearest stop, also over a chosen one. A position rougher than 1 km (`DeviceLocator.IsCoarse`) names no stop, here and in the planner; it only centres the map.
 - What is shown from memory names its time by `Format.Stamp` (with the day when it is not today) and leaves out what has left.
 - Kept boards (`BoardCache`, a file: Windows settings hold a few KB only): the last 30 now-boards, unfiltered only. Shown at once while the first answer is on its way and when a fetch fails, never over rows on screen.
-- Once the stop has scrolled away the page header names it. In a low window (`Narrow.WhenLow`) it always does: search, position, map and share stand in the title row, and "Now…" opens date and time.
+- Once the stop has scrolled away the page header names it. In a low window (`Narrow.WhenLow`) it always does: search, position, map and share stand in the title row, and "Now…" opens date and time. In the small part of a split screen (`Narrow.WhenTiny`) the row of lines goes too.
 - Line search in the place search knows only lines a board or stop has shown (`LineIndex`, memory only). Arrival boards are kept out of it.
 
 ## The past

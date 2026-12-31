@@ -240,7 +240,9 @@ final class MapControls {
 		boolean flat = height < dp(300);
 		// Under the buttons (206 with their gaps) the panel needs another 241, and the map's own bottom row 100.
 		boolean aside = height < dp(560);
-		int buttons = flat ? 98 : 44;
+		// The small part of a split screen: not even two rows fit, all four stand in one.
+		boolean row = height < dp(118);
+		int buttons = row ? 206 : flat ? 98 : 44;
 		int right = 10 + buttons + 6;
 		// Margins, padding and the rule between the switches and the link take 37.
 		boolean tight = height < dp(37 + 40 * rows.size());
@@ -250,9 +252,17 @@ final class MapControls {
 			turnButtons(flat);
 		}
 
+		if (row != (column.getOrientation() == LinearLayout.HORIZONTAL)) {
+			LinearLayout.LayoutParams next = groupParams(row ? 0 : 10);
+
+			next.leftMargin = row ? dp(10) : 0;
+			lower.setLayoutParams(next);
+			column.setOrientation(row ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+		}
+
 		// Two rows of buttons end at 108, the "i" takes the last 44: lower still, it stands beside them.
 		FrameLayout.LayoutParams corner = (FrameLayout.LayoutParams) attribution.getLayoutParams();
-		int side = height < dp(152) ? dp(10 + buttons) : 0;
+		int side = !row && height < dp(152) ? dp(10 + buttons) : 0;
 
 		if (corner.rightMargin != side) {
 			corner.rightMargin = side;

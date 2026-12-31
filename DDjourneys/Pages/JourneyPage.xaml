@@ -639,7 +639,7 @@
 										Color="{DynamicResource Accent}" />
 									<Grid
 										Grid.Column="1"
-										support:Stacks.Below="{DynamicResource Large}"
+										support:Stacks.Below="{DynamicResource Stacked}"
 										ColumnDefinitions="*,Auto"
 										ColumnSpacing="{DynamicResource SpaceS}"
 										RowDefinitions="Auto,Auto"

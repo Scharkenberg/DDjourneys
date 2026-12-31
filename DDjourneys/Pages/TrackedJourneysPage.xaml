@@ -237,7 +237,7 @@
 														</Grid>
 
 														<Grid
-															support:Stacks.Below="{DynamicResource Large}"
+															support:Stacks.Below="{DynamicResource Stacked}"
 															ColumnDefinitions="*,*"
 															ColumnSpacing="{DynamicResource SpaceS}"
 															RowDefinitions="Auto,Auto"
@@ -552,7 +552,7 @@
 
 																	<!--  "Stop following" takes the width its text needs, pause the rest  -->
 																	<Grid
-																		support:Stacks.Below="{DynamicResource Large}"
+																		support:Stacks.Below="{DynamicResource Stacked}"
 																		ColumnDefinitions="*,Auto"
 																		ColumnSpacing="{DynamicResource SpaceS}"
 																		RowDefinitions="Auto,Auto"

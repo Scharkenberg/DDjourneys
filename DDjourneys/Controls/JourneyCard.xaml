@@ -14,7 +14,7 @@
 
 				<!--  The time takes what it needs and never breaks; the facts beside it wrap in the rest  -->
 				<Grid
-					support:Stacks.Below="{DynamicResource Large}"
+					support:Stacks.Below="{DynamicResource Stacked}"
 					ColumnDefinitions="Auto,*"
 					ColumnSpacing="{DynamicResource SpaceM}"
 					RowDefinitions="Auto,Auto"
@@ -96,6 +96,7 @@
 						<Label
 							Margin="0,0,1,0"
 							support:Digits.Tabular="True"
+							LineBreakMode="NoWrap"
 							StyleClass="Time"
 							Text="{Binding DepartureTime}" />
 						<controls:DelayNote
@@ -130,6 +131,7 @@
 						Wrap="Wrap">
 						<Label
 							support:Digits.Tabular="True"
+							LineBreakMode="NoWrap"
 							StyleClass="Time"
 							Text="{Binding ArrivalTime}" />
 						<controls:DelayNote
@@ -144,7 +146,7 @@
 				<controls:LazyView IsShown="{Binding ShowEndpoints}">
 					<DataTemplate x:DataType="support:JourneyCardModel">
 						<Grid
-							support:Stacks.Below="{DynamicResource Large}"
+							support:Stacks.Below="{DynamicResource Stacked}"
 							ColumnDefinitions="*,*"
 							ColumnSpacing="{DynamicResource SpaceS}"
 							RowDefinitions="Auto,Auto"
