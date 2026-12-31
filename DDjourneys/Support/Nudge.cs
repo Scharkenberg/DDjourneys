@@ -31,5 +31,6 @@ public static class Nudge
 
 	/// <summary>Between the results and the buttons above and below them: Android puts the list's item spacing there too.</summary>
 	public static Thickness AboveList { get; } = new(0, 0, 0, Android ? 0 : 10);
+	public static Thickness OnTopOfList { get; } = new(0, Android ? 0 : 10, 0, 0);
 	public static Thickness BelowList { get; } = new(0, Android ? 0 : 10, 0, 12);
 }

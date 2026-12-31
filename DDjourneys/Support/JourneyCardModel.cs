@@ -97,13 +97,10 @@ public sealed partial class JourneyCardModel : ObservableObject
 	/// <summary>"42 min · 1 transfer · 2,70 €" (simple card).</summary>
 	public string FactsText => $"{DurationText} \u00b7 {Changes(" \u00b7 ")}";
 
-	/// <summary>"1 transfer · 2,70 €", without the price when there is none; without the dot where large text may break the line there.</summary>
-	public string ChangesText => Changes(IsSlim && Format.IsLargeText ? "\u2003" : " \u00b7 ");
+	/// <summary>"1 transfer · 2,70 €", without the price when there is none; a line too narrow for both breaks behind the dot.</summary>
+	public string ChangesText => Changes("\u00a0\u00b7 ");
 
 	private string Changes(string between) => PriceText is { } price ? TransfersText + between + price : TransfersText;
-
-	/// <summary>The card stands in a pane of an ordinary phone's width (told by the card).</summary>
-	public bool IsSlim { get; set => SetProperty(ref field, value, [nameof(ChangesText)]); }
 
 	/// <summary>The one next step of the journey ("Walk 4 min · to Postplatz", "61 · to Pirnaischer Platz").</summary>
 	// Android broke "Julius-Vahlteich-Straße" inside a word: the zero-width space lets the line end after the hyphen.

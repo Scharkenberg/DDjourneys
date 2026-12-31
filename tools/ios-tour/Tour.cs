@@ -83,7 +83,7 @@ internal static class Tour
 			await TabRoots.OpenAsync(Routes.Plan);
 			await Task.Delay(1000);
 			await ShotAsync("planner");
-			ContractEntry.SubmitUri($"ddjourneys://plan?from=Hauptbahnhof&to=Hellerau&search=0&ref={_pass}");
+			ContractEntry.SubmitUri($"ddjourneys://plan?from=Hauptbahnhof&to=Hellerau&search=0&ref={_pass.Replace('+', '-')}");
 			await Task.Delay(3000);
 			await ShotAsync("planner-filled");
 			if (all) await EndsAsync("planner");
@@ -157,7 +157,7 @@ internal static class Tour
 		await Step("departures", async () =>
 		{
 			await TabRoots.OpenAsync(Routes.Plan);
-			ContractEntry.SubmitUri($"ddjourneys://departures?at=Postplatz&ref={_pass}");
+			ContractEntry.SubmitUri($"ddjourneys://departures?at=Postplatz&ref={_pass.Replace('+', '-')}");
 			await Until(() => Model<DeparturesViewModel>() is { Rows.Count: > 0 });
 			await Task.Delay(1500);
 			await ShotAsync("departures");
@@ -187,7 +187,7 @@ internal static class Tour
 		await Step("map", async () =>
 		{
 			await TabRoots.OpenAsync(Routes.Plan);
-			ContractEntry.SubmitUri($"ddjourneys://map?at=Postplatz&ref={_pass}");
+			ContractEntry.SubmitUri($"ddjourneys://map?at=Postplatz&ref={_pass.Replace('+', '-')}");
 			await Task.Delay(10000);
 			await ShotAsync("map");
 		});

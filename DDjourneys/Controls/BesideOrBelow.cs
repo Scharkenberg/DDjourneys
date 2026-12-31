@@ -38,6 +38,9 @@ public sealed partial class BesideOrBelow : Layout
 
 	private sealed class Manager(BesideOrBelow layout) : ILayoutManager
 	{
+		/// <summary>iOS has no icon at a field's far end: below, the fields are as wide as the card.</summary>
+		private static bool FillsBelow => OperatingSystem.IsIOS();
+
 		private double Top => Density.Profile.PaddingVertical(layout.Above);
 
 		/// <summary>Without the first view the second has the place alone.</summary>
@@ -49,7 +52,7 @@ public sealed partial class BesideOrBelow : Layout
 			double text = Math.Max(1, SystemAccessibility.TextScale * Theme.TextFactor);
 			bool beside = double.IsFinite(width) && width >= layout.From * text && !IsAlone;
 
-			return (beside, layout.SecondWidth > 0 ? Math.Min(width, layout.SecondWidth * text)
+			return (beside, layout.SecondWidth > 0 && (beside || !FillsBelow) ? Math.Min(width, layout.SecondWidth * text)
 				: beside ? (width - layout.Spacing) / 2 : width);
 		}
 

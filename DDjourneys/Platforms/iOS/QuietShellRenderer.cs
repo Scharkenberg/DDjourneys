@@ -49,12 +49,21 @@ public sealed class QuietShellRenderer : ShellRenderer
 		private UIUserInterfaceSizeClass _height;
 
 		/// <summary>
-		/// After a turn the bar stood 19 points too high sideways (measured against Apple's Files): its frame seems to keep the
-		/// height it had upright. It is measured again once per turn; the log says what came of it.
+		/// After a turn UIKit gives the bar its new height (64 sideways) but leaves it where the higher one began (83): it stood
+		/// 19 points above the bottom. It is measured again once per turn, and put back to the bottom whenever it is off it.
 		/// </summary>
 		public override void UpdateLayout(UITabBarController controller)
 		{
 			base.UpdateLayout(controller);
+
+			CoreGraphics.CGRect frame = controller.TabBar.Frame;
+			nfloat bottom = controller.View!.Bounds.Height;
+
+			if (frame.Height > 0 && frame.Height < bottom && frame.Y > bottom / 2 && Math.Abs(frame.Bottom - bottom) > 0.5)
+			{
+				frame.Y = bottom - frame.Height;
+				controller.TabBar.Frame = frame;
+			}
 
 			UIUserInterfaceSizeClass height = controller.TraitCollection.VerticalSizeClass;
 

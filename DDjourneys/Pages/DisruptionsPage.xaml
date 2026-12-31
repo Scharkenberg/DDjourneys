@@ -172,7 +172,7 @@
 				</CollectionView.ItemsLayout>
 
 				<CollectionView.Header>
-					<VerticalStackLayout>
+					<VerticalStackLayout Padding="{x:Static support:Nudge.OnTopOfList}">
 
 						<!--  The watched lines' own disruptions, pinned above the list  -->
 						<Label

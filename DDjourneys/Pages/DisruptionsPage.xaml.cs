@@ -20,7 +20,13 @@ public partial class DisruptionsPage : PlainPage
 			Header.Take(Field);
 
 			Above.Remove(ShortTerm);
+#if IOS
+			// The glass around it is as high as what it holds: a height that did not count left a stripe through the words.
+			ShortTerm.Margin = new Thickness(14, 0, 4, 0);
+			Dense.SetMinHeight(ShortTerm, 36);
+#else
 			ShortTerm.Margin = new Thickness(0, -8, 8, -8);
+#endif
 			ShortTerm.VerticalOptions = LayoutOptions.Center;
 			HeaderActions.Add(ShortTerm);
 			Above.SetBinding(IsVisibleProperty, static (DisruptionsViewModel model) => model.IsLimited);

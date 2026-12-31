@@ -33,7 +33,7 @@ The owner tests on an iPhone SE, an iPad mini and a virtual iPhone, all iOS 27. 
 - `SetNavBarVisibilityAnimationEnabled` is off and Shell's bar hidden before the first layout, else a page slides up on a tab's first opening.
 - No page fade of MAUI's: `Loaded` comes up to 230 ms late. iOS blends the tabs itself, and pages through a `CATransition` of 100 ms on the navigation view (`QuietShellRenderer`).
 - `[UI] ... does not settle` in the log is a layout loop.
-- Open: in landscape the tab bar stood 19 points higher than in Apple's apps on the virtual iPhone, cause unproven. On the iPhone SE it has exactly the height it asks for (83 upright, 64 sideways, `[UI] tab bar` in the log).
+- After a turn UIKit gives the tab bar its new height but leaves it where the higher one began (y 307, height 64 of 390): `FloatingTabBar.UpdateLayout` puts it back to the bottom.
 
 ## Native details
 - **A view with a spoken description and buttons in it**: MAUI makes it one element, which hides the buttons from VoiceOver. `SpokenGroup` turns every described layout, border and content view into a group (description first, then its buttons); nothing to do per page.
