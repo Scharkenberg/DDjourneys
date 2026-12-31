@@ -104,9 +104,19 @@ public static class Dense
 			if (!double.IsNaN(height))
 			{
 				// The page header is as tall as its icons need, not a whole row of the largest text with a hole under the title.
+#if IOS
+				// Its icons are round there at every text size, and the title brings its own height.
+				element.MinimumHeightRequest = element switch
+				{
+					Controls.PageHeader => profile.Hit(height),
+					Controls.IconButton => IconWidth(profile.Hit(height), textScale),
+					_ => profile.Hit(height) * textScale
+				};
+#else
 				element.MinimumHeightRequest = element is Controls.PageHeader
 					? Math.Max(profile.Hit(height), profile.Hit(40) * textScale)
 					: profile.Hit(height) * textScale;
+#endif
 #if IOS
 				// Round ends at every text size and density, like the chips: half of the height the button has now.
 				if (element is Button round) round.CornerRadius = (int)(round.MinimumHeightRequest / 2);

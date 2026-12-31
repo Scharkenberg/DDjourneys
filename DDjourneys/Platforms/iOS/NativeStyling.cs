@@ -37,6 +37,15 @@ internal static class NativeStyling
 		DatePickerHandler.Mapper.AppendToMapping(Key, (handler, _) => Field(handler.PlatformView));
 		TimePickerHandler.Mapper.AppendToMapping(Key, (handler, _) => Field(handler.PlatformView));
 
+		// Words that do not fit a button at a large text size get smaller there; UIKit cut them off.
+		ButtonHandler.Mapper.AppendToMapping(Key, (handler, _) =>
+		{
+			if (handler.PlatformView.TitleLabel is not { } words) return;
+
+			words.AdjustsFontSizeToFitWidth = true;
+			words.MinimumScaleFactor = 0.6f;
+		});
+
 		// A row that goes on sideways fades out at that end, as on Android: a cut stop name or chip looked like a mistake.
 		ScrollViewHandler.Mapper.AppendToMapping(Key, (handler, view) =>
 		{

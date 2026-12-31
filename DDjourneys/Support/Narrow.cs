@@ -65,11 +65,18 @@ internal static class Narrow
 		Write(pane, "Huge", room < 220, false);
 		// A delay stands under its time there, but not every time has one: the two times of a card stay level.
 		Write(pane, "TimesAt", stacked ? LayoutOptions.Start : LayoutOptions.Center, LayoutOptions.Center);
-		Write(pane, "TimeColumn", Math.Max(76, 44 * text), 76d);
-		Write(pane, "TimeColumnTight", Math.Max(66, 44 * text), 66d);
+		// "21:48" in a line, in the wider digits of iOS too.
+		double clock = (OperatingSystem.IsIOS() ? 49 : 44) * text;
+		Write(pane, "TimeColumn", Math.Max(76, clock), 76d);
+		Write(pane, "TimeColumnTight", Math.Max(66, clock), 66d);
 		Write(pane, "Roomy", room >= Roomy, true);
 		// "2 changes" stays on one line.
-		Write(pane, "FactsMax", room >= Roomy ? 176d : room >= 400 ? 140d : Math.Clamp(78 * text, stacked ? 78 : 112, 140), 176d);
+		double facts = room >= Roomy ? 176d : room >= 400 ? 140d : Math.Clamp(78 * text, stacked ? 78 : 112, 140);
+#if IOS
+		// The two times come first: what they leave is for the facts, at least the longest word of them.
+		if (stacked && text > 1.3) facts = Math.Max(FactsWord * text, Math.Min(facts, width - CardFrame - 2 * TimeEms * SmallTime(width) * SystemAccessibility.TextScale));
+#endif
+		Write(pane, "FactsMax", facts, 176d);
 
 		bool on = width < BelowTimes;
 
@@ -79,7 +86,7 @@ internal static class Narrow
 
 		pane.SetValue(IsOnProperty, on);
 
-		foreach ((string key, object narrow) in Tokens())
+		foreach ((string key, object narrow) in Tokens(width))
 		{
 			if (!shared.TryGetValue(key, out object? common) || common is null) continue;
 
@@ -145,11 +152,34 @@ internal static class Narrow
 		view.SetDynamicResource(FollowedProperty, token);
 	}
 
-	private static IEnumerable<(string Key, object Value)> Tokens()
+	/// <summary>The large time of a card in a narrow pane; on iOS as large as two of them and the facts have room for.</summary>
+	private static double SmallTime(double width)
+	{
+		double time = Theme.SizeOf(24);
+#if IOS
+		double fits = (width - CardFrame - FactsWord * TextScale) / (2 * TimeEms) / Math.Max(1, SystemAccessibility.TextScale);
+
+		time = Math.Min(time, Math.Round(Math.Max(fits, 14), 1));
+#endif
+		return time;
+	}
+
+#if IOS
+	/// <summary>What is not text in a card across a pane: the pane's and the card's sides, two gaps.</summary>
+	private const double CardFrame = 88;
+
+	/// <summary>"1 Umstieg" breaks after the number, never in the word: its width at the normal size.</summary>
+	private const double FactsWord = 54;
+
+	/// <summary>The width of "21:48" in the system's semibold, in heights of its letters.</summary>
+	private const double TimeEms = 2.7;
+#endif
+
+	private static IEnumerable<(string Key, object Value)> Tokens(double width)
 	{
 		foreach ((string, object) token in Density.TokensOf(DensityProfile.Compact)) yield return token;
 
-		double time = Math.Round(24 * Theme.TextFactor, 1);
+		double time = SmallTime(width);
 		yield return ("FontTime", time);
 		yield return ("FontHeadline", time);
 		yield return ("ChipLineWidth", 58d);

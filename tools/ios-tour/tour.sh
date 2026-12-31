@@ -22,7 +22,7 @@ DEVICE="$(within 60 xcrun simctl create "$NAME" "$TYPE")" || { echo "::warning::
 
 within 420 xcrun simctl bootstatus "$DEVICE" -b > /dev/null || echo "::warning::$NAME: slow to boot"
 within 300 xcrun simctl install "$DEVICE" "$APP"
-within 90 xcrun simctl privacy "$DEVICE" grant location "$ID"
+within 90 xcrun simctl privacy "$DEVICE" grant location "$ID" || within 90 xcrun simctl privacy "$DEVICE" grant location "$ID"
 within 90 xcrun simctl location "$DEVICE" set 51.0504,13.7373
 
 # Defaults given at the start win over stored ones: German, the log on.
@@ -48,9 +48,9 @@ while true; do
 
 	case "$WHAT" in
 	shot)
-		# A device with two screens wants to be told which: "internal" is the one that is on.
+		# A device with two screens wants to be told which: 1 is the one that is on, the closed one of the Duo.
 		within 30 xcrun simctl io "$DEVICE" screenshot --type=png "$OUT/$FIRST.png" > /dev/null 2>&1 \
-			|| within 30 xcrun simctl io "$DEVICE" screenshot --type=png --display=internal "$OUT/$FIRST.png" > /dev/null
+			|| within 30 xcrun simctl io "$DEVICE" screenshot --type=png --display=1 "$OUT/$FIRST.png" > /dev/null
 
 		# The screen is always taken upright.
 		if [ "$SECOND" = 1 ] && [ "$(sips -g pixelWidth "$OUT/$FIRST.png" | awk '/pixelWidth/ { print $2 }')" -lt "$(sips -g pixelHeight "$OUT/$FIRST.png" | awk '/pixelHeight/ { print $2 }')" ]; then

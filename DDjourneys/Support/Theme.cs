@@ -186,6 +186,20 @@ public static class Theme
 	/// <summary>The factor of <see cref="TextSize"/> on the type-scale tokens and the row scaling.</summary>
 	public static double TextFactor => Core.Theming.TextSizeProfile.FactorOf(TextSize);
 
+	/// <summary>A type-scale token at the app-side text size.</summary>
+	internal static double SizeOf(double token)
+	{
+		double size = token * TextFactor;
+#if IOS
+		// MAUI enlarges every text by the factor of body text (17). In Apple's own styles, as on Android, large text grows by
+		// no more points than body text does; by the factor, a title or a time at a large setting was cut.
+		double scale = SystemAccessibility.TextScale;
+
+		if (scale > 1 && size > 17) size = (size + 17 * (scale - 1)) / scale;
+#endif
+		return Math.Round(size, 1);
+	}
+
 	public static void Initialize(Application app, AppSettings settings)
 	{
 		_app = app;
@@ -700,11 +714,9 @@ public static class Theme
 
 			// The type-scale tokens scale with the app-side text size; the styles read them as
 			// DynamicResource, so a change reaches every styled label.
-			double factor = TextFactor;
-
 			foreach ((string key, double size) in Core.Theming.TextSizeProfile.Tokens)
 			{
-				changed |= Set(resources, key, Math.Round(size * factor, 1));
+				changed |= Set(resources, key, SizeOf(size));
 			}
 
 			bool darkChanged = IsDark != dark;
