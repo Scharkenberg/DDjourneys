@@ -33,13 +33,21 @@ internal sealed class ListHandler : CollectionViewHandler2
 		list.ContentOffset = new CoreGraphics.CGPoint(list.ContentOffset.X, -list.AdjustedContentInset.Top);
 	}
 
-	/// <summary>Every change of the offset or the insets lays the list out: seen here before it is drawn.</summary>
 	private sealed class Controller2(ReorderableItemsView view, UICollectionViewLayout layout) : ReorderableItemsViewController2<ReorderableItemsView>(view, layout)
 	{
-		public override void ViewDidLayoutSubviews()
+		protected override UICollectionViewDelegateFlowLayout CreateDelegator() => new Delegator2(ItemsViewLayout, this);
+	}
+
+	/// <summary>The list tells its delegate of every new offset and inset; its controller's layout methods see neither (UIKit wraps the list in a view of its own).</summary>
+	private sealed class Delegator2(UICollectionViewLayout layout, Controller2 controller) :
+		ReorderableItemsViewDelegator2<ReorderableItemsView, ReorderableItemsViewController2<ReorderableItemsView>>(layout, controller)
+	{
+		public override void Scrolled(UIScrollView scrollView)
 		{
-			base.ViewDidLayoutSubviews();
-			KeepTop(CollectionView);
+			base.Scrolled(scrollView);
+			KeepTop(scrollView);
 		}
+
+		public override void DidChangeAdjustedContentInset(UIScrollView scrollView) => KeepTop(scrollView);
 	}
 }
