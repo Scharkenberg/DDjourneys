@@ -108,6 +108,7 @@ internal static class Tour
 			await Until(() => Model<ResultsViewModel>() is { IsLoading: false, IsPaging: false, Items.Count: > 0 });
 			await Task.Delay(1000);
 			await ShotAsync("results");
+			await InsetsAsync();
 			if (all) await EndsAsync("results");
 
 			// The one with the most to show.
@@ -285,6 +286,30 @@ internal static class Tour
 		foreach (UIView child in view.Subviews)
 		{
 			foreach (UIView each in Under(child)) yield return each;
+		}
+	}
+
+	/// <summary>Why the list of results starts under the header: who above it knows of the safe area, and which behaviour uses it.</summary>
+	private static async Task InsetsAsync()
+	{
+		foreach (UICollectionView list in Under(Window).OfType<UICollectionView>())
+		{
+			void Tell(string when) => Note($"list {when}: {list.ContentInsetAdjustmentBehavior}, offset {list.ContentOffset.Y:F1}, adjusted {list.AdjustedContentInset}, content {list.ContentInset}, height {list.ContentSize.Height:F0} of {list.Bounds.Height:F0}, bounces {list.AlwaysBounceVertical}, delegate {list.Delegate?.GetType().Name}");
+
+			for (UIResponder? each = list; each is not null and not UIWindow; each = each.NextResponder)
+			{
+				if (each is UIView view) Note($"  {view.GetType().Name} {view.Class.Name} {view.Frame} safe {view.SafeAreaInsets}");
+				if (each is UIViewController controller) Note($"  = {controller.GetType().Name} in {controller.ParentViewController?.GetType().Name ?? "none"}, adds {controller.AdditionalSafeAreaInsets}");
+			}
+
+			Tell("as found");
+
+			foreach (UIScrollViewContentInsetAdjustmentBehavior behavior in (UIScrollViewContentInsetAdjustmentBehavior[])[UIScrollViewContentInsetAdjustmentBehavior.Always, UIScrollViewContentInsetAdjustmentBehavior.Never, UIScrollViewContentInsetAdjustmentBehavior.Automatic])
+			{
+				list.ContentInsetAdjustmentBehavior = behavior;
+				await Task.Delay(300);
+				Tell("then");
+			}
 		}
 	}
 
