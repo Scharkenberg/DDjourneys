@@ -150,7 +150,11 @@
 				<VerticalStackLayout support:Dense.Padding="12,8" Spacing="6">
 					<Label FontFamily="{DynamicResource FontSemibold}" Text="{localization:Tr Settings.MapKeyTitle}" />
 
-					<Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SpaceS}">
+					<Grid
+						support:Stacks.Below="{DynamicResource Stacked}"
+						ColumnDefinitions="*,Auto"
+						ColumnSpacing="{DynamicResource SpaceS}"
+						RowDefinitions="Auto,Auto">
 						<Entry
 							ClearButtonVisibility="WhileEditing"
 							IsSpellCheckEnabled="False"

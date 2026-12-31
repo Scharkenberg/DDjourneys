@@ -22,7 +22,7 @@ DEVICE="$(within 60 xcrun simctl create "$NAME" "$TYPE")" || { echo "::warning::
 
 within 420 xcrun simctl bootstatus "$DEVICE" -b > /dev/null || echo "::warning::$NAME: slow to boot"
 within 300 xcrun simctl install "$DEVICE" "$APP"
-within 90 xcrun simctl privacy "$DEVICE" grant location "$ID" || within 90 xcrun simctl privacy "$DEVICE" grant location "$ID"
+within 90 xcrun simctl privacy "$DEVICE" grant location "$ID"
 within 90 xcrun simctl location "$DEVICE" set 51.0504,13.7373
 
 # Defaults given at the start win over stored ones: German, the log on.

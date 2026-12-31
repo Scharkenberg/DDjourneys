@@ -43,7 +43,7 @@ internal static class NativeStyling
 			if (handler.PlatformView.TitleLabel is not { } words) return;
 
 			words.AdjustsFontSizeToFitWidth = true;
-			words.MinimumScaleFactor = 0.6f;
+			words.MinimumScaleFactor = 0.5f;
 		});
 
 		// A row that goes on sideways fades out at that end, as on Android: a cut stop name or chip looked like a mistake.

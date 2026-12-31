@@ -78,6 +78,14 @@ public sealed partial class PageHeader : Grid
 		// The title row lies at the top of its page (FramedPage), it does not fill a cell: a grid like that leaves its row as
 		// low as the content (GridLayoutManager.PrepareForArrange), and the title stood at the bar's top. It holds the row open.
 		_title.SetBinding(MinimumHeightRequestProperty, static (PageHeader h) => h.MinimumHeightRequest, source: this);
+		// At a large text size a long title gets smaller before it is cut.
+		_title.HandlerChanged += (_, _) =>
+		{
+			if (_title.Handler?.PlatformView is not UIKit.UILabel words) return;
+
+			words.AdjustsFontSizeToFitWidth = true;
+			words.MinimumScaleFactor = 0.7f;
+		};
 #endif
 		_title.SetBinding(Label.TextProperty, static (FramedPage p) => p.Heading, source: page);
 
