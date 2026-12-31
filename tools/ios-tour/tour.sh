@@ -12,6 +12,7 @@ TYPE="$(xcrun simctl list devicetypes | grep -F "$4 (" | head -1 | grep -oE 'com
 shift 5
 ID=dev.Scharkenberg.DDjourneys
 LIMIT=1200
+ASKED=
 mkdir -p "$OUT"
 
 # Nothing may hold the runner: every command has a time limit (macOS has no timeout).
@@ -20,20 +21,21 @@ within() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 DEVICE="$(within 60 xcrun simctl create "$NAME" "$TYPE")" || { echo "::warning::$NAME: no such simulator"; exit 0; }
 
 within 420 xcrun simctl bootstatus "$DEVICE" -b > /dev/null || echo "::warning::$NAME: slow to boot"
-within 120 xcrun simctl install "$DEVICE" "$APP"
-within 30 xcrun simctl privacy "$DEVICE" grant location "$ID"
-within 30 xcrun simctl location "$DEVICE" set 51.0504,13.7373
+within 300 xcrun simctl install "$DEVICE" "$APP"
+within 90 xcrun simctl privacy "$DEVICE" grant location "$ID"
+within 90 xcrun simctl location "$DEVICE" set 51.0504,13.7373
 
 # Defaults given at the start win over stored ones: German, the log on.
-STARTED="$(SIMCTL_CHILD_TOUR="$*" within 90 xcrun simctl launch "$DEVICE" "$ID" -AppleLanguages "(de)" -AppleLocale de_DE -developerOptions True -logToFile True)"
+STARTED="$(SIMCTL_CHILD_TOUR="$*" within 240 xcrun simctl launch "$DEVICE" "$ID" -AppleLanguages "(de)" -AppleLocale de_DE -developerOptions True -logToFile True)"
 echo "$NAME: $STARTED"
 APP_PID="${STARTED##*: }"
-DATA="$(within 30 xcrun simctl get_app_container "$DEVICE" "$ID" data)"
+DATA="$(within 90 xcrun simctl get_app_container "$DEVICE" "$ID" data)"
 ASK="$DATA/Library/Caches/tour-ask"
 END=$((SECONDS + LIMIT))
 
 while true; do
 	if [ $SECONDS -gt $END ]; then echo "::warning::$NAME: stopped after $LIMIT s"; break; fi
+	if [ -z "$ASKED" ] && [ $SECONDS -gt $((END - LIMIT + 150)) ]; then echo "::error::$NAME: the walk has not begun"; break; fi
 
 	if [ ! -f "$ASK" ]; then
 		kill -0 "$APP_PID" 2> /dev/null || { echo "::error::$NAME: the app has ended"; break; }
@@ -41,6 +43,7 @@ while true; do
 		continue
 	fi
 
+	ASKED=1
 	read -r WHAT FIRST SECOND < "$ASK" || true
 
 	case "$WHAT" in

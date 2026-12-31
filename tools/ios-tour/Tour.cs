@@ -24,12 +24,22 @@ internal static class Tour
 	private static bool _sideways;
 	private static Journey? _journey;
 
-	public static void Start() => _ = Task.Run(async () =>
+	/// <summary>On the main thread only: asked from another one before the window stood, the shell threw, and the walk never began.</summary>
+	public static void Start() => MainThread.BeginInvokeOnMainThread(async () =>
 	{
-		while (Shell.Current?.CurrentPage is not { IsLoaded: true }) await Task.Delay(200);
+		try
+		{
+			while (Application.Current?.Windows is not [{ Page: Shell { CurrentPage.IsLoaded: true } }, ..]) await Task.Delay(200);
 
-		await Task.Delay(2500);
-		await MainThread.InvokeOnMainThreadAsync(RunAsync);
+			await Task.Delay(2500);
+			Note("begins");
+			await RunAsync();
+		}
+		catch (Exception ex)
+		{
+			Note($"ended: {ex}");
+			await Tell("end");
+		}
 	});
 
 	/// <summary>TOUR names the passes: "upright:all sideways:key sideways+dark:key large:key w375:key".</summary>
@@ -311,6 +321,7 @@ internal static class Tour
 	{
 		try
 		{
+			Note(name);
 			await step();
 		}
 		catch (Exception ex)
