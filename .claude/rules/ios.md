@@ -27,7 +27,7 @@ The owner tests on an iPhone SE, an iPad mini and a virtual iPhone, all iOS 27. 
 
 ## Header and tab bar
 - The header is a layer over the body (`FramedPage`): the body scrolls under a frosted bar. `HeaderInset` hands its height to UIKit (`AdditionalSafeAreaInsets`; on the **parent** for a tab's root page, Shell clears the page's own).
-- The tab bar floats: what scrolls runs under it and UIKit gives it the end. A body `Grid` around a scroller sets `SafeAreaEdges="None,Container,None,None"`; a body that does not scroll (map, plans) keeps the default. Lists that fill a page get their insets switched back on by `NativeStyling`.
+- The tab bar floats: what scrolls runs under it and UIKit gives it the end. A body `Grid` around a scroller sets `SafeAreaEdges="None,Container,None,None"`; a body that does not scroll (map, plans) keeps the default. Lists that fill a page get their insets switched back on by `NativeStyling`. MAUI knows nothing of them and takes offset 0 for the top (a new layout, a new source, the end of a refresh): `ListHandler` puts the list back below the header.
 - Web views get no insets: `env(safe-area-inset-bottom)` in the page.
 - MAUI opens a grid's row to its minimum height only when the grid fills its cell: the header's title holds the row open.
 - `SetNavBarVisibilityAnimationEnabled` is off and Shell's bar hidden before the first layout, else a page slides up on a tab's first opening.

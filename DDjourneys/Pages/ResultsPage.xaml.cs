@@ -21,6 +21,8 @@ public partial class ResultsPage : PanePage
 		Search.SizeChanged += (_, _) => StatusStack.Margin = new Thickness(0, Search.Margin.Top + Search.Height + Narrow.Spacing(Area.Width).SpaceM, 0, 0);
 		// Between the cards of every page the same room, in a narrow pane too.
 		Area.SizeChanged += (_, _) => FitGaps();
+		// Before the list is made: another spacing later builds its layout and every card again.
+		FitGaps();
 
 		vm.OpenJourney = journey =>
 		{
@@ -56,9 +58,7 @@ public partial class ResultsPage : PanePage
 
 	private void FitGaps()
 	{
-		if (Area.Width <= 0) return;
-
-		double gap = Narrow.Spacing(Area.Width).SpaceM;
+		double gap = Narrow.Spacing(Area.Width > 0 ? Area.Width : double.PositiveInfinity).SpaceM;
 		Gaps.ItemSpacing = gap;
 
 		if (Nudge.AboveList.Bottom == 0) return;

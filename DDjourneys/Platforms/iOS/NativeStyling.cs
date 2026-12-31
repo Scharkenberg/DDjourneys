@@ -21,6 +21,7 @@ internal static class NativeStyling
 		PlainBorder.Install();
 		GlassView.Install();
 		SpokenGroup.Install();
+		ListHandler.Install();
 
 		EntryHandler.Mapper.AppendToMapping(Key, (handler, view) =>
 		{
