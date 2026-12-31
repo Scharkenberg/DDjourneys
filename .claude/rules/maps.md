@@ -24,7 +24,7 @@ paths:
 - The page must never navigate: empty anchors are stopped in the capture phase. Leaflet's css loads after ours, so ours carries `.leaflet-container`.
 - Colours that follow the theme are references (`MapScenes.ThemeRef(key)`, without `@`), resolved when sent.
 - On a low map (under 560) the layer panel opens beside the buttons with the map's whole height, in both engines, and under 300 the four buttons stand two by two; its rows are 40 there, in two columns where the map is lower still and wide enough.
-- After a change of size MapLibre Native draws one frame into a buffer of the old size: `DdNativeMap.repaint` asks for more, else the map stays coarse until it is moved.
+- MapLibre Native (Vulkan) takes on a new size only six frames after it and draws a map at rest once: `DdNativeMap.framesDue` asks for the others, else the map stays coarse until it is moved.
 - Start's and end's names stand towards the middle of the map (`left`, set by `MapScene`), else the map's edge cuts them.
 - A popup stands whole on the map (below its marker where there is no room above). While it, the layer panel or the sources are open (`over:`) the page's hint and location button give way.
 - Fare zones have no blue: it read as water.

@@ -161,7 +161,10 @@ public final class DdNativeMap extends FrameLayout {
 	private Application.ActivityLifecycleCallbacks lifecycle;
 	private final Runnable rejected = this::onKeyRejected;
 	private final Runnable report = this::reportView;
-	private final Runnable repaint = this::repaint;
+	private boolean drawn;
+
+	/** Frames still to be drawn after a change of size. */
+	private int framesDue;
 
 	private LinearLayout popup;
 	private TextView popupTitle;
@@ -464,19 +467,10 @@ public final class DdNativeMap extends FrameLayout {
 
 		mapView.addOnDidFailLoadingMapListener(this::onStyleFailed);
 
-		// The first frame the GL renderer finished: the device can draw the map (said once, offline too).
+		// The first frame the renderer finished: the device can draw the map (said once, offline too).
 		// A lambda, not an anonymous class: the binding step parses every class file of this package, and an anonymous
 		// class implementing a MapLibre type (Bind="false", unknown to it) is reported as BG8605.
-		final MapView.OnDidFinishRenderingFrameListener[] firstFrame = new MapView.OnDidFinishRenderingFrameListener[1];
-		firstFrame[0] = (fully, encoding, rendering) -> {
-			if (mapView != null && firstFrame[0] != null) {
-				mapView.removeOnDidFinishRenderingFrameListener(firstFrame[0]);
-			}
-
-			firstFrame[0] = null;
-			handler.post(() -> send("drawn"));
-		};
-		mapView.addOnDidFinishRenderingFrameListener(firstFrame[0]);
+		mapView.addOnDidFinishRenderingFrameListener((fully, encoding, rendering) -> handler.post(this::onFrame));
 
 		// Fitting needs the view's size: a fit asked for before the first layout happens after it.
 		mapView.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
@@ -489,11 +483,9 @@ public final class DdNativeMap extends FrameLayout {
 				fit();
 			}
 
-			// MapLibre draws one frame after a change of size, and that one still goes into a buffer of the old size: stretched
-			// and coarse until the map is moved. The next frames have the new size.
-			handler.removeCallbacks(repaint);
-			handler.postDelayed(repaint, 60);
-			handler.postDelayed(repaint, 400);
+			// MapLibre's Vulkan renderer takes on a new size only with the sixth frame after it (Context::requestSurfaceUpdate),
+			// but draws a map at rest once: stretched and coarse until it is moved.
+			framesDue = 10;
 		});
 
 		dd("native map: init (key " + (MapNet.key().isEmpty() ? "missing" : "set") + ", online " + online + ", city map " + (offlineDir.isEmpty() ? "none" : offlineDir) + ")");
@@ -535,8 +527,14 @@ public final class DdNativeMap extends FrameLayout {
 		});
 	}
 
-	private void repaint() {
-		if (map != null && !destroyed) {
+	private void onFrame() {
+		if (!drawn) {
+			drawn = true;
+			send("drawn");
+		}
+
+		if (framesDue > 0 && map != null) {
+			framesDue--;
 			map.triggerRepaint();
 		}
 	}
