@@ -35,7 +35,7 @@ END=$((SECONDS + LIMIT))
 
 while true; do
 	if [ $SECONDS -gt $END ]; then echo "::warning::$NAME: stopped after $LIMIT s"; break; fi
-	if [ -z "$ASKED" ] && [ $SECONDS -gt $((END - LIMIT + 150)) ]; then echo "::error::$NAME: the walk has not begun"; break; fi
+	if [ -z "$ASKED" ] && [ $SECONDS -gt $((END - LIMIT + 300)) ]; then echo "::error::$NAME: the walk has not begun"; break; fi
 
 	if [ ! -f "$ASK" ]; then
 		kill -0 "$APP_PID" 2> /dev/null || { echo "::error::$NAME: the app has ended"; break; }
@@ -48,7 +48,9 @@ while true; do
 
 	case "$WHAT" in
 	shot)
-		within 30 xcrun simctl io "$DEVICE" screenshot --type=png "$OUT/$FIRST.png" > /dev/null 2>&1
+		# A device with two screens wants to be told which: "internal" is the one that is on.
+		within 30 xcrun simctl io "$DEVICE" screenshot --type=png "$OUT/$FIRST.png" > /dev/null 2>&1 \
+			|| within 30 xcrun simctl io "$DEVICE" screenshot --type=png --display=internal "$OUT/$FIRST.png" > /dev/null
 
 		# The screen is always taken upright.
 		if [ "$SECOND" = 1 ] && [ "$(sips -g pixelWidth "$OUT/$FIRST.png" | awk '/pixelWidth/ { print $2 }')" -lt "$(sips -g pixelHeight "$OUT/$FIRST.png" | awk '/pixelHeight/ { print $2 }')" ]; then

@@ -36,6 +36,51 @@ internal sealed class ListHandler : CollectionViewHandler2
 	private sealed class Controller2(ReorderableItemsView view, UICollectionViewLayout layout) : ReorderableItemsViewController2<ReorderableItemsView>(view, layout)
 	{
 		protected override UICollectionViewDelegateFlowLayout CreateDelegator() => new Delegator2(ItemsViewLayout, this);
+
+		public override void ViewDidLoad()
+		{
+			base.ViewDidLoad();
+			View!.AddSubview(new Scout(this) { Hidden = true });
+		}
+
+		/// <summary>
+		/// MAUI never tells UIKit whose controller this is, and a view with a controller of its own gets the safe area only
+		/// through that one's parent: on a pushed page the list knew neither header nor tab bar. It belongs to the page it is
+		/// shown on, and to none while it is off screen, when it may move to another page's pane.
+		/// </summary>
+		private void JoinPage(UIWindow? window)
+		{
+			if (window is null)
+			{
+				if (ParentViewController is null) return;
+
+				WillMoveToParentViewController(null);
+				RemoveFromParentViewController();
+
+				return;
+			}
+
+			UIResponder? page = View!.Superview;
+
+			while (page is not (null or UIViewController)) page = page.NextResponder;
+
+			if (page is not UIViewController parent || ParentViewController == parent) return;
+
+			parent.AddChildViewController(this);
+			DidMoveToParentViewController(parent);
+		}
+
+		/// <summary>Only a view hears when it comes into a window and leaves it.</summary>
+		private sealed class Scout(Controller2 owner) : UIView
+		{
+			private readonly WeakReference<Controller2> _owner = new(owner);
+
+			public override void MovedToWindow()
+			{
+				base.MovedToWindow();
+				if (_owner.TryGetTarget(out Controller2? list)) list.JoinPage(Window);
+			}
+		}
 	}
 
 	/// <summary>The list tells its delegate of every new offset and inset; its controller's layout methods see neither (UIKit wraps the list in a view of its own).</summary>
