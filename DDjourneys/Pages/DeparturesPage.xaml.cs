@@ -36,6 +36,9 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 		// The stop name scrolls sideways; on Android the scroller keeps the tap from the row, so it is forwarded.
 		StopLine.Tapped += (_, _) => vm.PickStopCommand.Execute(null);
 
+		// A ride opened beside the board narrows it: the picked line stays in view.
+		LineRow.SizeChanged += (_, _) => ShowPicked(false);
+
 		// Another stop was chosen further down (nearby, recent): its board starts at the top.
 		vm.ScrollToTop = () => _ = PageScroll.ScrollToAsync(0, 0, false);
 
@@ -59,10 +62,18 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 	private void PageScrolled(object? sender, ScrolledEventArgs e) =>
 		Say(_vm.IsLow || (_vm.HasStop && e.ScrollY > StopBlock.Height / 2) ? _vm.StopName : null);
 
-	/// <summary>A line picked at the row's edge comes into view whole, clear of the end that fades out (20).</summary>
+	private ChipButton? _picked;
+
 	private void LineClicked(object? sender, EventArgs e)
 	{
-		if (sender is not VisualElement chip) return;
+		_picked = sender as ChipButton;
+		ShowPicked(Motion.Enabled);
+	}
+
+	/// <summary>A line picked at the row's edge comes into view whole, clear of the end that fades out (20).</summary>
+	private void ShowPicked(bool animated)
+	{
+		if (_picked is not { Parent: not null } chip) return;
 
 		const double Clear = 24;
 		double left = chip.X;
@@ -72,7 +83,7 @@ public partial class DeparturesPage : PanePage, IQueryAttributable
 		double to = Math.Max(Math.Min(LineRow.ScrollX, left - Clear), left + chip.Width + Clear - LineRow.Width);
 		to = Math.Clamp(to, 0, Math.Max(0, LineRow.ContentSize.Width - LineRow.Width));
 
-		if (Math.Abs(to - LineRow.ScrollX) > 1) _ = LineRow.ScrollToAsync(to, 0, Motion.Enabled);
+		if (Math.Abs(to - LineRow.ScrollX) > 1) _ = LineRow.ScrollToAsync(to, 0, animated);
 	}
 
 	private IconButton[]? _stopActions;

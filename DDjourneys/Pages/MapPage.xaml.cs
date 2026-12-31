@@ -130,7 +130,8 @@ public partial class MapPage : PanePage, IQueryAttributable
 
 		// The map's own buttons end at 206, on a low map at 116 in two columns (120 wide): lower still, it stands beside them.
 		// Left of the two rows of buttons on a low map; under their one row on a very low one, beside the "i" (MapControls).
-		Map.SizeChanged += (_, _) => LocateBox.Margin = Map.Height < 118 ? new Thickness(0, 0, 56, 40) : new Thickness(0, 0, Map.Height < 250 ? 124 : 10, 86);
+		// The control counts the free strip under the map, the buttons do not.
+		Map.SizeChanged += (_, _) => LocateBox.Margin = Map.Height < 118 + MapView.StripHeight ? new Thickness(0, 0, 56, 40) : new Thickness(0, 0, Map.Height < 250 ? 124 : 10, 86);
 		Motion.Prepare(this);
 
 		_areas = areas;

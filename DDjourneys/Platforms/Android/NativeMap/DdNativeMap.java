@@ -161,6 +161,7 @@ public final class DdNativeMap extends FrameLayout {
 	private Application.ActivityLifecycleCallbacks lifecycle;
 	private final Runnable rejected = this::onKeyRejected;
 	private final Runnable report = this::reportView;
+	private final Runnable repaint = this::repaint;
 
 	private LinearLayout popup;
 	private TextView popupTitle;
@@ -479,10 +480,20 @@ public final class DdNativeMap extends FrameLayout {
 
 		// Fitting needs the view's size: a fit asked for before the first layout happens after it.
 		mapView.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-			if ((r - l != or - ol || b - t != ob - ot) && wantFit && styleReady) {
+			if (r - l == or - ol && b - t == ob - ot) {
+				return;
+			}
+
+			if (wantFit && styleReady) {
 				wantFit = false;
 				fit();
 			}
+
+			// MapLibre draws one frame after a change of size, and that one still goes into a buffer of the old size: stretched
+			// and coarse until the map is moved. The next frames have the new size.
+			handler.removeCallbacks(repaint);
+			handler.postDelayed(repaint, 60);
+			handler.postDelayed(repaint, 400);
 		});
 
 		dd("native map: init (key " + (MapNet.key().isEmpty() ? "missing" : "set") + ", online " + online + ", city map " + (offlineDir.isEmpty() ? "none" : offlineDir) + ")");
@@ -522,6 +533,12 @@ public final class DdNativeMap extends FrameLayout {
 
 			loadStyle(basemapToTry());
 		});
+	}
+
+	private void repaint() {
+		if (map != null && !destroyed) {
+			map.triggerRepaint();
+		}
 	}
 
 	private MapControls.Host controlHost() {
