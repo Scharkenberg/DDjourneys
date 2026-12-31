@@ -97,8 +97,8 @@ public sealed partial class JourneyCardModel : ObservableObject
 	/// <summary>"42 min · 1 transfer · 2,70 €" (simple card).</summary>
 	public string FactsText => $"{DurationText} \u00b7 {Changes(" \u00b7 ")}";
 
-	/// <summary>"1 transfer · 2,70 €", without the price when there is none; without the dot where the line may break there.</summary>
-	public string ChangesText => Changes(IsSlim ? "\u2003" : " \u00b7 ");
+	/// <summary>"1 transfer · 2,70 €", without the price when there is none; without the dot where large text may break the line there.</summary>
+	public string ChangesText => Changes(IsSlim && Format.IsLargeText ? "\u2003" : " \u00b7 ");
 
 	private string Changes(string between) => PriceText is { } price ? TransfersText + between + price : TransfersText;
 

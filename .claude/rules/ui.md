@@ -44,7 +44,7 @@ paths:
 
 ## Times and delays
 - "19:01 (+2)": the expected time, then its distance from the timetable, smaller, 2 behind it (a margin of 1 in a `FlexLayout`), green when early or on time. No unit, "(+0)" only with live data and not in lists of stops, no struck planned time. `Format.Delay`, `Format.DelayAlone`.
-- Times stand in columns with tabular digits (`support:Digits.Tabular`).
+- Times stand in columns with tabular digits (`support:Digits.Tabular`); not the large ones of a journey card, where they tear a hole behind every 1.
 - Lines are ordered by `LineOrder`.
 
 ## Lists

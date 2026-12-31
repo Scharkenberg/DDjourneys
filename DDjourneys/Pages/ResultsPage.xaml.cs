@@ -18,7 +18,7 @@ public partial class ResultsPage : PanePage
 		_localization = LocalizationService.Current;
 		BindingContext = _vm = vm;
 
-		Search.SizeChanged += (_, _) => StatusStack.Margin = new Thickness(0, Search.Margin.Top + Search.Height + (Nudge.AboveList.Bottom > 0 ? Nudge.AboveList.Bottom : Narrow.Spacing(Area.Width).SpaceM), 0, 0);
+		Search.SizeChanged += (_, _) => StatusStack.Margin = new Thickness(0, Search.Margin.Top + Search.Height + Narrow.Spacing(Area.Width).SpaceM, 0, 0);
 		// Between the cards of every page the same room, in a narrow pane too.
 		Area.SizeChanged += (_, _) => FitGaps();
 
@@ -56,7 +56,16 @@ public partial class ResultsPage : PanePage
 
 	private void FitGaps()
 	{
-		if (Area.Width > 0) Gaps.ItemSpacing = Narrow.Spacing(Area.Width).SpaceM;
+		if (Area.Width <= 0) return;
+
+		double gap = Narrow.Spacing(Area.Width).SpaceM;
+		Gaps.ItemSpacing = gap;
+
+		if (Nudge.AboveList.Bottom == 0) return;
+
+		// The first card stands level with the one of the journey beside it.
+		Top.Padding = new Thickness(0, 0, 0, gap);
+		Bottom.Margin = new Thickness(0, gap, 0, Nudge.BelowList.Bottom);
 	}
 
 	protected override void OnDisappearing()

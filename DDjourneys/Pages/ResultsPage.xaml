@@ -31,7 +31,7 @@
 				<!--  Earlier / later connections (VVO prevnext). "Earlier" is always there (its command disables it
 				      while it cannot page): a button that appeared after the first answer pushed every card down.  -->
 				<CollectionView.Header>
-					<Grid Padding="{x:Static support:Nudge.AboveList}" SafeAreaEdges="None">
+					<Grid x:Name="Top" Padding="{x:Static support:Nudge.AboveList}" SafeAreaEdges="None">
 						<!--  The searched connection scrolls with its results  -->
 						<controls:SearchHeader
 							x:Name="Search"
@@ -53,7 +53,7 @@
 				</CollectionView.Header>
 
 				<CollectionView.Footer>
-					<Grid Margin="{x:Static support:Nudge.BelowList}" RowDefinitions="Auto,Auto">
+					<Grid x:Name="Bottom" Margin="{x:Static support:Nudge.BelowList}" RowDefinitions="Auto,Auto">
 						<Button
 							Margin="{DynamicResource PadPageSides}"
 							Command="{Binding NextCommand}"

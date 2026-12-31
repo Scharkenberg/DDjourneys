@@ -95,7 +95,6 @@
 						Wrap="Wrap">
 						<Label
 							Margin="0,0,1,0"
-							support:Digits.Tabular="True"
 							LineBreakMode="NoWrap"
 							StyleClass="Time"
 							Text="{Binding DepartureTime}" />
@@ -130,7 +129,6 @@
 						VerticalOptions="{DynamicResource TimesAt}"
 						Wrap="Wrap">
 						<Label
-							support:Digits.Tabular="True"
 							LineBreakMode="NoWrap"
 							StyleClass="Time"
 							Text="{Binding ArrivalTime}" />
