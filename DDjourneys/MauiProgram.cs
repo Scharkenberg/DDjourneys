@@ -45,6 +45,7 @@ public static class MauiProgram
 #elif IOS
 				handlers.AddHandler<DDjourneys.Controls.Icon, Platforms.iOS.IconHandler>();
 				handlers.AddHandler<CollectionView, Platforms.iOS.ListHandler>();
+				handlers.AddHandler<ScrollView, Platforms.iOS.ScrollHandler>();
 #else
 				handlers.AddHandler<DDjourneys.Controls.Icon, Microsoft.Maui.Handlers.ShapeViewHandler>();
 #endif

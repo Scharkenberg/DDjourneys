@@ -1,6 +1,7 @@
 using DDjourneys.Core.Diagnostics;
 using Microsoft.Maui.Controls.Handlers.Items2;
 using Microsoft.Maui.Handlers;
+using Microsoft.Maui.Platform;
 using UIKit;
 
 namespace DDjourneys.Platforms.iOS;
@@ -23,6 +24,17 @@ internal sealed class ListHandler : CollectionViewHandler2
 
 	protected override ItemsViewController2<ReorderableItemsView> CreateController(ReorderableItemsView itemsView, UICollectionViewLayout layout) =>
 		new Controller2(itemsView, layout);
+
+	/// <summary>What stands at its top when header or status bar change their height (a turned phone) stays there; UIKit leaves the offset as it was.</summary>
+	internal static void FollowTop(UIScrollView list, ref nfloat top)
+	{
+		nfloat before = top;
+		top = list.SafeAreaInsets.Top;
+
+		if (top == before || Math.Abs(list.ContentOffset.Y + before) > 0.5 || list.Tracking || list.Decelerating) return;
+
+		list.ContentOffset = new CoreGraphics.CGPoint(list.ContentOffset.X, -list.AdjustedContentInset.Top);
+	}
 
 	private static void KeepTop(UIScrollView? list)
 	{
@@ -87,12 +99,35 @@ internal sealed class ListHandler : CollectionViewHandler2
 	private sealed class Delegator2(UICollectionViewLayout layout, Controller2 controller) :
 		ReorderableItemsViewDelegator2<ReorderableItemsView, ReorderableItemsViewController2<ReorderableItemsView>>(layout, controller)
 	{
+		private nfloat _top;
+
 		public override void Scrolled(UIScrollView scrollView)
 		{
 			base.Scrolled(scrollView);
 			KeepTop(scrollView);
 		}
 
-		public override void DidChangeAdjustedContentInset(UIScrollView scrollView) => KeepTop(scrollView);
+		public override void DidChangeAdjustedContentInset(UIScrollView scrollView)
+		{
+			FollowTop(scrollView, ref _top);
+			KeepTop(scrollView);
+		}
+	}
+}
+
+/// <summary>A page that scrolls without a list stays at its top through a turn as well.</summary>
+internal sealed class ScrollHandler : ScrollViewHandler
+{
+	protected override UIScrollView CreatePlatformView() => new Scroller();
+
+	private sealed class Scroller : MauiScrollView
+	{
+		private nfloat _top;
+
+		public override void AdjustedContentInsetDidChange()
+		{
+			base.AdjustedContentInsetDidChange();
+			ListHandler.FollowTop(this, ref _top);
+		}
 	}
 }
