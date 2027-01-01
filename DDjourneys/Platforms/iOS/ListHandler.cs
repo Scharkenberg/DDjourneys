@@ -120,6 +120,20 @@ internal sealed class ScrollHandler : ScrollViewHandler
 {
 	protected override UIScrollView CreatePlatformView() => new Scroller();
 
+	/// <summary>MAUI puts the offset of before back after every new size, also where the top has moved with it.</summary>
+	public override void PlatformArrange(Rect rect)
+	{
+		UIScrollView view = PlatformView;
+		bool atTop = Math.Abs(view.ContentOffset.Y + view.AdjustedContentInset.Top) < 0.5;
+
+		base.PlatformArrange(rect);
+
+		if (atTop && Math.Abs(view.ContentOffset.Y + view.AdjustedContentInset.Top) > 0.5)
+		{
+			view.ContentOffset = new CoreGraphics.CGPoint(view.ContentOffset.X, -view.AdjustedContentInset.Top);
+		}
+	}
+
 	private sealed class Scroller : MauiScrollView
 	{
 		private nfloat _top;

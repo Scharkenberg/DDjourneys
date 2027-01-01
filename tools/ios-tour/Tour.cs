@@ -160,7 +160,11 @@ internal static class Tour
 			await ShotAsync("turned");
 			await TurnAsync(false);
 			await ShotAsync("turned-back");
-			if (Scroller() is { } scroller) Note($"turned back: offset {scroller.ContentOffset.Y:F0}, top {-scroller.AdjustedContentInset.Top:F0}");
+			if (Scroller() is { } page) Note($"turned back: offset {page.ContentOffset.Y:F0}, top {-page.AdjustedContentInset.Top:F0}");
+			Panes.GoBack();
+			await Task.Delay(1000);
+			await ShotAsync("turned-back-results");
+			if (Scroller() is { } list) Note($"results under it: offset {list.ContentOffset.Y:F0}, top {-list.AdjustedContentInset.Top:F0}");
 		});
 
 		await Step("followed", async () =>
