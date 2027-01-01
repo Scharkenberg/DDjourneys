@@ -140,6 +140,28 @@ internal static class Tour
 			await ShotAsync("journey-map");
 		});
 
+		await Step("turn", async () =>
+		{
+			// Pages pushed upright: every frame of the first turn must show them as panes.
+			if (_sideways || Shell.Current!.Navigation.NavigationStack.Count < 2) return;
+
+			Task turn = TurnAsync(true);
+			string before = "";
+
+			while (!turn.IsCompleted)
+			{
+				string now = $"window {Window.Bounds.Width}, {Shell.Current.CurrentPage.GetType().Name}, panes {(Shell.Current.CurrentPage as PanePage)?.PaneCount}, in the window: "
+					+ string.Join(", ", Under(Window).Where(view => view.NextResponder is UIViewController).Select(view => $"{view.NextResponder!.GetType().Name} {view.Frame.Width:F0}"));
+
+				if (now != before) Note(before = now);
+				await Task.Delay(8);
+			}
+
+			await ShotAsync("turned");
+			await TurnAsync(false);
+			await ShotAsync("turned-back");
+		});
+
 		await Step("followed", async () =>
 		{
 			if (_journey is null) return;

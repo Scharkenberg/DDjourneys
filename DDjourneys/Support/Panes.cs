@@ -127,22 +127,25 @@ public static class Panes
 		return shell.GoToAsync($"//{tab}");
 	}
 
+#if IOS
 	/// <summary>
-	/// Narrow to wide on iOS: the pages on the Shell stack become panes of the tab's first page, as new instances on the same
+	/// Narrow to wide: the pages on the Shell stack become panes of the tab's first page, as new instances on the same
 	/// view models (their native views stay behind). They stand there before the old ones go, so the first page is never seen
-	/// without them.
+	/// without them, and all in one go: a turn that is about to begin (<see cref="PanePage.Expect"/>) already shows the panes.
 	/// </summary>
-	internal static async Task GatherAsync(PanePage top)
+	internal static void Gather(PanePage top, int capacity)
 	{
 		if (IsRearranging || Shell.Current is not { } shell) return;
 
 		List<Page?> stack = StackOf(shell.CurrentItem?.CurrentItem);
 
 		if (stack.Count < 2 || !ReferenceEquals(stack[^1], top) || stack[0] is not PanePage host) return;
+		if ((top.Handler as IPlatformViewHandler)?.ViewController?.NavigationController is not { } native) return;
 
 		List<PanePage> moving = [.. stack.Skip(1).OfType<PanePage>()];
 		List<PanePage> panes = [];
 
+		long began = Environment.TickCount64;
 		IsRearranging = true;
 
 		try
@@ -160,17 +163,18 @@ public static class Panes
 				}
 			}
 
-			host.Gather(panes, top.Capacity);
+			host.Gather(panes, capacity);
 
-			// In one step: one by one, each page in between came to the front once more.
-			await shell.Navigation.PopToRootAsync(false);
+			// UIKit's own way to the root, which Shell follows at once; its own would begin a turn of the UI loop later, with the
+			// old page on screen at the new width.
+			native.PopToRootViewController(false);
 		}
 		finally
 		{
 			IsRearranging = false;
 		}
 
-		DiagnosticLog.Write($"[Panes] wide window: {panes.Count} page(s) beside {host.GetType().Name}");
+		DiagnosticLog.Write($"[Panes] wide window: {panes.Count} page(s) beside {host.GetType().Name} in {Environment.TickCount64 - began} ms");
 
 		host.QueueEvaluation();
 	}
@@ -198,6 +202,7 @@ public static class Panes
 			return null;
 		}
 	}
+#endif
 
 	/// <summary>
 	/// The stack of a tab; Shell keeps its root as null, so it is filled in. A tab never opened has no page yet

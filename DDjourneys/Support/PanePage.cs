@@ -311,7 +311,7 @@ public abstract partial class PanePage : FramedPage
 			{
 				_evaluationQueued = false;
 				ShowHeads();
-				_ = EvaluateAsync();
+				Evaluate();
 			});
 	}
 
@@ -343,7 +343,7 @@ public abstract partial class PanePage : FramedPage
 	private protected override View LeadingHead => _frame is { Heads: [View first, ..] } ? first : Header;
 #endif
 
-	private async Task EvaluateAsync()
+	private void Evaluate()
 	{
 		if (_host is not null
 			|| _gone
@@ -362,11 +362,10 @@ public abstract partial class PanePage : FramedPage
 
 		try
 		{
-			if (_wide && _slots.Count == 0)
-			{
-				await Panes.GatherAsync(this);
-			}
-			else if (_slots.Count > 0 && _capacity != previous)
+#if IOS
+			if (_wide && _slots.Count == 0) Panes.Gather(this, _capacity);
+#endif
+			if (_slots.Count > 0 && _capacity != previous)
 			{
 				// More or fewer panes fit: the same chain, more or fewer of it shown (no motion for a resize).
 				Arrange(animate: false);
@@ -377,28 +376,39 @@ public abstract partial class PanePage : FramedPage
 
 	/// <summary>
 	/// The window is about to get another width (a turned phone): the panes that will fit stand before the first layout, so no
-	/// frame shows the old number of them. <see cref="EvaluateAsync"/> corrects it where the guess was wrong.
+	/// frame shows the old number of them. <see cref="Evaluate"/> corrects it where the guess was wrong.
 	/// </summary>
 	internal void Expect(double width)
 	{
-		if (_slots.Count == 0 || width <= 0 || Folds.Possible) return;
+		if (width <= 0 || Folds.Possible) return;
 
 		int fits = PaneRules.Columns(width, _capacity);
 
 		if (fits == _capacity) return;
 
+		if (_slots.Count == 0)
+		{
+#if IOS
+			if (fits >= 2) Panes.Gather(this, fits);
+#endif
+			return;
+		}
+
 		_capacity = fits;
 		_wide = fits >= 2;
+		AwaitLayout();
+		Arrange(animate: false);
+	}
 
-		// Until the layout has run the page still has its old width, and an evaluation would bring the old panes back.
+	/// <summary>Until the layout has run the page still has its old width, and an evaluation would bring the old panes back.</summary>
+	private void AwaitLayout()
+	{
 		_outdated = Width;
 		Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(500), () =>
 		{
 			_outdated = 0;
 			QueueEvaluation();
 		});
-
-		Arrange(animate: false);
 	}
 
 	// ---------------------------------------------------------------- chain
@@ -479,6 +489,7 @@ public abstract partial class PanePage : FramedPage
 		Arrange();
 	}
 
+#if IOS
 	/// <summary>Narrow to wide: new instances of the pages taken off the Shell stack become panes.</summary>
 	internal void Gather(IReadOnlyList<PanePage> pages, int capacity)
 	{
@@ -490,8 +501,10 @@ public abstract partial class PanePage : FramedPage
 			Adopt(page);
 		}
 
+		AwaitLayout();
 		Arrange(animate: false);
 	}
+#endif
 
 	/// <summary>The page's own content leaves its (never shown) frame for a pane.</summary>
 	private View? TakeContent()

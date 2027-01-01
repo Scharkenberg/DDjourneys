@@ -69,7 +69,7 @@ jobs:
 
           # Name, device, longest side of the pictures in the log, passes.
           tour se "iPhone SE (3rd generation)" 1000 upright:all sideways:all large:key
-          tour phone "iPhone 17e" 1000 dark:key sideways+dark:key
+          tour phone "iPhone 17e" 1000 upright:key sideways+dark:key
           tour max "iPhone 18 Pro Max" 1000 upright:key sideways:all
           tour duo "iPhone Duo" 1200 upright:all sideways:key
           tour mini "iPad mini (A17 Pro)" 1200 upright:all w375:key w507:key large:key
